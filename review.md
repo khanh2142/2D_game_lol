@@ -1,59 +1,47 @@
-# QA Review — `2D_game_lol` (`main` @ `74f6044`)
+# QA Review — `2D_game_lol` (`main` @ `aecca78`)
 
-> **Phạm vi kiểm thử:** Cài đặt sạch (`npm install`), chạy toàn bộ unit test, lint/build production, rà soát code và test trực tiếp trên trình duyệt (`http://localhost:3000`).  
-> **Cập nhật so với đợt trước (`6c9861c`):** Đã kiểm chứng fix xong **7/7** lỗi cũ (`BUG-01` → `BUG-07`), tối ưu tài nguyên từ **47,7 MB → 6,87 MB** và tách module sạch. Phát hiện **3** lỗi mới/sót lại mức trung bình–thấp bên dưới.
+> **Phạm vi kiểm thử:** Chạy toàn bộ unit test, lint/build production, rà soát code & asset và test trực tiếp trên trình duyệt (`http://localhost:3000`).  
+> **Cập nhật so với đợt trước (`74f6044`):** Các tính năng mới (**Đèo Gió / Cầu Gió**, **Boss Atakhan**, **Karma / Irelia / Shen**, **`ChampionSkillPanel`**, **`NpcDialogue`**, **`MobileControls`**) hoạt động ổn định, `75/75` unit test pass. Còn **3** lỗi tồn đọng (`BUG-08`..`BUG-10`) và **4** điểm mới cần xử lý (`BUG-11`..`BUG-14`).
 
 ## Tổng quan kiểm thử
 
 | Hạng mục | Kết quả | Chi tiết |
 | :--- | :--- | :--- |
-| **Repository / Commit** | `main` @ `74f6044` | `Record December 19 updates under the correct changelog date` (19/12/2026) |
-| **`npm install` (cài sạch)** | **Đạt** | `47 packages`, `0 vulnerabilities`, không cần `--legacy-peer-deps` |
-| **Unit test (`npm test`)** | **Đạt (24/24 pass)** | `tsx --test tests/*.test.ts` (`337 ms`) |
+| **Repository / Commit** | `main` @ `aecca78` | `Give Atakhan telegraphed melee, homing volleys and ground spikes` (20/12/2026) |
+| **Unit test (`npm test`)** | **Đạt (75/75 pass)** | `tsx --test tests/*.test.ts` (`2,38 s`, tăng thêm 51 test mới) |
 | **Typecheck (`npm run lint`)** | **Đạt** | `tsc --noEmit` exit `0` |
-| **Build (`npm run build`)** | **Đạt (395 ms)** | `vite build` exit `0`, không còn cảnh báo Vite 8 |
-| **Asset & Runtime (`http://localhost:3000`)** | **0 lỗi Console / Network** | `6,87 MB` (62 file, `49/49` path khớp); toàn bộ `.webp` & font `.woff` trả HTTP `200` |
+| **Build (`npm run build`)** | **Đạt (1,29 s)** | `vite build` exit `0`, không có cảnh báo |
+| **Asset & Runtime (`http://localhost:3000`)** | **0 lỗi Console / Page** | `54/54` path khớp; tổng asset tăng **`6,87 MB → 14,29 MB`** do 3 file rác (`+6,77 MB`, xem `BUG-11`) |
 
 ---
 
-## Bảng 1: Lỗi mới / sót lại trên `74f6044`
+## Bảng 1: Danh sách lỗi cần xử lý trên `aecca78`
 
-| ID | Mức độ | Nhóm | Mô tả lỗi | Vị trí | Gợi ý xử lý |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-08** | **Trung bình** | Story Mode / Respawn | Khi chết ở Story Mode (`GAME_OVER`) → bấm **Màn Hình Chính** → **Bắt Đầu Hành Trình**, game vào lại với `player.hp === 0` (`0/500 HP`) và kẹt ở trạng thái chết cho tới khi F5. Do `setGameState('TITLE_MENU')` và `startOrContinueGame()` chỉ gọi `recalcPlayerStats(true)` khi `isDevMode === true`. | `src/game/engine.ts:315-351` | Trong `startOrContinueGame()` (hoặc khi rời `GAME_OVER` về `TITLE_MENU`), nếu `player.hp <= 0` thì hồi đầy HP và nạp lại vùng hiện tại / Làng Cổ Ionia. |
-| **BUG-09** | **Thấp** | Dev Mode / Arelia | Trong Dev Mode, nâng cấp Bình máu Poro lên mốc `+1 bình` (`10%`, `15%`, `20%`) chạy `Math.min(getPoroPotionCapacity(next.healPercent), ctx.save.hpPotions + 1)` mà không loại trừ `ctx.dev.isDevMode`, làm số bình bị **cắt tụt từ `99` xuống `3`**. | `src/game/systems/quests.ts:68-70` | Chỉ áp `Math.min(capacity, ...)` khi `!ctx.dev.isDevMode` (trong Dev giữ nguyên `99`). |
-| **BUG-10** | **Thấp** | UI / Copy | Dòng gợi ý phím dưới cùng màn hình chính vẫn ghi `1/2/3 Vật phẩm` dù đã xóa hết vật phẩm số `2` (Nội Lực) và số `3` (Phong Đan). | `src/components/TitleScreen.tsx:164` | Sửa thành `1 Bình máu Poro` (hoặc `1 Vật phẩm`). |
-
----
-
-## Bảng 2: Trạng thái 7 lỗi đợt trước (`6c9861c` → `74f6044`)
-
-| ID | Tóm tắt lỗi cũ | Trạng thái | Ghi chú kiểm chứng |
-| :--- | :--- | :--- | :--- |
-| **BUG-01** | `npm install` lỗi `ERESOLVE`, thiếu `package-lock.json` | **Đạt (Đã fix)** | Đã gỡ `esbuild` xung đột & commit `package-lock.json`; cài sạch pass. |
-| **BUG-02** | Dev Duel `Esc` → **Tiếp Tục**, Bot đánh khi bảng Dev đang mở | **Đạt (Đã fix)** | `DevPanel.tsx:93-95` đồng bộ `onPanelVisibilityChange(!collapsed)`; test live 3s sau Resume Bot đứng im (`1946/2240 HP`, `0` dmg thêm). |
-| **BUG-03** | Dev Mode gặp Arelia tụt `99 → 2` bình & khóa nút mua trong Túi đồ | **Đạt (Đã fix)** | `devSandbox.ts:44` set `firstPotionGranted: true`; Túi đồ không khóa và gặp Arelia giữ `99` bình (xem thêm trường hợp nâng mốc `+1` ở `BUG-09`). |
-| **BUG-04** | Tooltip Bản Đồ Runeterra cắt tên vùng ở cụm Ionia | **Đạt (Đã fix)** | `GameModals.tsx:466` mở xuống dưới khi `y < 35%`; test live `Làng Cổ Ionia` và `Rừng Linh Hồn Ionia` hiển thị đầy đủ. |
-| **BUG-05** | Migration save cũ Lv.1 chưa có tiến độ tự gán `2/2` bình Poro | **Đạt (Đã fix)** | `save.ts:46-50` chỉ bật `firstPotionGranted` khi có `questIndex > 0` hoặc `totalKills > 0` hoặc mở `ionia_forest`; có unit test `tests/save.test.ts`. |
-| **BUG-06** | Nút cảm ứng thiếu `onPointerCancel` | **Đạt (Đã fix)** | Đã gắn `onPointerCancel` cho cả 3 nút `ArrowLeft`/`ArrowRight`/`Space` (`GameHud.tsx:349, 359, 369`). |
-| **BUG-07** | Script `clean` lỗi Windows, `__dirname` deprecated, thiếu `"test"` | **Đạt (Đã fix)** | `package.json:10, 12` dùng Node `fs.rmSync` & thêm `"test"`; `vite.config.ts:22, 39` dùng `import.meta.dirname`. |
+| ID | Mức độ | Trạng thái | Nhóm | Mô tả lỗi | Vị trí | Gợi ý xử lý |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **BUG-11** | **Cao** | Mới | Repo / Asset | Có **3 file rác không được tham chiếu** lọt vào `public/assets/aistudio/` (+6,77 MB), làm dung lượng asset phình gần gấp đôi và bị copy thẳng vào `dist/`: `2D-game-campaign-v11-merge_27211be1.txt` (`160 KB`, 3.001 dòng), `IMG_1455_4b998f55.png` (`2,73 MB`), `IMG_1456_055da055.png` (`3,88 MB`). | `public/assets/aistudio/` | Xóa cả 3 file rác khỏi `public/assets/aistudio/`. |
+| **BUG-08** | **Trung bình** | Tồn đọng | Story Mode / Respawn | Khi chết ở Story Mode (`GAME_OVER`) → **Màn Hình Chính** → **Bắt Đầu Hành Trình**, game vào lại với `player.hp === 0` (`0/500 HP`) cho tới khi F5. Do `setGameState('TITLE_MENU')` và `startOrContinueGame()` chỉ gọi `recalcPlayerStats(true)` khi `isDevMode === true`. | `src/game/engine.ts:353-390` | Khi rời `GAME_OVER` hoặc vào `startOrContinueGame()`, nếu `player.hp <= 0` thì hồi đầy HP và nạp lại vùng / Làng Cổ Ionia. |
+| **BUG-09** | **Thấp** | Tồn đọng | Dev Mode / Karma | Trong Dev Mode, nâng Bình máu Poro lên mốc `+1 bình` (`10%`, `15%`, `20%`) chạy `Math.min(getPoroPotionCapacity(next.healPercent), ctx.save.hpPotions + 1)` mà không loại trừ `ctx.dev.isDevMode`, làm số bình bị **cắt tụt từ `99` xuống `3`**. | `src/game/systems/quests.ts:73-75` | Chỉ áp `Math.min(capacity, ...)` khi `!ctx.dev.isDevMode`. |
+| **BUG-10** | **Thấp** | Tồn đọng | UI / Copy | Dòng gợi ý phím ở màn hình chính vẫn ghi `1/2/3 Vật phẩm` dù đã xóa hết vật phẩm số `2` và `3`. | `src/components/TitleScreen.tsx:174` | Sửa thành `1 Bình máu Poro` (hoặc `1 Vật phẩm`). |
+| **BUG-12** | **Thấp** | Mới | UI / Copy | Trong modal **Danh Sách Nhiệm Vụ**, tiêu đề nhiệm vụ phụ đã đổi thành `Gặp Karma nhận 2 Bình máu Poro`, nhưng dòng mô tả ngay dưới vẫn sót tên cũ `"Nói chuyện với thương nhân Arelia tại Làng Cổ Ionia..."`. | `src/components/GameModals.tsx:245-256` | Đổi `"thương nhân Arelia"` thành `"Karma"`. |
+| **BUG-13** | **Thấp** | Mới | UI / Bản đồ | Chấm `Đèo Gió Hoang Vắng` đặt ở `{ x: 36, y: 77 }` (miền nam gần Shurima), lệch địa lý so với tuyến đi bộ thẳng từ Đèo Gió sang `Cầu Gió Ionia` (`{ x: 57, y: 25 }`) ở đông bắc. | `src/components/GameModals.tsx:19-22` | Dời tọa độ chấm `Đèo Gió Hoang Vắng` về gần phía tây `Cầu Gió Ionia`. |
+| **BUG-14** | **Thấp** | Mới | PWA | `public/manifest.webmanifest` đã load HTTP `200` nhưng chưa khai báo mảng `"icons"` (192×192, 512×512) theo chuẩn cài đặt PWA lên màn hình chính. | `public/manifest.webmanifest` | Bổ sung icon PNG 192×192 và 512×512 vào `icons`. |
 
 ---
 
-## Bảng 3: Tính năng mới & Tối ưu đã kiểm tra đạt
+## Bảng 2: Các tính năng mới trên `aecca78` đã kiểm tra đạt
 
 | Hạng mục | Trạng thái | Ghi chú kiểm chứng |
 | :--- | :--- | :--- |
-| **Tối ưu Asset WebP** | **Đạt** | Giảm từ `47,7 MB` xuống **`6,87 MB`** (~85,6%); toàn bộ asset tải HTTP `200`. |
-| **Tách module & Unit Test** | **Đạt** | `engine.ts` còn `764` dòng, `renderer.ts` còn `218` dòng; `24/24` test pass (`championBot`, `combatDamage`, `jumpCombat`, `potionProgression`, `save`). |
-| **Modal Chỉ Số (bấm Avatar)** | **Đạt** | `Lv.1`: `500 HP / 60 ATK / 20 Armor / 20 MR / 1.11 AS / 320 MS`. `Lv.30`: `2240 / 205 / 78 / 78 / 1.32 AS / 320 MS`. |
-| **Tinh gọn HUD, Quest & Quái thường** | **Đạt** | Chỉ còn ô `1` (Bình máu Poro); bỏ MP/Phong Đan/Trang bị; hiện tên trên đầu quái thường; nút mắt mở **Danh Sách Nhiệm Vụ** đầy đủ. |
-| **Cửa hàng Arelia** | **Đạt** | Chỉ giữ quà & nâng cấp Bình máu Poro; có dialog kết quả nâng cấp (`Nâng cấp thành công` / `Đã hiểu`). |
-| **Cân bằng Yasuo / Yone** | **Đạt** | Khiên nội tại Yasuo `3% HP max` (`KHIÊN +15` ở Lv.1), hết `1,25s` mới bắt đầu hồi `11s`; combo `Q3` + `R` Yone mượt trên bù nhìn. |
+| **Đèo Gió & Cầu Gió** | **Đạt** | Địa hình mới (`deo-gio-ionia.webp`, `cau-gio-ionia.webp`, vách đá rêu, hoa rơi) tải HTTP `200`, render sạch. |
+| **Boss Atakhan (Phase 1, Phase 2 & rút lui)** | **Đạt** | Cả 3 chiêu hoạt động đúng: **Vuốt Hủy Diệt** (telegraph cận chiến), **Hắc Cầu** (3 → 5 đạn đuổi, Tường Gió `W` chặn được kèm `CHẶN!`), **Gai Huyết Sắc** (1 → 3 vùng gai đỏ mặt đất). Còn `≤100 HP` hiện thoại `"Khrâ... vesh'na... thûm."` và rút lui đúng kịch bản. |
+| **Đồng minh Ionia (`Karma`, `Irelia`, `Shen`) & `NpcDialogue`** | **Đạt** | Sprite tải HTTP `200`; bấm `F` mở bong bóng thoại, khóa di chuyển và mở đúng cửa hàng riêng (Karma nâng bình Poro, Irelia bán vũ khí `+12 Công · 180 vàng`). |
+| **`ChampionSkillPanel` & Bản đồ 6 điểm** | **Đạt** | Tab `Kỹ năng` trong modal Avatar hiển thị đủ 5 chiêu Yasuo/Yone; 6 điểm bản đồ không đè nhau và không bị cắt tooltip. |
+| **`MobileControls.tsx` & Unit test** | **Đạt** | Đã gắn đủ `onPointerCancel` cho các nút cảm ứng (`MobileControls.tsx:345, 484, 552`); `75/75` unit test pass. |
 
 ---
 
-## Bảng 4: Đề xuất tối ưu còn lại (không chặn release)
+## Bảng 3: Đề xuất tối ưu còn lại (không chặn release)
 
 | Ưu tiên | Nhóm | Vấn đề | Vị trí | Đề xuất |
 | :--- | :--- | :--- | :--- | :--- |
