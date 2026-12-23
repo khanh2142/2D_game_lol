@@ -143,3 +143,49 @@
 .animate-float-slow {
   animation: floatSlow 4s ease-in-out infinite;
 }
+
+/* Small portrait-only density adjustment: retain the original HUD and radial
+ * positions, move both thumb-control groups slightly closer to the corners. */
+@media (orientation: portrait) and (max-width: 767px) {
+  [data-compact-player] { padding: 6px; gap: 6px; }
+  [data-player-hud-stack] [role="meter"] { height: 8px; }
+  [data-player-hud-stack] [data-vital-caption] { font-size: 10px; }
+  [data-player-hud-stack] [data-dev-bot-gear] { gap: 3px; font-size: 9px; }
+  [data-player-hud-stack] [data-dev-bot-gear] > img { width: 18px; height: 18px; }
+  [data-enemy-card="mobile"] { padding: 4px 6px; }
+  [data-compact-utility] button { min-width: 44px; min-height: 44px; padding-inline: 7px; font-size: 11px; }
+  [data-dev-collapsed] { right: max(5px, env(safe-area-inset-right)); gap: 4px; }
+  [data-dev-collapsed] button { min-height: 44px; padding-inline: 7px; font-size: 10px; gap: 3px; }
+  [data-dev-collapsed] button svg { width: 13px; height: 13px; flex-shrink: 0; }
+  [data-bottom-hud] {
+    left: max(4px, env(safe-area-inset-left));
+    right: max(4px, env(safe-area-inset-right));
+    bottom: max(5px, env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+  [data-touch-control-row] { gap: 4px; }
+  [data-touch-joystick] { width: clamp(92px, 28.8vw, 112px); height: clamp(92px, 28.8vw, 112px); }
+  [data-mobile-skill="2"] { width: 44px !important; height: 44px !important; }
+  [data-mobile-skill] > button [data-mobile-skill-cooldown] { font-size: 10px; }
+  [data-mobile-combat-cluster] button[aria-label="Đổi mục tiêu"],
+  [data-mobile-combat-cluster] button[aria-label="Đánh thường (A)"] > span { font-size: 9px; }
+}
+
+/* Use the bottom space previously occupied by the wide target button.
+ * Keep the original skill arc and a full 44px target hit area. */
+@media (orientation: portrait) and (max-width: 767px) {
+  [data-mobile-combat-cluster] { height: 166px; }
+  [data-mobile-combat-cluster] [data-mobile-skill] { transform: translateY(48px); }
+  [data-mobile-combat-cluster] [data-mobile-skill="Q"] { right: 116px !important; }
+  [data-mobile-combat-cluster] button[aria-label="Đánh thường (A)"] { bottom: 4px !important; }
+  [data-mobile-combat-cluster] button[aria-label="Đổi mục tiêu"] {
+    right: 71px; width: 44px; height: 44px; padding: 0; border-radius: 9999px;
+  }
+  [data-mobile-combat-cluster] button[aria-label="Đổi mục tiêu"] > span { display: none; }
+  [data-mobile-combat-cluster] button[aria-label="Đổi mục tiêu"] > svg { width: 20px; height: 20px; }
+}
+
+/* Icon-only basic attack on portrait phones; keep its accessible label. */
+@media (orientation: portrait) and (max-width: 767px) {
+  [data-mobile-combat-cluster] button[aria-label="Đánh thường (A)"] > span { display: none; }
+}

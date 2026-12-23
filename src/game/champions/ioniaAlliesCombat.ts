@@ -3,7 +3,7 @@ import {botCrowdControlScale} from '../systems/devBotGear';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { findShenSoloLandingFor, shenSoloRecovery } from '../systems/shenSoloRecall';
 import { beginShenQ, beginShenW, getShenBlade, refreshShenPassive, refundShenEnergy, shenCenter, shenEDamage, shenQDamage, shenQSpeed, shenRefugeProtects, shenRShield, tickShenKit, triggerShenPassive,
-  SHEN_E_TAUNT_SECONDS, SHEN_Q_SLOW_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS, type ShenKitState } from './shenKit';
+  SHEN_E_TAUNT_SECONDS, SHEN_Q_SLOW_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS, type ShenKitState } from './shenKit';
 import type { BridgeAllyId } from '../systems/bridgeEncounter';
 import { canSpendResource, championSkillCost, spendResource } from '../systems/combatResource';
 import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from './ireliaSkillBalance';
@@ -185,10 +185,10 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
     accent: '#818cf8',
     passiveDetail: 'Lá Chắn Kiếm Khí: dùng kỹ năng tạo khiên bằng 25 + 5% máu tối đa trong 2 giây, hồi 10 giây. Kỹ năng tác động lên tướng giúp giảm 4 giây hồi nội tại.',
     skills: [
-      { key: 'Q', name: 'Công Kích Hoàng Hôn', label: 'Kiếm Hồn', icon: SHEN_ICONS.q, detail: 'Kéo Kiếm Hồn về, cường hóa 3 đòn: thêm 4% máu tối đa mục tiêu + 20% Sức mạnh phép. Chỉ mục tiêu bị kiếm xuyên mới chịu 6,5% + 30%; xuyên tướng địch còn tăng tốc đánh. Kẻ địch bị kiếm xuyên chậm 90% trong 0,25 giây.' },
+      { key: 'Q', name: 'Công Kích Hoàng Hôn', label: 'Kiếm Hồn', icon: SHEN_ICONS.q, detail: 'Kéo Kiếm Hồn về, cường hóa 3 đòn: lần lượt thêm 2,5% / 2,5% / 3% máu tối đa mục tiêu + 10% Sức mạnh phép mỗi đòn. Mục tiêu bị kiếm xuyên chịu 3,5% / 3,5% / 4% + 15% Sức mạnh phép mỗi đòn; xuyên tướng địch còn tăng tốc đánh. Kẻ địch bị kiếm xuyên chậm 90% trong 0,25 giây.' },
       { key: 'W', name: 'Bảo Hộ Linh Hồn', label: 'Bảo Hộ', icon: SHEN_ICONS.w, detail: 'Dựng vùng quanh Kiếm Hồn chặn đòn đánh thường cho Shen và đồng minh trong 1,75 giây. Vùng kích hoạt khi đồng minh vào, hoặc sau 2 giây.' },
-      { key: 'E', name: 'Vô Ảnh Bộ', label: 'Vô Ảnh Bộ', icon: SHEN_ICONS.e, detail: 'Lướt thẳng theo hướng đang quay mặt, gây sát thương phép (35 + 9% phần máu tối đa vượt 700 + 15% Sức mạnh phép) và khiêu khích 1,5 giây. Đòn Q cường hóa hoặc E gây sát thương giúp hồi 10 nội năng.' },
-      { key: 'R', name: 'Nhất Thống', label: 'Nhất Thống', icon: SHEN_ICONS.r, detail: 'Tạo khiên cho đồng minh trong 5 giây: 20% máu tối đa + 22% máu đã mất của đồng minh + 5% Sức mạnh phép của Shen. Vận sức 3 giây rồi cùng Kiếm Hồn dịch chuyển đến họ. Khi solo, dịch chuyển đến điểm an toàn xa nhất trên toàn bản đồ hiện tại (xa địch ít nhất 250 px, không vượt cổng khóa) rồi nhận khiên bằng 5% máu tối đa và hồi 15% máu đã mất. Không gây sát thương.' },
+      { key: 'E', name: 'Vô Ảnh Bộ', label: 'Vô Ảnh Bộ', icon: SHEN_ICONS.e, detail: 'Lướt thẳng theo hướng đang quay mặt, gây sát thương phép (35 + 9% phần máu tối đa vượt 700 + 15% Sức mạnh phép) và khiêu khích 1,75 giây. Đòn Q cường hóa hoặc E gây sát thương giúp hồi 10 nội năng.' },
+      { key: 'R', name: 'Nhất Thống', label: 'Nhất Thống', icon: SHEN_ICONS.r, detail: 'Tạo khiên cho đồng minh trong 5 giây: 20% máu tối đa + 22% máu đã mất của đồng minh + 5% Sức mạnh phép của Shen. Vận sức 2,75 giây rồi cùng Kiếm Hồn dịch chuyển đến họ. Khi solo, vận sức 2,5 giây rồi dịch chuyển đến điểm an toàn xa nhất trên toàn bản đồ hiện tại (xa địch ít nhất 250 px, không vượt cổng khóa) rồi nhận khiên bằng 5% máu tối đa và hồi 15% máu đã mất. Không gây sát thương.' },
     ],
   },
   irelia: {
@@ -404,7 +404,7 @@ export function tryBasicAttackAllyChampion(ctx: GameEngineContext): void {
       let dealt = false;
       for (const enemy of hits) {
         if (enemy.dead || ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' && guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual, enemy))) continue;
-        const bonus = shenQDamage(combatTargetMaxHp(enemy), stats.magicPower, state.shenBlade?.hits.has(enemy) ?? false);
+        const bonus = shenQDamage(combatTargetMaxHp(enemy), stats.magicPower, state.shenBlade?.hits.has(enemy) ?? false, state.shenEmpowerStacks);
         dealt = damageEnemy(ctx, enemy, bonus, false, false, 'Q Kiếm Hồn', 'skill', 'magic',
           dead => handleEnemyDeath(ctx, dead), false, { allowRandomCrit: false }) > 0 || dealt;
       }
@@ -683,7 +683,8 @@ export function tryCastAllyChampionSkill(ctx: GameEngineContext, skill: CombatSk
 
     if (skill === 'R') {
       const target = shenPlayerAllies(ctx).sort((a,b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-      const until = ctx.time + SHEN_R_CHANNEL_SECONDS;
+      const channelDuration = target ? SHEN_R_CHANNEL_SECONDS : SHEN_R_SOLO_CHANNEL_SECONDS;
+      const until = ctx.time + channelDuration;
       if (target) {
         grantBridgeAllyShield(target, shenRShield(target,stats.magicPower), SHEN_R_SHIELD_SECONDS, ctx.time);
         state.shenR = {target:target.id,until};
@@ -697,7 +698,7 @@ export function tryCastAllyChampionSkill(ctx: GameEngineContext, skill: CombatSk
       }
       spend();
       p.cdR = getEffectiveCd(ctx, cds.R);
-      state.actionTimer = state.actionDuration = SHEN_R_CHANNEL_SECONDS;
+      state.actionTimer = state.actionDuration = channelDuration;
       state.actionKind = 'r';
       p.vx = 0;
       p.dashingTimer = 0;

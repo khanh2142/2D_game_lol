@@ -101,6 +101,7 @@ import {
   buyIoniaGear,
   finishAreliaIntro,
   getPortalLockReason,
+  hideDevCombatNpcs,
   respawnInVillage,
   travelToRegion,
   tryInteract,
@@ -386,6 +387,7 @@ export class YasuoGameEngine {
   public buyIoniaGear(key: IoniaGear) { return buyIoniaGear(this.state, key); }
 
   public getNpcDialogue(npcId: NpcId, requireNearby = false) {
+    if (hideDevCombatNpcs(this.state)) return null;
     const npc = REGIONS[this.state.save.currentRegion].npcs.find((npc) => npc.id === npcId);
     const p = this.state.player;
     if (!npc || (requireNearby && Math.hypot(npc.x - p.x - p.w/2, npc.y - p.y - p.h) > 112)) return null;
@@ -1438,6 +1440,7 @@ export class YasuoGameEngine {
     const worldState: RenderWorldState = {
       time: this.state.time,
       region,
+      hideNpcs: hideDevCombatNpcs(this.state),
       cameraX: this.state.cameraX,
       cameraY: this.state.cameraY,
       shakeX,

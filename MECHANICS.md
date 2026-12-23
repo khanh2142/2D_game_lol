@@ -91,7 +91,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Vực nguy hiểm | Rơi xuống vực hợp lệ vẫn chết; không tự cứu khỏi mọi vực. |
 | Khóa mục tiêu | Chọn mục tiêu hợp lệ trong vùng nhìn, hiển thị dấu khóa. |
 | Tự đánh | Có thể tự áp sát và đánh liên tục khi bật tùy chọn phù hợp. Di chuyển hoặc dùng chiêu thủ công sẽ hủy lệnh áp sát cũ. |
-| Tương tác trong giao tranh | Khi trận đang bị khóa, không thể mở shop, trò chuyện NPC hoặc đổi vùng; không hiện ô cảnh báo NPC chắn màn hình. |
+| Tương tác trong giao tranh | Khi trận đang bị khóa, không thể mở shop, trò chuyện NPC hoặc đổi vùng; không hiện ô cảnh báo NPC chắn màn hình. Trong Dev, khi đấu bot tướng đang sống và AI bật, toàn bộ NPC tạm ẩn kể cả khi mở bảng Dev; hiện lại khi kết thúc trận. Không đổi dữ liệu NPC. |
 | Di chuyển khi dùng kỹ năng | Tùy kỹ năng: di chuyển tự do, đứng vận, lướt hoặc dịch chuyển. Va chạm địa hình vẫn được xử lý. |
 
 ## 6. Cấp độ, tiến độ và hồi sinh

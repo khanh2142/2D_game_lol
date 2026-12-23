@@ -164,3 +164,12 @@ for (const kind of ['yasuo_bot', 'yone_bot', 'boss_yone', 'boss_azakana', 'boss_
       assert.ok(landed, `${kind} should descend when Karma is underneath`);
     }));
 }
+
+
+test('partially overhanging bodies still belong to their physical support span',()=>{
+  const map=REGIONS.ionia_village,pl=map.platforms[1],w=38;
+  assert.equal(getWalkableSpanAt(map,pl.x+pl.w+w/2-6,pl.y,w)?.maxX,pl.x+pl.w);
+  assert.equal(getWalkableSpanAt(map,pl.x-w/2+6,pl.y,w)?.minX,pl.x);
+  assert.equal(getWalkableSpanAt(map,pl.x+pl.w+w/2-4,pl.y,w),null,'no support at exact non-overlap boundary');
+  assert.equal(getWalkableSpanAt(map,pl.x-w/2+4,pl.y,w),null);
+});

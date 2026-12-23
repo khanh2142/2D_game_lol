@@ -109,7 +109,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
 
   if (collapsed) {
     return (
-      <div className="pointer-events-auto fixed top-20 right-4 z-30 flex items-center gap-2">
+      <div data-dev-collapsed className="pointer-events-auto fixed top-20 right-4 z-30 flex items-center gap-2">
         <button
           type="button"
           onClick={() => {

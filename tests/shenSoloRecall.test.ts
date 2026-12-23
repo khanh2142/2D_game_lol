@@ -70,7 +70,10 @@ test('Shen solo R bot chooses the same farthest landing after its channel',async
     const expected=findShenSoloLandingFor(s,e,0,true);assert.ok(expected);assert.ok(Math.abs(expected.x-e.x)>660);
     updateIonianBot(s,e,b,'shen',.01);assert.equal(b.ionian.cast.move,'r');
     s.time+=.35;updateIonianBot(s,e,b,'shen',.35);assert.ok(b.ionian.visual.shenRBot);
-    s.time+=3;updateIonianBot(s,e,b,'shen',3);
+    assert.ok(Math.abs(b.ionian.visual.shenRBot.until-s.time-2.5)<1e-8);
+    const startX=e.x;
+    s.time+=2.49;updateIonianBot(s,e,b,'shen',2.49);assert.equal(e.x,startX);
+    s.time+=.011;updateIonianBot(s,e,b,'shen',.011);
     assert.equal(e.x,expected.x);assert.equal(e.y+e.h,expected.footY);
     assert.equal(e.onGround,true);assert.equal(e.vx,0);assert.equal(e.vy,0);
   } finally { engine.destroy();soundFX.setMuted(muted);Object.assign(globalThis,{window:previousWindow,Image:previousImage}); }

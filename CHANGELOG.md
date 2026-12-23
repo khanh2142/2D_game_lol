@@ -10,6 +10,16 @@
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
 | :--- | :--- | :--- | :--- |
+| **Cân bằng** | 🟢 **Buff** | **R Shen** | Vận sức solo **3 → 2,5 giây**; cứu đồng đội **3 → 2,75 giây**. Đồng bộ bot, thanh trạng thái, Cầu Gió. Khiên/hồi máu/hồi chiêu không đổi. |
+| **Cân bằng** | 🟢 **Buff** | **E Shen** | Khiêu khích **1,5 → 1,75 giây** trước kháng hiệu ứng. Giữ nguyên damage và hồi chiêu. |
+| **Cân bằng** | 🔴 **Nerf** | **Q Shen (chốt lại)** | Đòn 1–2/đòn 3: thường **2,5/2,5/3%**; xuyên kiếm **3,5/3,5/4%** máu tối đa mục tiêu. AP giữ 10%/15%; hồi chiêu không đổi. |
+| **Cân bằng** | 🔴 **Nerf** | **AP Q Shen** | Hệ số phép mỗi đòn thường **20% → 10%**, xuyên kiếm **30% → 15%**. Giữ mốc theo máu từng đòn mới. |
+| **Cân bằng** | 🔴 **Nerf** | **Q Shen** | Sát thương phép thêm theo từng đòn: thường **4/4/4% → 2,5/3/4%**, xuyên kiếm **6,5/6,5/6,5% → 4,5/5/5,5%** máu tối đa mục tiêu. Giữ AP 20/30%, hồi chiêu và tốc đánh. |
+| **Giao diện / Dev** | 🔵 **Cập nhật** | **Ẩn NPC khi đấu bot** | Ẩn toàn bộ NPC và tương tác khi Dev đấu tướng bot; kể cả mở bảng Dev. Khi kết thúc trận, NPC hiện lại; không đổi nhiệm vụ. |
+| **Sửa lỗi / AI** | 🟠 **Sửa lỗi** | **Bot kẹt mép bậc** | Đồng bộ nhận diện mặt sàn với va chạm thực; khi thân chỉ còn chạm một phần mép, bot vẫn tìm đường xuống/leo bậc. Áp dụng mọi tướng, giữ bảo vệ vực và địa hình. |
+| **Giao diện / Mobile** | 🔵 **Cập nhật** | **Nút đánh thường** | Chỉ hiện icon kiếm trên mobile dọc; giữ vùng bấm 70px, giữ để đánh liên tục. |
+| **Giao diện / Mobile** | 🔵 **Cập nhật** | **Cụm điều khiển sát đáy** | Hạ vòng Q/W/E/R và bình xuống 48px; nút đổi mục tiêu chỉ hiện icon, vùng bấm 44px, không chồng các nút. Chỉ mobile dọc. |
+| **Giao diện / Mobile** | 🔵 **Cập nhật** | **Thu gọn bố cục dọc** | Giảm chữ/padding HUD và nút Dev; joystick, cụm kỹ năng sát hai góc, giữ bố cục và icon cũ, vùng bấm đủ lớn. Không đổi PC hay mobile ngang. |
 | **Hình ảnh & âm thanh** | 🔵 **Cập nhật** | **Shen chạy khi có Q** | Thêm 5 frame cầm Linh Kiếm lúc chạy khi còn cộng dồn Q; tự trở về hoạt ảnh thường khi hết cộng dồn. Nhảy dùng pose trên không của bộ tương ứng. Không đổi tốc độ hoặc chỉ số. |
 | **Hình ảnh & âm thanh** | 🔵 **Cập nhật** | **W Shen tan biến** | Nội suy các frame cuối và giảm độ sáng/độ đục của cả hai lớp trong 0,24 giây cuối, không biến mất đột ngột. Giữ nguyên asset, tâm vòng và thời gian chặn đòn. |
 | **Hình ảnh & âm thanh** | 🔵 **Cập nhật** | **W Shen 2.5D** | Effect vòng linh lực 2.5D mới, tách lớp sau nhân vật và vòng trước chân; tâm cố định, hiện lập tức, không đổi cơ chế. |

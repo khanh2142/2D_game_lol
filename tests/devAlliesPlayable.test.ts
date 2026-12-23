@@ -2,7 +2,7 @@ import { TrialChampionDialog as TRIAL_TEST_DIALOG } from '../src/components/Play
 import type { EnemyEntity } from '../src/game/types';
 import type { GameEngineContext } from '../src/game/systems/context';
 import { findShenSoloLandingFor } from '../src/game/systems/shenSoloRecall';
-import { shenEDamage, shenRShield } from '../src/game/champions/shenKit';
+import { shenEDamage, shenRShield, shenQDamage } from '../src/game/champions/shenKit';
 import { playerSkillChannel } from '../src/game/systems/skillChannel';
 import { getLastBreathTargets } from "../src/game/champions/yasuo";
 import { tryCastYoneSkill, updateYoneCombat } from "../src/game/champions/yoneCombat";
@@ -216,6 +216,11 @@ test('Karma kit: ranged basic bolt, R Mantra empowers Q splash, W delayed stuns,
   });
 });
 
+test('Shen Q damage ramps over three hits in normal and blade-crossed cases',()=>{
+  assert.deepEqual([2,1,0].map(stacks=>shenQDamage(1000,100,false,stacks)),[35,35,40]);
+  assert.deepEqual([2,1,0].map(stacks=>shenQDamage(1000,100,true,stacks)),[50,50,55]);
+});
+
 test('Shen Q crosses only targets on the blade path, and bonus damage is per target', () => withDevEngine((engine,s) => {
   selectDevUnit(s,'shen');
   const p=s.player, dummy=s.enemies[0];
@@ -241,13 +246,18 @@ test('Shen Q crosses only targets on the blade path, and bonus damage is per tar
   tryBasicAttackAllyChampion(s);
   assert.equal(s.allyChampion.shenEmpowerStacks,2);
   const lastHit = () => s.dev.damageLogs.find((x:any)=>x.sourceName.includes('Q Kiếm Hồn'));
-  assert.equal(lastHit().rawDamage, Math.round(65 + ap*.30));
+  assert.equal(lastHit().rawDamage, Math.round(35 + ap*.15));
   assert.equal(p.resource.current,75);
   b.y=p.y;
   p.basicAttackCooldown=0;
   s.enemies=[b];
   tryBasicAttackAllyChampion(s);
-  assert.equal(lastHit().rawDamage, Math.round(40 + ap*.20));
+  assert.equal(lastHit().rawDamage, Math.round(25 + ap*.10));
+  p.basicAttackCooldown=0;
+  s.enemies=[a];
+  tryBasicAttackAllyChampion(s);
+  assert.equal(s.allyChampion.shenEmpowerStacks,0);
+  assert.equal(lastHit().rawDamage, Math.round(40 + ap*.15));
 }));
 
 test('Shen W only blocks basic attacks in the blade zone, and E taunts without knocking up', () => withDevEngine((_engine,s) => {
@@ -263,7 +273,7 @@ test('Shen W only blocks basic attacks in the blade zone, and E taunts without k
   tryCastAllyChampionSkill(s,'E');
   assert.ok(p.dashingTimer > 0);
   updateAllyChampionCombat(s,1/60);
-  assert.equal(e.shenTauntedUntil,s.time+1.5);
+  assert.equal(e.shenTauntedUntil,s.time+1.75);
   assert.equal(e.airborneTimer,0);
   assert.equal(p.resource.current,before-40+10);
   const ap = computeChampionStats(s.save.level,'shen',s.save.ioniaGear).magicPower;
@@ -311,6 +321,8 @@ test('Shen E magic scales by 15% AP for player and bot', () => withDevEngine((en
   assert.equal(log.rawDamage,189);
   assert.match(log.note,/Sau kháng phép/);
   assert.equal(s.shenTaunt.uid,e.uid);
+  assert.equal(s.shenTaunt.maxDuration,1.75);
+  assert.equal(s.shenTaunt.until,s.time+1.75);
 }));
 
 test('Shen taunt forces an ordinary monster to turn and basic attack', () => withDevEngine((_engine,s) => {
@@ -322,7 +334,7 @@ test('Shen taunt forces an ordinary monster to turn and basic attack', () => wit
   Object.assign(s.dev,{enemyAiActive:true,panelOpen:false});
   tryCastAllyChampionSkill(s,'E');
   updateAllyChampionCombat(s,1/60);
-  assert.equal(e.shenTauntedUntil,s.time+1.5);
+  assert.equal(e.shenTauntedUntil,s.time+1.75);
   updateEnemies(s,1/60);
   assert.equal(e.facing,-1);
   assert.equal(e.aiState,'recover');
@@ -348,8 +360,9 @@ test('Shen R prefers allied support and teleports after a real channel', () => w
   assert.equal(allies.karma.barrier?.amount,shenRShield(allies.karma,ap));
   assert.equal(shenRShield({hp:500,maxHp:2000},100),735);
   assert.equal(playerSkillChannel(s)?.skill,'R Shen');
-  s.time+=2.99;
-  updateAllyChampionCombat(s,2.99);
+  assert.equal(s.allyChampion.shenR.until-s.time,2.75);
+  s.time+=2.74;
+  updateAllyChampionCombat(s,2.74);
   assert.equal(p.x,x);
   s.time+=.01;
   updateAllyChampionCombat(s,.01);
@@ -374,9 +387,13 @@ test('Shen solo R rechecks a safe landing and heals only on successful arrival',
   assert.equal(p.hp,1000);
   assert.equal(s.yone.shield,0);
   assert.equal(p.x,from);
-  s.time+=3;
+  assert.equal(s.allyChampion.shenR.until-s.time,2.5);
+  s.time+=2.49;
+  updateAllyChampionCombat(s,2.49);
+  assert.equal(p.x,from);
+  s.time+=.01;
   p.vy=560;
-  updateAllyChampionCombat(s,3);
+  updateAllyChampionCombat(s,.01);
   assert.ok(Math.abs(p.x-from)>660,'whole-map self R exceeds its old range');
   assert.equal(p.hp,1150);
   assert.equal(s.yone.shield,100);
@@ -397,8 +414,8 @@ test('Shen solo R aborts without a free heal or cooldown when enemies occupy eve
   tryCastAllyChampionSkill(s,'R');
   assert.ok(p.cdR>0);
   s.enemies=REGIONS.ionia_village.platforms.flatMap(platform=>Array.from({length:Math.ceil(platform.w/60)+1},(_,i)=>({...seed,isDummy:false,dead:false,hp:100,x:platform.x+i*60,y:platform.y-p.h})));
-  s.time+=3;
-  updateAllyChampionCombat(s,3);
+  s.time+=2.5;
+  updateAllyChampionCombat(s,2.5);
   assert.equal(p.hp,1000);
   assert.equal(p.x,640);
   assert.equal(s.yone.shield,0);
@@ -3453,23 +3470,24 @@ test('Shen Q uses the finite displayed training HP, leaves dummy immortal and lo
  p.basicAttackCooldown=0;
  tryBasicAttackAllyChampion(s);
  const hit=s.dev.damageLogs.find((x:any)=>x.sourceName.includes('Q Kiếm Hồn'));
- assert.equal(hit.rawDamage,Math.round(e.dummyHealth.maxHp*.065+ap*.3));
+ assert.equal(hit.rawDamage,Math.round(e.dummyHealth.maxHp*.035+ap*.15));
  assert.ok(Number.isFinite(hit.finalDamage));
  assert.ok(Number.isFinite(s.dev.totalDamageDealt));
  assert.equal(e.hp,Infinity);assert.ok(!e.dead);
  assert.equal(damageEnemy(s,e,Infinity,false,false),0);
  assert.ok(Number.isFinite(s.dev.totalDamageDealt));
 }));
-test('Shen R status bar counts down from 3 seconds and clears immediately when interrupted',()=>withDevEngine((engine,s)=>{
+test('Shen R status bar counts down from 2.5 seconds and clears immediately when interrupted',()=>withDevEngine((engine,s)=>{
  selectDevUnit(s,'shen');s.enemies=[];
  Object.assign(window,{matchMedia:()=>({matches:false})});
  engine.triggerSkillFromUi('R');
  assert.ok(s.allyChampion.shenR);
  const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as ComponentProps<typeof GameHud>));
- assert.equal(buildHudSnapshot(s).allyChampion?.shenRRemaining,3);
- assert.match(render(),/Shen đang vận R[\s\S]*?data-status-countdown=""[^>]*>3,0<\/span>/);
+ assert.equal(buildHudSnapshot(s).allyChampion?.shenRRemaining,2.5);
+ assert.equal(buildHudSnapshot(s).allyChampion?.shenRMaxDuration,2.5);
+ assert.match(render(),/Shen đang vận R[\s\S]*?data-status-countdown=""[^>]*>2,5<\/span>/);
  s.time+=1.4;
- assert.match(render(),/Shen đang vận R[\s\S]*?data-status-countdown=""[^>]*>1,6<\/span>/);
+ assert.match(render(),/Shen đang vận R[\s\S]*?data-status-countdown=""[^>]*>1,1<\/span>/);
  s.duelStunTimer=.5;updateAllyChampionCombat(s,.01);
  assert.equal(buildHudSnapshot(s).allyChampion?.shenRRemaining,undefined);
  assert.doesNotMatch(render(),/Shen đang vận R/);
@@ -3708,3 +3726,22 @@ test('Yone Q3 turns toward the locked target only after hitting it and finishing
    assert.ok(p.x>e.x);
  });
 });
+
+
+for(const [kind,hz,dir] of [['irelia_bot',60,1],['irelia_bot',25,-1],['yasuo_bot',60,1],['yone_bot',60,-1],['shen_bot',60,1],['karma_bot',60,-1],['zed_bot',60,1]] as const){
+  test(`Dev ${kind} escapes the partially supported platform edge at ${hz} Hz (dir ${dir})`,()=>withDevEngine((engine,s)=>{
+    engine.selectDevUnit('shen');
+    engine.selectDevUnit(kind);
+    engine.setDevPanelOpen(false);
+    const e=s.enemies.find((x:any)=>x.kind===kind),p=s.player,map=REGIONS.ionia_village;
+    assert.ok(e?.bot);
+    const platform=map.platforms[1];
+    const edge=dir>0?platform.x+platform.w:platform.x;
+    const x=edge+dir*(e.w/2-6);
+    Object.assign(e,{x:x-e.w/2,y:platform.y-e.h,vx:0,vy:0,onGround:true});
+    Object.assign(p,{x:x-p.w/2,y:map.groundY-p.h,vx:0,vy:0,onGround:true});
+    let landed=false;
+    for(let i=0;i<4*hz;i++){engine.update(1/hz);if(e.onGround&&Math.abs(e.y+e.h-map.groundY)<.01){landed=true;break;}}
+    assert.ok(landed,`bot stayed at ${e.x+e.w/2}, ${e.y+e.h}`);
+  }));
+}

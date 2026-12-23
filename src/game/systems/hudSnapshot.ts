@@ -6,7 +6,7 @@ import { MANA_POTION_BASE_HEAL_PERCENT } from './bagItems';
 import { BORDER_REGION, BORDER_FINISHED, BORDER_PATROL_COUNT, cleanBorderWaveKills } from './borderSkirmish';
 import { metTrialChampions } from './championTrial';
 import { BRIDGE_INTEGRITY_MAX } from './bridgeBossPhases';
-import { SHEN_PASSIVE_COOLDOWN, SHEN_E_TAUNT_SECONDS, shenQSpeed } from '../champions/shenKit';
+import { SHEN_PASSIVE_COOLDOWN, SHEN_E_TAUNT_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, shenQSpeed } from '../champions/shenKit';
 import { snapshotResource } from './combatResource';
 import { isChampionTarget } from './targetKind';
 import { ireliaPassiveAttackBonus, ireliaPassiveAttackSpeedMultiplier } from '../champions/ireliaPassive';
@@ -193,6 +193,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           markedByETimer: activeBossEntity.markedByETimer,
           tauntRemaining:Math.max(0,(activeBossEntity.shenTauntedUntil??0)-ctx.time),
           tauntMaxDuration:activeBossEntity.shenTauntMaxDuration??SHEN_E_TAUNT_SECONDS,
+          shenRMaxDuration: activeBossEntity.bot?.ionian?.visual.shenRBot?.soloRoll !== undefined ? SHEN_R_SOLO_CHANNEL_SECONDS : SHEN_R_CHANNEL_SECONDS,
           shenRRemaining: activeBossEntity.bot?.champion === 'shen' && activeBossEntity.bot.ionian?.visual.shenRBot ? Math.max(0,activeBossEntity.bot.ionian.visual.shenRBot.until-ctx.time) : undefined,
           stunRemaining: isStunned(activeBossEntity) ? Math.max(0, activeBossEntity.stunTimer ?? 0,
             activeBossEntity.stunnedUntilLanding ? activeBossEntity.suspendedTimer : 0) : 0,
@@ -225,6 +226,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
       ireliaPassiveRemaining: ireliaStacks > 0 ? ctx.allyChampion.ireliaPassiveRemaining : undefined,
       ireliaWHoldRemaining: champion === 'irelia' && ctx.allyChampion.ireliaWHold !== undefined ? ctx.allyChampion.actionTimer : undefined,
       shenEmpowerStacks: ctx.allyChampion.shenEmpowerStacks,
+      shenRMaxDuration: ctx.allyChampion.shenR?.soloRoll !== undefined ? SHEN_R_SOLO_CHANNEL_SECONDS : SHEN_R_CHANNEL_SECONDS,
       shenRRemaining: champion === 'shen' && ctx.allyChampion.shenR ? Math.max(0,ctx.allyChampion.shenR.until-ctx.time) : undefined,
       shenDomeTimer: ctx.allyChampion.shenDomeTimer,
       moveBoostTimer: ctx.allyChampion.moveBoostTimer,

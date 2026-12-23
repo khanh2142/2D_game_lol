@@ -72,7 +72,14 @@ export function getWalkableSpanAt(
     }
   }
 
-  const hit = merged.find((seg) => centerX >= seg.minX - 6 && centerX <= seg.maxX + 6);
+  // Match the landing collision: feet can be supported even when the center
+  // is beyond the edge. Prefer the span with the largest actual overlap.
+  const left = centerX - bodyWidth / 2;
+  const right = centerX + bodyWidth / 2;
+  const overlap = (seg: {minX:number;maxX:number}) =>
+    Math.min(right, seg.maxX - 4) - Math.max(left, seg.minX + 4);
+  const hit = merged.filter(seg => overlap(seg) > 0)
+    .sort((a,b) => overlap(b) - overlap(a))[0];
   if (!hit) return null;
 
   return makeSpan(region, hit.minX, hit.maxX, hit.y, bodyWidth);

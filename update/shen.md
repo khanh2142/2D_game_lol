@@ -4,6 +4,11 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 23/12/2026 | Bản vá | 🟢 **Buff** | **R** | Solo **3 → 2,5s**, đồng đội **3 → 2,75s**. Giữ cơ chế điểm đáp, khiên và hồi máu. |
+| 23/12/2026 | Bản vá | 🟢 **Buff** | **E** | Khiêu khích **1,5 → 1,75 giây** cho cả player/bot. Không đổi sát thương hoặc hồi chiêu. |
+| 23/12/2026 | Bản vá | 🔴 **Nerf** | **Q (chốt lại)** | Hai đòn đầu **2,5%** thường hoặc **3,5%** xuyên kiếm; đòn cuối **3%** thường hoặc **4%** xuyên kiếm. AP 10%/15%, hồi chiêu 4,2 giây. |
+| 23/12/2026 | Bản vá | 🔴 **Nerf** | **AP Q** | Hệ số phép mỗi đòn thường **20% → 10%**, xuyên kiếm **30% → 15%**. Giữ mốc máu theo thứ tự 2,5/3/4% hoặc 4,5/5/5,5% và hồi chiêu. |
+| 23/12/2026 | Bản vá | 🔴 **Nerf** | **Q** | Ba đòn thêm lần lượt **2,5/3/4%** máu tối đa mục tiêu, hoặc **4,5/5/5,5%** nếu bị kiếm xuyên; trước đây 4% hoặc 6,5% mỗi đòn. Giữ AP 20/30% mỗi đòn và hồi chiêu 4,2 giây. Player, bot và đồng minh dùng chung. |
 | 23/12/2026 | Bản vá | 🔵 **Cập nhật** | **Chạy Q** | Thêm 5 frame chạy cầm Linh Kiếm WebP lossless, dùng chung player/bot/Dev. |
 | 23/12/2026 | Bản vá | 🔵 **Cập nhật** | **W** | Tan biến mượt trong 0,24 giây cuối với frame trung gian, không đổi model/asset hoặc cơ chế. |
 | 23/12/2026 | Bản vá | 🔵 **Cập nhật** | **W 2.5D** | Vòng mới WebP lossless, lớp sau lưng và lớp trước chân nhân vật. Không đổi cơ chế. |

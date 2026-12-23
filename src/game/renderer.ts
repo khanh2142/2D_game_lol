@@ -129,6 +129,7 @@ export interface RenderPlayerState {
 export interface RenderWorldState {
   time: number;
   region: RegionDef;
+  hideNpcs?: boolean;
   cameraX: number;
   cameraY: number;
   shakeX: number;
@@ -265,7 +266,7 @@ export function renderGameWorld(
     drawPortal(ctx, portal, time, world.portalLockReason(portal));
   }
 
-  for (const npc of region.npcs) {
+  for (const npc of world.hideNpcs ? [] : region.npcs) {
     const playerX = world.player.x + world.player.w / 2;
     if ((region.id !== 'ionia_village' && npc.id!=='temple_shen' && npc.id!=='border_irelia') || !drawVillageShopkeeper(ctx, npc, playerX, time)) drawNpc(ctx, npc, time, playerX);
   }

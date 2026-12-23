@@ -131,7 +131,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                   )}
                   {activeBoss.champion === 'shen' && (activeBoss.shenRRemaining ?? 0) > 0 && (
                     <TimedStatusIcon src={SHEN_ICONS.r} remaining={activeBoss.shenRRemaining!}
-                      maxDuration={SHEN_R_CHANNEL_SECONDS} title="Shen địch đang vận R"
+                      maxDuration={activeBoss.shenRMaxDuration??SHEN_R_CHANNEL_SECONDS} title="Shen địch đang vận R"
                       description="Vận sức Nhất Thống để dịch chuyển." borderClass="border-violet-300/80" precision={1} />
                   )}
                   {activeBoss.markedByETimer > 0 && (
@@ -206,7 +206,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       <div className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex items-start justify-between gap-2 sm:gap-3">
         {/* Top-Left: Champion Portrait & Meters */}
         <div className="flex shrink-0 flex-col items-stretch gap-1" data-player-hud-stack>
-        <div className="flex shrink-0 items-center gap-2 bg-[#090f1c]/88 border border-slate-700/80 p-2">
+        <div data-compact-player className="flex shrink-0 items-center gap-2 bg-[#090f1c]/88 border border-slate-700/80 p-2">
           <div className="flex shrink-0 flex-col items-center gap-0.5">
             <button
               type="button"
@@ -283,7 +283,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               )}
               {shenRRemaining > 0 && (
                 <TimedStatusIcon src={SHEN_ICONS.r} remaining={shenRRemaining}
-                  maxDuration={SHEN_R_CHANNEL_SECONDS} title="Shen đang vận R"
+                  maxDuration={hud.allyChampion?.shenRMaxDuration??SHEN_R_CHANNEL_SECONDS} title="Shen đang vận R"
                   description="Vận sức Nhất Thống để dịch chuyển." borderClass="border-violet-300/80" precision={1} />
               )}
               {mantraActive && (
@@ -342,7 +342,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         </div>
 
         {/* Top-Right: Utility Buttons and Quest List */}
-        <div className="pointer-events-auto flex min-w-0 flex-col items-end gap-2">
+        <div data-compact-utility className="pointer-events-auto flex min-w-0 flex-col items-end gap-2">
           <div className="flex flex-wrap items-center justify-end gap-1.5 sm:flex-nowrap sm:gap-2">
           <button
             type="button"
@@ -381,7 +381,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       )}
 
       {/* Bottom Anchored Controls & Prompts (never pushed off-screen by top HUD height) */}
-      <div className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex flex-col items-center gap-2">
+      <div data-bottom-hud className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex flex-col items-center gap-2">
         {hud.openingHint && !hud.nearbyPrompt && (
           <div className="max-w-xs border border-teal-700/75 bg-[#090f1c]/92 px-3 py-1.5 text-center text-[11px] leading-snug text-slate-100 sm:max-w-md sm:py-2 sm:text-xs sm:[@media(max-height:480px)]:mb-0 sm:[@media(max-height:480px)]:pointer-events-none sm:[@media(max-height:480px)]:fixed sm:[@media(max-height:480px)]:bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:[@media(max-height:480px)]:left-1/2 sm:[@media(max-height:480px)]:-translate-x-1/2 sm:[@media(max-height:480px)]:max-w-[min(320px,calc(100vw-380px))]" aria-live="polite">
             {hud.openingHint}
@@ -458,7 +458,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           const rLock = mantraLock ?? resourceLock(rCost);
           if (showTouchControls) {
             return (
-              <div className="flex w-full items-end justify-between gap-2">
+              <div data-touch-control-row className="flex w-full items-end justify-between gap-2">
                 {/* Left thumb zone: joystick (drag left/right, swipe up to jump, pull down + Jump to drop) */}
                 <MobileMovePad isYone={isYone} onTouchKey={onTouchKey} />
 
@@ -647,7 +647,7 @@ function VitalCaption({ label, value, boss = false, color }: {
   color?: string;
 }) {
   return (
-    <div className={`flex items-center justify-between font-mono-num ${boss
+    <div data-vital-caption className={`flex items-center justify-between font-mono-num ${boss
       ? 'gap-2 text-[11px] font-semibold text-rose-200'
       : 'gap-1 text-[10px] font-medium text-slate-200'}`} style={color ? { color } : undefined}>
       <span>{label}</span>

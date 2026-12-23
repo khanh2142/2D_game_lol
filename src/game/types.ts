@@ -483,6 +483,7 @@ export interface HudSnapshot {
     tauntRemaining?: number;
     tauntMaxDuration?: number;
     shenRRemaining?: number;
+    shenRMaxDuration?: number;
     crowdControl: 'airborne' | 'stunned' | 'suspended' | null;
     stunRemaining?: number;
     airborneRemaining?: number;
@@ -515,6 +516,7 @@ export interface HudSnapshot {
     ireliaPassiveRemaining?: number;
     shenEmpowerStacks: number;
     shenRRemaining?: number;
+    shenRMaxDuration?: number;
     shenDomeTimer: number;
     moveBoostTimer: number;
     actionTimer: number;

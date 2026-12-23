@@ -4,7 +4,7 @@ import {crowdControlScale} from '../systems/bootEffects';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { findShenSoloLandingFor, shenSoloRecovery } from '../systems/shenSoloRecall';
 import { beginShenQ, beginShenW, shenCenter, shenEDamage, shenQDamage, shenQSpeed, shenRShield, shenRefugeProtects, tickShenKit, refundShenEnergy, refreshShenPassive,
-   triggerShenPassive, SHEN_Q_SLOW_SECONDS, SHEN_E_TAUNT_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS } from './shenKit';
+   triggerShenPassive, SHEN_Q_SLOW_SECONDS, SHEN_E_TAUNT_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS } from './shenKit';
 import { canSpendResource, championSkillCost, spendResource } from '../systems/combatResource';
 import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from './ireliaSkillBalance';
 import { IRELIA_R_BLADE_LAYOUT, IRELIA_R_FLIGHT_SECONDS, IRELIA_R_FLIGHT_SPEED, newIreliaRVolleyVisual } from '../systems/ireliaRVisual';
@@ -465,11 +465,11 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
           ctx.hudVitalDirty = true;
         } else {
           const soloRoll = 0; // Solo R always chooses the farthest safe landing.
-          if (findShenSoloLandingFor(ctx,e,soloRoll,true)) v.shenRBot = {until:ctx.time+SHEN_R_CHANNEL_SECONDS,soloRoll};
+          if (findShenSoloLandingFor(ctx,e,soloRoll,true)) v.shenRBot = {until:ctx.time+SHEN_R_SOLO_CHANNEL_SECONDS,soloRoll};
           else cd.r = 0;
         }
         if (v.shenRBot) {
-          v.actionTimer = v.actionDuration = SHEN_R_CHANNEL_SECONDS;
+          v.actionTimer = v.actionDuration = v.shenRBot.soloRoll !== undefined ? SHEN_R_SOLO_CHANNEL_SECONDS : SHEN_R_CHANNEL_SECONDS;
           v.actionKind = 'r';
         }
       }
@@ -497,7 +497,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         if (empowered) v.shenEmpowerStacks--;
         const dealt = hit(.85, false, 100, 62);
         if (empowered && dealt !== null && !shenRefugeProtects(ctx.allyChampion,p)) {
-          const bonus = shenQDamage(p.maxHp,ap,v.shenBlade?.hits.has(p) ?? false);
+          const bonus = shenQDamage(p.maxHp,ap,v.shenBlade?.hits.has(p) ?? false,v.shenEmpowerStacks);
           const extra = damageDevBotPlayer(ctx,e,bonus,'skill',e.name+' · Q Kiếm Hồn','normal','magic',false,true);
           if ((extra ?? 0) > 0) refundShenEnergy(e.resource);
         }

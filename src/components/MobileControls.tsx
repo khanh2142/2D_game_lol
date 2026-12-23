@@ -189,6 +189,7 @@ export const MobileMovePad: React.FC<MovePadProps> = ({ isYone, onTouchKey }) =>
     >
       <div
         ref={padRef}
+        data-touch-joystick
         role="application"
         aria-label="Cần di chuyển: kéo trái hoặc phải để chạy, vuốt lên để nhảy, kéo xuống để tụt bậc"
         title="Trái/Phải: di chuyển · Vuốt lên: nhảy · Kéo xuống: xuống bục"
@@ -378,6 +379,7 @@ const RadialSkillButton: React.FC<{ skill: RadialSkillConfig }> = ({ skill }) =>
   return (
     <div
       className="absolute"
+      data-mobile-skill={skill.hotkey}
       style={{ right: skill.right, bottom: skill.bottom, width: skill.size, height: skill.size }}
     >
       <button
@@ -497,7 +499,7 @@ export const WildRiftCombatCluster: React.FC<WildRiftCombatClusterProps> = ({
   onTouchKey,
 }) => {
   return (
-    <div className="relative h-[214px] w-[208px] shrink-0 select-none touch-none">
+    <div data-mobile-combat-cluster className="relative h-[214px] w-[208px] shrink-0 select-none touch-none">
       {/* Radial skills (Q, W, E, R) + HP potion (1) positioned tightly around Attack like Wild Rift */}
       {skills.map((skill) => (
         <RadialSkillButton key={skill.hotkey} skill={{...skill,bottom:skill.bottom+48}} />

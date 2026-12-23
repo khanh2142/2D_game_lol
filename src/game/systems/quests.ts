@@ -133,8 +133,15 @@ export function getBossTravelLockReason(ctx: GameEngineContext): string | undefi
   return enemy ? `Đang giao chiến với ${enemy.name}. Hạ ${enemy.isBoss ? 'boss' : 'bot tướng'} để chuyển vùng.` : undefined;
 }
 
+/** A selected live Dev champion duel starts when enemy AI is enabled. The
+ * Dev panel only pauses the duel; NPCs stay hidden until it really ends. */
+export function hideDevCombatNpcs(ctx: GameEngineContext): boolean {
+  return ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
+    ctx.enemies.some(e => !!e.bot && !e.isDummy && !e.dead && e.hp > 0);
+}
+
 function getNpcCombatLockReason(ctx: GameEngineContext): string | undefined {
-  return getActiveEncounter(ctx) ? 'Đang giao chiến. Không thể nói chuyện hay mở cửa hàng NPC.' : undefined;
+  return hideDevCombatNpcs(ctx) || getActiveEncounter(ctx) ? 'Đang giao chiến. Không thể nói chuyện hay mở cửa hàng NPC.' : undefined;
 }
 
 function completeStarterQuest(ctx:GameEngineContext,q:StarterQuest):boolean {

@@ -232,7 +232,7 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
         if(move==='w'){beginShenW(v,bridgeAllyBox(a),party().map(t=>t.body));shenPassive();}
         if(move==='r'&&c.recipient){const t=party().find(q=>q.id===c.recipient);if(t){a.x=clamp(t.body.x+t.body.w/2-face*44,a);v.shenBlade={x:a.x,y:a.y+a.h/2,hits:new Set()};shenPassive();}}
         if(move==='e'&&reach(176)){a.x=clamp(bx+face*32,a);if(damage(shenEDamage(a.maxHp,ap),'magic','E VÔ ẢNH BỘ')>0)refundShenEnergy(brain.resource);shenPassive();}
-        if(move==='basic'&&hit(atk*.85,'physical','ĐÁNH THƯỜNG',100)>0&&v.shenEmpowerStacks>0){v.shenEmpowerStacks--;damage(Math.min(42,shenQDamage(boss.maxHp,ap,v.shenQStrong??false)),'magic','Q KIẾM HỒN');refundShenEnergy(brain.resource);}
+        if(move==='basic'&&hit(atk*.85,'physical','ĐÁNH THƯỜNG',100)>0&&v.shenEmpowerStacks>0){v.shenEmpowerStacks--;damage(Math.min(42,shenQDamage(boss.maxHp,ap,v.shenQStrong??false,v.shenEmpowerStacks)),'magic','Q KIẾM HỒN');refundShenEnergy(brain.resource);}
       }else{
         const mantra=c.mantra&&v.karmaMantra;
         if(mantra){v.karmaMantra=false;v.karmaMantraTimer=0;cd.r=getAllyChampionCooldowns(id,level).R;}
