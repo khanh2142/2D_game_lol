@@ -1,5 +1,6 @@
 import { cleanStarterQuestIds, ownsStarterQuestItem, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestDone, starterQuestForItem, starterQuestForNpc, type StarterQuest } from './starterQuests';
 import { recordQuestAcceptance, recordQuestCompletion } from './questJournal';
+import { getExpToNext } from './experienceCurve';
 import {getCampaignEnemyBaseLevel} from './encounterBalance';
 import {DEV_POTION_STOCK} from './devBotGear';
 import {grantBootKill} from './bootEffects';
@@ -230,7 +231,7 @@ export function canOpenHayunShop(ctx: GameEngineContext): boolean {
 }
 
 export function buyTrialCard(_ctx: GameEngineContext): { ok: boolean; message: string } {
-  return {ok:false,message:'Thẻ Thử Tướng không còn bán trong cửa hàng.'};
+  return {ok:false,message:'Thẻ Biến Đổi Champion chỉ nhận khi thắng Atakhan.'};
 }
 
 export function canOpenAreliaShop(ctx: GameEngineContext): boolean {
@@ -315,6 +316,13 @@ export function travelToRegion(ctx: GameEngineContext, regionId: RegionId): bool
   }
   soundFX.playPortal();
   ctx.loadRegion(regionId);
+  // World-map teleport only; walking through portals calls loadRegion directly.
+  if (regionId === 'ionia_village' && current !== regionId && ctx.player.hp > 0) {
+    const p = ctx.player;
+    p.hp = p.maxHp;
+    if (p.resource?.kind === 'mana' || p.resource?.kind === 'energy') p.resource.current = p.resource.max;
+    ctx.emitHud();
+  }
   ctx.showBanner(
     regionId === 'ionia_village' && !ctx.save.firstPotionGranted
       ? 'Làng Cổ Ionia · Gặp Karma để nhận Bình máu Poro đầu tiên'
@@ -382,6 +390,7 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
     return {ok:true,message:equip?(previous?`Đã đổi trang bị; ${IONIA_GEAR[previous].title} về ba lô.`:'Đã trang bị.'):'Đã gỡ vào ba lô.'};
   }
   if (action==='drop') {
+    if(item==='trial')return {ok:false,message:'Không thể vứt Thẻ Biến Đổi Champion.'};
     const p=ctx.player,region=REGIONS[ctx.save.currentRegion], x=p.x+p.w/2;
     const span=getWalkableSpanAt(region,x,p.y+p.h,p.w);
     if (!p.onGround||!span) return {ok:false,message:'Hãy đứng trên sàn rồi thả vật phẩm.'};
@@ -394,7 +403,6 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
       if(item==='darkSeal')loseDarkSealStacks(ctx.save);
     } else if (item==='hp' && ctx.save.hpPotions>0) {shopPrice=spendShopStockPrice(ctx.save,item);shopPurchased=shopPrice!==undefined;ctx.save.hpPotions--;}
     else if (item==='mp' && (ctx.save.manaPotions??0)>0) {shopPrice=spendShopStockPrice(ctx.save,item);shopPurchased=shopPrice!==undefined;ctx.save.manaPotions=(ctx.save.manaPotions??0)-1;}
-    else if (item==='trial' && (ctx.save.trialCards??0)>0) {shopPrice=spendShopStockPrice(ctx.save,item);shopPurchased=shopPrice!==undefined;ctx.save.trialCards=(ctx.save.trialCards??0)-1;}
     else return {ok:false,message:'Không có vật phẩm.'};
     const at=Math.max(span.minCenter,Math.min(span.maxCenter,x+p.facing*25));
     (ctx.save.bagDrops??=[]).push({item,regionId:region.id,x:at,y:span.y,shopPurchased,...(shopPrice!==undefined?{shopPrice}:{})});
@@ -426,7 +434,7 @@ export function pickUpBagDrop(ctx:GameEngineContext):boolean {
     if(d.shopPurchased)markShopPurchase(ctx.save,item,d.shopPrice??shopOriginalPrice(item));
     ctx.save.hpPotions++;
   } else if (item==='trial') {
-    if ((ctx.save.trialCards??0)>=TRIAL_CAPACITY) return false;
+    if (ctx.save.campaignChampion || (ctx.save.trialCards??0)>=TRIAL_CAPACITY) return false;
     if(d.shopPurchased)markShopPurchase(ctx.save,item,d.shopPrice??shopOriginalPrice(item));
     ctx.save.trialCards=(ctx.save.trialCards??0)+1;
   } else {
@@ -604,7 +612,7 @@ export function grantExp(ctx: GameEngineContext, amount: number): void {
   while (ctx.save.exp >= ctx.save.expToNext) {
     ctx.save.exp -= ctx.save.expToNext;
     ctx.save.level += 1;
-    ctx.save.expToNext = Math.round(ctx.save.expToNext * 1.38 + 40);
+    ctx.save.expToNext = getExpToNext(ctx.save.level,Boolean(ctx.save.campaignChampion));
     ctx.recalcPlayerStats();
     soundFX.playLevelUp();
     spawnFloatingText(ctx, ctx.player.x + ctx.player.w / 2, ctx.player.y - 42, `LÊN CẤP ${ctx.save.level}!`, '#fde047', 1.35);

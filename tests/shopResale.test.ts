@@ -9,7 +9,7 @@ import {REGIONS} from '../src/game/worldData';
 
 test('common resale uses one third of original unit price, rounding down, and free gift is not saleable',()=>{
   assert.equal(shopSellPrice('hp'),11);assert.equal(shopSellPrice('mp'),13);
-  assert.equal(shopSellPrice('doran'),150);assert.equal(shopSellPrice('trial'),200);assert.equal(shopSellPrice('doranRing'),150);assert.equal(shopSellPrice('doranBlade'),150);
+  assert.equal(shopSellPrice('doran'),150);assert.equal(shopSellPrice('trial'),0);assert.equal(shopSellPrice('doranRing'),150);assert.equal(shopSellPrice('doranBlade'),150);
   const s=createInitialSave();grantFirstPoroPotions(s);assert.deepEqual(listShopSales(s),[]);
   markShopPurchase(s,'hp');s.hpPotions++;
   markShopPurchase(s,'hp');s.hpPotions++;
@@ -78,7 +78,7 @@ test('all merchants expose a sale tab; Doran appears for purchase only in Shen s
     assert.match(html,/data-merchant-layout="responsive"/);
     assert.match(html,/data-shop-grid="buy"/);
     assert.match(html,/grid-cols-4/);
-    const expected=activeModal==='NPC_SHEN'?['doran','doranHelmet']:activeModal==='NPC_IRELIA'?['doranBlade','scythe']:activeModal==='NPC_HAYUN'?['boots']:['hp','mp','doranRing','darkSeal'];
+    const expected=activeModal==='NPC_SHEN'?['doran','doranHelmet']:activeModal==='NPC_IRELIA'?['doranBlade','scythe']:activeModal==='NPC_HAYUN'?['boots','bootsGlutton','bootsInsight','bootsAgility','bootsImmortal','bootsSilver']:['hp','mp','doranRing','darkSeal'];
     assert.deepEqual([...html.matchAll(/data-shop-item="([^"]+)"/g)].map(m=>m[1]),expected);
     if(activeModal==='NPC_SHEN')assert.match(html,/Khiên Doran/);
     else assert.doesNotMatch(html,/Khiên Doran/);

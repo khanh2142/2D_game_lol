@@ -99,7 +99,7 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     assert.ok(state.drops.some((drop: { kind: string }) => drop.kind === 'gold'));
     updateRespawns(state, 80);
     assert.equal(state.enemies.filter((enemy: typeof target) => !enemy.dead).length, 4, 'first-wave mobs never respawn');
-    assert.equal(state.save.level, 2, 'two bridge kills are not enough');
+    assert.equal(state.save.level, 3, '10% lower EXP reaches level 3 after two bridge kills (all six still required)');
     engine.loadRegion('wasteland_prologue');
     engine.loadRegion('ionia_bridge');
     const bridgeEnemies = state.enemies;
@@ -109,7 +109,7 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     state.enemies = [];
     walkUntil(exit.x - p.w / 2 - 25);
     state.enemies = bridgeEnemies;
-    assert.match(getNearbyInteraction(state).prompt!, /Cần cấp 3.*hiện cấp 2/);
+    assert.match(getNearbyInteraction(state).prompt!, /Dọn quái trên cầu \(còn 4\)/);
     handleEnemyDeath(state, bridgeEnemies[0]);
     assert.equal(state.save.level, 3);
     assert.match(getNearbyInteraction(state).prompt!, /còn 3/);
@@ -198,10 +198,13 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     const beforeReward = { gold:state.save.gold, exp:state.save.exp, level:state.save.level, next:state.save.expToNext };
     for (let tick = 0; tick < Math.ceil((ATAKHAN_OUTRO_SEC + .1) / dt); tick++) engine.update(dt);
     assert.equal(state.save.bridgeAtakhanCleared, true);
+    assert.equal(state.save.trialCards,1);
+    assert.equal(state.save.championTransformGranted,true);
     assert.equal(state.save.gold,beforeReward.gold + BRIDGE_WIN_GOLD);
     assert.equal(state.save.exp+(state.save.level>beforeReward.level ? beforeReward.next : 0),beforeReward.exp+BRIDGE_WIN_EXP);
     for (let tick=0;tick<20;tick++)engine.update(dt);
     assert.equal(state.save.gold,beforeReward.gold + BRIDGE_WIN_GOLD,'victory pays only once');
+    assert.equal(state.save.trialCards,1,'unique reward is not repeated');
     p.x = exit.x - p.w / 2 - 25;
     p.y = exit.y - p.h;
     assert.match(getNearbyInteraction(state).prompt!, /Vào cổng/);
@@ -253,7 +256,7 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     assert.equal(state.save.unlockedRegions.includes('noxus_bastion'), false);
     assert.ok(state.save.unlockedRegions.includes('ionia_wind_temple'));
     assert.equal(engine.travelToRegion('noxus_bastion'), false, 'Yone win does not bypass the level gate');
-    assert.ok(state.save.level < 10, 'a quest win alone is not a level bypass');
+    assert.ok(state.save.level >= 8, 'reduced EXP curve reaches the temple minimum');
     for (const enemy of state.enemies.filter((e: typeof target) => e.kind === 'shadow_archer')) handleEnemyDeath(state, enemy);
     assert.ok(state.save.level >= 10, 'one forest clear including quest rewards is enough');
     engine.loadRegion('ionia_village');
@@ -331,10 +334,10 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     assert.equal(state.save.currentRegion, 'noxus_bastion');
     const startingNoxusLevel = state.save.level;
     const firstTrooper = state.enemies.find((e: typeof target) => e.kind === 'noxus_trooper');
-    assert.equal(firstTrooper.level, startingNoxusLevel);
+    assert.equal(firstTrooper.level, 12);
     const darius = state.enemies.find((e: typeof target) => e.kind === 'boss_darius');
     atPortal('noxus_bastion', 'shurima_ruins');
-    assert.equal(buildHudSnapshot(state).activeBoss?.level, startingNoxusLevel + 2);
+    assert.equal(buildHudSnapshot(state).activeBoss?.level,16+Math.min(4,Math.max(0,Math.floor((startingNoxusLevel-16)/2))));
     assert.match(getNearbyInteraction(state).prompt!, /Cần cấp 20/);
     engine.triggerSkillFromUi('INTERACT');
     assert.equal(state.save.currentRegion, 'noxus_bastion');
@@ -354,9 +357,9 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     const currentLevel = state.save.level;
     updateRespawns(state, 55.1);
     const respawnedTrooper = state.enemies.find((e: typeof target) => !e.dead && e.spawnIndex === firstTrooper.spawnIndex);
-    assert.equal(respawnedTrooper.level, currentLevel);
-    assert.ok(respawnedTrooper.maxHp > firstTrooper.maxHp && respawnedTrooper.atk > firstTrooper.atk);
-    assert.equal(firstTrooper.level, startingNoxusLevel, 'existing enemies never change level');
+    assert.equal(respawnedTrooper.level,12);
+    assert.equal(respawnedTrooper.maxHp,firstTrooper.maxHp);assert.equal(respawnedTrooper.atk,firstTrooper.atk);
+    assert.equal(firstTrooper.level,12,'existing enemies never change level');
     state.save.questIndex = 7;
     assert.match(getNearbyInteraction(state).prompt!, /Chưa hoàn thành nhiệm vụ/);
     engine.triggerSkillFromUi('INTERACT');

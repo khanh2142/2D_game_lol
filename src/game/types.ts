@@ -126,6 +126,9 @@ export interface PlayerSaveData {
   level: number;
   exp: number;
   expToNext: number;
+  expCurveVersion?: 1;
+  campaignChampion?: TrialChampion;
+  championTransformGranted?: boolean;
   gold: number;
   hpPotions: number;
   manaPotions?: number;

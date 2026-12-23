@@ -6,10 +6,29 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md).
 
+## 23/12/2026 · v0.2.5
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| **Cân bằng** | 🔵 **Cập nhật** | **Giày Phàm Ăn ↔ Giày Bất Tử** | Đổi chéo hiệu ứng: Phàm Ăn +5/6% sát thương kỹ năng, hạ địch +2/4%; Bất Tử +3% hút máu toàn phần, hạ địch thêm +2% trong 2,5s. Giá/icon/tốc chạy giữ nguyên; bot đổi đôi tương ứng để giữ vai trò build. |
+| **Cân bằng** | 🔵 **Cập nhật** | **EXP cần lên cấp** | Giảm **10%** từng cấp cho Yasuo, không cộng dồn; Lv1 100 → 90, Lv10 3.624 → 3.262, Lv20 93.314 → 83.983. Giữ EXP thưởng và điều kiện mở map; save cũ giữ EXP đã kiếm. |
+| **Campaign & bản đồ** | 🔵 **Cập nhật** | **Cấp quái/boss** | Quái cố định theo map (Đèo 1–2, Cầu 2–3, Rừng 4–5, Đền 8–9, Thác 9–10, Cổng Biên 10–11, Noxus 12–14, Shurima 20–22); boss gốc Atakhan 5, Yone 8, Darius 16, Azir 24, scale nửa tốc độ và trần +4 cấp. |
+| **Cơ chế** | 🔵 **Cập nhật** | **Thẻ Biến Đổi Champion** | Thắng Atakhan nhận đúng một thẻ, đổi vĩnh viễn sang Karma/Shen/Irelia/Yone/Zed, giữ tiến độ và save; khi đổi dùng lại EXP gốc. Không mua/bán/thả, không chọn lại. |
+| **Cơ chế** | 🔴 **Nerf** | **Vàng khi chết** | Giữ số vàng bị trừ theo cấp; **15% phần bị trừ mất vĩnh viễn**, túi còn 85% (làm tròn xuống). Giày giảm vàng mất vẫn hoạt động. |
+| **Giao diện / Mobile** | 🔵 **Cập nhật** | **Target và item** | Nút đổi mục tiêu 44px ở trên R; item 1/2/3 tách thành cột bên trái kỹ năng, icon 40px (giảm khoảng 10%) giữ vùng chạm 44px. Chỉ màn dọc. |
+| **Sửa lỗi / Mobile** | 🟠 **Sửa lỗi** | **Joystick Chrome** | Thêm bắt nhấc/hủy pointer toàn cửa sổ, mất focus và mất tiếp xúc; nhấc ngón tay khác không hủy joystick đang giữ. |
+
 ## 23/12/2026 · v0.2.4
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
 | :--- | :--- | :--- | :--- |
+| **Giao diện** | 🔵 **Cập nhật** | **Status bar chia hai cụm** | Nội tại/hiệu ứng bên trái, trang bị bên phải lưới tối đa 3 món mỗi hàng; đồng hồ và stack item nằm trên chính icon đó, không nhân đôi. Áp dụng player và bot, không hiện kho bình đối thủ. |
+| **Sửa lỗi** | 🟠 **Sửa lỗi** | **QA BUG-29** | Cận chiến giữ phím di chuyển hoặc joystick + đánh thường vẫn vung đòn theo hướng, không bị mục tiêu khóa ở xa nuốt đòn; giữ nguyên khóa và tự áp sát khi đứng yên. |
+| **Giao diện** | 🟠 **Sửa lỗi** | **QA BUG-27** | Chuẩn hóa tên Runeterra trong code, đường dẫn và tài liệu, giữ nguyên artwork. |
+| **Tối ưu & kiểm thử** | 🟠 **Sửa lỗi** | **QA BUG-30** | Đồng bộ testcase Khiên Doran +3 giáp/kháng phép, 5 giày nâng cấp và ngừng bán Thẻ Thử Tướng; giữ kiểm thử thẻ đã sở hữu. |
+| **Tối ưu & kiểm thử** | 🟠 **Sửa lỗi** | **Hồi quy main 6c1ad42** | Cập nhật test kho bình Campaign/Dev, trạng thái NPC, ba lô 64 ô, trang bị bot, vùng chắn W và thời gian khóa Q3; khởi tạo danh sách nhiệm vụ starter khi tạo save, sửa chữ lỗi dấu trong log Tường Gió và ẩn tên Q/W/E/R khỏi icon (giữ nhãn truy cập). |
+| **Cơ chế** | 🔵 **Cập nhật** | **Dịch chuyển về Làng Ionia** | Dịch chuyển qua bản đồ từ vùng khác về làng hồi đầy HP và Mana/nội năng; đi bộ qua cổng không hồi. Không hồi Nộ, giữ khóa dịch chuyển hiện tại. |
+| **Giao diện** | 🔵 **Cập nhật** | **HUD đối thủ** | Ẩn số bình HP/MP đang sở hữu và icon kho bình; giữ hiệu ứng hồi phục với đồng hồ đếm ngược khi dùng bình, không đổi kho bình hay AI. |
 | **Cân bằng** | 🟢 **Buff** | **R Shen** | Vận sức solo **3 → 2,5 giây**; cứu đồng đội **3 → 2,75 giây**. Đồng bộ bot, thanh trạng thái, Cầu Gió. Khiên/hồi máu/hồi chiêu không đổi. |
 | **Cân bằng** | 🟢 **Buff** | **E Shen** | Khiêu khích **1,5 → 1,75 giây** trước kháng hiệu ứng. Giữ nguyên damage và hồi chiêu. |
 | **Cân bằng** | 🔴 **Nerf** | **Q Shen (chốt lại)** | Đòn 1–2/đòn 3: thường **2,5/2,5/3%**; xuyên kiếm **3,5/3,5/4%** máu tối đa mục tiêu. AP giữ 10%/15%; hồi chiêu không đổi. |
@@ -193,11 +212,11 @@
 | **Giao diện** | 🔵 **Cập nhật** | **Avatar và ba lô** | Gộp chỉ số, kỹ năng, trang bị đang mang và lưới vật phẩm vào cửa sổ avatar. Có dùng, trang bị/gỡ, thả và nhặt lại. Bỏ nút ba lô riêng; thay bằng nút Nhiệm vụ có badge số nhiệm vụ còn lại, không ghim danh sách trên HUD. |
 | **Giao diện** | 🔵 **Cập nhật** | **Cài đặt** | Dùng chung cửa sổ Âm thanh/Điều khiển từ menu chính và Tạm dừng. Chuyển nút loa vào nhóm Âm thanh, gỡ nút loa riêng khỏi HUD. |
 | **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính** | Dùng ảnh dọc 9:16 riêng trên điện thoại khi dựng đứng. Bản ngang vẫn phát video nền và giữ hiệu ứng nút. |
-| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính và Karma Q** | Dùng nền Khám phá Runetera động, tự lặp 8 giây và không đè thêm vệt logo lúc chạy. Thêm hai nét xé gió mảnh ở đầu đạn Q Karma. |
-| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính** | Tăng sáng vệt quét chữ Khám phá Runetera, thêm quầng vàng nhẹ, bắt đầu ngay khi mở và lặp mỗi 3,2 giây. Nút menu cũng quét sáng một lần khi rê chuột hoặc nhận focus bàn phím. |
-| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính** | Vệt sáng vàng quét từ trái sang phải chỉ trên chữ Khám phá Runetera và tự lặp; tắt khi hệ thống bật giảm chuyển động. |
-| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính** | Ảnh Khám phá Runetera phủ kín màn hình ngang và giữ tỉ lệ gốc. Màn hình dọc giữ trọn logo trên nền phủ kín. |
-| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính** | Dùng ảnh Khám phá Runetera, dàn nút đều giữa sát đáy và mở âm thanh/điều khiển trực tiếp từ Cài Đặt. |
+| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính và Karma Q** | Dùng nền Khám phá Runeterra động, tự lặp 8 giây và không đè thêm vệt logo lúc chạy. Thêm hai nét xé gió mảnh ở đầu đạn Q Karma. |
+| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính** | Tăng sáng vệt quét chữ Khám phá Runeterra, thêm quầng vàng nhẹ, bắt đầu ngay khi mở và lặp mỗi 3,2 giây. Nút menu cũng quét sáng một lần khi rê chuột hoặc nhận focus bàn phím. |
+| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính** | Vệt sáng vàng quét từ trái sang phải chỉ trên chữ Khám phá Runeterra và tự lặp; tắt khi hệ thống bật giảm chuyển động. |
+| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính** | Ảnh Khám phá Runeterra phủ kín màn hình ngang và giữ tỉ lệ gốc. Màn hình dọc giữ trọn logo trên nền phủ kín. |
+| **Giao diện** | 🔵 **Cập nhật** | **Màn hình chính** | Dùng ảnh Khám phá Runeterra, dàn nút đều giữa sát đáy và mở âm thanh/điều khiển trực tiếp từ Cài Đặt. |
 | **Giao diện** | 🔵 **Cập nhật** | **Ô kỹ năng** | Ẩn nhãn phím P trên icon Nội tại; giữ Q/W/E/R. |
 | **Giao diện** | 🔵 **Cập nhật** | **Thông tin tướng** | Avatar mở tab Chỉ số. Các ô chỉ hiện icon và giá trị; Máu/tài nguyên chỉ hiện mức tối đa. Tooltip icon giải thích chỉ số và gộp hệ số sát thương chí mạng. |
 | **Giao diện** | 🔵 **Cập nhật** | **Thông tin tướng** | Máu và tài nguyên nằm trong các ô Chỉ số đồng cỡ. Chuyển icon cấp độ cạnh Lv. ở tiêu đề, bỏ ô cấp độ riêng. |

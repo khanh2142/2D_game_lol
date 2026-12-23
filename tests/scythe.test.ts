@@ -59,8 +59,8 @@ test('scythe scales reward by actual player vs base enemy levels, not player-sca
  }
  assert.equal(scytheKillGold(gear,false,10,15),4);assert.equal(scytheKillGold({},false,10,10),0);
 });
-test('level 100 player who returns to opening map earns only 1 despite monster level scaling',()=>withEngine((eng,s)=>{
+test('level 100 player who returns to opening map earns only 1 from a fixed level monster',()=>withEngine((eng,s)=>{
  s.save.level=100;eng.loadRegion('wasteland_prologue');s.save.ioniaGear={scythe:true};
  spawnEnemyFromTemplate(s,-1,'wasteland_stalker',300,REGIONS.wasteland_prologue.groundY,200,400);
- const e=s.enemies.at(-1)!;assert.equal(e.level,100);const before=s.save.gold;handleEnemyDeath(s,e);assert.equal(s.save.gold,before+1);assert.equal(s.scytheProc.gold,1);
+ const e=s.enemies.at(-1)!;assert.equal(e.level,1);const before=s.save.gold;handleEnemyDeath(s,e);assert.equal(s.save.gold,before+1);assert.equal(s.scytheProc.gold,1);
 }));

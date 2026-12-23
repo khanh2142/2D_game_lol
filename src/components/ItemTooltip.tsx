@@ -3,12 +3,11 @@ import {createPortal} from 'react-dom';
 import type {HudSnapshot} from '../game/types';
 import {BAG_ITEM_LABELS,sanitizeManaPotionPercent,MANA_POTION_SECONDS,type BagItemId,isGear} from '../game/systems/bagItems';
 import {IONIA_GEAR,getGearDescription,sanitizeDarkSealStacks} from '../game/systems/ioniaGear';
-import {TRIAL_SECONDS} from '../game/systems/championTrial';
 
 export function describeItem(id:BagItemId,hud:HudSnapshot):string {
   if(id==='hp')return `Hồi ${hud.hpPotionHealPercent}% HP tối đa trong 6 giây.`;
   if(id==='mp')return `Hồi ${sanitizeManaPotionPercent(hud.manaPotionHealPercent)}% MP tối đa trong ${MANA_POTION_SECONDS} giây. Chỉ tướng có Mana mới dùng được.`;
-  if(id==='trial')return `Hóa thành một tướng đã gặp trong chiến dịch trong ${TRIAL_SECONDS} giây.`;
+  if(id==='trial')return 'Đổi vĩnh viễn sang champion đã chọn. Chỉ 1 thẻ từ Atakhan; bỏ ưu đãi giảm 10% EXP cần lên cấp. Không bán hoặc thả.';
   return getGearDescription(id)+(id==='doranHelmet'? ` · Chống chịu đang tích +${((hud.doranHelmetStacks??0)/2).toLocaleString('vi-VN')}/15 mỗi loại`:'')+(id==='darkSeal'? ` · Đã tích +${(sanitizeDarkSealStacks(hud.darkSealStacks)/2).toLocaleString('vi-VN')}/30 SMPT`:'');
 }
 

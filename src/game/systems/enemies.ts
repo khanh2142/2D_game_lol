@@ -38,6 +38,7 @@ export function spawnEnemyFromTemplate(
   const stats = ctx.dev.isDevMode
     ? { hp: tmpl.hp, atk: tmpl.atk, magicPower: tmpl.magicPower, level: undefined }
     : getCampaignEnemyStats(ctx.save.currentRegion, kind, ctx.save.level);
+  const botLevel = stats.level ?? ctx.save.level;
   const left = x - tmpl.w / 2;
   const onGround = REGIONS[ctx.save.currentRegion].platforms.some(
     (plat) => y === plat.y && left + tmpl.w > plat.x + 4 && left < plat.x + plat.w - 4
@@ -50,9 +51,9 @@ export function spawnEnemyFromTemplate(
     level: stats.level,
     isBoss: tmpl.isBoss,
     isDummy: Boolean(tmpl.isDummy),
-    bot: tmpl.botChampion ? createChampionBot(tmpl.botChampion, ctx.save.level) : undefined,
+    bot: tmpl.botChampion ? createChampionBot(tmpl.botChampion, botLevel) : undefined,
     resource: newCombatResource(tmpl.resource ?? (tmpl.botChampion ? CHAMPION_RESOURCE[tmpl.botChampion] : undefined),
-      tmpl.botChampion ? ctx.save.level : stats.level ?? 1),
+      tmpl.botChampion ? botLevel : stats.level ?? 1),
     x: left,
     y: y - tmpl.h,
     vx: 0,

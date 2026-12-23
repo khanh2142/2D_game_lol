@@ -45,7 +45,7 @@ export const BAG_GROUND_LIMIT=36;
 export type BagItemId='hp'|'mp'|'trial'|IoniaGear;
 export type BagGroundDrop={item:BagItemId;regionId:RegionId;x:number;y:number;shopPurchased?:boolean;shopPrice?:number};
 export type BagAction='use'|'equip'|'unequip'|'drop';
-export const BAG_ITEM_LABELS:Record<BagItemId,string>={hp:'Bình máu Poro',mp:'Bình hồi năng lượng',trial:'Thẻ Thử Tướng',...Object.fromEntries(IONIA_GEAR_IDS.map(id=>[id,IONIA_GEAR[id].title])) as Record<IoniaGear,string>};
+export const BAG_ITEM_LABELS:Record<BagItemId,string>={hp:'Bình máu Poro',mp:'Bình hồi năng lượng',trial:'Thẻ Biến Đổi Champion',...Object.fromEntries(IONIA_GEAR_IDS.map(id=>[id,IONIA_GEAR[id].title])) as Record<IoniaGear,string>};
 export function isGear(id:unknown):id is IoniaGear {return typeof id==='string' && Object.hasOwn(IONIA_GEAR,id);}
 export function isBagItem(id:unknown):id is BagItemId {return id==='hp'||id==='mp'||id==='trial'||isGear(id);}
 export function cleanBagDrops(raw:unknown):BagGroundDrop[]|undefined {

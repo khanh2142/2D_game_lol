@@ -1,9 +1,10 @@
+import { getExpToNext, EXP_CURVE_VERSION, migrateExperience } from './systems/experienceCurve';
 import { cleanStarterQuestIds } from './systems/starterQuests';
 import { getQuestCompletionOrder, POTION_QUEST_ID, recordQuestCompletion, recordQuestAcceptance } from './systems/questJournal';
 import { IONIA_GEAR_IDS,normalizeIoniaGearLoadout } from './systems/ioniaGear';
 import {normalizePurchasedStock,normalizePurchasedPotionPrices} from './systems/shopResale';
 import { migrateCampaignRoute } from './systems/campaignRoute';
-import { isTrialChampion, TRIAL_CAPACITY } from './systems/championTrial';
+import { isTrialChampion, TRIAL_CAPACITY, migrateChampionTransform } from './systems/championTrial';
 import { BAG_GROUND_LIMIT, cleanBagDrops, normalizePotionCount,migrateManaPotionPercent,MANA_POTION_BASE_HEAL_PERCENT } from './systems/bagItems';
 import { sanitizeDeathGoldPouch } from './systems/deathGold';
 import { PlayerSaveData } from './types';
@@ -15,7 +16,8 @@ export function createInitialSave(): PlayerSaveData {
   return {
     level: 1,
     exp: 0,
-    expToNext: 100,
+    expToNext: getExpToNext(1),
+    expCurveVersion: EXP_CURVE_VERSION,
     gold: 120,
     hpPotions: 0,
     shopPurchased:{},
@@ -29,6 +31,7 @@ export function createInitialSave(): PlayerSaveData {
     questIndex: 0,
     questCompletionOrder: [],
     questAcceptedIds:['q_tutorial_wasteland'],
+    starterQuestCompletedIds:[],
     campaignRouteVersion: 3,
     templeBellsSolved:false, spiritFallsCleared:false,
     borderQuestAccepted:false, borderSkirmishCleared:false, borderWaveKills:[],
@@ -118,6 +121,8 @@ export function loadSaveData(): PlayerSaveData | null {
         bridgeWaveKills: [...new Set(bridgeWaveKills.filter((i) => Number.isInteger(i) && i >= 0 && i < REGIONS.ionia_bridge.spawns.length))],
       } : {}),
     };
+    migrateChampionTransform(save);
+    migrateExperience(save,parsed.expCurveVersion);
     save.starterQuestCompletedIds = cleanStarterQuestIds(save.starterQuestCompletedIds);
     save.questCompletionOrder = getQuestCompletionOrder(save);
     recordQuestAcceptance(save);

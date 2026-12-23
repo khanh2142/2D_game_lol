@@ -13,7 +13,7 @@ import {shopBuyPrice,shopSellPrice} from '../src/game/systems/shopResale';
 import {damageEnemy} from '../src/game/systems/combat';
 import {spawnEnemyFromTemplate} from '../src/game/systems/enemies';
 import {handleEnemyDeath} from '../src/game/systems/quests';
-import {recordDeathGold,deathGoldPercent} from '../src/game/systems/deathGold';
+import {recordDeathGold,deathGoldPercent,deathGoldRecoverable} from '../src/game/systems/deathGold';
 
 function withEngine(fn:(eng:any,s:any)=>void){
  const before={window:globalThis.window,Image:globalThis.Image},muted=soundFX.isMuted(),noop=()=>{};
@@ -49,17 +49,17 @@ test('stored normal boots can upgrade without consuming equipped alternative',()
  assert.equal(eng.buyIoniaGear('bootsInsight').ok,true);
  assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGearStored.bootsSilver,true);assert.equal(s.save.ioniaGearStored.boots,false);
 }));
-test('Glutton +3% with starter, +2% temporary on real kill including Dev, expiry and no stacking',()=>withEngine((eng,s)=>{
- s.save.ioniaGear={bootsGlutton:true,doranBlade:true};s.player.hp=200;s.player.maxHp=1000;s.time=5;
+test('Immortal +3% with starter, +2% temporary on real kill including Dev, expiry and no stacking',()=>withEngine((eng,s)=>{
+ s.save.ioniaGear={bootsImmortal:true,doranBlade:true};s.player.hp=200;s.player.maxHp=1000;s.time=5;
  assert.equal(ioniaGearBonus(s.save.ioniaGear).omnivamp,.055);
  spawnEnemyFromTemplate(s,-1,'spirit_wisp',300,REGIONS.ionia_village.groundY,200,400);const e=s.enemies.at(-1);
- handleEnemyDeath(s,e);assert.equal(bootOmnivamp(s),.02);assert.equal(buildHudSnapshot(s).bootBuff?.id,'bootsGlutton');
+ handleEnemyDeath(s,e);assert.equal(bootOmnivamp(s),.02);assert.equal(buildHudSnapshot(s).bootBuff?.id,'bootsImmortal');
  s.time=6;grantBootKill(s,false);assert.equal(bootOmnivamp(s),.02);assert.equal(s.bootProc.until,8.5);
  assert.equal(buildHudSnapshot(s).omnivamp,.075);s.time=8.5;assert.equal(bootOmnivamp(s),0);
  s.save.ioniaGear={bootsSilver:true};assert.equal(bootOmnivamp(s),0);
 }));
-test('Immortal +5% units and +6% bosses, 2%/4% kill bonus, expires and never stacks',()=>withEngine((eng,s)=>{
- s.save.ioniaGear={bootsImmortal:true};s.time=10;
+test('Glutton +5% units and +6% bosses, 2%/4% kill bonus, expires and never stacks',()=>withEngine((eng,s)=>{
+ s.save.ioniaGear={bootsGlutton:true};s.time=10;
  assert.equal(bootSkillDamageScale(s,false),1.05);assert.equal(bootSkillDamageScale(s,true),1.06);
  grantBootKill(s,true);assert.equal(bootSkillDamageScale(s,true),1.1);
  grantBootKill(s,false);assert.equal(bootSkillDamageScale(s,false),1.09);
@@ -85,7 +85,7 @@ test('Insight reduces actual death pouch by 5% of normal lost gold',()=>withEngi
  s.dev.isDevMode=false;s.save.ioniaGear={bootsInsight:true};s.save.gold=10000;s.save.level=10;atHayun(s);
  recordDeathGold(s);
  const expected=Math.floor(10000*deathGoldPercent(10)/100*.95);
- assert.equal(s.save.deathGoldPouch.amount,expected);assert.equal(s.save.gold,10000-expected);
+ assert.equal(s.save.deathGoldPouch.amount,deathGoldRecoverable(expected));assert.equal(s.save.gold,10000-expected);
 }));
 
 test('Hayun renders every upgrade, dims unavailable offers and exposes upgrade recipe in tooltip',()=>withEngine((eng,s)=>{

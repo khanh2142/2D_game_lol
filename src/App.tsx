@@ -1,3 +1,4 @@
+import { getExpToNext } from './game/systems/experienceCurve';
 import { canKeepShopOpen, guardedShopTrade, isShopModal, modalBlocksGameplay, nearbyShopModal } from './game/systems/liveShopModal';
 import { isTitleStartShortcut } from './game/systems/titleStartShortcut';
 import { GameLoadingScreen } from './components/GameLoadingScreen';
@@ -31,7 +32,7 @@ const DEFAULT_HUD: HudSnapshot = {
   attackSpeed: 1.11,
   moveSpeed: 320,
   exp: 0,
-  expToNext: 100,
+  expToNext: getExpToNext(1),
   gold: 120,
   hpPotions: 0,
   firstPotionGranted: false,
@@ -261,8 +262,8 @@ export default function App() {
     const controller = new AbortController();
     entryRequest.current = controller;
     const mode = kind === 'dev' ? 'dev' : 'story';
-    const region = kind === 'dev' ? 'ionia_village' :
-      kind === 'continue' ? loadSaveData()?.currentRegion ?? 'wasteland_prologue' : 'wasteland_prologue';
+    const continuedSave=kind==='continue'?loadSaveData():null;
+    const region = kind === 'dev' ? 'ionia_village' : continuedSave?.currentRegion ?? 'wasteland_prologue';
     setActiveModal(null);
     const jobs = [
       // The visual module imports renderers and sprite definitions. Keep all of that
@@ -273,7 +274,7 @@ export default function App() {
         await Promise.allSettled(getEntryVisuals(region, kind === 'dev').map(job =>
           Promise.resolve().then(() => job(signal))));
       },
-      () => soundFX.prepareChampionAudio('yasuo'),
+      async () => { const champion=continuedSave?.campaignChampion??'yasuo'; if(champion==='yasuo'||champion==='yone')await soundFX.prepareChampionAudio(champion);else soundFX.preloadChampionGameAudio(champion); },
     ];
     if (!gameplayUiRef.current) jobs.unshift(async signal => {
       const [{ GameHud }, { NpcDialogue }] = await Promise.all([

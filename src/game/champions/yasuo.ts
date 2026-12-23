@@ -25,12 +25,12 @@ function isRecoveringFromTornado(ctx: GameEngineContext): boolean {
   return p.attackAnimKind === 'q3' && p.attackAnimTimer > 1e-6;
 }
 
-export function tryBasicAttackYasuo(ctx: GameEngineContext): void {
+export function tryBasicAttackYasuo(ctx: GameEngineContext, directional = false): void {
   const p = ctx.player;
   if (p.hp <= 0) return;
   if (p.basicAttackCooldown > 0 || p.attackAnimTimer > 0 || p.dashingTimer > 0 || p.wAnimTimer > 0 || p.ultTimer > 0) return;
 
-  const lockedUid = aimMeleeBasicAttack(ctx);
+  const lockedUid = aimMeleeBasicAttack(ctx, directional);
   p.attackAnimKind = 'basic';
   p.basicAttackVariant = Math.random() < 0.5 ? 1 : 2;
   p.basicAttackCooldown = getChampionBasicAttackTime(ctx.getChampion(), ctx.save.level);

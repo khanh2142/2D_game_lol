@@ -320,7 +320,7 @@ function hitEnemiesInBox(
   return hit;
 }
 
-export function tryBasicAttackAllyChampion(ctx: GameEngineContext): void {
+export function tryBasicAttackAllyChampion(ctx: GameEngineContext, directional = false): void {
   const champ = ctx.getChampion();
   if (!isPlayableIonianAlly(champ)) return;
   const p = ctx.player;
@@ -329,7 +329,7 @@ export function tryBasicAttackAllyChampion(ctx: GameEngineContext): void {
 
   const target = selectRangedBasicTarget(champ, p, ctx.enemies, ctx.rangedBasicTargetUid, undefined, true);
   if (champ === 'karma' && !target) return;
-  const onlyUid = champ !== 'karma' ? aimMeleeBasicAttack(ctx) : undefined;
+  const onlyUid = champ !== 'karma' ? aimMeleeBasicAttack(ctx, directional) : undefined;
 
   const stats = computeChampionStats(ctx.save.level, champ, ctx.save.ioniaGear,ctx.save.darkSealStacks);
   const attackSpeed = champ === 'irelia' ? ireliaPassiveAttackSpeedMultiplier(state.ireliaPassiveStacks) : champ === 'shen' ? shenQSpeed(state) : 1;

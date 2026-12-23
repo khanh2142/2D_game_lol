@@ -81,6 +81,7 @@ test('loadSaveData writes and reloads valid save data', () => {
     questKills: 4,
     totalKills: 25,
     bossesDefeated: ['boss_azakana'] as Array<'boss_azakana'>,
+    championTransformGranted:true, trialCards:1, starterQuestCompletedIds:[],
   };
   writeSaveData(save);
 
@@ -147,4 +148,13 @@ test('MP potion upgrade is stored separately from HP and old saves preserve thei
  assert.equal(result.manaPotionHealPercent,17);assert.equal(result.manaPotions,145);assert.equal(result.hpPotions,171);assert.equal(result.hpPotionHealPercent,15);
  assert.equal(result.manaPotionBalanceVersion,1);
  writeSaveData(result);assert.equal(loadSaveData()?.manaPotionHealPercent,17,'new save never nerfs a second time');
+});
+
+test('existing bridge-cleared save receives only one transform card; selected form persists',()=>{
+ const old={...createInitialSave(),unlockedRegions:['wasteland_prologue','ionia_bridge','ionia_village'],bridgeAtakhanCleared:true,trialCards:3};
+ storage.setItem(SAVE_KEY,JSON.stringify(old));
+ const first=loadSaveData()!;assert.equal(first.trialCards,1);assert.equal(first.championTransformGranted,true);
+ first.campaignChampion='zed';first.trialCards=0;first.expToNext=100;
+ writeSaveData(first);const next=loadSaveData()!;
+ assert.equal(next.campaignChampion,'zed');assert.equal(next.trialCards,0);assert.equal(next.expToNext,100);
 });

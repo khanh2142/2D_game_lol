@@ -63,7 +63,7 @@ export function updateTornadoes(ctx: GameEngineContext, dt: number): void {
           tor.damage,
           true,
           true,
-          'Q3 Lá»‘c',
+          'Q3 Lốc',
           'skill',
           'physical',
           (deadEnemy) => handleEnemyDeath(ctx, deadEnemy)
@@ -138,15 +138,15 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
           removed = true;
           if (!soundFX.playYasuoSfx('wBlock')) soundFX.playBlockProjectile();
           spawnBurst(ctx, proj.x, proj.y, '#5eead4', 10, 140);
-          spawnFloatingText(ctx, proj.x, proj.y - 10, 'CHáº¶N!', '#5eead4', 0.85);
+          spawnFloatingText(ctx, proj.x, proj.y - 10, 'CHẶN!', '#5eead4', 0.85);
           if (ctx.dev.isDevMode) {
             pushDevLog(ctx, {
-              sourceName: proj.sourceName || 'Äáº¡n káº» Ä‘á»‹ch',
-              targetName: 'TÆ°á»ng GiÃ³ (W)',
+              sourceName: proj.sourceName || 'Đạn kẻ địch',
+              targetName: 'Tường Gió (W)',
               hitType: proj.isSkill ? 'skill' : 'basic',
               rawDamage: Math.round(proj.damage),
               finalDamage: 0,
-              note: 'Cháº·n bá»Ÿi TÆ°á»ng GiÃ³ (W)',
+              note: 'Chặn bởi Tường Gió (W)',
             });
           }
           break;
@@ -368,7 +368,7 @@ export function updateDrops(ctx: GameEngineContext, dt: number): void {
     if (Math.hypot(px - d.x, py - d.y) <= 42) {
       ctx.save.gold += d.amount;
       soundFX.playCoin();
-      spawnFloatingText(ctx, d.x, d.y - 10, `+${d.amount} VÃ ng`, '#fbbf24', 0.85);
+      spawnFloatingText(ctx, d.x, d.y - 10, `+${d.amount} Vàng`, '#fbbf24', 0.85);
       ctx.drops.splice(i, 1);
       collectedAny = true;
       continue;

@@ -73,10 +73,10 @@ export function beginYoneAction(
   };
 }
 
-export function tryBasicAttackYone(ctx: GameEngineContext): void {
+export function tryBasicAttackYone(ctx: GameEngineContext, directional = false): void {
   const p = ctx.player;
   if (p.hp <= 0 || ctx.yone.action || ctx.yone.q3Recovery > 1e-6 || p.basicAttackCooldown > 0) return;
-  const lockedUid = aimMeleeBasicAttack(ctx);
+  const lockedUid = aimMeleeBasicAttack(ctx, directional);
   p.basicAttackCooldown = getChampionBasicAttackTime(ctx.getChampion(), ctx.save.level);
   beginYoneAction(ctx, ctx.yone.nextSlashRight ? 'slashRight' : 'slashLeft');
   if (!soundFX.playYoneGameVoice('attackVoice')) soundFX.playYoneGameVoice('attackGrunt');

@@ -6,7 +6,7 @@
 
 | Thông số | Hiện trạng |
 | :--- | :--- |
-| Nhân vật chính | Yasuo (Campaign); có Thẻ Thử Tướng để tạm thời chơi tướng đã gặp. |
+| Nhân vật chính | Yasuo (Campaign); thắng Atakhan nhận một Thẻ Biến Đổi Champion để đổi vĩnh viễn sang Karma, Shen, Irelia, Yone hoặc Zed. |
 | Khu vực | Ionia → Noxus → Shurima |
 | Tổng số bản đồ | **9** |
 | Nhiệm vụ chính có ID trong `QUESTS` | **9** |
@@ -29,6 +29,21 @@
 | 07 | **Cổng Biên Ionia** · 10 | Irelia báo trinh sát Noxus đã vượt biên; cần dọn sạch phòng tuyến trước khi tiến vào Noxus. | 3 chốt, 5 Lính Xung Kích + 2 Pháo Thủ Hắc Hỏa. **Không có boss.** | Gặp Irelia, hạ đủ 7 vị trí lính (Q06), cấp 10; mở cổng tới Pháo Đài Noxus. |
 | 08 | **Pháo Đài Noxus** · 10 | Yasuo phản công vào tiền đồn Noxus và quyết đấu Darius Bóng Tối. | 6 Lính Xung Kích (gồm 1 ở đoạn mở rộng), 3 Pháo Thủ Hắc Hỏa, boss Darius; có thể farm EXP. | Q07 và Q08 hoàn thành, đạt **cấp 20** rồi mới vào Shurima. |
 | 09 | **Phế Tích Shurima** · 20 | Yasuo tiến vào di tích và hạ Hoàng Đế Cát Azir Huyễn Ảnh, kết thúc tuyến hiện tại. | 5 Vệ Binh Cát (gồm 1 ở đoạn mở rộng), 3 Pháp Sư Thái Dương, boss Azir. | Hoàn thành Q09 → Chiến thắng; chưa có map tiếp theo. |
+
+### Cân bằng cấp quái và EXP (v0.2.5)
+| Map | Quái thường (cận chiến / tầm xa) | Boss (gốc → tối đa) |
+| :--- | :--- | :--- |
+| Đèo Gió | 1 / 2 | — |
+| Cầu Gió | 2 / 3 | Atakhan 5 → 9 |
+| Làng Ionia | Bù nhìn | — |
+| Rừng Linh Hồn | 4 / 5 | Yone 8 → 12 |
+| Đền Ba Chuông | 8 / 9 | — |
+| Thác Linh Thủy | 9 / 10 | — |
+| Cổng Biên | 10 / 11 | — |
+| Noxus | 12 / 14 | Darius 16 → 20 |
+| Shurima | 20 / 22 | Azir 24 → 28 |
+
+Quái thường cố định cấp và chỉ số kể cả hồi sinh. Boss tăng 1 cấp mỗi 2 cấp player vượt mốc boss, tối đa +4 tại thời điểm spawn. EXP cần lên cấp của Yasuo giảm 10%, không đổi EXP thưởng hoặc điều kiện cổng. Khi đổi champion vĩnh viễn, ngưỡng EXP trở lại mức gốc (ví dụ Lv10: 3.262 → 3.624).
 
 ## 3. Danh sách nhiệm vụ chính (đúng thứ tự trong code)
 
@@ -53,7 +68,7 @@ Các mốc này điều khiển luồng Campaign, dù chưa có thẻ quest riê
 | ID nội bộ/tên | Giai đoạn | Điều kiện kích hoạt / hoàn thành | Thưởng / hậu quả |
 | :--- | :--- | :--- | :--- |
 | `bridgeWaveKills` · Dọn Cầu Gió | Cầu Gió | Hạ đủ **6** vị trí quái cầu. Đây là một đợt dọn đường; tiến độ lưu theo vị trí, không cần đánh lại ngay do respawn. | EXP/vàng từng quái; kích hoạt trận Atakhan khi thêm điều kiện cấp 3 và tới khu vực cuối cầu. |
-| `bridgeAtakhanCleared` · Đẩy lùi Atakhan | Cầu Gió | Cả nhóm giao chiến; người chơi phải gây sát thương, đồng minh hỗ trợ không tự kết liễu. Khi HP Atakhan còn ≤100 thì rút lui; đợi hết cảnh rút lui để ghi thắng. | **200 vàng + 80 EXP**, một lần; mở cổng làng. |
+| `bridgeAtakhanCleared` · Đẩy lùi Atakhan | Cầu Gió | Cả nhóm giao chiến; người chơi phải gây sát thương, đồng minh hỗ trợ không tự kết liễu. Khi HP Atakhan còn ≤100 thì rút lui; đợi hết cảnh rút lui để ghi thắng. | **200 vàng + 80 EXP + 1 Thẻ Biến Đổi Champion**, một lần; mở cổng làng. |
 | `firstPotionGranted` · Nhận bình đầu tiên | Làng | Gặp Karma, hoàn tất hội thoại nhận quà. | **2 Bình máu Poro** miễn phí; cổng vào Rừng Linh Hồn trước đó vẫn khóa. |
 
 ### 4.1. Kịch bản riêng của trận Atakhan
@@ -81,7 +96,7 @@ Các mốc này điều khiển luồng Campaign, dù chưa có thẻ quest riê
 
 | NPC | Chức năng đã có | Có quest riêng không? |
 | :--- | :--- | :--- |
-| Hayun · Người Buôn Cổ Vật | Không bán Thẻ Thử Tướng mới; thẻ cũ vẫn dùng được. Bán Giày thường 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> (Lv3); 5 giày nâng cấp Lv10: nâng 1.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> hoặc mua thẳng 1.400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. | Có nhiệm vụ Giày thường. |
+| Hayun · Người Buôn Cổ Vật | Không bán Thẻ Biến Đổi Champion; chỉ nhận sau thắng Atakhan. Bán Giày thường 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> (Lv3); 5 giày nâng cấp Lv10: nâng 1.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> hoặc mua thẳng 1.400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. | Có nhiệm vụ Giày thường. |
 | Karma · Làng | Tặng bình Poro (P01); bán bình HP **35&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, MP **40&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**; nâng % hồi độc lập; bình hồi trong 6 giây; Nhẫn Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+; bán Phong ấn hắc ám **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có P01 và nhiệm vụ Nhẫn Doran. |
 | Shen · Làng | Bán Khiên Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+; bán Mũ Doran **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có nhiệm vụ Khiên Doran; giao Q04 ở đền. |
 | Irelia · Làng | Bán Kiếm Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+, +10 Công và +2,5% hút máu toàn phần; bán Lưỡi hái **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có nhiệm vụ Kiếm Doran; giao Q06 ở cổng biên. |

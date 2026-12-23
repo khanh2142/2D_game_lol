@@ -157,8 +157,8 @@ test('Irelia and Shen sell different gear, while Karma keeps the first Poro gift
     const armor = buildHudSnapshot(state).armor;
     const resistance = buildHudSnapshot(state).magicResist;
     assert.equal(engine.buyIoniaGear('doran').ok, true);
-    assert.equal(buildHudSnapshot(state).armor, armor);
-    assert.equal(buildHudSnapshot(state).magicResist, resistance);
+    assert.equal(buildHudSnapshot(state).armor, armor + 3);
+    assert.equal(buildHudSnapshot(state).magicResist, resistance + 3);
     assert.equal(state.save.gold, 100);
   });
 });
@@ -180,7 +180,7 @@ test('champion duel blocks dialogue, shop shortcuts and every travel route until
     p.y = npc.y - p.h;
     spawnEnemyFromTemplate(state, -1, 'karma_bot', npc.x + 160, npc.y, 0, village.width);
     const bot = state.enemies[0];
-    assert.equal(engine.canOpenAreliaShop(), true, 'a nearby idle bot does not lock the shop');
+    assert.equal(engine.canOpenAreliaShop(), false, 'an active Dev duel hides NPCs from the moment AI is enabled');
     assert.equal(getBossTravelLockReason(state), undefined);
     damageEnemy(state, bot, 10, false, false);
     assert.deepEqual(getNearbyInteraction(state), {prompt:null,npcId:null});

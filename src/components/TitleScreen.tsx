@@ -4,21 +4,21 @@ import React, { useEffect, useId, useState } from 'react';
 import type { PlayerSaveData } from '../game/types';
 import { REGIONS } from '../game/worldData';
 
-const TITLE_ART = '/assets/title/kham-pha-runetera.webp';
-const TITLE_PORTRAIT_ART = '/assets/title/kham-pha-runetera-mobile.webp';
+const TITLE_ART = '/assets/title/kham-pha-runeterra.webp';
+const TITLE_PORTRAIT_ART = '/assets/title/kham-pha-runeterra-mobile.webp';
 const TITLE_PORTRAIT_MEDIA = '(orientation: portrait) and (max-width: 900px)';
-const TITLE_LOOP_MP4 = '/assets/title/kham-pha-runetera.mp4';
-const TITLE_LOOP_WEBM = '/assets/title/kham-pha-runetera.webm';
-const ACTION = 'runetera-menu-action flex min-h-11 min-w-0 items-center justify-center gap-2 border px-2 py-2 text-center text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 sm:min-h-12 sm:px-3 sm:text-sm cursor-pointer';
+const TITLE_LOOP_MP4 = '/assets/title/kham-pha-runeterra.mp4';
+const TITLE_LOOP_WEBM = '/assets/title/kham-pha-runeterra.webm';
+const ACTION = 'runeterra-menu-action flex min-h-11 min-w-0 items-center justify-center gap-2 border px-2 py-2 text-center text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 sm:min-h-12 sm:px-3 sm:text-sm cursor-pointer';
 const SECONDARY = 'border-amber-300/35 bg-[#0b162b]/95 text-amber-50 hover:border-amber-200/80 hover:bg-[#182749]';
 
 const TITLE_GLINT_CSS = `
-@keyframes runetera-button-sweep {
+@keyframes runeterra-button-sweep {
   from { transform: translateX(-110%) skewX(-18deg); }
   to { transform: translateX(290%) skewX(-18deg); }
 }
-.runetera-menu-action { position: relative; isolation: isolate; overflow: hidden; }
-.runetera-menu-action::after {
+.runeterra-menu-action { position: relative; isolation: isolate; overflow: hidden; }
+.runeterra-menu-action::after {
   content: '';
   position: absolute;
   pointer-events: none;
@@ -29,20 +29,20 @@ const TITLE_GLINT_CSS = `
   background: linear-gradient(90deg, transparent, rgba(255, 232, 164, .65) 52%, transparent);
   transform: translateX(-110%) skewX(-18deg);
 }
-.runetera-menu-action:hover::after,
-.runetera-menu-action:focus-visible::after {
-  animation: runetera-button-sweep .64s ease-out both;
+.runeterra-menu-action:hover::after,
+.runeterra-menu-action:focus-visible::after {
+  animation: runeterra-button-sweep .64s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .runetera-menu-action::after { display: none; }
+  .runeterra-menu-action::after { display: none; }
 }
-@keyframes runetera-title-sweep {
+@keyframes runeterra-title-sweep {
   0% { transform: translateX(485px); }
   44%, 100% { transform: translateX(1215px); }
 }
-.runetera-title-beam { animation: runetera-title-sweep 3.2s linear infinite; }
+.runeterra-title-beam { animation: runeterra-title-sweep 3.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .runetera-title-glint { display: none !important; }
+  .runeterra-title-glint { display: none !important; }
 }
 `;
 
@@ -53,7 +53,7 @@ function TitleLogoGlint({ cover }: { cover: boolean }) {
   return (
     <svg aria-hidden="true" focusable="false" data-title-glint={cover ? 'cover' : 'contain'}
       viewBox="0 0 1672 941" preserveAspectRatio={cover ? 'xMidYMid slice' : 'xMidYMid meet'}
-      className={`runetera-title-glint pointer-events-none absolute inset-0 h-full w-full ${cover ? 'hidden landscape:block' : 'block landscape:hidden'}`}>
+      className={`runeterra-title-glint pointer-events-none absolute inset-0 h-full w-full ${cover ? 'hidden landscape:block' : 'block landscape:hidden'}`}>
       <defs>
         {/* Isolate the two lines of metallic lettering from the dark plaque and its border. */}
         <clipPath id={words}>
@@ -82,7 +82,7 @@ function TitleLogoGlint({ cover }: { cover: boolean }) {
         </linearGradient>
       </defs>
       <g filter={`url(#${bloom})`}><g mask={`url(#${glyphs})`}>
-        <g className="runetera-title-beam">
+        <g className="runeterra-title-beam">
           <rect x="-84" y="340" width="168" height="225" fill={`url(#${beam})`}
             transform="translate(0 450) skewX(-17) translate(0 -450)" />
         </g>

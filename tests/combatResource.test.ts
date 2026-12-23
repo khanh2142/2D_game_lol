@@ -283,55 +283,39 @@ test('avatar inventory can unequip, drop a gear item on safe floor and pick it b
   assert.equal(s.save.ioniaGear.doranBlade,true);
 }));
 
-test('Hayun sells a trial card; campaign Yasuo may stock MP, and only a seen playable form can use the card',()=>withEngine((engine,s)=>{
+test('Atakhan card permanently transforms a campaign champion and restores the original EXP cost',()=>withEngine((engine,s)=>{
   s.dev.isDevMode=false;
   engine.loadRegion('ionia_village');
+  s.save.bridgeAtakhanCleared=true;
   s.save.firstPotionGranted=true;
   s.save.gold=1000;
-  s.save.manaPotions=0;
-  s.save.trialCards=0;
-  s.enemies=[];
-  const approach=(id:string)=>{
-    const n=REGIONS.ionia_village.npcs.find(n=>n.id===id)!;
-    Object.assign(s.player,{x:n.x-s.player.w/2,y:n.y-s.player.h,onGround:true});
-  };
-  approach('merchant_hayun');
-  assert.equal(engine.buyTrialCard().ok,true);
-  assert.equal(s.save.gold,400);
-  assert.equal(s.save.trialCards,1);
-  approach('merchant_arelia');
-  assert.equal(engine.buyPotion('mp').ok,true);
-  assert.equal(engine.buyPotion('mp').ok,true);
-  engine.triggerSkillFromUi('MP');
-  assert.equal(s.save.manaPotions,2,'Yasuo does not consume MP potion');
-  assert.equal(engine.startChampionTrial('yone').ok,false,'unseen champion remains locked');
-  assert.equal(engine.startChampionTrial('boss_yone').ok,false,'boss version is not playable');
-  assert.equal(engine.startChampionTrial('boss_azakana').ok,false,'boss is never selectable');
-  assert.equal(s.save.trialCards,1);
-  s.player.hp=Math.round(s.player.maxHp*.5);
-  s.player.cdQ=1;
-  assert.equal(engine.startChampionTrial('karma').ok,true);
-  assert.equal(s.getChampion(),'karma');
-  assert.equal(s.save.trialCards,0);
-  assert.equal(s.trialRemaining,90);
-  assert.ok(Math.abs(s.player.hp/s.player.maxHp-.5)<.01);
-  assert.equal(s.player.cdQ,1);
-  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as ComponentProps<typeof GameHud>));
-  assert.match(html,/mana-potion\.png/);
-  assert.match(html,/1:30/);
-  s.player.resource.current=0;
-  engine.triggerSkillFromUi('MP');
-  assert.equal(s.save.manaPotions,1);
-  engine.update(1/60);
-  assert.equal(s.player.resource.current,0,'first tick is after 1 second');
-  for(let i=0;i<59;i++)engine.update(1/60);
-  assert.ok(s.player.resource.current>0);
-  s.trialRemaining=.01;
-  engine.update(1/60);
-  assert.equal(s.getChampion(),'yasuo');
+  s.save.manaPotions=2;
+  s.save.level=10; s.save.exp=900; s.save.expToNext=3262;
+  s.save.trialCards=0; s.enemies=[];
+  assert.equal(engine.buyTrialCard().ok,false);
+  assert.equal(s.save.gold,1000); assert.equal(engine.startChampionTrial('karma').ok,false);
+  s.save.trialCards=1;
+  assert.equal(engine.startChampionTrial('boss_yone').ok,false);
+  assert.equal(engine.startChampionTrial('boss_azakana').ok,false);
+  assert.equal(engine.actOnBag('trial','drop').ok,false);
+  s.player.hp=Math.round(s.player.maxHp*.5); s.player.cdQ=1;
+  assert.equal(engine.startChampionTrial('karma').ok,true,'all playable alternates unlocked, no NPC meeting needed');
+  assert.equal(s.getChampion(),'karma'); assert.equal(s.save.campaignChampion,'karma');
+  assert.equal(s.save.trialCards,0); assert.equal(s.save.expToNext,3624); assert.equal(s.save.exp,900);
   assert.equal(s.trialRemaining,undefined);
-  assert.equal(s.player.resource.kind,'rage');
-  assert.equal(s.save.manaPotions,1,'the second bottle is still stored after returning to Yasuo');
+  assert.ok(Math.abs(s.player.hp/s.player.maxHp-.5)<.01); assert.equal(s.player.cdQ,1);
+  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as ComponentProps<typeof GameHud>));
+  assert.match(html,/mana-potion\.png/);assert.doesNotMatch(html,/data-trial-timer/);
+  s.player.resource.current=0;engine.triggerSkillFromUi('MP');
+  assert.equal(s.save.manaPotions,1);
+  for(let i=0;i<60;i++)engine.update(1/60);
+  assert.ok(s.player.resource.current>0);
+  s.trialRemaining=.01;engine.update(1/60);
+  assert.equal(s.getChampion(),'karma','no timeout');
+  engine.respawnInVillage();assert.equal(s.getChampion(),'karma');
+  engine.setGameState('TITLE_MENU');engine.startOrContinueGame();assert.equal(s.getChampion(),'karma');
+  s.save.trialCards=1;assert.equal(engine.startChampionTrial('zed').ok,false,'transformation cannot be repeated');
+  engine.startNewGame();assert.equal(s.getChampion(),'yasuo');assert.equal(s.save.expToNext,90);
 }));
 
 test('champion meetings unlock on campaign interaction, never on Dev selection',()=>withEngine((engine,s)=>{
@@ -469,8 +453,10 @@ test('Karma MP potions have independent upgrade tiers, six one-second ticks and 
  assert.match(markup,/data-combat-resource="mana"/);
 }));
 
-test('Karma can stock over 99 MP potions with gold and upgrades never add stock',()=>withEngine((engine,s)=>{
- engine.selectDevUnit('karma');s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+test('Campaign Karma can stock over 99 MP potions with gold and upgrades never add stock',()=>withEngine((engine,s)=>{
+ s.dev.isDevMode=false; s.save.metChampions=['karma']; s.save.trialCards=1;
+ assert.equal(engine.startChampionTrial('karma').ok,true);
+ s.save.firstPotionGranted=true; s.enemies=[];
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
  s.save.gold=30000;s.save.manaPotions=99;s.save.manaPotionHealPercent=19;
@@ -483,8 +469,10 @@ test('Karma can stock over 99 MP potions with gold and upgrades never add stock'
  s.save.gold=39;assert.equal(engine.buyPotion('mp').ok,false);assert.equal(s.save.manaPotions,111);
 }));
 
-test('unlimited HP and MP stocks can be dropped and recovered above former capacity',()=>withEngine((engine,s)=>{
- engine.selectDevUnit('karma');s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+test('Campaign unlimited HP and MP stocks can be dropped and recovered above former capacity',()=>withEngine((engine,s)=>{
+ s.dev.isDevMode=false; s.save.metChampions=['karma']; s.save.trialCards=1;
+ assert.equal(engine.startChampionTrial('karma').ok,true);
+ s.enemies=[];
  Object.assign(s.player,{x:930,y:700-s.player.h,onGround:true});
  s.save.hpPotions=140;s.save.manaPotions=180;
  for(const [item,key,count] of [['hp','hpPotions',140],['mp','manaPotions',180]] as const){
@@ -501,3 +489,34 @@ test('MP potion max is 22% after 12 paid 1-point upgrades',()=>{
  for(let i=1;i<=12;i++){const tier=getNextManaPotionUpgrade(percent)!;assert.equal(tier.cost,i*1000);assert.equal(tier.healPercent,10+i);total+=tier.cost;percent=tier.healPercent;}
  assert.equal(percent,22);assert.equal(total,78000);assert.equal(getNextManaPotionUpgrade(22),null);assert.equal(sanitizeManaPotionPercent(99),22);
 });
+
+test('world-map teleport to Ionia Village alone restores living HP and mana/energy',()=>withEngine((engine,s)=>{
+  for(const champ of ['karma','shen','yasuo','yone']) {
+    engine.selectDevUnit(champ);
+    s.save.firstPotionGranted=true;
+    engine.loadRegion('ionia_forest'); s.enemies=[];
+    const p=s.player;
+    p.hp=Math.floor(p.maxHp/2);
+    if(p.resource)p.resource.current=12;
+    const before=p.resource?.current;
+    assert.equal(engine.travelToRegion('ionia_village'),true);
+    assert.equal(p.hp,p.maxHp);
+    if(p.resource?.kind==='mana'||p.resource?.kind==='energy')assert.equal(p.resource.current,p.resource.max);
+    else assert.equal(p.resource?.current,before,'rage is not mana/energy');
+    p.hp=50;
+    if(p.resource)p.resource.current=7;
+    assert.equal(engine.travelToRegion('ionia_village'),true);
+    assert.equal(p.hp,50,'same map is not a new teleport');
+    if(p.resource)assert.equal(p.resource.current,7);
+    assert.equal(engine.travelToRegion('ionia_forest'),true);
+    assert.equal(p.hp,50,'teleport elsewhere is not a heal');
+    if(p.resource)assert.equal(p.resource.current,7);
+    s.enemies=[];
+    const portal=REGIONS.ionia_forest.portals.find(exit=>exit.targetRegion==='ionia_village')!;
+    p.x=portal.x-p.w/2;p.y=portal.y-p.h;
+    engine.triggerSkillFromUi('INTERACT');
+    assert.equal(s.save.currentRegion,'ionia_village');
+    assert.equal(p.hp,50,'walking through gate does not heal');
+    if(p.resource)assert.equal(p.resource.current,7);
+  }
+}));

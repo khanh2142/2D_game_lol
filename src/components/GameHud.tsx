@@ -3,7 +3,7 @@ import {buildQuestJournal} from '../game/systems/questJournal';
 import { BOOT_PROC_SECONDS } from '../game/systems/bootEffects';
 import { HELMET_HOLD_SECONDS, HELMET_DECAY_SECONDS } from '../game/systems/doranHelmet';
 import { Q3_STUN_DURATION } from '../game/systems/combat';
-import { IONIA_GEAR, isIoniaGearEquipped, sanitizeDarkSealStacks, DARK_SEAL_MAX_STACKS } from '../game/systems/ioniaGear';
+import { IONIA_GEAR, IONIA_GEAR_IDS, isIoniaGearEquipped, type IoniaGear, sanitizeDarkSealStacks, DARK_SEAL_MAX_STACKS } from '../game/systems/ioniaGear';
 import { GameVersionLabel } from './GameVersionLabel';
 import { MANA_POTION_ICON_SRC, sanitizeManaPotionPercent, MANA_POTION_SECONDS } from '../game/systems/bagItems';
 import { SkillResourceCost, type SkillResourceCostValue } from './SkillResourceCost';
@@ -73,6 +73,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   const expPct = Math.max(0, Math.min(100, (hud.exp / Math.max(1, hud.expToNext)) * 100));
   const statusTimer = hud.yoneRecallTimer ?? hud.yoneSpiritTimer;
   const activeBoss = hud.activeBoss;
+  const playerGear = IONIA_GEAR_IDS.filter(id => isIoniaGearEquipped(hud.ioniaGear,id));
   const showTouchControls = useShowTouchControls();
   const pendingQuests=buildQuestJournal(hud).pending.length;
 
@@ -82,14 +83,10 @@ export const GameHud: React.FC<GameHudProps> = ({
                 value={<>{activeBoss.isDummy ? '∞/∞' : `${Math.ceil(activeBoss.hp)}/${Math.ceil(activeBoss.maxHp)}`}{activeBoss.shield > 0 && <span className="ml-1 text-white">+{Math.ceil(activeBoss.shield)}</span>}</>} /></div>
               <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
               {activeBoss.resource && <CombatResourceBar boss champion={activeBoss.champion} resource={activeBoss.resource} />}
-              {activeBoss.devGear&&<div data-dev-bot-gear="" className="mt-1 flex flex-wrap items-center gap-1 text-[10px]">
-                {activeBoss.devGear.map(id=><img key={id} title={IONIA_GEAR[id].title} alt={IONIA_GEAR[id].title} src={IONIA_GEAR[id].icon} className="size-5 border border-slate-700 object-contain"/>)}
-                <span className="flex items-center gap-0.5 text-rose-300"><img src={PORO_POTION_ICON_SRC} alt="HP" className="size-4"/>{activeBoss.hpPotions}</span>
-                {activeBoss.resource?.kind==='mana'&&<span className="flex items-center gap-0.5 text-sky-300"><img src={MANA_POTION_ICON_SRC} alt="MP" className="size-4"/>{activeBoss.mpPotions}</span>}
-              </div>}
-              {(activeBoss.isDummy || activeBoss.champion || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
+              <div data-status-layout="enemy" className="mt-1 flex items-start justify-between gap-1">
+              {(activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
                 activeBoss.yoneSpiritTimer !== null || activeBoss.markedByETimer > 0 || (activeBoss.tauntRemaining??0)>0 || activeBoss.crowdControl) && (
-                <div className="mt-1 flex min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái kẻ địch">
+                <div data-status-effects="enemy" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái kẻ địch">
                   {activeBoss.isDummy && (
                     <StatusTooltip label="Bù nhìn bất tử" detail="Máu vô hạn; dùng để luyện đòn đánh và kỹ năng.">
                       <span className="flex h-6 w-6 items-center justify-center border border-amber-600/70 bg-amber-950/80 text-sm font-bold text-amber-300">∞</span>
@@ -178,6 +175,10 @@ export const GameHud: React.FC<GameHudProps> = ({
                   )}
                 </div>
               )}
+                {!!activeBoss.devGear?.length && <div data-dev-bot-gear="" data-status-items="enemy" aria-label="Trang bị kẻ địch" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(activeBoss.devGear.length)}`}>
+                  {activeBoss.devGear.map(id=><GearStatusIcon key={id} id={id}/>)}
+                </div>}
+              </div>
             </div>
           );
 
@@ -206,7 +207,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       <div className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex items-start justify-between gap-2 sm:gap-3">
         {/* Top-Left: Champion Portrait & Meters */}
         <div className="flex shrink-0 flex-col items-stretch gap-1" data-player-hud-stack>
-        <div data-compact-player className="flex shrink-0 items-center gap-2 bg-[#090f1c]/88 border border-slate-700/80 p-2">
+        <div data-compact-player className="grid grid-cols-[auto_minmax(0,1fr)] shrink-0 items-center gap-2 bg-[#090f1c]/88 border border-slate-700/80 p-2">
           <div className="flex shrink-0 flex-col items-center gap-0.5">
             <button
               type="button"
@@ -243,14 +244,17 @@ export const GameHud: React.FC<GameHudProps> = ({
               <HealthBar hp={hud.hp} maxHp={hud.maxHp} shield={hud.yoneShield} executeReady={hud.duelPlayerExecuteReady} />
             </div>
             {hud.resource && <CombatResourceBar champion={hud.champion} resource={hud.resource} />}
-            <div className="flex min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái">
+            <div className="flex items-center justify-between gap-1 text-[10px] text-slate-300 font-mono-num whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
+                <img src="/assets/icons/money_icon.svg" alt="" className="h-4 w-4" />
+                {hud.gold}
+              </span>
+            </div>
+          </div>
+          <div data-status-layout="player" className="col-span-2 flex items-start justify-between gap-1">
+            <div data-status-effects="player" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái">
               <PassiveStatus champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
               {(hud.tauntRemaining??0)>0 && <TimedStatusIcon src={TAUNT_ICON} remaining={hud.tauntRemaining!} maxDuration={hud.tauntMaxDuration??SHEN_E_TAUNT_SECONDS} title="Khiêu khích" description="Bị buộc đánh thường vào Shen." borderClass="border-orange-500/70" precision={1} />}
-              {isIoniaGearEquipped(hud.ioniaGear,'darkSeal') && <DarkSealStatus stacks={hud.darkSealStacks} />}
-              {hud.bootBuff&&<TimedStatusIcon src={IONIA_GEAR[hud.bootBuff.id].icon} remaining={hud.bootBuff.remaining} maxDuration={BOOT_PROC_SECONDS}
-                title={IONIA_GEAR[hud.bootBuff.id].title} description={`+${Math.round(hud.bootBuff.bonus*100)}% hiệu ứng khi kết liễu.`} borderClass="border-amber-400/80" precision={1} statusId={hud.bootBuff.id}/>}
-              {isIoniaGearEquipped(hud.ioniaGear,'doranHelmet') && <DoranHelmetStatus stacks={hud.doranHelmetStacks} remaining={hud.doranHelmetRemaining??0} />}
-              {isIoniaGearEquipped(hud.ioniaGear,'scythe') && (hud.scytheProcGold??0)>0 && <ScytheStatus gold={hud.scytheProcGold!} remaining={hud.scytheProcRemaining??0} />}
               {q3Seconds > 0 && (
                 <StatusTooltip label={`Q3 ${CHAMPION_NAMES[hud.champion]}`} detail={`Còn ${q3Seconds} giây để dùng.`}>
                   <span className={`relative block h-6 w-6 overflow-hidden border ${isYone ? 'border-rose-400' : 'border-teal-300'}`}>
@@ -322,12 +326,16 @@ export const GameHud: React.FC<GameHudProps> = ({
                 />
               )}
             </div>
-            <div className="flex items-center justify-between gap-1 text-[10px] text-slate-300 font-mono-num whitespace-nowrap">
-              <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
-                <img src="/assets/icons/money_icon.svg" alt="" className="h-4 w-4" />
-                {hud.gold}
-              </span>
-            </div>
+            {playerGear.length > 0 && <div data-status-items="player" aria-label="Trang bị đang mang" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(playerGear.length)}`}>
+              {playerGear.map(id=>{
+                if (id==='darkSeal') return <DarkSealStatus key={id} stacks={hud.darkSealStacks}/>;
+                if (id==='doranHelmet') return <DoranHelmetStatus key={id} stacks={hud.doranHelmetStacks} remaining={hud.doranHelmetRemaining??0}/>;
+                if (id==='scythe' && (hud.scytheProcGold??0)>0) return <ScytheStatus key={id} gold={hud.scytheProcGold!} remaining={hud.scytheProcRemaining??0}/>;
+                if (hud.bootBuff?.id===id) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.bootBuff.remaining} maxDuration={BOOT_PROC_SECONDS}
+                  title={IONIA_GEAR[id].title} description={`+${Math.round(hud.bootBuff.bonus*100)}% hiệu ứng khi kết liễu.`} borderClass="border-amber-400/80" precision={1} statusId={id}/>;
+                return <GearStatusIcon key={id} id={id}/>;
+              })}
+            </div>}
           </div>
         </div>
 
@@ -782,6 +790,14 @@ function TimedStatusIcon({ src, remaining, maxDuration, title, description, bord
   );
 }
 
+function gearGridColumns(count:number) {
+  return count<=1?'grid-cols-1':count===2?'grid-cols-2':'grid-cols-3';
+}
+
+function GearStatusIcon({id}:{id:IoniaGear}) {
+  return <img data-equipped-status-item={id} title={IONIA_GEAR[id].title} alt={IONIA_GEAR[id].title} src={IONIA_GEAR[id].icon} className="size-6 border border-slate-700 object-contain"/>;
+}
+
 function ScytheStatus({gold,remaining}:{gold:number;remaining:number}) {
   return <StatusTooltip label="Lưỡi hái" detail={`Nhận thêm ${gold} vàng khi hạ mục tiêu. Còn ${getStatusTenths(remaining)} giây.`}>
     <span data-scythe-status="" className="relative block h-6 w-6 overflow-hidden border border-amber-400/80">
@@ -938,7 +954,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
           {quantity}
         </span>
       )}
-      {label && (
+      {label && !['Q','W','E','R'].includes(hotkey) && (
         <span className="relative z-10 w-full truncate bg-[#070b14]/82 py-0.5 text-center text-[9px] font-medium leading-none text-slate-100 sm:text-[10px]">
           {label}
         </span>

@@ -81,5 +81,25 @@ test('Dev bot equipment and potion counters render in enemy HUD; inventory pagin
  spawn(eng,s,'karma');const hud=buildHudSnapshot(s);
  const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));assert.match(html,/data-dev-bot-gear/);assert.match(html,/Giày Khai Sáng/);
  const inventory=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'PLAYER_STATS'} as any));
- assert.ok(inventory.indexOf('data-bag-grid')<inventory.indexOf('data-bag-page'));assert.match(inventory,/justify-items-center/);assert.match(inventory,/grid w-full max-w-full grid-cols-4/);
+ assert.ok(inventory.indexOf('data-bag-grid')<inventory.indexOf('data-bag-page'));assert.match(inventory,/justify-items-center/);assert.match(inventory,/data-bag-grid="true" class="grid w-full grid-cols-8 gap-1"/);assert.equal([...inventory.matchAll(/data-bag-slot="/g)].length,64);
+}));
+
+test('HUD layout puts effects on left, gear on right in rows of at most three',()=>withEngine((eng,s)=>{
+ const e=spawn(eng,s,'karma');s.save.ioniaGear={doranBlade:true,scythe:true,bootsGlutton:true};
+ const hud=buildHudSnapshot(s);
+ hud.activeBoss!.devGear=['doranBlade','doranRing','doran','scythe','darkSeal','bootsGlutton'];
+ hud.activeBoss!.hpPotionRegenTimer=4;hud.activeBoss!.hpPotionRegenMaxDuration=6;hud.activeBoss!.mpPotionRegen=3;
+ hud.scytheProcGold=3;hud.scytheProcRemaining=1;
+ const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));
+ for(const side of ['player','enemy']) {
+   const row=html.indexOf('data-status-layout="'+side+'"');
+   const effects=html.indexOf('data-status-effects="'+side+'"',row);
+   const gear=html.indexOf('data-status-items="'+side+'"',effects);
+   assert.ok(row>=0&&effects>row&&gear>effects);
+   assert.match(html.slice(gear,gear+220),/grid-cols-3/);
+ }
+ const pg=html.indexOf('data-status-items="player"');
+ assert.ok(html.indexOf('data-scythe-status=""')>pg,'proc stays on equipped icon');
+ assert.match(html,/Bình máu Poro của địch/);assert.match(html,/Hồi MP trong 6 giây/);
+ assert.doesNotMatch(html,/alt="HP"[^>]*>99|alt="MP"[^>]*>99/);
 }));

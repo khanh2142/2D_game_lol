@@ -34,6 +34,24 @@ interface DirState {
   down: boolean;
 }
 
+/** Global capture fallback for Chrome when the pointer leaves the pad, capture is lost,
+ * or the page is backgrounded. Another finger's release must not stop the joystick. */
+export function bindMobilePointerRecovery(target:EventTarget,active:()=>number|null,release:()=>void):()=>void {
+  const end=(event:Event)=>{if(active()!==null&&(event as PointerEvent).pointerId===active())release();};
+  const move=(event:Event)=>{const e=event as PointerEvent;if(e.pointerId===active()&&e.pointerType==='mouse'&&e.buttons===0)release();};
+  const touchEnd=(event:Event)=>{if(active()!==null&&(event as TouchEvent).touches?.length===0)release();};
+  const hide=()=>{if(active()!==null)release();};
+  target.addEventListener('pointerup',end,true);
+  target.addEventListener('pointercancel',end,true);
+  target.addEventListener('pointermove',move,true);
+  target.addEventListener('touchend',touchEnd,true);
+  target.addEventListener('touchcancel',touchEnd,true);
+  target.addEventListener('pagehide',hide);
+  return ()=>{target.removeEventListener('pointerup',end,{capture:true});target.removeEventListener('pointercancel',end,{capture:true});
+    target.removeEventListener('pointermove',move,{capture:true});target.removeEventListener('touchend',touchEnd,{capture:true});
+    target.removeEventListener('touchcancel',touchEnd,{capture:true});target.removeEventListener('pagehide',hide);};
+}
+
 export const MobileMovePad: React.FC<MovePadProps> = ({ isYone, onTouchKey }) => {
   const padRef = useRef<HTMLDivElement | null>(null);
   const knobRef = useRef<HTMLDivElement | null>(null);
@@ -141,9 +159,11 @@ export const MobileMovePad: React.FC<MovePadProps> = ({ isYone, onTouchKey }) =>
       if (document.hidden) releaseAll();
     };
     window.addEventListener('blur', releaseAll);
+    const unbind=bindMobilePointerRecovery(window,()=>pointerIdRef.current,releaseAll);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('blur', releaseAll);
+      unbind();
       document.removeEventListener('visibilitychange', onVisibility);
       releaseAll();
     };
@@ -154,7 +174,7 @@ export const MobileMovePad: React.FC<MovePadProps> = ({ isYone, onTouchKey }) =>
     e.preventDefault();
     e.stopPropagation();
     pointerIdRef.current = e.pointerId;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* Global recovery still handles release. */ }
     setActive(true);
     applyPointer(e.clientX, e.clientY);
   };

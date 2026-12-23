@@ -25,6 +25,7 @@ import { soundFX } from '../src/game/audio';
 import { computeChampionStats, damageEnemy, damagePlayer, knockupEnemy } from '../src/game/systems/combat';
 import { updateProjectiles, updateTornadoes } from '../src/game/systems/projectiles';
 import { selectDevUnit, startDevMode } from '../src/game/systems/devSandbox';
+import { ioniaGearBonus } from '../src/game/systems/ioniaGear';
 import { ALLY_CHAMPION_SKILLS, createInitialAllyChampionState, tryBasicAttackAllyChampion, tryCastAllyChampionSkill, updateAllyChampionCombat } from '../src/game/champions/ioniaAlliesCombat';
 import { executeEnemyAttack, spawnEnemyFromTemplate, updateEnemies, updateRespawns } from '../src/game/systems/enemies';
 import { selectRangedBasicTarget } from '../src/game/systems/rangedBasicTarget';
@@ -64,7 +65,7 @@ test('Dev spawns Yasuo with his trained policy without changing base damage or o
     const bot = state.enemies.find((enemy: any) => enemy.kind === 'yasuo_bot');
     assert.equal(bot.bot.yasuoPolicy.pursuitSpacing, 66);
     assert.equal(bot.bot.yasuoPolicy.thinkPeriod, 0.06);
-    assert.equal(bot.atk, Math.round(computeChampionStats(state.save.level, 'yasuo').attack * 0.84));
+    assert.equal(bot.atk, Math.round(computeChampionStats(state.save.level, 'yasuo').attack * 0.84) + ioniaGearBonus(bot.bot.devGear.gear).attack);
     state.dev.panelOpen = false;
     state.player.x = bot.x + bot.w / 2 - state.player.w / 2 + 80;
     bot.y = REGIONS[state.save.currentRegion as keyof typeof REGIONS].groundY - bot.h;
@@ -1112,6 +1113,51 @@ test('a tapped A walks a melee champion into range of the selected target and at
   });
 });
 
+test('QA BUG-29: moving and attacking ignores distant melee lock without losing it', () => {
+  for (const champ of ['yasuo','yone','shen','irelia','zed'] as const) {
+    for (const direction of [-1,1] as const) withDevEngine((engine,s) => {
+      selectDevUnit(s,champ);
+      s.dev.panelOpen=false; s.dev.enemyAiActive=false;
+      s.cameraX=0; s.cameraY=0; s.getViewportSize=()=>({viewW:1280,viewH:900});
+      engine.setMeleeTargetingEnabled(true);
+      const p=s.player, distant=s.enemies[0], floor=REGIONS.ionia_village.groundY;
+      Object.assign(p,{x:500,y:floor-p.h,onGround:true,vx:0,vy:0});
+      Object.assign(distant,{x:p.x-direction*300,y:floor-distant.h,hp:10000,maxHp:10000,isDummy:false,hitFlashTimer:0});
+      const near={...distant,uid:distant.uid+1,x:p.x+direction*55,hitFlashTimer:0};
+      s.enemies=[distant,near]; s.rangedBasicTargetUid=distant.uid;
+      const key=direction===1?'ArrowRight':'ArrowLeft';
+      engine.handleKeyDown({code:key,preventDefault(){}});
+      engine.handleKeyDown({code:'KeyA',preventDefault(){}});
+      engine.handleInputs(1/60);
+      assert.ok(p.basicAttackCooldown>0,champ+' starts a swing');
+      assert.equal(p.facing,direction,champ+' follows movement direction');
+      assert.equal(s.rangedBasicTargetUid,distant.uid,'keep selection');
+      assert.equal(engine.meleeAttackOrder,undefined,'no forced approach');
+      if(champ==='yone') for(let i=0;i<45;i++) updateYoneCombat(s,1/60);
+      assert.ok(near.hp<10000,champ+' hits nearby target');
+      assert.equal(distant.hp,10000,'out-of-range enemy takes no damage');
+    });
+  }
+});
+
+test('QA BUG-29: mobile joystick and attack tap swing while preserving lock; CC still blocks', () => withDevEngine((engine,s)=>{
+  selectDevUnit(s,'yasuo'); s.dev.panelOpen=false; s.dev.enemyAiActive=false;
+  s.cameraX=0; s.cameraY=0; s.getViewportSize=()=>({viewW:1280,viewH:900});
+  engine.setMeleeTargetingEnabled(true);
+  const p=s.player,target=s.enemies[0],floor=REGIONS.ionia_village.groundY;
+  Object.assign(p,{x:500,y:floor-p.h,onGround:true});
+  Object.assign(target,{x:p.x-260,y:floor-target.h,hp:10000,maxHp:10000,isDummy:false});
+  const near={...target,uid:target.uid+1,x:p.x+55};
+  s.enemies=[target,near]; s.rangedBasicTargetUid=target.uid;
+  engine.setTouchKey('ArrowRight',true); engine.setTouchKey('MobileAttack',true);
+  engine.setTouchKey('MobileAttack',false); engine.handleInputs(1/60);
+  assert.ok(near.hp<10000); assert.equal(s.rangedBasicTargetUid,target.uid);
+  engine.justPressedKeys.clear(); p.basicAttackCooldown=0; p.attackAnimTimer=0;
+  s.duelStunTimer=1;
+  engine.setTouchKey('MobileAttack',true); engine.handleInputs(1/60);
+  assert.equal(p.basicAttackCooldown,0);
+}));
+
 test('manual movement and skill activation cancel a melee attack order without resuming it', () => {
   withDevEngine((engine, state) => {
     engine.setMeleeTargetingEnabled(true);
@@ -1882,6 +1928,7 @@ test('Yasuo bot still blocks an incoming tornado and does not recast behind its 
     assert.equal(e.hp, hp);
     e.bot.action = null;
     e.bot.cooldowns.w = 0;
+    Object.assign(e, {x:cx-e.w/2,y:cy-e.h/2,vx:0,vy:0,onGround:true}); // Return to the first wall's protected position.
     pushTornado();
     updateEnemies(state, 1 / 120);
     assert.notEqual(e.bot.action?.move, 'w', 'existing wall already covers the threat');
@@ -3526,17 +3573,17 @@ test('Yasuo bot R grants the same 4% Flow shield and preserves unused Flow after
  for(let i=0;i<90;i++)updateChampionBot(s,e,b,1/60);
  assert.equal(b.shield,0);assert.equal(e.resource.current,0);
 }));
-test('Trial champion picker is a separate native dialog with confirmed choice only',async()=>withDevEngine((_engine,s)=>{
- const hud=buildHudSnapshot(s);Object.assign(hud,{isDevMode:false,trialCards:1,metChampions:['karma','shen']});
+test('Champion transformation picker includes every playable alternate, confirmation required',async()=>withDevEngine((_engine,s)=>{
+ const hud=buildHudSnapshot(s);Object.assign(hud,{isDevMode:false,trialCards:1,metChampions:[]});
  const mod=TRIAL_TEST_DIALOG;
  const html=renderToStaticMarkup(createElement(mod,{hud,onCancel(){},onConfirm(){return {ok:true,message:''};}}));
- assert.match(html,/<dialog[^>]+aria-modal="true"[^>]+aria-label="Chọn tướng thử"/);
- assert.match(html,/Karma/);assert.match(html,/Shen/);assert.doesNotMatch(html,/>Yone<\/button>/);
- assert.match(html,/disabled="">Xác nhận thử tướng/);
+ assert.match(html,/<dialog[^>]+aria-modal="true"[^>]+aria-label="Chọn champion biến đổi"/);
+ for(const name of ['Karma','Shen','Irelia','Yone','Zed'])assert.match(html,new RegExp(name));
+ assert.match(html,/disabled="">Xác nhận biến đổi/);
+ assert.match(html,/vĩnh viễn/);assert.match(html,/11,1%/);
  const source=readFileSync('src/components/PlayerInventory.tsx','utf8');
  assert.match(source,/dialog.showModal\(\)/);
- assert.match(source,/SLOT_SIZE = 'size-\[54px\] sm:size-\[42px\] shrink-0'/);
- assert.match(source,/grid w-fit max-w-full grid-cols-4 gap-1 sm:grid-cols-5/);
+ assert.match(html,/grid grid-cols-3 gap-2/);
 }));
 
 test('Yasuo player E dash damage uses magic color and does not receive armor penetration bonus; Q remains physical',()=>withDevEngine((engine,s)=>{

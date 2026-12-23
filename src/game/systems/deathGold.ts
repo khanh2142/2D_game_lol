@@ -7,6 +7,11 @@ import { getWalkableSpanAt } from './terrainAwareness';
 
 export type DeathGoldFooting = Pick<DeathGoldPouch, 'regionId' | 'x' | 'y'>;
 
+export const DEATH_GOLD_FORFEIT_PERCENT=15;
+export function deathGoldRecoverable(amount:number):number {
+  return Math.max(0,amount-Math.ceil(amount*DEATH_GOLD_FORFEIT_PERCENT/100));
+}
+
 export function deathGoldPercent(level: number): number {
   return Math.min(30, 20 + 2 * Math.floor((Math.max(1, level) - 1) / 5));
 }
@@ -36,7 +41,8 @@ export function recordDeathGold(ctx: GameEngineContext, lastSafe?: DeathGoldFoot
   save.deathGoldPouch = undefined;
   if (amount > 0 && footing) {
     save.gold -= amount;
-    save.deathGoldPouch = { ...footing, amount };
+    const recoverable=deathGoldRecoverable(amount);
+    if(recoverable>0)save.deathGoldPouch = { ...footing, amount:recoverable };
   }
   ctx.persistSave();
 }

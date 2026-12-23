@@ -6,9 +6,9 @@ import {changeResource} from './combatResource';
 import {ENEMY_TEMPLATES} from '../worldData';
 export const DEV_POTION_STOCK=99;
 const BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
- yasuo:['doranBlade','scythe','bootsGlutton'],
- yone:['doranBlade','scythe','bootsImmortal'],
- zed:['doranBlade','scythe','bootsImmortal'],
+ yasuo:['doranBlade','scythe','bootsImmortal'],
+ yone:['doranBlade','scythe','bootsGlutton'],
+ zed:['doranBlade','scythe','bootsGlutton'],
  irelia:['doranBlade','doranHelmet','bootsSilver'],
  karma:['doranRing','darkSeal','bootsInsight'],
  shen:['doran','doranHelmet','bootsAgility'],
@@ -49,7 +49,7 @@ export function botResolvedHit(source:EnemyEntity|undefined,damage:number,execut
  if(isIoniaGearEquipped(s.gear,'doranRing')&&source.resource?.kind==='mana'&&s.ringRemaining===undefined)s.ringRemaining=DORAN_RING_INTERVAL;
 }
 export function botSkillDamageScale(e:EnemyEntity|undefined):number{
- return e&&isIoniaGearEquipped(botGear(e),'bootsImmortal')?1.05:1;
+ return e&&isIoniaGearEquipped(botGear(e),'bootsGlutton')?1.05:1;
 }
 /** Ring uses the exact player interval; mana potions are independent of HP potions. */
 export function tickBotManaGear(e:EnemyEntity,dt:number,mayDrink:boolean):{used:boolean;restored:number}{

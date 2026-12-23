@@ -13,12 +13,12 @@ export function bootProc(ctx:GameEngineContext):number {
 }
 export function grantBootKill(ctx:GameEngineContext,boss:boolean):void{
  if(ctx.player.hp<=0)return;
- if(isIoniaGearEquipped(ctx.save.ioniaGear,'bootsGlutton'))ctx.bootProc={id:'bootsGlutton',bonus:.02,until:ctx.time+BOOT_PROC_SECONDS};
- if(isIoniaGearEquipped(ctx.save.ioniaGear,'bootsImmortal'))ctx.bootProc={id:'bootsImmortal',bonus:Math.max(boss?.04:.02,bootProc(ctx)),until:ctx.time+BOOT_PROC_SECONDS};
+ if(isIoniaGearEquipped(ctx.save.ioniaGear,'bootsImmortal'))ctx.bootProc={id:'bootsImmortal',bonus:.02,until:ctx.time+BOOT_PROC_SECONDS};
+ if(isIoniaGearEquipped(ctx.save.ioniaGear,'bootsGlutton'))ctx.bootProc={id:'bootsGlutton',bonus:Math.max(boss?.04:.02,bootProc(ctx)),until:ctx.time+BOOT_PROC_SECONDS};
 }
 export function bootOmnivamp(ctx:GameEngineContext):number{
- return isIoniaGearEquipped(ctx.save.ioniaGear,'bootsGlutton')?bootProc(ctx):0;
+ return isIoniaGearEquipped(ctx.save.ioniaGear,'bootsImmortal')?bootProc(ctx):0;
 }
 export function bootSkillDamageScale(ctx:GameEngineContext,boss:boolean):number {
- return isIoniaGearEquipped(ctx.save.ioniaGear,'bootsImmortal')?1+(boss?.06:.05)+bootProc(ctx):1;
+ return isIoniaGearEquipped(ctx.save.ioniaGear,'bootsGlutton')?1+(boss?.06:.05)+bootProc(ctx):1;
 }

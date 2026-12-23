@@ -16,6 +16,7 @@ export function isMeleeBasicInRange(champion: ChampionKind, p: Body, e: Body): b
   if (champion === 'yasuo') return dx - e.w / 2 < 84 && dy <= (p.h + e.h) * 0.42;
   if (champion === 'yone') return dx - e.w / 2 <= 84 && dy <= 46 + e.h * 0.25;
   if (champion === 'shen') return dx - e.w / 2 <= 92 && e.y + e.h >= p.y - 16 && e.y <= p.y + p.h + 10;
+  if (champion === 'zed') return dx < 100 && dy < 70;
   if (champion === 'irelia') return dx - e.w / 2 <= IRELIA_BASIC_REACH && e.y + e.h >= p.y - 18 && e.y <= p.y + p.h + 12;
   return false;
 }
@@ -52,7 +53,8 @@ export function getLockedBasicTarget(ctx: GameEngineContext): EnemyEntity | unde
 }
 
 /** Manual target wins. Free swings only turn toward a target they can actually reach. */
-export function aimMeleeBasicAttack(ctx: GameEngineContext): number | undefined {
+export function aimMeleeBasicAttack(ctx: GameEngineContext, directional = false): number | undefined {
+  if (directional) return undefined;
   if (!ctx.meleeTargetingEnabled && ctx.rangedBasicTargetUid === undefined) return undefined;
   const p = ctx.player, champion = ctx.getChampion();
   const locked = getLockedBasicTarget(ctx);

@@ -1,3 +1,4 @@
+import { grantChampionTransformCard } from './championTrial';
 import {getCampaignEnemyBaseLevel} from './encounterBalance';
 import {grantBootKill} from './bootEffects';
 import { updateBridgeAllyTactics, cancelBridgeAllyCasts, bridgeAllyBox, type BridgeAllyBrain } from './bridgeAllyCombat';
@@ -295,7 +296,8 @@ export function updateBridgeEncounter(ctx: GameEngineContext, dt = 0) {
       grantDarkSealKill(ctx.save,true);
       grantBootKill(ctx,true);
       grantExp(ctx, BRIDGE_WIN_EXP);
-      ctx.showBanner(`Atakhan đã rút lui · +${winGold} vàng · +${BRIDGE_WIN_EXP} EXP. Cả nhóm, vào làng!`);
+      grantChampionTransformCard(ctx.save);
+      ctx.showBanner(`Atakhan đã rút lui · +${winGold} vàng · +${BRIDGE_WIN_EXP} EXP · Thẻ Biến Đổi Champion. Cả nhóm, vào làng!`);
       ctx.persistSave();
       ctx.emitHud();
     }

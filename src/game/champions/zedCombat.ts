@@ -1,6 +1,7 @@
 ﻿import type { GameEngineContext } from '../systems/context';
 import { damageEnemy, spawnBurst, spawnFloatingText } from '../systems/combat';
 import { handleEnemyDeath } from '../systems/quests';
+import { aimMeleeBasicAttack, isBasicTargetable } from '../systems/meleeTargeting';
 
 export interface ZedShadow { x: number; y: number; life: number; maxLife: number; kind: 'w' | 'r' }
 export interface ZedTargetSample { time: number; x: number; y: number }
@@ -121,10 +122,13 @@ export function updateZed(ctx: GameEngineContext, dt: number): void {
   }
 }
 
-export function tryBasicAttackZed(ctx: GameEngineContext): void {
+export function tryBasicAttackZed(ctx: GameEngineContext, directional = false): void {
   const { player: p, enemies, zed } = ctx;
   if (p.basicAttackCooldown > 0) return;
-  const target = enemies.filter(e => !e.dead && Math.abs(e.x + e.w / 2 - (p.x + p.w / 2)) < 100 && Math.abs(e.y + e.h / 2 - (p.y + p.h / 2)) < 70)
+  const lockedUid = aimMeleeBasicAttack(ctx, directional);
+  const target = enemies.filter(e => isBasicTargetable(ctx, e) && (lockedUid === undefined || e.uid === lockedUid) &&
+    (!directional || (e.x + e.w / 2 - (p.x + p.w / 2)) * p.facing >= -e.w / 2) &&
+    Math.abs(e.x + e.w / 2 - (p.x + p.w / 2)) < 100 && Math.abs(e.y + e.h / 2 - (p.y + p.h / 2)) < 70)
     .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
   if (target) {
     const bonus = target.hp / target.maxHp < .5 && !zed.passiveCooldowns.has(target.uid) ? target.maxHp * .06 : 0;

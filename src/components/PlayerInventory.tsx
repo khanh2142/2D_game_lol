@@ -1,6 +1,6 @@
 import {ItemTooltip,describeItem,itemPriceLabel,itemLevelLabel} from './ItemTooltip';
 import {listShopSales} from '../game/systems/shopResale';
-import { TRIAL_ITEM_ICON, type TrialChampion } from '../game/systems/championTrial';
+import { TRIAL_ITEM_ICON, TRIAL_CHAMPIONS, type TrialChampion } from '../game/systems/championTrial';
 import { useEffect,useRef,useState } from 'react';
 import type { HudSnapshot } from '../game/types';
 import { BAG_ITEM_LABELS,MANA_POTION_ICON_SRC,isGear,type BagAction,type BagItemId } from '../game/systems/bagItems';
@@ -102,7 +102,7 @@ export function PlayerInventory({hud,onAction,onTrial,left}:{
           <div className="mt-2 flex flex-wrap gap-2">
             {isGear(selected) ? <button type="button" className={button} onClick={()=>perform(selected,equipped(selected)?'unequip':'equip')}>{equipped(selected)?'Gỡ':equippedGearInSlot(hud.ioniaGear,IONIA_GEAR[selected].slot)?'Đổi trang bị':'Trang bị'}</button>
               : <button type="button" className={button} disabled={selected==='mp'&&hud.resource?.kind!=='mana'} onClick={()=>selected==='trial'?setTrialPicker(true):perform(selected,'use')}>Sử dụng</button>}
-            {!equipped(selected) && (pendingDrop
+            {selected!=='trial' && !equipped(selected) && (pendingDrop
               ? <><button type="button" className={button+' border-rose-400 text-rose-200'} onClick={()=>perform(selected,'drop')}>Xác nhận thả một món</button>
                   <button type="button" className={button} onClick={()=>setPendingDrop(false)}>Hủy</button></>
               : <button type="button" className={button} onClick={()=>setPendingDrop(true)}>Vứt ra đất</button>)}
@@ -130,26 +130,26 @@ export function TrialChampionDialog({hud,onCancel,onConfirm}:{hud:HudSnapshot;on
     if(dialog&&!dialog.open)dialog.showModal();
     return ()=>{if(dialog?.open)dialog.close();};
   },[]);
-  const champions=hud.metChampions??[];
-  return <dialog ref={ref} aria-modal="true" aria-label="Chọn tướng thử" onCancel={e=>{e.preventDefault();onCancel();}}
+  const champions=TRIAL_CHAMPIONS;
+  return <dialog ref={ref} aria-modal="true" aria-label="Chọn champion biến đổi" onCancel={e=>{e.preventDefault();onCancel();}}
     onKeyDown={e=>e.stopPropagation()}
     className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[22rem] overflow-y-auto rounded-lg border border-amber-400/70 bg-[#101827] p-4 text-slate-100 shadow-2xl backdrop:bg-black/75">
     <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-2">
-      <h3 className="font-display text-base font-bold text-amber-200">Chọn tướng đã gặp</h3>
+      <h3 className="font-display text-base font-bold text-amber-200">Chọn champion vĩnh viễn</h3>
       <button type="button" className={button} onClick={onCancel} aria-label="Đóng chọn tướng">×</button>
     </div>
-    <p className="mb-2 text-xs text-slate-300">Thử tướng trong 90 giây. Chỉ trừ thẻ sau khi xác nhận.</p>
-    {champions.length ? <div className="grid grid-cols-3 gap-2">
+    <p className="mb-2 text-xs text-slate-300">Đổi tướng một lần, vĩnh viễn. EXP cần lên cấp trở lại mức gốc (cao hơn 11,1% so với Yasuo). Chỉ trừ thẻ khi xác nhận.</p>
+    {<div className="grid grid-cols-3 gap-2">
       {champions.map(champion=><button type="button" key={champion} onClick={()=>setChoice(champion)}
         aria-pressed={choice===champion} className={button+(choice===champion?' border-amber-300 bg-amber-950':'')}>
         <img src={CHAMPION_PORTRAITS[champion]} alt="" className="mx-auto mb-1 size-10 rounded object-cover"/>{CHAMPION_NAMES[champion]}
       </button>)}
-    </div> : <p className="my-3 text-xs text-slate-300">Chưa gặp tướng nào trong chiến dịch.</p>}
+    </div>}
     {feedback&&<p role="status" className="mt-2 text-xs text-rose-200">{feedback}</p>}
     <div className="mt-4 flex justify-end gap-2">
       <button type="button" className={button} onClick={onCancel}>Hủy</button>
-      <button type="button" className={button+' border-amber-300 bg-amber-900/60'} disabled={!choice||!champions.includes(choice)||!!hud.trialRemaining||!(hud.trialCards??0)||hud.isDevMode}
-        onClick={()=>{if(choice){const result=onConfirm(choice);if(!result.ok)setFeedback(result.message);}}}>Xác nhận thử tướng</button>
+      <button type="button" className={button+' border-amber-300 bg-amber-900/60'} disabled={!choice||!champions.includes(choice)||!(hud.trialCards??0)||hud.isDevMode}
+        onClick={()=>{if(choice){const result=onConfirm(choice);if(!result.ok)setFeedback(result.message);}}}>Xác nhận biến đổi</button>
     </div>
   </dialog>;
 }

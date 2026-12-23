@@ -1,4 +1,4 @@
-# Model quái Runetera v0.1.8
+# Model quái Runeterra v0.1.8
 
 Nguồn: thiết kế mới bằng ImageGen trên main 75e74f6, dùng model Irelia hiện tại làm tham chiếu chất liệu/chibi và góc nhìn 3/4. Sáu atlas nguyên gốc được tách thành 14 sprite WebP alpha, tối đa 512px, không đổi thiết kế. Mọi model hướng phải; renderer lật theo hướng chuyển động.
 

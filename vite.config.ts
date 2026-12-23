@@ -8,7 +8,7 @@ export default defineConfig(() => {
   const revision = process.env.VERCEL_GIT_COMMIT_SHA;
   return {
     define: {
-      'import.meta.env.VITE_RUNETERA_BUILD_SHA': JSON.stringify(revision && /^[a-f0-9]{7,40}$/i.test(revision) ? revision.slice(0,7) : ''),
+      'import.meta.env.VITE_RUNETERRA_BUILD_SHA': JSON.stringify(revision && /^[a-f0-9]{7,40}$/i.test(revision) ? revision.slice(0,7) : ''),
     },
     plugins: [
       react(),

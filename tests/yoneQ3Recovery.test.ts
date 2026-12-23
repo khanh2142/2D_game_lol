@@ -17,7 +17,7 @@ test('Yone Q3 recovery blocks attacks and spells after the normal action ends', 
     e.startDevMode();
     e.selectDevUnit('yone');
     e.selectDevUnit('dummy');
-    e.setDevConfig({ level: 30, enemyAiActive: false, noCooldown: true, godMode: false });
+    e.setDevConfig({ level: 100, enemyAiActive: false, noCooldown: true, godMode: false });
     e.setDevPanelOpen(false);
     const s = e.state;
     s.enemies[0].x = s.player.x + 100;

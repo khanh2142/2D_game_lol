@@ -1,7 +1,7 @@
 import packageInfo from '../../package.json';
 
 export const GAME_VERSION = `v${packageInfo.version}`;
-const revision = import.meta.env?.VITE_RUNETERA_BUILD_SHA;
+const revision = import.meta.env?.VITE_RUNETERRA_BUILD_SHA;
 export const GAME_BUILD_LABEL = typeof revision==='string' && /^[a-f0-9]{7}$/i.test(revision)
   ? `${GAME_VERSION} · ${revision}` : GAME_VERSION;
 

@@ -16,7 +16,7 @@
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Chí mạng"> | Tỉ lệ chí mạng | 5% | +0,25 điểm % | Tối đa 100%. |
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Sát thương chí mạng"> | Hệ số chí mạng | 130% | — | Đòn hợp lệ gây 1,3 lần sát thương gốc. |
 | <img src="public/assets/stat-icons/lifesteal.png" width="28" alt="Hút máu toàn phần"> | Hút máu toàn phần | 0% | — | Tăng từ trang bị; quy tắc ở mục 3. |
-| <img src="public/assets/stat-icons/level.svg" width="28" alt="Cấp độ"> | EXP cần lên cấp đầu | 100 | Theo công thức | Ngưỡng tiếp theo = làm tròn(ngưỡng hiện tại × 1,38 + 40). |
+| <img src="public/assets/stat-icons/level.svg" width="28" alt="Cấp độ"> | EXP cần lên cấp đầu | 90 | Theo công thức | Giữ đường cong gốc (100, ngưỡng sau = làm tròn(ngưỡng gốc trước × 1,38 + 40)); mỗi cấp giảm 10% không cộng dồn. Tướng biến đổi dùng 100% ngưỡng gốc. |
 
 Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nhân vật, nội tại, hiệu ứng trong trận hoặc trang bị. Giá trị tăng theo cấp tính từ cấp 1: `giá trị cấp 1 + (cấp − 1) × tăng trưởng`.
 
@@ -31,7 +31,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Thiếu tài nguyên | Không thể tung kỹ năng nếu không đủ chi phí. | Không trừ tài nguyên cho lượt tung không hợp lệ. |
 | Dùng lại / vận chiêu | Một số kỹ năng có lần nhấn thứ hai hoặc gồng/thả. | Chi phí và thời điểm bắt đầu CD tùy luật kỹ năng; không mặc định trừ hai lần. |
 | Hồi chiêu | Hồi chiêu thường tính bằng giây. Một số chiêu có thể giảm theo tốc đánh. | CD Q tối thiểu theo hệ thống: 1,25s. |
-| Hồi tài nguyên tại làng | Không tự hồi HP/MP riêng chỉ vì về làng; hồi Mana tự động tại làng bị tắt. | Dùng bình hoặc cơ chế hồi hợp lệ. |
+| Hồi tài nguyên tại làng | Dịch chuyển qua bản đồ thế giới từ vùng khác về Làng Ionia hồi đầy HP và Mana/nội năng; đi bộ qua cổng không hồi, không tự hồi Mana tại làng. | Không nạp Nộ, không hồi sinh, không hồi chiêu. |
 
 ## 3. Sát thương và phòng thủ
 
@@ -98,12 +98,14 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 
 | Cơ chế | Quy tắc |
 | :--- | :--- |
-| EXP | Tích EXP để tăng cấp; ngưỡng tăng theo công thức ở mục 1. EXP thưởng có thể nhân theo vùng hoặc cố định theo nhiệm vụ. |
+| EXP | Tích EXP để tăng cấp; ngưỡng giảm 10% theo mục 1, nếu đổi champion vĩnh viễn bằng thẻ thì dùng lại ngưỡng cũ. EXP thưởng quái/quest không đổi. |
+| Cấp quái | Quái thường cố định theo từng map, không scale theo cấp player; boss có cấp gốc và tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4, chốt khi spawn. |
+| Biến đổi champion | Sau thắng Atakhan nhận tối đa 1 thẻ duy nhất, đổi vĩnh viễn sang champion khác đang chơi được. Không mua, bán, thả, không hoàn lại thẻ; giữ tiến độ sau hồi sinh, đổi map và tải save. |
 | Tiến độ nhiệm vụ | Chỉ hiển thị nhiệm vụ đã nhận; chia Chưa hoàn thành / Đã hoàn thành. Nhiệm vụ đang cần làm ở trên; nhiệm vụ đã xong mới nhất ở trên. |
 | Nhiệm vụ phụ Starter | Chỉ nhận qua NPC; mua đúng món hoặc đã sở hữu khi gặp NPC, thưởng vàng và EXP cố định đúng một lần; không bắt buộc tuyến chính, không tính Dev. |
 | Chuyển vùng | Phải đáp ứng cấp yêu cầu, nhiệm vụ/mốc đã mở và không bị khóa bởi giao tranh. |
 | Tử vong | Giữ cấp độ, EXP, trang bị; mất một phần vàng đang mang nếu điều kiện làm rơi hợp lệ. |
-| Tỉ lệ vàng rơi | Cấp 1–5: 20%; mỗi 5 cấp tăng 2 điểm %, tối đa 30% từ cấp 26. |
+| Tỉ lệ vàng khi chết | Cấp 1–5: 20%; mỗi 5 cấp tăng 2 điểm %, tối đa 30% từ cấp 26. Trong phần bị trừ, mất vĩnh viễn 15% (làm tròn lên), 85% còn lại rơi túi. Ví dụ cấp 10 có 1.000: trừ 220, mất 33, nhặt lại 187. |
 | Cách lấy lại vàng | Nhặt túi vàng đã rơi ở vị trí an toàn. Chết tiếp thay túi vàng cũ. |
 | Hồi sinh | Theo điểm hồi sinh và luật thử lại của từng vùng, không mặc định xóa cấp. |
 | Lưu game | Lưu cục bộ trên trình duyệt; không đồng bộ tài khoản. Chơi mới khi đang có save cần xác nhận. |
@@ -117,7 +119,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Di chuyển | ← / → | Joystick |
 | Nhảy | Space / ↑ | Nút nhảy |
 | Rơi qua sàn một chiều | ↓ + Space / ↑ | Điều khiển xuống |
-| Đánh thường | A | Nút Đánh |
+| Đánh thường | A; cận chiến giữ hướng di chuyển + A để đánh theo hướng, giữ nguyên mục tiêu đang khóa | Nút icon kiếm; vẫn đánh theo hướng khi giữ joystick |
 | Kỹ năng | Q / W / E / R | Ô kỹ năng |
 | Đổi mục tiêu | Backquote (phím dưới Esc) | Nút Đổi mục tiêu |
 | Dùng bình HP / MP | 1 / 2 | Nút bình tương ứng |
@@ -130,7 +132,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | :--- | :--- |
 | Chi phí kỹ năng | Badge góc 5 giờ, chỉ hiện khi kỹ năng có tiêu hao. |
 | Hồi chiêu | Số giây nằm giữa nút kỹ năng. |
-| Trạng thái | Icon với thời gian còn lại hoặc vòng quét; hết hiệu lực thì ẩn. |
+| Trạng thái | Nội tại/hiệu ứng bên trái; trang bị bên phải tối đa 3 icon mỗi hàng. Hiệu ứng có thời gian dùng vòng quét, số còn lại ở giữa; trạng thái hết hiệu lực thì ẩn. Trang bị vẫn hiện icon đang mang, hiệu ứng item hiển thị trên chính icon đó. Không hiện kho bình đối thủ. |
 | Shop | Cạnh trái trên PC, căn giữa trên mobile; cách HUD ít nhất 16px, ưu tiên không cuộn và không che điều khiển cảm ứng. |
 | Version | Hiện trên màn hình chính và Cài đặt; trong trận chỉ hiển thị trên PC. |
 

@@ -120,7 +120,7 @@ type CombatSettingsProps = Pick<GameModalsProps, 'meleeTargeting' | 'onMeleeTarg
 
 function CombatSettings({ meleeTargeting, onMeleeTargeting, autoAttackOnFocus, onAutoAttackOnFocus }: CombatSettingsProps) {
   const options=[
-    {title:'Khóa mục tiêu cận chiến',detail:'Máy tính: phím ` chọn địch, A chạy tới tầm đánh. Điện thoại: chạm địch hoặc nút Đổi mục tiêu.',enabled:meleeTargeting,change:onMeleeTargeting,reticle:true},
+    {title:'Khóa mục tiêu cận chiến',detail:'Máy tính: phím ` chọn địch, A chạy tới tầm đánh; giữ hướng di chuyển + A để đánh theo hướng, không bỏ khóa mục tiêu. Điện thoại: chạm địch hoặc nút Đổi mục tiêu.',enabled:meleeTargeting,change:onMeleeTargeting,reticle:true},
     {title:'Tự đánh khi đổi mục tiêu',detail:'Đổi mục tiêu hoặc bấm Đánh để áp sát và đánh liên tục. Di chuyển hoặc dùng chiêu để hủy.',enabled:autoAttackOnFocus,change:onAutoAttackOnFocus},
   ];
   return <div className="divide-y divide-slate-800">
@@ -282,7 +282,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
         </p>
         {!hud.isDevMode && Boolean(hud.deathGoldAmount) && (
           <p className="mb-4 text-sm text-amber-300">
-            Rơi {hud.deathGoldAmount} vàng. Quay lại nhấn F để nhặt. Chết thêm lần nữa trước khi nhặt sẽ mất túi này.
+            Túi còn {hud.deathGoldAmount} vàng (15% đã mất vĩnh viễn). Quay lại nhấn F để nhặt. Chết thêm lần nữa sẽ mất túi cũ.
           </p>
         )}
         <div className="mb-6 flex items-center gap-4 text-xs text-slate-400 font-mono-num">
@@ -486,7 +486,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
                     ? 'Đi bộ qua Cầu Gió trước'
                     : needsPotion
                       ? 'Gặp Karma ở Làng Cổ Ionia trước'
-                      : travelBlocked ? 'Không thể dịch chuyển lúc này' : 'Nhấn để dịch chuyển';
+                      : travelBlocked ? 'Không thể dịch chuyển lúc này' : id === 'ionia_village' ? 'Dịch chuyển · Hồi đầy HP và MP/nội năng' : 'Nhấn để dịch chuyển';
             return (
               <div
                 key={id}

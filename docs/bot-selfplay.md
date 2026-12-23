@@ -1,4 +1,4 @@
-# Self-play offline · Runetera
+# Self-play offline · Runeterra
 Không còn thu thập hành vi người chơi, không API upload, không Redis, không Drive. Toàn bộ mô phỏng chạy dưới Node, không gửi trận ra ngoài.
 
 ## Chạy

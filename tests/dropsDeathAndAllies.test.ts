@@ -10,7 +10,7 @@ import { createBridgeAllies, updateBridgeEncounter } from '../src/game/systems/b
 import { resolveHomingTarget } from '../src/game/systems/homingProjectile';
 import { spawnEnemyFromTemplate } from '../src/game/systems/enemies';
 import { REGIONS } from '../src/game/worldData';
-import { deathGoldPercent, sanitizeDeathGoldPouch } from '../src/game/systems/deathGold';
+import { deathGoldPercent, deathGoldRecoverable, sanitizeDeathGoldPouch } from '../src/game/systems/deathGold';
 
 function withEngine(run: (engine: any, state: any) => void) {
   const windowBefore = globalThis.window;
@@ -597,7 +597,7 @@ test('dying in Đèo Gió resets the attempt, preserves progression, and never p
     assert.equal(state.save.expToNext, expToNext);
     const lostGold = Math.floor(gold * deathGoldPercent(level) / 100);
     assert.equal(state.save.gold, gold - lostGold);
-    assert.equal(state.save.deathGoldPouch.amount, lostGold);
+    assert.equal(state.save.deathGoldPouch.amount, deathGoldRecoverable(lostGold));
     assert.equal(state.save.totalKills, totalKills);
     assert.equal(state.respawnTimers.length, 0);
     assert.equal(state.drops.length, 0);
@@ -627,11 +627,11 @@ test('only the latest death pouch remains; it survives travel and can be collect
     engine.loadRegion('ionia_village');
     die(660);
     assert.equal(state.save.gold,380);
-    assert.equal(state.save.deathGoldPouch.amount,120);
+    assert.equal(state.save.deathGoldPouch.amount,102);
     engine.respawnInVillage();
     die(920);
     assert.equal(state.save.gold,289);
-    assert.deepEqual(state.save.deathGoldPouch,{regionId:'ionia_village',x:920,y:REGIONS.ionia_village.groundY,amount:91});
+    assert.deepEqual(state.save.deathGoldPouch,{regionId:'ionia_village',x:920,y:REGIONS.ionia_village.groundY,amount:77});
     assert.deepEqual(sanitizeDeathGoldPouch(JSON.parse(JSON.stringify(state.save.deathGoldPouch))),state.save.deathGoldPouch);
     assert.equal(sanitizeDeathGoldPouch({...state.save.deathGoldPouch,y:20}),undefined);
     engine.respawnInVillage();
@@ -642,12 +642,12 @@ test('only the latest death pouch remains; it survives travel and can be collect
     engine.triggerSkillFromUi('INTERACT');
     assert.equal(state.save.gold,289,'old pouch is permanently forfeited');
     standAt(920);
-    assert.match(getNearbyInteraction(state).prompt!,/Nhặt lại 91 vàng/);
+    assert.match(getNearbyInteraction(state).prompt!,/Nhặt lại 77 vàng/);
     engine.triggerSkillFromUi('INTERACT');
-    assert.equal(state.save.gold,380);
+    assert.equal(state.save.gold,366);
     assert.equal(state.save.deathGoldPouch,undefined);
     engine.triggerSkillFromUi('INTERACT');
-    assert.equal(state.save.gold,380,'cannot redeem the same pouch twice');
+    assert.equal(state.save.gold,366,'cannot redeem the same pouch twice');
   });
 });
 
@@ -660,7 +660,7 @@ test('falling leaves the pouch on the last safe ledge; Dev defeat does not touch
     Object.assign(p,{x:540,y:region.height+25,onGround:false});
     engine.update(1/60);
     assert.equal(state.gameState,'GAME_OVER');
-    assert.deepEqual(state.save.deathGoldPouch,{regionId:region.id,x:660,y:928,amount:50});
+    assert.deepEqual(state.save.deathGoldPouch,{regionId:region.id,x:660,y:928,amount:42});
     engine.respawnInVillage();
     engine.startDevMode();
     const gold = state.save.gold;

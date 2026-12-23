@@ -103,10 +103,10 @@ export function getGearDescription(id:IoniaGear):string {
     case 'doranBlade':return DORAN_BLADE_DESCRIPTION;
     case 'doranRing':return DORAN_RING_DESCRIPTION;
     case 'boots':return BOOTS_DESCRIPTION;
-    case 'bootsGlutton':return '+25 Tốc độ di chuyển · +3% hút máu toàn phần; hạ địch thêm 2% trong 2,5 giây, chỉ làm mới thời gian. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
+    case 'bootsImmortal':return '+25 Tốc độ di chuyển · +3% hút máu toàn phần; hạ địch thêm 2% trong 2,5 giây, chỉ làm mới thời gian. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
     case 'bootsInsight':return '+25 Tốc độ di chuyển · giảm 5% hồi chiêu Q/W/E/R; giảm 5% lượng vàng rơi khi tử vong. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
     case 'bootsAgility':return '+25 Tốc độ di chuyển · +22,5% kháng hiệu ứng (giảm thời gian choáng, trói, làm chậm; không giảm hất tung). Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
-    case 'bootsImmortal':return '+25 Tốc độ di chuyển · kỹ năng +5% sát thương lên unit thường, +6% lên boss; hạ unit/boss thêm 2%/4% sát thương kỹ năng trong 2,5 giây, không cộng dồn. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
+    case 'bootsGlutton':return '+25 Tốc độ di chuyển · kỹ năng +5% sát thương lên unit thường, +6% lên boss; hạ unit/boss thêm 2%/4% sát thương kỹ năng trong 2,5 giây, không cộng dồn. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
     case 'bootsSilver':return '+30 Tốc độ di chuyển · +8% độ cao nhảy. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
 
     case 'scythe':return SCYTHE_DESCRIPTION;
@@ -138,7 +138,7 @@ export function scytheKillGold(owned:PlayerSaveData['ioniaGear'],boss:boolean,pl
 export function ioniaGearBonus(owned?: PlayerSaveData['ioniaGear'],darkSealStacks=0) {
   const sealEquipped=isIoniaGearEquipped(owned,'darkSeal');
   const helmetEquipped=isIoniaGearEquipped(owned,'doranHelmet');
-  return { attack: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.attack : 0)+(isIoniaGearEquipped(owned,'scythe')?IONIA_GEAR.scythe.attack:0), defense: (isIoniaGearEquipped(owned,'doran') ? IONIA_GEAR.doran.defense : 0)+(helmetEquipped?IONIA_GEAR.doranHelmet.defense:0), magicPower: (isIoniaGearEquipped(owned,'doranRing') ? IONIA_GEAR.doranRing.magicPower : 0)+(sealEquipped?IONIA_GEAR.darkSeal.magicPower+sanitizeDarkSealStacks(darkSealStacks)/2:0), maxHp:(sealEquipped?IONIA_GEAR.darkSeal.maxHp:0)+(helmetEquipped?IONIA_GEAR.doranHelmet.maxHp:0), omnivamp: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.omnivamp : 0)+(isIoniaGearEquipped(owned,'bootsGlutton')?.03:0) };
+  return { attack: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.attack : 0)+(isIoniaGearEquipped(owned,'scythe')?IONIA_GEAR.scythe.attack:0), defense: (isIoniaGearEquipped(owned,'doran') ? IONIA_GEAR.doran.defense : 0)+(helmetEquipped?IONIA_GEAR.doranHelmet.defense:0), magicPower: (isIoniaGearEquipped(owned,'doranRing') ? IONIA_GEAR.doranRing.magicPower : 0)+(sealEquipped?IONIA_GEAR.darkSeal.magicPower+sanitizeDarkSealStacks(darkSealStacks)/2:0), maxHp:(sealEquipped?IONIA_GEAR.darkSeal.maxHp:0)+(helmetEquipped?IONIA_GEAR.doranHelmet.maxHp:0), omnivamp: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.omnivamp : 0)+(isIoniaGearEquipped(owned,'bootsImmortal')?.03:0) };
 }
 
 /** Omnivamp uses resolved damage after mitigation, before shield and HP caps. */

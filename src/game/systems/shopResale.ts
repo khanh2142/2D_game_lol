@@ -27,6 +27,7 @@ function stock(s:Inventory,id:ShopConsumable):number {
 export function normalizePurchasedStock(s:Inventory,legacy=false):PurchasedStock {
   const ret:PurchasedStock={};
   for(const id of consumables){
+    if(id==='trial')continue; // Unique campaign reward is not saleable.
     const count=stock(s,id);
     const inferred=legacy&&s.shopPurchased===undefined
       ? id==='hp'?Math.max(0,count-(s.firstPotionGranted?2:0)):count : 0;

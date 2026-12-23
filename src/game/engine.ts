@@ -2,12 +2,13 @@ import { starterQuestDialogue } from './systems/starterQuests';
 import {recordQuestAcceptance} from './systems/questJournal';
 import {skillCooldownScale,jumpSpeedScale} from './systems/bootEffects';
 import { loseDarkSealStacks, type IoniaGear } from './systems/ioniaGear';
-import {spendShopStock} from './systems/shopResale';
+import { getExpToNext } from './systems/experienceCurve';
+import { YONE_COOLDOWNS } from './yone';
 import { BORDER_REGION, BORDER_FINISHED, BORDER_BRIEFING, cleanBorderWaveKills } from './systems/borderSkirmish';
 import { findSkillFooting, intersectsSolidTerrain } from './systems/skillTerrain';
 import { advanceFallsClimb } from './systems/spiritFalls';
 import { chargeYasuoFlow } from './systems/yasuoFlow';
-import { canSelectTrialChampion, TRIAL_SECONDS, type TrialChampion } from './systems/championTrial';
+import { canSelectTrialChampion, type TrialChampion } from './systems/championTrial';
 import { getEngagedForestYone } from './systems/yoneForestEncounter';
 import type { BagAction,BagItemId } from './systems/bagItems';
 import { bridgeCinematicLocked, clampBridgeCombatant } from './systems/bridgeBossPhases';
@@ -44,6 +45,7 @@ import {
   cancelIreliaW,
   createInitialAllyChampionState,
   isPlayableIonianAlly,
+  getAllyChampionCooldowns,
   resetAllyChampionState,
   tryBasicAttackAllyChampion,
   tryCastAllyChampionSkill,
@@ -101,6 +103,7 @@ import {
   buyIoniaGear,
   finishAreliaIntro,
   getPortalLockReason,
+  getBossTravelLockReason,
   hideDevCombatNpcs,
   respawnInVillage,
   travelToRegion,
@@ -120,7 +123,7 @@ import {
   PlayerSaveData,
   RegionId,
 } from './types';
-import { REGIONS, getChampionMoveSpeed } from './worldData';
+import { REGIONS, getChampionMoveSpeed, DUELIST_R_COOLDOWN, SWEEPING_BLADE, getChampionQCooldown } from './worldData';
 
 export type EngineCallbacks = GameEngineCallbacks;
 
@@ -141,7 +144,6 @@ export class YasuoGameEngine {
   private heldKeys = new Set<string>();
   private justPressedKeys = new Set<string>();
   private inputPaused = false;
-  private trialChampion?: TrialChampion;
   private windBridge?: WindBridge;
   private lastDeathGoldFooting?: DeathGoldFooting;
   private ambientMotes: Array<{ x: number; y: number; size: number; speedX: number; speedY: number; phase: number }> = [];
@@ -222,7 +224,7 @@ export class YasuoGameEngine {
         ult: false,
       },
       callbacks,
-      getChampion: () => (this.state.dev.isDevMode ? this.state.dev.champion : this.trialChampion ?? 'yasuo'),
+      getChampion: () => (this.state.dev.isDevMode ? this.state.dev.champion : this.state.save.campaignChampion ?? 'yasuo'),
       getViewportSize: () => ({
         viewW: this.canvas.clientWidth || window.innerWidth,
         viewH: this.canvas.clientHeight || window.innerHeight,
@@ -346,21 +348,22 @@ export class YasuoGameEngine {
   public startChampionTrial(champion: TrialChampion): { ok: boolean; message: string } {
     const s = this.state;
     if (s.dev.isDevMode || s.gameState !== 'PLAYING' || s.player.hp<=0 ||
-        bridgeCinematicLocked(s.bridgeAssist) || this.trialChampion ||
+        bridgeCinematicLocked(s.bridgeAssist) || getBossTravelLockReason(s) || s.yone.spirit || s.save.campaignChampion ||
         (s.save.trialCards??0)<=0 || !canSelectTrialChampion(s.save, champion)) {
       return {ok:false,message:'Không thể dùng thẻ cho tướng này lúc này.'};
     }
-    spendShopStock(s.save,'trial');
-    s.save.trialCards = (s.save.trialCards??0)-1;
-    s.trialRemaining = TRIAL_SECONDS;
+    s.save.trialCards = 0;
+    s.save.championTransformGranted = true;
+    s.save.expToNext = getExpToNext(s.save.level,true);
+    s.trialRemaining = undefined;
     this.switchTrialForm(champion);
     s.persistSave();
-    s.showBanner('Thẻ Thử Tướng · 90 giây');
+    s.showBanner('Đã biến đổi champion vĩnh viễn · EXP theo ngưỡng gốc.');
     s.emitHud();
-    return {ok:true,message:'Đã biến hình trong 90 giây.'};
+    return {ok:true,message:'Đã đổi tướng vĩnh viễn.'};
   }
 
-  private switchTrialForm(champion?: TrialChampion): void {
+  private switchTrialForm(champion: TrialChampion): void {
     const s=this.state, p=s.player;
     // A change of form must not heal the player, clear crowd control, or reset active cooldowns.
     const hpRatio = p.hp / p.maxHp;
@@ -374,10 +377,10 @@ export class YasuoGameEngine {
     if (guard && s.bridgeAssist) Object.assign(s.bridgeAssist,guard);
     Object.assign(s,cc);
     Object.assign(p,motion);
-    this.trialChampion=champion;
+    s.save.campaignChampion=champion;
+    soundFX.preloadChampionGameAudio(champion);
     this.recalcPlayerStats(false);
     p.hp=hpRatio>0?Math.max(1,Math.round(hpRatio*p.maxHp)):0;
-    if (!champion) s.trialRemaining=undefined;
     s.rangedBasicTargetUid=undefined;
     this.cancelMeleeOrder();
   }
@@ -546,7 +549,6 @@ export class YasuoGameEngine {
     if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
-    if (state === 'TITLE_MENU' && this.trialChampion) this.switchTrialForm();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
@@ -593,7 +595,6 @@ export class YasuoGameEngine {
   }
 
   public startNewGame(): void {
-    if (this.trialChampion) this.switchTrialForm();
     soundFX.playUiClick();
     switchDevChampion(this.state, 'yasuo');
     this.state.dev.isDevMode = false;
@@ -651,7 +652,6 @@ export class YasuoGameEngine {
   }
 
   public respawnInVillage(): void {
-    if (this.trialChampion) this.switchTrialForm();
     const retryRavine = !this.state.dev.isDevMode && this.state.save.currentRegion === 'wasteland_prologue';
     if (getEngagedForestYone(this.state)) {
       this.state.respawnTimers = [];
@@ -685,7 +685,12 @@ export class YasuoGameEngine {
     if (!restoreFull && resource && p.resource?.kind === resource.kind) resource.current = Math.min(resource.max, p.resource.current);
     p.resource = resource;
     p.maxHp = stats.maxHp;
-    p.maxCdQ = stats.maxCdQ;
+    const champion=this.state.getChampion(), level=this.state.save.level;
+    const cds=champion==='yone'?{...YONE_COOLDOWNS,Q:getChampionQCooldown(champion,level)}:
+      champion==='zed'?{Q:4.2,W:9,E:5.5,R:16}:
+      isPlayableIonianAlly(champion)?getAllyChampionCooldowns(champion,level):
+      {Q:stats.maxCdQ,W:8.5,E:SWEEPING_BLADE.missCooldown,R:DUELIST_R_COOLDOWN};
+    p.maxCdQ=cds.Q; p.maxCdW=cds.W; p.maxCdE=cds.E; p.maxCdR=cds.R;
     if (restoreFull) {
       this.state.doranHelmet=undefined;
       this.state.scytheProc=undefined;
@@ -976,14 +981,6 @@ export class YasuoGameEngine {
     if (p.onGround) {
       this.lastDeathGoldFooting = resolveDeathGoldFooting(this.state.save.currentRegion, p.x + p.w / 2, p.y + p.h)
         ?? this.lastDeathGoldFooting;
-    }
-    if (this.trialChampion && !bridgeCinematicLocked(this.state.bridgeAssist)) {
-      this.state.trialRemaining = Math.max(0,(this.state.trialRemaining??0)-dt);
-      if (this.state.trialRemaining <= 1e-6) {
-        this.switchTrialForm();
-        this.state.showBanner('Thẻ Thử Tướng đã hết hiệu lực.');
-        this.state.emitHud();
-      }
     }
     this.updateCooldowns(dt);
     // Mana does not refill just by waiting in Ionia Village.
@@ -1337,31 +1334,32 @@ export class YasuoGameEngine {
     if (this.justPressedKeys.has('KeyR')) this.triggerSkillFromUi('R');
     const manualMove = left || right || down || jumpPressed || this.justPressedKeys.has('MobileDrop');
     const skillPressed = ['KeyQ', 'KeyW', 'IreliaPointerW', 'KeyE', 'KeyR'].some(code => this.justPressedKeys.has(code));
-    this.handleBasicAttackInput(dt, manualMove || rooted, skillPressed);
+    this.handleBasicAttackInput(dt, manualMove || rooted, skillPressed, manualMove && !rooted);
     if (this.justPressedKeys.has('Digit1')) useHpPotion(this.state);
     if (this.justPressedKeys.has('Digit2')) useManaPotion(this.state);
     if (this.justPressedKeys.has('KeyF') || this.justPressedKeys.has('Enter')) tryInteract(this.state);
   }
 
-  private fireBasicAttack(): boolean {
+  private fireBasicAttack(directional = false): boolean {
     this.state.dev.animationOverride='auto';
     const champ = this.state.getChampion();
     const cooldown = this.state.player.basicAttackCooldown;
-    if (champ === 'yone') tryBasicAttackYone(this.state);
-    else if (champ === 'zed') tryBasicAttackZed(this.state);
-    else if (isPlayableIonianAlly(champ)) tryBasicAttackAllyChampion(this.state);
-    else tryBasicAttackYasuo(this.state);
+    if (champ === 'yone') tryBasicAttackYone(this.state, directional);
+    else if (champ === 'zed') tryBasicAttackZed(this.state, directional);
+    else if (isPlayableIonianAlly(champ)) tryBasicAttackAllyChampion(this.state, directional);
+    else tryBasicAttackYasuo(this.state, directional);
     return this.state.player.basicAttackCooldown > cooldown;
   }
 
-  private handleBasicAttackInput(dt: number, manualMove: boolean, skillPressed: boolean): void {
+  private handleBasicAttackInput(dt: number, manualMove: boolean, skillPressed: boolean, directionalMove = manualMove): void {
     const s = this.state, p = s.player, champ = s.getChampion();
     const pressed = this.justPressedKeys.has('KeyA') || this.justPressedKeys.has('MobileAttack');
     const held = this.heldKeys.has('KeyA') || this.heldKeys.has('MobileAttack');
     if (skillPressed) { this.cancelMeleeOrder(); return; }
     if (manualMove) this.meleeAttackOrder = undefined;
     const target = getLockedBasicTarget(s);
-    if (target && pressed) this.faceBasicTarget(target);
+    const directional = directionalMove && champ !== 'karma';
+    if (target && pressed && !directional) this.faceBasicTarget(target);
     if ((champ !== 'karma' || s.autoAttackOnFocus) && target && pressed && !manualMove && this.meleeAttackOrder?.uid !== target.uid) {
       this.meleeAttackOrder = { uid: target.uid, repeat:s.autoAttackOnFocus };
     }
@@ -1418,8 +1416,8 @@ export class YasuoGameEngine {
       return;
     }
 
-    if ((held || pressed) && (champ === 'karma' || !target || isMeleeBasicInRange(champ, p, target))) {
-      this.fireBasicAttack();
+    if ((held || pressed) && (directional || champ === 'karma' || !target || isMeleeBasicInRange(champ, p, target))) {
+      this.fireBasicAttack(directional);
     }
   }
 
