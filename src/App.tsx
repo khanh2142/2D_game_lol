@@ -154,10 +154,17 @@ export default function App() {
   const [loadingEntry, setLoadingEntry] = useState<(EntryProgress & { mode: 'story' | 'dev' }) | null>(null);
   const entryRequest = useRef<AbortController | null>(null);
   const [entryError, setEntryError] = useState(false);
-  useEffect(() => () => {
-    entryRequest.current?.abort();
-    engineRef.current?.destroy();
-    engineRef.current = null;
+  useEffect(() => {
+    // Fast Refresh preserves React state, but the old engine is destroyed by
+    // the cleanup below. Never leave a live-looking bag over a dead session.
+    if(!engineRef.current && (gameState!=='TITLE_MENU'||loadingEntry!==null)){
+      setGameState('TITLE_MENU');setActiveModal(null);setLoadingEntry(null);
+      setHud(DEFAULT_HUD);setExistingSave(loadSaveData());closeIntro();
+    }
+    return ()=>{
+      entryRequest.current?.abort();entryRequest.current=null;
+      engineRef.current?.destroy();engineRef.current=null;
+    };
   }, []);
 
 

@@ -10,7 +10,9 @@
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
 | :--- | :--- | :--- | :--- |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Dev hot reload | Không giữ balo đang mở khi engine đã bị hủy trong Fast Refresh; quay lại menu để mở phiên mới, giữ save Campaign. |
 | Sửa lỗi | 🟠 **Sửa lỗi** | Nội tại Yone | Kiếm vật lý giữ **74% AD**, kiếm phép đổi **74% AD → 44,4% AD + 29,6% AP** (pha 60/40). Bot cùng tỷ trọng, hệ số 78% giữ nguyên. Q/W/E/R không đổi. |
+| Giao diện | 🔵 **Cập nhật** | Ba lô mobile | Mặc định mở kho đồ, 3 tab Ba lô/Chỉ số/Kỹ năng, 6 ô trang bị luôn ở trên; chạm xem chi tiết và lắp/gỡ/dùng; kéo bằng ngón tay để lắp, gỡ hoặc thả xuống đất, vùng thả chỉ xuất hiện khi kéo. Giữ 64 ô/trang và giao diện PC. |
 | Giao diện | 🔵 **Cập nhật** | Hướng dẫn ba lô | Dấu ? ở tiêu đề mở tooltip hướng dẫn nhấp đúp, kéo thả, sử dụng và vứt đồ. |
 | Giao diện | 🔵 **Cập nhật** | Ba lô ổn định | Bỏ nút vứt xuống đất; kéo ra ngoài để thả. Nút dùng bình/thẻ nằm ở hàng phân trang cố định, thông báo nổi không làm nhảy scroll. |
 | Giao diện | 🔵 **Cập nhật** | Balo Dev, Yasuo R | Dev có 4 trang (256 ô), Campaign giữ 2 trang. Bỏ dòng liệt kê bốn nhát R Yasuo, giữ tổng sát thương và khiên. |

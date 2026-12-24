@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {BAG_PAGE_SIZE,BAG_PAGE_COUNT,DEV_BAG_PAGE_COUNT,bagPageSlots,PlayerInventory,quickEquipmentAction,equipmentDropAction,outsideBagDropAction} from '../src/components/PlayerInventory';
+import {BAG_PAGE_SIZE,BAG_PAGE_COUNT,DEV_BAG_PAGE_COUNT,bagPageSlots,PlayerInventory,quickEquipmentAction,equipmentDropAction,outsideBagDropAction,touchDragMoved} from '../src/components/PlayerInventory';
 import {IONIA_EQUIPMENT_CAPACITY,IONIA_GEAR_IDS,equipmentDisplaySlots,normalizeIoniaGearLoadout,equippedGearCount,equipIoniaGear} from '../src/game/systems/ioniaGear';
 import type {HudSnapshot,PlayerSaveData} from '../src/game/types';
 
@@ -83,4 +83,21 @@ test('Inventory help is compact and does not expose a discard button',()=>{
  const hud={gold:0,level:30,champion:'yasuo',hpPotions:1,ioniaGearStored:{doran:true}} as HudSnapshot;
  const html=renderToStaticMarkup(createElement(PlayerInventory,{hud,left:null}));
  assert.match(html,/data-bag-help=""/);assert.match(html,/aria-label="Hướng dẫn sử dụng ba lô"/);assert.doesNotMatch(html,/>Vứt ra đất<\/button>/);
+});
+
+test('mobile inventory starts on bag tab, has compact detail area and retains 64 slots and separate info tabs',()=>{
+ const hud={gold:0,level:30,champion:'yasuo',hpPotions:1,isDevMode:true,ioniaGearStored:{oldBook:6}} as HudSnapshot;
+ const html=renderToStaticMarkup(createElement(PlayerInventory,{hud,left:null}));
+ assert.match(html,/data-mobile-bag-tab="bag" aria-pressed="true"/);
+ assert.match(html,/data-mobile-bag-tab="stats" aria-pressed="false"/);
+ assert.match(html,/data-mobile-bag-tab="skills" aria-pressed="false"/);
+ assert.match(html,/data-mobile-item-detail/);
+ assert.equal((html.match(/data-bag-slot=/g)||[]).length,64);
+ assert.doesNotMatch(html,/data-touch-discard/);
+ assert.match(html,/touch-none/);
+});
+test('touch drag requires a deliberate movement rather than a tap',()=>{
+ assert.equal(touchDragMoved(100,100,102,104),false);
+ assert.equal(touchDragMoved(100,100,106,108),true);
+ assert.equal(touchDragMoved(100,100,85,100),true);
 });

@@ -390,8 +390,8 @@ export const GameModals: React.FC<GameModalsProps> = ({
         onClose={() => { setPlayerTab('stats'); onCloseModal(); }}
         wide inventory
       >
-        <PlayerInventory hud={hud} onAction={onBagAction} onTrial={onTrial} left={<>
-        <div className="mb-1.5 grid grid-cols-2 gap-1 sm:mb-2 sm:gap-1.5" aria-label="Thông tin tướng" role="group">
+        <PlayerInventory hud={hud} onAction={onBagAction} onTrial={onTrial} onInfoTabChange={setPlayerTab} left={<>
+        <div className="mb-1.5 hidden grid-cols-2 gap-1 md:grid sm:mb-2 sm:gap-1.5" aria-label="Thông tin tướng" role="group">
           {(['stats', 'skills'] as const).map((tab) => (
             <button
               key={tab}
@@ -621,9 +621,9 @@ const ModalShell: React.FC<ModalShellProps> = ({ title, onClose, wide, merchant,
   return (
   <div data-merchant-layout={merchant?'responsive':undefined}
     style={merchant?shopInsets:undefined}
-    className={`fixed inset-0 z-30 flex items-center justify-center ${merchant ? 'pointer-events-none bg-transparent px-2 [@media(min-width:768px)_and_(pointer:fine)]:justify-start' : 'bg-black/70 p-3 sm:p-4'}`}>
+    className={`fixed inset-0 z-30 flex items-center justify-center ${merchant ? 'pointer-events-none bg-transparent px-2 [@media(min-width:768px)_and_(pointer:fine)]:justify-start' : inventory?'bg-black/70 p-1.5 md:p-4':'bg-black/70 p-3 sm:p-4'}`}>
     <div data-shop-panel={merchant?'compact':undefined} data-player-inventory-panel={inventory?true:undefined}
-      className={`w-full overflow-y-auto border border-slate-700 bg-[#0b1220] shadow-2xl ${merchant ? 'pointer-events-auto max-h-full max-w-[22rem] [scrollbar-width:thin] bg-[#0b1220]/95 p-2.5' : inventory?'max-h-[calc(100dvh-1rem)] p-2 [scrollbar-width:thin] sm:p-3':'max-h-[calc(100dvh-2rem)] p-6'} ${wide ? '' : merchant ? '' : 'max-w-lg'}`}
+      className={`w-full overflow-y-auto border border-slate-700 bg-[#0b1220] shadow-2xl ${merchant ? 'pointer-events-auto max-h-full max-w-[22rem] [scrollbar-width:thin] bg-[#0b1220]/95 p-2.5' : inventory?'max-h-[calc(100dvh-0.75rem)] overscroll-contain p-1.5 [scrollbar-width:thin] md:p-3':'max-h-[calc(100dvh-2rem)] p-6'} ${wide ? '' : merchant ? '' : 'max-w-lg'}`}
       style={wide ? { maxWidth: inventory?'min(42rem, calc(100vw - 1rem))':'min(64rem, 88vw, calc((100dvh - 11rem) * 2.094 + 3rem))' } : undefined}
     >
       <div className={`flex items-center justify-between border-b border-slate-800 ${merchant?'mb-1.5 gap-2 pb-1.5':inventory?'mb-1.5 gap-2 pb-1.5 sm:mb-2 sm:pb-2':'mb-4 gap-4 pb-3'}`}>
@@ -633,7 +633,7 @@ const ModalShell: React.FC<ModalShellProps> = ({ title, onClose, wide, merchant,
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className={`flex shrink-0 items-center justify-center border border-slate-700 text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-100 cursor-pointer ${merchant||inventory?'size-7':'size-8'}`}
+            className={`flex shrink-0 items-center justify-center border border-slate-700 text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-100 cursor-pointer ${inventory?'size-9 md:size-7':merchant?'size-7':'size-8'}`}
           >
             <X className="h-4 w-4" />
           </button>

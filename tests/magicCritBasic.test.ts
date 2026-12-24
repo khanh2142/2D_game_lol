@@ -1,3 +1,5 @@
+import {YasuoGameEngine} from '../src/game/engine';
+import {tryBasicAttackYone,updateYoneCombat} from '../src/game/champions/yoneCombat';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { soundFX } from '../src/game/audio';
@@ -43,4 +45,22 @@ test('a magic critical basic attack uses magic resistance and keeps its magic co
     Object.assign(CHAMPION_BASE_STATS, original);
     soundFX.setMuted(mute);
   }
+});
+
+test('Yone actual basic strike increases from AP gear only on magic sword',()=>{
+ const old={window:globalThis.window,Image:globalThis.Image},muted=soundFX.isMuted(),rand=Math.random,noop=()=>{};
+ Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false})},Image:class{}});soundFX.setMuted(true);Math.random=()=>.999;
+ const eng:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+ try{
+   eng.startDevMode();eng.selectDevUnit('yone');eng.selectDevUnit('dummy');const s=eng.state;
+   s.dev.panelOpen=false;s.dev.enemyAiActive=false;const p=s.player,e=s.enemies.find((e:{isDummy?:boolean})=>e.isDummy);
+   e.x=p.x+48;e.y=p.y;e.dummyHealth.hp=e.dummyHealth.maxHp=10000;
+   const strike=(right:boolean)=>{
+     p.basicAttackCooldown=0;p.facing=1;s.yone.action=null;s.yone.nextSlashRight=right;
+     const before=e.dummyHealth.hp;tryBasicAttackYone(s);updateYoneCombat(s,.2);return before-e.dummyHealth.hp;
+   };
+   s.save.ioniaGear={};const left=strike(false),right=strike(true);assert.ok(left>0&&right>0);
+   s.save.ioniaGear={oldBook:5};assert.equal(strike(false),left);assert.ok(Math.abs(strike(true)-right-29.6)<=1);
+   s.save.ioniaGear={longSword:5};assert.ok(strike(false)>left);assert.ok(strike(true)>right);
+ }finally{eng.destroy();soundFX.setMuted(muted);Math.random=rand;Object.assign(globalThis,old);}
 });
