@@ -1,6 +1,6 @@
 # MECHANICS – Cơ chế chung của Runeterra
 
-> Bản v0.2.4 · 23/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
+> Bản v0.2.6 · 24/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
 
 ## 1. Chỉ số cơ bản và tăng trưởng
 
@@ -30,7 +30,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Không tài nguyên | Không có thanh tài nguyên và không mất MP khi tung chiêu. | — |
 | Thiếu tài nguyên | Không thể tung kỹ năng nếu không đủ chi phí. | Không trừ tài nguyên cho lượt tung không hợp lệ. |
 | Dùng lại / vận chiêu | Một số kỹ năng có lần nhấn thứ hai hoặc gồng/thả. | Chi phí và thời điểm bắt đầu CD tùy luật kỹ năng; không mặc định trừ hai lần. |
-| Hồi chiêu | Hồi chiêu thường tính bằng giây. Một số chiêu có thể giảm theo tốc đánh. | CD Q tối thiểu theo hệ thống: 1,25s. |
+| Hồi chiêu | Hồi chiêu thường tính bằng giây. Một số chiêu có thể giảm theo tốc đánh. | CD Q cơ sở tối thiểu theo hệ thống: 1,25s. Điểm hồi kỹ năng H cộng dồn: CD thực tế = CD gốc × 100/(100+H). Giày Khai Sáng và Sách Quỷ +5, Mejai và Kiếm Vệ Quân +10. % giảm hồi kỹ năng trực tiếp tạm khóa. Không giảm hồi đánh thường hoặc bình. |
 | Hồi tài nguyên tại làng | Dịch chuyển qua bản đồ thế giới từ vùng khác về Làng Ionia hồi đầy HP và Mana/nội năng; đi bộ qua cổng không hồi, không tự hồi Mana tại làng. | Không nạp Nộ, không hồi sinh, không hồi chiêu. |
 
 ## 3. Sát thương và phòng thủ
@@ -39,7 +39,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | :--- | :--- |
 | Sát thương vật lý | Sát thương gốc theo AD/AP hoặc hệ số kỹ năng; phòng thủ bằng giáp. |
 | Sát thương phép | Sát thương gốc theo hệ số kỹ năng; phòng thủ bằng kháng phép. |
-| Giảm sát thương bằng phòng thủ | `Sát thương sau phòng thủ = round(sát thương trước phòng thủ − 0,55 × chỉ số phòng thủ)`. Mức sàn trước các giảm thiểu khác: 4 khi người chơi nhận đòn thường hợp lệ, 1 khi gây đòn chịu phòng thủ tương ứng. |
+| Giảm sát thương bằng phòng thủ | `round(sát thương trước phòng thủ × max(0,25; 130/(130 + giáp hoặc kháng phép)))`. Trần giảm 75% (đạt ở 390 phòng thủ), tối thiểu 1 damage nếu đòn có sát thương dương trước khiên/giảm khác. Dùng chung khi player và bot nhận đòn; sát thương chuẩn bỏ qua. |
 | Sát thương chuẩn | Bỏ qua giáp và kháng phép, không chí mạng. Vẫn có thể bị khiên hoặc giảm thiểu đặc thù, trừ kết liễu đặc biệt. |
 | Chí mạng | Nhân 1,30 cho đòn có quyền chí mạng, trước phòng thủ. Không áp dụng cho mọi kỹ năng. |
 | Thứ tự tính | Sát thương gốc → chí mạng/cường hóa nếu được phép → phòng thủ → giảm thiểu → khiên → HP. Ngoại lệ có luật riêng. |
@@ -66,13 +66,13 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Giá bình theo bậc | HP: 35 + 10 × bậc HP; MP: 40 + 10 × bậc MP. Bậc gốc 0, tối đa 12; giá mua tối đa HP 155&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">, MP 160&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. |
 | Mua vật phẩm | Đủ vàng, cấp yêu cầu và đứng cạnh cửa hàng hợp lệ; điều kiện cụ thể theo danh mục. |
 | Bán vật phẩm | Giá bằng `floor(giá thực trả lúc mua / 3)`, tính theo từng đơn vị; chỉ bán vật phẩm đã mua và còn sở hữu. |
-| Trang bị | Tối đa 6 ô mang trên người: 5 ô linh hoạt cho mọi loại trang bị không phải Giày, 1 ô Giày riêng. Giới hạn nhóm vẫn áp dụng. Chỉ cộng chỉ số/hiệu ứng khi đang đeo; tháo thì mất hiệu quả. Nhóm Starter dùng chung 1 ô. Ô Giày riêng chỉ đeo 1 đôi; đổi món cùng ô tự trả món cũ vào ba lô. Tốc chạy cộng từ giày không tăng tốc lướt; riêng giày có hiệu ứng nhảy tăng độ cao theo chỉ số. Nhóm T2 dùng chung 1 ô, độc lập với Starter và Giày. |
+| Trang bị | Tối đa 6 ô mang trên người: 5 ô linh hoạt cho mọi loại trang bị không phải Giày, 1 ô Giày riêng. Giới hạn nhóm vẫn áp dụng. Chỉ cộng chỉ số/hiệu ứng khi đang đeo; tháo thì mất hiệu quả. Trang bị chỉ số thuần không kích hoạt nội tại hoặc bộ đếm hồi chiêu. Nhóm Starter dùng chung 1 ô. Ô Giày riêng chỉ đeo 1 đôi; đổi món cùng ô tự trả món cũ vào ba lô. Tốc chạy cộng từ giày không tăng tốc lướt; riêng giày có hiệu ứng nhảy tăng độ cao theo chỉ số. Nhóm T2 hiệu ứng dùng chung 1 ô, độc lập với Starter và Giày. Sách Cũ, Sách Quỷ, Giáp Lụa, Áo Vải, Giáp Lưới và Áo Choàng Bạc là trang bị chỉ số tự do: mỗi bản chiếm 1 ô thường, mỗi bản cộng chỉ số riêng. Mua/ghép khi hết ô sẽ lưu vào ba lô. |
 | Nâng cấp giày | Dùng Giày thường đang đeo hoặc trong ba lô và 1.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> tại Hayun; mua thẳng 1.400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> nếu chưa có Giày thường. Lv10; giá bán 466&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. Chỉ một đôi có hiệu lực. |
-| Giảm hồi chiêu và kháng hiệu ứng | Giảm hồi chiêu áp dụng Q/W/E/R, không áp dụng đòn đánh/bình/nội tại. Kháng hiệu ứng rút ngắn thời gian choáng, trói, làm chậm và khiêu khích, không giảm hất tung hoặc cường độ làm chậm. |
+| Điểm hồi kỹ năng và kháng hiệu ứng | Điểm hồi kỹ năng áp dụng Q/W/E/R, không áp dụng đòn đánh/bình/nội tại. Kháng hiệu ứng rút ngắn thời gian choáng, trói, làm chậm và khiêu khích, không giảm hất tung hoặc cường độ làm chậm. |
 | Hiệu ứng giày khi hạ địch | Buff tạm thời không cộng dồn, làm mới thời gian; loại mạnh hơn giữ ưu tiên trong thời gian buff. Không kích hoạt từ bù nhìn; gỡ, đổi hoặc chết xóa buff. Sát thương kỹ năng tăng trước giảm thiểu, không nhân thêm sát thương lặp lại từ sát thương đã ghi. |
 | Chống chịu tích lũy | Chỉ nhận stack khi thực sự mất HP; các đòn bị chặn hoàn toàn không tính. Hồi nội tại 0,5s, +0,5 Giáp/Kháng phép mỗi stack, tối đa +15 mỗi loại. Giữ 6s kể từ đòn nhận gần nhất rồi giảm nhanh dần trong 2s. Tử vong hoặc gỡ trang bị xóa stack. Sát thương chuẩn không bị giảm bởi giáp/kháng phép. |
 | Vàng thêm từ trang bị | Khi hạ quái/boss trong Campaign, cộng vàng đúng một lần vào số dư nếu đang đeo trang bị có hiệu ứng tương ứng. Vàng thưởng trang bị theo chênh cấp player với cấp gốc quái, không lấy cấp quái đã tự scale theo player; không làm tròn theo số đồng rơi; không thưởng từ bù nhìn, bot tập hoặc Dev Mode. |
-| Chỉ số tích lũy từ trang bị | Chỉ tích khi đang đeo và hạ quái/boss thật trong Campaign; tính một lần mỗi lượt hạ. Tháo giữ lượng tích nhưng không cộng chỉ số; đeo lại khôi phục. Tử vong, bán hoặc thả món đó xóa lượng tích. Có giới hạn riêng từng vật phẩm. |
+| Chỉ số tích lũy từ trang bị | Chỉ tích khi đang đeo và hạ quái/boss thật hoặc bot đối thủ trong Dev Mode; tính cả Campaign, tính một lần mỗi lượt hạ. Tháo giữ lượng tích nhưng không cộng chỉ số; đeo lại khôi phục. Tử vong giảm hoặc xóa stack theo luật riêng; bán/thả xóa lượng tích. Có giới hạn riêng từng vật phẩm. |
 | Vật phẩm tiêu hao | Dùng trừ số lượng; quà tặng miễn phí không bán lại. |
 | Ba lô | 2 trang, mỗi trang 64 ô vuông (8×8, khoảng cách đều; 128 ô hiển thị tổng), nút trang ở dưới; vật phẩm cùng loại xếp chồng. Cho xem, dùng, trang bị, tháo hoặc thả vật phẩm theo điều kiện phù hợp. |
 | Cửa hàng | Tab Mua/Bán dạng lưới; không tạm dừng game; rời phạm vi hoặc giao tranh tự đóng, hủy giao dịch chưa xác nhận. |
@@ -137,3 +137,42 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Version | Hiện trên màn hình chính và Cài đặt; trong trận chỉ hiển thị trên PC. |
 
 **HUD:** Mọi status có thời hạn dùng vòng quét đồng hồ và số giây còn lại ở giữa icon. Stack hoặc số vàng phụ hiện ở góc; trạng thái vô thời hạn không có đếm giờ giả.
+
+### Mở rộng Campaign: ấn tương tác
+
+| Cơ chế | Quy tắc |
+| :--- | :--- |
+| Ấn Lunari | 3 ấn, tương tác F trong bán kính 90 px, thứ tự tùy ý. Mỗi ấn ghi nhận một lần; lưu khi đổi map/thoát game. Dev không tính tiến độ. |
+| Cổng Targon | Yêu cầu lượt nhiệm vụ chính trước và cấp tối thiểu 22/23/24/25; trở về map cũ không mất tiến độ. |
+
+### Vinh quang
+
+| Cơ chế | Quy tắc |
+| :--- | :--- |
+| Vinh quang | Mỗi lần hạ quái/boss thật khi đang đeo Mejai +1 stack, mỗi stack +3 SMPT. Tối đa 25; tử vong còn floor(stack/2), gỡ giữ stack; bán/thả mất. Tích trong Campaign và Dev Mode, bù nhìn không tích; Dev không chuyển stack sang Campaign. |
+
+| Ghép nhanh | Khi nguyên liệu có sẵn trong shop, mua thành phẩm một lần; tính tiền phần thiếu + phí ghép. Chỉ trừ nguyên liệu/vàng nếu toàn bộ giao dịch hợp lệ. |
+
+### Lời Thề Hiệp Sĩ
+Khi đang trang bị, mất HP thực do sát thương kích hoạt hồi 3 HP/s trong 5 giây; từ 30% HP trở xuống hồi 8 HP/s. Chỉ hồi khi vừa gây sát thương lên địch thật trong 3 giây gần nhất (không tính bù nhìn). Đòn mới làm mới thời gian, không cộng dồn; khiên chặn hết không kích hoạt. Gỡ hoặc chết xóa thời gian hồi. Dùng cùng cơ chế trong Campaign và Dev Mode.
+
+### Trang bị bot Dev
+Có 3 preset: 0 item (không trang bị, không bình); Trung bình (bộ đồ tiêu chuẩn cũ); Cao (tối đa 5 ô thường + 1 giày, theo cấp và vai trò). Chọn preset cập nhật bot hiện tại và giữ khi đổi tướng, đổi cấp, đấu lại hoặc triệu hồi. Campaign không thay đổi. Dev bỏ nút hất tung thử R.
+
+### Nguyệt Đao
+Sát thương vật lý (đòn đánh hoặc kỹ năng, bù nhìn chỉ tính trong Dev) kích hoạt khiên riêng 6% HP tối đa trong 2s, hồi nội tại cố định 7s. Khiên vật phẩm chắn trước khiên tướng, không làm mất Nộ khi chỉ khiên vật phẩm chịu đòn; không chống kết liễu, không cộng dồn và không hưởng AH. Tháo hoặc chết xóa hiệu ứng.
+
+### Màu viền vật phẩm
+
+| Bậc | Màu | Mã HEX | Quy tắc |
+| --- | --- | --- | --- |
+| Thường | Xám thép | #64748B | Bình, đồ cơ bản và đồ dưới 2.400 vàng |
+| Giá cao | Vàng | #EAB308 | Giá gốc từ 2.400 vàng, ví dụ Sách Quỷ, Giáp Lưới, Áo Choàng Bạc |
+| VIP | Tím | #A855F7 | Thẻ Biến Đổi Champion, Mejai, Lời Thề Hiệp Sĩ, Nguyệt Đao; ưu tiên hơn giá |
+
+Cùng một màu tại shop, ba lô, công thức, HUD và tooltip. Khi chọn, viền rarity giữ nguyên, vòng chọn màu teal.
+
+### Kho trang bị Dev
+Khi vào Dev, ba lô có sẵn tất cả trang bị; không tự trang bị. Vật phẩm độc nhất có 1 bản, vật phẩm cộng dồn có 6 bản. Reset/đấu lại cấp bù số lượng thiếu, giữ nguyên món đang đeo và giới hạn ô; bình HP/MP theo quy tắc Dev hiện tại. Không cấp thẻ biến đổi Campaign và không ghi vào save Campaign.
+
+Ba lô Dev tối đa 4 trang × 64 ô (256 ô); Campaign giữ 2 trang × 64 ô.

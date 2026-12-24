@@ -1,8 +1,9 @@
-import { ItemTooltip, describeItem, itemPriceLabel } from './ItemTooltip';
+import {ItemDescription} from './ItemTooltip';
+import { ItemTooltip, describeItem, itemPriceLabel, getItemRecipe, ItemRecipeDetails } from './ItemTooltip';
 import { useEffect, useState } from 'react';
 import type { HudSnapshot } from '../game/types';
 import { listShopSales,shopBuyPrice,shopSaleGold } from '../game/systems/shopResale';
-import { BAG_ITEM_LABELS,isGear,MANA_POTION_ICON_SRC,type BagItemId } from '../game/systems/bagItems';
+import { BAG_ITEM_LABELS,isGear,itemRarity,itemBorderClass,MANA_POTION_ICON_SRC,type BagItemId } from '../game/systems/bagItems';
 import { getIoniaGearIcon } from '../game/systems/ioniaGear';
 import { TRIAL_ITEM_ICON } from '../game/systems/championTrial';
 import { PORO_POTION_ICON_SRC } from '../game/worldData';
@@ -45,13 +46,15 @@ function PurchaseClock({at}:{at:number}) {
     style={{background:`conic-gradient(from 0deg, transparent 0deg ${360-angle}deg, rgba(2,6,23,0.86) ${360-angle}deg 360deg)`}}/>;
 }
 function ShopSlot({id,price,maxPrice=price,count,selected,onSelect,mode,description,detail,unavailable,receipt}:{id:BagItemId;price:number;maxPrice?:number;count:number;selected:boolean;onSelect:()=>void;mode:'buy'|'sell';description:string;detail?:string;unavailable?:boolean;receipt?:PurchaseReceipt}){
- return <ItemTooltip id={id} description={description} price={itemPriceLabel(mode,price,maxPrice)} detail={detail}><button type="button" data-shop-item={id} data-shop-mode={mode} aria-label={BAG_ITEM_LABELS[id]+' · '+price+(maxPrice>price?'–'+maxPrice:'')+' vàng'} aria-pressed={selected}
+ const recipe=mode==='buy'?getItemRecipe(id):undefined;
+ const directPrice=!recipe?.only;
+ return <ItemTooltip id={id} description={description} price={directPrice?itemPriceLabel(mode,price,maxPrice):undefined} recipe={recipe} detail={detail}><button type="button" data-shop-item={id} data-shop-mode={mode} aria-label={BAG_ITEM_LABELS[id]+' · '+(directPrice?(price+(maxPrice>price?'–'+maxPrice:'')+' vàng'):'Nâng cấp bằng nguyên liệu')} aria-pressed={selected}
    onClick={onSelect} data-unavailable={unavailable||undefined} className={`flex min-w-0 flex-col items-center gap-0.5 text-[11px] leading-tight ${unavailable?'opacity-45 grayscale-[35%]':''}`}>
-   <span className={`relative size-[42px] shrink-0 rounded border p-0.5 sm:size-[40px] ${selected?'border-amber-200 bg-amber-900/35 ring-1 ring-amber-200':'border-amber-700/70 bg-gradient-to-b from-[#202034] to-[#111726] hover:border-amber-300'}`}>
+   <span data-item-rarity={itemRarity(id)} className={`relative size-[42px] shrink-0 rounded border p-0.5 sm:size-[40px] ${itemBorderClass(id)} ${selected?'bg-amber-900/35 ring-1 ring-teal-300':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
     <img src={itemIcon(id)} alt="" className="h-full w-full rounded-sm object-contain"/>
     {receipt&&<PurchaseClock key={receipt.serial} at={receipt.at}/>}
     {count>0&&<span className="absolute bottom-0 right-0 rounded bg-black/85 px-0.5 text-[9px] leading-none font-bold text-amber-100">{count}</span>}
-   </span><Price value={price} max={maxPrice}/>
+   </span>{directPrice?<Price value={price} max={maxPrice}/>:<span aria-hidden="true" className="h-[14px]"/>}
  </button></ItemTooltip>;
 }
 
@@ -71,6 +74,7 @@ export function ShopTradeTabs({hud,onSell,offers}:{hud:HudSnapshot;onSell?:ShopS
   };
   const sales=listShopSales(hud);
   const offer=offers.find(o=>o.id===selected);
+  const selectedRecipe=offer?getItemRecipe(offer.id):undefined;
   const sale=sales.find(o=>o.id===selected);
   const select=(id:BagItemId)=>{setSelected(id);setQuantity(1);setMessage(undefined);};
   const grid='grid w-fit max-w-full grid-cols-4 gap-x-2 gap-y-1 sm:grid-cols-6';
@@ -94,9 +98,10 @@ export function ShopTradeTabs({hud,onSell,offers}:{hud:HudSnapshot;onSell?:ShopS
           <h3 className="text-xs font-bold text-amber-200">{BAG_ITEM_LABELS[offer.id]}</h3>
           <span className="text-[10px] text-slate-400">Có: {offer.count}{offer.level&&offer.level>1?` · Cấp ${offer.level}`:''}</span>
         </div>
-        <p className="text-[11px] leading-snug text-slate-300">{offer.description}</p>
+        <p className="text-[11px] leading-snug text-slate-300"><ItemDescription description={offer.description}/></p>
+        {selectedRecipe&&<ItemRecipeDetails recipe={selectedRecipe}/>}
         <div className="flex flex-wrap gap-1">
-          <button type="button" disabled={!!offer.disabledReason} onClick={()=>buyWithFeedback(offer.id,offer.buy)} className={primary+' flex-1'}>{offer.disabledReason??(offer.actionLabel??'Mua')+' · '+gold(shopBuyPrice(offer.id,hud))+' vàng'}</button>
+          <button type="button" disabled={!!offer.disabledReason} onClick={()=>buyWithFeedback(offer.id,offer.buy)} className={primary+' flex-1'}>{offer.disabledReason??(offer.actionLabel??'Mua')+(selectedRecipe?.only?(selectedRecipe.gold?' · '+gold(selectedRecipe.gold)+' vàng':''):' · '+gold(shopBuyPrice(offer.id,hud))+' vàng')}</button>
           {offer.upgrade&&<button type="button" disabled={offer.upgrade.disabled} onClick={()=>buyWithFeedback(offer.id,offer.upgrade!.run)} className={primary+' flex-1 border-teal-600 bg-teal-950/45 text-teal-100'}>{offer.upgrade.label}</button>}
         </div>
       </section>}
@@ -107,7 +112,7 @@ export function ShopTradeTabs({hud,onSell,offers}:{hud:HudSnapshot;onSell?:ShopS
       </div>}
       {sale&&<section className="mt-2 space-y-1.5 rounded border border-slate-700 bg-slate-950/55 p-2">
         <h3 className="text-xs font-bold text-amber-200">{sale.label}</h3>
-        <p className="text-[11px] leading-snug text-slate-300">{describeItem(sale.id,hud)}</p>
+        <p className="text-[11px] leading-snug text-slate-300"><ItemDescription description={describeItem(sale.id,hud)}/></p>
         <p className="text-xs text-slate-300">Có thể bán: {sale.count} · Bán {gold(sale.price)}{sale.maxPrice>sale.price?`–${gold(sale.maxPrice)}`:null} vàng/món</p>
         {sale.equipped&&<p className="text-xs text-rose-300">Bán trang bị này sẽ tháo khỏi nhân vật.</p>}
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">

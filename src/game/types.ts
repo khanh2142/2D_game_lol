@@ -13,7 +13,7 @@ export type CombatSkill = 'Q' | 'W' | 'E' | 'R';
 export type AttackAnimKind = 'basic' | 'q1' | 'q2' | 'q3' | 'eq' | 'w' | 'e' | 'r';
 export type DevUnitKind = ChampionKind | EnemyKind;
 
-export type RegionId = 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'noxus_bastion' | 'shurima_ruins';
+export type RegionId = 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'noxus_bastion' | 'shurima_ruins' | 'targon_rakkor' | 'targon_solari' | 'targon_lunari' | 'targon_summit';
 
 export type EnemyKind =
   | 'yasuo_bot'
@@ -38,7 +38,12 @@ export type EnemyKind =
   | 'boss_darius'
   | 'sand_sentinel'
   | 'sun_mage'
-  | 'boss_azir';
+  | 'boss_azir'
+  | 'targon_bolor'
+  | 'targon_solar_guard'
+  | 'targon_moon_wisp'
+  | 'targon_star_construct'
+  | 'boss_targon_guardian';
 
 export interface Platform {
   x: number;
@@ -108,6 +113,7 @@ export interface QuestDef {
   description: string;
   regionHint: string;
   targetEnemyKind?: EnemyKind;
+  targetRegion?: RegionId;
   giver?: string;
   targetCount: number;
   rewardGold: number;
@@ -144,11 +150,13 @@ export interface PlayerSaveData {
   borderSkirmishCleared?: boolean;
   borderWaveKills?: number[];
   campaignRouteVersion?: 2 | 3;
+  targonSigils?: string[];
   metChampions?: TrialChampion[];
   bagDrops?: BagGroundDrop[];
-  ioniaGearStored?: Partial<Record<IoniaGear, boolean>>;
+  ioniaGearStored?: Partial<Record<IoniaGear, boolean | number>>;
   /** Dark Seal stack count in half-AP units (0–60). */
   darkSealStacks?: number;
+  mejaiStacks?: number;
   firstPotionGranted: boolean;
   hpPotionHealPercent: number;
   currentRegion: RegionId;
@@ -165,7 +173,7 @@ export interface PlayerSaveData {
   ravineQuestRewardClaimed?: boolean;
   bridgeAtakhanCleared?: boolean;
   bridgeWaveKills?: number[];
-  ioniaGear?: Partial<Record<IoniaGear, boolean>>;
+  ioniaGear?: Partial<Record<IoniaGear, boolean | number>>;
 }
 
 export interface AtakhanAction {
@@ -393,6 +401,9 @@ export interface HudSnapshot {
   level: number;
   attackDamage: number;
   omnivamp?: number;
+  skillHaste?: number;
+  yoneEchoPreview?:number;
+  zedMarkPreview?:number;
   magicPower: number;
   armor: number;
   magicResist: number;
@@ -415,11 +426,15 @@ export interface HudSnapshot {
   manaPotionRegenMaxDuration?: number;
   ioniaGearStored?: PlayerSaveData['ioniaGearStored'];
   darkSealStacks?: number;
+  mejaiStacks?: number;
   doranHelmetStacks?: number;
   bootBuff?: {id:'bootsGlutton'|'bootsImmortal';bonus:number;remaining:number};
   scytheProcGold?: number;
   scytheProcRemaining?: number;
   doranHelmetRemaining?: number;
+  knightsVowRemaining?: number;
+  eclipseShield?:number;
+  eclipseCooldown?:number;
   firstPotionGranted: boolean;
   hpPotionHealPercent: number;
   hpPotionCooldown: number;
@@ -469,6 +484,8 @@ export interface HudSnapshot {
     hp: number;
     maxHp: number;
     shield: number;
+    eclipseShield?:number;
+    eclipseCooldown?:number;
     yoneExecuteReady: boolean;
     champion?: ChampionKind;
     level?: number;
@@ -529,6 +546,7 @@ export interface HudSnapshot {
   devGodMode: boolean;
   devNoCooldown: boolean;
   devEnemyAiActive: boolean;
+  devBotGearPreset?: import('./systems/devBotGear').DevBotGearPreset;
   devAnimationOverride: string;
   devActiveEnemiesCount: number;
   devLastDamageDealt: number;

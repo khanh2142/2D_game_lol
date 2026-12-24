@@ -1026,7 +1026,7 @@ test('Karma uses five official local icons and shows a disabled R on both HUD la
   });
 });
 
-test('Shen uses five distinct icons and Dev renders portraits with a text fallback', () => {
+test('Shen uses five distinct icons and Dev renders opponent avatars', () => {
   assert.deepEqual([CHAMPION_PASSIVES.shen.icon, ...ALLY_CHAMPION_SKILLS.shen.skills.map(s => s.icon)], Object.values(SHEN_ICONS));
   for (const src of Object.values(SHEN_ICONS)) {
     const png = readFileSync(new URL('../public' + src, import.meta.url));
@@ -1041,7 +1041,7 @@ test('Shen uses five distinct icons and Dev renders portraits with a text fallba
     assert.match(dev, /aria-label="Shen" aria-pressed="true"[^>]*><img/);
     assert.match(dev, /aria-label="Đối thủ"/);
     assert.match(dev, /aria-label="Bot Yasuo"[^>]*><img/);
-    assert.match(dev, /aria-label="[^"]*Atakhan[^"]*"[^>]*>[^<]*Atakhan/);
+    assert.match(dev, /aria-label="[^"]*Atakhan[^"]*"[^>]*data-opponent-category="boss"[^>]*><img[^>]*atakhan\/idle.webp/);
     const stats = renderToStaticMarkup(createElement(GameModals, {
       hud, gameState: 'PLAYING', activeModal: 'PLAYER_STATS',
     } as ComponentProps<typeof GameModals>));
@@ -3586,10 +3586,10 @@ test('Champion transformation picker includes every playable alternate, confirma
  assert.match(html,/grid grid-cols-3 gap-2/);
 }));
 
-test('Yasuo player E dash damage uses magic color and does not receive armor penetration bonus; Q remains physical',()=>withDevEngine((engine,s)=>{
+test('Yasuo player E scales with AP, uses magic color and no armor penetration bonus; Q remains physical',()=>withDevEngine((engine,s)=>{
  engine.selectDevUnit('dummy');
  const p=s.player,e=s.enemies.find((x:any)=>x.isDummy);
- s.enemies=[e];p.facing=1;p.armorPenTimer=4;
+ s.enemies=[e];p.facing=1;p.armorPenTimer=4;s.save.ioniaGear={oldBook:2,demonBook:1};
  Object.assign(e,{x:p.x+60,y:p.y,markedByETimer:0});
  const random=Math.random;Math.random=()=>.99;
  try{
@@ -3597,26 +3597,27 @@ test('Yasuo player E dash damage uses magic color and does not receive armor pen
   for(let i=0;i<15;i++)updatePlayerPhysics(s,1/60);
   const entry=s.dev.damageLogs.find((x:any)=>x.sourceName.includes('E Lướt'));
   assert.ok(entry);
-  assert.equal(entry.finalDamage,Math.round(computeChampionStats(s.save.level,'yasuo',s.save.ioniaGear).attack*.9));
+  assert.equal(entry.finalDamage,Math.round(computeChampionStats(s.save.level,'yasuo',s.save.ioniaGear).magicPower*.9));
   assert.ok(s.floatingTexts.some((x:any)=>x.color==='#5ab9ff'&&x.category==='damage'));
   p.dashingTimer=0;Object.assign(e,{x:p.x+48,y:p.y});p.cdQ=0;
   engine.triggerSkillFromUi('Q');
   assert.ok(s.floatingTexts.some((x:any)=>x.color==='#f8fafc'&&x.category==='damage') || s.dev.damageLogs.some((x:any)=>x.sourceName.includes('Q')));
  }finally{Math.random=random;}
 }));
-test('Yasuo bot simple E is magic damage, with unchanged base power',()=>withDevEngine((engine,s)=>{
+test('Yasuo bot simple E uses the same 90% AP scaling and magic mitigation',()=>withDevEngine((engine,s)=>{
  engine.selectDevUnit('yasuo_bot');
  const e=s.enemies[0],b=e.bot,p=s.player;
  s.enemies=[e];s.dev.panelOpen=false;s.dev.enemyAiActive=true;s.dev.godMode=false;
  Object.assign(p,{x:1100,y:700-p.h,vx:0,vy:0,onGround:true,invulnTimer:0});
  Object.assign(e,{x:950,y:700-e.h,vx:0,vy:0,onGround:true,facing:1});
+ e.magicPower=300;e.atk=50;
  b.cooldowns.q=3;b.thinkDelay=0;
  const random=Math.random;Math.random=()=>.99;
  try{
   updateChampionBot(s,e,b,1/60);assert.equal(b.action?.move,'e');
   for(let i=0;i<30&&b.action;i++)updateChampionBot(s,e,b,1/60);
   const hit=s.dev.damageLogs.find((x:any)=>x.sourceName.includes('(E)'));
-  assert.ok(hit);assert.equal(hit.rawDamage,Math.round(e.atk*.85));
+  assert.ok(hit);assert.equal(hit.rawDamage,Math.round(e.magicPower*.9));
   assert.match(hit.note,/kháng phép/);
  }finally{Math.random=random;}
 }));

@@ -13,6 +13,7 @@ export const CAMPAIGN_LEVELS: Record<RegionId, readonly [number,number,number]> 
   ionia_border_gate:[10,11,12],
   noxus_bastion:[12,14,16],
   shurima_ruins:[20,22,24],
+  targon_rakkor:[22,23,24],targon_solari:[23,24,25],targon_lunari:[24,25,26],targon_summit:[25,26,27],
 };
 export const CAMPAIGN_BOSS_MAX_EXTRA_LEVEL = 4;
 const ELITES: ReadonlySet<EnemyKind> = new Set(['noxus_cannoneer', 'sun_mage']);

@@ -11,6 +11,9 @@ import {ioniaGearBonus,equippedGearCount} from '../src/game/systems/ioniaGear';
 import {updateChampionBot} from '../src/game/champions/championBotRunner';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 import {GameHud} from '../src/components/GameHud';
+import {DevPanel,devEnemyAvatar,ENEMY_UNIT_ORDER} from '../src/components/DevPanel';
+import {existsSync} from 'node:fs';
+import {IONIA_GEAR,gearCount,equippedGearIds,IONIA_GEAR_IDS,isStackableGear,ownedGearCount} from '../src/game/systems/ioniaGear';
 import {GameModals} from '../src/components/GameModals';
 import {createChampionBot} from '../src/game/championBot';
 function withEngine(fn:(engine:any,s:any)=>void){
@@ -67,7 +70,7 @@ test('Karma ring restores after five seconds and MP potion ticks six times; cool
  const max=e.resource.max;for(let i=0;i<6;i++)tickBotManaGear(e,1,false);
  assert.ok(Math.abs(e.resource.current-(3+max*.1))<1e-6);
  e.bot.cooldowns.q=10;e.bot.cooldowns.basic=10;s.dev.panelOpen=true;
- updateChampionBot(s,e,e.bot,.95,true);assert.equal(e.bot.cooldowns.q,9);assert.equal(e.bot.cooldowns.basic,9.05);assert.equal(botSkillCooldownScale(e),.95);
+ updateChampionBot(s,e,e.bot,100/105,true);assert.equal(e.bot.cooldowns.q,9);assert.equal(e.bot.cooldowns.basic,10-100/105);assert.equal(botSkillCooldownScale(e),100/105);
 }));
 test('Dev player cap rejects buying over 99, can replenish after using one; campaign unaffected',()=>withEngine((eng,s)=>{
  eng.selectDevUnit('karma');const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
@@ -81,7 +84,7 @@ test('Dev bot equipment and potion counters render in enemy HUD; inventory pagin
  spawn(eng,s,'karma');const hud=buildHudSnapshot(s);
  const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));assert.match(html,/data-dev-bot-gear/);assert.match(html,/Giày Khai Sáng/);
  const inventory=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'PLAYER_STATS'} as any));
- assert.ok(inventory.indexOf('data-bag-grid')<inventory.indexOf('data-bag-page'));assert.match(inventory,/justify-items-center/);assert.match(inventory,/data-bag-grid="true" class="grid w-full grid-cols-8 gap-1"/);assert.equal([...inventory.matchAll(/data-bag-slot="/g)].length,64);
+ assert.ok(inventory.indexOf('data-bag-grid')<inventory.indexOf('data-bag-page'));assert.match(inventory,/justify-items-center/);assert.match(inventory,/data-bag-grid="true"[^>]*class="grid w-full grid-cols-8 gap-1[^"]*"/);assert.equal([...inventory.matchAll(/data-bag-slot="/g)].length,64);
 }));
 
 test('HUD layout puts effects on left, gear on right in rows of at most three',()=>withEngine((eng,s)=>{
@@ -102,4 +105,51 @@ test('HUD layout puts effects on left, gear on right in rows of at most three',(
  assert.ok(html.indexOf('data-scythe-status=""')>pg,'proc stays on equipped icon');
  assert.match(html,/Bình máu Poro của địch/);assert.match(html,/Hồi MP trong 6 giây/);
  assert.doesNotMatch(html,/alt="HP"[^>]*>99|alt="MP"[^>]*>99/);
+}));
+
+test('Dev bot presets apply immediately and persist across level changes, resets and switches',()=>withEngine((eng,s)=>{
+ const e=spawn(eng,s,'shen');assert.equal(s.dev.botGearPreset,'medium');assert.equal(equippedGearCount(e.bot.devGear.gear),3);
+ eng.setDevConfig({botGearPreset:'none'});assert.deepEqual(e.bot.devGear.gear,{});assert.equal(e.bot.hpPotions,0);assert.equal(e.maxHp,computeChampionStats(s.save.level,'shen').maxHp);
+ eng.setDevConfig({botGearPreset:'high'});assert.equal(e.bot.devGear.gear.knightsVow,true);assert.equal(equippedGearCount(e.bot.devGear.gear),6);assert.equal(e.bot.hpPotions,99);
+ eng.setDevConfig({level:3});assert.deepEqual(e.bot.devGear.gear,{doran:true,boots:true});
+ eng.setDevConfig({level:30});assert.equal(e.bot.devGear.gear.knightsVow,true);
+ eng.resetDevPlayerState();assert.equal(e.bot.devGear.gear.knightsVow,true);
+ const karma=spawn(eng,s,'karma');assert.equal(gearCount(karma.bot.devGear.gear,'demonBook'),2);assert.equal(karma.bot.devGear.gear.mejai,true);
+ const hud=buildHudSnapshot(s);assert.equal(hud.devBotGearPreset,'high');assert.equal(hud.activeBoss?.devGear?.filter(x=>x==='demonBook').length,2);
+ eng.setDevConfig({botGearPreset:'none'});assert.equal(karma.bot.devGear.mpPotions,0);assert.equal(karma.bot.hpPotions,0);assert.equal(equippedGearCount(karma.bot.devGear.gear),0);
+ eng.resetDevPlayerState();assert.equal(karma.bot.hpPotions,0);assert.equal(karma.bot.devGear.mpPotions,0);
+ eng.setDevConfig({botGearPreset:'medium'});assert.equal(equippedGearCount(karma.bot.devGear.gear),3);
+ for(const champion of ['yasuo','yone','zed','shen','karma','irelia'] as const)for(const level of [1,3,10,15,20,30]){
+   const high=createDevBotGear(champion,level,'high').gear,ids=equippedGearIds(high);
+   assert.ok(ids.length<=6);assert.ok(ids.every(id=>level>=IONIA_GEAR[id].minLevel));
+   assert.ok(ids.filter(id=>IONIA_GEAR[id].slot==='boots').length<=1);
+   assert.ok(ids.filter(id=>IONIA_GEAR[id].slot==='starter').length<=1);
+   assert.ok(ids.filter(id=>IONIA_GEAR[id].slot==='advanced').length<=1);
+   if(level>=20)assert.equal(ids.length,6);
+ }
+}));
+test('Dev panel renders three gear choices but no manual knock-up R button',()=>withEngine((eng,s)=>{
+ spawn(eng,s,'shen');const hud=buildHudSnapshot(s),noop=()=>{};
+ const html=renderToStaticMarkup(createElement(DevPanel,{hud,onSelectUnit:noop,onSpawnUnit:noop,onSpawnPracticeLine:noop,onClearUnits:noop,onTriggerAttack:noop,onSelectAnimation:noop,onUpdateConfig:noop,onResetPlayer:noop,onClearLogs:noop,onPanelVisibilityChange:noop,onExitDevMode:noop}));
+ for(const id of ['none','medium','high'])assert.ok(html.includes('data-dev-gear-preset="'+id+'"'));
+ assert.doesNotMatch(html,/Hất tung (Test R)/);
+}));
+
+test('Dev opponent groups are compact, each supplied avatar resolves to an existing asset',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('shen');const hud=buildHudSnapshot(s),noop=()=>{};
+ const html=renderToStaticMarkup(createElement(DevPanel,{hud,onSelectUnit:noop,onSpawnUnit:noop,onSpawnPracticeLine:noop,onClearUnits:noop,onTriggerAttack:noop,onSelectAnimation:noop,onUpdateConfig:noop,onResetPlayer:noop,onClearLogs:noop,onPanelVisibilityChange:noop,onExitDevMode:noop}));
+ assert.doesNotMatch(html,/Thử kỹ năng|Test Chiêu Q|Thử Q<|Thử W</);
+ for(const category of ['champion','boss','monster','dummy'])assert.ok(html.includes('data-dev-opponent-group="'+category+'"'));
+ for(const kind of ENEMY_UNIT_ORDER){assert.ok(existsSync('public'+devEnemyAvatar(kind).src));assert.equal(html.split('data-dev-opponent="'+kind+'"').length,2);}
+}));
+
+test('Dev starts with every item in the bag unequipped and reset refills only missing stock',()=>withEngine((eng,s)=>{
+ assert.equal(equippedGearCount(s.save.ioniaGear),0);
+ for(const id of IONIA_GEAR_IDS){assert.equal(gearCount(s.save.ioniaGearStored,id),isStackableGear(id)?6:1);assert.equal(gearCount(s.save.ioniaGear,id),0);}
+ s.enemies=[];s.dev.enemyAiActive=false;
+ assert.equal(eng.actOnBag('eclipse','equip').ok,true);assert.equal(eng.actOnBag('longSword','equip').ok,true);
+ s.save.ioniaGearStored.longSword=0;s.save.ioniaGearStored.mejai=false;
+ eng.resetDevPlayerState();assert.equal(equippedGearCount(s.save.ioniaGear),2);assert.equal(s.save.ioniaGear.eclipse,true);assert.equal(s.save.ioniaGearStored.eclipse,false);
+ assert.equal(ownedGearCount(s.save,'longSword'),6);assert.equal(s.save.ioniaGearStored.mejai,true);
+ eng.startNewGame();assert.equal(ownedGearCount(s.save,'eclipse'),0);assert.equal(ownedGearCount(s.save,'longSword'),0);
 }));

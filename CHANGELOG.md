@@ -6,6 +6,45 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md).
 
+## 24/12/2026 · v0.2.6
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Nội tại Yone | Kiếm vật lý giữ **74% AD**, kiếm phép đổi **74% AD → 44,4% AD + 29,6% AP** (pha 60/40). Bot cùng tỷ trọng, hệ số 78% giữ nguyên. Q/W/E/R không đổi. |
+| Giao diện | 🔵 **Cập nhật** | Hướng dẫn ba lô | Dấu ? ở tiêu đề mở tooltip hướng dẫn nhấp đúp, kéo thả, sử dụng và vứt đồ. |
+| Giao diện | 🔵 **Cập nhật** | Ba lô ổn định | Bỏ nút vứt xuống đất; kéo ra ngoài để thả. Nút dùng bình/thẻ nằm ở hàng phân trang cố định, thông báo nổi không làm nhảy scroll. |
+| Giao diện | 🔵 **Cập nhật** | Balo Dev, Yasuo R | Dev có 4 trang (256 ô), Campaign giữ 2 trang. Bỏ dòng liệt kê bốn nhát R Yasuo, giữ tổng sát thương và khiên. |
+| Giao diện | 🔵 **Cập nhật** | Ba lô | Chuyển 6 ô trang bị lên trên tab Chỉ số/Kỹ năng. |
+| Giao diện | 🔵 **Cập nhật** | Thả vật phẩm | Kéo một món từ ba lô ra ngoài khung popup để vứt xuống đất; hủy kéo/ô không hợp lệ không vứt. Thẻ biến đổi không thả được. |
+| Giao diện | 🔵 **Cập nhật** | Kéo thả đồ | Kéo đồ từ ba lô sang ô trang bị tương thích hoặc ngược lại để gỡ, tô sáng ô hợp lệ, giữ nhấp đúp/nhấp đúp chạm. |
+| Giao diện | 🔵 **Cập nhật** | Kỹ năng và ba lô | Thêm bảng sát thương/khiên tính theo chỉ số hiện tại có icon; bỏ khung mô tả trang bị trùng, giữ tooltip và thao tác cần thiết. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Khiên Nguyệt Đao | Hiển thị đoạn khiên vật phẩm riêng trên HUD, cả thanh máu đối thủ; cho phép test khiên bằng bù nhìn trong Dev. |
+| Cơ chế | 🔵 **Cập nhật** | Kho Dev | Vào Dev có sẵn mọi trang bị trong ba lô (1 món độc nhất/6 bản đồ cộng dồn); không tự trang bị; reset cấp bù đồ thiếu. Campaign giữ nguyên. |
+| Giao diện | 🔵 **Cập nhật** | Nhóm đối thủ Dev | Tách avatar theo Champion / Boss / Quái / Bù nhìn, giữ màu viền và tooltip. |
+| Giao diện | 🔵 **Cập nhật** | Dev | Bỏ cụm thử kỹ năng Q/W/E/R và Test Q trong bảng Dev; phím/ô kỹ năng thật và bảng animation vẫn hoạt động. |
+| Giao diện | 🔵 **Cập nhật** | Chọn đối thủ Dev | Chỉ hiển thị avatar, tooltip tên khi hover. Viền xám cho quái, đỏ boss, xanh ngọc champion, xám nhạt bù nhìn; vòng chọn riêng. |
+| Giao diện | 🔵 **Cập nhật** | Viền vật phẩm | Thường xám thép, giá cao vàng (từ 2.400g), VIP tím (ưu tiên hơn giá). Đồng bộ shop, ba lô, tooltip và status. |
+| Cơ chế | 🔵 **Cập nhật** | Kiếm Dài, Nguyệt Đao | Irelia: Kiếm Dài Lv10 600g +15 AD, nhiều bản. Nguyệt Đao Lv20 ghép Kiếm Vệ Quân + 4 Kiếm Dài + 1.500g, **+80 AD, +250 HP, +15 AH**, khiên **6% HP/2s, CD 7s** khi gây sát thương vật lý. |
+| Giao diện | 🔵 **Cập nhật** | AH | Mô tả vật phẩm hiển thị số + icon đồng hồ cát. |
+| Cơ chế | 🔵 **Cập nhật** | Điểm hồi kỹ năng | Giày Khai Sáng/Sách Quỷ **5% → 5 điểm**, Mejai **10% → 10 điểm**; CD = CD gốc × 100/(100+H), % trực tiếp tạm khóa. Hiển thị chỉ số và icon; player/bot dùng chung. |
+| Cơ chế | 🔵 **Cập nhật** | Kiếm Vệ Quân | Irelia Lv15, **1.300 vàng**, +35 AD, +100 HP, +10 AH, chỉ một cái. |
+| AI & bot | 🔵 **Cập nhật** | Preset trang bị Dev | Chọn **0 item / Trung bình / Cao**; đồ phù hợp tướng và cấp, 0 item không bình. Đổi preset áp dụng ngay cho bot; bỏ nút hất tung Test R. |
+| Cơ chế | 🔵 **Cập nhật** | Lời Thề Hiệp Sĩ | Shen Lv20: ghép Mũ Doran + Giáp Lưới + Áo Choàng Bạc + 1.500 vàng. **+300 HP, +60 Giáp/Kháng phép**; hồi **3/8 HP/s** theo ngưỡng 30% HP trong 5s sau nhận đòn, chỉ hồi khi gây sát thương trong 3s gần nhất; không stack, chỉ một món. |
+| **Cơ chế** | 🔵 **Cập nhật** | **Giáp và kháng phép** | **Trừ phẳng 0,55/điểm → nhân 130/(130 + phòng thủ)**, trần giảm 75% ở 390 điểm. Ví dụ 88 damage với 234 giáp: 4 → 31. Player và bot dùng chung, sát thương chuẩn bỏ qua. |
+| **Cân bằng** | 🔵 **Cập nhật** | **Giáp Lưới, Áo Choàng Bạc** | Shen Lv15, ghép 4 món Giáp Lụa/Áo Vải tương ứng, vốn 2.400 vàng; +40 giáp/+40 kháng phép. Từng món chiếm 1 ô thường, được cộng dồn; mua nhanh nguyên liệu thiếu, không phí thêm. |
+| **Cân bằng** | 🔵 **Cập nhật** | **Giáp Lụa và Áo Vải** | Shen bán Lv10, 600 vàng/món; lần lượt +15 giáp và +15 kháng phép, có thể mua/đeo nhiều bản theo ô thường còn trống. Không nội tại, bán lại 200 vàng. |
+| **Cân bằng** | 🔵 **Cập nhật** | **Yasuo E Quét Kiếm** | Hệ số sát thương phép riêng E: **90% AD → 90% SMPT**, bot dùng chung 90% SMPT thay 85% AD. Q xoáy vẫn vật lý. |
+| **Cơ chế** | 🟠 **Sửa lỗi** | **Stack trang bị trong Dev Mode** | Phong Ấn và Mejai tích stack từ quái/boss/bot thật trong Dev như Campaign; không đếm bù nhìn, không mang stack Dev ra Campaign. |
+| **Giao diện** | 🔵 **Cập nhật** | **Nhấp đúp trang bị** | Nhấp đúp ô ba lô để lắp, ô đang mang để gỡ; mỗi lần thao tác một món, các nút cũ vẫn dùng được. |
+| **Cơ chế** | 🔵 **Cập nhật** | **Ghép nhanh tại shop** | Khi mọi nguyên liệu được bán tại shop, mua thành phẩm một lần; ưu tiên nguyên liệu sở hữu, tự tính giá phần thiếu. Sách Quỷ 0–3.600g; Mejai 1.750–6.000g tùy nguyên liệu. |
+| **Giao diện** | 🔵 **Cập nhật** | **Công thức trang bị** | Ô cửa hàng chỉ hiện giá vàng cho món mua trực tiếp; món chỉ ghép không hiện giá. Tooltip và phần chi tiết hiện icon, tên, số lượng nguyên liệu và phí ghép nếu có. |
+| **Cân bằng** | 🔵 **Cập nhật** | **Sách Chiêu Hồn Mejai** | Lv20, Karma ghép Sách Quỷ + Phong ấn hắc ám + 1.750 vàng, tổng vốn 6.000 vàng; bán lại 2.000. +100 SMPT, +200 HP, giảm 10% hồi chiêu, mỗi quái/boss +3 SMPT, tối đa 25 stack (+75 SMPT); chết mất nửa. Chỉ 1 cuốn. |
+| **Cân bằng** | 🔵 **Cập nhật** | **Sách Cũ & Sách Quỷ** | Sách Cũ +20 SMPT được đeo nhiều bản; Karma ghép 6 Sách Cũ thành Sách Quỷ Lv10 (+60 SMPT, giảm 5% hồi chiêu/cuốn), không phí thêm. Cả hai chiếm từng ô thường, tối đa 5 cuốn khi đủ ô; bán Sách Quỷ 1.200 vàng. |
+| **Cân bằng** | 🔵 **Cập nhật** | **Sách Cũ** | Trang bị T2 mới tại Karma, yêu cầu Lv10, giá 600 vàng, +20 SMPT, không hiệu ứng; bán lại 200 vàng. Dùng chung ô T2. |
+| **Giao diện** | 🟠 **Sửa lỗi** | **Bản đồ Runeterra** | Căn lại 13 điểm theo địa hình thực của ảnh nền, gom Ionia/Targon đúng vùng đất; thêm danh sách điểm dịch chuyển dễ bấm trên mobile, giữ nguyên điều kiện mở khóa. |
+| **Campaign & bản đồ** | 🔵 **Cập nhật** | **Chương Targon** | Sau Azir mở 4 bản đồ cấp 22–25, 4 nhiệm vụ chính, 4 loại quái và boss Vệ Thần Ngân Hà; ba ấn Lunari lưu tiến độ riêng, không tính trùng. Save từng thắng Azir giữ toàn bộ tiến độ. Dev có 4 map mới. Các bản đồ khác nằm trong roadmap, chưa mở trong game. |
+| **AI & bot** | 🔵 **Cập nhật** | **Irelia (Dev)** | Điều chỉnh nhịp áp sát và quyết định. Hai tập giữ lại độc lập trên main 1f1a5d8: **91/320 → 110/320** trận thắng trước AI điều khiển player; không đổi chỉ số, chiêu thức hay Campaign. |
+
 ## 23/12/2026 · v0.2.5
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

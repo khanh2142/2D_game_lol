@@ -79,7 +79,7 @@ test('computeOutgoingDamage applies bot resistance, Yasuo bot passive, and Yone 
     randomValue: 0.9,
     bot: { champion: 'yasuo', level: 1, passiveCd: 0, shield: 15 },
   });
-  assert.equal(blockedBasic.finalDamage, 74);
+  assert.equal(blockedBasic.finalDamage, 72);
 
   // Skills use the same finite shield as basic attacks.
   const reducedSkill = computeOutgoingDamage({
@@ -91,10 +91,10 @@ test('computeOutgoingDamage applies bot resistance, Yasuo bot passive, and Yone 
     bot: { champion: 'yasuo', level: 1, passiveCd: 0, shield: 15 },
   });
   assert.equal(reducedSkill.shieldAbsorbed, 15);
-  assert.equal(reducedSkill.finalDamage, 175);
+  assert.equal(reducedSkill.finalDamage, 159);
 
   // Magic damage uses magicResist and consumes shield on Yone bot
-  const mitigatedMagic = Math.max(1, Math.round(100 - botStats.magicResist * 0.55));
+  const mitigatedMagic = Math.round(100 * 130 / (130 + botStats.magicResist));
   const shieldedHit = computeOutgoingDamage({
     rawDamage: 100,
     forceCrit: false,
@@ -108,8 +108,8 @@ test('computeOutgoingDamage applies bot resistance, Yasuo bot passive, and Yone 
   assert.equal(shieldedHit.finalDamage, mitigatedMagic - 30);
 });
 
-test('computeIncomingDamage enforces armor floor, Yasuo passive shield, and Yone shield/execute', () => {
-  // Minimum damage floor of 4 on heavily armored normal hits
+test('computeIncomingDamage uses diminishing resistance, Yasuo passive shield, and Yone shield/execute', () => {
+  // 10 damage × 130/(130+50) rounds to 7.
   const floored = computeIncomingDamage({
     rawAtk: 10,
     hitType: 'basic',
@@ -119,21 +119,21 @@ test('computeIncomingDamage enforces armor floor, Yasuo passive shield, and Yone
     passiveCd: 0,
     yoneShield: 0,
   });
-  assert.equal(floored.mitigated, 4);
-  assert.equal(floored.finalDamage, 4);
+  assert.equal(floored.mitigated, 7);
+  assert.equal(floored.finalDamage, 7);
 
   // At 500 maximum HP a 15-point shield can absorb only 15 of this attack.
   const yasuoBlock = computeIncomingDamage({
     rawAtk: 120, hitType: 'basic', defense: 20, champion: 'yasuo',
     passiveCd: 0, yoneShield: 15, maxHp: 500,
   });
-  assert.equal(yasuoBlock.finalDamage, 94);
+  assert.equal(yasuoBlock.finalDamage, 89);
 
   const yasuoSkill = computeIncomingDamage({
     rawAtk: 111, hitType: 'skill', defense: 20, champion: 'yasuo',
     passiveCd: 0, yoneShield: 300, maxHp: 10_000,
   });
-  assert.equal(yasuoSkill.shieldAbsorbed, 100);
+  assert.equal(yasuoSkill.shieldAbsorbed, 96);
   assert.equal(yasuoSkill.finalDamage, 0);
 
   // Yone shield absorbs normal/echo damage, but execute bypasses both defense and shield
@@ -187,4 +187,18 @@ test('crit chance grows with the attacker level without altering forced hits, ec
   assert.equal(computeOutgoingDamage({ ...base, forceCrit: true, randomValue: .99 }).finalDamage, 130);
   assert.equal(computeOutgoingDamage({ ...base, hitType: 'echo', randomValue: 0 }).finalDamage, 100);
   assert.equal(computeOutgoingDamage({ ...base, randomValue: .49, armorPenActive: true }).finalDamage, 156);
+});
+
+test('resistance curve matches 130 baseline and caps reduction at 75% for player and bots',()=>{
+ const input={rawAtk:88,hitType:'skill' as const,champion:'shen' as const,passiveCd:0,yoneShield:0};
+ for(const [defense,dmg] of [[0,88],[34,70],[74,56],[234,31],[390,22],[10000,22]] as const){
+  for(const kind of ['physical','magic'] as const)assert.equal(computeIncomingDamage({...input,defense,kind}).finalDamage,dmg);
+ }
+ assert.equal(computeIncomingDamage({...input,kind:'true',defense:10000}).finalDamage,88);
+ const hit={rawDamage:88,forceCrit:false,armorPenActive:false,hitType:'skill' as const,allowRandomCrit:false};
+ const bot={champion:'yasuo' as const,level:15,passiveCd:0,shield:0,gearDefense:200};
+ assert.equal(computeOutgoingDamage({...hit,bot,kind:'physical'}).finalDamage,31);
+ assert.equal(computeOutgoingDamage({...hit,bot,kind:'magic'}).finalDamage,31);
+ assert.equal(computeOutgoingDamage({...hit,bot:{...bot,gearDefense:10000},kind:'physical'}).finalDamage,22);
+ assert.equal(computeOutgoingDamage({...hit,bot,kind:'true'}).finalDamage,88);
 });

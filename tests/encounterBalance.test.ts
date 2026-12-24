@@ -7,7 +7,7 @@ import type { RegionId, EnemyKind } from '../src/game/types';
 test('normal enemies have fixed map levels and stats, even after large player level changes', () => {
   const levels: Partial<Record<RegionId,number[]>> = {
     wasteland_prologue:[1,2], ionia_bridge:[2,3], ionia_forest:[4,5], ionia_wind_temple:[8,9],
-    ionia_spirit_falls:[9,10], ionia_border_gate:[10,11], noxus_bastion:[12,14], shurima_ruins:[20,22]
+    ionia_spirit_falls:[9,10], ionia_border_gate:[10,11], noxus_bastion:[12,14], shurima_ruins:[20,22],targon_rakkor:[22],targon_solari:[23],targon_lunari:[24,25],targon_summit:[25,26]
   };
   for(const [id,r] of Object.entries(REGIONS)){
     const actual=new Set<number>();

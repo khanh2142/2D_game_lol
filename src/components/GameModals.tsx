@@ -10,7 +10,7 @@ import { CRITICAL_DAMAGE_MULTIPLIER, getChampionCritChance } from '../game/syste
 import { TARGET_RETICLE_SRC } from '../game/systems/targetReticle';
 import { KeyboardControlsGuide } from './KeyboardControlsGuide';
 import { DEFAULT_CHANNEL_VOLUME, DEFAULT_GAME_VOLUME, type AudioChannel } from '../game/settings';
-import { IONIA_GEAR, UPGRADED_BOOTS, isUpgradedBoots, ownsBasicBoots, gearPurchasePrice, getGearDescription, IONIA_GEAR_SLOT_LABELS, isIoniaGearEquipped, equippedGearInSlot, type IoniaGear } from '../game/systems/ioniaGear';
+import { IONIA_GEAR, isStackableGear,ownedGearCount,DEMON_BOOK_RECIPE,MEJAI_UPGRADE_COST, UPGRADED_BOOTS, isUpgradedBoots, ownsBasicBoots, gearPurchasePrice, getGearDescription, IONIA_GEAR_SLOT_LABELS, isIoniaGearEquipped, equippedGearInSlot, type IoniaGear } from '../game/systems/ioniaGear';
 import { Keyboard, Settings, Swords, Volume2, VolumeX, X } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { shopViewportInsets } from './shopViewport';
@@ -29,16 +29,22 @@ import {
 import { ChampionSkillPanel } from './ChampionSkillPanel';
 import { YONE_SPIRIT_TRAVEL_HINT } from '../game/yone';
 
-const WORLD_MAP_POINTS: Record<RegionId, { x: number; y: number }> = {
-  wasteland_prologue: { x: 51, y: 29 },
-  ionia_bridge: { x: 57, y: 25 },
-  ionia_village: { x: 63, y: 21 },
-  ionia_forest: { x: 69, y: 24 },
-  ionia_wind_temple: { x: 76, y: 29 },
-  ionia_spirit_falls: { x: 83, y: 35 },
-  ionia_border_gate: { x: 74, y: 43 },
-  noxus_bastion: { x: 39, y: 28 },
-  shurima_ruins: { x: 46, y: 75 },
+// Coordinates are percentages of the actual Runeterra overview (1365 × 652),
+// not of the viewport. Keep every route point on its own region's land.
+export const WORLD_MAP_POINTS: Record<RegionId, { x: number; y: number }> = {
+  wasteland_prologue: { x: 57.5, y: 19.5 },
+  ionia_bridge: { x: 59.6, y: 17.2 },
+  ionia_village: { x: 61.1, y: 22.3 },
+  ionia_forest: { x: 59.3, y: 25.4 },
+  ionia_wind_temple: { x: 62.7, y: 12.1 },
+  ionia_spirit_falls: { x: 66.4, y: 14.4 },
+  ionia_border_gate: { x: 68.4, y: 31.3 },
+  noxus_bastion: { x: 37.6, y: 28.8 },
+  shurima_ruins: { x: 45.6, y: 71.4 },
+  targon_rakkor: { x: 31.9, y: 74.1 },
+  targon_solari: { x: 32.8, y: 79.2 },
+  targon_lunari: { x: 34.5, y: 83.2 },
+  targon_summit: { x: 36.1, y: 87.1 },
 };
 
 export type ActiveModalType =
@@ -316,7 +322,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
     return (
       <ModalShell title="Chinh Phục Runeterra">
         <p className="mb-4 text-sm leading-relaxed text-slate-200">
-          Yasuo đã vượt qua Rừng Linh Hồn Ionia, đột phá Pháo Đài Noxus và đánh bại Hoàng Đế Cát Azir Huyễn Ảnh tại Shurima!
+          {CHAMPION_NAMES[hud.champion]} đã vượt qua Ionia, Noxus, Shurima và Vệ Thần Ngân Hà tại Đỉnh Targon. Chương Targon hoàn tất!
         </p>
         <div className="mb-6 grid grid-cols-3 gap-3 border border-slate-800 bg-slate-950/70 p-3 text-center font-mono-num">
           <div>
@@ -375,6 +381,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       { label: 'Tốc độ đánh', value: hud.attackSpeed.toFixed(2), icon: CHAMPION_STAT_ICONS.attackSpeed, detail: 'Số đòn đánh thường mỗi giây.' },
       { label: 'Tốc độ di chuyển', value: num(Math.round(hud.moveSpeed)), icon: CHAMPION_STAT_ICONS.moveSpeed, detail: 'Tốc độ di chuyển tính theo đơn vị mỗi giây.' },
       { label: 'Hút máu toàn phần', value: percent(hud.omnivamp ?? 0), icon: CHAMPION_STAT_ICONS.omnivamp, color: '#34d399', detail: 'Hồi máu theo sát thương đòn đánh và kỹ năng sau giảm thiểu, tính cả khiên, bù nhìn và sát thương dư. Không tính kết liễu tức thì.' },
+      { label: 'Điểm hồi kỹ năng', value: num(hud.skillHaste??0), icon: CHAMPION_STAT_ICONS.skillHaste, detail: '' },
       { label: 'Tỉ lệ chí mạng', value: percent(getChampionCritChance(hud.level)), icon: CRITICAL_HIT_ICON_SRC, detail: `Sát thương chí mạng: ${percent(CRITICAL_DAMAGE_MULTIPLIER)} sát thương gốc, trước giáp hoặc kháng phép.` },
     ];
     return (
@@ -434,6 +441,25 @@ export const GameModals: React.FC<GameModalsProps> = ({
     const unavailable = () => ({ok:false,message:'Cửa hàng chưa sẵn sàng.'});
     const gearOffer = (id:IoniaGear):ShopOffer => {
       const gear=IONIA_GEAR[id], upgrading=isUpgradedBoots(id)&&ownsBasicBoots(hud), price=gearPurchasePrice(id,hud), equipped=isIoniaGearEquipped(hud.ioniaGear,id), stored=!!hud.ioniaGearStored?.[id];
+      if(id==='eclipse'){
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?'Cần cấp 20':equipped||stored?'Đã sở hữu Nguyệt Đao':hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
+      }
+      if(id==='knightsVow'){
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?'Cần cấp 20':equipped||stored?'Đã sở hữu Lời Thề Hiệp Sĩ':hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
+      }
+      if(id==='mejai'){
+        const haveBook=ownedGearCount(hud,'demonBook'),haveSeal=ownedGearCount(hud,'darkSeal');
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:"Nâng cấp",description:getGearDescription(id)+` · Đang có ${haveBook}/1 Sách Quỷ, ${haveSeal}/1 Phong ấn; tự mua phần thiếu.`,
+          disabledReason:hud.level<gear.minLevel?"Cần cấp 20":equipped||stored?"Đã sở hữu Mejai":hud.gold<price?"Không đủ vàng":undefined,
+          buy:()=>onBuyIoniaGear?.(id)??unavailable()};
+      }
+      if(isStackableGear(id)){
+        const material=ownedGearCount(hud,'oldBook');
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:id==='demonBook'?'Ghép':undefined,
+          description:getGearDescription(id)+(id==='demonBook'?` · Nguyên liệu: ${material}/6.`:''),
+          disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:hud.gold<price?'Không đủ vàng':undefined,
+          buy:()=>onBuyIoniaGear?.(id)??unavailable()};
+      }
       return {id,count:Number(equipped||stored),level:gear.minLevel,
         actionLabel:upgrading?'Nâng cấp':undefined,
         description:getGearDescription(id)+(upgrading?' · Giày thường sẽ được dùng làm nguyên liệu.':'')+(equippedGearInSlot(hud.ioniaGear,gear.slot)&&!equipped&&!(upgrading&&equippedGearInSlot(hud.ioniaGear,gear.slot)==='boots')?` · Mua sẽ đổi ô ${IONIA_GEAR_SLOT_LABELS[gear.slot]} đang đeo.`:''),
@@ -453,7 +479,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       buy:()=>onBuyPotion?.('mp')??unavailable(),
       upgrade:mpUpgrade?{label:`Nâng lên ${mpUpgrade.healPercent}% · ${mpUpgrade.cost.toLocaleString('vi-VN')} vàng`,disabled:!mayBuyMana||hud.gold<mpUpgrade.cost||!onUpgradeManaPotion,run:()=>onUpgradeManaPotion?.()??unavailable()}
         :{label:`Đã tối đa: ${MANA_POTION_MAX_HEAL_PERCENT}% MP`,disabled:true,run:unavailable}};
-    const offers=activeModal==='NPC_SHEN'?[gearOffer('doran'),gearOffer('doranHelmet')]:activeModal==='NPC_IRELIA'?[gearOffer('doranBlade'),gearOffer('scythe')]:activeModal==='NPC_HAYUN'?[gearOffer('boots'),...UPGRADED_BOOTS.map(gearOffer)]:[hpOffer,mpOffer,gearOffer('doranRing'),gearOffer('darkSeal')];
+    const offers=activeModal==='NPC_SHEN'?[gearOffer('doran'),gearOffer('doranHelmet'),gearOffer('silkArmor'),gearOffer('clothRobe'),gearOffer('chainVest'),gearOffer('silverCloak'),gearOffer('knightsVow')]:activeModal==='NPC_IRELIA'?[gearOffer('doranBlade'),gearOffer('scythe'),gearOffer('longSword'),gearOffer('guardianSword'),gearOffer('eclipse')]:activeModal==='NPC_HAYUN'?[gearOffer('boots'),...UPGRADED_BOOTS.map(gearOffer)]:[hpOffer,mpOffer,gearOffer('doranRing'),gearOffer('darkSeal'),gearOffer('oldBook'),gearOffer('demonBook'),gearOffer('mejai')];
     const title=activeModal==='NPC_SHEN'?'Shen · Vũ khí phòng thủ':activeModal==='NPC_IRELIA'?'Irelia · Vũ khí tấn công':activeModal==='NPC_HAYUN'?'Hayun · Người Buôn Cổ Vật':'Karma · Cửa hàng bình hồi phục';
     return <ModalShell title={title} onClose={onCloseModal} merchant>
       <ShopTradeTabs key={activeModal} hud={hud} onSell={onSellShopItem} offers={offers}/>
@@ -463,30 +489,33 @@ export const GameModals: React.FC<GameModalsProps> = ({
   if (activeModal === 'WORLD_MAP') {
     const travelLockReason = hud.bossTravelLockReason ?? (hud.yoneSpiritTimer !== null ? YONE_SPIRIT_TRAVEL_HINT : undefined);
     const travelBlocked = travelLockReason !== undefined;
+    const destinations = REGION_ORDER.map((id) => {
+      const current = hud.regionId === id;
+      const unlocked = hud.unlockedRegions.includes(id);
+      const onOpeningRoute = !hud.isDevMode && (hud.regionId === 'wasteland_prologue' || hud.regionId === 'ionia_bridge');
+      const needsPotion = !hud.isDevMode && id === 'ionia_forest' && !hud.firstPotionGranted;
+      const minimum = hud.isDevMode ? undefined : getForwardLevelRequirement(hud.regionId, id, hud.level);
+      const blocked = onOpeningRoute || needsPotion || minimum !== undefined;
+      const region = REGIONS[id];
+      const status = current
+        ? 'Vị trí hiện tại'
+        : minimum !== undefined
+          ? `Cần cấp ${minimum} (hiện cấp ${hud.level})`
+          : !unlocked
+            ? 'Chưa mở khóa'
+            : onOpeningRoute
+              ? 'Đi bộ qua Cầu Gió trước'
+              : needsPotion
+                ? 'Gặp Karma ở Làng Cổ Ionia trước'
+                : travelBlocked ? 'Không thể dịch chuyển lúc này' : id === 'ionia_village' ? 'Dịch chuyển · Hồi đầy HP và MP/nội năng' : 'Nhấn để dịch chuyển';
+      return {id,current,unlocked,blocked,status,region};
+    });
     return (
       <ModalShell title="Bản Đồ Runeterra" onClose={onCloseModal} wide>
         {travelLockReason && <p className="mb-3 text-xs text-rose-300" role="status">{travelLockReason}</p>}
         <div className="relative overflow-hidden border-4 border-[#6b442a] bg-[#132027]">
-          <img src="/assets/maps/runeterra-overview.webp" alt="Địa hình Runeterra với Ionia, Noxus và Shurima" className="block w-full" />
-          {REGION_ORDER.map((id) => {
-            const current = hud.regionId === id;
-            const unlocked = hud.unlockedRegions.includes(id);
-            const onOpeningRoute = !hud.isDevMode && (hud.regionId === 'wasteland_prologue' || hud.regionId === 'ionia_bridge');
-            const needsPotion = !hud.isDevMode && id === 'ionia_forest' && !hud.firstPotionGranted;
-            const minimum = hud.isDevMode ? undefined : getForwardLevelRequirement(hud.regionId, id, hud.level);
-            const blocked = onOpeningRoute || needsPotion || minimum !== undefined;
-            const region = REGIONS[id];
-            const status = current
-              ? 'Vị trí hiện tại'
-              : minimum !== undefined
-                ? `Cần cấp ${minimum} (hiện cấp ${hud.level})`
-                : !unlocked
-                  ? 'Chưa mở khóa'
-                  : onOpeningRoute
-                    ? 'Đi bộ qua Cầu Gió trước'
-                    : needsPotion
-                      ? 'Gặp Karma ở Làng Cổ Ionia trước'
-                      : travelBlocked ? 'Không thể dịch chuyển lúc này' : id === 'ionia_village' ? 'Dịch chuyển · Hồi đầy HP và MP/nội năng' : 'Nhấn để dịch chuyển';
+          <img src="/assets/maps/runeterra-overview.webp" alt="Bản đồ các khu vực Runeterra" className="block w-full" />
+          {destinations.map(({id,current,unlocked,blocked,status,region}) => {
             return (
               <div
                 key={id}
@@ -500,11 +529,11 @@ export const GameModals: React.FC<GameModalsProps> = ({
                   onClick={() => {
                     if (onTravelRegion(id)) onCloseModal();
                   }}
-                  className={`flex h-6 w-6 items-center justify-center rounded-full sm:h-7 sm:w-7 ${
+                  className={`flex h-3 w-3 items-center justify-center rounded-full sm:h-5 sm:w-5 ${
                     unlocked && !current && !travelBlocked && !blocked ? 'cursor-pointer' : 'cursor-default'
                   }`}
                 >
-                  <span className={`h-2.5 w-2.5 rounded-full border border-white/90 sm:h-3 sm:w-3 ${
+                  <span className={`h-1.5 w-1.5 rounded-full border border-white/90 sm:h-2.5 sm:w-2.5 ${
                     current ? 'bg-amber-400 shadow-[0_0_8px_2px_rgba(250,204,21,.7)]' :
                     unlocked && !blocked && !travelBlocked ? 'bg-teal-400 shadow-[0_0_5px_1px_rgba(45,212,191,.65)]' :
                     'bg-slate-600/80'
@@ -518,6 +547,18 @@ export const GameModals: React.FC<GameModalsProps> = ({
               </div>
             );
           })}
+        </div>
+        {/* Compact pins reflect geography but cannot offer 44px targets on a phone.
+            Provide the same destinations and travel restrictions in a mobile list. */}
+        <div className="mt-3 grid grid-cols-2 gap-1.5 lg:hidden" aria-label="Danh sách điểm dịch chuyển">
+          {destinations.filter(d=>d.unlocked||d.current).map(({id,current,unlocked,blocked,status,region})=>(
+            <button key={id} type="button" disabled={!unlocked||current||travelBlocked||blocked}
+              onClick={()=>{if(onTravelRegion(id))onCloseModal();}}
+              className={`min-h-11 border px-2 py-1.5 text-left text-xs ${current?'border-amber-500/60 text-amber-200':blocked||travelBlocked?'border-slate-700 text-slate-500':'border-teal-600/40 text-teal-200'}`}>
+              <span className="block font-semibold">{region.name}</span>
+              <span className="block text-[10px]">{status}</span>
+            </button>
+          ))}
         </div>
       </ModalShell>
     );
@@ -581,7 +622,7 @@ const ModalShell: React.FC<ModalShellProps> = ({ title, onClose, wide, merchant,
   <div data-merchant-layout={merchant?'responsive':undefined}
     style={merchant?shopInsets:undefined}
     className={`fixed inset-0 z-30 flex items-center justify-center ${merchant ? 'pointer-events-none bg-transparent px-2 [@media(min-width:768px)_and_(pointer:fine)]:justify-start' : 'bg-black/70 p-3 sm:p-4'}`}>
-    <div data-shop-panel={merchant?'compact':undefined}
+    <div data-shop-panel={merchant?'compact':undefined} data-player-inventory-panel={inventory?true:undefined}
       className={`w-full overflow-y-auto border border-slate-700 bg-[#0b1220] shadow-2xl ${merchant ? 'pointer-events-auto max-h-full max-w-[22rem] [scrollbar-width:thin] bg-[#0b1220]/95 p-2.5' : inventory?'max-h-[calc(100dvh-1rem)] p-2 [scrollbar-width:thin] sm:p-3':'max-h-[calc(100dvh-2rem)] p-6'} ${wide ? '' : merchant ? '' : 'max-w-lg'}`}
       style={wide ? { maxWidth: inventory?'min(42rem, calc(100vw - 1rem))':'min(64rem, 88vw, calc((100dvh - 11rem) * 2.094 + 3rem))' } : undefined}
     >

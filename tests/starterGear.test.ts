@@ -30,7 +30,7 @@ test('buy all three starter items and switch without loss; active bonus only, ri
  Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false})},Image:class{}});soundFX.setMuted(true);
  const e:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
  try{
-  e.startDevMode();const s=e.state;s.enemies=[];s.dev.enemyAiActive=false;s.save.level=3;s.save.gold=2000;
+  e.startDevMode();const s=e.state;s.save.ioniaGearStored={};s.enemies=[];s.dev.enemyAiActive=false;s.save.level=3;s.save.gold=2000;
   const approach=(id:string)=>{const npc=REGIONS.ionia_village.npcs.find(n=>n.id===id)!;Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});};
   approach('merchant_irelia');assert.equal(e.buyIoniaGear('doranBlade').ok,true);
   approach('merchant_arelia');assert.equal(e.buyIoniaGear('doranRing').ok,true);assert.equal(s.save.ioniaGearStored.doranBlade,true);

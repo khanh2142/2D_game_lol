@@ -1,5 +1,7 @@
+import {procEclipse,type EclipseState} from './eclipse';
+import { armKnightsVow,tickKnightsVow,KNIGHTS_VOW_ATTACK_SECONDS } from './knightsVow';
 import type {ChampionKind,EnemyEntity,PlayerSaveData} from '../types';
-import {IONIA_GEAR,ioniaGearBonus,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,type IoniaGear} from './ioniaGear';
+import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,canEquipIoniaGear,equippedGearInSlot,isStackableGear,gearCount,type IoniaGear} from './ioniaGear';
 import {helmetDefense,recordHelmetHit,type DoranHelmetState} from './doranHelmet';
 import {skillCooldownScale,crowdControlScale,jumpSpeedScale} from './bootEffects';
 import {changeResource} from './combatResource';
@@ -13,37 +15,63 @@ const BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
  karma:['doranRing','darkSeal','bootsInsight'],
  shen:['doran','doranHelmet','bootsAgility'],
 };
+/** Medium preserves the previous standard build. High adds level-appropriate role gear. */
+export type DevBotGearPreset='none'|'medium'|'high';
+const HIGH_BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
+ yasuo:['doranBlade','eclipse','guardianSword','scythe','demonBook','chainVest','silverCloak','silkArmor','clothRobe'],
+ yone:['doranBlade','eclipse','guardianSword','scythe','knightsVow','chainVest','silverCloak','silkArmor','clothRobe'],
+ zed:['doranBlade','eclipse','guardianSword','scythe','knightsVow','chainVest','silverCloak','silkArmor','clothRobe'],
+ irelia:['doranBlade','eclipse','guardianSword','knightsVow','chainVest','silverCloak','doranHelmet','silkArmor','clothRobe'],
+ karma:['doranRing','mejai','demonBook','demonBook','silverCloak','darkSeal','oldBook','clothRobe'],
+ shen:['doran','knightsVow','chainVest','silverCloak','demonBook','doranHelmet','silkArmor','clothRobe'],
+};
 export interface DevBotGearState {
  gear:NonNullable<PlayerSaveData['ioniaGear']>;
  helmet?:DoranHelmetState;
+ eclipse?:EclipseState;
+ knightsVowRemaining?:number;
+ knightsVowAttackRemaining?:number;
  ringRemaining?:number;
  mpPotions:number;
  mpCooldown:number;
  mpRegen:number;
  mpTick:number;
 }
-export function createDevBotGear(champion:ChampionKind,level:number):DevBotGearState{
+export function createDevBotGear(champion:ChampionKind,level:number,preset:DevBotGearPreset='medium'):DevBotGearState{
  const gear:DevBotGearState['gear']={};
- for(const id of BUILDS[champion])if(level>=IONIA_GEAR[id].minLevel)gear[id]=true;
- if(level>=IONIA_GEAR.boots.minLevel&&level<10)gear.boots=true;
- return {gear,mpPotions:champion==='karma'||champion==='irelia'?DEV_POTION_STOCK:0,mpCooldown:0,mpRegen:0,mpTick:0};
+ if(preset!=='none'){
+   const items=preset==='high'?[...HIGH_BUILDS[champion],...BUILDS[champion].filter(id=>IONIA_GEAR[id].slot==='boots')]:BUILDS[champion];
+   for(const id of items){
+     if(level<IONIA_GEAR[id].minLevel||!canEquipIoniaGear(gear,id))continue;
+     if(isStackableGear(id))gear[id]=gearCount(gear,id)+1;
+     else if(!equippedGearInSlot(gear,IONIA_GEAR[id].slot))gear[id]=true;
+   }
+   if(level>=IONIA_GEAR.boots.minLevel&&!equippedGearInSlot(gear,'boots'))gear.boots=true;
+ }
+ return {gear,mpPotions:preset!=='none'&&(champion==='karma'||champion==='irelia')?DEV_POTION_STOCK:0,mpCooldown:0,mpRegen:0,mpTick:0};
 }
 export const botGear=(e:EnemyEntity)=>e.bot?.devGear?.gear;
 export const botMoveSpeed=(e:EnemyEntity)=>ENEMY_TEMPLATES[e.kind].speed+getEquippedMoveSpeedBonus(botGear(e));
 export const botSkillCooldownScale=(e:EnemyEntity)=>skillCooldownScale(botGear(e));
 export const botCrowdControlScale=(e:EnemyEntity)=>crowdControlScale(botGear(e));
 export const botJumpSpeedScale=(e:EnemyEntity)=>jumpSpeedScale(botGear(e));
-export function botGearDefense(e:EnemyEntity,time:number):number{
+export function botGearDefense(e:EnemyEntity,time:number,kind:'physical'|'magic'|'true'='physical'):number{
  const s=e.bot?.devGear;if(!s)return 0;
- return ioniaGearBonus(s.gear).defense+helmetDefense({save:{ioniaGear:s.gear},time,doranHelmet:s.helmet});
+ return ioniaGearResistance(s.gear,kind)+helmetDefense({save:{ioniaGear:s.gear},time,doranHelmet:s.helmet});
 }
 export function botGearShield(e:EnemyEntity):boolean{return isIoniaGearEquipped(botGear(e),'doran');}
 export function botHelmetHit(e:EnemyEntity,time:number,damage:number):void{
  const s=e.bot?.devGear;if(!s||e.hp<=0)return;
  const holder={save:{ioniaGear:s.gear},time,doranHelmet:s.helmet};recordHelmetHit(holder,damage);s.helmet=holder.doranHelmet;
+ s.knightsVowRemaining=armKnightsVow(s.gear,damage,e.hp,s.knightsVowRemaining);
 }
-export function botResolvedHit(source:EnemyEntity|undefined,damage:number,execute=false):void{
+export function tickBotKnightsVow(e:EnemyEntity,dt:number):number{
+ const s=e.bot?.devGear;if(!s)return 0;const result=tickKnightsVow(e,s.gear,s.knightsVowRemaining,dt,s.knightsVowAttackRemaining);s.knightsVowRemaining=result.remaining;s.knightsVowAttackRemaining=result.attackRemaining;return result.healed;
+}
+export function botResolvedHit(source:EnemyEntity|undefined,damage:number,execute=false,time=0,physical=false):void{
  const s=source?.bot?.devGear;if(!s||!source||source.dead||source.hp<=0||execute||damage<=0)return;
+ if(physical)s.eclipse=procEclipse(s.gear,s.eclipse,time,source.maxHp,damage);
+ if(isIoniaGearEquipped(s.gear,'knightsVow'))s.knightsVowAttackRemaining=KNIGHTS_VOW_ATTACK_SECONDS;
  const heal=getOmnivampHeal(damage,source.hp,source.maxHp,ioniaGearBonus(s.gear).omnivamp);
  source.hp=Math.min(source.maxHp,source.hp+heal);
  if(isIoniaGearEquipped(s.gear,'doranRing')&&source.resource?.kind==='mana'&&s.ringRemaining===undefined)s.ringRemaining=DORAN_RING_INTERVAL;

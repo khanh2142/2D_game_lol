@@ -47,6 +47,15 @@ export type BagGroundDrop={item:BagItemId;regionId:RegionId;x:number;y:number;sh
 export type BagAction='use'|'equip'|'unequip'|'drop';
 export const BAG_ITEM_LABELS:Record<BagItemId,string>={hp:'Bình máu Poro',mp:'Bình hồi năng lượng',trial:'Thẻ Biến Đổi Champion',...Object.fromEntries(IONIA_GEAR_IDS.map(id=>[id,IONIA_GEAR[id].title])) as Record<IoniaGear,string>};
 export function isGear(id:unknown):id is IoniaGear {return typeof id==='string' && Object.hasOwn(IONIA_GEAR,id);}
+export type ItemRarity='normal'|'expensive'|'vip';
+export const ITEM_BORDER_COLORS={normal:'#64748b',expensive:'#eab308',vip:'#a855f7'} as const;
+export function itemRarity(id:BagItemId):ItemRarity {
+ if(id==='trial'||id==='mejai'||id==='knightsVow'||id==='eclipse')return 'vip';
+ return isGear(id)&&IONIA_GEAR[id].cost>=2400?'expensive':'normal';
+}
+export function itemBorderClass(id:BagItemId):string{
+ return ({normal:'border-slate-500',expensive:'border-yellow-500',vip:'border-purple-500'} as const)[itemRarity(id)];
+}
 export function isBagItem(id:unknown):id is BagItemId {return id==='hp'||id==='mp'||id==='trial'||isGear(id);}
 export function cleanBagDrops(raw:unknown):BagGroundDrop[]|undefined {
   if(!Array.isArray(raw)) return;

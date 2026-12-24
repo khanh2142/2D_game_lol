@@ -28,7 +28,7 @@ export const BOT_MOVES: Record<ChampionKind, Partial<Record<BotMoveId, BotMove>>
     q3: { ...yasuoThrust, at: 0.25, reach: 325, power: 1.45, cooldown: Q3_MIN_COOLDOWN },
     eq1: yasuoSpin, eq2: yasuoSpin, eq3: {...yasuoSpin,power:1.60},
     w: { duration: 0.34, at: 0.14, reach: 0, power: 0, slot: 'w', cooldown: 8.5 },
-    e: { duration: 0.34, at: 0.19, reach: 160, power: 0.85, slot: 'e', cooldown: 3,
+    e: { duration: 0.34, at: 0.19, reach: 160, power: SWEEPING_BLADE.apRatio, slot: 'e', cooldown: 3,
       dash: { distance: 150, start: 0.05, end: 0.29 } },
     r: { duration: LAST_BREATH.duration, at: 0.61, reach: 120, power: 1.85, slot: 'r', cooldown: DUELIST_R_COOLDOWN,
       dash: { distance: 350, start: 0.14, end: 0.32 } },

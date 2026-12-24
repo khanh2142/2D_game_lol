@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {BAG_PAGE_SIZE,BAG_PAGE_COUNT,bagPageSlots,PlayerInventory} from '../src/components/PlayerInventory';
+import {BAG_PAGE_SIZE,BAG_PAGE_COUNT,DEV_BAG_PAGE_COUNT,bagPageSlots,PlayerInventory,quickEquipmentAction,equipmentDropAction,outsideBagDropAction} from '../src/components/PlayerInventory';
 import {IONIA_EQUIPMENT_CAPACITY,IONIA_GEAR_IDS,equipmentDisplaySlots,normalizeIoniaGearLoadout,equippedGearCount,equipIoniaGear} from '../src/game/systems/ioniaGear';
 import type {HudSnapshot,PlayerSaveData} from '../src/game/types';
 
@@ -11,8 +11,8 @@ test('six equipment slots include boots and respect starter/T2 exclusivity witho
  normalizeIoniaGearLoadout(save);
  assert.equal(IONIA_EQUIPMENT_CAPACITY,6);
  assert.equal(equipmentDisplaySlots(save.ioniaGear).length,6);
- assert.equal(equippedGearCount(save.ioniaGear),3);
- assert.equal(Object.values(save.ioniaGearStored??{}).filter(Boolean).length,IONIA_GEAR_IDS.length-3);
+ assert.equal(equippedGearCount(save.ioniaGear),6);
+ assert.equal(Object.values(save.ioniaGearStored??{}).filter(Boolean).length,IONIA_GEAR_IDS.length-6);
  const before=equippedGearCount(save.ioniaGear);
  equipIoniaGear(save,'bootsSilver');assert.equal(equippedGearCount(save.ioniaGear),before);
  assert.equal(save.ioniaGear?.bootsSilver,true);assert.equal(save.ioniaGearStored?.boots,true);
@@ -37,4 +37,50 @@ test('inventory markup shows six equipment squares, 64 bag squares, two page but
  assert.match(html,/Giày Bạc, đang trang bị/);
  assert.match(html,/Giày Bất Tử/);
  assert.match(html,/Bình máu Poro/);
+});
+
+test('bag double-click equips and equipped double-click unequips one item; consumables stay unchanged',()=>{
+ assert.equal(quickEquipmentAction('oldBook',false),'equip');
+ assert.equal(quickEquipmentAction('oldBook',true),'unequip');
+ assert.equal(quickEquipmentAction('doran',true),'unequip');
+ assert.equal(quickEquipmentAction('hp',false),undefined);
+ const hud={gold:50,level:20,champion:'yasuo',hpPotions:3,manaPotions:0,hpPotionHealPercent:8,ioniaGear:{oldBook:2},ioniaGearStored:{oldBook:3}} as unknown as HudSnapshot;
+ const html=renderToStaticMarkup(createElement(PlayerInventory,{hud,left:null}));
+ assert.equal((html.match(/data-quick-action="unequip"/g)||[]).length,2);
+ assert.equal((html.match(/data-quick-action="equip"/g)||[]).length,1);
+});
+
+test('gear drag and drop respects reserved boots, unique groups and inventory',()=>{
+ const hud={level:20,ioniaGear:{boots:true,doran:true},ioniaGearStored:{bootsSilver:true,longSword:2,doranBlade:true,eclipse:true}} as const;
+ assert.equal(equipmentDropAction(hud,{id:'longSword',source:'bag'},'equip'), 'equip');
+ assert.equal(equipmentDropAction(hud,{id:'longSword',source:'bag'},'equip','boots'),undefined);
+ assert.equal(equipmentDropAction(hud,{id:'bootsSilver',source:'bag'},'equip','boots'),'equip');
+ assert.equal(equipmentDropAction(hud,{id:'bootsSilver',source:'bag'},'equip'),undefined);
+ assert.equal(equipmentDropAction(hud,{id:'doranBlade',source:'bag'},'equip','starter'),'equip');
+ assert.equal(equipmentDropAction(hud,{id:'eclipse',source:'bag'},'equip','starter'),undefined);
+ assert.equal(equipmentDropAction(hud,{id:'doran',source:'equip'},'bag'),'unequip');
+ assert.equal(equipmentDropAction(hud,{id:'doran',source:'bag'},'equip'),undefined);
+ assert.equal(equipmentDropAction({...hud,level:10},{id:'eclipse',source:'bag'},'equip'),undefined);
+});
+
+test('drop outside inventory drops one stored gear or potion, not reserved card or equipped gear',()=>{
+ const hud={ioniaGearStored:{longSword:3,eclipse:true},hpPotions:2,manaPotions:0};
+ assert.equal(outsideBagDropAction(hud,{id:'longSword',source:'bag'}),'drop');
+ assert.equal(outsideBagDropAction(hud,{id:'hp',source:'bag'}),'drop');
+ assert.equal(outsideBagDropAction(hud,{id:'eclipse',source:'equip'}),undefined);
+ assert.equal(outsideBagDropAction(hud,{id:'trial',source:'bag'}),undefined);
+ assert.equal(outsideBagDropAction(hud,{id:'mp',source:'bag'}),undefined);
+});
+
+test('Dev bag has 4 pages, campaign 2',()=>{
+ const items=Array.from({length:256},(_,i)=>i+1);
+ assert.equal(DEV_BAG_PAGE_COUNT,4);assert.deepEqual(bagPageSlots(items,3,4),items.slice(192,256));
+ const hud={gold:0,level:30,champion:'yasuo',hpPotions:1,isDevMode:true} as HudSnapshot;
+ const html=renderToStaticMarkup(createElement(PlayerInventory,{hud,left:null}));assert.equal((html.match(/data-bag-page=/g)||[]).length,4);assert.match(html,/1\/256/);
+});
+
+test('Inventory help is compact and does not expose a discard button',()=>{
+ const hud={gold:0,level:30,champion:'yasuo',hpPotions:1,ioniaGearStored:{doran:true}} as HudSnapshot;
+ const html=renderToStaticMarkup(createElement(PlayerInventory,{hud,left:null}));
+ assert.match(html,/data-bag-help=""/);assert.match(html,/aria-label="Hướng dẫn sử dụng ba lô"/);assert.doesNotMatch(html,/>Vứt ra đất<\/button>/);
 });

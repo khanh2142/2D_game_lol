@@ -1,9 +1,10 @@
+import {itemRarity,itemBorderClass} from '../game/systems/bagItems';
 import { ZED_ICONS } from '../game/champions/zedAssets';
 import {buildQuestJournal} from '../game/systems/questJournal';
 import { BOOT_PROC_SECONDS } from '../game/systems/bootEffects';
 import { HELMET_HOLD_SECONDS, HELMET_DECAY_SECONDS } from '../game/systems/doranHelmet';
 import { Q3_STUN_DURATION } from '../game/systems/combat';
-import { IONIA_GEAR, IONIA_GEAR_IDS, isIoniaGearEquipped, type IoniaGear, sanitizeDarkSealStacks, DARK_SEAL_MAX_STACKS } from '../game/systems/ioniaGear';
+import { IONIA_GEAR, equippedGearIds, isIoniaGearEquipped, type IoniaGear, sanitizeDarkSealStacks, DARK_SEAL_MAX_STACKS, sanitizeMejaiStacks, MEJAI_MAX_STACKS } from '../game/systems/ioniaGear';
 import { GameVersionLabel } from './GameVersionLabel';
 import { MANA_POTION_ICON_SRC, sanitizeManaPotionPercent, MANA_POTION_SECONDS } from '../game/systems/bagItems';
 import { SkillResourceCost, type SkillResourceCostValue } from './SkillResourceCost';
@@ -73,15 +74,15 @@ export const GameHud: React.FC<GameHudProps> = ({
   const expPct = Math.max(0, Math.min(100, (hud.exp / Math.max(1, hud.expToNext)) * 100));
   const statusTimer = hud.yoneRecallTimer ?? hud.yoneSpiritTimer;
   const activeBoss = hud.activeBoss;
-  const playerGear = IONIA_GEAR_IDS.filter(id => isIoniaGearEquipped(hud.ioniaGear,id));
+  const playerGear = equippedGearIds(hud.ioniaGear);
   const showTouchControls = useShowTouchControls();
   const pendingQuests=buildQuestJournal(hud).pending.length;
 
   const bossCard = (compact:boolean) => activeBoss && (
             <div key={activeBoss.uid} data-enemy-card={compact ? 'mobile' : 'desktop'} className={`bg-[#090f1c]/92 border border-rose-500/60 px-2 py-1.5 ${compact?'w-full':'w-48 lg:w-64'}`}>
               <div className="mb-1"><VitalCaption boss label={<>{activeBoss.name}{activeBoss.level !== undefined && <span className="ml-1 text-amber-300">Lv.{activeBoss.level}</span>}</>}
-                value={<>{activeBoss.isDummy ? '∞/∞' : `${Math.ceil(activeBoss.hp)}/${Math.ceil(activeBoss.maxHp)}`}{activeBoss.shield > 0 && <span className="ml-1 text-white">+{Math.ceil(activeBoss.shield)}</span>}</>} /></div>
-              <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
+                value={<>{activeBoss.isDummy ? '∞/∞' : `${Math.ceil(activeBoss.hp)}/${Math.ceil(activeBoss.maxHp)}`}{activeBoss.shield+(activeBoss.eclipseShield??0)>0 && <span className="ml-1 text-white">+{Math.ceil(activeBoss.shield+(activeBoss.eclipseShield??0))}</span>}</>} /></div>
+              <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} itemShield={activeBoss.eclipseShield??0} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
               {activeBoss.resource && <CombatResourceBar boss champion={activeBoss.champion} resource={activeBoss.resource} />}
               <div data-status-layout="enemy" className="mt-1 flex items-start justify-between gap-1">
               {(activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
@@ -176,7 +177,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 </div>
               )}
                 {!!activeBoss.devGear?.length && <div data-dev-bot-gear="" data-status-items="enemy" aria-label="Trang bị kẻ địch" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(activeBoss.devGear.length)}`}>
-                  {activeBoss.devGear.map(id=><GearStatusIcon key={id} id={id}/>)}
+                  {activeBoss.devGear.map((id,i)=>id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
                 </div>}
               </div>
             </div>
@@ -239,9 +240,9 @@ export const GameHud: React.FC<GameHudProps> = ({
 
           <div className="w-28 sm:w-36 md:w-40 space-y-1">
             <div className="space-y-1">
-              <VitalCaption label={<>HP{hud.yoneShield > 0 && <span className="ml-1 text-white">+{Math.ceil(hud.yoneShield)}</span>}</>}
+              <VitalCaption label={<>HP{hud.yoneShield+(hud.eclipseShield??0)>0 && <span className="ml-1 text-white">+{Math.ceil(hud.yoneShield+(hud.eclipseShield??0))}</span>}</>}
                 value={`${hud.hp}/${hud.maxHp}`} />
-              <HealthBar hp={hud.hp} maxHp={hud.maxHp} shield={hud.yoneShield} executeReady={hud.duelPlayerExecuteReady} />
+              <HealthBar hp={hud.hp} maxHp={hud.maxHp} shield={hud.yoneShield} itemShield={hud.eclipseShield??0} executeReady={hud.duelPlayerExecuteReady} />
             </div>
             {hud.resource && <CombatResourceBar champion={hud.champion} resource={hud.resource} />}
             <div className="flex items-center justify-between gap-1 text-[10px] text-slate-300 font-mono-num whitespace-nowrap">
@@ -327,13 +328,16 @@ export const GameHud: React.FC<GameHudProps> = ({
               )}
             </div>
             {playerGear.length > 0 && <div data-status-items="player" aria-label="Trang bị đang mang" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(playerGear.length)}`}>
-              {playerGear.map(id=>{
+              {playerGear.map((id,i)=>{
+                if (id==='mejai') return <MejaiStatus key={id} stacks={hud.mejaiStacks}/>;
                 if (id==='darkSeal') return <DarkSealStatus key={id} stacks={hud.darkSealStacks}/>;
+                if (id==='eclipse'&&(hud.eclipseCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+                if (id==='knightsVow' && (hud.knightsVowRemaining??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.knightsVowRemaining!} maxDuration={5} title={IONIA_GEAR[id].title} description={'Hồi 3/8 HP/s theo ngưỡng 30% HP; cần gây sát thương trong 3s gần nhất'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='doranHelmet') return <DoranHelmetStatus key={id} stacks={hud.doranHelmetStacks} remaining={hud.doranHelmetRemaining??0}/>;
                 if (id==='scythe' && (hud.scytheProcGold??0)>0) return <ScytheStatus key={id} gold={hud.scytheProcGold!} remaining={hud.scytheProcRemaining??0}/>;
                 if (hud.bootBuff?.id===id) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.bootBuff.remaining} maxDuration={BOOT_PROC_SECONDS}
-                  title={IONIA_GEAR[id].title} description={`+${Math.round(hud.bootBuff.bonus*100)}% hiệu ứng khi kết liễu.`} borderClass="border-amber-400/80" precision={1} statusId={id}/>;
-                return <GearStatusIcon key={id} id={id}/>;
+                  title={IONIA_GEAR[id].title} description={`+${Math.round(hud.bootBuff.bonus*100)}% hiệu ứng khi kết liễu.`} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+                return <GearStatusIcon key={id+'-'+i} id={id}/>;
               })}
             </div>}
           </div>
@@ -675,18 +679,19 @@ function CombatResourceBar({ resource, champion, boss = false }: { resource: Res
   );
 }
 
-function HealthBar({ hp, maxHp, shield, executeReady, infinite }: {
+function HealthBar({ hp, maxHp, shield, itemShield=0, executeReady, infinite }: {
   hp: number;
   maxHp: number;
   shield: number;
+  itemShield?:number;
   executeReady?: boolean;
   infinite?: boolean;
 }) {
-  return <VitalMeter value={hp} capacity={maxHp} shield={shield} executeReady={executeReady} infinite={infinite}
+  return <VitalMeter value={hp} capacity={maxHp} shield={shield} itemShield={itemShield} executeReady={executeReady} infinite={infinite}
     label="Máu" suffix="HP" ariaValueText={infinite ? 'Máu vô hạn' : undefined} />;
 }
 
-function VitalMeter({ value, capacity, label, suffix = label, color, shield = 0, executeReady = false,
+function VitalMeter({ value, capacity, label, suffix = label, color, shield = 0, itemShield=0, executeReady = false,
   infinite = false, ariaValueText }: {
   value: number;
   capacity: number;
@@ -694,17 +699,19 @@ function VitalMeter({ value, capacity, label, suffix = label, color, shield = 0,
   suffix?: string;
   color?: string;
   shield?: number;
+  itemShield?:number;
   executeReady?: boolean;
   infinite?: boolean;
   ariaValueText?: string;
 }) {
   // Keep a shield segment to the right of HP without overflowing the frame.
-  const visualMax = Math.max(1, capacity, value + shield);
+  const visualMax = Math.max(1, capacity, value + shield+itemShield);
   const width = (amount: number) => `${Math.max(0, Math.min(100, (amount / visualMax) * 100))}%`;
   const current = Math.ceil(Math.max(0, value));
   const max = Math.ceil(capacity);
   const fillWidth = width(value);
   const shieldWidth = width(shield);
+  const itemShieldWidth=width(itemShield);
   const tween = 'transition-[width,left,opacity] duration-200 ease-out motion-reduce:transition-none';
   return (
     <div
@@ -712,7 +719,7 @@ function VitalMeter({ value, capacity, label, suffix = label, color, shield = 0,
       aria-label={label}
       aria-valuenow={infinite ? 1 : current}
       aria-valuemax={infinite ? 1 : max}
-      aria-valuetext={ariaValueText ?? `${current}/${max} ${suffix}${shield > 0 ? `, ${Math.ceil(shield)} giáp ảo` : ''}`}
+      aria-valuetext={ariaValueText ?? `${current}/${max} ${suffix}${shield+itemShield > 0 ? `, ${Math.ceil(shield+itemShield)} giáp ảo` : ''}`}
       className={`relative h-2.5 w-full overflow-hidden border bg-slate-950 ${
         executeReady ? 'border-rose-300 motion-safe:animate-pulse' : 'border-slate-700/80'
       }`}
@@ -723,6 +730,7 @@ function VitalMeter({ value, capacity, label, suffix = label, color, shield = 0,
         <div aria-hidden="true" className={`absolute top-0 bottom-px bg-slate-100 ${tween}`}
           style={{ left: fillWidth, width: shieldWidth }} />
       )}
+      {itemShield>0&&<div data-item-shield-segment="" aria-hidden="true" className={`absolute top-0 bottom-px bg-fuchsia-200 ${tween}`} style={{left:width(value+shield),width:itemShieldWidth}}/>}
     </div>
   );
 }
@@ -795,12 +803,12 @@ function gearGridColumns(count:number) {
 }
 
 function GearStatusIcon({id}:{id:IoniaGear}) {
-  return <img data-equipped-status-item={id} title={IONIA_GEAR[id].title} alt={IONIA_GEAR[id].title} src={IONIA_GEAR[id].icon} className="size-6 border border-slate-700 object-contain"/>;
+  return <img data-equipped-status-item={id} title={IONIA_GEAR[id].title} alt={IONIA_GEAR[id].title} src={IONIA_GEAR[id].icon} data-item-rarity={itemRarity(id)} className={`size-6 border object-contain ${itemBorderClass(id)}`}/>;
 }
 
 function ScytheStatus({gold,remaining}:{gold:number;remaining:number}) {
   return <StatusTooltip label="Lưỡi hái" detail={`Nhận thêm ${gold} vàng khi hạ mục tiêu. Còn ${getStatusTenths(remaining)} giây.`}>
-    <span data-scythe-status="" className="relative block h-6 w-6 overflow-hidden border border-amber-400/80">
+    <span data-scythe-status="" data-item-rarity="normal" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('scythe')}`}>
       <img src={IONIA_GEAR.scythe.icon} alt="" className="h-full w-full object-cover" />
       <CooldownClock cd={remaining} maxCd={1.5} />
       <StatusCountdownBadge remaining={remaining} precision={1} />
@@ -812,7 +820,7 @@ function ScytheStatus({gold,remaining}:{gold:number;remaining:number}) {
 function DoranHelmetStatus({stacks=0,remaining=0}: {stacks?:number;remaining?:number}) {
   const count=Math.max(0,Math.min(30,Math.floor(stacks)));
   return <StatusTooltip label="Mũ Doran" detail={`Đã tích ${count}/30 stack · +${(count/2).toLocaleString('vi-VN')} Giáp và Kháng phép; giảm dần sau 6 giây không chịu đòn.`}>
-    <span data-doran-helmet-status="" className="relative block h-6 w-6 overflow-hidden border border-amber-400/80">
+    <span data-doran-helmet-status="" data-item-rarity="normal" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('doranHelmet')}`}>
       <img src={IONIA_GEAR.doranHelmet.icon} alt="" className="h-full w-full object-cover" />
       <CooldownClock cd={remaining} maxCd={HELMET_HOLD_SECONDS+HELMET_DECAY_SECONDS} />
       <StatusCountdownBadge remaining={remaining} precision={1} />
@@ -821,10 +829,17 @@ function DoranHelmetStatus({stacks=0,remaining=0}: {stacks?:number;remaining?:nu
   </StatusTooltip>;
 }
 
+function MejaiStatus({stacks}:{stacks?:number}){
+ const count=sanitizeMejaiStacks(stacks);
+ return <StatusTooltip label="Sách Chiêu Hồn Mejai" detail={`Vinh quang ${count}/${MEJAI_MAX_STACKS} · +${count*3} SMPT. Chết mất một nửa stack.`}>
+  <span data-mejai-status="" data-item-rarity="vip" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('mejai')}`}><img src={IONIA_GEAR.mejai.icon} alt="" className="h-full w-full object-cover"/><span data-mejai-stack="" className="absolute bottom-0 right-0 bg-slate-950/90 px-0.5 text-[10px] font-bold leading-none text-amber-200 font-mono-num">{count}</span></span>
+ </StatusTooltip>;
+}
+
 function DarkSealStatus({stacks}: {stacks?: number}) {
   const count=sanitizeDarkSealStacks(stacks);
   return <StatusTooltip label="Phong ấn hắc ám" detail={`Đã tích ${count}/${DARK_SEAL_MAX_STACKS} stack · +${(count/2).toLocaleString('vi-VN')} SMPT. Tử vong mất toàn bộ stack.`}>
-    <span data-dark-seal-status="" className="relative block h-6 w-6 overflow-hidden border border-violet-400/80">
+    <span data-dark-seal-status="" data-item-rarity="normal" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('darkSeal')}`}>
       <img src={IONIA_GEAR.darkSeal.icon} alt="" className="h-full w-full object-cover" />
       <span data-dark-seal-stack="" aria-hidden="true" className="absolute bottom-0 right-0 bg-slate-950/90 px-0.5 text-[10px] font-bold leading-none text-amber-200 font-mono-num">{count}</span>
     </span>

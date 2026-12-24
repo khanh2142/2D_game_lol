@@ -1,9 +1,17 @@
 import type { GameEngineContext } from './context';
 import type { PlayerSaveData } from '../types';
-import {isIoniaGearEquipped} from './ioniaGear';
+import {isIoniaGearEquipped,gearCount,IONIA_GEAR} from './ioniaGear';
 type Gear=PlayerSaveData['ioniaGear'];
 export const BOOT_PROC_SECONDS=2.5;
-export const skillCooldownScale=(gear:Gear)=>isIoniaGearEquipped(gear,'bootsInsight')?.95:1;
+/** Percentage CDR inactive; existing items grant haste points only. */
+export const ENABLE_PERCENT_SKILL_CDR=false;
+export const skillHaste=(gear:Gear)=>(isIoniaGearEquipped(gear,'bootsInsight')?IONIA_GEAR.bootsInsight.skillHaste:0)+Math.min(5,gearCount(gear,'demonBook'))*IONIA_GEAR.demonBook.skillHaste+(isIoniaGearEquipped(gear,'mejai')?IONIA_GEAR.mejai.skillHaste:0)+(isIoniaGearEquipped(gear,'guardianSword')?IONIA_GEAR.guardianSword.skillHaste:0)+(isIoniaGearEquipped(gear,'eclipse')?IONIA_GEAR.eclipse.skillHaste:0);
+export function cooldownScaleFromStats(haste:number,percentReduction=0):number {
+ const points=Number.isFinite(haste)?Math.max(0,haste):0;
+ const direct=ENABLE_PERCENT_SKILL_CDR&&Number.isFinite(percentReduction)?Math.max(0,Math.min(.95,percentReduction)):0;
+ return 100/(100+points)*(1-direct);
+}
+export const skillCooldownScale=(gear:Gear)=>cooldownScaleFromStats(skillHaste(gear));
 export const crowdControlScale=(gear:Gear)=>isIoniaGearEquipped(gear,'bootsAgility')?.775:1;
 export const jumpSpeedScale=(gear:Gear)=>isIoniaGearEquipped(gear,'bootsSilver')?Math.sqrt(1.08):1;
 export const deathGoldScale=(gear:Gear)=>isIoniaGearEquipped(gear,'bootsInsight')?.95:1;

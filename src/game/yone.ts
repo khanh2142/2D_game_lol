@@ -39,6 +39,12 @@ export interface YoneMove {
   strike?: YoneStrike;
 }
 
+/** Steel sword uses AD; magic sword blends 60% AD / 40% AP, preserving its old multiplier. */
+export function yoneBasicStrikeDamage(attack:number,magicPower:number,magicSword:boolean,multiplier=.74):number {
+  const ad=Math.max(0,attack),ap=Math.max(0,magicPower);
+  return (magicSword?ad*.60+ap*.40:ad)*multiplier;
+}
+
 export const YONE_MOVES = {
   slashLeft: { duration: 0.36, strike: { at: 0.16, reach: 84, height: 46, multiplier: 0.74, label: 'Chém trái' } },
   slashRight: { duration: 0.36, strike: { at: 0.16, reach: 84, height: 46, multiplier: 0.74, label: 'Chém phải' } },

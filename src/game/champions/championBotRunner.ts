@@ -1,4 +1,4 @@
-import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear} from '../systems/devBotGear';
+import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear,tickBotKnightsVow} from '../systems/devBotGear';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { yasuoUltShield,YASUO_R_SHIELD_AFTER } from '../systems/yasuoFlow';
 import { isForestYone } from '../systems/yoneForestEncounter';
@@ -13,7 +13,7 @@ import { soundFX } from '../audio';
 import { yoneRReachesBody, tornadoTouchesBody } from '../systems/attackGeometry';
 import { ireliaECutHits } from '../systems/ireliaE';
 import { BASELINE_YASUO_BOT_POLICY, BASELINE_YONE_BOT_POLICY, BOT_MOVES, BotMoveId, ChampionBotState, chooseBotMove, isBotEQ } from '../championBot';
-import { CRITICAL_DAMAGE_MULTIPLIER, getChampionCritChance, damageDevBotPlayer, knockupDuelPlayer, spawnBurst, spawnFloatingText, tickChampionShield } from '../systems/combat';
+import { CRITICAL_DAMAGE_MULTIPLIER, getChampionCritChance, computeChampionStats, damageDevBotPlayer, knockupDuelPlayer, spawnBurst, spawnFloatingText, tickChampionShield } from '../systems/combat';
 import type { GameEngineContext } from '../systems/context';
 import { canStepInDirection, getWalkableSpanAt } from '../systems/terrainAwareness';
 import type { EnemyEntity } from '../types';
@@ -36,6 +36,7 @@ import {
   YONE_E_ECHO_RATIO,
   isYonePlayerUntargetable,
   YONE_MOVES,
+  yoneBasicStrikeDamage,
   YONE_Q3_RECOVERY,
   YONE_RECALL_WINDUP,
   YONE_SPIRIT_DURATION,
@@ -87,6 +88,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
     spawnBurst(ctx, e.x + e.w / 2, e.y + e.h / 2, '#4ade80', 10, 100);
   }
 
+  if(tickBotKnightsVow(e,dt)>0)ctx.hudVitalDirty=true;
   const mana=tickBotManaGear(e,dt,ctx.dev.isDevMode&&ctx.dev.enemyAiActive&&!ctx.dev.panelOpen);
   if(mana.used){soundFX.playPotion();spawnFloatingText(ctx,e.x+e.w/2,e.y-24,'BÌNH MP · 6s','#38bdf8',.78);}
   if(mana.restored>0){ctx.hudVitalDirty=true;spawnFloatingText(ctx,e.x+e.w/2,e.y-12,`+${Math.round(mana.restored)} MP`,'#38bdf8',.78);}
@@ -471,7 +473,10 @@ function resolveBotMove(
   const ex = e.x + e.w / 2;
   const ey = e.y + e.h / 2;
   const yasuo = bot.champion === 'yasuo';
-  const damage = e.atk * spec.power;
+  const magicBasic=bot.champion==='yone'&&move==='basic'&&!bot.nextRight;
+  const damage = yasuo&&move==='e' ? (e.magicPower??computeChampionStats(bot.level,'yasuo').magicPower)*SWEEPING_BLADE.apRatio
+    : bot.champion==='yone'&&move==='basic' ? yoneBasicStrikeDamage(e.atk,e.magicPower??computeChampionStats(bot.level,'yone').magicPower,magicBasic,spec.power)
+    : e.atk * spec.power;
 
   if (move === 'recall' && bot.spirit) {
     const dealt = bot.spirit.damage;

@@ -43,10 +43,10 @@
 - Lưỡi hái dùng chung ô T2; vàng thưởng chỉ áp dụng khi đang đeo và hạ quái/boss thật trong Campaign, đúng một lần mỗi lượt hạ.
 
 
-- Phong ấn hắc ám: đơn vị stack phải lưu trong save, chỉ cộng chỉ số khi đang đeo; tháo giữ stack, tử vong/bán/thả xóa stack. Không tích từ Dev Mode hoặc bù nhìn.
+- Phong ấn hắc ám: đơn vị stack phải lưu trong save, chỉ cộng chỉ số khi đang đeo; tháo giữ stack, tử vong/bán/thả xóa stack. Tính stack trong Campaign và Dev Mode, không tính bù nhìn. Dev không lưu vào Campaign.
 
 
-- T2 dùng chung đúng 1 ô (Lưỡi hái, Phong ấn hắc ám, Mũ Doran). Mũ Doran stack chống chịu theo trận, không lưu save; đổi/gỡ/chết xóa stack, chỉ mất HP thực mới tích.
+- T2 hiệu ứng dùng chung đúng 1 ô (Lưỡi hái, Phong ấn hắc ám, Mũ Doran). Sách Cũ, Sách Quỷ, Giáp Lụa, Áo Vải, Giáp Lưới và Áo Choàng Bạc là ngoại lệ: mỗi bản chiếm một ô thường, được đeo nhiều bản trong giới hạn 5 ô thường; số lượng trong ba lô cộng dồn. Mũ Doran stack chống chịu theo trận, không lưu save; đổi/gỡ/chết xóa stack, chỉ mất HP thực mới tích.
 
 - Giày nâng cấp tại Hayun tiêu thụ Giày thường + phí nâng (hoặc mua thẳng tổng giá); giữ nguyên một ô Giày. Buff tạm thời xóa khi gỡ, đổi hoặc chết.
 
@@ -59,3 +59,7 @@
 - Tốc đánh tăng theo cấp bằng −3 ms/level, chỉ có trần tốc đánh 2,5 đòn/giây sau mọi hệ số; dùng chung công thức giữa player, bot, đồng minh và HUD. Không scale tốc chạy theo level.
 
 - Mọi status có thời hạn dùng chung CooldownClock và StatusCountdownBadge: quét đồng hồ, số còn lại giữa icon, số phụ ở góc. Không tự tạo kiểu đếm mới; hiệu ứng vô thời hạn chỉ hiện stack/icon.
+
+- Mejai là trang bị duy nhất (chỉ 1 cuốn), chiếm 1 ô thường. Vinh quang chỉ cộng khi đeo và hạ quái/boss thật trong Campaign và Dev Mode; tử vong giảm một nửa stack đúng một lần, tháo giữ stack, bán/thả xóa.
+
+- Giáp/kháng phép dùng chung đường cong phòng thủ `max(0.25,130/(130+phòng thủ))` cho sát thương thường vật lý/phép, giáp ≥390 chạm trần giảm 75%; true damage bỏ qua. Khiên/giảm thiểu đặc thù áp dụng sau phòng thủ.

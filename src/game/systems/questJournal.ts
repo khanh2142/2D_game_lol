@@ -42,6 +42,7 @@ const autoQuestRegion:Record<string,RegionId>={
   q_noxus_troopers:'noxus_bastion',
   q_noxus_boss:'noxus_bastion',
   q_shurima_final:'shurima_ruins',
+  q_targon_rakkor_path:'targon_rakkor',q_targon_solari_trial:'targon_solari',q_targon_moon_seals:'targon_lunari',q_targon_astral_guardian:'targon_summit',
 };
 type AcceptanceState=Pick<PlayerSaveData,'questIndex'|'questKills'|'firstPotionGranted'|'questAcceptedIds'|'templeQuestAccepted'|'borderQuestAccepted'|'starterQuestCompletedIds'> & {
   currentRegion?:RegionId;regionId?:RegionId;

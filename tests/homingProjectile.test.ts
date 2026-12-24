@@ -31,7 +31,7 @@ test('Đèo Gió melee hurts, arrows track Yasuo, and the actual Wind Wall block
     p.x = melee.x - 14; p.y = melee.y + melee.h - p.h;
     s.yone.shield=Math.round(p.maxHp*.03);
     executeEnemyAttack(s, melee);
-    assert.equal(p.maxHp - p.hp, 20, 'melee still costs HP after the first passive shield');
+    assert.equal(p.maxHp - p.hp, 25, 'melee still costs HP after the first passive shield');
     const archer = s.enemies.find((e: any) => e.kind === 'shadow_archer');
     p.x = archer.x - 230; p.y = archer.y + archer.h - p.h; p.onGround = true;
     p.facing = 1; p.invulnTimer = 0; p.hp = p.maxHp; p.passiveCd = 0; s.yone.shield = 0; s.yone.shieldTimer = 0;
@@ -46,7 +46,7 @@ test('Đèo Gió melee hurts, arrows track Yasuo, and the actual Wind Wall block
     for (let i = 0; i < 13; i++) updateProjectiles(s, 1 / 120);
     assert.ok(arrow.vy < initialVy - 15, 'arrow curves toward a moving target');
     for (let i = 0; i < 180 && s.projectiles.length; i++) updateProjectiles(s, 1 / 120);
-    assert.equal(p.maxHp - p.hp, 27, 'fixed Lv2 archer still costs HP after the first passive shield');
+    assert.equal(p.maxHp - p.hp, 31, 'fixed Lv2 archer still costs HP after the first passive shield');
     p.y = archer.y + archer.h - p.h; p.invulnTimer = 0; p.hp = p.maxHp;
     engine.triggerSkillFromUi('W');
     assert.equal(s.windWalls.length, 1);

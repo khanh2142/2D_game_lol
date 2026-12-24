@@ -1,7 +1,8 @@
+import {eclipseShield} from './systems/eclipse';
 import { starterQuestDialogue } from './systems/starterQuests';
 import {recordQuestAcceptance} from './systems/questJournal';
 import {skillCooldownScale,jumpSpeedScale} from './systems/bootEffects';
-import { loseDarkSealStacks, type IoniaGear } from './systems/ioniaGear';
+import { loseDarkSealStacks, halveMejaiStacks, type IoniaGear } from './systems/ioniaGear';
 import { getExpToNext } from './systems/experienceCurve';
 import { YONE_COOLDOWNS } from './yone';
 import { BORDER_REGION, BORDER_FINISHED, BORDER_BRIEFING, cleanBorderWaveKills } from './systems/borderSkirmish';
@@ -55,7 +56,7 @@ import { renderGameWorld, RenderWorldState } from './renderer';
 import { castZedSkill, createZedState, tryBasicAttackZed, updateZed } from './champions/zedCombat';
 import { createInitialSave, loadSaveData, writeSaveData } from './save';
 import { yasuoSprites } from './sprites';
-import { computeChampionStats, resetPlayerCombatState, spawnBurst, spawnFloatingText, tickChampionShield, tickDoranRing } from './systems/combat';
+import { computeChampionStats, resetPlayerCombatState, spawnBurst, spawnFloatingText, tickChampionShield, tickDoranRing, tickPlayerKnightsVow } from './systems/combat';
 import { createInitialPlayerState, GameEngineCallbacks, GameEngineContext } from './systems/context';
 import {
   clearDevEnemies,
@@ -171,6 +172,7 @@ export class YasuoGameEngine {
         godMode: true,
         noCooldown: true,
         enemyAiActive: false,
+        botGearPreset: 'medium',
         panelOpen: true,
         animationOverride: 'auto',
         damageLogs: [],
@@ -205,7 +207,7 @@ export class YasuoGameEngine {
       bannerMessage: null,
       bannerTimer: 0,
       hudVitalDirty: false,
-      victoryShownOnce: initialSave.bossesDefeated.includes('boss_azir'),
+      victoryShownOnce: initialSave.bossesDefeated.includes('boss_targon_guardian'),
       nextEnemyUid: 1,
       enemies: [],
       respawnTimers: [],
@@ -546,7 +548,8 @@ export class YasuoGameEngine {
   }
 
   public setGameState(state: GameScreenState): void {
-    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
+    if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
+    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
@@ -679,7 +682,7 @@ export class YasuoGameEngine {
   }
 
   private recalcPlayerStats(restoreFull = false): void {
-    const stats = computeChampionStats(this.state.save.level, this.state.getChampion(),this.state.save.ioniaGear,this.state.save.darkSealStacks);
+    const stats = computeChampionStats(this.state.save.level, this.state.getChampion(),this.state.save.ioniaGear,this.state.save.darkSealStacks,this.state.save.mejaiStacks);
     const p = this.state.player;
     const resource = newCombatResource(CHAMPION_RESOURCE[this.state.getChampion()], this.state.save.level);
     if (!restoreFull && resource && p.resource?.kind === resource.kind) resource.current = Math.min(resource.max, p.resource.current);
@@ -692,7 +695,7 @@ export class YasuoGameEngine {
       {Q:stats.maxCdQ,W:8.5,E:SWEEPING_BLADE.missCooldown,R:DUELIST_R_COOLDOWN};
     p.maxCdQ=cds.Q; p.maxCdW=cds.W; p.maxCdE=cds.E; p.maxCdR=cds.R;
     if (restoreFull) {
-      this.state.doranHelmet=undefined;
+      this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;
       this.state.scytheProc=undefined;
       this.state.bootProc=undefined;
       p.hp = p.maxHp;
@@ -788,7 +791,7 @@ export class YasuoGameEngine {
       if (!this.state.dev.isDevMode && regionId===BORDER_REGION && cleanBorderWaveKills(this.state.save.borderWaveKills).includes(index)) return;
       if (!this.state.dev.isDevMode && regionId === 'ionia_bridge' && !bridgeCleared(this.state.save)
           && this.state.save.bridgeWaveKills?.includes(index)) return;
-      if (!this.state.dev.isDevMode && (sp.kind === 'boss_yone' || sp.kind === ATAKHAN_LEGACY_KIND) && this.state.save.bossesDefeated.includes(sp.kind)) return;
+      if (!this.state.dev.isDevMode && (sp.kind === 'boss_yone' || sp.kind === ATAKHAN_LEGACY_KIND || sp.kind==='boss_targon_guardian') && this.state.save.bossesDefeated.includes(sp.kind)) return;
       spawnEnemyFromTemplate(this.state, index, sp.kind, sp.x, sp.y, sp.patrolMinX, sp.patrolMaxX);
     });
 
@@ -989,6 +992,7 @@ export class YasuoGameEngine {
     }
     tickManaPotion(this.state,dt);
     tickDoranRing(this.state,dt);
+    tickPlayerKnightsVow(this.state,dt);
     if (!this.state.fallsClimb) this.handleInputs(dt);
     else this.cancelMeleeOrder();
     if (bridgeCinematicLocked(this.state.bridgeAssist)) this.cancelMeleeOrder();
@@ -1447,6 +1451,7 @@ export class YasuoGameEngine {
       bridgeAssist: this.state.bridgeAssist,
       templeBellStep: this.state.templeBellStep,
       templeBellRings: this.state.templeBellRings,
+      targonSigils:this.state.save.targonSigils,
       atakhanTrace: isAtakhanOutroPlaying(this.state) ? null : getAtakhanTracePosition(region, this.state.save, this.state.dev.isDevMode),
       player: {
         x: p.x,
@@ -1485,6 +1490,7 @@ export class YasuoGameEngine {
       allyChampion: this.state.allyChampion,
       zed: this.state.zed,
       shield: this.state.yone.shield,
+      eclipseShield:eclipseShield(this.state.save.ioniaGear,this.state.eclipse,this.state.time),
       yone: this.state.getChampion() === 'yone'
         ? { action: this.state.yone.action, spirit: this.state.yone.spirit, shield: this.state.yone.shield, wShieldRemaining: this.state.yone.shieldTimer }
         : undefined,

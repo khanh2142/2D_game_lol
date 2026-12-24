@@ -83,7 +83,9 @@ const DEFAULT_HUD: HudSnapshot = {
   devTimeScale: 1,
   devGodMode: true,
   devNoCooldown: true,
+  skillHaste: 0,
   devEnemyAiActive: false,
+  devBotGearPreset: 'medium',
   devAnimationOverride: 'auto',
   devActiveEnemiesCount: 0,
   devLastDamageDealt: 0,
@@ -428,9 +430,7 @@ export default function App() {
           onSpawnPracticeLine={(count) => engineRef.current?.spawnDevPracticeLine(count)}
           onClearUnits={() => engineRef.current?.clearDevEnemies()}
           onTriggerAttack={() => engineRef.current?.triggerDevUnitAttack()}
-          onTriggerSkill={handleTriggerSkill}
           onSelectAnimation={(anim) => engineRef.current?.setDevAnimation(anim)}
-          onTriggerAirborne={() => engineRef.current?.triggerDevUnitAirborne()}
           onUpdateConfig={(opts) => engineRef.current?.setDevConfig(opts)}
           onResetPlayer={() => engineRef.current?.resetDevPlayerState()}
           onClearLogs={() => engineRef.current?.clearDevLogs()}

@@ -1,5 +1,5 @@
-import {createDevBotGear,DEV_POTION_STOCK} from './devBotGear';
-import {ioniaGearBonus} from './ioniaGear';
+import {createDevBotGear,DEV_POTION_STOCK,type DevBotGearPreset} from './devBotGear';
+import {ioniaGearBonus,IONIA_GEAR_IDS,isStackableGear,gearCount} from './ioniaGear';
 import { DEV_MANA_POTION_STARTING_STOCK } from './bagItems';
 import { CHAMPION_RESOURCE, newCombatResource } from './combatResource';
 import { createChampionBot, HARD_DEV_YASUO_BOT_POLICY, HARD_DEV_YONE_BOT_POLICY } from '../championBot';
@@ -54,6 +54,17 @@ function replaceSandboxTargets(ctx: GameEngineContext, kind?: EnemyKind): void {
   }
 }
 
+export const DEV_STACKABLE_GEAR_STOCK=6;
+/** Dev sandbox only: fill the inventory, preserving the active test loadout. */
+export function refillDevInventory(ctx:GameEngineContext):void {
+ if(!ctx.dev.isDevMode)return;
+ const equipped=ctx.save.ioniaGear,bag={...ctx.save.ioniaGearStored};
+ for(const id of IONIA_GEAR_IDS){
+   if(isStackableGear(id))bag[id]=Math.max(gearCount(bag,id),DEV_STACKABLE_GEAR_STOCK-gearCount(equipped,id));
+   else bag[id]=gearCount(equipped,id)===0;
+ }
+ ctx.save.ioniaGearStored=bag;
+}
 export function startDevMode(ctx: GameEngineContext): void {
   soundFX.playUiClick();
   ctx.dev.isDevMode = true;
@@ -64,6 +75,7 @@ export function startDevMode(ctx: GameEngineContext): void {
   ctx.dev.godMode = true;
   ctx.dev.noCooldown = true;
   ctx.dev.enemyAiActive = false;
+  ctx.dev.botGearPreset = 'medium';
   ctx.dev.animationOverride = 'auto';
   ctx.dev.damageLogs = [];
   ctx.dev.lastDamageDealt = 0;
@@ -79,8 +91,9 @@ export function startDevMode(ctx: GameEngineContext): void {
     manaPotions: 0,
     firstPotionGranted: true,
     currentRegion: 'ionia_village',
-    unlockedRegions: ['wasteland_prologue', 'ionia_bridge', 'ionia_village', 'ionia_forest', 'ionia_wind_temple', 'ionia_spirit_falls', 'ionia_border_gate', 'noxus_bastion', 'shurima_ruins'],
+    unlockedRegions: ['wasteland_prologue', 'ionia_bridge', 'ionia_village', 'ionia_forest', 'ionia_wind_temple', 'ionia_spirit_falls', 'ionia_border_gate', 'noxus_bastion', 'shurima_ruins','targon_rakkor','targon_solari','targon_lunari','targon_summit'],
   };
+  refillDevInventory(ctx);
   ctx.recalcPlayerStats(true);
   ctx.loadRegion('ionia_village', { x: 640, y: 700 });
   replaceSandboxTargets(ctx, ctx.dev.selectedUnit);
@@ -169,13 +182,13 @@ export function startDevDuel(ctx: GameEngineContext, kind: EnemyKind): void {
 function applyDevEnemyEquipment(ctx:GameEngineContext,enemy:EnemyEntity):void{
  const bot=enemy.bot;if(!bot)return;
  const level=ctx.save.level;
- bot.level=level;enemy.level=level;bot.devGear=createDevBotGear(bot.champion,level);
+ bot.level=level;enemy.level=level;bot.devGear=createDevBotGear(bot.champion,level,ctx.dev.botGearPreset);
  const base=computeChampionStats(level,bot.champion),gear=ioniaGearBonus(bot.devGear.gear);
  enemy.hp=enemy.maxHp=base.maxHp+gear.maxHp;
  enemy.atk=Math.round(base.attack*.84)+gear.attack;
  enemy.magicPower=base.magicPower+gear.magicPower;
  enemy.resource=newCombatResource(CHAMPION_RESOURCE[bot.champion],level);
- bot.hpPotions=DEV_POTION_STOCK;bot.hpPotionCooldown=bot.hpPotionRegenTimer=bot.hpPotionRegenTickTimer=bot.hpPotionRegenMaxDuration=0;
+ bot.hpPotions=ctx.dev.botGearPreset==='none'?0:DEV_POTION_STOCK;bot.hpPotionCooldown=bot.hpPotionRegenTimer=bot.hpPotionRegenTickTimer=bot.hpPotionRegenMaxDuration=0;
  bot.shield=bot.shieldTimer=0;
 }
 export function spawnDevEnemyAtFront(ctx: GameEngineContext, kind: EnemyKind): void {
@@ -326,10 +339,13 @@ export function setDevConfig(
     godMode?: boolean;
     noCooldown?: boolean;
     enemyAiActive?: boolean;
+    botGearPreset?: DevBotGearPreset;
     regionId?: RegionId;
   }
 ): void {
   if (!ctx.dev.isDevMode) return;
+  const presetChanged=(opts.botGearPreset==='none'||opts.botGearPreset==='medium'||opts.botGearPreset==='high')&&opts.botGearPreset!==ctx.dev.botGearPreset;
+  if(presetChanged)ctx.dev.botGearPreset=opts.botGearPreset!;
   if (typeof opts.level === 'number' && Number.isFinite(opts.level)) {
     ctx.save.level = Math.max(1, Math.min(DEV_LEVEL_LIMIT, Math.floor(opts.level)));
     ctx.recalcPlayerStats(true);
@@ -339,6 +355,9 @@ export function setDevConfig(
       }
       if(enemy.isDummy && enemy.dummyHealth){enemy.dummyHealth.hp=enemy.dummyHealth.maxHp=Math.max(500,ctx.player.maxHp);}
     }
+  }
+  if(presetChanged&&!(typeof opts.level==='number'&&Number.isFinite(opts.level))){
+    for(const enemy of ctx.enemies)if(enemy.bot&&enemy.spawnIndex<0&&!enemy.dead)applyDevEnemyEquipment(ctx,enemy);
   }
   if (typeof opts.timeScale === 'number') {
     ctx.dev.timeScale = opts.timeScale;
@@ -389,6 +408,7 @@ export function resetDevPlayerState(ctx: GameEngineContext): void {
   ctx.dev.animationOverride = 'auto';
   ctx.recalcPlayerStats(true);
   resetPlayerCombatState(ctx);
+  refillDevInventory(ctx);
   ctx.save.hpPotions=DEV_POTION_STOCK;
   ctx.save.manaPotions=ctx.player.resource?.kind==='mana'?DEV_POTION_STOCK:0;
   ctx.save.shopPurchased={...ctx.save.shopPurchased,hp:0,mp:0};

@@ -28,20 +28,20 @@ test('Doran reduces post-resistance and Irelia W damage before shield, and never
     yoneShield:25,maxHp:1000,currentHp:500,doranShield:true};
   for(const kind of ['physical','magic','crit'] as const) {
     const r=computeIncomingDamage({...core,kind});
-    assert.equal(r.mitigated,100);
+    assert.equal(r.mitigated,88);
     assert.equal(r.shieldAbsorbed,25);
-    assert.equal(r.finalDamage,35);
+    assert.equal(r.finalDamage,28);
   }
   assert.equal(computeIncomingDamage({...core,champion:'irelia',ireliaWHolding:true}).finalDamage,0);
-  // W first leaves 20, Doran caps at 8; only then do shields consume remaining 12.
-  assert.equal(computeIncomingDamage({...core,champion:'irelia',ireliaWHolding:true}).shieldAbsorbed,12);
+  // W first leaves 18, Doran caps at 7; then shields consume the remaining 11.
+  assert.equal(computeIncomingDamage({...core,champion:'irelia',ireliaWHolding:true}).shieldAbsorbed,11);
   assert.equal(computeIncomingDamage({...core,kind:'true',rawAtk:100}).finalDamage,55);
   assert.equal(computeIncomingDamage({...core,mode:'echo',rawAtk:100}).finalDamage,55);
   assert.equal(computeIncomingDamage({...core,mode:'execute'}).finalDamage,155);
   const guarded=computeIncomingDamage({...core,bridgeShield:15});
   assert.equal(guarded.bridgeShieldAbsorbed,15);
   assert.equal(guarded.shieldAbsorbed,25);
-  assert.equal(guarded.finalDamage,20);
+  assert.equal(guarded.finalDamage,13);
 });
 
 test('Doran is a valid bag item and saved gear cannot be equipped and stored simultaneously',()=>{
@@ -109,9 +109,9 @@ test('Shen sells Doran at level 3 for 450 gold; it can be unequipped, dropped, p
     };
     assert.equal(hit(),80);
     Object.assign(s.player,{maxHp:1000,hp:1000,invulnTimer:0,passiveCd:100});s.yone.shield=0;
-    assert.equal(damagePlayer(s,100,'skill','Test','normal','physical'),86);
+    assert.equal(damagePlayer(s,100,'skill','Test','normal','physical'),84);
     Object.assign(s.player,{maxHp:1000,hp:1000,invulnTimer:0,passiveCd:100});s.yone.shield=0;
-    assert.equal(damagePlayer(s,100,'skill','Test','normal','magic'),86);
+    assert.equal(damagePlayer(s,100,'skill','Test','normal','magic'),84);
     assert.equal(engine.actOnBag('doran','drop').ok,false);
     assert.equal(engine.actOnBag('doran','unequip').ok,true);
     assert.equal(hit(),100);

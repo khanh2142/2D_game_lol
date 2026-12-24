@@ -23,6 +23,10 @@ const THEMES = {
     rimLight: '#b57764', rim: '#784547', rimShade: '#49272f', front: '#514249', bottom: '#281e29', arch: '#231a23', accent: '#c0816a' },
   shurima_ruins: { material: 'seaworn-sandstone-brick.webp', cap: '#ab8257', capLight: '#e5bc7c', joint: '#6a503e',
     rimLight: '#edb871', rim: '#be8752', rimShade: '#8b5a3b', front: '#9a704f', bottom: '#60443b', arch: '#624439', accent: '#74a99f' },
+  targon_rakkor:{material:'seaworn-sandstone-brick.webp',cap:'#8d7971',capLight:'#d7bca5',joint:'#695251',rimLight:'#e8c3a2',rim:'#9d7163',rimShade:'#634951',front:'#756372',bottom:'#483646',arch:'#473a4a',accent:'#e8c499'},
+  targon_solari:{material:'stone-tiles-02.webp',cap:'#af9069',capLight:'#ffe4b0',joint:'#866d5b',rimLight:'#f3d08f',rim:'#c59a5a',rimShade:'#805434',front:'#987c63',bottom:'#493948',arch:'#6b4f41',accent:'#ffe3a0'},
+  targon_lunari:{material:'stone-tiles-02.webp',cap:'#485b85',capLight:'#a4b8df',joint:'#30416c',rimLight:'#b0d5f6',rim:'#5275a4',rimShade:'#273458',front:'#405074',bottom:'#1c2946',arch:'#1d2a47',accent:'#b9dcff'},
+  targon_summit:{material:'stone-tiles-02.webp',cap:'#777099',capLight:'#dad1ef',joint:'#51436f',rimLight:'#d8c5ff',rim:'#8c74b4',rimShade:'#493867',front:'#60557f',bottom:'#271f44',arch:'#392c5e',accent:'#ddc7ff'},
 } as const satisfies Partial<Record<RegionId, Theme>>;
 
 type DepthRegion = keyof typeof THEMES;

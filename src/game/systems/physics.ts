@@ -67,7 +67,7 @@ export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
   if (dashDt > 0 && ctx.getChampion()==='yasuo') {
     const sweptLeft = Math.min(prevX, p.x);
     const sweptRight = Math.max(prevX, p.x) + p.w;
-    const baseDmg = computeChampionStats(ctx.save.level, ctx.getChampion(), ctx.save.ioniaGear,ctx.save.darkSealStacks).attack;
+    const baseDmg = computeChampionStats(ctx.save.level, ctx.getChampion(), ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).magicPower;
     for (const e of ctx.enemies) {
       if (e.dead || e.markedByETimer > 0) continue;
       if (
@@ -83,7 +83,7 @@ export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
         damageEnemy(
           ctx,
           e,
-          baseDmg * 0.9,
+          baseDmg * SWEEPING_BLADE.apRatio,
           false,
           false,
           'E Lướt',

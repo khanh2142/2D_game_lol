@@ -1,19 +1,19 @@
 # Campaign — Hành Trình Runeterra
 
-> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 23/12/2026 theo `main` commit `b4556f5` (v0.2.0) và các bản vá v0.2.1 đã bàn giao liên quan đến Cầu Gió, nhật ký nhiệm vụ. Không phải toàn bộ bản vá v0.2.1 đã được xác nhận push. Đây là mô tả hiện trạng, không tự thêm nhiệm vụ vào game.
+> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 24/12/2026 với bản v0.2.5 và gói mở rộng Targon (chưa push). Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
 
 ## 1. Tổng quan
 
 | Thông số | Hiện trạng |
 | :--- | :--- |
 | Nhân vật chính | Yasuo (Campaign); thắng Atakhan nhận một Thẻ Biến Đổi Champion để đổi vĩnh viễn sang Karma, Shen, Irelia, Yone hoặc Zed. |
-| Khu vực | Ionia → Noxus → Shurima |
-| Tổng số bản đồ | **9** |
-| Nhiệm vụ chính có ID trong `QUESTS` | **9** |
+| Khu vực | Ionia → Noxus → Shurima → Targon |
+| Tổng số bản đồ | **13** |
+| Nhiệm vụ chính có ID trong `QUESTS` | **13** |
 | Mốc bắt buộc ngoài danh sách chính | Dọn cầu, đẩy lùi Atakhan, nhận bình Poro của Karma |
 | Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **4** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện |
-| Boss Campaign | Atakhan, Yone, Darius, Azir (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
-| Kết thúc hiện tại | Hạ Azir và hoàn thành nhiệm vụ cuối → màn hình Chiến thắng; có thể tiếp tục khám phá. |
+| Boss Campaign | Atakhan, Yone, Darius, Azir, Vệ Thần Ngân Hà (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
+| Kết thúc hiện tại | Hạ Vệ Thần Ngân Hà và hoàn thành nhiệm vụ cuối → màn hình Chiến thắng; có thể tiếp tục khám phá. |
 | Sau Yone | **3 bản đồ Ionia**: Đền Ba Chuông Gió → Thác Linh Thủy → Cổng Biên Ionia. Không thêm boss ở ba map này. |
 
 ## 2. Tuyến bản đồ và kịch bản theo chương
@@ -28,7 +28,11 @@
 | 06 | **Thác Linh Thủy** · 9 | Rời đền, tìm dấu mốc đường qua vùng thác vẫn thuộc Ionia. Đây là chặng khám phá thay vì liên tục đánh boss. | 3 Thủy Linh Hồ + 2 Linh Thể Phun Nước. Dây leo lên đỉnh, đi men hồ xuống hang, tương tác với mốc phía đông. | Tìm và tương tác mốc đường (Q05), cấp 10. |
 | 07 | **Cổng Biên Ionia** · 10 | Irelia báo trinh sát Noxus đã vượt biên; cần dọn sạch phòng tuyến trước khi tiến vào Noxus. | 3 chốt, 5 Lính Xung Kích + 2 Pháo Thủ Hắc Hỏa. **Không có boss.** | Gặp Irelia, hạ đủ 7 vị trí lính (Q06), cấp 10; mở cổng tới Pháo Đài Noxus. |
 | 08 | **Pháo Đài Noxus** · 10 | Yasuo phản công vào tiền đồn Noxus và quyết đấu Darius Bóng Tối. | 6 Lính Xung Kích (gồm 1 ở đoạn mở rộng), 3 Pháo Thủ Hắc Hỏa, boss Darius; có thể farm EXP. | Q07 và Q08 hoàn thành, đạt **cấp 20** rồi mới vào Shurima. |
-| 09 | **Phế Tích Shurima** · 20 | Yasuo tiến vào di tích và hạ Hoàng Đế Cát Azir Huyễn Ảnh, kết thúc tuyến hiện tại. | 5 Vệ Binh Cát (gồm 1 ở đoạn mở rộng), 3 Pháp Sư Thái Dương, boss Azir. | Hoàn thành Q09 → Chiến thắng; chưa có map tiếp theo. |
+| 09 | **Phế Tích Shurima** · 20 | Yasuo tiến vào di tích và hạ Hoàng Đế Cát Azir Huyễn Ảnh, tìm manh mối dẫn lên Targon. | 5 Vệ Binh Cát (gồm 1 ở đoạn mở rộng), 3 Pháp Sư Thái Dương, boss Azir. | Hoàn thành Q09, đạt cấp 22 → Targon. |
+| 10 | **Chân Núi Rakkor** · 22 | Theo dấu Đĩa Mặt Trời lên núi. | Đường núi cao thấp; 4 Chim Săn Vách Đá và 2 hộ vệ. | Q10; cấp 23. |
+| 11 | **Thánh Điện Solari** · 23 | Vượt qua các vệ binh nhiễm thiên lực. | Sân đền bậc thang, 4 Vệ Binh Nhật Luân và 2 tinh thể. | Q11; cấp 24. |
+| 12 | **Hẻm Trăng Lunari** · 24 | Đánh thức ba ấn ánh trăng. | Các ấn ở ba cao độ, 3 Nguyệt Linh và 2 tinh thể. | Q12; cấp 25. |
+| 13 | **Đỉnh Targon** · 25 | Mở thiên môn, đối đầu Vệ Thần Ngân Hà. | Đường sống núi, đấu trường và boss tầm xa. | Q13 → Chiến thắng chương hiện tại. |
 
 ### Cân bằng cấp quái và EXP (v0.2.5)
 | Map | Quái thường (cận chiến / tầm xa) | Boss (gốc → tối đa) |
@@ -42,6 +46,10 @@
 | Cổng Biên | 10 / 11 | — |
 | Noxus | 12 / 14 | Darius 16 → 20 |
 | Shurima | 20 / 22 | Azir 24 → 28 |
+| Rakkor | 22 | — |
+| Solari | 23 | — |
+| Lunari | 24 / 25 | — |
+| Đỉnh Targon | 25 / 26 | Vệ Thần Ngân Hà 27 → 31 |
 
 Quái thường cố định cấp và chỉ số kể cả hồi sinh. Boss tăng 1 cấp mỗi 2 cấp player vượt mốc boss, tối đa +4 tại thời điểm spawn. EXP cần lên cấp của Yasuo giảm 10%, không đổi EXP thưởng hoặc điều kiện cổng. Khi đổi champion vĩnh viễn, ngưỡng EXP trở lại mức gốc (ví dụ Lv10: 3.262 → 3.624).
 
@@ -59,7 +67,11 @@ Quái thường cố định cấp và chỉ số kể cả hồi sinh. Boss tă
 | Q06 | `q_ionia_border_gate` | **Giữ Cổng Biên Ionia** · **Irelia** | Gặp Irelia ở cổng biên | Hạ 7 lính tại 3 chốt. Tính theo vị trí sinh quái, không farm trùng. Lính đã hạ trước khi gặp Irelia vẫn được ghi nhận. | 250 | 200 | Pháo Đài Noxus |
 | Q07 | `q_noxus_troopers` | **Đột Kích Tiền Đồn Noxus** · tự nhận | Xong Q06 và tới Noxus | Hạ 6 Lính Xung Kích **ở Pháo Đài Noxus**; Pháo Thủ và lính cổng biên không tính. | 420 | 420 → **13.440** | Q08 |
 | Q08 | `q_noxus_boss` | **Quyết Đấu Tướng Quân Darius** · tự nhận | Xong Q07 | Hạ Darius Bóng Tối. | 680 | 650 → **20.800** | Phế Tích Shurima (cấp 20) |
-| Q09 | `q_shurima_final` | **Chinh Phục Đĩa Mặt Trời** · tự nhận | Xong Q08 và tới Shurima | Thắng Azir Huyễn Ảnh. | 1.200 | 1.200 → **76.800** | Chiến thắng |
+| Q09 | `q_shurima_final` | **Chinh Phục Đĩa Mặt Trời** · tự nhận | Xong Q08 và tới Shurima | Thắng Azir Huyễn Ảnh. | 1.200 | 1.200 → **76.800** | Chân Núi Rakkor |
+| Q10 | `q_targon_rakkor_path` | Con Đường Hành Hương | Xong Q09, tới Rakkor | Hạ 4 Chim Săn Vách Đá | 850 | 400 → 32.000 | Solari |
+| Q11 | `q_targon_solari_trial` | Thử Thách Nhật Luân | Xong Q10 | Hạ 4 Vệ Binh Nhật Luân | 1.000 | 500 → 48.000 | Lunari |
+| Q12 | `q_targon_moon_seals` | Ba Ấn Nguyệt Linh | Xong Q11 | Tương tác 3 ấn khác nhau, thứ tự tùy ý | 1.200 | 850 → 98.600 | Đỉnh Targon |
+| Q13 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Xong Q12 | Hạ Vệ Thần Ngân Hà | 1.800 | 1.400 → 196.000 | Chiến thắng |
 
 ## 4. Mốc bắt buộc ngoài danh sách QUESTS
 
@@ -115,7 +127,7 @@ Các mốc này điều khiển luồng Campaign, dù chưa có thẻ quest riê
 | Chết / rơi vực | Đèo và cầu là map có nguy cơ rơi chết. Chơi lại đoạn đèo không reset cấp/EXP và không phát lại thưởng Q01. Nếu thua Atakhan, thử lại tại cầu. Các vùng bình thường hồi sinh tại làng nếu đã mở. |
 | Vàng khi chết | Rơi túi vàng theo cấp (20% ở cấp thấp, tối đa 30%); chỉ giữ túi mới nhất, có thể quay lại nhặt một lần. |
 | Nhật ký v0.2.1 | Hai tab Chưa hoàn thành/Đã hoàn thành. Chỉ hiện quest đã nhận; không lộ tên, thưởng, boss và số đếm quest tương lai. Quest có NPC giao chỉ hiện sau tương tác; quest tự nhận mở khi tới vùng tương ứng. Lịch sử mới nhất lên đầu, save cũ suy theo thứ tự tiến trình nếu không có lịch sử chính xác. |
-| Kết thúc | Chiến thắng sau Q09, mở lựa chọn tiếp tục khám phá hoặc chơi lại; bản vá v0.2.1 đã bàn giao yêu cầu xác nhận trước khi ghi đè save cũ. |
+| Kết thúc | Chiến thắng sau Q13, mở lựa chọn tiếp tục khám phá hoặc chơi lại; bản vá v0.2.1 đã bàn giao yêu cầu xác nhận trước khi ghi đè save cũ. |
 
 ## 7. Checklist tác giả cần duyệt trước khi mở rộng
 

@@ -19,7 +19,7 @@ function withEngine(fn:(eng:any,s:any)=>void){
  const before={window:globalThis.window,Image:globalThis.Image},muted=soundFX.isMuted(),noop=()=>{};
  Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false})},Image:class{}});soundFX.setMuted(true);
  const eng:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
- try{eng.startDevMode();const s=eng.state;s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;fn(eng,s);}finally{eng.destroy();soundFX.setMuted(muted);Object.assign(globalThis,before);}
+ try{eng.startDevMode();const s=eng.state;s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;fn(eng,s);}finally{eng.destroy();soundFX.setMuted(muted);Object.assign(globalThis,before);}
 }
 function atHayun(s:any){
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_hayun')!;
@@ -71,8 +71,8 @@ test('Glutton +5% units and +6% bosses, 2%/4% kill bonus, expires and never stac
 }));
 test('Insight cooldown HUD and engine tick agree, only skill cooldowns scale',()=>withEngine((eng,s)=>{
  s.save.ioniaGear={bootsInsight:true};s.player.cdQ=10;s.player.maxCdQ=10;s.player.hpPotionCooldown=10;
- assert.equal(skillCooldownScale(s.save.ioniaGear),.95);assert.equal(buildHudSnapshot(s).cdQ,9.5);
- eng.updateCooldowns(.95);assert.equal(s.player.cdQ,9);assert.equal(s.player.hpPotionCooldown,9.05);
+ assert.equal(skillCooldownScale(s.save.ioniaGear),100/105);assert.ok(Math.abs(buildHudSnapshot(s).cdQ-1000/105)<1e-9);assert.equal(buildHudSnapshot(s).skillHaste,5);
+ eng.updateCooldowns(100/105);assert.equal(s.player.cdQ,9);assert.equal(s.player.hpPotionCooldown,10-100/105);
  assert.equal(deathGoldScale(s.save.ioniaGear),.95);
 }));
 test('Silver jump height and Agility CC duration multipliers are independent',()=>{

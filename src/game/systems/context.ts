@@ -95,6 +95,7 @@ export interface DevSandboxState {
   godMode: boolean;
   noCooldown: boolean;
   enemyAiActive: boolean;
+  botGearPreset: import('./devBotGear').DevBotGearPreset;
   panelOpen: boolean;
   animationOverride: string;
   damageLogs: DevDamageLogEntry[];
@@ -134,6 +135,9 @@ export interface GameEngineCallbacks {
 export interface GameEngineContext {
   time: number;
   bootProc?: {id:'bootsGlutton'|'bootsImmortal';bonus:number;until:number};
+  eclipse?: import('./eclipse').EclipseState;
+  knightsVowRemaining?: number;
+  knightsVowAttackRemaining?: number;
   doranHelmet?: import('./doranHelmet').DoranHelmetState;
   scytheProc?: {gold:number;until:number};
   doranRingRecovery?: {remaining:number;kind:'mana'};

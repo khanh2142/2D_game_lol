@@ -1,8 +1,10 @@
+import {eclipseShield} from './systems/eclipse';
 import { shenDefeatAge, SHEN_DEFEAT_SECONDS } from './systems/shenSprites';
 import { karmaProjectileDeckOffset } from './systems/karmaProjectileOrigin';
 import { getIoniaGearIcon } from './systems/ioniaGear';
 import { drawDevAnimation } from './systems/animationPreview';
 import { drawSpiritFalls } from './systems/spiritFallsRenderer';
+import {drawTargonSigils} from './campaign/targonRenderer';
 import { drawWindTemple } from './systems/windTempleRenderer';
 import type { TempleBell } from './systems/windTemple';
 import { TRIAL_ITEM_ICON } from './systems/championTrial';
@@ -95,6 +97,9 @@ function drawYasuoReadyShield(ctx:CanvasRenderingContext2D,body:{x:number;y:numb
   ctx.restore();
 }
 
+function drawEclipseBarrier(ctx:CanvasRenderingContext2D,body:{x:number;y:number;w:number;h:number}):void {
+ ctx.save();ctx.strokeStyle='rgba(244,114,182,.85)';ctx.fillStyle='rgba(251,113,133,.08)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(body.x+body.w/2,body.y+body.h/2,body.w*.85,body.h*.67,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+}
 export interface RenderPlayerState {
   x: number;
   y: number;
@@ -137,6 +142,7 @@ export interface RenderWorldState {
   windBridge?: WindBridge;
   bridgeAssist?: BridgeAssist;
   templeBellStep?: number;
+  targonSigils?: readonly string[];
   templeBellRings?: Partial<Record<TempleBell,number>>;
   atakhanTrace?: { x: number; y: number } | null;
   player: RenderPlayerState;
@@ -146,6 +152,7 @@ export interface RenderWorldState {
   zed?: ZedState;
   yone?: Omit<YoneRenderState, 'spirit'> & { spirit: YoneSpirit | null };
   shield?: number;
+  eclipseShield?:number;
   enemies: EnemyEntity[];
   rangedBasicTargetUid?: number;
   meleeTargetingEnabled?: boolean;
@@ -259,6 +266,7 @@ export function renderGameWorld(
 
   if (region.id==='ionia_wind_temple') drawWindTemple(ctx,region.groundY,world.templeBellStep??0,time,world.templeBellRings??{},world.cameraX,viewW);
   if (region.id==='ionia_spirit_falls') drawSpiritFalls(ctx,world.cameraX,viewW,time);
+  if(region.id==='targon_lunari')drawTargonSigils(ctx,world.targonSigils??[],time);
   if (world.atakhanTrace) drawAtakhanTrace(ctx, world.atakhanTrace, time);
   for (const enemy of world.enemies) drawAtakhanAttack(ctx, enemy);
 
@@ -348,6 +356,7 @@ export function renderGameWorld(
     const offset = world.windBridge ? windBridgeBodyOffset(world.windBridge, enemy) : 0;
     if (offset) { ctx.save(); ctx.translate(0, offset); }
     if (enemy.bot?.champion === 'yasuo' && enemy.bot.shield > 0) drawYasuoReadyShield(ctx, enemy);
+    if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
     drawEnemy(ctx, enemy, time, isYoneExecuteReady(enemy, world.yone?.spirit), relativeDeck(offset));
     const allyMark = world.bridgeAssist?.enemy === enemy ? (world.bridgeAssist.allies?.irelia.brain?.markedUntil ?? 0) - time : 0;
     if (allyMark > 0 && (enemy.ireliaMarkTimer ?? 0) <= 0) drawIreliaMark(ctx, { ...enemy, ireliaMarkTimer: allyMark });
@@ -437,6 +446,7 @@ export function renderGameWorld(
     drawYasuo(ctx, world.player, time);
   }
 
+  if((world.eclipseShield??0)>0&&world.player.hp>0)drawEclipseBarrier(ctx,world.player);
   if (playerDeckOffset) ctx.restore();
   if (region.id==='ionia_spirit_falls') drawSpiritFalls(ctx,world.cameraX,viewW,time,true);
   for (const wall of rWalls) drawIreliaRWall(ctx, wall, 'front', rDeckOffset(wall));

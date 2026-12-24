@@ -1,3 +1,5 @@
+import { eclipseShield,procEclipse,absorbEclipse } from './eclipse';
+import { armKnightsVow, tickKnightsVow, KNIGHTS_VOW_ATTACK_SECONDS } from './knightsVow';
 import {botGearDefense,botGearShield,botHelmetHit,botResolvedHit,botSkillDamageScale} from './devBotGear';
 import { helmetDefense, recordHelmetHit } from './doranHelmet';
 import {isYoneBotUntargetable,isYonePlayerUntargetable} from '../yone';
@@ -20,7 +22,7 @@ import {
   getChampionQCooldown,
 } from '../worldData';
 import {bootOmnivamp,bootSkillDamageScale} from './bootEffects';
-import { ioniaGearBonus, getDoranShieldReduction, getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVAL, isIoniaGearEquipped, loseDarkSealStacks } from './ioniaGear';
+import { ioniaGearBonus, ioniaGearResistance, getDoranShieldReduction, getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVAL, isIoniaGearEquipped, loseDarkSealStacks } from './ioniaGear';
 import { changeResource } from './combatResource';
 import { resetAllyChampionState } from '../champions/ioniaAlliesCombat';
 import type { GameEngineContext } from './context';
@@ -50,16 +52,16 @@ export interface ChampionComputedStats {
   omnivamp: number;
 }
 
-export function computeChampionStats(level: number, champion: ChampionKind, gear?: PlayerSaveData['ioniaGear'], darkSealStacks=0): ChampionComputedStats {
+export function computeChampionStats(level: number, champion: ChampionKind, gear?: PlayerSaveData['ioniaGear'], darkSealStacks=0,mejaiStacks=0): ChampionComputedStats {
   const safeLevel = Math.max(1, level);
   const delta = safeLevel - 1;
-  const bonus = ioniaGearBonus(gear,darkSealStacks);
+  const bonus = ioniaGearBonus(gear,darkSealStacks,mejaiStacks);
   return {
     maxHp: Math.round(CHAMPION_BASE_STATS.hp + delta * CHAMPION_BASE_STATS.hpPerLevel) + bonus.maxHp,
     attack: Math.round(CHAMPION_BASE_STATS.attack + delta * CHAMPION_BASE_STATS.attackPerLevel) + bonus.attack,
     magicPower: Math.round(CHAMPION_BASE_STATS.magicPower + delta * CHAMPION_BASE_STATS.magicPowerPerLevel) + bonus.magicPower,
-    armor: computePlayerDefense(safeLevel, 'physical', champion) + bonus.defense,
-    magicResist: computePlayerDefense(safeLevel, 'magic', champion) + bonus.defense,
+    armor: computePlayerDefense(safeLevel, 'physical', champion) + bonus.defense + bonus.armor,
+    magicResist: computePlayerDefense(safeLevel, 'magic', champion) + bonus.defense + bonus.magicResist,
     omnivamp: bonus.omnivamp,
     maxCdQ: Math.max(Q3_MIN_COOLDOWN, getChampionQCooldown(champion, safeLevel)),
   };
@@ -110,6 +112,18 @@ export interface OutgoingDamageResult {
   note: string;
 }
 
+/** Shared resistance curve. 390 resistance reaches the 75% mitigation cap. */
+export const RESISTANCE_SCALE=130;
+export const MAX_RESISTANCE_REDUCTION=.75;
+export function resistanceDamageMultiplier(defense:number):number{
+  const safe=Number.isFinite(defense)?Math.max(0,defense):0;
+  return Math.max(1-MAX_RESISTANCE_REDUCTION,RESISTANCE_SCALE/(RESISTANCE_SCALE+safe));
+}
+export function damageAfterResistance(raw:number,defense:number):number{
+  if(!Number.isFinite(raw)||raw<=0)return 0;
+  return Math.max(1,Math.round(raw*resistanceDamageMultiplier(defense)));
+}
+
 export function computeOutgoingDamage(input: OutgoingDamageInput): OutgoingDamageResult {
   const {
     rawDamage,
@@ -134,7 +148,7 @@ export function computeOutgoingDamage(input: OutgoingDamageInput): OutgoingDamag
     // Mixed R keeps the same one-hit magic mitigation budget as the old R.
     const resistanceKind = splitPhysicalMagic ? 'magic' : kind;
     const botResistance = computePlayerDefense(bot.level, resistanceKind, bot.champion)+(bot.gearDefense??0);
-    incoming = Math.max(1, Math.round(incoming - botResistance * 0.55));
+    incoming = damageAfterResistance(incoming,botResistance);
   }
 
   if (bot?.champion === 'irelia' && bot.ireliaWHolding && !(hitType === 'echo' && bypassShield)) {
@@ -195,7 +209,7 @@ export function computeIncomingDamage(input: IncomingDamageInput): IncomingDamag
   } = input;
 
   let mitigated = mode === 'normal' && kind !== 'true'
-    ? Math.max(4, Math.round(rawAtk - defense * 0.55))
+    ? damageAfterResistance(rawAtk,defense)
     : Math.round(rawAtk);
   if (champion === 'irelia' && ireliaWHolding && mode !== 'execute') {
     mitigated = Math.round(mitigated * ireliaWGuardMultiplier(mode === 'echo' ? 'true' : kind));
@@ -386,6 +400,7 @@ export function damageEnemy(
     spawnFloatingText(ctx, e.x + e.w / 2, e.y - 14, 'BẢO HỘ · CHẶN', '#93c5fd', .75);
     return 0;
   }
+  const itemShield=eclipseShield(e.bot?.devGear?.gear,e.bot?.devGear?.eclipse,ctx.time);
   const result = computeOutgoingDamage({
     rawDamage:hitType==='skill'?rawDamage*bootSkillDamageScale(ctx,e.isBoss):rawDamage,
     forceCrit,
@@ -395,18 +410,19 @@ export function damageEnemy(
     attackerLevel: ctx.save.level,
     allowRandomCrit,
     splitPhysicalMagic,
-    bot: e.bot ? { ...e.bot, maxHp: e.maxHp,currentHp:e.hp,gearDefense:botGearDefense(e,ctx.time),doranShield:botGearShield(e), ireliaWHolding: e.bot.ionian?.visual.ireliaWHold !== undefined &&
+    bot: e.bot ? { ...e.bot, shield:e.bot.shield+itemShield,maxHp: e.maxHp,currentHp:e.hp,gearDefense:botGearDefense(e,ctx.time,splitPhysicalMagic?'magic':kind==='crit'?'physical':kind),doranShield:botGearShield(e), ireliaWHolding: e.bot.ionian?.visual.ireliaWHold !== undefined &&
       !(e.airborneTimer > 0 || e.suspendedTimer > 0 || e.stunnedUntilLanding || (e.stunTimer ?? 0) > 0) } : undefined,
     bypassShield,
   });
 
   if (!Number.isFinite(result.finalDamage) || !Number.isFinite(result.shieldAbsorbed)) return 0;
   if (e.bot) {
-    if (e.bot.champion === 'yasuo' && result.shieldAbsorbed > 0) {
+    const champAbsorbed=absorbEclipse(e.bot.devGear?.eclipse,itemShield,result.shieldAbsorbed);
+    if (e.bot.champion === 'yasuo' && champAbsorbed > 0) {
       if (e.resource?.kind==='rage') e.resource.current=0;
       if (e.bot.shieldTimer <= 0) e.bot.shieldTimer = YASUO_FLOW_SHIELD_WINDOW;
     }
-    e.bot.shield -= result.shieldAbsorbed;
+    e.bot.shield -= champAbsorbed;
   }
   const hpFloor = e.bridgeSkirmish && ctx.bridgeAssist?.enemy === e ? bridgePhaseHpFloor(ctx.bridgeAssist) : 0;
   const dmg = hpFloor > 0 ? Math.min(result.finalDamage, Math.max(0,e.hp-hpFloor)) : result.finalDamage;
@@ -472,7 +488,13 @@ export function damageEnemy(
   // Omnivamp uses the full post-mitigation strike before the target's shield.
   // A training dummy, absorbed damage and overkill still count; instant executes do not.
   if (!e.dead && !(hitType==='echo' && bypassShield)) {
-    if (result.finalDamage+result.shieldAbsorbed>0) armDoranRing(ctx);
+    if (result.finalDamage+result.shieldAbsorbed>0) {
+      if((!e.isDummy||ctx.dev.isDevMode)&&ctx.player.hp>0&&hitType!=='echo'&&(kind==='physical'||kind==='crit'||splitPhysicalMagic)){
+        ctx.eclipse=procEclipse(ctx.save.ioniaGear,ctx.eclipse,ctx.time,ctx.player.maxHp,result.finalDamage+result.shieldAbsorbed);ctx.hudVitalDirty=true;
+      }
+      armDoranRing(ctx);
+      if(!e.isDummy&&isIoniaGearEquipped(ctx.save.ioniaGear,'knightsVow'))ctx.knightsVowAttackRemaining=KNIGHTS_VOW_ATTACK_SECONDS;
+    }
     const heal=getOmnivampHeal(result.finalDamage+result.shieldAbsorbed,ctx.player.hp,ctx.player.maxHp,ioniaGearBonus(ctx.save.ioniaGear).omnivamp+bootOmnivamp(ctx));
     if (heal>0) {ctx.player.hp=Math.min(ctx.player.maxHp,ctx.player.hp+heal);ctx.hudVitalDirty=true;}
   }
@@ -527,12 +549,19 @@ export function tickDoranRing(ctx:GameEngineContext,dt:number):void {
   if(resource.current>before)ctx.hudVitalDirty=true;
 }
 
+export function tickPlayerKnightsVow(ctx:GameEngineContext,dt:number):void {
+  const result=tickKnightsVow(ctx.player,ctx.save.ioniaGear,ctx.knightsVowRemaining,dt,ctx.knightsVowAttackRemaining);
+  ctx.knightsVowRemaining=result.remaining;ctx.knightsVowAttackRemaining=result.attackRemaining;if(result.healed>0)ctx.hudVitalDirty=true;
+}
+
 export function resetPlayerCombatState(
   ctx: GameEngineContext,
   { keepVy = false, keepDefeatTimer = false }: { keepVy?: boolean; keepDefeatTimer?: boolean } = {}
 ): void {
   const p = ctx.player;
   ctx.doranRingRecovery=undefined;
+  ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;
+  ctx.eclipse=undefined;
   ctx.bootProc=undefined;
   p.vx = 0;
   if (!keepVy) p.vy = 0;
@@ -646,15 +675,16 @@ export function damagePlayer(
   const resistanceKind = kind === 'crit' ? 'physical' : kind;
   const guardingIrelia=champ === 'irelia' && ctx.allyChampion?.ireliaWHold !== undefined &&
     !(ctx.duelKnockup > 0 || ctx.duelStunnedUntilLanding || (ctx.duelStunTimer ?? 0) > 0 || (ctx.duelRoot ?? 0) > 0);
+  const playerItemShield=eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time);
   const result = computeIncomingDamage({
     rawAtk,
     hitType,
     mode,
     kind,
-    defense: computePlayerDefense(ctx.save.level, resistanceKind, champ) + ioniaGearBonus(ctx.save.ioniaGear).defense + helmetDefense(ctx),
+    defense: computePlayerDefense(ctx.save.level, resistanceKind, champ) + ioniaGearResistance(ctx.save.ioniaGear,resistanceKind) + helmetDefense(ctx),
     champion: champ,
     passiveCd: p.passiveCd,
-    yoneShield: ctx.yone.shield,
+    yoneShield: ctx.yone.shield+playerItemShield,
     shieldTimer: ctx.yone.shieldTimer,
     maxHp: p.maxHp,
     ireliaWHolding: guardingIrelia,
@@ -667,16 +697,17 @@ export function damagePlayer(
   }
 
   if (result.shieldAbsorbed > 0) {
-    if (champ === 'yasuo') {
+    const champAbsorbed=absorbEclipse(ctx.eclipse,playerItemShield,result.shieldAbsorbed);
+    if (champ === 'yasuo' && champAbsorbed>0) {
       if (p.resource?.kind==='rage') p.resource.current=0;
       if (ctx.yone.shieldTimer <= 0) ctx.yone.shieldTimer = YASUO_FLOW_SHIELD_WINDOW;
     }
-    ctx.yone.shield -= result.shieldAbsorbed;
+    ctx.yone.shield -= champAbsorbed;
     ctx.hudVitalDirty = true;
   }
 
   const remaining = result.finalDamage;
-  botResolvedHit(source,remaining+result.shieldAbsorbed,mode==='execute');
+  botResolvedHit(source,remaining+result.shieldAbsorbed,mode==='execute',ctx.time,mode==='normal'&&(kind==='physical'||kind==='crit'));
   if(source?.bot?.devGear)ctx.hudVitalDirty=true;
   if (ctx.dev.isDevMode) {
     ctx.dev.lastDamageTaken = remaining;
@@ -694,6 +725,7 @@ export function damagePlayer(
   if (remaining > 0) {
     p.hp -= remaining;
     if(p.hp>0)recordHelmetHit(ctx,remaining);
+    ctx.knightsVowRemaining=armKnightsVow(ctx.save.ioniaGear,remaining,p.hp,ctx.knightsVowRemaining);
     ctx.hudVitalDirty = true;
     p.hitFlashTimer = 0.16;
     if (champ === 'karma') ctx.allyChampion.hurtAnimTimer = 0.48;

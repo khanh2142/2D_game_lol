@@ -36,7 +36,7 @@ test('bot Karma takes more physical and magic damage from the same hit than mele
     const bot = { level: 30, passiveCd: 1, shield: 0 };
     const mage = computeOutgoingDamage({ ...hit, bot: { ...bot, champion: 'karma' } });
     const melee = computeOutgoingDamage({ ...hit, bot: { ...bot, champion: 'irelia' } });
-    assert.equal(mage.finalDamage, 79);
+    assert.equal(mage.finalDamage, 77);
     assert.equal(melee.finalDamage, 73);
   }
 });

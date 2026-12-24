@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 24/12/2026 | Bản vá | 🟠 **Sửa lỗi** | Nội tại | Kiếm vật lý 74% AD, kiếm phép **74% AD → 44,4% AD + 29,6% AP**; tỉ trọng AD/AP 60/40, bot giữ hệ số 78%. Cả hai được chí mạng; Q/W/E/R không đổi. |
 | 23/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Hiệu ứng Cầu Gió** | Hiệu ứng nền R, dấu và dây E bám đúng vị trí model trên cầu. |
 | 23/12/2026 | Bản vá | 🔵 **Cập nhật** | **Tối ưu asset** | Nén sprite WebP lossless, giữ toàn bộ pixel và frame; thêm AAC dự phòng cho âm thanh. |
 | 23/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Q3 / E / R** | Cú lao, xuất hồn và nhập xác dùng kiểm tra va chạm/điểm đáp chung; R không đặt mục tiêu vào trong vách. |

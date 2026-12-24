@@ -1,10 +1,10 @@
-import { ChevronDown, ChevronUp, Crosshair, Flame, LogOut, RotateCcw, Shield, Sparkles, Swords, Trash2 } from 'lucide-react';
+import {monsterModelSrc} from '../game/systems/monsterModels';
+import { ChevronDown, ChevronUp, Crosshair, Flame, LogOut, RotateCcw, Shield, Swords, Trash2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { AnimationInspector } from './AnimationInspector';
-import { CombatSkill, DevUnitKind, EnemyKind, HudSnapshot, RegionId } from '../game/types';
+import { DevUnitKind, EnemyKind, HudSnapshot, RegionId } from '../game/types';
 import type { ChampionKind } from '../game/types';
 import { CHAMPION_NAMES, CHAMPION_PORTRAITS, DEV_LEVEL_LIMIT, ENEMY_TEMPLATES, isChampionKind } from '../game/worldData';
-import { ALLY_CHAMPION_SKILLS, isPlayableIonianAlly } from '../game/champions/ioniaAlliesCombat';
 import { YONE_SPIRIT_TRAVEL_HINT } from '../game/yone';
 
 interface DevPanelProps {
@@ -14,8 +14,6 @@ interface DevPanelProps {
   onSpawnPracticeLine: (count: 10 | 15) => void;
   onClearUnits: () => void;
   onTriggerAttack: () => void;
-  onTriggerSkill: (skill: CombatSkill) => void;
-  onTriggerAirborne: () => void;
   onSelectAnimation: (id:string) => void;
   onUpdateConfig: (opts: {
     level?: number;
@@ -23,6 +21,7 @@ interface DevPanelProps {
     godMode?: boolean;
     noCooldown?: boolean;
     enemyAiActive?: boolean;
+    botGearPreset?: import('../game/systems/devBotGear').DevBotGearPreset;
     regionId?: RegionId;
   }) => void;
   onResetPlayer: () => void;
@@ -32,7 +31,7 @@ interface DevPanelProps {
 }
 
 const CHAMPION_ROSTER = Object.keys(CHAMPION_NAMES) as ChampionKind[];
-const ENEMY_UNIT_ORDER: EnemyKind[] = [
+export const ENEMY_UNIT_ORDER: EnemyKind[] = [
   ...CHAMPION_ROSTER.map(champion => `${champion}_bot` as const),
   'dummy',
   'wasteland_stalker',
@@ -50,8 +49,20 @@ const ENEMY_UNIT_ORDER: EnemyKind[] = [
   'sand_sentinel',
   'sun_mage',
   'boss_azir',
+  'targon_bolor','targon_solar_guard','targon_moon_wisp','targon_star_construct','boss_targon_guardian',
 ];
 
+export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'boss'|'monster'|'dummy';strip?:boolean}{
+ const template=ENEMY_TEMPLATES[kind];
+ if(template.botChampion)return {src:CHAMPION_PORTRAITS[template.botChampion],category:template.isBoss?'boss':'champion'};
+ if(template.isDummy)return {src:'/assets/dummy/dummy_chibi_transparent.webp',category:'dummy'};
+ if(kind==='boss_azakana')return {src:'/assets/bosses/atakhan/idle.webp',category:'boss',strip:true};
+ const src=monsterModelSrc(kind);
+ if(!src)throw Error('Missing Dev opponent avatar '+kind);
+ return {src,category:template.isBoss?'boss':'monster'};
+}
+const OPPONENT_GROUPS=[{id:'champion',label:'Champion'},{id:'boss',label:'Boss'},{id:'monster',label:'Quái'},{id:'dummy',label:'Bù nhìn'}] as const;
+const CATEGORY_BORDER={champion:'border-teal-500',boss:'border-rose-500',monster:'border-slate-500',dummy:'border-slate-300'} as const;
 const REGION_OPTIONS: Array<{ id: RegionId; label: string }> = [
   { id: 'ionia_village', label: 'Làng Ionia' },
   { id: 'wasteland_prologue', label: 'Đèo Hoang' },
@@ -62,6 +73,7 @@ const REGION_OPTIONS: Array<{ id: RegionId; label: string }> = [
   { id: 'ionia_border_gate',label: 'Cổng Biên Ionia' },
   { id: 'noxus_bastion', label: 'Noxus' },
   { id: 'shurima_ruins', label: 'Shurima' },
+  {id:'targon_rakkor',label:'Chân Núi Rakkor'},{id:'targon_solari',label:'Thánh Điện Solari'},{id:'targon_lunari',label:'Hẻm Trăng Lunari'},{id:'targon_summit',label:'Đỉnh Targon'},
 ];
 
 export const DevPanel: React.FC<DevPanelProps> = ({
@@ -71,8 +83,6 @@ export const DevPanel: React.FC<DevPanelProps> = ({
   onSpawnPracticeLine,
   onClearUnits,
   onTriggerAttack,
-  onTriggerSkill,
-  onTriggerAirborne,
   onSelectAnimation,
   onUpdateConfig,
   onResetPlayer,
@@ -88,8 +98,6 @@ export const DevPanel: React.FC<DevPanelProps> = ({
 
   const selected = hud.devSelectedUnit;
   const selectedEnemyTemplate = isChampionKind(selected) ? null : ENEMY_TEMPLATES[selected];
-  const isYone = hud.champion === 'yone';
-  const allyChamp = isPlayableIonianAlly(hud.champion) ? hud.champion : null;
   const championName = CHAMPION_NAMES[hud.champion];
 
   const getEnemyHitKindLabel = (kind: EnemyKind): string => {
@@ -188,7 +196,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                   <button key={champion} type="button" title={CHAMPION_NAMES[champion]}
                     aria-label={CHAMPION_NAMES[champion]} aria-pressed={hud.champion === champion}
                     onClick={() => onSelectUnit(champion)}
-                    className={`h-10 w-10 overflow-hidden border transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-300 ${hud.champion === champion ? 'border-teal-300 ring-1 ring-teal-300' : 'border-slate-700 hover:border-slate-400'}`}>
+                    className={`h-8 w-8 sm:h-9 sm:w-9 overflow-hidden rounded-sm border transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-300 ${hud.champion === champion ? 'border-teal-300 ring-1 ring-teal-300' : 'border-slate-700 hover:border-slate-400'}`}>
                     <img src={CHAMPION_PORTRAITS[champion]} alt="" className="h-full w-full object-cover" />
                   </button>
                 ))}
@@ -196,20 +204,44 @@ export const DevPanel: React.FC<DevPanelProps> = ({
             </div>
             <div role="group" aria-label="Đối thủ">
               <p className="mb-1 text-[11px] font-semibold text-slate-400">Đối thủ</p>
-              <div className="flex max-h-36 flex-wrap items-start gap-1.5 overflow-y-auto pr-0.5">
-                {ENEMY_UNIT_ORDER.map(kind => {
+              <div className="max-h-56 overflow-y-auto space-y-2 p-0.5 pr-1">
+                {OPPONENT_GROUPS.map(group=>{
+                  const kinds=ENEMY_UNIT_ORDER.filter(kind=>devEnemyAvatar(kind).category===group.id);
+                  if(!kinds.length)return null;
+                  return <div key={group.id} role="group" aria-label={group.label} data-dev-opponent-group={group.id}>
+                    <div className="mb-0.5 flex items-center gap-1 text-[10px] font-semibold text-slate-400">
+                      <span className={`inline-block size-2 rounded-sm border ${CATEGORY_BORDER[group.id]}`}/>{group.label}
+                    </div>
+                    <div className="grid grid-cols-[repeat(auto-fill,32px)] sm:grid-cols-[repeat(auto-fill,36px)] gap-1">
+                      {kinds.map(kind => {
                   const tmpl = ENEMY_TEMPLATES[kind];
                   const active = hud.devSelectedUnit === kind;
-                  const avatar = tmpl.botChampion ? CHAMPION_PORTRAITS[tmpl.botChampion] : undefined;
+                  const avatar = devEnemyAvatar(kind);
                   return (
                     <button key={kind} type="button" title={tmpl.name} aria-label={tmpl.name}
-                      aria-pressed={active} onClick={() => onSelectUnit(kind)}
-                      className={`h-10 border transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-300 ${avatar ? 'w-10 overflow-hidden' : 'max-w-full truncate px-2 text-left text-[11px] font-medium'} ${active ? 'border-teal-300 bg-teal-950/60 text-teal-200' : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600'}`}>
-                      {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : tmpl.name}
+                      aria-pressed={active} onClick={() => onSelectUnit(kind)} data-dev-opponent={kind} data-opponent-category={avatar.category}
+                      className={`relative w-8 h-8 sm:w-9 sm:h-9 overflow-hidden rounded-sm border bg-slate-950 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-white ${CATEGORY_BORDER[avatar.category]} ${active?'ring-2 ring-teal-200 brightness-125':'hover:brightness-125'}`}>
+                      <img src={avatar.src} alt="" className={avatar.strip?'absolute left-0 top-0 h-full w-[200%] max-w-none object-fill':'h-full w-full object-contain'} />
                     </button>
                   );
                 })}
+
+                    </div>
+                  </div>;
+                })}
               </div>
+            </div>
+            <div role="group" aria-label="Trang bị bot">
+              <p className="mb-1 text-[11px] font-semibold text-slate-400">Trang bị bot</p>
+              <div className="grid grid-cols-3 gap-1">
+                {([{id:'none',label:'0 item'},{id:'medium',label:'Trung bình'},{id:'high',label:'Cao'}] as const).map(option=>{
+                  const active=(hud.devBotGearPreset??'medium')===option.id;
+                  return <button key={option.id} type="button" aria-pressed={active} data-dev-gear-preset={option.id}
+                    onClick={()=>onUpdateConfig({botGearPreset:option.id})}
+                    className={`min-h-8 px-1 text-[11px] font-semibold border cursor-pointer ${active?'border-teal-300 bg-teal-950/70 text-teal-200':'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-400'}`}>{option.label}</button>;
+                })}
+              </div>
+              <p className="mt-1 text-[10px] text-slate-500">Theo cấp và vai trò bot. 0 item không mang bình.</p>
             </div>
           </div>
         </div>
@@ -258,14 +290,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                 <span>Triệu hồi thêm</span>
               </button>
 
-              <button
-                type="button"
-                onClick={onTriggerAirborne}
-                className="flex items-center justify-center gap-1.5 h-8 border border-slate-700 bg-slate-900 px-2.5 text-[11px] font-medium text-slate-200 hover:border-sky-400/70 cursor-pointer"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-sky-300" />
-                <span>Hất tung (Test R)</span>
-              </button>
+              
 
               <button
                 type="button"
@@ -297,73 +322,10 @@ export const DevPanel: React.FC<DevPanelProps> = ({
             </div>
 
 
-            {isYone ? (
-              <div>
-                <div className="mb-1 text-[11px] font-semibold text-slate-300">Thử kỹ năng Yone</div>
-                <div className="grid grid-cols-4 gap-1">
-                  {(['Q', 'W', 'E', 'R'] as const).map((skill) => (
-                    <button
-                      key={skill}
-                      type="button"
-                      disabled={hud.yoneRecallTimer !== null}
-                      onClick={() => onTriggerSkill(skill)}
-                      className="border border-rose-900/80 bg-rose-950/50 px-1 py-1 text-[11px] font-semibold text-rose-200 hover:border-rose-400 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {skill === 'E' && hud.yoneRecallTimer !== null ? 'Đang về' : skill === 'E' && hud.yoneSpiritTimer !== null ? 'E · Về' : `Thử ${skill}`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : allyChamp ? (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-slate-300">Thử kỹ năng {championName}</span>
-                  {allyChamp === 'karma' && hud.allyChampion?.karmaMantra && (
-                    <span className="border border-emerald-400/70 bg-emerald-950/70 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">Mantra sẵn sàng</span>
-                  )}
-                  {allyChamp === 'shen' && (hud.allyChampion?.shenEmpowerStacks ?? 0) > 0 && (
-                    <span className="border border-indigo-400/70 bg-indigo-950/70 px-1.5 py-0.5 text-[10px] font-bold text-indigo-200">Kiếm Hồn x{hud.allyChampion?.shenEmpowerStacks}</span>
-                  )}
-                </div>
-                <div className="grid grid-cols-4 gap-1">
-                  {ALLY_CHAMPION_SKILLS[allyChamp].skills.map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      disabled={item.key === 'R' && allyChamp === 'karma' && Boolean(hud.allyChampion?.karmaMantra)}
-                      onClick={() => onTriggerSkill(item.key)}
-                      title={item.mantraDetail ? `Bản thường: ${item.detail}\nSau R (Mantra): ${item.mantraDetail}` : item.detail}
-                      className="border border-teal-800/80 bg-teal-950/50 px-1 py-1 text-[11px] font-semibold text-teal-200 hover:border-teal-400 cursor-pointer"
-                    >
-                      {item.key === 'R' && allyChamp === 'karma' && hud.allyChampion?.karmaMantra ? 'R ×' : `Thử ${item.key}`}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-[10px] leading-snug text-slate-400">
-                  {ALLY_CHAMPION_SKILLS[allyChamp].passiveDetail}
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-4 gap-1">
-                {(['Q','W','E','R'] as const).map(skill=><button type="button" key={skill} className="border border-teal-800 bg-teal-950/50 px-1 py-1 text-[11px] text-teal-200" onClick={()=>onTriggerSkill(skill)}>Thử {skill}</button>)}
-              </div>
-            )}
-
             <div className="grid grid-cols-2 gap-1.5">
-              {isYone || allyChamp ? (
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-200">
-                  <kbd className="border border-slate-700 bg-slate-900 px-1.5 font-bold">A</kbd> Đánh thường
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onTriggerAttack}
-                  className="flex items-center justify-center gap-1.5 h-8 bg-teal-500 px-2.5 text-[11px] font-semibold text-slate-950 hover:bg-teal-400 cursor-pointer"
-                >
-                  <Swords className="h-3.5 w-3.5" />
-                  <span>Test Chiêu Q</span>
-                </button>
-              )}
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-200">
+                <kbd className="border border-slate-700 bg-slate-900 px-1.5 font-bold">A</kbd> Đánh thường
+              </div>
               <button
                 type="button"
                 onClick={onSpawnUnit}

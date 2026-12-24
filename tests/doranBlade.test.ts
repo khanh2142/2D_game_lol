@@ -59,7 +59,7 @@ test('omnivamp includes shield, dummy, full overkill and AoE, but not instant ex
     {onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
   try {
     engine.startDevMode();
-    const s=engine.state;
+    const s=engine.state;s.save.ioniaGearStored={};
     s.dev.panelOpen=false;s.dev.godMode=false;s.enemies=[];
     s.save.gold=1000;s.save.level=2;
     const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;

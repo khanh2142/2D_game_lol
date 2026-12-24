@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {YasuoGameEngine} from '../src/game/engine';
+import {soundFX} from '../src/game/audio';
+import {handleEnemyDeath,getPortalLockReason} from '../src/game/systems/quests';
+import {TARGON_REGIONS,TARGON_SIGILS} from '../src/game/campaign/targon';
+import {REGIONS,QUESTS} from '../src/game/worldData';
+import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
+import {getExpToNext} from '../src/game/systems/experienceCurve';
+
+test('Targon campaign continues after Azir, locks forward portals, saves distinct seals and ends after the guardian',()=>{
+ const w=globalThis.window,img=globalThis.Image,muted=soundFX.isMuted(),noop=()=>{};
+ Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop},Image:class{}});
+ soundFX.setMuted(true);
+ try {
+  const engine:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,
+   {onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+  engine.startNewGame();const s=engine.state;
+  s.save.level=30;s.save.expToNext=getExpToNext(30);s.save.questIndex=8;s.save.questKills=0;s.save.borderSkirmishCleared=true;
+  engine.loadRegion('shurima_ruins');
+  const azir=s.enemies.find((e:any)=>e.kind==='boss_azir');
+  const enter=(region:string)=>{const portal=REGIONS[s.save.currentRegion as keyof typeof REGIONS].portals.find(p=>p.targetRegion===region)!;
+    s.player.x=portal.x-s.player.w/2;s.player.y=portal.y-s.player.h;
+    engine.triggerSkillFromUi('INTERACT');};
+  enter('targon_rakkor');assert.equal(s.save.currentRegion,'shurima_ruins');
+  handleEnemyDeath(s,azir);assert.equal(s.save.questIndex,9);assert.equal(s.gameState,'PLAYING');
+  assert.ok(s.save.unlockedRegions.includes('targon_rakkor'));
+  enter('targon_rakkor');assert.equal(s.save.currentRegion,'targon_rakkor');
+  for(const [region,next,kind] of [['targon_rakkor','targon_solari','targon_bolor'],['targon_solari','targon_lunari','targon_solar_guard']] as const){
+   const portal=REGIONS[region].portals.find(p=>p.targetRegion===next)!;
+   assert.ok(getPortalLockReason(s,portal));assert.equal(engine.travelToRegion(next),false);
+   for(const e of s.enemies.filter((e:any)=>e.kind===kind))handleEnemyDeath(s,e);
+   assert.equal(getPortalLockReason(s,portal),undefined);enter(next);assert.equal(s.save.currentRegion,next);
+  }
+  assert.equal(s.save.questIndex,11);
+  const activate=(i:number)=>{const seal=TARGON_SIGILS[i];s.player.x=seal.x-s.player.w/2;s.player.y=seal.y-s.player.h;engine.triggerSkillFromUi('INTERACT');};
+  s.dev.isDevMode=true;activate(1);assert.equal(s.save.questKills,0);s.dev.isDevMode=false;
+  activate(1);activate(1);assert.equal(s.save.questKills,1);
+  engine.loadRegion('targon_solari');engine.loadRegion('targon_lunari');assert.equal(s.save.questKills,1);
+  activate(2);activate(0);assert.equal(s.save.questIndex,12);assert.equal(s.save.targonSigils.length,3);
+  enter('targon_summit');assert.equal(s.save.currentRegion,'targon_summit');
+  const boss=s.enemies.find((e:any)=>e.kind==='boss_targon_guardian');
+  handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,QUESTS.length);assert.equal(s.gameState,'VICTORY');
+  const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
+  engine.loadRegion('targon_summit');assert.ok(!s.enemies.some((e:any)=>e.kind==='boss_targon_guardian'));
+ } finally {soundFX.setMuted(muted);Object.assign(globalThis,{window:w,Image:img});}
+});
+
+test('Targon gates, platform supports and legacy Azir save migration',()=>{
+ for(const region of TARGON_REGIONS){
+  const r=REGIONS[region];
+  const support=(x:number,y:number)=>r.platforms.some(p=>x>=p.x&&x<=p.x+p.w&&p.y===y);
+  assert.ok(support(r.spawnX,r.spawnY),region);
+  for(const p of r.portals)assert.ok(support(p.x,p.y),p.id);
+  for(const e of r.spawns)assert.ok(support(e.x,e.y),e.kind);
+ }
+ const storage=globalThis.localStorage, data=new Map<string,string>();
+ Object.assign(globalThis,{localStorage:{getItem:(key:string)=>data.get(key)??null,setItem:(key:string,val:string)=>data.set(key,val),removeItem:(key:string)=>data.delete(key)}});
+ try{
+  const base=createInitialSave();base.level=22;base.expToNext=getExpToNext(22);
+  base.questIndex=9;base.bossesDefeated=['boss_azir'];base.unlockedRegions=['ionia_village','shurima_ruins'];base.currentRegion='shurima_ruins';base.borderSkirmishCleared=true;
+  writeSaveData(base);const saved=loadSaveData()!;
+  assert.equal(saved.questIndex,9);assert.ok(saved.unlockedRegions.includes('targon_rakkor'));
+  assert.equal(saved.gold,base.gold);
+  base.questIndex=8;base.bossesDefeated=[];writeSaveData(base);assert.ok(!loadSaveData()!.unlockedRegions.includes('targon_rakkor'));
+ }finally{Object.assign(globalThis,{localStorage:storage});}
+});
+
+test('all four new maps can be traversed with normal movement and jumps',()=>{
+ const w=globalThis.window,img=globalThis.Image,muted=soundFX.isMuted(),noop=()=>{};
+ Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop},Image:class{}});
+ soundFX.setMuted(true);
+ try{
+  const engine:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,
+   {onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+  engine.startNewGame();const s=engine.state;
+  for(const region of TARGON_REGIONS){
+   engine.loadRegion(region);s.enemies=[];const p=s.player,r=REGIONS[region],dt=1/120;
+   const floor=r.platforms.filter(x=>!x.oneWay).sort((a,b)=>a.x-b.x);
+   const walk=(x:number)=>{
+    engine.setTouchKey('ArrowRight',true);
+    for(let i=0;i<1600&&p.x+p.w/2<x;i++)engine.update(dt);
+    engine.setTouchKey('ArrowRight',false);
+    assert.ok(p.x+p.w/2>=x,region+' walk to '+x+' actual '+p.x);
+   };
+   for(let i=1;i<floor.length;i++){
+    const a=floor[i-1],b=floor[i];
+    if(b.y<a.y){
+     walk(b.x-95);engine.setTouchKey('ArrowRight',true);engine.setTouchKey('Space',true);engine.update(dt);engine.setTouchKey('Space',false);
+     for(let j=0;j<180&&!(p.onGround&&Math.abs(p.y+p.h-b.y)<2&&p.x+p.w/2>b.x);j++)engine.update(dt);
+     engine.setTouchKey('ArrowRight',false);
+     assert.ok(p.x+p.w/2>b.x,region+' ascending '+b.x);
+    }else{walk(b.x+95);}
+   }
+   walk(r.width-110);assert.equal(s.gameState,'PLAYING');
+  }
+ }finally{soundFX.setMuted(muted);Object.assign(globalThis,{window:w,Image:img});}
+});

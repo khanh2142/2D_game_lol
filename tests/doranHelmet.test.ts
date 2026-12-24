@@ -18,7 +18,7 @@ function withEngine(run:(engine:any,s:any)=>void,dev=false){
  Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false})},Image:class{}});soundFX.setMuted(true);
  const eng:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,
  {onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
- try{if(dev)eng.startDevMode();else eng.startNewGame();run(eng,eng.state);}finally{eng.destroy();soundFX.setMuted(muted);Object.assign(globalThis,before);}
+ try{if(dev){eng.startDevMode();eng.state.save.ioniaGearStored={};}else eng.startNewGame();run(eng,eng.state);}finally{eng.destroy();soundFX.setMuted(muted);Object.assign(globalThis,before);}
 }
 
 test('Three 650g items share T2 slot, switch returns old item, preserve Dark Seal stacks and update HP immediately',()=>withEngine((eng,s)=>{

@@ -17,8 +17,9 @@ test('each campaign route is one third longer with solid ground and valid spawn 
     if (id==='ionia_wind_temple') assert.equal(r.width,2180);
     else if (id==='ionia_spirit_falls') assert.equal(r.width,2360);
     else if (id==='ionia_border_gate') assert.equal(r.width,2920);
-    else assert.equal(r.width, beforeWidths[id] + Math.round(beforeWidths[id] / 3));
-    if (id !== 'wasteland_prologue' && id !== 'ionia_wind_temple' && id !== 'ionia_spirit_falls' && id !== 'ionia_border_gate') assert.ok(r.platforms.some((p) => p.x === 0 && p.y === r.groundY && p.w === r.width && !p.oneWay));
+    else if(id in beforeWidths){const old=beforeWidths[id as keyof typeof beforeWidths];assert.equal(r.width,old+Math.round(old/3));}
+    else assert.ok(r.width>=2400);
+    if (id !== 'wasteland_prologue' && id !== 'ionia_wind_temple' && id !== 'ionia_spirit_falls' && id !== 'ionia_border_gate'&&!id.startsWith('targon_')) assert.ok(r.platforms.some((p) => p.x === 0 && p.y === r.groundY && p.w === r.width && !p.oneWay));
     assert.ok(r.platforms.every((p) => p.x >= 0 && p.x + p.w <= r.width));
     assert.ok(r.npcs.every((n) => n.x > 0 && n.x < r.width));
     for (const p of r.portals) {

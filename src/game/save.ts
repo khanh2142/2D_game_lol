@@ -1,14 +1,15 @@
+import { cleanTargonSigils,TARGON_SIGIL_QUEST,TARGON_START_QUEST_INDEX } from './campaign/targon';
 import { getExpToNext, EXP_CURVE_VERSION, migrateExperience } from './systems/experienceCurve';
 import { cleanStarterQuestIds } from './systems/starterQuests';
 import { getQuestCompletionOrder, POTION_QUEST_ID, recordQuestCompletion, recordQuestAcceptance } from './systems/questJournal';
-import { IONIA_GEAR_IDS,normalizeIoniaGearLoadout } from './systems/ioniaGear';
+import { IONIA_GEAR_IDS,normalizeIoniaGearLoadout,isStackableGear,gearCount } from './systems/ioniaGear';
 import {normalizePurchasedStock,normalizePurchasedPotionPrices} from './systems/shopResale';
 import { migrateCampaignRoute } from './systems/campaignRoute';
 import { isTrialChampion, TRIAL_CAPACITY, migrateChampionTransform } from './systems/championTrial';
 import { BAG_GROUND_LIMIT, cleanBagDrops, normalizePotionCount,migrateManaPotionPercent,MANA_POTION_BASE_HEAL_PERCENT } from './systems/bagItems';
 import { sanitizeDeathGoldPouch } from './systems/deathGold';
 import { PlayerSaveData } from './types';
-import { PORO_POTION_BASE_HEAL_PERCENT, PORO_POTION_MAX_HEAL_PERCENT, REGIONS } from './worldData';
+import { PORO_POTION_BASE_HEAL_PERCENT, PORO_POTION_MAX_HEAL_PERCENT, REGIONS, QUESTS } from './worldData';
 
 const SAVE_KEY = 'yasuo_runeterra_save_v1';
 
@@ -81,7 +82,7 @@ export function loadSaveData(): PlayerSaveData | null {
     const { bridgeWaveKills, deathGoldPouch, manaPotions, manaPotionHealPercent, trialCards, metChampions, bagDrops, ioniaGearStored, ...stored } = parsed;
     const safePouch = sanitizeDeathGoldPouch(deathGoldPouch);
     const bagGround = cleanBagDrops(bagDrops);
-    const gearStored = Object.fromEntries(IONIA_GEAR_IDS.map(id=>[id,ioniaGearStored?.[id] === true && parsed.ioniaGear?.[id] !== true]));
+    const gearStored = Object.fromEntries(IONIA_GEAR_IDS.map(id=>[id,isStackableGear(id)?gearCount(ioniaGearStored,id):ioniaGearStored?.[id] === true && parsed.ioniaGear?.[id] !== true]));
     const save: PlayerSaveData = {
       ...base,
       ...stored,
@@ -121,6 +122,11 @@ export function loadSaveData(): PlayerSaveData | null {
         bridgeWaveKills: [...new Set(bridgeWaveKills.filter((i) => Number.isInteger(i) && i >= 0 && i < REGIONS.ionia_bridge.spawns.length))],
       } : {}),
     };
+    if(save.questIndex>=TARGON_START_QUEST_INDEX && save.bossesDefeated.includes('boss_azir')&&!save.unlockedRegions.includes('targon_rakkor'))save.unlockedRegions.push('targon_rakkor');
+    if(save.targonSigils!==undefined || QUESTS[save.questIndex]?.id===TARGON_SIGIL_QUEST){
+      save.targonSigils=cleanTargonSigils(save.targonSigils);
+      if(QUESTS[save.questIndex]?.id===TARGON_SIGIL_QUEST)save.questKills=save.targonSigils.length;
+    }
     migrateChampionTransform(save);
     migrateExperience(save,parsed.expCurveVersion);
     save.starterQuestCompletedIds = cleanStarterQuestIds(save.starterQuestCompletedIds);

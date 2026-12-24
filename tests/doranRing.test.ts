@@ -37,7 +37,7 @@ test('Karma sells Ring, old guard and trial purchase rejected, real hit arms eff
  soundFX.setMuted(true);
  const engine:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
  try{
-  engine.startDevMode();const s=engine.state;s.enemies=[];s.dev.godMode=false;s.dev.enemyAiActive=false;s.save.gold=9999;s.save.level=3;
+  engine.startDevMode();const s=engine.state;s.save.ioniaGearStored={};s.enemies=[];s.dev.godMode=false;s.dev.enemyAiActive=false;s.save.gold=9999;s.save.level=3;
   const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
   Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true,hp:500,resource:{kind:'mana',current:20,max:100,perSecond:0}});
   assert.equal(engine.buyIoniaGear('guard').ok,false);assert.equal(engine.buyTrialCard().ok,false);

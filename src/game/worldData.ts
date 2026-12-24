@@ -1,4 +1,5 @@
 import type { PlayerSaveData } from './types';
+import { TARGON_MAPS,TARGON_ENEMIES,TARGON_QUESTS,TARGON_REGIONS } from './campaign/targon';
 import { getEquippedMoveSpeedBonus } from './systems/ioniaGear';
 import type { CombatResourceConfig } from './systems/combatResource';
 import { ChampionKind, EnemyKind, EnemySpawn, Platform, QuestDef, RegionDef, RegionId } from './types';
@@ -58,6 +59,7 @@ export const CHAMPION_STAT_ICONS = {
   lifesteal: `${STAT_ICON_ROOT}/lifesteal.png`,
   spellVamp: `${STAT_ICON_ROOT}/lifesteal.png`,
   omnivamp: `${STAT_ICON_ROOT}/lifesteal.png`,
+  skillHaste: `${STAT_ICON_ROOT}/skill-haste.png`,
   health: `${STAT_ICON_ROOT}/health.png`,
   attack: `${STAT_ICON_ROOT}/attack.svg`,
   magicPower: `${STAT_ICON_ROOT}/magic-power.svg`,
@@ -147,6 +149,7 @@ export const YASUO_TORNADO = { speed: 576, life: 0.65 };
 export const LAST_BREATH = { range: 400, groupRadius: 115, duration: 0.96 };
 
 export const SWEEPING_BLADE = {
+  apRatio: 0.9,
   hitCooldown: 0.75,
   missCooldown: 3,
   markDuration: 3,
@@ -236,7 +239,9 @@ export const QUESTS: QuestDef[] = [
     targetCount: 1,
     rewardGold: 1200,
     rewardExp: 1200,
+    unlocksRegion: 'targon_rakkor',
   },
+  ...TARGON_QUESTS,
 ];
 
 export interface EnemyTemplate {
@@ -273,6 +278,7 @@ const DUEL_BOT = {
  * - Boss khu vực (isBoss: true) và Bot tướng (botChampion) được tách nhóm riêng.
  */
 export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
+  ...TARGON_ENEMIES,
   yasuo_bot: { ...DUEL_BOT, name: 'Bot Yasuo', botChampion: 'yasuo', accentColor: '#67e8f9' },
   yone_bot: { ...DUEL_BOT, name: 'Bot Yone', botChampion: 'yone', accentColor: '#fb7185' },
   zed_bot: { ...DUEL_BOT, name: 'Bot Zed', botChampion: 'zed', accentColor: '#991b1b' },
@@ -513,6 +519,7 @@ export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
 const WIND_BRIDGE_SPAN = 1814;
 export const WIND_BRIDGE_EAST_SHIFT = WIND_BRIDGE_SPAN - 1344;
 const BASE_REGIONS: Record<RegionId, RegionDef> = {
+  ...TARGON_MAPS,
   wasteland_prologue: {
     id: 'wasteland_prologue',
     name: 'Đèo Gió Hoang Vắng',
@@ -893,6 +900,7 @@ const BASE_REGIONS: Record<RegionId, RegionDef> = {
         targetY: 620,
         label: 'Pháo Đài Noxus',
       },
+      { id:'shurima_targon',x:3090,y:700,targetRegion:'targon_rakkor',targetX:120,targetY:725,label:'Chân Núi Rakkor',requiredQuestIndex:9 },
     ],
     npcs: [],
     spawns: [
@@ -995,6 +1003,7 @@ export const REGION_ORDER: RegionId[] = [
   'ionia_border_gate',
   'noxus_bastion',
   'shurima_ruins',
+  ...TARGON_REGIONS,
 ];
 
 export const REGION_MIN_LEVEL: Record<RegionId, number> = {
@@ -1007,6 +1016,7 @@ export const REGION_MIN_LEVEL: Record<RegionId, number> = {
   ionia_border_gate: 10,
   noxus_bastion: 10,
   shurima_ruins: 20,
+  targon_rakkor:22,targon_solari:23,targon_lunari:24,targon_summit:25,
 };
 
 // Only forward progression is gated. Returning to an earlier map is always allowed by level.
@@ -1023,6 +1033,7 @@ export const REGION_EXP_MULTIPLIER: Partial<Record<RegionId, number>> = {
   ionia_border_gate: 14,
   noxus_bastion: 32,
   shurima_ruins: 64,
+  targon_rakkor:80,targon_solari:96,targon_lunari:116,targon_summit:140,
 };
 
 export function getChampionMoveSpeed(champion: ChampionKind, gear?: PlayerSaveData['ioniaGear']): number {

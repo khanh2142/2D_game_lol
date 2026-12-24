@@ -1,5 +1,7 @@
+import {eclipseShield,eclipseCooldown} from './eclipse';
+import { equippedGearIds } from './ioniaGear';
 import { getQuestAcceptedIds, getQuestCompletionOrder } from './questJournal';
-import {bootOmnivamp,bootProc,skillCooldownScale} from './bootEffects';
+import {bootOmnivamp,bootProc,skillCooldownScale,skillHaste} from './bootEffects';
 import {isIoniaGearEquipped} from './ioniaGear';
 import {helmetStacks,helmetDefense,HELMET_HOLD_SECONDS,HELMET_DECAY_SECONDS} from './doranHelmet';
 import { MANA_POTION_BASE_HEAL_PERCENT } from './bagItems';
@@ -83,7 +85,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     nearbyHudTargets.sort(byDistance)[0];
 
   const nearby = getNearbyInteraction(ctx);
-  const computedStats = computeChampionStats(ctx.save.level, champion, ctx.save.ioniaGear,ctx.save.darkSealStacks);
+  const computedStats = computeChampionStats(ctx.save.level, champion, ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
   const ireliaStacks = champion === 'irelia' ? ctx.allyChampion?.ireliaPassiveStacks ?? 0 : 0;
 
   const playerTaunt=ctx.shenTaunt;
@@ -123,7 +125,9 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     manaPotionRegenMaxDuration:p.manaPotionRegenMaxDuration??0,
     ioniaGearStored:ctx.save.ioniaGearStored,
     darkSealStacks:ctx.save.darkSealStacks,
+    mejaiStacks:ctx.save.mejaiStacks,
     bootBuff:bootProc(ctx)>0&&ctx.bootProc?{id:ctx.bootProc.id,bonus:ctx.bootProc.bonus,remaining:ctx.bootProc.until-ctx.time}:undefined,
+    knightsVowRemaining:Math.min(ctx.knightsVowRemaining??0,ctx.knightsVowAttackRemaining??0),
     doranHelmetStacks:helmetStacks(ctx),
     doranHelmetRemaining:helmetStacks(ctx)>0&&ctx.doranHelmet?Math.max(0,ctx.doranHelmet.lastHitAt+HELMET_HOLD_SECONDS+HELMET_DECAY_SECONDS-ctx.time):undefined,
     scytheProcRemaining:ctx.scytheProc&&ctx.player.hp>0&&ctx.time<ctx.scytheProc.until&&isIoniaGearEquipped(ctx.save.ioniaGear,'scythe')?ctx.scytheProc.until-ctx.time:undefined,
@@ -136,6 +140,9 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     maxPotionCooldown: p.maxPotionCooldown,
     qStacks: p.qStacks,
     qStackTimer: p.qStackTimer,
+    skillHaste:skillHaste(ctx.save.ioniaGear),
+    yoneEchoPreview:activeBossEntity?ctx.yone.spirit?.damage.get(activeBossEntity):undefined,
+    zedMarkPreview:activeBossEntity?.zedMark?.recordedDamage,
     cdQ: p.cdQ*skillCooldownScale(ctx.save.ioniaGear),
     maxCdQ: p.maxCdQ*skillCooldownScale(ctx.save.ioniaGear),
     cdW: p.cdW*skillCooldownScale(ctx.save.ioniaGear),
@@ -178,12 +185,14 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           hp: Math.max(0, activeBossEntity.dummyHealth?.hp ?? activeBossEntity.hp),
           maxHp: activeBossEntity.dummyHealth?.maxHp ?? activeBossEntity.maxHp,
           shield: activeBossEntity.bot?.shield ?? 0,
+          eclipseShield:eclipseShield(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
+          eclipseCooldown:eclipseCooldown(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
           champion: activeBossEntity.bot?.champion,
           level: activeBossEntity.bot?.level ?? activeBossEntity.level,
           passiveCd: (activeBossEntity.bot?.champion === 'shen' ? activeBossEntity.bot.ionian?.visual.shenPassiveCd : activeBossEntity.bot?.passiveCd) ?? 0,
           hpPotionRegenTimer: activeBossEntity.bot?.hpPotionRegenTimer ?? 0,
           hpPotionRegenMaxDuration: activeBossEntity.bot?.hpPotionRegenMaxDuration ?? 0,
-          devGear:activeBossEntity.bot?.devGear?Object.keys(activeBossEntity.bot.devGear.gear).filter(id=>activeBossEntity.bot!.devGear!.gear[id as import('./ioniaGear').IoniaGear]) as import('./ioniaGear').IoniaGear[]:undefined,
+          devGear:activeBossEntity.bot?.devGear?equippedGearIds(activeBossEntity.bot.devGear.gear):undefined,
           hpPotions:activeBossEntity.bot?.devGear?activeBossEntity.bot.hpPotions:undefined,
           mpPotions:activeBossEntity.bot?.devGear?.mpPotions,
           mpPotionRegen:activeBossEntity.bot?.devGear?.mpRegen,
@@ -215,6 +224,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     tutorialFlags: { ...ctx.tutorialFlags },
     champion,
     yoneShield: ctx.yone.shield,
+    eclipseShield:eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
+    eclipseCooldown:eclipseCooldown(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
     yoneWShieldTimer: ctx.getChampion() === 'yone' && ctx.yone.shield > 0 ? ctx.yone.shieldTimer : 0,
     yoneSpiritTimer: ctx.yone.spirit?.remaining ?? null,
     yoneRecallTimer: ctx.yone.action?.kind === 'eBack' ? ctx.yone.action.duration - ctx.yone.action.elapsed : null,
@@ -241,6 +252,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     devGodMode: ctx.dev.godMode,
     devNoCooldown: ctx.dev.noCooldown,
     devEnemyAiActive: ctx.dev.enemyAiActive,
+    devBotGearPreset:ctx.dev.botGearPreset,
     devAnimationOverride: ctx.dev.animationOverride,
     devActiveEnemiesCount: ctx.enemies.filter((e) => !e.dead).length,
     devLastDamageDealt: ctx.dev.lastDamageDealt,

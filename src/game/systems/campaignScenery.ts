@@ -23,6 +23,10 @@ export const CAMPAIGN_SCENES: Partial<Record<RegionId, Scene>> = {
     cap: '#665656', light: '#ac8881', layer: '#584349', face: '#41353d', shadow: '#261f2b', trim: '#6c453c', accent: '#d8896a', mist: '117,70,70' },
   shurima_ruins: { alpha: .88, framing: .28, rate: .28, fallback: '/src/assets/images/region_shurima_bg_1797381567048.webp',
     cap: '#c19a66', light: '#e1be82', layer: '#ad7954', face: '#8d5c43', shadow: '#4b3330', trim: '#a77951', accent: '#6f9e93', mist: '167,109,67' },
+  targon_rakkor:{alpha:.96,framing:.24,rate:.24,fallback:'/assets/terrain/targon/targon_rakkor.svg',cap:'#967c73',light:'#e7bfa3',layer:'#655269',face:'#574a62',shadow:'#382f46',trim:'#9d7163',accent:'#ffd9a0',mist:'172,119,151'},
+  targon_solari:{alpha:.96,framing:.26,rate:.25,fallback:'/assets/terrain/targon/targon_solari.svg',cap:'#a68c69',light:'#f8deb4',layer:'#917347',face:'#78634e',shadow:'#584257',trim:'#c59a5a',accent:'#ffdb82',mist:'206,169,116'},
+  targon_lunari:{alpha:.96,framing:.24,rate:.24,fallback:'/assets/terrain/targon/targon_lunari.svg',cap:'#52678c',light:'#a4b8df',layer:'#394e7b',face:'#364268',shadow:'#212a49',trim:'#6681b2',accent:'#a9caff',mist:'80,106,166'},
+  targon_summit:{alpha:.96,framing:.23,rate:.21,fallback:'/assets/terrain/targon/targon_summit.svg',cap:'#777099',light:'#ded2ef',layer:'#4f4278',face:'#544976',shadow:'#272045',trim:'#9d86bb',accent:'#dfc8ff',mist:'113,90,172'},
 };
 
 function inView(x: number, cameraX: number, width: number) {
@@ -55,7 +59,7 @@ export function drawCampaignSetDressing(
   if (!p) return;
   for (let index = 1; index <= 5; index++) {
     const x = region.width * (index / 6) - 24;
-    const y = (region.id==='ionia_wind_temple'||region.id==='ionia_spirit_falls'||region.id==='ionia_border_gate') ? (region.platforms.find(p=>!p.oneWay && x>=p.x && x<p.x+p.w)?.y??region.groundY) : region.groundY;
+    const y = (region.id==='ionia_wind_temple'||region.id==='ionia_spirit_falls'||region.id==='ionia_border_gate'||region.id.startsWith('targon_')) ? (region.platforms.find(p=>!p.oneWay && x>=p.x && x<p.x+p.w)?.y??region.groundY) : region.groundY;
     if (!inView(x, cameraX, vw) || region.portals.some((portal) => Math.abs(x - portal.x) < 115)
       || region.npcs.some((npc) => Math.abs(x - npc.x) < 105)) continue;
     ctx.save();

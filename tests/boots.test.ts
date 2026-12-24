@@ -21,7 +21,7 @@ test('Hayun sells boots; they stack with one Starter, update walking and HUD and
  const eng:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,
  {onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
  try{
-  eng.startDevMode();const s=eng.state;const base=getChampionMoveSpeed(s.getChampion());s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.gold=2000;s.save.level=2;
+  eng.startDevMode();const s=eng.state;s.save.ioniaGearStored={};const base=getChampionMoveSpeed(s.getChampion());s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.gold=2000;s.save.level=2;
   const place=(id:string)=>{const npc=REGIONS.ionia_village.npcs.find(n=>n.id===id)!;Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});};
   place('merchant_hayun');assert.equal(eng.buyIoniaGear('boots').ok,false);assert.equal(s.save.gold,2000);
   s.save.level=3;place('merchant_shen');assert.equal(eng.buyIoniaGear('boots').ok,false);

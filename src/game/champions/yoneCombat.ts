@@ -17,6 +17,7 @@ import {
 } from '../worldData';
 import {
   YONE_MOVES,
+  yoneBasicStrikeDamage,
   YONE_E_ECHO_RATIO,
   YONE_E_UNTARGETABLE_SECONDS,
   YONE_Q3_DASH,
@@ -291,8 +292,10 @@ function applyYoneStrike(ctx: GameEngineContext, action: YoneAction, strike: Non
   const lineAttack = action.kind === 'q3' || action.kind === 'r';
   const x = (lineAttack ? action.x : p.x) + p.w / 2;
   const y = (lineAttack ? action.y : p.y) + p.h / 2;
-  const baseDmg = computeChampionStats(ctx.save.level, ctx.getChampion(), ctx.save.ioniaGear,ctx.save.darkSealStacks).attack;
-  const damage = baseDmg * strike.multiplier;
+  const stats = computeChampionStats(ctx.save.level, ctx.getChampion(), ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
+  const damage = action.kind==='slashLeft'||action.kind==='slashRight'
+    ? yoneBasicStrikeDamage(stats.attack,stats.magicPower,action.kind==='slashRight',strike.multiplier)
+    : stats.attack * strike.multiplier;
   const hitType = action.kind === 'slashLeft' || action.kind === 'slashRight' ? 'basic' : 'skill';
   let hits = 0;
   const rTargets: EnemyEntity[] = [];

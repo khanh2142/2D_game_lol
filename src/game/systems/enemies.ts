@@ -317,7 +317,7 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
 
   if (e.attackType === 'ranged' || e.attackType === 'summon') {
     const count = e.isBoss ? 3 : 1;
-    const isSkillProj = e.isBoss || e.kind === 'noxus_cannoneer' || e.kind === 'sun_mage' || e.kind==='falls_channeler';
+    const isSkillProj = e.isBoss || e.kind === 'noxus_cannoneer' || e.kind === 'sun_mage' || e.kind==='falls_channeler' || e.kind==='targon_moon_wisp';
     for (let i = 0; i < count; i++) {
       const angleBase = Math.atan2(py - ey, px - ex);
       const angle = angleBase + (i - (count - 1) / 2) * 0.22;

@@ -6,12 +6,23 @@ export const IONIA_GEAR = {
   doran: { title: 'Khiên Doran', cost: 450, slot: 'starter', attack: 0, defense: 3, merchant: 'merchant_shen', icon: '/assets/items/doran-shield.png', minLevel: 3 },
   boots: { title: 'Giày thường', cost: 400, slot: 'boots', attack: 0, defense: 0, moveSpeed: 10, merchant: 'merchant_hayun', icon: '/assets/items/boots.png', minLevel: 3 },
   bootsGlutton: { title: 'Giày Phàm Ăn', cost: 1400, slot: 'boots', attack: 0, defense: 0, moveSpeed: 25, merchant: 'merchant_hayun', icon: '/assets/items/boots-glutton.png', minLevel: 10 },
-  bootsInsight: { title: 'Giày Khai Sáng', cost: 1400, slot: 'boots', attack: 0, defense: 0, moveSpeed: 25, merchant: 'merchant_hayun', icon: '/assets/items/boots-insight.png', minLevel: 10 },
+  bootsInsight: { skillHaste: 5, title: 'Giày Khai Sáng', cost: 1400, slot: 'boots', attack: 0, defense: 0, moveSpeed: 25, merchant: 'merchant_hayun', icon: '/assets/items/boots-insight.png', minLevel: 10 },
   bootsAgility: { title: 'Giày Nhanh Nhẹn', cost: 1400, slot: 'boots', attack: 0, defense: 0, moveSpeed: 25, merchant: 'merchant_hayun', icon: '/assets/items/boots-agility.png', minLevel: 10 },
   bootsImmortal: { title: 'Giày Bất Tử', cost: 1400, slot: 'boots', attack: 0, defense: 0, moveSpeed: 25, merchant: 'merchant_hayun', icon: '/assets/items/boots-immortal.png', minLevel: 10 },
   bootsSilver: { title: 'Giày Bạc', cost: 1400, slot: 'boots', attack: 0, defense: 0, moveSpeed: 30, merchant: 'merchant_hayun', icon: '/assets/items/boots-silver.png', minLevel: 10 },
   scythe: { title: 'Lưỡi hái', cost: 650, slot: 'advanced', attack: 15, defense: 0, merchant: 'merchant_irelia', icon: '/assets/items/scythe.png', minLevel: 10, monsterGold: 4, bossGold: 12 },
   darkSeal: { title: 'Phong ấn hắc ám', cost: 650, slot: 'advanced', attack: 0, defense: 0, magicPower: 15, maxHp: 50, merchant: 'merchant_arelia', icon: '/assets/items/dark-seal.png', minLevel: 10 },
+  oldBook: { title: 'Sách Cũ', cost: 600, slot: 'oldBook', attack: 0, defense: 0, magicPower: 20, merchant: 'merchant_arelia', icon: '/assets/items/old-book.png', minLevel: 10 },
+  demonBook: { skillHaste: 5, title: 'Sách Quỷ', cost: 3600, slot: 'demonBook', attack: 0, defense: 0, magicPower: 60, merchant: 'merchant_arelia', icon: '/assets/items/demon-book.png', minLevel: 10 },
+  silkArmor: { title: 'Giáp Lụa', cost: 600, slot: 'silkArmor', attack: 0, defense: 0, armor: 15, merchant: 'merchant_shen', icon: '/assets/items/silk-armor.png', minLevel: 10 },
+  clothRobe: { title: 'Áo Vải', cost: 600, slot: 'clothRobe', attack: 0, defense: 0, magicResist: 15, merchant: 'merchant_shen', icon: '/assets/items/cloth-robe.png', minLevel: 10 },
+  chainVest: { title: 'Giáp Lưới', cost: 2400, slot: 'chainVest', attack: 0, defense: 0, armor: 40, merchant: 'merchant_shen', icon: '/assets/items/chain-vest.png', minLevel: 15 },
+  silverCloak: { title: 'Áo Choàng Bạc', cost: 2400, slot: 'silverCloak', attack: 0, defense: 0, magicResist: 40, merchant: 'merchant_shen', icon: '/assets/items/silver-cloak.png', minLevel: 15 },
+  mejai: { skillHaste: 10, title: 'Sách Chiêu Hồn Mejai', cost: 6000, slot: 'mejai', attack: 0, defense: 0, magicPower: 100, maxHp: 200, merchant: 'merchant_arelia', icon: '/assets/items/mejai.png', minLevel: 20 },
+  longSword: { title: 'Kiếm Dài', cost: 600, slot: 'longSword', attack: 15, defense: 0, merchant: 'merchant_irelia', icon: '/assets/items/long-sword.png', minLevel: 10 },
+  eclipse: { title: 'Nguyệt Đao', cost: 5200, slot: 'eclipse', attack: 80, defense: 0, maxHp: 250, skillHaste: 15, merchant: 'merchant_irelia', icon: '/assets/items/eclipse.png', minLevel: 20 },
+  guardianSword: { title: 'Kiếm Vệ Quân', cost: 1300, slot: 'guardianSword', attack: 35, defense: 0, maxHp: 100, skillHaste: 10, merchant: 'merchant_irelia', icon: '/assets/items/guardian-sword.png', minLevel: 15 },
+  knightsVow: { title: 'Lời Thề Hiệp Sĩ', cost: 6950, slot: 'knightsVow', attack: 0, defense: 60, maxHp: 300, merchant: 'merchant_shen', icon: '/assets/items/knights-vow.png', minLevel: 20 },
   doranHelmet: { title: 'Mũ Doran', cost: 650, slot: 'advanced', attack: 0, defense: 10, maxHp: 100, merchant: 'merchant_shen', icon: '/assets/items/doran-helmet.png', minLevel: 10 },
 } as const;
 export type IoniaGear = keyof typeof IONIA_GEAR;
@@ -20,51 +31,126 @@ export type UpgradedBoots=typeof UPGRADED_BOOTS[number];
 export function isUpgradedBoots(id:IoniaGear):id is UpgradedBoots{return (UPGRADED_BOOTS as readonly string[]).includes(id);}
 export const BOOTS_UPGRADE_COST=1000;
 export function ownsBasicBoots(s:Pick<PlayerSaveData,'ioniaGear'|'ioniaGearStored'>):boolean{return !!(s.ioniaGear?.boots||s.ioniaGearStored?.boots);}
-export function gearPurchasePrice(id:IoniaGear,s:Pick<PlayerSaveData,'ioniaGear'|'ioniaGearStored'>):number{return isUpgradedBoots(id)&&ownsBasicBoots(s)?BOOTS_UPGRADE_COST:IONIA_GEAR[id].cost;}
+export function gearPurchasePrice(id:IoniaGear,s:Pick<PlayerSaveData,'ioniaGear'|'ioniaGearStored'>):number{return getGearCraftPlan(id,s)?.gold??(isUpgradedBoots(id)&&ownsBasicBoots(s)?BOOTS_UPGRADE_COST:IONIA_GEAR[id].cost);}
 export const IONIA_GEAR_IDS = Object.keys(IONIA_GEAR) as IoniaGear[];
 export type IoniaGearSlot = typeof IONIA_GEAR[IoniaGear]['slot'];
-export const IONIA_GEAR_SLOT_LABELS:Record<IoniaGearSlot,string>={starter:'Starter',boots:'Giày',advanced:'T2'};
+export const IONIA_GEAR_SLOT_LABELS:Record<IoniaGearSlot,string>={starter:'Starter',boots:'Giày',advanced:'T2',oldBook:'Ô thường',demonBook:'Ô thường',silkArmor:'Ô thường',clothRobe:'Ô thường',chainVest:'Ô thường',silverCloak:'Ô thường',mejai:'Mejai',knightsVow:'Lời Thề Hiệp Sĩ',guardianSword:'Kiếm Vệ Quân',longSword:'Ô thường',eclipse:'Nguyệt Đao'};
 export const IONIA_EQUIPMENT_CAPACITY=6;
 export const IONIA_GEAR_SLOTS=[...new Set(IONIA_GEAR_IDS.map(id=>IONIA_GEAR[id].slot))];
-type GearLoadout=Pick<PlayerSaveData,'ioniaGear'|'ioniaGearStored'|'darkSealStacks'>;
+type GearLoadout=Pick<PlayerSaveData,'ioniaGear'|'ioniaGearStored'|'darkSealStacks'|'mejaiStacks'>;
+export type StackableGear='longSword'|'oldBook'|'demonBook'|'silkArmor'|'clothRobe'|'chainVest'|'silverCloak';
+export const DEMON_BOOK_RECIPE=6;
+export const MEJAI_UPGRADE_COST=1750;
+export const MEJAI_MAX_STACKS=25;
+export function sanitizeMejaiStacks(value:unknown):number{return typeof value==='number'&&Number.isFinite(value)?Math.max(0,Math.min(MEJAI_MAX_STACKS,Math.floor(value))):0;}
+export function grantMejaiKill(s:GearLoadout):number{if(!isIoniaGearEquipped(s.ioniaGear,'mejai'))return 0;const before=sanitizeMejaiStacks(s.mejaiStacks);s.mejaiStacks=Math.min(MEJAI_MAX_STACKS,before+1);return (s.mejaiStacks-before)*3;}
+export function halveMejaiStacks(s:GearLoadout):boolean{const before=sanitizeMejaiStacks(s.mejaiStacks);if(!before)return false;s.mejaiStacks=Math.floor(before/2);return true;}
+export function isStackableGear(id:IoniaGear):id is StackableGear{return id==='longSword'||id==='oldBook'||id==='demonBook'||id==='silkArmor'||id==='clothRobe'||id==='chainVest'||id==='silverCloak';}
+export function gearCount(owned:GearLoadout['ioniaGear'],id:IoniaGear):number{
+  const raw=owned?.[id];
+  if(raw===true)return 1;
+  return isStackableGear(id)&&typeof raw==='number'&&Number.isSafeInteger(raw)&&raw>0?Math.min(raw,Number.MAX_SAFE_INTEGER-6):0;
+}
+export function ownedGearCount(s:GearLoadout,id:IoniaGear):number{
+  return isStackableGear(id)?gearCount(s.ioniaGear,id)+gearCount(s.ioniaGearStored,id):Number(gearCount(s.ioniaGear,id)>0||gearCount(s.ioniaGearStored,id)>0);
+}
+/** Same recipe data drives the store quote, atomic consumption, and tooltip. */
+export type GearRecipe={materials:readonly {id:StackableGear|'darkSeal'|'doranHelmet'|'guardianSword';count:number}[];gold:number};
+export const GEAR_RECIPES:Partial<Record<IoniaGear,GearRecipe>>={
+  demonBook:{materials:[{id:'oldBook',count:DEMON_BOOK_RECIPE}],gold:0},
+  mejai:{materials:[{id:'demonBook',count:1},{id:'darkSeal',count:1}],gold:MEJAI_UPGRADE_COST},
+  chainVest:{materials:[{id:'silkArmor',count:4}],gold:0},
+  silverCloak:{materials:[{id:'clothRobe',count:4}],gold:0},
+  eclipse:{materials:[{id:'guardianSword',count:1},{id:'longSword',count:4}],gold:1500},
+  knightsVow:{materials:[{id:'doranHelmet',count:1},{id:'chainVest',count:1},{id:'silverCloak',count:1}],gold:1500},
+};
+export function getGearCraftPlan(id:IoniaGear,s:GearLoadout):{consume:Partial<Record<StackableGear|'darkSeal'|'doranHelmet'|'guardianSword',number>>;gold:number}|undefined{
+  if(!GEAR_RECIPES[id])return;
+  const consume:Partial<Record<StackableGear|'darkSeal'|'doranHelmet'|'guardianSword',number>>={};
+  let gold=0;
+  const plan=(target:IoniaGear,count:number)=>{
+    const recipe=GEAR_RECIPES[target];
+    if(!recipe){gold+=IONIA_GEAR[target].cost*count;return;}
+    gold+=recipe.gold*count;
+    for(const material of recipe.materials){
+      const required=material.count*count,available=Math.max(0,ownedGearCount(s,material.id)-(consume[material.id]??0)),used=Math.min(required,available);
+      if(used)consume[material.id]=(consume[material.id]??0)+used;
+      if(required>used)plan(material.id,required-used);
+    }
+  };
+  plan(id,1);return {consume,gold};
+}
+export function setStackableCount(s:GearLoadout,id:StackableGear,where:'ioniaGear'|'ioniaGearStored',count:number):void{
+  s[where]={...s[where],[id]:Math.max(0,Math.min(Number.MAX_SAFE_INTEGER-6,count))};
+}
 export function equippedGearInSlot(owned:GearLoadout['ioniaGear'],slot:IoniaGearSlot):IoniaGear|undefined {
-  return IONIA_GEAR_IDS.find(id=>IONIA_GEAR[id].slot===slot&&owned?.[id]===true);
+  return IONIA_GEAR_IDS.find(id=>IONIA_GEAR[id].slot===slot&&gearCount(owned,id)>0);
 }
-export function equippedGearCount(owned:GearLoadout['ioniaGear']):number {
-  return IONIA_GEAR_SLOTS.filter(slot=>equippedGearInSlot(owned,slot)!==undefined).length;
+export function equippedGearIds(owned:GearLoadout['ioniaGear']):IoniaGear[]{
+  return IONIA_GEAR_SLOTS.flatMap(slot=>{
+    const id=equippedGearInSlot(owned,slot);
+    return id?Array.from({length:isStackableGear(id)?Math.min(5,gearCount(owned,id)):1},()=>id):[];
+  });
 }
+export function equippedGearCount(owned:GearLoadout['ioniaGear']):number {return equippedGearIds(owned).length;}
 export function canEquipIoniaGear(owned:GearLoadout['ioniaGear'],id:IoniaGear):boolean{
   const slot=IONIA_GEAR[id].slot;
-  if(slot==='boots'||equippedGearInSlot(owned,slot))return true;
-  return IONIA_GEAR_SLOTS.filter(s=>s!=='boots'&&equippedGearInSlot(owned,s)!==undefined).length<IONIA_EQUIPMENT_CAPACITY-1;
+  if(slot==='boots'||(!isStackableGear(id)&&equippedGearInSlot(owned,slot)))return true;
+  return equippedGearIds(owned).filter(i=>IONIA_GEAR[i].slot!=='boots').length<IONIA_EQUIPMENT_CAPACITY-1;
 }
 export function equipmentDisplaySlots(owned:GearLoadout['ioniaGear']):(IoniaGearSlot|undefined)[]{
-  // Five general slots and a permanently reserved shoe slot.
-  const active=IONIA_GEAR_SLOTS.filter(slot=>slot!=='boots'&&equippedGearInSlot(owned,slot)!==undefined);
+  const active=equippedGearIds(owned).filter(id=>IONIA_GEAR[id].slot!=='boots').map(id=>IONIA_GEAR[id].slot);
   return [...Array.from({length:IONIA_EQUIPMENT_CAPACITY-1},(_,i)=>active[i]),'boots'];
 }
 export function isIoniaGearEquipped(owned:GearLoadout['ioniaGear'],id:IoniaGear):boolean {
   return equippedGearInSlot(owned,IONIA_GEAR[id].slot)===id;
 }
-/** Migrate older saves with multiple equipped items into one slot per category, retaining all ownership. */
+/** Old unique gear stays boolean; legacy book flags migrate to one copy. */
 export function normalizeIoniaGearLoadout(s:GearLoadout):void {
   if(!s.ioniaGear?.darkSeal&&!s.ioniaGearStored?.darkSeal)delete s.darkSealStacks;
   else s.darkSealStacks=sanitizeDarkSealStacks(s.darkSealStacks);
+  if(!ownedGearCount(s,'mejai'))delete s.mejaiStacks;else s.mejaiStacks=sanitizeMejaiStacks(s.mejaiStacks);
   if(!s.ioniaGear&&!s.ioniaGearStored)return;
   const equipped={...s.ioniaGear},stored={...s.ioniaGearStored};
-  const used=new Set<IoniaGearSlot>();
-  for(const id of IONIA_GEAR_IDS){
-    if(!equipped[id])continue;
+  const used=new Set<IoniaGearSlot>();let general=0;
+  for(const id of IONIA_GEAR_IDS.filter(id=>!isStackableGear(id))){
     const slot=IONIA_GEAR[id].slot;
-    if(used.has(slot)||(slot!=='boots'&&[...used].filter(s=>s!=='boots').length>=IONIA_EQUIPMENT_CAPACITY-1)){equipped[id]=false;stored[id]=true;}
-    else{used.add(slot);stored[id]=false;}
+    if(equipped[id]!==undefined)equipped[id]=equipped[id]===true;if(stored[id]!==undefined)stored[id]=stored[id]===true;
+    if(!equipped[id])continue;
+    if(used.has(slot)||(slot!=='boots'&&general>=5)){equipped[id]=false;stored[id]=true;}
+    else{used.add(slot);stored[id]=false;if(slot!=='boots')general++;}
+  }
+  for(const id of ['oldBook','demonBook','silkArmor','clothRobe','chainVest','silverCloak','longSword'] as const){
+    if(equipped[id]===undefined&&stored[id]===undefined)continue;
+    const count=gearCount(equipped,id),bag=gearCount(stored,id),keep=Math.min(count,Math.max(0,5-general));
+    equipped[id]=keep;stored[id]=Math.min(Number.MAX_SAFE_INTEGER-6,bag+count-keep);general+=keep;
   }
   s.ioniaGear=equipped;s.ioniaGearStored=stored;
 }
-/** Purchase/explicit equip replaces the same slot only; prior item returns to the bag. */
+/** Remove copies from the bag first, consuming equipped copies only if needed. */
+export function removeStackableCopies(s:GearLoadout,id:StackableGear,count:number):boolean{
+  if(!Number.isSafeInteger(count)||count<1||ownedGearCount(s,id)<count)return false;
+  const fromBag=Math.min(count,gearCount(s.ioniaGearStored,id));
+  setStackableCount(s,id,'ioniaGearStored',gearCount(s.ioniaGearStored,id)-fromBag);
+  setStackableCount(s,id,'ioniaGear',gearCount(s.ioniaGear,id)-(count-fromBag));
+  return true;
+}
+export function addStackableCopy(s:GearLoadout,id:StackableGear,autoEquip:boolean):boolean{
+  if(ownedGearCount(s,id)>=Number.MAX_SAFE_INTEGER-6)return false;
+  const where=autoEquip&&canEquipIoniaGear(s.ioniaGear,id)?'ioniaGear':'ioniaGearStored';
+  setStackableCount(s,id,where,gearCount(s[where],id)+1);
+  return true;
+}
+/** Purchase/explicit equip replaces the same slot only; books occupy independent slots. */
 export function equipIoniaGear(s:GearLoadout,id:IoniaGear):IoniaGear|undefined {
   normalizeIoniaGearLoadout(s);
   if(!canEquipIoniaGear(s.ioniaGear,id))return undefined;
+  if(isStackableGear(id)){
+    if(!gearCount(s.ioniaGearStored,id))return undefined;
+    setStackableCount(s,id,'ioniaGearStored',gearCount(s.ioniaGearStored,id)-1);
+    setStackableCount(s,id,'ioniaGear',gearCount(s.ioniaGear,id)+1);
+    return undefined;
+  }
   const slot=IONIA_GEAR[id].slot,previous=equippedGearInSlot(s.ioniaGear,slot);
   if(previous&&previous!==id){
     s.ioniaGear={...s.ioniaGear,[previous]:false};
@@ -104,14 +190,25 @@ export function getGearDescription(id:IoniaGear):string {
     case 'doranRing':return DORAN_RING_DESCRIPTION;
     case 'boots':return BOOTS_DESCRIPTION;
     case 'bootsImmortal':return '+25 Tốc độ di chuyển · +3% hút máu toàn phần; hạ địch thêm 2% trong 2,5 giây, chỉ làm mới thời gian. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
-    case 'bootsInsight':return '+25 Tốc độ di chuyển · giảm 5% hồi chiêu Q/W/E/R; giảm 5% lượng vàng rơi khi tử vong. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
+    case 'bootsInsight':return '+25 Tốc độ di chuyển · +5 điểm hồi kỹ năng; giảm 5% lượng vàng rơi khi tử vong. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
     case 'bootsAgility':return '+25 Tốc độ di chuyển · +22,5% kháng hiệu ứng (giảm thời gian choáng, trói, làm chậm; không giảm hất tung). Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
     case 'bootsGlutton':return '+25 Tốc độ di chuyển · kỹ năng +5% sát thương lên unit thường, +6% lên boss; hạ unit/boss thêm 2%/4% sát thương kỹ năng trong 2,5 giây, không cộng dồn. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
     case 'bootsSilver':return '+30 Tốc độ di chuyển · +8% độ cao nhảy. Nâng từ Giày thường: 1.000 vàng; mua thẳng: 1.400 vàng.';
 
     case 'scythe':return SCYTHE_DESCRIPTION;
     case 'darkSeal':return DARK_SEAL_DESCRIPTION;
+    case 'oldBook':return '+20 SMPT mỗi cuốn. Chiếm 1 ô thường, được đeo nhiều cuốn. Không hiệu ứng.';
+    case 'demonBook':return '+60 SMPT · +5 điểm hồi kỹ năng mỗi cuốn. Ghép 6 Sách Cũ, không tốn thêm vàng. Chiếm 1 ô thường; không nội tại.';
     case 'doranHelmet':return DORAN_HELMET_DESCRIPTION;
+    case 'silkArmor':return '+15 Giáp mỗi món. Chiếm 1 ô thường, được trang bị nhiều bản. Không nội tại.';
+    case 'clothRobe':return '+15 Kháng phép mỗi món. Chiếm 1 ô thường, được trang bị nhiều bản. Không nội tại.';
+    case 'chainVest':return '+40 Giáp mỗi món. Ghép 4 Giáp Lụa; không phí thêm. Chiếm 1 ô thường, được đeo nhiều bản.';
+    case 'silverCloak':return '+40 Kháng phép mỗi món. Ghép 4 Áo Vải; không phí thêm. Chiếm 1 ô thường, được đeo nhiều bản.';
+    case 'longSword':return '+15 Công kích mỗi món. Không nội tại; đeo nhiều món nếu còn ô.';
+    case 'eclipse':return '+80 Công kích · +250 HP · +15 điểm hồi kỹ năng. Gây sát thương vật lý lên địch (bù nhìn chỉ trong Dev): khiên 6% HP tối đa trong 2 giây, hồi 7 giây, không cộng dồn. Chỉ trang bị một cái.';
+    case 'guardianSword':return '+35 Công kích · +100 HP · +10 điểm hồi kỹ năng. Chỉ trang bị một cái; không nội tại.';
+    case 'knightsVow':return '+300 HP · +60 Giáp · +60 Kháng phép. Khi mất HP thực sự do địch, hồi 3 HP/s; từ 30% HP trở xuống hồi 8 HP/s. Kéo dài 5 giây kể từ lần nhận đòn gần nhất; chỉ hồi khi đã gây sát thương lên địch trong 3 giây vừa qua. Không cộng dồn. Chỉ trang bị 1 cái. Ghép Mũ Doran + Giáp Lưới + Áo Choàng Bạc + 1.500 vàng.';
+    case 'mejai':return '+100 SMPT · +200 HP · +10 điểm hồi kỹ năng. Vinh quang: mỗi quái/boss +1 stack (+3 SMPT), tối đa 25. Chết mất nửa stack. Chỉ đeo một cuốn. Ghép 1 Sách Quỷ + 1 Phong ấn hắc ám + 1.750 vàng.';
   }
 }
 export function getEquippedMoveSpeedBonus(owned?:PlayerSaveData['ioniaGear']):number {
@@ -135,10 +232,14 @@ export function scytheKillGold(owned:PlayerSaveData['ioniaGear'],boss:boolean,pl
   return Math.max(1,Math.floor((boss?IONIA_GEAR.scythe.bossGold:IONIA_GEAR.scythe.monsterGold)*tier/4));
 }
 
-export function ioniaGearBonus(owned?: PlayerSaveData['ioniaGear'],darkSealStacks=0) {
+export function ioniaGearBonus(owned?: PlayerSaveData['ioniaGear'],darkSealStacks=0,mejaiStacks=0) {
   const sealEquipped=isIoniaGearEquipped(owned,'darkSeal');
   const helmetEquipped=isIoniaGearEquipped(owned,'doranHelmet');
-  return { attack: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.attack : 0)+(isIoniaGearEquipped(owned,'scythe')?IONIA_GEAR.scythe.attack:0), defense: (isIoniaGearEquipped(owned,'doran') ? IONIA_GEAR.doran.defense : 0)+(helmetEquipped?IONIA_GEAR.doranHelmet.defense:0), magicPower: (isIoniaGearEquipped(owned,'doranRing') ? IONIA_GEAR.doranRing.magicPower : 0)+(sealEquipped?IONIA_GEAR.darkSeal.magicPower+sanitizeDarkSealStacks(darkSealStacks)/2:0), maxHp:(sealEquipped?IONIA_GEAR.darkSeal.maxHp:0)+(helmetEquipped?IONIA_GEAR.doranHelmet.maxHp:0), omnivamp: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.omnivamp : 0)+(isIoniaGearEquipped(owned,'bootsImmortal')?.03:0) };
+  return { armor:Math.min(5,gearCount(owned,'silkArmor'))*IONIA_GEAR.silkArmor.armor+Math.min(5,gearCount(owned,'chainVest'))*IONIA_GEAR.chainVest.armor, magicResist:Math.min(5,gearCount(owned,'clothRobe'))*IONIA_GEAR.clothRobe.magicResist+Math.min(5,gearCount(owned,'silverCloak'))*IONIA_GEAR.silverCloak.magicResist, attack: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.attack : 0)+(isIoniaGearEquipped(owned,'scythe')?IONIA_GEAR.scythe.attack:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.attack:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.attack:0)+Math.min(5,gearCount(owned,'longSword'))*IONIA_GEAR.longSword.attack, defense: (isIoniaGearEquipped(owned,'doran') ? IONIA_GEAR.doran.defense : 0)+(helmetEquipped?IONIA_GEAR.doranHelmet.defense:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.defense:0), magicPower: (isIoniaGearEquipped(owned,'doranRing') ? IONIA_GEAR.doranRing.magicPower : 0)+(sealEquipped?IONIA_GEAR.darkSeal.magicPower+sanitizeDarkSealStacks(darkSealStacks)/2:0)+Math.min(5,gearCount(owned,'oldBook'))*IONIA_GEAR.oldBook.magicPower+Math.min(5,gearCount(owned,'demonBook'))*IONIA_GEAR.demonBook.magicPower+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.magicPower+3*sanitizeMejaiStacks(mejaiStacks):0), maxHp:(sealEquipped?IONIA_GEAR.darkSeal.maxHp:0)+(helmetEquipped?IONIA_GEAR.doranHelmet.maxHp:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.maxHp:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.maxHp:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.maxHp:0)+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.maxHp:0), omnivamp: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.omnivamp : 0)+(isIoniaGearEquipped(owned,'bootsImmortal')?.03:0) };
+}
+
+export function ioniaGearResistance(gear:PlayerSaveData['ioniaGear'],kind:'physical'|'magic'|'true'):number{
+  if(kind==='true')return 0;const bonus=ioniaGearBonus(gear);return bonus.defense+(kind==='magic'?bonus.magicResist:bonus.armor);
 }
 
 /** Omnivamp uses resolved damage after mitigation, before shield and HP caps. */

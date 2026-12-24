@@ -1,3 +1,4 @@
+import {eclipseShield} from './eclipse';
 import {drawMonsterModel} from './monsterModels';
 import { resourceStyle } from './combatResource';
 import { drawIreliaMark } from './ireliaMarkVisual';
@@ -250,7 +251,7 @@ export function drawEnemy(
     const hp = e.dummyHealth
       ? e.dummyHealth.hp / e.dummyHealth.maxHp
       : Math.max(0, Math.min(1, e.hp / e.maxHp));
-    const shield = Math.max(0, Math.min(1, (e.bot?.shield ?? 0) / e.maxHp));
+    const shield = Math.max(0, Math.min(1, ((e.bot?.shield ?? 0)+eclipseShield(e.bot?.devGear?.gear,e.bot?.devGear?.eclipse,time)) / e.maxHp));
     let health = enemyHealthTweens.get(e);
     if (!health) {
       health = { hp: { from: hp, to: hp, startAt: time }, shield: { from: shield, to: shield, startAt: time } };

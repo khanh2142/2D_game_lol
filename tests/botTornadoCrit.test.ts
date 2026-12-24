@@ -7,7 +7,7 @@ import { updateTornadoes } from '../src/game/systems/projectiles';
 test('bot tornado rolls caster crit chance and keeps knock-up whatever the roll', () => {
  const originalRandom=Math.random;
  try {
-  for(const [level,roll,damage] of [[1,.06,173],[30,.10,233],[30,.13,173]] as const) {
+  for(const [level,roll,damage] of [[1,.06,145],[30,.10,189],[30,.13,145]] as const) {
    Math.random=()=>roll;
    const bot=createChampionBot('yasuo',level);
    const player={x:80,y:110,w:38,h:68,hp:1000,maxHp:1000,invulnTimer:0};

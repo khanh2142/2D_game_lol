@@ -7,14 +7,14 @@ import { BOT_MOVES } from '../src/game/championBot';
 import { YONE_MOVES } from '../src/game/yone';
 import { CHAMPION_BASE_STATS } from '../src/game/worldData';
 
-test('Dev Yone player R deals 296 on the dummy and 269 to an unshielded level 30 Yasuo', () => {
+test('Dev Yone player R deals 296 on the dummy and 215 to an unshielded level 30 Yasuo', () => {
  const previousWindow=(globalThis as any).window, previousImage=(globalThis as any).Image;
  const muted=soundFX.isMuted(), noop=()=>{};
  const canvas={clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})};
  Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop},Image:class {}});
  soundFX.setMuted(true);
  try {
-  for(const [kind,shield,expected] of [['dummy',false,296],['yasuo_bot',false,269],['yasuo_bot',true,202]] as const){
+  for(const [kind,shield,expected] of [['dummy',false,296],['yasuo_bot',false,215],['yasuo_bot',true,148]] as const){
    const engine:any=new YasuoGameEngine(canvas as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
    try {
     engine.startDevMode();engine.selectDevUnit('yone');engine.selectDevUnit(kind);

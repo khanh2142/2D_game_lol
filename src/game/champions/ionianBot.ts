@@ -62,14 +62,13 @@ export const DEV_IONIAN_BOT_POLICIES: Readonly<typeof BASE_IONIAN_BOT_POLICIES> 
 export const CHALLENGE_IONIAN_BOT_POLICIES: Readonly<typeof BASE_IONIAN_BOT_POLICIES> = {
   karma: { ...DEV_IONIAN_BOT_POLICIES.karma, nearSkill: 140 },
   shen: DEV_IONIAN_BOT_POLICIES.shen,
-  irelia: { ...DEV_IONIAN_BOT_POLICIES.irelia, think: .08, nearSkill: 42, smartWindows: true, holdWForThreat: true, ireliaCombo:true },
+  irelia: { ...DEV_IONIAN_BOT_POLICIES.irelia, approach:64, think: .095, nearSkill: 42, smartWindows: true, holdWForThreat: true, ireliaCombo:true },
 };
-// Irelia can pressure Yone's long recovery windows with faster decisions and
-// predicted E cuts. Independent seeds improved this matchup; retain the old
-// policy against all other champions (especially Yasuo).
+// Two independent offline holdouts (320 paired Dev duels, v0.2.5) favored
+// the new common policy including the Yone matchup. Keep the named Dev
+// branch for compatibility; Campaign still uses BASE_IONIAN_BOT_POLICIES.
 export const IRELIA_VS_YONE_POLICY: Readonly<IonianBotPolicy> = {
-  ...CHALLENGE_IONIAN_BOT_POLICIES.irelia, approach:50, think:.035, prioritizeGapClose:true,
-  nearSkill:25, smartWindows:false, holdWForThreat:true, ireliaCombo:true, predictCut:true,
+  ...CHALLENGE_IONIAN_BOT_POLICIES.irelia,
 };
 export function getIonianBotPolicy(champ:PlayableIonianAlly,opponent:string,dev:boolean):Readonly<IonianBotPolicy>{
   if(dev&&champ==='irelia'&&opponent==='yone')return IRELIA_VS_YONE_POLICY;

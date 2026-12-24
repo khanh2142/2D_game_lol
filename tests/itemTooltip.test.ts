@@ -11,7 +11,7 @@ const hud={gold:1300,level:10,champion:'yasuo',hpPotions:3,manaPotions:2,trialCa
 
 test('Every shop buy icon has full tooltip text with current price and actual requirements',()=>{
  const html=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'NPC_MERCHANT'} as any));
- for(const id of ['hp','mp','doranRing','darkSeal'])assert.match(html,new RegExp('data-item-tooltip="'+id+'"'));
+ for(const id of ['hp','mp','doranRing','darkSeal','oldBook','demonBook','mejai'])assert.match(html,new RegExp('data-item-tooltip="'+id+'"'));
  assert.match(html,/Hồi 13% HP tối đa/);assert.match(html,/Giá mua: 85 vàng/);
  assert.match(html,/Hồi 14% MP tối đa/);assert.match(html,/Giá mua: 80 vàng/);
  assert.match(html,/Yêu cầu Lv10/);assert.match(html,/Giá mua: 650 vàng/);
@@ -31,4 +31,21 @@ test('Tooltip layout stays within narrow viewport and flips above/below the anch
  assert.deepEqual(itemTooltipPosition(a,320,640,240,120),{left:8,top:60});
  const b={left:280,right:320,top:560,bottom:600};
  assert.deepEqual(itemTooltipPosition(b,320,640,240,120),{left:72,top:432});
+});
+
+test('shop shows direct-buy gold for available materials and recipes show names, icons, quantities and gold',async()=>{
+ const {getItemRecipe,ItemRecipeDetails}=await import('../src/components/ItemTooltip');
+ const {renderToStaticMarkup}=await import('react-dom/server');
+ const {createElement}=await import('react');
+ const demon=getItemRecipe('demonBook')!,mejai=getItemRecipe('mejai')!,boots=getItemRecipe('bootsInsight')!;
+ assert.equal(demon.only,false);assert.equal(mejai.only,false);assert.equal(boots.only,false);
+ assert.deepEqual(demon.materials,[{id:'oldBook',count:6}]);assert.equal(mejai.gold,1750);
+ const recipe=renderToStaticMarkup(createElement(ItemRecipeDetails,{recipe:mejai}));
+ assert.match(recipe,/demon-book.png/);assert.match(recipe,/dark-seal.png/);assert.match(recipe,/1.750/);
+ assert.match(recipe,/data-recipe-item="demonBook"/);assert.match(recipe,/data-recipe-item="darkSeal"/);
+ const {GameModals}=await import('../src/components/GameModals');
+ const html=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'NPC_MERCHANT'} as any));
+ const slot=(id:string)=>html.match(new RegExp('<button[^>]*data-shop-item="'+id+'"[^>]*>.*?</button>'))?.[0]??'';
+ assert.ok(slot('oldBook'));assert.match(slot('oldBook'),/money_icon.svg/);
+ for(const id of ['demonBook','mejai']){assert.ok(slot(id));assert.match(slot(id),/money_icon.svg/);}
 });

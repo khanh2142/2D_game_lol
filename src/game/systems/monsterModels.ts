@@ -19,9 +19,13 @@ export const MONSTER_MODEL_SPECS = {
   sun_mage: { anchor: .47, scale: 1.17 },
   boss_azir: { anchor: .49, scale: 1.16 },
 } as const satisfies Partial<Record<EnemyKind,{anchor:number;scale:number}>>;
+const TARGON_MODEL_SPECS={
+  targon_bolor:{anchor:.5,scale:1.30},targon_solar_guard:{anchor:.50,scale:1.18},targon_moon_wisp:{anchor:.50,scale:1.20},
+  targon_star_construct:{anchor:.50,scale:1.18},boss_targon_guardian:{anchor:.50,scale:1.22},
+} as const;
 export type MonsterModelKind=keyof typeof MONSTER_MODEL_SPECS;
 export function monsterModelSrc(kind:EnemyKind):string|undefined {
-  return Object.hasOwn(MONSTER_MODEL_SPECS,kind)?'/assets/monsters/'+kind+'.webp':undefined;
+  return Object.hasOwn(TARGON_MODEL_SPECS,kind)?'/assets/monsters/'+kind+'.svg':Object.hasOwn(MONSTER_MODEL_SPECS,kind)?'/assets/monsters/'+kind+'.webp':undefined;
 }
 export function sampleMonsterPose(e:Pick<EnemyEntity,'uid'|'vx'|'onGround'|'aiState'|'aiTimer'|'telegraphDuration'>,time:number){
   const running=e.onGround&&Math.abs(e.vx)>12;
@@ -35,7 +39,7 @@ export function sampleMonsterPose(e:Pick<EnemyEntity,'uid'|'vx'|'onGround'|'aiSt
 export function drawMonsterModel(ctx:CanvasRenderingContext2D,e:EnemyEntity,time:number,image?:CanvasImageSource|null):boolean {
   const src=monsterModelSrc(e.kind);
   if(!src)return false;
-  const spec=MONSTER_MODEL_SPECS[e.kind as MonsterModelKind];
+  const spec=MONSTER_MODEL_SPECS[e.kind as MonsterModelKind]??TARGON_MODEL_SPECS[e.kind as keyof typeof TARGON_MODEL_SPECS];
   if(image===undefined&&drawMonsterAnimation(ctx,e,time,spec.scale))return true;
   const model=image===undefined?getCachedImage(src):image;
   if(!model)return false;

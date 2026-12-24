@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 24/12/2026 | Bản vá đề xuất (Dev) | 🔵 **Cập nhật** | **AI bot** | Nhịp áp sát 64 px, chọn hành động mỗi 0,095 giây; chung policy đã kiểm tra cả kèo Yone. Hai holdout **91/320 → 110/320** thắng. Không đổi damage, hồi chiêu, Campaign. |
 | 23/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Hiệu ứng Cầu Gió** | Đường Q, vệt W, hai điểm E và đạn R được bù độ võng cầu; bỏ vẽ E trùng ở bot. |
 | 23/12/2026 | Bản vá | 🔵 **Cập nhật** | **AI đồng minh Cầu Gió** | Q áp sát và quay về địch; E đặt/khép dao, W gồng và đánh thường, R phóng dao theo trạng thái hình ảnh thật. |
 | 23/12/2026 | Bản vá | 🔵 **Cập nhật** | **Campaign** | NPC Irelia giao chính tuyến giữ Cổng Biên Ionia. |
