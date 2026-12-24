@@ -6,7 +6,7 @@ import {test} from 'node:test';
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
 import {REGIONS} from '../src/game/worldData';
-import {IONIA_GEAR,equippedGearInSlot,grantDarkSealKill} from '../src/game/systems/ioniaGear';
+import {IONIA_GEAR,equippedGearInSlot,grantDarkSealKill,grantMejaiKill} from '../src/game/systems/ioniaGear';
 import {shopSellPrice} from '../src/game/systems/shopResale';
 import {skillHaste,skillCooldownScale,cooldownScaleFromStats} from '../src/game/systems/bootEffects';
 import {handleEnemyDeath} from '../src/game/systems/quests';
@@ -163,6 +163,9 @@ test('Mejai consumes both materials and 1750 gold only at Lv20; stats and glory 
  s.dev.isDevMode=false;s.save.questIndex=0;s.save.exp=0;s.save.expToNext=100000000;eng.loadRegion('ionia_forest');
  const kill=(kind:EnemyKind)=>{spawnEnemyFromTemplate(s,-1,kind,300,REGIONS.ionia_forest.groundY,200,400);handleEnemyDeath(s,s.enemies.at(-1)!);};
  kill('spirit_wisp');kill('boss_yone');kill('dummy');kill('yasuo_bot');
+ assert.equal(s.save.mejaiStacks??0,0,'weak forest enemies cannot stack Mejai at level 20');
+ eng.loadRegion('shurima_ruins');
+ kill('spirit_wisp');kill('boss_yone');
  assert.equal(s.save.mejaiStacks,2);
  for(let i=0;i<30;i++)kill('spirit_wisp');
  assert.equal(s.save.mejaiStacks,25);assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+295);
@@ -238,15 +241,15 @@ test('Knight vow crafts at Shen, consumes materials atomically, unique, correct 
  assert.equal(shopSellPrice('knightsVow'),2316);
 },true));
 
-test('Guardian sword unlocks at 15, costs 1300, grants 35 AD,100 HP,10 haste once',()=>withEngine((eng,s)=>{
+test('Guardian sword unlocks at 15, costs 1500, grants 35 AD,100 HP,10 haste once',()=>withEngine((eng,s)=>{
  eng.loadRegion('ionia_village');const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
- s.player.x=npc.x-s.player.w/2;s.player.y=npc.y-s.player.h;s.save.level=14;s.save.gold=1300;
+ s.player.x=npc.x-s.player.w/2;s.player.y=npc.y-s.player.h;s.save.level=14;s.save.gold=1500;
  assert.equal(eng.buyIoniaGear('guardianSword').ok,false);
  s.save.level=15;s.recalcPlayerStats(true);const base=computeChampionStats(15,s.getChampion());
  assert.equal(eng.buyIoniaGear('guardianSword').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.guardianSword,true);
  assert.equal(s.player.maxHp,base.maxHp+100);assert.equal(buildHudSnapshot(s).attackDamage,base.attack+35);assert.equal(buildHudSnapshot(s).skillHaste,10);
- assert.equal(skillCooldownScale(s.save.ioniaGear),100/110);assert.equal(shopSellPrice('guardianSword'),433);
- s.save.gold=1300;assert.equal(eng.buyIoniaGear('guardianSword').ok,false);
+ assert.equal(skillCooldownScale(s.save.ioniaGear),100/110);assert.equal(shopSellPrice('guardianSword'),500);
+ s.save.gold=1500;assert.equal(eng.buyIoniaGear('guardianSword').ok,false);
  assert.equal(eng.actOnBag('guardianSword','unequip').ok,true);assert.equal(s.player.maxHp,base.maxHp);assert.equal(buildHudSnapshot(s).skillHaste,0);
  assert.equal(eng.actOnBag('guardianSword','equip').ok,true);assert.equal(s.player.maxHp,base.maxHp+100);
  assert.equal(eng.sellShopItem('guardianSword',1).ok,true);assert.equal(s.player.maxHp,base.maxHp);
@@ -265,11 +268,11 @@ test('Irelia sells repeatable Long Swords and Eclipse crafts atomically from own
  s.save.level=20;s.save.ioniaGear={};s.save.ioniaGearStored={};s.save.gold=2400;
  for(let i=0;i<4;i++)assert.equal(eng.buyIoniaGear('longSword').ok,true);
  assert.equal(s.save.ioniaGear.longSword,4);assert.equal(s.save.gold,0);
- s.save.gold=1300;assert.equal(eng.buyIoniaGear('guardianSword').ok,true);
+ s.save.gold=1500;assert.equal(eng.buyIoniaGear('guardianSword').ok,true);
  s.save.gold=1499;assert.equal(eng.buyIoniaGear('eclipse').ok,false);assert.equal(s.save.ioniaGear.longSword,4);assert.equal(s.save.ioniaGear.guardianSword,true);
  s.save.gold=1500;assert.equal(eng.buyIoniaGear('eclipse').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.longSword,0);assert.equal(s.save.ioniaGear.guardianSword,false);
  const base=computeChampionStats(20,s.getChampion());assert.equal(s.player.maxHp,base.maxHp+250);assert.equal(buildHudSnapshot(s).attackDamage,base.attack+80);assert.equal(buildHudSnapshot(s).skillHaste,15);
- assert.equal(shopSellPrice('eclipse'),1733);s.save.gold=5200;assert.equal(eng.buyIoniaGear('eclipse').ok,false);
+ assert.equal(shopSellPrice('eclipse'),1800);s.save.gold=5400;assert.equal(eng.buyIoniaGear('eclipse').ok,false);
  s.save.ioniaGear={};s.save.ioniaGearStored={};assert.equal(eng.buyIoniaGear('eclipse').ok,true);assert.equal(s.save.gold,0);
 },true));
 test('Eclipse player shield only physical hit, separate from champion shield, cooldown 7s',()=>withEngine((eng,s)=>{
@@ -291,3 +294,13 @@ test('Dev dummy triggers Eclipse for testing and HUD displays independent item s
  const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));assert.match(html,/data-item-shield-segment=""/);
  s.time=12;assert.equal(buildHudSnapshot(s).eclipseShield,0);
 },true));
+
+test('Mejai only stacks at a level gap of five or less; higher enemies still grant stacks',()=>{
+ const save={level:20,ioniaGear:{mejai:true},mejaiStacks:0};
+ assert.equal(grantMejaiKill(save,14),0);
+ assert.equal(grantMejaiKill(save,15),3);
+ assert.equal(grantMejaiKill(save,20),3);
+ assert.equal(grantMejaiKill(save,26),3);
+ assert.equal(grantMejaiKill(save,NaN),0);
+ assert.equal(save.mejaiStacks,3);
+});

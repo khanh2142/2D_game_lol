@@ -149,9 +149,10 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 
 | Cơ chế | Quy tắc |
 | :--- | :--- |
-| Vinh quang | Mỗi lần hạ quái/boss thật khi đang đeo Mejai +1 stack, mỗi stack +3 SMPT. Tối đa 25; tử vong còn floor(stack/2), gỡ giữ stack; bán/thả mất. Tích trong Campaign và Dev Mode, bù nhìn không tích; Dev không chuyển stack sang Campaign. |
+| Vinh quang | Mỗi lần hạ quái/boss thật khi đang đeo Mejai và mục tiêu thấp hơn người chơi tối đa 5 cấp +1 stack (từ 6 cấp trở lên không cộng), mỗi stack +3 SMPT. Tối đa 25; tử vong còn floor(stack/2), gỡ giữ stack; bán/thả mất. Tích trong Campaign và Dev Mode, bù nhìn không tích; Dev không chuyển stack sang Campaign. |
 
 | Ghép nhanh | Khi nguyên liệu có sẵn trong shop, mua thành phẩm một lần; tính tiền phần thiếu + phí ghép. Chỉ trừ nguyên liệu/vàng nếu toàn bộ giao dịch hợp lệ. |
+| Giá thành phẩm | Tổng giá bằng giá nguyên liệu + phí ghép. Kiếm Vệ Quân 1.500 vàng; Nguyệt Đao 5.400 vàng (1.500 phí ghép). Giá bán lần lượt 500 và 1.800 vàng. |
 
 ### Lời Thề Hiệp Sĩ
 Khi đang trang bị, mất HP thực do sát thương kích hoạt hồi 3 HP/s trong 5 giây; từ 30% HP trở xuống hồi 8 HP/s. Chỉ hồi khi vừa gây sát thương lên địch thật trong 3 giây gần nhất (không tính bù nhìn). Đòn mới làm mới thời gian, không cộng dồn; khiên chặn hết không kích hoạt. Gỡ hoặc chết xóa thời gian hồi. Dùng cùng cơ chế trong Campaign và Dev Mode.
@@ -176,3 +177,13 @@ Cùng một màu tại shop, ba lô, công thức, HUD và tooltip. Khi chọn, 
 Khi vào Dev, ba lô có sẵn tất cả trang bị; không tự trang bị. Vật phẩm độc nhất có 1 bản, vật phẩm cộng dồn có 6 bản. Reset/đấu lại cấp bù số lượng thiếu, giữ nguyên món đang đeo và giới hạn ô; bình HP/MP theo quy tắc Dev hiện tại. Không cấp thẻ biến đổi Campaign và không ghi vào save Campaign.
 
 Ba lô Dev tối đa 4 trang × 64 ô (256 ô); Campaign giữ 2 trang × 64 ô.
+
+### Luyện tập PvE
+
+| Quy tắc | Hoạt động |
+| :--- | :--- |
+| Cấu hình | Chọn tướng người chơi và bot, cùng cấp độ (mặc định 30), đồ Cao/không đồ/tự chọn; giữ giới hạn 5 ô thường và 1 ô giày, item đúng cấp. |
+| Trận đấu | Một tướng bot AI thật, không bất tử hay bỏ hồi chiêu; đồ tích lũy đủ stack lúc bắt đầu. Có kết quả, đấu lại cùng cấu hình hoặc thoát. Không ghi save Campaign, không thưởng EXP/vàng, không NPC/shop. |
+
+### Kéo đa hướng và vùng cảnh báo boss
+- Darius E chốt hướng tại lúc tung, quét hitbox qua đường kéo trong 0,35 giây; bậc một chiều cho phép đi xuyên xuống, vật cản đặc chặn kéo. Sau khi kéo xong, choáng 0,4 giây (có áp dụng kháng khống chế). Không gây sát thương.

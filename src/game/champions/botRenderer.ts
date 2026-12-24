@@ -53,7 +53,8 @@ export function drawChampionBot(
   if (bot.champion === 'yone') {
     drawYone(ctx, pose, { action: yoneBotPose(bot), spirit: bot.spirit, shield: bot.shield, wShieldRemaining: bot.yoneWShieldRemaining }, time, effectDeckProjection);
   } else if (bot.champion === 'zed') {
-    drawZed(ctx, pose, createZedState(), time);
+    const animation=bot.zed?.animation;
+    drawZed(ctx, animation?{...pose,attackAnimKind:animation.move,attackAnimTimer:animation.remaining}:pose, bot.zed??createZedState(), time);
   } else {
     drawYasuo(ctx, pose, time);
   }

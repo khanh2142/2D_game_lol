@@ -9,7 +9,7 @@ test('Yone challenge keeps the same ability rules but saves E at close range', (
   const sense = {
     distance: 116, height: 0, opponentAirborne: false, opponentKnockedUp: false,
     opponentAttacking: false, opponentInvuln: 0, projectileInbound: false,
-    executeReady: false, healthRatio: 1,
+    executeReady: false, healthRatio: 1, safeDashLane:true,safeSpiritAnchor:true,
   };
   bot.yonePolicy = TRAINED_YONE_BOT_POLICY;
   assert.equal(chooseBotMove(bot, sense), 'e');

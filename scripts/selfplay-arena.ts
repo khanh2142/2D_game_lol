@@ -2,7 +2,7 @@
 // defender uses the actual production Dev bot. They are not mechanically symmetric.
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
-import {HARD_DEV_YASUO_BOT_POLICY,HARD_DEV_YONE_BOT_POLICY,type YasuoBotPolicy,type YoneBotPolicy} from '../src/game/championBot';
+import {HARD_DEV_YASUO_BOT_POLICY,HARD_DEV_YONE_BOT_POLICY,HARD_DEV_ZED_BOT_POLICY,LEGACY_ZED_BOT_POLICY,type YasuoBotPolicy,type YoneBotPolicy,type ZedBotPolicy} from '../src/game/championBot';
 import {CHALLENGE_IONIAN_BOT_POLICIES,getIonianBotPolicy,type IonianBotPolicy} from '../src/game/champions/ionianBot';
 import {createInitialAllyChampionState} from '../src/game/champions/ioniaAlliesCombat';
 import type {GameEngineContext} from '../src/game/systems/context';
@@ -12,7 +12,7 @@ import {createDevBotGear} from '../src/game/systems/devBotGear';
 import {computeChampionStats} from '../src/game/systems/combat';
 import {ioniaGearBonus} from '../src/game/systems/ioniaGear';
 import type {PlayerSaveData} from '../src/game/types';
-export const CHAMPS=['yasuo','yone','karma','shen','irelia'] as const;
+export const CHAMPS=['yasuo','yone','karma','shen','irelia','zed'] as const;
 export type Style={name:string;range:number;retreat:number;think:number;defend:boolean;combo:boolean};
 export const STYLES:Style[]=[
  {name:'rush',range:72,retreat:0,think:.12,defend:false,combo:false},
@@ -20,12 +20,13 @@ export const STYLES:Style[]=[
  {name:'kite',range:310,retreat:245,think:.09,defend:true,combo:false},
  {name:'combo',range:80,retreat:58,think:.085,defend:true,combo:true},
 ];
-export type Defense=YasuoBotPolicy|YoneBotPolicy|IonianBotPolicy;
+export type Defense=YasuoBotPolicy|YoneBotPolicy|IonianBotPolicy|ZedBotPolicy;
 export function baseline(champ:ChampionKind):Defense {
- if(champ==='zed')throw new Error('Zed self-play policy not implemented yet');
+ if(champ==='zed')return HARD_DEV_ZED_BOT_POLICY;
  return champ==='yasuo'?HARD_DEV_YASUO_BOT_POLICY:champ==='yone'?HARD_DEV_YONE_BOT_POLICY:CHALLENGE_IONIAN_BOT_POLICIES[champ];
 }
 export function variants(champ:ChampionKind,base:Defense):Defense[]{
+ if(champ==='zed')return [base,HARD_DEV_ZED_BOT_POLICY,{...HARD_DEV_ZED_BOT_POLICY,pursuitSpacing:72,thinkPeriod:.06},{...HARD_DEV_ZED_BOT_POLICY,pursuitSpacing:125,retreatBefore:.32},{...LEGACY_ZED_BOT_POLICY}].filter((p,i,a)=>a.findIndex(q=>JSON.stringify(q)===JSON.stringify(p))===i);
  if(champ==='yasuo')return [base,{...base,pursuitSpacing:60,closeGap:280,punishOpening:true,readMotion:true,thinkPeriod:.055},{...base,pursuitSpacing:90,retreatBefore:45,closeGap:210,punishOpening:true,thinkPeriod:.09}];
  if(champ==='yone')return [base,{...base,pursuitSpacing:55,reactR:true,earlyQ:true,prioritizeW:true,thinkPeriod:.055},{...base,pursuitSpacing:85,retreatBefore:44,reactR:true,lowHpRecall:.35,thinkPeriod:.09}];
  if(champ==='karma')return [base,{...base,approach:390,retreat:265,think:.075,smartWindows:true},{...base,approach:265,retreat:150,think:.08,pursueTether:true,preferShieldPunch:true}];
@@ -34,8 +35,7 @@ export function variants(champ:ChampionKind,base:Defense):Defense[]{
 }
 export const rng=(seed:number)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const noop=()=>{};
-export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Defense,seed:number,record=true,loadout:{equipped?:boolean;stock?:number;leftGear?:PlayerSaveData['ioniaGear'];rightGear?:PlayerSaveData['ioniaGear'];level?:number}={}){
- if(left==='zed'||right==='zed')throw new Error('Zed self-play policy not implemented yet');
+export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Defense,seed:number,record=true,loadout:{equipped?:boolean;stock?:number;leftGear?:PlayerSaveData['ioniaGear'];rightGear?:PlayerSaveData['ioniaGear'];level?:number;fullStacks?:boolean}={}){
  const original=Math.random,random=rng(seed);Math.random=rng(seed);
  Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop},Image:class{}});
  soundFX.setMuted(true);
@@ -52,11 +52,14 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
   const b=e.bot;c.enemies=[e];
   if(right==='yasuo')b.yasuoPolicy=policy as YasuoBotPolicy;
   else if(right==='yone')b.yonePolicy=policy as YoneBotPolicy;
+  else if(right==='zed')b.zedPolicy=policy as ZedBotPolicy;
   else b.ionian={visual:createInitialAllyChampionState(),marked:0,tether:0,policy:(policy===baseline(right)?getIonianBotPolicy(right,left,true):policy) as IonianBotPolicy};
   const useGear=loadout.equipped??true,stock=loadout.stock??99;
   if(useGear){
-   c.save.ioniaGear=loadout.leftGear??createDevBotGear(left,c.save.level).gear;c.recalcPlayerStats(true);
+   c.save.ioniaGear=loadout.leftGear??createDevBotGear(left,c.save.level).gear;
+   if(loadout.fullStacks){c.save.mejaiStacks=c.save.ioniaGear.mejai?25:0;c.save.darkSealStacks=c.save.ioniaGear.darkSeal?60:0;}c.recalcPlayerStats(true);
    if(loadout.rightGear){b.devGear=createDevBotGear(right,c.save.level);b.devGear.gear=loadout.rightGear;const stats=computeChampionStats(c.save.level,right),bonus=ioniaGearBonus(loadout.rightGear);e.hp=e.maxHp=stats.maxHp+bonus.maxHp;e.atk=Math.round(stats.attack*.84)+bonus.attack;e.magicPower=stats.magicPower+bonus.magicPower;}
+   if(loadout.fullStacks&&b.devGear){const gear=b.devGear.gear;e.magicPower=(e.magicPower??computeChampionStats(c.save.level,right).magicPower)+(gear.mejai?75:0)+(gear.darkSeal?30:0);}
   }
   else {c.save.ioniaGear={};c.recalcPlayerStats(true);b.devGear=undefined;const stats=computeChampionStats(c.save.level,right);e.hp=e.maxHp=stats.maxHp;e.atk=Math.round(stats.attack*.84);e.magicPower=stats.magicPower;}
   p.invulnTimer=0;c.save.hpPotions=b.hpPotions=stock;
@@ -64,13 +67,13 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
   if(b.devGear)b.devGear.mpPotions=e.resource?.kind==='mana'?stock:0;
   const dir=seed%2?1:-1;p.x=950;e.x=p.x+dir*(155+225*random());p.facing=dir;e.facing=dir===1?-1:1;
   const frames:unknown[][]=[];const dt=1/60;let next=0,hold=-1,lastE=-1,move=0,elapsed=0,cumulative=0,prevP=1,prevE=1,stall=0,close=0;
-  let lastBot='',previousMove=0,lastMoveMs=-200;
+  let lastBot='',previousMove=0,lastMoveMs=-200,lastZedW=-Infinity,lastZedR=-Infinity;
   let attempted:{key:string;ms:number;slot:number;before:number;special:string}|undefined;
   const norm=(x:number,max:number)=>Math.max(0,x)/Math.max(1,max);
   const hp=()=>[norm(p.hp,p.maxHp),norm(e.hp,e.maxHp)];
   const round=(n:number)=>Math.round(n*1000)/1000;
   const cooldowns=()=>[p.basicAttackCooldown,p.cdQ,p.cdW,p.cdE,p.cdR];
-  const special=()=>[p.qStacks,c.allyChampion.actionKind,c.allyChampion.ireliaEPlacement?1:0,c.allyChampion.ireliaWHold!==undefined?1:0,c.allyChampion.karmaMantra?1:0,c.yone.action?.kind||'',c.yone.spirit?1:0].join('|');
+  const special=()=>[p.qStacks,c.allyChampion.actionKind,c.allyChampion.ireliaEPlacement?1:0,c.allyChampion.ireliaWHold!==undefined?1:0,c.allyChampion.karmaMantraStacks,c.yone.action?.kind||'',c.yone.spirit?1:0,left==='zed'?c.zed.shadows.map(x=>[x.kind,Math.round(x.x),Math.round(x.y)].join(':')).join(','):'',left==='zed'&&e.zedMark?1:0].join('|');
   function action(key:string,t:number){
    const slot=['KeyA','KeyQ','KeyW','KeyE','KeyR'].indexOf(key);
    attempted={key:key==='KeyQ'&&left==='yasuo'&&p.dashingTimer>0?'EQ'+Math.min(3,p.qStacks+1):key,ms:Math.round(t*1000),slot,before:cooldowns()[slot]??0,special:special()};
@@ -89,7 +92,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
    const t=tick*dt;elapsed=t;
    const dx=e.x+e.w/2-p.x-p.w/2,face=dx>=0?1:-1,distance=Math.abs(dx),aligned=Math.abs(p.y+p.h-e.y-e.h)<65;
    if(distance<140&&aligned)close+=dt;
-   const ranged=left==='karma',ideal=ranged?Math.max(230,style.range):Math.min(style.range,155);
+   const ranged=left==='karma',zed=left==='zed',ideal=ranged?Math.max(230,style.range):zed&&style.name==='kite'?215:Math.min(style.range,155);
    const danger=Boolean(b.action||b.ionian?.cast),opening=(e.stunTimer??0)>0||e.airborneTimer>0||b.cooldowns.q>.3&&b.cooldowns.e>.3;
    move=distance>ideal+20?face:distance<Math.min(ideal-18,style.retreat)&&(ranged||p.cdQ>.15&&danger)?-face:0;
    const width=REGIONS[c.save.currentRegion].width;if(p.x<105&&move<0||p.x>width-155&&move>0)move=face;
@@ -104,13 +107,27 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
     if(style.defend&&(projectile||tornado)&&p.onGround){
      if(left==='yasuo'&&p.cdW<=0&&p.facing===face)action('KeyW',t);else{tap('Space');if(record)events.push({ms:Math.round(t*1000),side:'challenger',action:'JUMP'});}
     }else if(p.facing!==face){if(!ranged||p.cdQ<=0||distance>260)move=face;}
+    else if(zed){
+     const origin={x:p.x+p.w/2,y:p.y+p.h/2},target={x:e.x+e.w/2,y:e.y+e.h/2};
+     const gap=(a:{x:number;y:number},b:{x:number;y:number})=>Math.hypot(a.x-b.x,a.y-b.y);
+     const d=gap(origin,target),w=c.zed.shadows.find(s=>s.kind==='w'&&s.life>0),r=c.zed.rShadow;
+     const health=p.hp/p.maxHp;
+     if(style.defend&&r&&r.life>0&&t-lastZedR>.65&&gap(r,target)>d+80&&(health<.3||e.zedMark&&e.zedMark.remaining<.45&&danger)){action('KeyR',t);lastZedR=t;move=0;}
+     else if(style.defend&&w&&t-lastZedW>.65&&gap(w,origin)<=460&&gap(w,target)>d+90&&health<.26&&danger){action('KeyW',t);lastZedW=t;move=0;}
+     else if(style.combo&&!w&&p.cdW<=0&&d>65&&d<320&&(p.cdQ<.5||p.cdR<.5)){action('KeyW',t);lastZedW=t;move=0;}
+     else if(p.cdR<=0&&!r&&d<460&&(p.cdQ<.6||p.cdE<.6||e.hp<e.maxHp*.45)){action('KeyR',t);lastZedR=t;move=0;}
+     else if(p.cdE<=0&&[origin,...c.zed.shadows].some(x=>gap(x,target)<=112)){action('KeyE',t);}
+     else if(p.cdQ<=0&&d<620&&(!c.windWalls.some(w=>w.owner===e)||d<100)){action('KeyQ',t);}
+     else if(p.basicAttackCooldown<=0&&distance<93&&aligned){action('KeyA',t);}
+     else if(w&&t-lastZedW>.65&&gap(w,origin)<=460&&gap(w,target)<d-70&&d>135&&health>.34){action('KeyW',t);lastZedW=t;move=0;}
+    }
     else if(aligned){
      if(hold>=0)move=0;
      else if(left==='irelia'&&style.combo&&c.allyChampion.ireliaEPlacement&&t-lastE>.28){action('KeyE',t);move=0;}
      else if(left==='irelia'&&style.combo&&p.cdW<=0&&danger&&distance<160){engine.setTouchKey('KeyW',true);hold=t+.36;move=0;}
      else if(left==='irelia'&&style.combo&&p.cdR<=0&&distance>=45&&distance<390&&!c.windWalls.length)action('KeyR',t);
      else if(left==='irelia'&&style.combo&&p.cdE<=0&&!c.allyChampion.ireliaEPlacement&&distance<180){action('KeyE',t);lastE=t;}
-     else if(left==='karma'&&style.combo&&p.cdR<=0&&p.cdQ<=0&&distance<470&&!c.allyChampion.karmaMantra)action('KeyR',t);
+     else if(left==='karma'&&p.cdR<=0&&distance<490&&(opening||danger||Math.abs(e.vx)<80))action('KeyR',t);
      else if(left==='yasuo'&&p.cdR<=0&&e.airborneTimer>0&&distance<350)action('KeyR',t);
      else if(left==='yone'&&p.cdR<=0&&distance<280&&(opening||danger))action('KeyR',t);
      else if(left==='shen'&&p.cdR<=0&&p.hp<p.maxHp*.34&&distance<220)action('KeyR',t);
@@ -130,7 +147,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
    engine.setTouchKey('ArrowLeft',move<0);engine.setTouchKey('ArrowRight',move>0);
    update.call(engine,dt);
    if(attempted){const accepted=(cooldowns()[attempted.slot]??0)>attempted.before+.005||special()!==attempted.special;if(record)events.push({ms:attempted.ms,side:'challenger',action:attempted.key,accepted});attempted=undefined;}
-   const botAction=b.action?.move||b.ionian?.cast?.move||'';
+   const botAction=b.action?.move||b.ionian?.cast?.move||b.zed?.animation?.move||'';
    if(record&&botAction!==lastBot&&botAction)events.push({ms:Math.round(t*1000),side:'defender',action:botAction.toUpperCase()});
    lastBot=botAction;
    if((tick+1)%12===0)snap((tick+1)*dt);
@@ -141,7 +158,8 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
   const utility=eh-ph+(winner==='defender'?.5:winner==='challenger'?-.5:0);
   // No win bonus for timeouts; idle time is diagnostic, not positive reward.
   return {schema:2,seed,challenger:left,defender:right,style,policy,level:c.save.level,seconds:round(elapsed+dt),
-   winner,challengerHp:round(ph),defenderHp:round(eh),defenderUtility:round(utility),closeSeconds:round(close),inactiveSeconds:round(stall),frames,events};
+   winner,challengerHp:round(ph),defenderHp:round(eh),defenderUtility:round(utility),closeSeconds:round(close),inactiveSeconds:round(stall),frames,events,
+   damage:{dealt:c.dev.totalDamageDealt,taken:c.dev.totalDamageTaken,hits:record?[...c.dev.damageLogs].reverse():[]}};
  }finally{engine.destroy();Math.random=original;}
 }
 
@@ -162,6 +180,7 @@ export function probeTerrain(champ:ChampionKind,policy:Defense){
    c.enemies=[e];const p=c.player,b=e.bot;
    if(champ==='yasuo')b.yasuoPolicy=policy as YasuoBotPolicy;
    else if(champ==='yone')b.yonePolicy=policy as YoneBotPolicy;
+   else if(champ==='zed')b.zedPolicy=policy as ZedBotPolicy;
    else b.ionian={visual:createInitialAllyChampionState(),marked:0,tether:0,policy:policy as IonianBotPolicy};
    const place=(body:typeof p|typeof e,x:number,foot:number)=>Object.assign(body,{x:x-body.w/2,y:foot-body.h,vx:0,vy:0,onGround:true});
    const falls=region==='ionia_spirit_falls',up=falls?465:645,down=falls?765:750;

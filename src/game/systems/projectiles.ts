@@ -6,7 +6,6 @@ import { IRELIA_MARK_SECONDS, recordIreliaPassiveHit } from '../champions/irelia
 import { blockableByBotWindWall } from '../champions/yasuoBotWindWall';
 import { ionianImpactCue, isIonianAudioChampion } from '../ionianGameAudio';
 import { queueKarmaBlast, updateKarmaBlasts } from '../champions/karmaMantraBlast';
-import { refundKarmaMantraOnHit } from '../champions/karmaPassive';
 import { resolveHomingTarget, steerHomingProjectile } from './homingProjectile';
 import { soundFX } from '../audio';
 import { tornadoTouchesBody } from './attackGeometry';
@@ -143,6 +142,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
             pushDevLog(ctx, {
               sourceName: proj.sourceName || 'Đạn kẻ địch',
               targetName: 'Tường Gió (W)',
+              direction:proj.fromPlayer?'outgoing':'incoming',sourceChampion:proj.fromPlayer?ctx.getChampion():proj.owner?.bot?.champion,targetChampion:'yasuo',damageKind:proj.damageKind,hpDamage:0,shieldAbsorbed:0,
               hitType: proj.isSkill ? 'skill' : 'basic',
               rawDamage: Math.round(proj.damage),
               finalDamage: 0,
@@ -211,10 +211,6 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
           proj.y - proj.radius <= e.y + e.h
         ) {
           proj.hitIds?.add(e.uid);
-          if (proj.refundKarmaMantraOnHit) {
-            if (!e.bridgeSkirmish || ctx.bridgeAssist?.opened) refundKarmaMantraOnHit(ctx);
-            proj.refundKarmaMantraOnHit = false;
-          }
           if (proj.splashRadius && proj.splashRadius > 0) {
             if (proj.karmaMantraBlastDamage && (!e.bridgeSkirmish || ctx.bridgeAssist?.opened)) {
               queueKarmaBlast(ctx, { x: proj.x, y: proj.y, radius: proj.splashRadius, damage: proj.karmaMantraBlastDamage });
@@ -271,8 +267,12 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
           ? ionianImpactCue(proj.sourceName ?? '', !proj.isSkill) : undefined;
         const rBladeHits = rVolley ? ctx.projectiles.filter(candidate => candidate.ireliaRVolleyVisual === rVolley &&
           candidate.life > 0 && candidate.y + candidate.radius >= p.y && candidate.y - candidate.radius <= p.y + p.h).length : 1;
+        // Multiple shuriken from Zed's single cast share a hit set. Once the first
+        // is accepted, the remaining shadows may land as part of that same strike.
+        const zedSameStrike=ownerChampion==='zed'&&Boolean(proj.isSkill&&proj.hitIds?.has(-1));
         const hit = damagePlayer(ctx, proj.damage * Math.max(1,rBladeHits), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', kind,
-          undefined, false, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner);
+          undefined, zedSameStrike, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner);
+        if(hit!==null&&ownerChampion==='zed'&&proj.isSkill)proj.hitIds?.add(-1);
         const bot = proj.owner?.bot;
         if (hit !== null && hit > 0 && proj.ireliaPassiveCast && bot?.champion === 'irelia' && bot.ionian) {
           recordIreliaPassiveHit(bot.ionian.visual,proj.ireliaPassiveCast,true);
@@ -280,7 +280,6 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         if (hit !== null && rVolley) placeIreliaRVisual(ctx.slashArcs, rVolley, p, { x:rVolley.facing > 0 ? Math.max(previousX,p.x) : Math.min(previousX,p.x+p.w), y:proj.y }, true);
         if (hit !== null && bot) {
           if (proj.markOnHit && bot.ionian) bot.ionian.marked = IRELIA_MARK_SECONDS;
-          if (proj.refundKarmaMantraOnHit && bot.cooldowns.r > 0) bot.cooldowns.r = Math.max(0, bot.cooldowns.r - .75);
         }
         if (proj.karmaMantraBlastDamage) {
           queueKarmaBlast(ctx, { x: proj.x, y: proj.y, radius: 125, damage: proj.karmaMantraBlastDamage, hostile: true,owner:proj.owner });

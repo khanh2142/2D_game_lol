@@ -1,3 +1,4 @@
+import {beginShadowRescue,shadowSceneLocked} from './shadowQuest';
 import { eclipseShield,procEclipse,absorbEclipse } from './eclipse';
 import { armKnightsVow, tickKnightsVow, KNIGHTS_VOW_ATTACK_SECONDS } from './knightsVow';
 import {botGearDefense,botGearShield,botHelmetHit,botResolvedHit,botSkillDamageScale} from './devBotGear';
@@ -24,6 +25,7 @@ import {
 import {bootOmnivamp,bootSkillDamageScale} from './bootEffects';
 import { ioniaGearBonus, ioniaGearResistance, getDoranShieldReduction, getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVAL, isIoniaGearEquipped, loseDarkSealStacks } from './ioniaGear';
 import { changeResource } from './combatResource';
+import {combatLogChampion,combatLogAction,combatLogHpDamage,DEV_COMBAT_LOG_LIMIT} from './devCombatLog';
 import { resetAllyChampionState } from '../champions/ioniaAlliesCombat';
 import type { GameEngineContext } from './context';
 
@@ -262,13 +264,17 @@ export function tickChampionShield(
 
 export function pushDevLog(ctx: GameEngineContext, entry: Omit<DevDamageLogEntry, 'id' | 'timeSec'>): void {
   if (!ctx.dev.isDevMode) return;
+  const sourceChampion=entry.sourceChampion??combatLogChampion(entry.sourceName);
   ctx.dev.damageLogs.unshift({
     ...entry,
+    sourceChampion,
+    targetChampion:entry.targetChampion??combatLogChampion(entry.targetName),
+    action:entry.action??combatLogAction(entry.sourceName,entry.hitType,sourceChampion),
     id: ctx.dev.logUid++,
     timeSec: Number(ctx.time.toFixed(1)),
   });
-  if (ctx.dev.damageLogs.length > 8) {
-    ctx.dev.damageLogs.length = 8;
+  if (ctx.dev.damageLogs.length > DEV_COMBAT_LOG_LIMIT) {
+    ctx.dev.damageLogs.length = DEV_COMBAT_LOG_LIMIT;
   }
 }
 
@@ -337,11 +343,11 @@ export function spawnDamageText(
   spawnFloatingText(ctx, x, y, `${taken ? '-' : ''}${amount}`, DAMAGE_COLORS[kind], scale, critical, 'damage');
 }
 
-export function knockupEnemy(ctx: GameEngineContext, e: EnemyEntity): void {
+export function knockupEnemy(ctx: GameEngineContext, e: EnemyEntity, duration=Q3_STUN_DURATION): void {
   if (e.dead || e.suspendedTimer > 0 || isYoneBotUntargetable(e)) return;
 
   e.knockedUpAt = ctx.time;
-  e.airborneTimer = Math.max(e.airborneTimer, Q3_STUN_DURATION);
+  e.airborneTimer = Math.max(e.airborneTimer, duration);
   e.vx = 0;
   // On its support Atakhan's smoke tail stays anchored. The knock-up
   // window still counts for interruption and Yasuo's follow-up.
@@ -358,16 +364,17 @@ export function knockupEnemy(ctx: GameEngineContext, e: EnemyEntity): void {
   }
 }
 
-export function knockupDuelPlayer(ctx: GameEngineContext): void {
+export function knockupDuelPlayer(ctx: GameEngineContext, duration=Q3_STUN_DURATION): void {
   const p = ctx.player;
   const unstoppable = ctx.getChampion() === 'yone' && (ctx.yone.action?.kind === 'r' || ctx.yone.action?.kind === 'eBack');
   if (p.hp <= 0 || unstoppable) return;
   ctx.yone.action = null;
+  ctx.yone.q3Followup = undefined;
   p.dashingTimer = p.attackAnimTimer = p.wAnimTimer = 0;
   p.onGround = false;
   p.vx = 0;
   p.vy = -Q3_KNOCKUP_SPEED;
-  ctx.duelKnockup = Math.max(ctx.duelKnockup, Q3_STUN_DURATION);
+  ctx.duelKnockup = Math.max(ctx.duelKnockup, duration);
   spawnFloatingText(ctx, p.x + p.w / 2, p.y - 44, 'HẤT TUNG!', '#a5f3fc', 0.92, false, 'status');
 }
 
@@ -392,12 +399,14 @@ export function damageEnemy(
     { allowRandomCrit?: boolean; splitPhysicalMagic?: boolean; hitAudio?: boolean; applyArmorPenBonus?: boolean; ireliaPassive?: IreliaPassiveCast | 'basic' } = {}
 ): number {
   // Reject invalid damage rather than contaminating stats, health, or damage text.
-  if (!Number.isFinite(rawDamage) || isYoneBotUntargetable(e)) return 0;
+  if (!Number.isFinite(rawDamage) || isYoneBotUntargetable(e) || (e.bot?.champion==='zed'&&(e.bot.zed?.invulnerableUntil??0)>ctx.time)) return 0;
+  if (shadowSceneLocked(ctx)) return 0;
   if (e.bridgeSkirmish && (!ctx.bridgeAssist?.opened || bridgeCinematicLocked(ctx.bridgeAssist))) return 0;
   if (hitType === 'basic' && !!e.bot && ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' &&
       guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual,e))) {
     if (!soundFX.playIonianImpact('shen', 'wHit')) soundFX.playBlockProjectile();
     spawnFloatingText(ctx, e.x + e.w / 2, e.y - 14, 'BẢO HỘ · CHẶN', '#93c5fd', .75);
+    pushDevLog(ctx,{sourceName:CHAMPION_NAMES[ctx.getChampion()]+' ('+skillLabel+')',targetName:e.name,sourceChampion:ctx.getChampion(),targetChampion:e.bot?.champion,direction:'outgoing',hitType:'basic',damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawDamage),finalDamage:0,note:'Chặn hoàn toàn bởi Bảo Hộ (W)'});
     return 0;
   }
   const itemShield=eclipseShield(e.bot?.devGear?.gear,e.bot?.devGear?.eclipse,ctx.time);
@@ -451,6 +460,8 @@ export function damageEnemy(
     pushDevLog(ctx, {
       sourceName: `${CHAMPION_NAMES[ctx.getChampion()]} (${skillLabel})`,
       targetName: e.name,
+      sourceChampion:ctx.getChampion(),targetChampion:e.bot?.champion, direction:'outgoing',damageKind:kind,
+      hpDamage:combatLogHpDamage(dmg,e.isDummy?(e.dummyHealth?.hp??Infinity):e.hp,ctx.dev.godMode&&e.bot&&!e.isDummy?1:0),shieldAbsorbed:result.shieldAbsorbed,
       hitType: hitType === 'basic' ? 'basic' : 'skill',
       rawDamage: Math.round(rawDamage),
       finalDamage: dmg,
@@ -514,6 +525,11 @@ export function damageEnemy(
   }
 
   if (e.bridgeSkirmish && dmg > 0 && ctx.bridgeAssist) ctx.bridgeAssist.contributed = true;
+  if(ctx.shadowEncounter?.enemy===e){
+    e.hp=Math.max(1,e.hp-dmg);
+    if(e.hp<=e.maxHp*.12)beginShadowRescue(ctx);
+    return dmg;
+  }
   e.hp -= dmg;
   botHelmetHit(e,ctx.time,dmg);
   if (heavyImpact) {
@@ -601,9 +617,11 @@ export function resetPlayerCombatState(
   if (p.resource?.kind==='rage') p.resource.current=0;
   ctx.yone.nextSlashRight = false;
   ctx.yone.q3Recovery = 0;
+  ctx.yone.q3Followup = undefined;
   resetAllyChampionState(ctx.allyChampion);
 
   ctx.duelKnockup = 0;
+  ctx.dariusSlowUntil=0;
   ctx.duelStunTimer = 0;
   ctx.duelStunnedUntilLanding = false;
   ctx.coyoteTimer = 0;
@@ -648,7 +666,7 @@ export function damagePlayer(
 ): number | null {
   const p = ctx.player;
   const champ = ctx.getChampion();
-  if (bridgeCinematicLocked(ctx.bridgeAssist)) return null;
+  if (shadowSceneLocked(ctx)||bridgeCinematicLocked(ctx.bridgeAssist)) return null;
   if(isYonePlayerUntargetable(champ,ctx.yone.action)) return null;
   const unstoppable = champ === 'yone' && (ctx.yone.action?.kind === 'r' || ctx.yone.action?.kind === 'eBack');
   if (p.hp <= 0 || (p.invulnTimer > 0 && !unstoppable && !sameStrike) || ctx.gameState !== 'PLAYING') return null;
@@ -658,6 +676,7 @@ export function damagePlayer(
   if (((champ === 'shen' && shenRefugeProtects(ctx.allyChampion,p)) || (shenAlly&&!shenAlly.defeated&&shenAlly.brain&&shenRefugeProtects(shenAlly.brain.visual,p))) && hitType === 'basic' && mode === 'normal') {
     if (!soundFX.playIonianImpact('shen', 'wHit')) soundFX.playBlockProjectile();
     spawnFloatingText(ctx, p.x + p.w / 2, p.y - 22, 'BẢO HỘ · CHẶN', '#93c5fd', 0.85);
+    pushDevLog(ctx,{sourceName,targetName:CHAMPION_NAMES[champ],sourceChampion:source?.bot?.champion??ionianAudio?.champion,targetChampion:champ,direction:'incoming',hitType:'basic',damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawAtk),finalDamage:0,note:'Chặn hoàn toàn bởi Bảo Hộ (W)'});
     return 0;
   }
   const doranShield = isIoniaGearEquipped(ctx.save.ioniaGear,'doran') && ctx.save.level >= 3;
@@ -707,6 +726,8 @@ export function damagePlayer(
   }
 
   const remaining = result.finalDamage;
+  // Death Mark records actual HP damage dealt by this Zed, not shield absorption or overkill.
+  if(source?.bot?.champion==='zed'&&source.bot.zed?.mark&&remaining>0&&mode!=='execute')source.bot.zed.mark.recordedDamage+=Math.min(remaining,p.hp);
   botResolvedHit(source,remaining+result.shieldAbsorbed,mode==='execute',ctx.time,mode==='normal'&&(kind==='physical'||kind==='crit'));
   if(source?.bot?.devGear)ctx.hudVitalDirty=true;
   if (ctx.dev.isDevMode) {
@@ -715,6 +736,8 @@ export function damagePlayer(
     pushDevLog(ctx, {
       sourceName,
       targetName: CHAMPION_NAMES[champ],
+      sourceChampion: source?.bot?.champion??ionianAudio?.champion,targetChampion:champ,direction:'incoming',damageKind:mode==='echo'||mode==='execute'?'true':kind,
+      hpDamage:combatLogHpDamage(remaining,p.hp,ctx.dev.godMode?1:0),shieldAbsorbed:result.shieldAbsorbed,
       hitType,
       rawDamage: Math.round(rawAtk),
       finalDamage: remaining,
@@ -724,6 +747,7 @@ export function damagePlayer(
 
   if (remaining > 0) {
     p.hp -= remaining;
+    if(ctx.shadowEncounter?.phase==="fight"&&p.hp<=p.maxHp*.15){beginShadowRescue(ctx);return remaining;}
     if(p.hp>0)recordHelmetHit(ctx,remaining);
     ctx.knightsVowRemaining=armKnightsVow(ctx.save.ioniaGear,remaining,p.hp,ctx.knightsVowRemaining);
     ctx.hudVitalDirty = true;

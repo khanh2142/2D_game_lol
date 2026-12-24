@@ -294,7 +294,7 @@ export function updateBridgeEncounter(ctx: GameEngineContext, dt = 0) {
       if(scytheBonus>0)ctx.scytheProc={gold:scytheBonus,until:ctx.time+1.5};
       ctx.save.gold += winGold;
       grantDarkSealKill(ctx.save,true);
-      grantMejaiKill(ctx.save);
+      grantMejaiKill(ctx.save,fight.enemy.level??getCampaignEnemyBaseLevel('ionia_bridge',fight.enemy.kind));
       grantBootKill(ctx,true);
       grantExp(ctx, BRIDGE_WIN_EXP);
       grantChampionTransformCard(ctx.save);

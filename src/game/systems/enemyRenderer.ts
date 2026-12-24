@@ -1,3 +1,4 @@
+import {drawDariusBehind,drawDariusFront} from '../champions/dariusVisual';
 import {eclipseShield} from './eclipse';
 import {drawMonsterModel} from './monsterModels';
 import { resourceStyle } from './combatResource';
@@ -76,7 +77,7 @@ function drawEnemyBody(ctx: CanvasRenderingContext2D, e: EnemyEntity, bob: numbe
   ctx.ellipse(cx, footY, e.w * 0.45, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (e.aiState === 'windup') {
+  if (e.aiState === 'windup' && e.kind!=='boss_darius') {
     const ratio = 1 - Math.max(0, e.aiTimer / Math.max(0.1, e.telegraphDuration));
     ctx.strokeStyle = `rgba(248, 113, 113, ${0.4 + ratio * 0.6})`;
     ctx.lineWidth = 2.5;
@@ -231,11 +232,13 @@ export function drawEnemy(
   if (e.bot?.hpPotionRegenTimer && e.bot.hpPotionRegenTimer > 0) {
     drawHealingEffect(ctx, cx, e.y + e.h * 0.4 + bob, e.w, e.h, time);
   }
+  if(e.kind==='boss_darius')drawDariusBehind(ctx,e);
   if (e.bot) {
     drawChampionBot(ctx, e, e.bot, time,effectDeckProjection);
   } else {
     drawEnemyBody(ctx, e, bob, time);
   }
+  if(e.kind==='boss_darius')drawDariusFront(ctx,e);
 
   if (!e.isBoss || yoneExecuteReady || e.resource) {
     const barW = 48;

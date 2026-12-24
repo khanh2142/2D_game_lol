@@ -159,6 +159,9 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     questCompletionOrder: getQuestCompletionOrder(ctx.save),
     questAcceptedIds:getQuestAcceptedIds(ctx.save),
     starterQuestCompletedIds:[...(ctx.save.starterQuestCompletedIds??[])],
+    kennenRaceAccepted:!ctx.dev.isDevMode&&ctx.save.kennenRaceAccepted,kennenRaceCompleted:!ctx.dev.isDevMode&&ctx.save.kennenRaceCompleted,kennenRaceWon:!ctx.dev.isDevMode&&ctx.save.kennenRaceWon,kennenRaceBestMs:ctx.dev.isDevMode?undefined:ctx.save.kennenRaceBestMs,
+    kennenRace:ctx.kennenRace,
+    shadowClues:ctx.dev.isDevMode?undefined:ctx.save.shadowClues,shadowQuestAccepted:!ctx.dev.isDevMode&&ctx.save.shadowQuestAccepted,shadowQuestGuided:!ctx.dev.isDevMode&&ctx.save.shadowQuestGuided,shadowQuestCompleted:!ctx.dev.isDevMode&&ctx.save.shadowQuestCompleted,
     templeQuestAccepted:ctx.save.templeQuestAccepted,
     borderQuestAccepted:ctx.save.borderQuestAccepted,
     questKills: ctx.save.questKills,
@@ -176,6 +179,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           phase:ctx.bridgeAssist.phase ?? 1,collapsing:!!ctx.bridgeAssist.collapse } : undefined,
     bridgeCollapsed:!!ctx.bridgeAssist?.collapse,
     bridgeRetryAvailable:!!ctx.bridgeAssist?.phase && !ctx.bridgeAssist.enemy.dead,
+    dariusBleedStacks:Math.max(0,...ctx.enemies.filter(e=>!e.dead).map(e=>e.darius?.bleedStacks??0)),
+    dariusBleedRemaining:Math.max(0,...ctx.enemies.filter(e=>!e.dead).map(e=>e.darius?.bleedRemaining??0)),
     activeBoss: activeBossEntity
       ? {
           uid: activeBossEntity.uid,
@@ -189,6 +194,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           eclipseCooldown:eclipseCooldown(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
           champion: activeBossEntity.bot?.champion,
           level: activeBossEntity.bot?.level ?? activeBossEntity.level,
+          dariusBloodrage:(activeBossEntity.darius?.bleedStacks??0)>=5,
+          karmaMantraStacks:activeBossEntity.bot?.ionian?.visual.karmaMantraStacks,
           passiveCd: (activeBossEntity.bot?.champion === 'shen' ? activeBossEntity.bot.ionian?.visual.shenPassiveCd : activeBossEntity.bot?.passiveCd) ?? 0,
           hpPotionRegenTimer: activeBossEntity.bot?.hpPotionRegenTimer ?? 0,
           hpPotionRegenMaxDuration: activeBossEntity.bot?.hpPotionRegenMaxDuration ?? 0,
@@ -231,7 +238,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     yoneRecallTimer: ctx.yone.action?.kind === 'eBack' ? ctx.yone.action.duration - ctx.yone.action.elapsed : null,
     allyChampion: {
       karmaMantra: ctx.allyChampion.karmaMantra,
-      karmaMantraTimer: ctx.allyChampion.karmaMantraTimer,
+      karmaMantraStacks: ctx.allyChampion.karmaMantraStacks,
       ireliaERecastRemaining: champion === 'irelia' ? ctx.allyChampion.ireliaEPlacement?.remaining : undefined,
       ireliaPassiveStacks: ireliaStacks,
       ireliaPassiveRemaining: ireliaStacks > 0 ? ctx.allyChampion.ireliaPassiveRemaining : undefined,
@@ -244,6 +251,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
       actionTimer: ctx.allyChampion.actionTimer,
     },
     isDevMode: ctx.dev.isDevMode,
+    isPracticeMode: Boolean(ctx.dev.practice),
+    practiceOpponent: ctx.dev.practice?.opponent.champion,
     devDuel: ctx.dev.isDevMode && ctx.enemies.some((enemy) => enemy.bot),
     duelPlayerExecuteReady: p.hp <= p.maxHp * YONE_EXECUTE_HP_RATIO &&
       ctx.enemies.some((enemy) => !enemy.dead && (enemy.bot?.spirit?.damage ?? 0) > 0),

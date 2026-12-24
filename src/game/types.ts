@@ -13,7 +13,7 @@ export type CombatSkill = 'Q' | 'W' | 'E' | 'R';
 export type AttackAnimKind = 'basic' | 'q1' | 'q2' | 'q3' | 'eq' | 'w' | 'e' | 'r';
 export type DevUnitKind = ChampionKind | EnemyKind;
 
-export type RegionId = 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'noxus_bastion' | 'shurima_ruins' | 'targon_rakkor' | 'targon_solari' | 'targon_lunari' | 'targon_summit';
+export type RegionId = 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'noxus_bastion' | 'shurima_ruins' | 'targon_rakkor' | 'targon_solari' | 'targon_lunari' | 'targon_summit' | 'shadow_order_ruins' | 'ionia_kennen_race';
 
 export type EnemyKind =
   | 'yasuo_bot'
@@ -166,6 +166,14 @@ export interface PlayerSaveData {
   questCompletionOrder?: string[];
   questAcceptedIds?: string[];
   starterQuestCompletedIds?: string[];
+  shadowClues?: string[];
+  shadowQuestAccepted?: boolean;
+  shadowQuestGuided?: boolean;
+  shadowQuestCompleted?: boolean;
+  kennenRaceAccepted?:boolean;
+  kennenRaceCompleted?:boolean;
+  kennenRaceWon?:boolean;
+  kennenRaceBestMs?:number;
   questKills: number;
   totalKills: number;
   bossesDefeated: EnemyKind[];
@@ -192,6 +200,7 @@ export interface AtakhanAction {
 }
 
 export interface EnemyEntity {
+  darius?:import('./champions/dariusKit').DariusKitState;
   zedMark?: { remaining: number; recordedDamage: number };
   zedHitSources?: Set<string>;
   atakhanAction?: AtakhanAction;
@@ -265,7 +274,6 @@ export interface Projectile {
   owner?: EnemyEntity;
   homing?: ProjectileHoming;
   lockedTargetOnly?: boolean;
-  refundKarmaMantraOnHit?: boolean;
   karmaMantraBlastDamage?: number;
   karmaQVisual?: 'normal' | 'mantra' | 'basic';
   karmaFlight?: import('./systems/karmaProjectileOrigin').KarmaProjectileFlight;
@@ -382,6 +390,13 @@ export interface DevDamageLogEntry {
   sourceName: string;
   targetName: string;
   hitType: 'basic' | 'skill';
+  sourceChampion?: ChampionKind;
+  targetChampion?: ChampionKind;
+  direction?: 'outgoing' | 'incoming';
+  action?: 'A' | 'Q' | 'W' | 'E' | 'R' | 'EQ' | '?';
+  damageKind?: DamageKind;
+  hpDamage?: number;
+  shieldAbsorbed?: number;
   rawDamage: number;
   finalDamage: number;
   damageSplit?: PhysicalMagicDamageSplit;
@@ -460,6 +475,14 @@ export interface HudSnapshot {
   questCompletionOrder?: string[];
   questAcceptedIds?: string[];
   starterQuestCompletedIds?: string[];
+  shadowClues?: string[];
+  shadowQuestAccepted?: boolean;
+  shadowQuestGuided?: boolean;
+  shadowQuestCompleted?: boolean;
+  kennenRaceAccepted?:boolean;
+  kennenRaceCompleted?:boolean;
+  kennenRaceWon?:boolean;
+  kennenRaceBestMs?:number;
   templeQuestAccepted?: boolean;
   borderQuestAccepted?: boolean;
   questKills: number;
@@ -467,6 +490,7 @@ export interface HudSnapshot {
   totalKills: number;
   bossesDefeated: EnemyKind[];
   nearbyPrompt: string | null;
+  kennenRace?: {phase:"ready"|"countdown"|"racing"|"finished";elapsed:number;countdown:number;result?:"win"|"loss"|"timeout";bestMs?:number;opponentTime?:number;firstFinish?:boolean;firstWin?:boolean};
   deathGoldAmount?: number;
   bossTravelLockReason?: string;
   openingHint?: string;
@@ -476,6 +500,8 @@ export interface HudSnapshot {
   bridgeRetryAvailable?: boolean;
   nearbyNpcId: NpcId | null;
   ioniaGear?: PlayerSaveData['ioniaGear'];
+  dariusBleedStacks?:number;
+  dariusBleedRemaining?:number;
   activeBoss: {
     resource?: ResourceMeter;
     uid: number;
@@ -490,6 +516,8 @@ export interface HudSnapshot {
     champion?: ChampionKind;
     level?: number;
     passiveCd: number;
+    karmaMantraStacks?:number;
+    dariusBloodrage?:boolean;
     hpPotionRegenTimer: number;
     hpPotionRegenMaxDuration: number;
     devGear?:IoniaGear[];
@@ -520,6 +548,8 @@ export interface HudSnapshot {
     ult: boolean;
   };
   isDevMode: boolean;
+  isPracticeMode?: boolean;
+  practiceOpponent?: ChampionKind;
   devDuel: boolean;
   duelPlayerExecuteReady: boolean;
   champion: ChampionKind;
@@ -529,7 +559,7 @@ export interface HudSnapshot {
   yoneRecallTimer: number | null;
   allyChampion?: {
     karmaMantra: boolean;
-    karmaMantraTimer: number;
+    karmaMantraStacks: number;
     ireliaWHoldRemaining?: number;
     ireliaERecastRemaining?: number;
     ireliaPassiveStacks?: number;

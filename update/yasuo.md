@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 24/12/2026 | Bản vá | 🔵 **Cập nhật** | Build bot Cao | Thay Lưỡi Hái và Sách Quỷ bằng Lời Thề Hiệp Sĩ và Giáp Lưới; giữ chỉ số tướng. |
 | 24/12/2026 | Bản vá | 🔵 **Cập nhật** | **E Quét Kiếm** | Sát thương riêng E: 90% AD → 90% SMPT, luôn sát thương phép và bot dùng chung. Q xoáy giữ vật lý. |
 | 23/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **R / Nộ** | R nạp 100 Nộ, khiên 4% trong R + 1 giây. Không nhận sát thương thì về khiên 3% và giữ 100 Nộ; mất Nộ khi khiên hấp thụ sát thương. Cả player và bot, không cộng dồn. |
 | 23/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Hiệu ứng Cầu Gió** | Tường gió, lốc Q3 và dấu/tàn ảnh R hiển thị theo độ võng cầu. |

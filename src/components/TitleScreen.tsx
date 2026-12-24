@@ -1,5 +1,5 @@
 import { GameVersionLabel } from './GameVersionLabel';
-import { Settings } from 'lucide-react';
+import { Bug,Settings } from 'lucide-react';
 import React, { useEffect, useId, useState } from 'react';
 import type { PlayerSaveData } from '../game/types';
 import { REGIONS } from '../game/worldData';
@@ -98,10 +98,11 @@ interface TitleScreenProps {
   onStartContinue: () => void;
   onNewGame: () => void;
   onStartDevMode: () => void;
+  onOpenPractice?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
-  existingSave, muted, onOpenAudio, onStartContinue, onNewGame, onStartDevMode,
+  existingSave, muted, onOpenAudio, onStartContinue, onNewGame, onStartDevMode,onOpenPractice,
 }) => {
   const hasProgress = existingSave !== null;
   const regionName = existingSave ? (REGIONS[existingSave.currentRegion]?.name || 'Đèo Gió Hoang Vắng') : 'Đèo Gió Hoang Vắng';
@@ -164,8 +165,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4"
         style={{ background: 'linear-gradient(transparent, rgba(7,11,20,.93))' }} />
 
-      <GameVersionLabel location="title" className="absolute right-[max(.65rem,env(safe-area-inset-right))] bottom-[max(.4rem,env(safe-area-inset-bottom))] z-20" />
-      <div className="absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-[52rem] pb-[calc(max(.75rem,env(safe-area-inset-bottom))+14px)] pl-[max(.75rem,env(safe-area-inset-left))] pr-[max(.75rem,env(safe-area-inset-right))]">
+      <GameVersionLabel location="title" className="absolute right-[calc(max(.65rem,env(safe-area-inset-right))+1.8rem)] bottom-[max(.4rem,env(safe-area-inset-bottom))] z-20" />
+      <button type="button" data-title-dev-icon="" onClick={onStartDevMode} aria-label="Dev" title="Dev" className="absolute bottom-[max(.2rem,env(safe-area-inset-bottom))] right-[max(.5rem,env(safe-area-inset-right))] z-30 flex size-6 items-center justify-center rounded text-slate-500 transition-colors hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-amber-300"><Bug size={15} aria-hidden="true"/></button>
+      <div className="absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-[52rem] pb-[calc(max(.75rem,env(safe-area-inset-bottom))+22px)] pl-[max(.75rem,env(safe-area-inset-left))] pr-[max(.75rem,env(safe-area-inset-right))]">
         {hasProgress && existingSave && (
           <p className="mb-2 text-center text-xs text-amber-100 font-mono-num" data-title-save>
             Cấp {existingSave.level} · {regionName} · {existingSave.gold} vàng
@@ -180,7 +182,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {hasProgress && (
             <button type="button" onClick={onNewGame} aria-haspopup="dialog" className={`${ACTION} ${SECONDARY}`}>Chơi Mới</button>
           )}
-          <button type="button" onClick={onStartDevMode} className={`${ACTION} ${SECONDARY}`}>Chế Độ Dev</button>
+          <button type="button" onClick={onOpenPractice} className={`${ACTION} ${SECONDARY}`}>Luyện Tập</button>
           <button type="button" onClick={onOpenAudio} aria-haspopup="dialog"
             title={muted ? 'Cài Đặt (đang tắt tiếng)' : 'Cài Đặt'} className={`${ACTION} ${SECONDARY}`}>
             <Settings aria-hidden="true" className="h-4 w-4 shrink-0" />

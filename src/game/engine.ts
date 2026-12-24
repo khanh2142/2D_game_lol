@@ -1,3 +1,6 @@
+import {inRace,raceDialogue,raceGateVisible,RACE_REGION,leaveRace,tickKennenRace} from './systems/kennenRace';
+import {shadowQuestDialogue,shadowSceneLocked,tickShadowEncounter,SHADOW_REGION} from './systems/shadowQuest';
+import type { PracticeConfig } from './systems/practiceMode';
 import {eclipseShield} from './systems/eclipse';
 import { starterQuestDialogue } from './systems/starterQuests';
 import {recordQuestAcceptance} from './systems/questJournal';
@@ -13,6 +16,7 @@ import { canSelectTrialChampion, type TrialChampion } from './systems/championTr
 import { getEngagedForestYone } from './systems/yoneForestEncounter';
 import type { BagAction,BagItemId } from './systems/bagItems';
 import { bridgeCinematicLocked, clampBridgeCombatant } from './systems/bridgeBossPhases';
+import { DARIUS } from './champions/dariusKit';
 import { SHEN_Q_SLOW_MOVE_SCALE } from './champions/shenKit';
 import { CHAMPION_RESOURCE, newCombatResource, updateResource } from './systems/combatResource';
 import { playerSkillChannel } from './systems/skillChannel';
@@ -70,6 +74,7 @@ import {
   spawnDevSelectedEnemy,
   startDevDuel,
   startDevMode,
+  startPracticeMode,
   switchDevChampion,
   triggerDevUnitAirborne,
   triggerDevUnitAttack,
@@ -403,7 +408,7 @@ export class YasuoGameEngine {
           : this.state.save.borderQuestAccepted && (this.state.save.borderWaveKills?.length??0)>0
             ? `Còn ${7-cleanBorderWaveKills(this.state.save.borderWaveKills).length} tên Noxus ở các chốt. Hãy giữ vững tuyến phòng thủ!`
             : BORDER_BRIEFING
-        : (!this.state.dev.isDevMode ? starterQuestDialogue(this.state.save,npcId) : undefined) ?? npc.dialog,
+        : (!this.state.dev.isDevMode ? (raceDialogue(this.state.save,npcId)??shadowQuestDialogue(this.state.save,npcId)??starterQuestDialogue(this.state.save,npcId)) : undefined) ?? npc.dialog,
       x: npc.x - this.state.cameraX,
       y: npc.y - this.state.cameraY - 114,
     };
@@ -478,7 +483,9 @@ export class YasuoGameEngine {
       e.preventDefault();
     }
 
+    if(this.state.gameState==='PLAYING'&&inRace(this.state)&&code==='KeyP'){this.exitKennenRace();return;}
     if (this.state.gameState === 'PLAYING' && code === 'KeyM') {
+      if(this.state.dev.practice)return;
       this.state.callbacks.onToggleMap();
       return;
     }
@@ -553,6 +560,7 @@ export class YasuoGameEngine {
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
+      this.state.dev.practice=undefined;
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
       this.state.dev.panelOpen = false;
@@ -575,6 +583,7 @@ export class YasuoGameEngine {
     soundFX.playUiClick();
     if (this.state.dev.isDevMode) {
       switchDevChampion(this.state, 'yasuo');
+      this.state.dev.practice=undefined;
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
       this.state.dev.panelOpen = false;
@@ -600,6 +609,7 @@ export class YasuoGameEngine {
   public startNewGame(): void {
     soundFX.playUiClick();
     switchDevChampion(this.state, 'yasuo');
+    this.state.dev.practice=undefined;
     this.state.dev.isDevMode = false;
     this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
     this.state.dev.panelOpen = false;
@@ -622,6 +632,9 @@ export class YasuoGameEngine {
   public startDevMode(): void {
     this.stashCurrentRespawns();
     startDevMode(this.state);
+  }
+  public startPracticeMode(config:PracticeConfig):void{
+    this.stashCurrentRespawns();startPracticeMode(this.state,config);
   }
   public selectDevUnit(unit: DevUnitKind): void { selectDevUnit(this.state, unit); }
   public spawnDevSelectedEnemy(): void { spawnDevSelectedEnemy(this.state); }
@@ -655,6 +668,7 @@ export class YasuoGameEngine {
   }
 
   public respawnInVillage(): void {
+    if(this.state.dev.practice){startPracticeMode(this.state,this.state.dev.practice);return;}
     const retryRavine = !this.state.dev.isDevMode && this.state.save.currentRegion === 'wasteland_prologue';
     if (getEngagedForestYone(this.state)) {
       this.state.respawnTimers = [];
@@ -730,6 +744,8 @@ export class YasuoGameEngine {
     const region = REGIONS[regionId];
     this.stashCurrentRespawns();
     this.state.bridgeAssist = undefined;
+    this.state.shadowEncounter=undefined;
+    this.state.kennenRace=undefined;
     this.state.fallsClimb=undefined;
     this.state.templeBellStep = regionId==='ionia_wind_temple' && this.state.save.templeBellsSolved ? 3 : 0;
     this.state.templeBellRings = {};
@@ -739,7 +755,7 @@ export class YasuoGameEngine {
     this.windBridge = deck ? createWindBridge(deck, 52) : undefined;
     this.state.save.currentRegion = regionId;
     if(!this.state.dev.isDevMode)recordQuestAcceptance(this.state.save);
-    if (!this.state.save.unlockedRegions.includes(regionId)) {
+    if (regionId!==SHADOW_REGION&&regionId!==RACE_REGION&&!this.state.save.unlockedRegions.includes(regionId)) {
       this.state.save.unlockedRegions.push(regionId);
     }
     this.state.persistSave();
@@ -751,6 +767,7 @@ export class YasuoGameEngine {
     if (yasuoDefense) Object.assign(this.state.yone, yasuoDefense);
     this.state.duelKnockup = 0;
     this.state.duelRoot = 0;
+    this.state.dariusSlowUntil=0;
     this.state.shenQSlowUntil = undefined;
     this.state.shenTaunt = undefined;
     this.state.duelStunTimer = 0;
@@ -811,9 +828,12 @@ export class YasuoGameEngine {
     if (!enabled) this.cancelMeleeOrder();
   }
 
+  public exitKennenRace():void {this.cancelMeleeOrder();leaveRace(this.state);this.heldKeys.clear();this.justPressedKeys.clear();}
+
   public triggerSkillFromUi(skill: CombatSkill | 'HP' | 'MP' | 'INTERACT', holdIreliaW = false): void {
+    if(inRace(this.state)){if(skill==='INTERACT'&&this.state.gameState==='PLAYING')tryInteract(this.state);return;}
     if (skill !== 'HP' && skill !== 'MP' && skill !== 'INTERACT') { this.cancelMeleeOrder(); this.state.dev.animationOverride='auto'; }
-    if (this.state.gameState !== 'PLAYING' || this.state.fallsClimb || bridgeCinematicLocked(this.state.bridgeAssist)) return;
+    if (this.state.gameState !== 'PLAYING' || this.state.fallsClimb || shadowSceneLocked(this.state) || bridgeCinematicLocked(this.state.bridgeAssist)) return;
     if (skill !== 'HP' && skill !== 'MP' && (this.state.allyChampion.shenR || (this.state.shenTaunt?.until ?? 0) > this.state.time)) return;
     if ((this.state.duelKnockup > 0 || this.state.duelStunnedUntilLanding || (this.state.duelStunTimer ?? 0) > 0) &&
       (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) {
@@ -904,7 +924,7 @@ export class YasuoGameEngine {
 
   public sellShopItem(item:BagItemId,quantity:number){return sellShopItem(this.state,item,quantity);}
 
-  public actOnBag(item:BagItemId,action:BagAction) {return actOnBagItem(this.state,item,action);}
+  public actOnBag(item:BagItemId,action:BagAction) {if(inRace(this.state))return {ok:false,message:"Không đổi đồ trong đường đua."};return actOnBagItem(this.state,item,action);}
 
   public buyPotion(type: 'hp'|'mp'): { ok: boolean; message: string } {
     return buyPotion(this.state, type);
@@ -956,6 +976,15 @@ export class YasuoGameEngine {
     }
 
     const p = this.state.player;
+    if(inRace(this.state)){
+      if(this.justPressedKeys.has('KeyF')||this.justPressedKeys.has('Enter'))tryInteract(this.state);
+      const jump=this.justPressedKeys.has('Space')||this.justPressedKeys.has('ArrowUp');
+      tickKennenRace(this.state,dt,{left:this.heldKeys.has('ArrowLeft'),right:this.heldKeys.has('ArrowRight'),jump:jump&&!this.heldKeys.has('ArrowDown'),drop:this.justPressedKeys.has('MobileDrop')||(jump&&this.heldKeys.has('ArrowDown'))});
+      this.cancelMeleeOrder();updateCamera(this.state,dt);this.justPressedKeys.clear();
+      if(Math.floor(this.state.time*10)!==Math.floor((this.state.time-dt)*10))this.emitHud();
+      return;
+    }
+    if(tickShadowEncounter(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();return;}
     if (p.hp <= 0) {
       if (p.defeatTimer === 0) {
         recordDeathGold(this.state, this.lastDeathGoldFooting);
@@ -1004,6 +1033,7 @@ export class YasuoGameEngine {
     const flowSpeed = p.dashingTimer>0 ? Math.abs(p.dashVx) : getChampionMoveSpeed('yasuo',this.state.save.ioniaGear);
     const approachSpeed = this.windBridge && !wasGrounded ? Math.max(0, p.vy) : 0;
     if ((this.state.shenQSlowUntil ?? 0) > this.state.time && p.dashingTimer <= 0) p.vx *= SHEN_Q_SLOW_MOVE_SCALE;
+    if ((this.state.dariusSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=DARIUS.w.slowScale;
     const climbed=advanceFallsClimb(this.state,dt);
     if (!climbed && !this.state.bridgeAssist?.phaseScene && !this.state.bridgeAssist?.collapse) updatePlayerPhysics(this.state, dt);
     if (this.state.getChampion() === 'yone') {
@@ -1081,6 +1111,7 @@ export class YasuoGameEngine {
       p.jumpsLeft = 2;
       p.afterimages = [];
       this.state.yone.action = null;
+      this.state.yone.q3Followup = undefined;
       if (this.state.yone.spirit) {
         this.state.yone.spirit = null;
         p.cdE = Math.max(p.cdE,p.maxCdE);
@@ -1452,6 +1483,9 @@ export class YasuoGameEngine {
       templeBellStep: this.state.templeBellStep,
       templeBellRings: this.state.templeBellRings,
       targonSigils:this.state.save.targonSigils,
+      shadowQuest: this.state.dev.isDevMode?undefined:{shadowClues:this.state.save.shadowClues,shadowQuestGuided:this.state.save.shadowQuestGuided,shadowQuestCompleted:this.state.save.shadowQuestCompleted},
+      shadowEncounter:this.state.shadowEncounter,
+      kennenRace:this.state.kennenRace,raceGate:this.state.dev.isDevMode?false:raceGateVisible(this.state.save),
       atakhanTrace: isAtakhanOutroPlaying(this.state) ? null : getAtakhanTracePosition(region, this.state.save, this.state.dev.isDevMode),
       player: {
         x: p.x,

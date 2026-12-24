@@ -1,10 +1,11 @@
+import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import { karmaHandOrigin, karmaProjectileFlight } from '../systems/karmaProjectileOrigin';
 import {botMoveSpeed} from '../systems/devBotGear';
 import {crowdControlScale} from '../systems/bootEffects';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { findShenSoloLandingFor, shenSoloRecovery } from '../systems/shenSoloRecall';
 import { beginShenQ, beginShenW, shenCenter, shenEDamage, shenQDamage, shenQSpeed, shenRShield, shenRefugeProtects, tickShenKit, refundShenEnergy, refreshShenPassive,
-   triggerShenPassive, SHEN_Q_SLOW_SECONDS, SHEN_E_TAUNT_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS } from './shenKit';
+   triggerShenPassive, SHEN_BASIC_ENERGY_REFUND, SHEN_Q_SLOW_SECONDS, SHEN_E_TAUNT_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS } from './shenKit';
 import { canSpendResource, championSkillCost, spendResource } from '../systems/combatResource';
 import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from './ireliaSkillBalance';
 import { IRELIA_R_BLADE_LAYOUT, IRELIA_R_FLIGHT_SECONDS, IRELIA_R_FLIGHT_SPEED, newIreliaRVolleyVisual } from '../systems/ireliaRVisual';
@@ -27,9 +28,9 @@ import { getWalkableSpanAt, canStepInDirection } from '../systems/terrainAwarene
 import { getEnemyOffense } from '../systems/encounterBalance';
 import { RANGED_BASIC_TURN_RATE,KARMA_BOT_BASIC_BOLT_SPEED,KARMA_BOT_BASIC_BOLT_LIFETIME } from '../systems/rangedBasicTarget';
 import { createInitialAllyChampionState, getAllyChampionCooldowns, type AllyChampionState, type PlayableIonianAlly } from './ioniaAlliesCombat';
-import { KARMA_BLAST_POWER } from './karmaMantraBlast';
+import { KARMA_BLAST_POWER,KARMA_R_TARGET_RANGE,queueKarmaR } from './karmaMantraBlast';
 import { makeKarmaEShieldVisual, healFromKarmaE, KARMA_E, KARMA_MANTRA_E_RADIUS, KARMA_MANTRA_E } from './karmaShield';
-import { advanceKarmaW, KARMA_MANTRA_HOLD_SECONDS, KARMA_MANTRA_W_BURST_RATIO, KARMA_MANTRA_W_STUN_SECONDS, KARMA_MANTRA_W_TICK_RATIO, KARMA_W_BURST_RATIO, KARMA_W_LINK_SECONDS, KARMA_W_STUN_SECONDS, KARMA_W_TICK_RATIO, tickKarmaMantra, type KarmaWTimeline } from './karmaPassive';
+import { advanceKarmaW, advanceKarmaMantra, KARMA_MANTRA_W_BURST_RATIO, KARMA_MANTRA_W_STUN_SECONDS, KARMA_MANTRA_W_TICK_RATIO, KARMA_W_BURST_RATIO, KARMA_W_LINK_SECONDS, KARMA_W_STUN_SECONDS, KARMA_W_TICK_RATIO, type KarmaWTimeline } from './karmaPassive';
 
 type Move = 'basic' | 'q' | 'w' | 'e' | 'r';
 export interface IonianBotPolicy {
@@ -71,7 +72,7 @@ export const IRELIA_VS_YONE_POLICY: Readonly<IonianBotPolicy> = {
   ...CHALLENGE_IONIAN_BOT_POLICIES.irelia,
 };
 export function getIonianBotPolicy(champ:PlayableIonianAlly,opponent:string,dev:boolean):Readonly<IonianBotPolicy>{
-  if(dev&&champ==='irelia'&&opponent==='yone')return IRELIA_VS_YONE_POLICY;
+  if(dev&&champ==='irelia'&&getChampionCounterProfile(opponent).ireliaVsYonePolicy)return IRELIA_VS_YONE_POLICY;
   return (dev?CHALLENGE_IONIAN_BOT_POLICIES:BASE_IONIAN_BOT_POLICIES)[champ];
 }
 export interface IonianBotState {
@@ -101,10 +102,6 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
     if(champ==='irelia'&&v.ireliaWHold!==undefined){v.ireliaWHold=undefined;v.ireliaWReleased=true;cd.w=IRELIA_W_COOLDOWN;}
     if(champ==='irelia'&&v.ireliaEPlacement){v.ireliaEPlacement=undefined;cd.e=getAllyChampionCooldowns('irelia',bot.level).E;}
     brain.cast=undefined;v.actionTimer=0;
-  }
-  if (champ === 'karma') {
-    const overshoot = tickKarmaMantra(v, dt);
-    if (overshoot !== null) cd.r = Math.max(0, getAllyChampionCooldowns('karma', bot.level).R - overshoot);
   }
   const region = REGIONS[ctx.save.currentRegion];
   const lane = e.onGround && getWalkableSpanAt(region, a.x, e.y + e.h, e.w);
@@ -214,12 +211,8 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       const due = advanceKarmaW(timeline, dt);
       brain.tether = timeline.remaining;
       for (let i = 0; !blocked && i < due && p.hp > 0; i++) {
-        const dealt = damageDevBotPlayer(ctx,e, timeline.magicPower * (mantra ? KARMA_MANTRA_W_TICK_RATIO : KARMA_W_TICK_RATIO),
+        damageDevBotPlayer(ctx,e, timeline.magicPower * (mantra ? KARMA_MANTRA_W_TICK_RATIO : KARMA_W_TICK_RATIO),
           'skill', e.name + (mantra ? ' · W Cường hóa Dây' : ' · W Dây'), 'normal', 'magic', false, false, undefined, true);
-        if (!mantra && dealt !== null && !timeline.refunded) {
-          timeline.refunded = true;
-          cd.r = Math.max(0, cd.r - .75);
-        }
       }
     } else brain.tether -= dt;
     if (brain.tether <= 1e-9) {
@@ -236,7 +229,8 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
     } else v.beamEffect = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, color: blocked ? '#708d85' : '#34d399', life: 0.75, maxLife: 0.75 };
   }
 
-  const threatened = (p.attackAnimTimer > 0 || p.dashingTimer > 0 || ctx.yone.action !== null) && x <= 206 && y <= 90
+  const counter=getChampionCounterProfile(ctx.getChampion());
+  const threatened = (p.attackAnimTimer > 0 || p.dashingTimer > 0 || ctx.yone.action !== null || (ctx.dev.isDevMode&&observeCounterThreat(ctx,counter))) && x <= 206 && y <= 90
     || ctx.projectiles.some(s => s.fromPlayer && Math.hypot(s.x - a.x, s.y - a.y) < 195 && (a.x - s.x) * s.vx + (a.y - s.y) * s.vy > 0)
     || ctx.tornadoes.some(s => !s.owner && Math.abs(s.y - a.y) < 80 && Math.abs(s.x - a.x) < 235 && (a.x - s.x) * s.vx > 0);
   const cast = brain.cast;
@@ -274,7 +268,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       if (cd.basic<=0&&inTauntReach) move='basic';
     } else if (champ === 'karma') {
       if (policy.prioritizeGapClose && !v.karmaMantra && vulnerable && cd.q <= 0 && canCast('Q') && d <= 500 && cd.r > 0 && !threatened) move = 'q';
-      else if (!v.karmaMantra && cd.r <= 0 && canCast('R') && ((cd.e <= 0 && canCast('E') && (low || threatened)) || vulnerable && (cd.q <= 0 && canCast('Q') && d <= 490 || cd.w <= 0 && canCast('W') && d <= 235))) move = 'r';
+      else if (cd.r<=0&&canCast('R')&&vulnerable&&d<=KARMA_R_TARGET_RANGE&&(threatened||(ctx.duelStunTimer??0)>.35||Math.abs(p.vx)<80)) move='r';
       else if (cd.e <= 0 && canCast('E') && (low || threatened || v.karmaMantra && cd.q > .7 && cd.w > .7)) move = 'e';
       else if (policy.preferShieldPunch && v.karmaMantra && vulnerable && cd.q <= 0 && canCast('Q') && d <= 490) move = 'q';
       else if (vulnerable && cd.w <= 0 && canCast('W') && d <= (nearSkill ?? (v.karmaMantra ? 250 : 275)) &&
@@ -308,8 +302,9 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       const cooldowns = getAllyChampionCooldowns(champ, bot.level);
       const mantra = champ === 'karma' && v.karmaMantra && (move === 'q' || move === 'w' || move === 'e');
       if (move === 'basic') cd.basic = getChampionBasicAttackTime(champ,bot.level,champ==='irelia'?ireliaPassiveAttackSpeedMultiplier(v.ireliaPassiveStacks):champ==='shen'?shenQSpeed(v):1);
-      else if (!(champ === 'karma' && move === 'r') && !(champ === 'irelia' && (move === 'w' || move === 'e'))) cd[move] = cooldowns[move.toUpperCase() as 'Q' | 'W' | 'E' | 'R'];
+      else if (!(champ === 'irelia' && (move === 'w' || move === 'e'))) cd[move] = cooldowns[move.toUpperCase() as 'Q' | 'W' | 'E' | 'R'];
       brain.cast = { move, spent: false, facing, mantra };
+      if(champ==='karma'&&move==='r')queueKarmaR(ctx,p,getEnemyOffense(e,'magic'),e);
       v.actionKind = move;
       if (champ === 'shen' && move === 'basic') v.shenBasicEmpowered = v.shenEmpowerStacks > 0;
       if (champ === 'irelia' && move === 'e') {
@@ -397,18 +392,13 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
     };
     e.facing = dir;
     const resolves = champ === 'karma'
-      ? move === 'r' || move === 'e' || (move === 'w' && d <= 360) || (move === 'q' && d <= 520) || (move === 'basic' && d <= 480)
+      ? move === 'r' || move === 'e' || (move === 'w' && d <= 360) || move === 'q' || (move === 'basic' && d <= 480)
       : champ !== 'irelia' || move !== 'q' || (canDash && x <= IRELIA_Q_RANGE_X && dx * dir >= -10);
-    if (mantra && resolves) {
-      v.karmaMantra = false;
-      v.karmaMantraTimer = 0;
-      cd.r = getAllyChampionCooldowns('karma', bot.level).R;
-    }
+    if(champ==='karma'&&resolves&&(move==='q'||move==='w'||move==='e')) {advanceKarmaMantra(v);ctx.hudVitalDirty=true;}
     if (resolves && !(champ === 'irelia' && move === 'e')) soundFX.playIonianCue(champ, champ === 'shen' && move === 'basic' && v.shenEmpowerStacks > 0 ? 'empoweredBasic' : champ === 'karma' && mantra && move === 'q' ? 'mantraQ'
       : champ === 'karma' && mantra && move === 'e' ? 'mantraE' : move, undefined, 'bot');
     if (champ === 'karma') {
-      if (move === 'r') { v.karmaMantra = true; v.karmaMantraTimer = KARMA_MANTRA_HOLD_SECONDS; }
-      else if (move === 'e') {
+      if (move === 'e') {
         const effect = mantra ? KARMA_MANTRA_E : KARMA_E;
         shield(effect.shieldRatio, effect.shieldSeconds);
         bot.karmaEShieldVisual = makeKarmaEShieldVisual(ctx.time, bot.shieldTimer);
@@ -434,7 +424,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         beam(karmaWireBlocked(ctx.windWalls, a, b, false) ? '#708d85' : '#34d399');
         brain.tether = KARMA_W_LINK_SECONDS;
         brain.wTimeline = { remaining: brain.tether, ticks: 0, magicPower: ap, refunded: false, mantra };
-      } else if ((move === 'q' && d <= 520) || (move === 'basic' && d <= 480)) {
+      } else if (move === 'q' || (move === 'basic' && d <= 480)) {
         const skill = move === 'q', speed = skill ? 620 : KARMA_BOT_BASIC_BOLT_SPEED;
         const origin=karmaHandOrigin(e,dir);
         const angle = Math.atan2(b.y-origin.y,b.x-origin.x);
@@ -446,7 +436,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
           color: mantra ? '#d9f99d' : '#86efac', glowColor: 'rgba(52,211,153,.9)', fromPlayer: false, life: skill ? 1 : KARMA_BOT_BASIC_BOLT_LIFETIME,
           style: 'orb', isSkill: skill, sourceName: e.name + ' · ' + move.toUpperCase() + (mantra ? ' (Mantra)' : ''),
           karmaQVisual: skill ? (mantra ? 'mantra' : 'normal') : 'basic',
-          refundKarmaMantraOnHit: skill && !mantra, karmaMantraBlastDamage: mantra ? ap * KARMA_BLAST_POWER : undefined,
+          karmaMantraBlastDamage: mantra ? ap * KARMA_BLAST_POWER : undefined,
         });
       }
       return;
@@ -495,6 +485,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         v.shenBasicEmpowered = empowered;
         if (empowered) v.shenEmpowerStacks--;
         const dealt = hit(.85, false, 100, 62);
+        if (!empowered && (dealt ?? 0) > 0) refundShenEnergy(e.resource, SHEN_BASIC_ENERGY_REFUND);
         if (empowered && dealt !== null && !shenRefugeProtects(ctx.allyChampion,p)) {
           const bonus = shenQDamage(p.maxHp,ap,v.shenBlade?.hits.has(p) ?? false,v.shenEmpowerStacks);
           const extra = damageDevBotPlayer(ctx,e,bonus,'skill',e.name+' · Q Kiếm Hồn','normal','magic',false,true);

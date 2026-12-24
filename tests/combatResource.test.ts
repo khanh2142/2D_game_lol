@@ -8,6 +8,7 @@ import { damagePlayer } from "../src/game/systems/combat";
 import { resourceStyle } from "../src/game/systems/combatResource";
 import { GameHud } from '../src/components/GameHud';
 import { updateIonianBot } from '../src/game/champions/ionianBot';
+import { createInitialAllyChampionState, tryBasicAttackAllyChampion } from '../src/game/champions/ioniaAlliesCombat';
 import { spawnEnemyFromTemplate } from '../src/game/systems/enemies';
 import { startDevMode, resetDevPlayerState } from '../src/game/systems/devSandbox';
 import { buildHudSnapshot } from '../src/game/systems/hudSnapshot';
@@ -70,8 +71,8 @@ test('Karma charges valid UI casts only, no-mana does not consume Mantra, and re
   p.cdQ = 0;
   pool.current = 70;
   engine.triggerSkillFromUi('R');
-  assert.equal(pool.current, 45);
-  assert.ok(s.allyChampion.karmaMantra);
+  assert.equal(pool.current,70,'empty R cannot spend');
+  Object.assign(s.allyChampion,{karmaMantra:true,karmaMantraStacks:3});pool.current=45;
   engine.triggerSkillFromUi('E');
   assert.equal(p.cdE, 0);
   assert.equal(pool.current, 45);
@@ -201,17 +202,17 @@ test('entering Ionia through a portal does not refill HP or mana; Poro, Mantra E
   for (let i = 0; i < 60; i++) engine.update(1/60);
   assert.equal(p.hp, hp);
   assert.equal(p.resource.current, 180);
-  engine.triggerSkillFromUi('R');
+  Object.assign(s.allyChampion,{karmaMantra:true,karmaMantraStacks:3});
   engine.triggerSkillFromUi('E');
   assert.equal(p.hp, hp + Math.round(p.maxHp * .06));
-  assert.equal(p.resource.current, 100);
+  assert.equal(p.resource.current, 125);
   const potions = s.save.hpPotions;
   const beforePotion = p.hp;
   engine.triggerSkillFromUi('HP');
   for (let i = 0; i < 62; i++) engine.update(1/60);
   assert.equal(s.save.hpPotions, potions - 1);
   assert.ok(p.hp > beforePotion);
-  assert.equal(p.resource.current, 100);
+  assert.equal(p.resource.current, 125);
   resetDevPlayerState(s);
   assert.equal(p.hp, p.maxHp);
   assert.equal(p.resource.current, p.resource.max);
@@ -519,4 +520,35 @@ test('world-map teleport to Ionia Village alone restores living HP and mana/ener
     assert.equal(p.hp,50,'walking through gate does not heal');
     if(p.resource)assert.equal(p.resource.current,7);
   }
+}));
+
+test('Shen normal basic damage refunds 3 energy once; whiff refunds none and Q still refunds 10', () => withEngine((engine,s)=>{
+  engine.selectDevUnit('shen');
+  const p=s.player,e=s.enemies[0];
+  p.facing=1;p.resource.current=40;p.basicAttackCooldown=0;
+  Object.assign(e,{x:p.x+64,y:p.y,hp:2000,maxHp:2000,isDummy:false,bot:undefined,dead:false});
+  tryBasicAttackAllyChampion(s);
+  assert.equal(p.resource.current,43);
+  p.basicAttackCooldown=0;e.x=p.x+500;tryBasicAttackAllyChampion(s);
+  assert.equal(p.resource.current,43);
+  p.basicAttackCooldown=0;e.x=p.x+64;s.allyChampion.shenEmpowerStacks=3;
+  tryBasicAttackAllyChampion(s);
+  assert.equal(p.resource.current,53);
+  p.basicAttackCooldown=0;s.allyChampion.shenEmpowerStacks=0;p.resource.current=99;
+  tryBasicAttackAllyChampion(s);assert.equal(p.resource.current,100);
+}));
+
+test('Shen bot normal basic refunds 3 energy and empowered basic refunds 10 only',()=>withEngine((engine,s)=>{
+  engine.selectDevUnit('shen_bot');s.dev.panelOpen=false;
+  const p=s.player,e=s.enemies[0],bot=e.bot;
+  Object.assign(e,{x:p.x-65,y:p.y,onGround:true,facing:1});
+  const strike=(stacks:number)=>{
+    p.invulnTimer=0;
+    const visual=createInitialAllyChampionState();
+    Object.assign(visual,{actionKind:'basic',actionTimer:.1,actionDuration:1,shenEmpowerStacks:stacks,shenQUntil:s.time+5});
+    bot.ionian={visual,cast:{move:'basic',spent:false,facing:1,mantra:false},marked:0,tether:0};
+    updateIonianBot(s,e,bot,'shen',.01);
+  };
+  e.resource.current=40;strike(0);assert.equal(e.resource.current,43);
+  strike(3);assert.equal(e.resource.current,53);
 }));

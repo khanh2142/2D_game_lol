@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 24/12/2026 | Bản vá | 🟢 **Buff** | **Nội năng đòn đánh** | Đánh thường không có Q gây sát thương hoàn **0 → 3 nội năng**, một lần mỗi đòn. Q cường hóa/E vẫn hoàn 10, không cộng thêm 3. Player, bot và đồng minh dùng chung. |
 | 23/12/2026 | Bản vá | 🟢 **Buff** | **R** | Solo **3 → 2,5s**, đồng đội **3 → 2,75s**. Giữ cơ chế điểm đáp, khiên và hồi máu. |
 | 23/12/2026 | Bản vá | 🟢 **Buff** | **E** | Khiêu khích **1,5 → 1,75 giây** cho cả player/bot. Không đổi sát thương hoặc hồi chiêu. |
 | 23/12/2026 | Bản vá | 🔴 **Nerf** | **Q (chốt lại)** | Hai đòn đầu **2,5%** thường hoặc **3,5%** xuyên kiếm; đòn cuối **3%** thường hoặc **4%** xuyên kiếm. AP 10%/15%, hồi chiêu 4,2 giây. |

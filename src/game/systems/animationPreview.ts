@@ -4,7 +4,6 @@ import { drawYasuo, drawTornado, drawWindWall } from '../champions/yasuoRenderer
 import { drawYone } from '../champions/yoneRenderer';
 import { drawZed } from '../champions/zedRenderer';
 import { createZedState } from '../champions/zedCombat';
-import { KARMA_MANTRA_HOLD_SECONDS } from '../champions/karmaPassive';
 import { createInitialAllyChampionState } from '../champions/ioniaAlliesCombat';
 import { drawPlayableIonianChampion } from './ioniaAlliesRenderer';
 import { beginIreliaQVisual } from './ireliaQVisual';
@@ -64,7 +63,7 @@ export function drawDevAnimation(ctx:CanvasRenderingContext2D,champion:ChampionK
       state.actionTimer=clip.duration-t;
     }
     if(id==='hurt')state.hurtAnimTimer=.48*(1-progress);
-    if(champion==='karma'&&id==='mantra'){state.karmaMantra=true;state.karmaMantraTimer=KARMA_MANTRA_HOLD_SECONDS-t;}
+    if(champion==='karma'&&id==='mantra'){state.karmaMantra=true;state.karmaMantraStacks=3;}
     if(champion==='shen'&&(id==='empowered'||id==='shenEmpowered2'||id==='shenIdleQ'||id==='shenRunQ')){state.shenEmpowerStacks=3;state.shenBasicEmpowered=true;}
     if(champion==='shen'&&(id==='run'||id==='shenRunQ'))state.shenRunDistance=(t*210)%98;
     if(champion==='shen'&&id==='w')state.shenDomeTimer=clip.duration-t;

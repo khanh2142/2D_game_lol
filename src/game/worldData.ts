@@ -519,6 +519,30 @@ export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
 const WIND_BRIDGE_SPAN = 1814;
 export const WIND_BRIDGE_EAST_SHIFT = WIND_BRIDGE_SPAN - 1344;
 const BASE_REGIONS: Record<RegionId, RegionDef> = {
+  ionia_kennen_race:{
+    id:'ionia_kennen_race',name:'Đường Đua Lôi Ảnh',subtitle:'Ionia · Thử thách tốc độ với Kennen',
+    bgImage:'/assets/terrain/campaign/den-ba-chuong-gio.webp',width:3300,height:940,groundY:790,
+    ambientColor:'#f5d38b',skyTop:'#294953',skyBottom:'#8c936e',particleType:'sakura',
+    spawnX:145,spawnY:790,
+    platforms:[
+      {x:0,y:790,w:3300,h:175,style:'moss'},
+      {x:360,y:710,w:250,h:27,oneWay:true,style:'stone'},
+      {x:590,y:620,w:230,h:26,oneWay:true,style:'wood'},
+      {x:800,y:535,w:535,h:36,oneWay:true,style:'wood'},
+      {x:1485,y:555,w:575,h:36,oneWay:true,style:'bridge'},
+      {x:2210,y:520,w:545,h:36,oneWay:true,style:'wood'},
+      {x:2730,y:615,w:300,h:26,oneWay:true,style:'stone'},
+      {x:2990,y:705,w:240,h:26,oneWay:true,style:'stone'},
+    ],
+    portals:[],npcs:[],spawns:[],
+  },
+  shadow_order_ruins: {
+    id:'shadow_order_ruins',name:'Phế Tích Hội Bóng Tối',subtitle:'Ẩn cảnh · Hội Bóng Tối',
+    bgImage:'/assets/terrain/campaign/shadow-order-ruins.webp',width:1500,height:880,groundY:700,
+    ambientColor:'#a855f7',skyTop:'#080815',skyBottom:'#261c30',particleType:'spirit',
+    spawnX:220,spawnY:700,platforms:[{x:0,y:700,w:1500,h:220,style:'stone'}],
+    portals:[],npcs:[],spawns:[],
+  },
   ...TARGON_MAPS,
   wasteland_prologue: {
     id: 'wasteland_prologue',
@@ -993,7 +1017,7 @@ export function getStoryRespawnRegion(unlockedRegions: readonly RegionId[]): Reg
   return unlockedRegions.includes('ionia_village') ? 'ionia_village' : 'wasteland_prologue';
 }
 
-export const REGION_ORDER: RegionId[] = [
+export const REGION_ORDER: Exclude<RegionId,"shadow_order_ruins"|"ionia_kennen_race">[] = [
   'wasteland_prologue',
   'ionia_bridge',
   'ionia_village',
@@ -1007,6 +1031,7 @@ export const REGION_ORDER: RegionId[] = [
 ];
 
 export const REGION_MIN_LEVEL: Record<RegionId, number> = {
+  shadow_order_ruins:10,ionia_kennen_race:10,
   wasteland_prologue: 1,
   ionia_bridge: 2,
   ionia_village: 3,
@@ -1022,7 +1047,7 @@ export const REGION_MIN_LEVEL: Record<RegionId, number> = {
 // Only forward progression is gated. Returning to an earlier map is always allowed by level.
 export function getForwardLevelRequirement(current: RegionId, target: RegionId, level: number): number | undefined {
   const minimum = REGION_MIN_LEVEL[target];
-  return REGION_ORDER.indexOf(target) > REGION_ORDER.indexOf(current) && level < minimum ? minimum : undefined;
+  return REGION_ORDER.findIndex(id=>id===target) > REGION_ORDER.findIndex(id=>id===current) && level < minimum ? minimum : undefined;
 }
 
 // Rewards scale by campaign area; the saved EXP curve and opening rewards stay intact.

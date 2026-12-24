@@ -86,6 +86,8 @@ test('Shen sells Doran at level 3 for 450 gold; it can be unequipped, dropped, p
     s.dev.panelOpen=false;
     s.dev.godMode=false;
     s.save.gold=500;
+    // Purchase test starts with empty inventory, unlike the normal fully stocked Dev sandbox.
+    s.save.ioniaGear={};s.save.ioniaGearStored={};
     const place=(id:string)=>{
       const npc=REGIONS.ionia_village.npcs.find(n=>n.id===id)!;
       Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});

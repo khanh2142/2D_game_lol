@@ -18,8 +18,9 @@ export function bagPageSlots<T>(items:readonly T[],page:number,pageCount=BAG_PAG
   const normalized=Math.max(0,Math.min(pageCount-1,Math.floor(page)||0));
   return Array.from({length:BAG_PAGE_SIZE},(_,i)=>items[normalized*BAG_PAGE_SIZE+i]);
 }
+export function mobileVisibleBagSlots(occupied:number){return Math.min(BAG_PAGE_SIZE,Math.max(24,Math.ceil((Math.max(0,occupied)+1)/8)*8));}
 const SLOT_SIZE = 'block w-full aspect-square shrink-0';
-const EQUIP_SLOT_SIZE='size-[min(11vw,44px)] md:size-9 shrink-0';
+const EQUIP_SLOT_SIZE='size-[min(9.5vw,38px)] md:size-9 shrink-0';
 const button = 'min-h-9 rounded border border-slate-600 px-3 py-1 text-xs font-semibold text-slate-100 cursor-pointer hover:border-teal-400 focus-visible:ring-2 focus-visible:ring-teal-300 disabled:opacity-40 disabled:cursor-not-allowed';
 
 export function quickEquipmentAction(id:BagItemId,equipped:boolean):BagAction|undefined{return isGear(id)?(equipped?'unequip':'equip'):undefined;}
@@ -98,6 +99,8 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
   const pageCount=hud.isDevMode?DEV_BAG_PAGE_COUNT:BAG_PAGE_COUNT;
   const activePage=Math.min(bagPage,pageCount-1);
   const pageItems=bagPageSlots(items,activePage,pageCount);
+  const mobileSlotCount=mobileVisibleBagSlots(pageItems.filter(Boolean).length);
+  const bagScrollRef=useRef<HTMLDivElement>(null);
   const changeBagPage=(page:number)=>{setBagPage(page);setSelection(undefined);setTrialPicker(false);setFeedback('');};
   const selected=selection&&(selection.source==='equip'?equipped(selection.id):present(selection.id)>0)?selection.id:undefined;
   const choose=(id:BagItemId,source:GearDrag['source']='bag')=>{setTrialPicker(false);setFeedback('');setSelection({id,source});setMobileView('bag');};
@@ -172,7 +175,7 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
           })}
         </div>
       </section>
-      <nav aria-label="Thông tin và ba lô" className="grid grid-cols-3 gap-1 md:hidden">{(['bag','stats','skills'] as const).map(tab=><button key={tab} type="button" data-mobile-bag-tab={tab} aria-pressed={mobileView===tab} className={`min-h-9 rounded border text-[11px] font-semibold ${mobileView===tab?'border-teal-400 bg-teal-950/60 text-teal-200':'border-slate-700 text-slate-300'}`} onClick={()=>{setMobileView(tab);if(tab!=='bag')onInfoTabChange?.(tab);}}>{tab==='bag'?'Ba lô':tab==='stats'?'Chỉ số':'Kỹ năng'}</button>)}</nav>
+      <nav aria-label="Thông tin và ba lô" className="grid grid-cols-3 gap-1 md:hidden">{(['bag','stats','skills'] as const).map(tab=><button key={tab} type="button" data-mobile-bag-tab={tab} aria-pressed={mobileView===tab} className={`min-h-8 rounded border text-[11px] font-semibold ${mobileView===tab?'border-teal-400 bg-teal-950/60 text-teal-200':'border-slate-700 text-slate-300'}`} onClick={()=>{setMobileView(tab);if(tab!=='bag')onInfoTabChange?.(tab);}}>{tab==='bag'?'Ba lô':tab==='stats'?'Chỉ số':'Kỹ năng'}</button>)}</nav>
       <div className={`mt-1.5 md:mt-0 ${mobileView==='bag'?'hidden md:block':'block'}`}>{left}</div>
     </div>
     <section aria-label="Ba lô" className={`w-full min-w-0 md:max-w-[382px] justify-self-center rounded border border-amber-800/70 bg-[#141b2c] p-1.5 md:p-2 ${mobileView!=='bag'?'hidden md:block':'block'}`}>
@@ -192,16 +195,17 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
           </div>
         </div><span aria-label="Vàng" className="inline-flex shrink-0 items-center gap-1 font-mono-num text-sm font-semibold text-amber-300"><img src="/assets/icons/money_icon.svg" alt="" className="h-4 w-4" />{hud.gold.toLocaleString('vi-VN')}</span>
       </div>
-      <div className="w-full" key={bagPage}>
+      <div ref={bagScrollRef} data-mobile-bag-scroll="" className="w-full max-h-[min(50vw,220px)] overflow-y-auto overscroll-contain md:max-h-none md:overflow-visible" key={bagPage}>
         <div data-bag-grid data-gear-drop-target="bag" onDragOver={event=>dragOver(event,'bag')} onDrop={event=>dropGear(event,'bag')} className={`grid w-full grid-cols-8 gap-1 ${dragged&&equipmentDropAction(hud,dragged,'bag')?'ring-2 ring-teal-400':''}`}>
-          {pageItems.map((id,i)=><div data-bag-slot={activePage*BAG_PAGE_SIZE+i+1} key={id??i} className="min-w-0 aspect-square [&>span]:flex [&>span]:w-full">
+          {pageItems.map((id,i)=><div data-bag-slot={activePage*BAG_PAGE_SIZE+i+1} key={id??i} className={`min-w-0 aspect-square [&>span]:flex [&>span]:w-full ${i>=mobileSlotCount?'hidden md:block':''}`}>
             {id ? <ItemSlot id={id} description={description(id)} price={sellPrice(id)} count={present(id)} selected={selected===id&&selection?.source==='bag'} onSelect={()=>choose(id)} onTouchDrag={touchDrag} onQuickAction={isGear(id)?()=>perform(id,'equip'):undefined} onDragStart={(event,gear)=>beginDrag(event,gear,'bag')} onDragEnd={endDrag} />
               : <div aria-hidden="true" className={`${SLOT_SIZE} rounded border border-amber-800/35 bg-slate-950/60`}/>}
           </div>)}
         </div>
       </div>
-      <div data-mobile-item-detail="" className="mt-1.5 flex h-[84px] items-stretch gap-2 rounded border border-slate-700 bg-[#0d1524] p-1.5 md:hidden">
-        {selected?<><div className="min-w-0 flex-1 overflow-y-auto overscroll-contain text-[10px] leading-snug text-slate-300"><p className="font-semibold text-[11px] text-amber-200">{BAG_ITEM_LABELS[selected]} {selection?.source==='equip'&&<span className="text-teal-300">· Đang mang</span>}</p><ItemDescription description={description(selected)}/>{itemLevelLabel(selected)&&<p className="text-slate-400">{itemLevelLabel(selected)}</p>}<p className="text-amber-300">{sellPrice(selected)}</p></div><button type="button" data-mobile-item-action="" className="self-center min-h-10 shrink-0 rounded border border-teal-500 bg-teal-950/60 px-2 text-[11px] font-semibold text-teal-200 disabled:opacity-40" disabled={selected==='mp'&&hud.resource?.kind!=='mana'} onClick={()=>isGear(selected)?perform(selected,selection?.source==='equip'?'unequip':'equip'):selected==='trial'?setTrialPicker(true):perform(selected,'use')}>{isGear(selected)?selection?.source==='equip'?'Gỡ':'Trang bị':'Sử dụng'}</button></>:<p className="m-auto text-center text-[11px] text-slate-400">Chạm để xem đồ · nhấp đúp hoặc kéo để lắp/gỡ.</p>}
+      {mobileSlotCount>32&&<div className="mt-1 flex justify-end gap-1 md:hidden"><button type="button" aria-label="Cuộn đồ lên" className="min-h-8 min-w-10 rounded border border-slate-700 text-slate-200" onClick={()=>bagScrollRef.current?.scrollBy({top:-150,behavior:'smooth'})}>▲</button><button type="button" aria-label="Cuộn đồ xuống" className="min-h-8 min-w-10 rounded border border-slate-700 text-slate-200" onClick={()=>bagScrollRef.current?.scrollBy({top:150,behavior:'smooth'})}>▼</button></div>}
+      <div data-mobile-item-detail="" className={`${selected?'mt-1.5 flex h-[68px] items-stretch gap-2 rounded border border-slate-700 bg-[#0d1524] p-1.5':'hidden'} md:hidden`}>
+        {selected?<><div className="min-w-0 flex-1 overflow-y-auto overscroll-contain text-[10px] leading-snug text-slate-300"><p className="font-semibold text-[11px] text-amber-200">{BAG_ITEM_LABELS[selected]} {selection?.source==='equip'&&<span className="text-teal-300">· Đang mang</span>}</p><ItemDescription description={description(selected)}/>{itemLevelLabel(selected)&&<p className="text-slate-400">{itemLevelLabel(selected)}</p>}<p className="text-amber-300">{sellPrice(selected)}</p></div><button type="button" data-mobile-item-action="" className="self-center min-h-10 shrink-0 rounded border border-teal-500 bg-teal-950/60 px-2 text-[11px] font-semibold text-teal-200 disabled:opacity-40" disabled={selected==='mp'&&hud.resource?.kind!=='mana'} onClick={()=>isGear(selected)?perform(selected,selection?.source==='equip'?'unequip':'equip'):selected==='trial'?setTrialPicker(true):perform(selected,'use')}>{isGear(selected)?selection?.source==='equip'?'Gỡ':'Trang bị':'Sử dụng'}</button></>:null}
       </div>
       <div className="relative mt-1.5 flex h-9 items-center justify-between gap-1 text-xs md:mt-2 md:h-8" role="group" aria-label="Trang ba lô">
         {selected&&!isGear(selected)?<button type="button" className="hidden md:block h-8 shrink-0 rounded border border-teal-600 px-2 text-[11px] font-semibold text-teal-200" disabled={selected==='mp'&&hud.resource?.kind!=='mana'} onClick={()=>selected==='trial'?setTrialPicker(true):perform(selected,'use')}>Sử dụng</button>:<span className="text-slate-400">64 ô / trang</span>}

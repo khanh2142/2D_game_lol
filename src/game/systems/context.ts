@@ -89,6 +89,8 @@ export interface PlayerCombatState {
 
 export interface DevSandboxState {
   isDevMode: boolean;
+  /** Internal sandbox-backed practice; never persisted to Campaign. */
+  practice?: import('./practiceMode').PracticeConfig;
   selectedUnit: DevUnitKind;
   champion: ChampionKind;
   timeScale: number;
@@ -121,6 +123,8 @@ export interface YoneCombatState {
   shieldTimer: number;
   nextSlashRight: boolean;
   q3Recovery: number;
+  /** Only targets actually knocked up by the current Q3 may receive a buffered R. */
+  q3Followup?: { targets: Array<{uid:number;knockedUpAt:number}>; queued: boolean };
 }
 
 export interface GameEngineCallbacks {
@@ -141,6 +145,8 @@ export interface GameEngineContext {
   doranHelmet?: import('./doranHelmet').DoranHelmetState;
   scytheProc?: {gold:number;until:number};
   doranRingRecovery?: {remaining:number;kind:'mana'};
+  kennenRace?: import("./kennenRace").KennenRace;
+  shadowEncounter?: import("./shadowQuest").ShadowEncounter;
   bridgeAssist?: BridgeAssist;
   gameState: GameScreenState;
   save: PlayerSaveData;
@@ -152,6 +158,7 @@ export interface GameEngineContext {
   duelKnockup: number;
   duelRoot?: number;
   shenQSlowUntil?: number;
+  dariusSlowUntil?:number;
   shenTaunt?: { uid: number; until: number; maxDuration?: number };
   duelStunTimer?: number;
   duelStunnedUntilLanding: boolean;

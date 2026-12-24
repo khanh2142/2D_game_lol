@@ -8,10 +8,10 @@
 | :--- | :--- |
 | Nhân vật chính | Yasuo (Campaign); thắng Atakhan nhận một Thẻ Biến Đổi Champion để đổi vĩnh viễn sang Karma, Shen, Irelia, Yone hoặc Zed. |
 | Khu vực | Ionia → Noxus → Shurima → Targon |
-| Tổng số bản đồ | **13** |
+| Tổng số bản đồ | **13 chính tuyến + 2 khu tùy chọn** |
 | Nhiệm vụ chính có ID trong `QUESTS` | **13** |
 | Mốc bắt buộc ngoài danh sách chính | Dọn cầu, đẩy lùi Atakhan, nhận bình Poro của Karma |
-| Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **4** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện |
+| Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **4** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện; **1** nhiệm vụ ẩn Shen–Zed; **1** thử thách đua Kennen của Hayun |
 | Boss Campaign | Atakhan, Yone, Darius, Azir, Vệ Thần Ngân Hà (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
 | Kết thúc hiện tại | Hạ Vệ Thần Ngân Hà và hoàn thành nhiệm vụ cuối → màn hình Chiến thắng; có thể tiếp tục khám phá. |
 | Sau Yone | **3 bản đồ Ionia**: Đền Ba Chuông Gió → Thác Linh Thủy → Cổng Biên Ionia. Không thêm boss ở ba map này. |
@@ -168,3 +168,26 @@ Bốn nhiệm vụ phụ độc lập, chỉ xuất hiện khi **nói chuyện v
 | `q_starter_irelia` | Irelia · Lưỡi kiếm khởi hành | Mua Kiếm Doran | 450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> · cấp 3+ | 100&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> + 100 EXP |
 
 Tổng thưởng tối đa 400 vàng + 400 EXP. Thưởng cố định không nhân hệ số map. Ba trang bị Doran vẫn dùng chung một ô Starter; đổi món không mất vật phẩm cũ. Không thưởng thêm khi bán/mua lại.
+
+
+## Nhiệm vụ ẩn · Dấu Vết Hội Bóng Tối (Shen–Zed)
+
+| Bước | Điều kiện / cơ chế |
+| :--- | :--- |
+| Dấu vết ban đầu | Nhặt bằng F tại phi tiêu đỏ; có 10 ID riêng lưu theo save: Làng Cổ Ionia (1), Rừng Linh Hồn (3), Đền Ba Chuông Gió (2), Thác Linh Thủy (2), Cổng Biên Ionia (1), đầu Noxus (1). Không lặp khi quay lại map. |
+| Nhận nhiệm vụ | Trước khi có ít nhất 1 phi tiêu, Shen không nói về Zed và nhật ký không hiện quest. Khi gặp Shen ở làng/đền sau khi nhặt, nhận nhiệm vụ; các phi tiêu nhặt trước vẫn được tính. |
+| Mở ẩn cảnh | Sau 10/10, quay lại gặp Shen. Shen chỉ lối kín ở đầu Pháo Đài Noxus; trước khi đủ điều kiện không hiện cửa. Tương tác F để vào **map riêng Phế Tích Hội Bóng Tối** với sân đá 2.5D. Có lối ra về Noxus trước khi kích hoạt trận. |
+| Đối đầu | Điều tra dấu bóng ở giữa phế tích. Zed dùng bot bóng Q/W/E/R thực, cấp max(25, player+15), HP max(5.000, 9 × HP player), công max(260, 32% HP player); hồi chiêu kỹ năng nhanh hơn 25% riêng trận này. |
+| Giải cứu | Player còn ≤15% HP (kể cả đòn quá lớn), hoặc chạm ngưỡng an toàn của kịch bản, Shen bắt đầu R 3 giây, tạo khiên và xuất hiện. Hội thoại ngắn rồi Zed dùng bóng W rời đi. Không tính chết, không mất vàng/EXP/trang bị. Player được đưa về đầu Noxus an toàn. |
+| Lưu / quay lại | Không thay đổi nhiệm vụ chính, không thêm vào danh sách cổng chính tuyến. Thoát game giữa trận thì lần sau về Noxus, giữ 10 phi tiêu và quyền vào lại, không tự hoàn thành. Hoàn tất một lần thì đóng cửa phế tích và ghi nhật ký hoàn thành. Dev Mode không thu thập hoặc kích hoạt. |
+
+
+## Nhiệm vụ phụ · Đường Đua Lôi Ảnh (Hayun–Kennen)
+
+| Bước | Luật |
+| :--- | :--- |
+| Nhận | Cấp 10 trở lên, sở hữu ít nhất một đôi giày nâng cấp (không tính Giày thường), nói chuyện với Hayun. Cửa tùy chọn xuất hiện cạnh ông tại Làng Cổ Ionia. |
+| Đường đua | Map riêng 3.300 px, với đường đất thấp chậm hơn (76% tốc chạy), các bậc đá lên mái đền, hai khoảng nhảy ở đường cao, rơi xuống đường thấp không mất HP. Terrain 2.5D dùng vật liệu mặt trên, gờ và mặt vách; nền tái sử dụng Đền Ba Chuông Gió. |
+| Thi đấu | F bắt đầu, đếm ngược 3s. Chỉ chạy trái/phải, nhảy/nhảy đôi, xuống bục; không đánh, dùng chiêu hay đổi trang bị. Kennen chạy đường dưới, nhảy và dùng E tăng tốc theo chu kỳ 3,2s (0,65s tăng 42%); không gây sát thương. Model chibi ninja tím là hình vẽ vector gốc, không phải model trích xuất LoL. |
+| Thưởng | Lần hoàn thành đầu tiên (dù thắng/thua): 150 vàng +100 EXP. Lần thắng đầu tiên thêm 100 vàng. Lưu kỷ lục ms; thử lại miễn phí, thưởng không lặp. Hết 90s thì cho thử lại nhưng chưa tính hoàn thành. |
+| Thoát | P hoặc nút Rời đường đua về cạnh Hayun; tải lại giữa lượt về làng, giữ nhiệm vụ/kỷ lục đã có, không tự nhận thưởng. Không liên quan chính tuyến, Dev Mode hoặc trận bot tập. |

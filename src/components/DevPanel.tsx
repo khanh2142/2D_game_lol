@@ -2,6 +2,7 @@ import {monsterModelSrc} from '../game/systems/monsterModels';
 import { ChevronDown, ChevronUp, Crosshair, Flame, LogOut, RotateCcw, Shield, Swords, Trash2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { AnimationInspector } from './AnimationInspector';
+import {DevCombatLog} from './DevCombatLog';
 import { DevUnitKind, EnemyKind, HudSnapshot, RegionId } from '../game/types';
 import type { ChampionKind } from '../game/types';
 import { CHAMPION_NAMES, CHAMPION_PORTRAITS, DEV_LEVEL_LIMIT, ENEMY_TEMPLATES, isChampionKind } from '../game/worldData';
@@ -486,35 +487,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
             </div>
           </div>
 
-          <div className="space-y-1 max-h-36 overflow-y-auto">
-            {hud.devDamageLogs.length === 0 ? (
-              <div className="py-2 text-center text-[11px] text-slate-500">
-                Chưa có đòn đánh nào được ghi nhận.
-              </div>
-            ) : (
-              hud.devDamageLogs.map((log) => (
-                <div
-                  key={log.id}
-                  className="border border-slate-800/90 bg-slate-950/75 px-2.5 py-1.5 text-[10px] font-mono-num"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-semibold text-slate-200">
-                      {log.sourceName} → {log.targetName}
-                    </span>
-                    <span className={log.finalDamage === 0 ? 'text-cyan-300 font-bold' : 'text-amber-300 font-bold'}>
-                      {log.finalDamage === 0 ? '0 DMG' : `${log.finalDamage} DMG`}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 flex items-center justify-between text-slate-400">
-                    <span>
-                      {log.hitType === 'basic' ? 'Đánh thường' : 'Kỹ năng'} · Gốc {log.rawDamage}
-                    </span>
-                    <span className="truncate text-slate-300">{log.note}</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          <DevCombatLog logs={hud.devDamageLogs}/>
         </div>
       </div>
     </aside>

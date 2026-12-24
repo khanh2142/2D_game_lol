@@ -32,7 +32,7 @@ test('Yone Q3 recovery blocks attacks and spells after the normal action ends', 
     assert.equal(s.yone.action, null);
     assert.ok(s.yone.q3Recovery > 0);
     tryBasicAttackYone(s);
-    for (const key of ['W', 'E', 'R'] as const) e.triggerSkillFromUi(key);
+    for (const key of ['W', 'E'] as const) e.triggerSkillFromUi(key);
     assert.equal(s.yone.action, null);
     for (let i = 0; i < 31; i++) e.update(dt);
     e.triggerSkillFromUi('W');

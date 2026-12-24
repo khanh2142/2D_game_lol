@@ -1,3 +1,5 @@
+import {acceptKennenRace,racePrompt,tryRaceInteract,inRace,RACE_REGION} from './kennenRace';
+import {acknowledgeShadowQuest,shadowPrompt,tryShadowInteract,shadowEncounterActive,SHADOW_REGION} from './shadowQuest';
 import { cleanTargonSigils,nearbyTargonSigil,TARGON_SIGIL_QUEST,TARGON_SIGILS,TARGON_REGIONS,TARGON_START_QUEST_INDEX,isTargonRegion } from '../campaign/targon';
 import { cleanStarterQuestIds, ownsStarterQuestItem, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestDone, starterQuestForItem, starterQuestForNpc, type StarterQuest } from './starterQuests';
 import { recordQuestAcceptance, recordQuestCompletion } from './questJournal';
@@ -131,6 +133,8 @@ function getActiveEncounter(ctx: GameEngineContext): EnemyEntity | undefined {
 }
 
 export function getBossTravelLockReason(ctx: GameEngineContext): string | undefined {
+  if(inRace(ctx))return "Đang ở đường đua. Dùng nút Rời đường đua để trở về.";
+  if(shadowEncounterActive(ctx))return "Đang đối đầu Zed trong Phế Tích Hội Bóng Tối.";
   const enemy = getActiveEncounter(ctx);
   return enemy ? `Đang giao chiến với ${enemy.name}. Hạ ${enemy.isBoss ? 'boss' : 'bot tướng'} để chuyển vùng.` : undefined;
 }
@@ -138,7 +142,7 @@ export function getBossTravelLockReason(ctx: GameEngineContext): string | undefi
 /** A selected live Dev champion duel starts when enemy AI is enabled. The
  * Dev panel only pauses the duel; NPCs stay hidden until it really ends. */
 export function hideDevCombatNpcs(ctx: GameEngineContext): boolean {
-  return ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
+  return Boolean(ctx.dev.practice) || ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
     ctx.enemies.some(e => !!e.bot && !e.isDummy && !e.dead && e.hp > 0);
 }
 
@@ -321,6 +325,7 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
 }
 
 export function travelToRegion(ctx: GameEngineContext, regionId: RegionId): boolean {
+  if(ctx.dev.practice||regionId===SHADOW_REGION||ctx.save.currentRegion===SHADOW_REGION||regionId===RACE_REGION||inRace(ctx))return false;
   if (blockYoneSpiritTravel(ctx) || !ctx.save.unlockedRegions.includes(regionId)) return false;
   if(!ctx.dev.isDevMode && isTargonRegion(regionId) &&
      (ctx.save.questIndex<TARGON_START_QUEST_INDEX+TARGON_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_azir'))) return false;
@@ -406,6 +411,7 @@ export function tickManaPotion(ctx:GameEngineContext,dt:number):void {
 }
 
 export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagAction):{ok:boolean;message:string} {
+  if(ctx.dev.practice)return {ok:false,message:'Trang bị Luyện tập được chọn trước trận.'};
   if (!isBagItem(item)||ctx.gameState!=='PLAYING'||ctx.player.hp<=0) return {ok:false,message:'Chưa thể thao tác.'};
   if (action==='use' && item==='mp') return useManaPotion(ctx)?{ok:true,message:'Đang hồi năng lượng.'}:{ok:false,message:'Không thể dùng bình lúc này.'};
   if (action==='use' && item==='hp') {
@@ -496,6 +502,8 @@ export function pickUpBagDrop(ctx:GameEngineContext):boolean {
 }
 
 export function tryInteract(ctx: GameEngineContext): void {
+  if(ctx.dev.practice)return;
+  if(inRace(ctx)){tryRaceInteract(ctx);return;}
   const region = REGIONS[ctx.save.currentRegion];
   const px = ctx.player.x + ctx.player.w / 2;
   const py = ctx.player.y + ctx.player.h;
@@ -507,6 +515,7 @@ export function tryInteract(ctx: GameEngineContext): void {
 
   if (ctx.fallsClimb) return;
   if (recoverDeathGold(ctx) || pickUpBagDrop(ctx)) return;
+  if (!getNpcCombatLockReason(ctx) && (tryRaceInteract(ctx)||tryShadowInteract(ctx))) return;
   const sigil=nearbyTargonSigil(region.id,px,py);
   if(sigil){
     if(ctx.dev.isDevMode){ctx.showBanner(sigil.label+' · Thử nghiệm Dev');return;}
@@ -589,6 +598,8 @@ export function tryInteract(ctx: GameEngineContext): void {
       }
       if (npc.id === 'merchant_arelia') recordCampaignChampions(ctx, 'karma');
       acceptStarterQuest(ctx,npc.id);
+      acknowledgeShadowQuest(ctx,npc.id);
+      acceptKennenRace(ctx,npc.id);
       soundFX.playUiClick();
       const needsIntro = npc.id === 'merchant_arelia' && !ctx.dev.isDevMode && !ctx.save.firstPotionGranted;
       ctx.callbacks.onOpenNpc(npc.id, needsIntro);
@@ -619,6 +630,8 @@ export function tryInteract(ctx: GameEngineContext): void {
 export function getNearbyInteraction(
   ctx: GameEngineContext
 ): { prompt: string | null; npcId: NpcId | null } {
+  if(ctx.dev.practice)return {prompt:null,npcId:null};
+  if(inRace(ctx))return {prompt:racePrompt(ctx)??null,npcId:null};
   const region = REGIONS[ctx.save.currentRegion];
   const px = ctx.player.x + ctx.player.w / 2;
   const py = ctx.player.y + ctx.player.h;
@@ -633,6 +646,8 @@ export function getNearbyInteraction(
   if (bagDrop) return {prompt:`[F] Nhặt ${BAG_ITEM_LABELS[bagDrop.item]}`,npcId:null};
 
   if (ctx.fallsClimb) return {prompt:null,npcId:null};
+  const secretPrompt=racePrompt(ctx)??shadowPrompt(ctx);
+  if(secretPrompt&&!getNpcCombatLockReason(ctx))return {prompt:secretPrompt,npcId:null};
   const sigil=nearbyTargonSigil(region.id,px,py);
   if(sigil&&(ctx.dev.isDevMode||QUESTS[ctx.save.questIndex]?.id===TARGON_SIGIL_QUEST)&&!cleanTargonSigils(ctx.save.targonSigils).includes(sigil.id))return {prompt:'[F] Đánh thức '+sigil.label,npcId:null};
   const rope=nearFallsRope(ctx);
@@ -761,8 +776,9 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
     return;
   }
 
+  if(ctx.dev.practice&&e.bot){ctx.setGameState(ctx.player.hp>0?'VICTORY':'GAME_OVER');ctx.emitHud();return;}
   if(!e.isDummy)grantBootKill(ctx,e.isBoss);
-  const mejaiBonus=!e.isDummy&&(ctx.dev.isDevMode||e.isBoss||!e.bot)?grantMejaiKill(ctx.save):0;
+  const mejaiBonus=!e.isDummy&&(ctx.dev.isDevMode||e.isBoss||!e.bot)?grantMejaiKill(ctx.save,e.level??(ctx.dev.isDevMode?ctx.save.level:getCampaignEnemyBaseLevel(ctx.save.currentRegion,e.kind))):0;
   if(mejaiBonus>0)spawnFloatingText(ctx,e.x+e.w/2,e.y-40,"+3 SMPT · Vinh quang","#e879f9",.8);
   const sealBonus=!e.isDummy&&(ctx.dev.isDevMode||e.isBoss||!e.bot)?grantDarkSealKill(ctx.save,e.isBoss):0;
   if(sealBonus>0)spawnFloatingText(ctx,e.x+e.w/2,e.y-30,`+${sealBonus.toLocaleString('vi-VN')} SMPT`,'#c084fc',.8);

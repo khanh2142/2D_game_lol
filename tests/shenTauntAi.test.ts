@@ -27,7 +27,8 @@ test('Shen taunt overrides idle Dev AI and forces every champion bot to use real
   let started=false;
   for(let i=0;i<60;i++){
    engine.update(1/60);
-   if(b.action?.move==='basic'||b.ionian?.cast?.move==='basic')started=true;
+   if(b.action?.move==='basic'||b.ionian?.cast?.move==='basic'||b.zed?.animation?.move==='basic')started=true;
+   if(b.zed?.animation)assert.equal(b.zed.animation.move,'basic',champ+' no skill during taunt');
    if(b.action)assert.equal(b.action.move,'basic',champ+' no skill during taunt');
    if(b.ionian?.cast)assert.equal(b.ionian.cast.move,'basic',champ+' no skill during taunt');
   }

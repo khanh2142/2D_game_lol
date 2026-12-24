@@ -1,4 +1,7 @@
+import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear,tickBotKnightsVow} from '../systems/devBotGear';
+import { eclipseShield } from '../systems/eclipse';
+import { isIoniaGearEquipped } from '../systems/ioniaGear';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { yasuoUltShield,YASUO_R_SHIELD_AFTER } from '../systems/yasuoFlow';
 import { isForestYone } from '../systems/yoneForestEncounter';
@@ -8,12 +11,13 @@ import { botWindWallBounds, predictBotWindWall } from './yasuoBotWindWall';
 import { addYoneWHitEffect, preloadYoneWHitEffect } from './yoneWHitEffect';
 import { BOT_DODGE_COOLDOWN, BOT_DODGE_JUMP_SPEED, shouldDodgeLine, shouldDodgeTornado, shouldSpaceReadyTornado, tornadoEscapeDashDirection } from './botDodge';
 import { updateIonianBot } from './ionianBot';
+import { tickZedBot, updateZedBot } from './zedBot';
 import { isPlayableIonianAlly } from './ioniaAlliesCombat';
 import { soundFX } from '../audio';
 import { yoneRReachesBody, tornadoTouchesBody } from '../systems/attackGeometry';
 import { ireliaECutHits } from '../systems/ireliaE';
 import { BASELINE_YASUO_BOT_POLICY, BASELINE_YONE_BOT_POLICY, BOT_MOVES, BotMoveId, ChampionBotState, chooseBotMove, isBotEQ } from '../championBot';
-import { CRITICAL_DAMAGE_MULTIPLIER, getChampionCritChance, computeChampionStats, damageDevBotPlayer, knockupDuelPlayer, spawnBurst, spawnFloatingText, tickChampionShield } from '../systems/combat';
+import { CRITICAL_DAMAGE_MULTIPLIER, getChampionCritChance, computeChampionStats, computeIncomingDamage, damageDevBotPlayer, knockupDuelPlayer, spawnBurst, spawnFloatingText, tickChampionShield } from '../systems/combat';
 import type { GameEngineContext } from '../systems/context';
 import { canStepInDirection, getWalkableSpanAt } from '../systems/terrainAwareness';
 import type { EnemyEntity } from '../types';
@@ -38,6 +42,7 @@ import {
   YONE_MOVES,
   yoneBasicStrikeDamage,
   YONE_Q3_RECOVERY,
+  YONE_Q3_KNOCKUP_SECONDS,
   YONE_RECALL_WINDUP,
   YONE_SPIRIT_DURATION,
   crossesYoneRGust,
@@ -103,7 +108,10 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
   if (bot.champion === 'yone' && previousShieldTimer > 0 && bot.shieldTimer <= 0) soundFX.playYoneGameSfx('wShieldEnd');
   if (bot.spirit) bot.spirit.remaining = Math.max(0, bot.spirit.remaining - dt);
 
+  const smartZed=bot.champion==='zed'&&!bot.zedPolicy?.legacy;
+  if(smartZed)tickZedBot(ctx,e,bot,dt);
   if (followingPlatformRoute) return false;
+  if(smartZed)return updateZedBot(ctx,e,bot,dt);
 
   // Taunt is an explicit forced basic attack, independent of normal Dev AI decisions.
   const taunted=(e.shenTauntedUntil??0)>ctx.time&&ctx.player.hp>0;
@@ -171,14 +179,15 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
   // Reactive E uses the normal cast (no animation cancellation or extended immunity).
   // The player combat update runs before enemies, so reserve the current dt.
   if (bot.champion==='yone' && bot.cooldowns.e<=0 && !bot.spirit && e.onGround &&
-      canSpendYoneEForThreat(ctx,e,facing,dt)) {
+      (!(bot.yonePolicy?.smartCombo||bot.yonePolicy?.smartEngage) || safeYoneSpiritAnchor(ctx,e,facing)) && canSpendYoneEForThreat(ctx,e,facing,dt)) {
     startBotMove(ctx,e,bot,'e');
     return advanceBotMove(ctx,e,bot,dt);
   }
-  const playerAction = ctx.yone.action;
+  const counter=getChampionCounterProfile(ctx.getChampion());
+  const playerAction = counter.lineDodgeWindup!==undefined?ctx.yone.action:null;
   const playerStrike = playerAction?.kind === 'q3' || playerAction?.kind === 'r'
     ? YONE_MOVES[playerAction.kind].strike : null;
-  const dodgeLine = playerAction && playerStrike && playerAction.elapsed >= 0.10 && shouldDodgeLine(e, {
+  const dodgeLine = playerAction && playerStrike && playerAction.elapsed >= (counter.lineDodgeWindup??Infinity) && shouldDodgeLine(e, {
     x: playerAction.x + p.w / 2, y: playerAction.y + p.h / 2, facing: playerAction.facing,
     reach: playerStrike.reach, height: playerStrike.height + (playerAction.kind === 'q3' ? e.h * 0.25 : 0),
     at: playerStrike.at - playerAction.elapsed, bodyHit: playerAction.kind === 'r',
@@ -207,7 +216,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
       return advanceBotMove(ctx, e, bot, dt);
     }
   }
-  if (e.onGround && bot.champion === 'yone' && ctx.getChampion() === 'yasuo' &&
+  if (e.onGround && bot.champion === 'yone' && counter.readyTornadoSpacing &&
     shouldSpaceReadyTornado(distance, Math.abs(dy), p.qStacks >= 2)) {
     const retreatDir: 1 | -1 = facing === 1 ? -1 : 1;
     const canRetreat = !botSpan || canStepInDirection(region, center, e.y + e.h, e.w, retreatDir, 6);
@@ -249,6 +258,11 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
       opponentKnockedUp: ctx.duelKnockup > 0 && !p.onGround && !ctx.duelStunnedUntilLanding,
       opponentInvuln: p.invulnTimer,
       executeReady: (bot.spirit?.damage ?? 0) > 0 && p.hp <= p.maxHp * YONE_EXECUTE_HP_RATIO,
+      echoLethal: bot.champion==='yone' && !!(bot.yonePolicy?.smartCombo||bot.yonePolicy?.smartRecall) && yoneBotEchoLethal(ctx,bot),
+      safeSpiritAnchor: bot.champion==='yone' && !!(bot.yonePolicy?.smartCombo||bot.yonePolicy?.smartEngage) && safeYoneSpiritAnchor(ctx,e,facing),
+      opponentControlTime: Math.max(ctx.duelStunTimer??0,ctx.duelRoot??0),
+      threatSoon: opponentAttacking || observeCounterThreat(ctx,counter) ||
+        ctx.projectiles.some(x=>x.fromPlayer&&x.life>0&&(center-x.x)*x.vx>0&&Math.abs(x.x-center)<160&&Math.abs(x.y-e.y-e.h/2)<65),
       healthRatio: e.hp / e.maxHp,
     });
     if (move) {
@@ -275,12 +289,36 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
   return false;
 }
 
+/** A discretionary engage must leave a supported return position and traverse safe ground. */
+export function safeYoneSpiritAnchor(ctx:GameEngineContext,e:EnemyEntity,facing:1|-1):boolean {
+ const region=REGIONS[ctx.save.currentRegion],center=e.x+e.w/2;
+ if(!e.onGround)return false;
+ const span=getWalkableSpanAt(region,center,e.y+e.h,e.w);
+ if(!span)return false;
+ const end=center+facing*BOT_MOVES.yone.e!.dash!.distance;
+ return center>=span.minCenter+4&&center<=span.maxCenter-4&&end>=span.minCenter+4&&end<=span.maxCenter-4;
+}
+/** Use the exact echo mitigation and currently recorded damage, never prospective damage. */
+export function yoneBotEchoLethal(ctx:GameEngineContext,bot:ChampionBotState):boolean {
+ const p=ctx.player,champ=ctx.getChampion(),recorded=bot.spirit?.damage??0;
+ if(recorded<=0||p.hp<=0||p.invulnTimer>0)return false;
+ const guardingIrelia=champ==='irelia'&&ctx.allyChampion.ireliaWHold!==undefined&&
+   !(ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0||(ctx.duelRoot??0)>0);
+ return computeIncomingDamage({
+   rawAtk:recorded*YONE_E_ECHO_RATIO,mode:'echo',hitType:'skill',defense:0,champion:champ,
+   passiveCd:p.passiveCd,yoneShield:ctx.yone.shield+eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
+   maxHp:p.maxHp,currentHp:p.hp,doranShield:ctx.save.level>=3&&isIoniaGearEquipped(ctx.save.ioniaGear,'doran'),
+   ireliaWHolding:guardingIrelia,
+ }).finalDamage>=p.hp;
+}
+
 /** Predict only visible, committed threats that can be evaded by the actual E window. */
 export function canSpendYoneEForThreat(ctx:GameEngineContext,e:EnemyEntity,facing:1|-1,dt:number):boolean{
  const horizon=YONE_E_UNTARGETABLE_SECONDS-dt-1e-6;
  if(horizon<=0)return false;
  const soon=(t:number)=>t>1e-8&&t<=horizon;
- const p=ctx.player,action=ctx.getChampion()==='yone'?ctx.yone.action:null;
+ const counter=getChampionCounterProfile(ctx.getChampion());
+ const p=ctx.player,action=counter.lineDodgeWindup!==undefined?ctx.yone.action:null;
  if(action&&(action.kind==='q3'||action.kind==='r')){
    const strike=YONE_MOVES[action.kind].strike;
    const at=action.kind==='q3'?strike.at/getChampionAttackSpeedScale('yone',ctx.save.level):strike.at;
@@ -290,7 +328,7 @@ export function canSpendYoneEForThreat(ctx:GameEngineContext,e:EnemyEntity,facin
        (e.x+e.w/2-x)*action.facing>=-e.w/2&&(e.x+e.w/2-x)*action.facing<=strike.reach+e.w/2&&Math.abs(e.y+e.h/2-y)<=strike.height+e.h*.25)return true;
    }
  }
- const ire=ctx.getChampion()==='irelia'?ctx.allyChampion:undefined;
+ const ire=counter.ireliaCutThreat?ctx.allyChampion:undefined;
  if(ire?.ireliaECut&&ire.ireliaECutDelay!==undefined&&soon(ire.ireliaECutDelay)&&ireliaECutHits(ire.ireliaECut,e))return true;
  // For traveling shots, E must both intercept now and fully clear the shot
  // before immunity ends. A homing shot or wide lingering tornado is not a free evade.
@@ -609,5 +647,5 @@ function resolveBotMove(
     bot.targetLock = SWEEPING_BLADE.markDuration;
     bot.cooldowns.e = Math.max(0, SWEEPING_BLADE.hitCooldown - action.elapsed);
   }
-  if (move === 'q3' || move === 'eq3' || (move === 'r' && !yasuo)) knockupDuelPlayer(ctx);
+  if (move === 'q3' || move === 'eq3' || (move === 'r' && !yasuo)) knockupDuelPlayer(ctx,move==='q3'&&bot.champion==='yone'?YONE_Q3_KNOCKUP_SECONDS:undefined);
 }

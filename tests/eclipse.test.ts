@@ -14,7 +14,7 @@ test('Eclipse shield amount, cooldown, expiry and prioritization',()=>{
  assert.equal(procEclipse(gear,state,12,2000,100)?.shield,120);assert.equal(procEclipse({},state,12,2000,100),undefined);
 });
 test('Eclipse one-click recipe and item rarity',()=>{
- const s=createInitialSave();assert.equal(getGearCraftPlan('eclipse',s)?.gold,5200);
+ const s=createInitialSave();assert.equal(getGearCraftPlan('eclipse',s)?.gold,5400);
  s.ioniaGear={guardianSword:true,longSword:2};s.ioniaGearStored={longSword:1};assert.equal(getGearCraftPlan('eclipse',s)?.gold,2100);
  assert.equal(itemRarity('longSword'),'normal');assert.equal(itemRarity('chainVest'),'expensive');assert.equal(itemRarity('eclipse'),'vip');assert.equal(itemRarity('trial'),'vip');assert.equal(itemBorderClass('eclipse'),'border-purple-500');
  const html=renderToStaticMarkup(createElement(ItemDescription,{description:'+80 AD · +15 điểm hồi kỹ năng.'}));assert.match(html,/skill-haste.png/);assert.ok(!html.includes('+15 điểm hồi kỹ năng'));

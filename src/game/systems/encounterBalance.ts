@@ -4,6 +4,7 @@ import { CHAMPION_BASE_STATS, ENEMY_TEMPLATES, REGION_MIN_LEVEL } from '../world
 /** Campaign levels are authored per map, not tied to player progression.
  * Tuple: melee / ranged or elite / boss base. */
 export const CAMPAIGN_LEVELS: Record<RegionId, readonly [number,number,number]> = {
+  shadow_order_ruins:[10,10,22],ionia_kennen_race:[10,10,10],
   wasteland_prologue:[1,2,3],
   ionia_bridge:[2,3,5],
   ionia_village:[3,3,5],

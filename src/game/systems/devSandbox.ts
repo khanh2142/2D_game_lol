@@ -32,7 +32,8 @@ import { spawnEnemyFromTemplate } from './enemies';
 import { blockYoneSpiritTravel } from './quests';
 import { cancelBotPlatformRoute } from './botPlatformPursuit';
 import { getBossTravelLockReason } from './quests';
-import { castZedSkill } from '../champions/zedCombat';
+import { castZedSkill,createZedState } from '../champions/zedCombat';
+import {resolvePracticeConfig,type PracticeConfig} from './practiceMode';
 
 /** The village prop is part of the map, not one of the manually spawned sparring targets. */
 function replaceSandboxTargets(ctx: GameEngineContext, kind?: EnemyKind): void {
@@ -57,7 +58,7 @@ function replaceSandboxTargets(ctx: GameEngineContext, kind?: EnemyKind): void {
 export const DEV_STACKABLE_GEAR_STOCK=6;
 /** Dev sandbox only: fill the inventory, preserving the active test loadout. */
 export function refillDevInventory(ctx:GameEngineContext):void {
- if(!ctx.dev.isDevMode)return;
+ if(!ctx.dev.isDevMode||ctx.dev.practice)return;
  const equipped=ctx.save.ioniaGear,bag={...ctx.save.ioniaGearStored};
  for(const id of IONIA_GEAR_IDS){
    if(isStackableGear(id))bag[id]=Math.max(gearCount(bag,id),DEV_STACKABLE_GEAR_STOCK-gearCount(equipped,id));
@@ -67,6 +68,7 @@ export function refillDevInventory(ctx:GameEngineContext):void {
 }
 export function startDevMode(ctx: GameEngineContext): void {
   soundFX.playUiClick();
+  ctx.dev.practice = undefined;
   ctx.dev.isDevMode = true;
   ctx.dev.panelOpen = true;
   switchDevChampion(ctx, 'yasuo');
@@ -101,8 +103,27 @@ export function startDevMode(ctx: GameEngineContext): void {
   ctx.showBanner('Chế Độ Dev · Chọn Unit để test Animation & Damage');
 }
 
+/** A clean PvE round: same sandbox isolation, but no Dev inventory, flags,
+ * NPC interactions, dummy targets or Campaign rewards. */
+export function startPracticeMode(ctx:GameEngineContext,request:PracticeConfig):void{
+ const config=resolvePracticeConfig(request);
+ ctx.dev.practice=config;
+ Object.assign(ctx.dev,{isDevMode:true,panelOpen:false,selectedUnit:`${config.opponent.champion}_bot`,timeScale:1,godMode:false,noCooldown:false,enemyAiActive:true,botGearPreset:'high',animationOverride:'auto',damageLogs:[],lastDamageDealt:0,totalDamageDealt:0,lastDamageTaken:0,totalDamageTaken:0,logUid:1});
+ ctx.save={...createInitialSave(),level:config.level,gold:0,hpPotions:0,manaPotions:0,firstPotionGranted:false,currentRegion:'ionia_village',unlockedRegions:['ionia_village'],ioniaGear:{...config.player.gear},ioniaGearStored:{},mejaiStacks:config.player.gear.mejai?25:0,darkSealStacks:config.player.gear.darkSeal?60:0};
+ switchDevChampion(ctx,config.player.champion);
+ ctx.save.hpPotions=0;ctx.save.manaPotions=0;
+ ctx.zed=createZedState();clearYoneCombat(ctx);resetAllyChampionState(ctx.allyChampion);
+ resetPlayerCombatState(ctx);ctx.recalcPlayerStats(true);
+ ctx.loadRegion('ionia_village',{x:520,y:REGIONS.ionia_village.groundY});
+ // The map loader normally includes the village dummy; a practice duel is exactly 1 vs 1.
+ ctx.enemies=[];ctx.respawnTimers=[];ctx.projectiles=[];ctx.karmaBlasts=[];ctx.windWalls=[];ctx.tornadoes=[];ctx.slashArcs=[];
+ ctx.player.facing=1;ctx.player.invulnTimer=0;ctx.rangedBasicTargetUid=undefined;ctx.hitstopTimer=0;
+ spawnDevEnemyAtFront(ctx,`${config.opponent.champion}_bot`);
+ ctx.setGameState('PLAYING');ctx.showBanner('Luyện tập · 1 đấu 1');ctx.emitHud();
+}
+
 export function selectDevUnit(ctx: GameEngineContext, unit: DevUnitKind): void {
-  if (!ctx.dev.isDevMode) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   ctx.dev.selectedUnit = unit;
   ctx.projectiles = [];
   ctx.karmaBlasts = [];
@@ -182,13 +203,14 @@ export function startDevDuel(ctx: GameEngineContext, kind: EnemyKind): void {
 function applyDevEnemyEquipment(ctx:GameEngineContext,enemy:EnemyEntity):void{
  const bot=enemy.bot;if(!bot)return;
  const level=ctx.save.level;
- bot.level=level;enemy.level=level;bot.devGear=createDevBotGear(bot.champion,level,ctx.dev.botGearPreset);
- const base=computeChampionStats(level,bot.champion),gear=ioniaGearBonus(bot.devGear.gear);
+ bot.level=level;enemy.level=level;bot.devGear=createDevBotGear(bot.champion,level,ctx.dev.practice?'none':ctx.dev.botGearPreset);
+ if(ctx.dev.practice)bot.devGear.gear={...ctx.dev.practice.opponent.gear};
+ const base=computeChampionStats(level,bot.champion),gear=ioniaGearBonus(bot.devGear.gear,ctx.dev.practice?60:0,ctx.dev.practice?25:0);
  enemy.hp=enemy.maxHp=base.maxHp+gear.maxHp;
  enemy.atk=Math.round(base.attack*.84)+gear.attack;
  enemy.magicPower=base.magicPower+gear.magicPower;
  enemy.resource=newCombatResource(CHAMPION_RESOURCE[bot.champion],level);
- bot.hpPotions=ctx.dev.botGearPreset==='none'?0:DEV_POTION_STOCK;bot.hpPotionCooldown=bot.hpPotionRegenTimer=bot.hpPotionRegenTickTimer=bot.hpPotionRegenMaxDuration=0;
+ bot.hpPotions=ctx.dev.practice||ctx.dev.botGearPreset==='none'?0:DEV_POTION_STOCK;bot.hpPotionCooldown=bot.hpPotionRegenTimer=bot.hpPotionRegenTickTimer=bot.hpPotionRegenMaxDuration=0;
  bot.shield=bot.shieldTimer=0;
 }
 export function spawnDevEnemyAtFront(ctx: GameEngineContext, kind: EnemyKind): void {
@@ -222,7 +244,7 @@ export function spawnDevEnemyAtFront(ctx: GameEngineContext, kind: EnemyKind): v
 }
 
 export function spawnDevPracticeLine(ctx: GameEngineContext, count: 10 | 15): void {
-  if (!ctx.dev.isDevMode) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   const amount = count === 15 ? 15 : 10;
   const village = REGIONS.ionia_village;
   const mid = Math.floor(village.width / 2);
@@ -250,7 +272,7 @@ export function spawnDevPracticeLine(ctx: GameEngineContext, count: 10 | 15): vo
 }
 
 export function spawnDevSelectedEnemy(ctx: GameEngineContext): void {
-  if (!ctx.dev.isDevMode) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   const selected = ctx.dev.selectedUnit;
   const kind: EnemyKind = isChampionKind(selected) ? 'dummy' : selected;
   spawnDevEnemyAtFront(ctx, kind);
@@ -258,7 +280,7 @@ export function spawnDevSelectedEnemy(ctx: GameEngineContext): void {
 }
 
 export function clearDevEnemies(ctx: GameEngineContext): void {
-  if (!ctx.dev.isDevMode) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   replaceSandboxTargets(ctx);
   ctx.projectiles = [];
   ctx.karmaBlasts = [];
@@ -318,7 +340,7 @@ export function triggerDevUnitAttack(ctx: GameEngineContext): void {
 }
 
 export function triggerDevUnitAirborne(ctx: GameEngineContext): void {
-  if (!ctx.dev.isDevMode) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   for (const e of ctx.enemies) {
     knockupEnemy(ctx, e);
   }
@@ -343,7 +365,7 @@ export function setDevConfig(
     regionId?: RegionId;
   }
 ): void {
-  if (!ctx.dev.isDevMode) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   const presetChanged=(opts.botGearPreset==='none'||opts.botGearPreset==='medium'||opts.botGearPreset==='high')&&opts.botGearPreset!==ctx.dev.botGearPreset;
   if(presetChanged)ctx.dev.botGearPreset=opts.botGearPreset!;
   if (typeof opts.level === 'number' && Number.isFinite(opts.level)) {
@@ -389,7 +411,7 @@ export function setDevConfig(
 }
 
 export function setDevPanelOpen(ctx: GameEngineContext, open: boolean): void {
-  if (!ctx.dev.isDevMode) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   ctx.dev.panelOpen = open;
   if (open) {
     ctx.duelStunnedUntilLanding = false;
@@ -404,7 +426,7 @@ export function setDevPanelOpen(ctx: GameEngineContext, open: boolean): void {
 
 export function resetDevPlayerState(ctx: GameEngineContext): void {
   ctx.rangedBasicTargetUid = undefined;
-  if (!ctx.dev.isDevMode) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   ctx.dev.animationOverride = 'auto';
   ctx.recalcPlayerStats(true);
   resetPlayerCombatState(ctx);
@@ -444,6 +466,7 @@ export function resetDevPlayerState(ctx: GameEngineContext): void {
 }
 
 export function clearDevLogs(ctx: GameEngineContext): void {
+  if(ctx.dev.practice)return;
   ctx.dev.damageLogs = [];
   ctx.dev.lastDamageDealt = 0;
   ctx.dev.totalDamageDealt = 0;

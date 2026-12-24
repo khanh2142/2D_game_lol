@@ -383,7 +383,7 @@ test('bridge Karma normal Q, Mantra Q and basic attack launch from the extended 
   for(const [move,mantra] of [['basic',false],['q',false],['q',true]] as const){
     s.projectiles=[];
     b.visual.karmaMantra=mantra;
-    b.visual.karmaMantraTimer=mantra?5:0;
+    b.visual.karmaMantraStacks=mantra?3:0;
     b.cast={move,facing:1,impactAt:.2,resolved:false,mantra};
     b.visual.actionKind=move;
     b.visual.actionTimer=b.visual.actionDuration=.4;

@@ -11,14 +11,14 @@ const BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
  yasuo:['doranBlade','scythe','bootsImmortal'],
  yone:['doranBlade','scythe','bootsGlutton'],
  zed:['doranBlade','scythe','bootsGlutton'],
- irelia:['doranBlade','doranHelmet','bootsSilver'],
+ irelia:['doranBlade','doranHelmet','bootsImmortal'],
  karma:['doranRing','darkSeal','bootsInsight'],
  shen:['doran','doranHelmet','bootsAgility'],
 };
 /** Medium preserves the previous standard build. High adds level-appropriate role gear. */
 export type DevBotGearPreset='none'|'medium'|'high';
 const HIGH_BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
- yasuo:['doranBlade','eclipse','guardianSword','scythe','demonBook','chainVest','silverCloak','silkArmor','clothRobe'],
+ yasuo:['doranBlade','eclipse','guardianSword','knightsVow','chainVest','silverCloak','longSword','silkArmor','clothRobe'],
  yone:['doranBlade','eclipse','guardianSword','scythe','knightsVow','chainVest','silverCloak','silkArmor','clothRobe'],
  zed:['doranBlade','eclipse','guardianSword','scythe','knightsVow','chainVest','silverCloak','silkArmor','clothRobe'],
  irelia:['doranBlade','eclipse','guardianSword','knightsVow','chainVest','silverCloak','doranHelmet','silkArmor','clothRobe'],

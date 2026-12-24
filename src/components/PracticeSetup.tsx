@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react';
+import { Sword, X } from 'lucide-react';
+import type { ChampionKind } from '../game/types';
+import { CHAMPION_NAMES,CHAMPION_PORTRAITS } from '../game/worldData';
+import { IONIA_GEAR,IONIA_GEAR_IDS,equippedGearIds,gearCount,type IoniaGear } from '../game/systems/ioniaGear';
+import { PRACTICE_DEFAULT_CONFIG,PRACTICE_MAX_LEVEL,changePracticeGear,practiceLevel,resolvePracticeConfig,type PracticeConfig,type PracticeSide,type PracticePreset } from '../game/systems/practiceMode';
+
+const champions:ChampionKind[]=['yasuo','yone','karma','shen','irelia','zed'];
+const presets:{id:PracticePreset;label:string}[]=[{id:'none',label:'Không đồ'},{id:'high',label:'Đồ cao'},{id:'custom',label:'Tự chọn'}];
+function GearPicker({side,level,onChange}:{side:PracticeSide;level:number;onChange:(side:PracticeSide)=>void}){
+ const items=Object.keys(IONIA_GEAR).filter(id=>IONIA_GEAR[id as IoniaGear].minLevel<=level) as IoniaGear[];
+ const ids=equippedGearIds(side.gear);
+ return <>
+  <div className="grid grid-cols-3 gap-1" aria-label="Chọn trang bị">
+   {presets.map(p=><button type="button" data-practice-preset={p.id} key={p.id} aria-pressed={side.preset===p.id}
+    onClick={()=>onChange({...side,preset:p.id})} className={`min-h-9 rounded border px-1 text-xs ${side.preset===p.id?'border-teal-400 bg-teal-950 text-teal-100':'border-slate-700 text-slate-300'}`}>{p.label}</button>)}
+  </div>
+  <div data-practice-equipment-count className="flex items-center justify-between text-[11px] text-slate-300"><span>Trang bị {ids.length}/6</span><span>5 ô thường + 1 giày</span></div>
+  <div className="grid grid-cols-6 gap-1">
+   {Array.from({length:6},(_,i)=>{
+    const id=i===5?ids.find(i=>IONIA_GEAR[i].slot==='boots'):ids.filter(i=>IONIA_GEAR[i].slot!=='boots')[i];
+    return id?<button type="button" disabled={side.preset!=='custom'} title={side.preset==='custom'?'Gỡ '+IONIA_GEAR[id].title:IONIA_GEAR[id].title} aria-label={'Trang bị '+IONIA_GEAR[id].title}
+      key={i} className="aspect-square rounded border border-teal-500/60 bg-slate-950 p-0.5"
+      onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level,true)})}><img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/></button>:
+      <div key={i} className="flex aspect-square items-center justify-center rounded border border-dashed border-slate-700 bg-slate-950/50 text-[9px] text-slate-500">{i===5?'Giày':''}</div>;
+   })}
+  </div>
+  {side.preset==='custom'&&<div className="grid grid-cols-6 gap-1 rounded border border-slate-700 bg-slate-950/50 p-1.5">
+   {items.map(id=><button type="button" key={id} data-practice-item={id} title={IONIA_GEAR[id].title} aria-label={'Thêm '+IONIA_GEAR[id].title}
+    className="relative aspect-square rounded border border-slate-600 p-0.5 hover:border-teal-400" onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level)})}>
+    <img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/>
+    {gearCount(side.gear,id)>0&&<span className="absolute bottom-0 right-0 rounded bg-teal-900 px-1 text-[10px] text-white">{gearCount(side.gear,id)}</span>}
+   </button>)}
+  </div>}
+ </>;
+}
+function Side({label,side,level,onChange}:{label:string;side:PracticeSide;level:number;onChange:(next:PracticeSide)=>void}){
+ return <section className="min-w-0 space-y-2 rounded-lg border border-slate-700 bg-slate-900/75 p-2.5" aria-label={label}>
+  <header className="flex items-center gap-2">
+   <img src={CHAMPION_PORTRAITS[side.champion]} alt="" className="h-10 w-10 rounded-lg border border-slate-600 object-cover"/>
+   <div><div className="text-[11px] font-semibold uppercase tracking-wide text-teal-300">{label}</div><strong className="text-lg">{CHAMPION_NAMES[side.champion]}</strong></div>
+  </header>
+  <div className="grid grid-cols-6 gap-1">
+   {champions.map(ch=><button type="button" key={ch} data-practice-champion={ch} aria-label={label+': '+CHAMPION_NAMES[ch]} title={CHAMPION_NAMES[ch]}
+     aria-pressed={side.champion===ch} className={`aspect-square overflow-hidden rounded border ${side.champion===ch?'border-teal-300 ring-1 ring-teal-300':'border-slate-600 opacity-80 hover:opacity-100'}`}
+     onClick={()=>onChange({...side,champion:ch})}><img className="h-full w-full object-cover" src={CHAMPION_PORTRAITS[ch]} alt=""/></button>)}
+  </div>
+  <GearPicker side={side} level={level} onChange={onChange}/>
+ </section>;
+}
+export function PracticeSetup({onStart,onClose}:{onStart:(config:PracticeConfig)=>void;onClose:()=>void}){
+ const [config,setConfig]=useState(()=>resolvePracticeConfig(PRACTICE_DEFAULT_CONFIG));
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.code==='Escape'){e.preventDefault();onClose();}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[onClose]);
+ const updateSide=(key:'player'|'opponent',side:PracticeSide)=>setConfig(c=>resolvePracticeConfig({...c,[key]:side}));
+ return <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="Thiết lập Luyện tập" data-practice-setup>
+  <div className="flex max-h-[calc(100dvh-1rem)] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-amber-300/45 bg-[#0b1220] text-slate-100 shadow-2xl">
+   <header className="flex items-center justify-between border-b border-slate-700 p-3">
+    <div><h2 className="font-display text-xl font-bold text-amber-200">Luyện tập · Đấu với bot</h2><p className="text-xs text-slate-400">Chọn tướng và trang bị cho hai bên.</p></div>
+    <button type="button" aria-label="Đóng Luyện tập" onClick={onClose} className="flex size-9 items-center justify-center rounded border border-slate-600"><X size={18}/></button>
+   </header>
+   <div className="overflow-y-auto p-2.5 sm:p-4">
+    <label className="mb-3 flex items-center justify-between gap-3 text-sm text-slate-300">Cấp độ chung
+      <input type="number" min={1} max={PRACTICE_MAX_LEVEL} value={config.level} onChange={e=>setConfig(c=>resolvePracticeConfig({...c,level:practiceLevel(e.target.valueAsNumber)}))}
+       aria-label="Cấp độ chung" className="min-h-10 w-24 rounded border border-slate-600 bg-slate-950 px-2 text-center font-bold text-amber-200"/></label>
+    <div className="grid gap-2.5 md:grid-cols-2">
+     <Side label="Bạn" side={config.player} level={config.level} onChange={side=>updateSide('player',side)}/>
+     <Side label="Bot" side={config.opponent} level={config.level} onChange={side=>updateSide('opponent',side)}/>
+    </div>
+    <p className="mt-3 text-xs leading-relaxed text-slate-400">Hồi chiêu và sát thương thật · Trang bị tích lũy bắt đầu đủ cộng dồn · Không bình hồi phục · Không ảnh hưởng Hành trình.</p>
+   </div>
+   <footer className="flex gap-2 border-t border-slate-700 p-2.5">
+    <button type="button" onClick={onClose} className="min-h-11 flex-1 rounded border border-slate-600 text-sm font-medium">Quay lại</button>
+    <button type="button" onClick={()=>onStart(resolvePracticeConfig(config))} className="flex min-h-11 flex-[2] items-center justify-center gap-2 rounded bg-teal-400 text-sm font-bold text-slate-950"><Sword size={18}/>Bắt đầu đấu</button>
+   </footer>
+  </div>
+ </div>;
+}

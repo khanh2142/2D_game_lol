@@ -28,7 +28,7 @@ test('all five Dev champion bots equip legal distinct builds with own stats and 
   const e=spawn(eng,s,champ),g=e.bot.devGear.gear,base=computeChampionStats(s.save.level,champ),bonus=ioniaGearBonus(g);
   assert.equal(equippedGearCount(g),3);assert.equal(e.hp,base.maxHp+bonus.maxHp);assert.equal(e.atk,Math.round(base.attack*.84)+bonus.attack);assert.equal(e.magicPower,base.magicPower+bonus.magicPower);
   assert.equal(e.bot.hpPotions,99);assert.equal(e.bot.devGear.mpPotions,champ==='karma'||champ==='irelia'?99:0);
-  assert.equal(botMoveSpeed(e),ENEMY_TEMPLATES[e.kind as keyof typeof ENEMY_TEMPLATES].speed+(champ==='irelia'?30:25));
+  assert.equal(botMoveSpeed(e),ENEMY_TEMPLATES[e.kind as keyof typeof ENEMY_TEMPLATES].speed+25);
   const hud=buildHudSnapshot(s);assert.equal(hud.activeBoss?.devGear?.length,3);assert.equal(hud.activeBoss?.hpPotions,99);
  }
  assert.equal(createChampionBot('karma',30).devGear,undefined,'campaign bot has no dev build');
@@ -59,7 +59,8 @@ test('Shen receives Doran shield and helmet resistance; hits accumulate and deca
  const hit=()=>damageEnemy(s,e,100,false,false,'test','skill','true',undefined,false,{allowRandomCrit:false,hitAudio:false});
  assert.equal(hit(),80);assert.equal(botGearDefense(e,s.time),13.5);
  s.time+=.5;hit();assert.equal(botGearDefense(e,s.time),14);s.time+=8;assert.equal(botGearDefense(e,s.time),13);
- const irelia=spawn(eng,s,'irelia');assert.ok(Math.abs(botJumpSpeedScale(irelia)**2-1.08)<1e-8);
+ const irelia=spawn(eng,s,'irelia');assert.equal(botJumpSpeedScale(irelia),1);
+ irelia.bot.devGear.gear.bootsImmortal=false;irelia.bot.devGear.gear.bootsSilver=true;assert.ok(Math.abs(botJumpSpeedScale(irelia)**2-1.08)<1e-8);
 }));
 test('Karma ring restores after five seconds and MP potion ticks six times; cooldown item only reduces skill timer',()=>withEngine((eng,s)=>{
  const e=spawn(eng,s,'karma');e.resource.current=0;s.player.invulnTimer=0;
@@ -153,3 +154,10 @@ test('Dev starts with every item in the bag unequipped and reset refills only mi
  assert.equal(ownedGearCount(s.save,'longSword'),6);assert.equal(s.save.ioniaGearStored.mejai,true);
  eng.startNewGame();assert.equal(ownedGearCount(s.save,'eclipse'),0);assert.equal(ownedGearCount(s.save,'longSword'),0);
 }));
+
+test('Irelia Dev medium and high favor Immortal Boots, preserving one footwear slot',()=>{
+ for(const preset of ['medium','high'] as const){
+  const gear=createDevBotGear('irelia',30,preset).gear;
+  assert.equal(gear.bootsImmortal,true);assert.equal(gear.bootsSilver??false,false);
+ }
+});

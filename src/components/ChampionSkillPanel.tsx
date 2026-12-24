@@ -87,7 +87,7 @@ export function ChampionSkillPanel({ hud }: { hud: HudSnapshot }) {
         </p>
         {selectedSkill.mantraDetail && (
           <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-            <strong className="text-emerald-300">Sau R (Mantra): </strong>{selectedSkill.mantraDetail}
+            <strong className="text-emerald-300">Cường hóa (Mantra): </strong>{selectedSkill.mantraDetail}
           </p>
         )}
         <SkillPreviewValues hud={hud} skill={selectedSkill.key}/>

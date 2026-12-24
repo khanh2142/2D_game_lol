@@ -1,3 +1,7 @@
+import {drawKennenRacer,drawRaceGate,drawRaceTrack} from './systems/kennenRaceRenderer';
+import {RACE_REGION,type KennenRace} from './systems/kennenRace';
+import {drawShadowQuestWorld,drawShadowRescue} from './systems/shadowQuestRenderer';
+import type {ShadowEncounter} from './systems/shadowQuest';
 import {eclipseShield} from './systems/eclipse';
 import { shenDefeatAge, SHEN_DEFEAT_SECONDS } from './systems/shenSprites';
 import { karmaProjectileDeckOffset } from './systems/karmaProjectileOrigin';
@@ -143,6 +147,10 @@ export interface RenderWorldState {
   bridgeAssist?: BridgeAssist;
   templeBellStep?: number;
   targonSigils?: readonly string[];
+  shadowQuest?:{shadowClues?:string[];shadowQuestGuided?:boolean;shadowQuestCompleted?:boolean};
+  shadowEncounter?:ShadowEncounter;
+  kennenRace?:KennenRace;
+  raceGate?:boolean;
   templeBellRings?: Partial<Record<TempleBell,number>>;
   atakhanTrace?: { x: number; y: number } | null;
   player: RenderPlayerState;
@@ -267,6 +275,9 @@ export function renderGameWorld(
   if (region.id==='ionia_wind_temple') drawWindTemple(ctx,region.groundY,world.templeBellStep??0,time,world.templeBellRings??{},world.cameraX,viewW);
   if (region.id==='ionia_spirit_falls') drawSpiritFalls(ctx,world.cameraX,viewW,time);
   if(region.id==='targon_lunari')drawTargonSigils(ctx,world.targonSigils??[],time);
+  if(region.id==="ionia_village"&&world.raceGate)drawRaceGate(ctx,time);
+  if(region.id===RACE_REGION)drawRaceTrack(ctx);
+  if(world.shadowQuest)drawShadowQuestWorld(ctx,region.id,world.shadowQuest,time,world.shadowEncounter);
   if (world.atakhanTrace) drawAtakhanTrace(ctx, world.atakhanTrace, time);
   for (const enemy of world.enemies) drawAtakhanAttack(ctx, enemy);
 
@@ -357,7 +368,9 @@ export function renderGameWorld(
     if (offset) { ctx.save(); ctx.translate(0, offset); }
     if (enemy.bot?.champion === 'yasuo' && enemy.bot.shield > 0) drawYasuoReadyShield(ctx, enemy);
     if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
+    if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape"){ctx.save();ctx.globalAlpha=Math.max(0,1-world.shadowEncounter.elapsed/.8);}
     drawEnemy(ctx, enemy, time, isYoneExecuteReady(enemy, world.yone?.spirit), relativeDeck(offset));
+    if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape")ctx.restore();
     const allyMark = world.bridgeAssist?.enemy === enemy ? (world.bridgeAssist.allies?.irelia.brain?.markedUntil ?? 0) - time : 0;
     if (allyMark > 0 && (enemy.ireliaMarkTimer ?? 0) <= 0) drawIreliaMark(ctx, { ...enemy, ireliaMarkTimer: allyMark });
     if (enemy.zedMark) {
@@ -413,6 +426,8 @@ export function renderGameWorld(
       bridge ? (x) => windBridgeSurfaceDip(bridge, x) : undefined,projectDeck);
   }
 
+  if(world.kennenRace)drawKennenRacer(ctx,world.kennenRace,time);
+  if(world.shadowEncounter)drawShadowRescue(ctx,world.shadowEncounter,world.player,time);
   const playerDeckOffset = world.windBridge ? windBridgeBodyOffset(world.windBridge, world.player) : 0;
   if (playerDeckOffset) { ctx.save(); ctx.translate(0, playerDeckOffset); }
   if (world.player.hpPotionRegenTimer > 0) {

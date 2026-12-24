@@ -9,6 +9,8 @@ type Theme = {
 };
 
 const THEMES = {
+  ionia_kennen_race:{material:"stone-tiles-02.webp",cap:"#8b806c",capLight:"#e2cb9d",joint:"#574e41",rimLight:"#d9b27d",rim:"#977e61",rimShade:"#57584a",front:"#626951",bottom:"#334539",arch:"#293b32",accent:"#e5bf8f",growth:"#9da76a"},
+  shadow_order_ruins:{material:'stone-tiles-02.webp',cap:'#51495e',capLight:'#a295ab',joint:'#2b2437',rimLight:'#a45f73',rim:'#693a50',rimShade:'#392439',front:'#403748',bottom:'#211c2e',arch:'#181522',accent:'#b66f8c'},
   ionia_village: { material: 'stone-tiles-02.webp', cap: '#686674', capLight: '#a8a4b2', joint: '#34323e',
     rimLight: '#cb7775', rim: '#a54c4e', rimShade: '#632c35', front: '#424451', bottom: '#253044', arch: '#1c2638', accent: '#d58c85', growth: '#818761' },
   ionia_forest: { material: 'mossy-sandstone.webp', cap: '#556858', capLight: '#99a68a', joint: '#263c35',

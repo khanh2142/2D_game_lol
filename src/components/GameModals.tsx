@@ -31,7 +31,7 @@ import { YONE_SPIRIT_TRAVEL_HINT } from '../game/yone';
 
 // Coordinates are percentages of the actual Runeterra overview (1365 × 652),
 // not of the viewport. Keep every route point on its own region's land.
-export const WORLD_MAP_POINTS: Record<RegionId, { x: number; y: number }> = {
+export const WORLD_MAP_POINTS: Record<Exclude<RegionId,"shadow_order_ruins"|"ionia_kennen_race">, { x: number; y: number }> = {
   wasteland_prologue: { x: 57.5, y: 19.5 },
   ionia_bridge: { x: 59.6, y: 17.2 },
   ionia_village: { x: 61.1, y: 22.3 },
@@ -247,6 +247,22 @@ export const GameModals: React.FC<GameModalsProps> = ({
   const combatSettings = { meleeTargeting, onMeleeTargeting, autoAttackOnFocus, onAutoAttackOnFocus };
   if (activeModal === 'CONFIRM_NEW_GAME') return <NewGameConfirmation onCancel={onCloseModal} onConfirm={onConfirmNewGame} />;
   if (activeModal === 'AUDIO') return <SettingsDialog onClose={onCloseModal} {...audioMixer} settings={combatSettings} champion={hud?.champion ?? 'yasuo'} />;
+
+  if (hud?.isPracticeMode && (gameState==='PAUSED'||gameState==='VICTORY'||gameState==='GAME_OVER')) {
+    const paused=gameState==='PAUSED';
+    return <ModalShell title={paused?'Tạm dừng Luyện tập':gameState==='VICTORY'?'Chiến thắng!':'Thất bại'}>
+      <div data-practice-result={paused?'paused':gameState==='VICTORY'?'win':'loss'} className="space-y-4">
+        <p className="text-sm text-slate-300">{CHAMPION_NAMES[hud.champion]} đấu {hud.practiceOpponent?CHAMPION_NAMES[hud.practiceOpponent]:'bot'} · Cấp {hud.level}</p>
+        {!paused&&<div className="grid grid-cols-2 gap-2 text-center text-sm"><div className="rounded border border-slate-700 p-2 text-teal-200">Sát thương gây ra<br/><strong>{Math.round(hud.devTotalDamageDealt).toLocaleString('vi-VN')}</strong></div><div className="rounded border border-slate-700 p-2 text-rose-200">Sát thương nhận<br/><strong>{Math.round(hud.devTotalDamageTaken).toLocaleString('vi-VN')}</strong></div></div>}
+        <div className="grid gap-2">
+          {paused&&<button type="button" onClick={onResume} className="min-h-11 rounded bg-teal-400 font-bold text-slate-950">Tiếp tục</button>}
+          <button type="button" onClick={onRespawn} className="min-h-11 rounded border border-teal-400 bg-teal-950 text-teal-100 font-semibold">Đấu lại</button>
+          {paused&&<button type="button" onClick={onOpenSettings} className="min-h-11 rounded border border-slate-700">Cài đặt</button>}
+          <button type="button" onClick={onReturnTitle} className="min-h-11 rounded border border-slate-700">Về màn hình chính</button>
+        </div>
+      </div>
+    </ModalShell>;
+  }
 
   if (gameState === 'PAUSED') {
     return (
@@ -621,9 +637,9 @@ const ModalShell: React.FC<ModalShellProps> = ({ title, onClose, wide, merchant,
   return (
   <div data-merchant-layout={merchant?'responsive':undefined}
     style={merchant?shopInsets:undefined}
-    className={`fixed inset-0 z-30 flex items-center justify-center ${merchant ? 'pointer-events-none bg-transparent px-2 [@media(min-width:768px)_and_(pointer:fine)]:justify-start' : inventory?'bg-black/70 p-1.5 md:p-4':'bg-black/70 p-3 sm:p-4'}`}>
+    className={`fixed inset-0 z-30 flex items-center justify-center ${merchant ? 'pointer-events-none bg-transparent px-2 [@media(min-width:768px)_and_(pointer:fine)]:justify-start' : inventory?'bg-black/70 p-1.5 max-md:items-start max-md:pt-[min(7dvh,36px)] md:p-4':'bg-black/70 p-3 sm:p-4'}`}>
     <div data-shop-panel={merchant?'compact':undefined} data-player-inventory-panel={inventory?true:undefined}
-      className={`w-full overflow-y-auto border border-slate-700 bg-[#0b1220] shadow-2xl ${merchant ? 'pointer-events-auto max-h-full max-w-[22rem] [scrollbar-width:thin] bg-[#0b1220]/95 p-2.5' : inventory?'max-h-[calc(100dvh-0.75rem)] overscroll-contain p-1.5 [scrollbar-width:thin] md:p-3':'max-h-[calc(100dvh-2rem)] p-6'} ${wide ? '' : merchant ? '' : 'max-w-lg'}`}
+      className={`w-full overflow-y-auto border border-slate-700 bg-[#0b1220] shadow-2xl ${merchant ? 'pointer-events-auto max-h-full max-w-[22rem] [scrollbar-width:thin] bg-[#0b1220]/95 p-2.5' : inventory?'max-h-[calc(100dvh_-_min(7dvh,36px)_-_8px)] overscroll-contain p-1.5 [scrollbar-width:thin] md:max-h-[calc(100dvh-0.75rem)] md:p-3':'max-h-[calc(100dvh-2rem)] p-6'} ${wide ? '' : merchant ? '' : 'max-w-lg'}`}
       style={wide ? { maxWidth: inventory?'min(42rem, calc(100vw - 1rem))':'min(64rem, 88vw, calc((100dvh - 11rem) * 2.094 + 3rem))' } : undefined}
     >
       <div className={`flex items-center justify-between border-b border-slate-800 ${merchant?'mb-1.5 gap-2 pb-1.5':inventory?'mb-1.5 gap-2 pb-1.5 sm:mb-2 sm:pb-2':'mb-4 gap-4 pb-3'}`}>

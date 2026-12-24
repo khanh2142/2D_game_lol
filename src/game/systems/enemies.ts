@@ -1,3 +1,4 @@
+import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss } from '../champions/dariusKit';
 import { recordCampaignChampions } from './championTrial';
 import { SHEN_Q_SLOW_MOVE_SCALE } from '../champions/shenKit';
 import { CHAMPION_RESOURCE, newCombatResource, updateResource } from './combatResource';
@@ -51,6 +52,7 @@ export function spawnEnemyFromTemplate(
     level: stats.level,
     isBoss: tmpl.isBoss,
     isDummy: Boolean(tmpl.isDummy),
+    darius:kind==='boss_darius'?createDariusKitState():undefined,
     bot: tmpl.botChampion ? createChampionBot(tmpl.botChampion, botLevel) : undefined,
     resource: newCombatResource(tmpl.resource ?? (tmpl.botChampion ? CHAMPION_RESOURCE[tmpl.botChampion] : undefined),
       tmpl.botChampion ? botLevel : stats.level ?? 1),
@@ -98,6 +100,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     const tmpl = ENEMY_TEMPLATES[e.kind];
 
     updateResource(e.resource, dt);
+    if(e.kind==='boss_darius')tickDariusKit(ctx,e,dt);
     if (e.onGround && e.bot) e.bot.jumpCount = 0;
 
     e.hitFlashTimer = Math.max(0, e.hitFlashTimer - dt);
@@ -111,6 +114,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
 
     if (e.suspendedTimer > 0) {
       cancelAtakhanAttack(e);
+      if(e.kind==='boss_darius')cancelDariusAction(e);
       e.suspendedTimer -= dt;
       e.devDrop = undefined;
       cancelBotPlatformRoute(e);
@@ -133,8 +137,10 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       }
     }
     const shenTaunt = !e.isDummy && (e.shenTauntedUntil ?? 0) > ctx.time;
-    const followingPlatformRoute = updateBotPlatformPursuit(ctx, e, dt);
-    const controlledDevDescent = !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
+    const dariusPullOpportunity=e.kind==='boss_darius'&&(e.darius?.cooldowns.e??0)<=0&&
+      Math.hypot(px-(e.x+e.w/2),py-(e.y+e.h/2))<=250;
+    const followingPlatformRoute = !dariusPullOpportunity&&updateBotPlatformPursuit(ctx, e, dt);
+    const controlledDevDescent = !dariusPullOpportunity && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
     const controlledPlatformRoute = followingPlatformRoute || controlledDevDescent;
     if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)) continue;
     if (consumeBotClimbFrame(e)) continue;
@@ -167,6 +173,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     const stunned = e.airborneTimer > 0 || e.stunnedUntilLanding || timedStun;
     if (shenTaunt && ctx.player.hp>0 && (!ctx.dev.isDevMode || !ctx.dev.panelOpen) && !e.bot && !stunned) {
       cancelAtakhanAttack(e);
+      if(e.kind==='boss_darius')cancelDariusAction(e);
       e.aiTimer=Math.max(0,e.aiTimer-dt);
       if(e.aiState==='windup')e.aiState='chase';
       e.aggroAlert = true;
@@ -182,7 +189,8 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
           if(ranged){
             const angle=Math.atan2(py-ey,px-ex),speed=440;
             ctx.projectiles.push({owner:e,x:ex+e.facing*20,y:ey-6,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,radius:7,damage:e.atk,damageKind:'physical',color:tmpl.accentColor,glowColor:tmpl.accentColor,fromPlayer:false,life:2.6,homing:{target:{kind:'player'},turnRate:RANGED_BASIC_TURN_RATE},style:e.kind==='shadow_archer'?'arrow':'orb',isSkill:false,sourceName:e.name+' · Khiêu khích'});
-          }else damagePlayer(ctx, e.atk, 'basic', e.name + ' · Khiêu khích');
+          }else if(e.kind==='boss_darius'&&e.darius){const dealt=damagePlayer(ctx,dariusAttack(e.atk,e.darius),'basic',e.name+' · Khiêu khích','normal','physical',false,false,undefined,false,e);if(dealt!==null&&dealt>0){addDariusBleed(e.darius);ctx.hudVitalDirty=true;}}
+          else damagePlayer(ctx, e.atk, 'basic', e.name + ' · Khiêu khích');
         }
       } else {
         e.aiState = 'chase';
@@ -192,7 +200,8 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     } else if (ctx.dev.isDevMode && e.devPracticeMinion && !stunned) {
       e.vx = 0;
     } else if (!controlledPlatformRoute && !e.bot && !e.isDummy && !stunned) {
-      if (e.kind === 'boss_azakana') {
+      if(e.kind==='boss_darius')updateDariusBoss(ctx,e,dt);
+      else if (e.kind === 'boss_azakana') {
         updateAtakhanCombat(ctx, e, dt);
         if(e.atakhanAction?.kind==='dive' && !e.atakhanAction.resolved) continue;
       } else if (e.aiState === 'windup') {
@@ -244,6 +253,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       }
     } else if (!e.bot && stunned) {
       cancelAtakhanAttack(e);
+      if(e.kind==='boss_darius')cancelDariusAction(e);
       cancelRavinePursuit(e);
       e.vx *= 0.94;
     }
@@ -292,6 +302,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     if (!e.dead && !e.isDummy && e.y > region.height + 80) {
       const safePos = findSafeRecoveryPosition(region, e);
       cancelAtakhanAttack(e);
+      if(e.kind==='boss_darius')cancelDariusAction(e);
       if (e.bot) e.bot.action = null;
       e.x = safePos.x;
       e.y = safePos.y;

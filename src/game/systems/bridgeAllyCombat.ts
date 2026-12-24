@@ -17,10 +17,10 @@ import { IRELIA_W_ORBIT_SECONDS } from './ireliaWOrbit';
 import { recordIreliaBasicVisual } from './ireliaBasicVisual';
 import { getIreliaQLandingX, getIreliaQFacingAtLanding, IRELIA_Q_RANGE_X } from '../champions/ireliaQ';
 import { beginIreliaQVisual } from './ireliaQVisual';
-import { beginShenQ, beginShenW, shenQDamage, shenQSpeed, shenEDamage, shenRShield, tickShenKit, shenInsideRefuge, triggerShenPassive, refundShenEnergy, SHEN_R_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS } from '../champions/shenKit';
+import { beginShenQ, beginShenW, shenQDamage, shenQSpeed, shenEDamage, shenRShield, tickShenKit, shenInsideRefuge, triggerShenPassive, refundShenEnergy, SHEN_BASIC_ENERGY_REFUND, SHEN_R_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS } from '../champions/shenKit';
 import { KARMA_E, KARMA_MANTRA_E, KARMA_MANTRA_E_RADIUS, healFromKarmaE } from '../champions/karmaShield';
-import { advanceKarmaW, KARMA_MANTRA_HOLD_SECONDS, KARMA_MANTRA_W_BURST_RATIO, KARMA_MANTRA_W_TICK_RATIO, KARMA_W_BURST_RATIO, KARMA_W_LINK_SECONDS, KARMA_W_TICK_RATIO, tickKarmaMantra, type KarmaWTimeline } from '../champions/karmaPassive';
-import { KARMA_BLAST_POWER } from '../champions/karmaMantraBlast';
+import { advanceKarmaW, advanceKarmaMantra, KARMA_MANTRA_W_BURST_RATIO, KARMA_MANTRA_W_TICK_RATIO, KARMA_W_BURST_RATIO, KARMA_W_LINK_SECONDS, KARMA_W_TICK_RATIO, type KarmaWTimeline } from '../champions/karmaPassive';
+import { KARMA_BLAST_POWER,KARMA_R_TARGET_RANGE,queueKarmaR } from '../champions/karmaMantraBlast';
 import { KARMA_BOT_BASIC_BOLT_SPEED, KARMA_BOT_BASIC_BOLT_LIFETIME, RANGED_BASIC_TURN_RATE } from './rangedBasicTarget';
 import { spawnBurst, spawnDamageText, spawnFloatingText } from './combat';
 import { soundFX } from '../audio';
@@ -125,7 +125,6 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
     if(v.ringEffect&&(v.ringEffect.life-=dt)<=0)v.ringEffect=null;
     updateResource(brain.resource,dt);
     if(id==='irelia')tickIreliaPassive(v,dt);
-    if(id==='karma'){const late=tickKarmaMantra(v,dt);if(late!==null)cd.r=Math.max(0,getAllyChampionCooldowns(id,level).R-late);}
     if(id==='shen')tickShenKit(v,box,now,dt,[boss],()=>{fight.slowUntil=Math.max(fight.slowUntil,now+.25);return true;},party().map(x=>x.body));
     const damage=(raw:number,k:DamageKind,label:string)=>bridgeAllyHit(ctx,id,raw,k,label);
     const passive=()=>recordIreliaPassiveHit(v,newIreliaPassiveCast(),true);
@@ -141,7 +140,7 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
       else {
         const due=advanceKarmaW(t,dt);
         v.beamEffect={x1:a.x,y1:a.y+a.h/2,x2:bx,y2:by,color:'#34d399',life:.75,maxLife:.75};
-        for(let i=0;i<due;i++){const dealt=damage(ap*(t.mantra?KARMA_MANTRA_W_TICK_RATIO:KARMA_W_TICK_RATIO),'magic','W DÂY');if(dealt&&!t.mantra&&!t.refunded){cd.r=Math.max(0,cd.r-.75);t.refunded=true;}}
+        for(let i=0;i<due;i++){damage(ap*(t.mantra?KARMA_MANTRA_W_TICK_RATIO:KARMA_W_TICK_RATIO),'magic','W DÂY');}
         if(t.remaining<=1e-8){damage(ap*(t.mantra?KARMA_MANTRA_W_BURST_RATIO:KARMA_W_BURST_RATIO),'magic','W NỔ');fight.slowUntil=Math.max(fight.slowUntil,now+1.2);brain.tether=undefined;v.beamEffect=null;}
       }
     }
@@ -182,10 +181,10 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
         }
       }else{
         const needy=needs.find(t=>Math.hypot(t.body.x+t.body.w/2-a.x,t.body.y+t.body.h/2-a.y-a.h/2)<370);
-        if(!v.karmaMantra&&can('r')&&(needy&&can('e')||!danger&&vulnerable&&can('q')&&d<=490))move='r';
-        else if(needy&&can('e')){move='e';recipient=needy.id;}
+        if(needy&&can('e')){move='e';recipient=needy.id;}
         else if(!danger&&vulnerable){
-          if(d<=520&&can('q'))move='q';
+          if(d<=KARMA_R_TARGET_RANGE&&can('r'))move='r';
+          else if(d<=520&&can('q'))move='q';
           else if(d<=360&&can('w')&&!brain.tether)move='w';
           else if(d<=470&&can('basic'))move='basic';
         }
@@ -206,9 +205,10 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
       if(id==='irelia'&&move==='w')impactAt=danger?Math.max(.23,Math.min(1.15,(attack?.windup??.5)-(attack?.elapsed??0)+.12)):.25;
       if(id==='shen'&&move==='r')impactAt=SHEN_R_CHANNEL_SECONDS;
       if(move==='basic')cd.basic=getChampionBasicAttackTime(id,level,id==='irelia'?ireliaPassiveAttackSpeedMultiplier(v.ireliaPassiveStacks):id==='shen'?shenQSpeed(v):1);
-      else if(!(id==='karma'&&move==='r'))cd[move]=durations[move.toUpperCase() as 'Q'|'W'|'E'|'R'];
+      else cd[move]=durations[move.toUpperCase() as 'Q'|'W'|'E'|'R'];
       if(move!=='basic')spendResource(brain.resource,championSkillCost(id,move.toUpperCase() as 'Q'|'W'|'E'|'R'));
       brain.cast={move,facing:dir,impactAt,resolved:false,mantra:id==='karma'&&v.karmaMantra&&move!=='r'&&move!=='basic',recipient};
+      if(id==='karma'&&move==='r')queueKarmaR(ctx,boss,ap,undefined,'karma');
       v.actionKind=move;v.actionTimer=v.actionDuration=impactAt+.2;a.facing=dir;
       if(id==='irelia'&&move==='e'){v.ireliaEPlacement=placeIreliaE(a.x,a.y+a.h/2,dir);soundFX.playIonianCue(id,'eplace',undefined,'bot');}
       if(id==='irelia'&&move==='w'){v.ireliaWHold=0;v.ireliaWReleased=false;v.ireliaWFinish=undefined;soundFX.playIreliaWCharge();}
@@ -232,14 +232,13 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
         if(move==='w'){beginShenW(v,bridgeAllyBox(a),party().map(t=>t.body));shenPassive();}
         if(move==='r'&&c.recipient){const t=party().find(q=>q.id===c.recipient);if(t){a.x=clamp(t.body.x+t.body.w/2-face*44,a);v.shenBlade={x:a.x,y:a.y+a.h/2,hits:new Set()};shenPassive();}}
         if(move==='e'&&reach(176)){a.x=clamp(bx+face*32,a);if(damage(shenEDamage(a.maxHp,ap),'magic','E VÔ ẢNH BỘ')>0)refundShenEnergy(brain.resource);shenPassive();}
-        if(move==='basic'&&hit(atk*.85,'physical','ĐÁNH THƯỜNG',100)>0&&v.shenEmpowerStacks>0){v.shenEmpowerStacks--;damage(Math.min(42,shenQDamage(boss.maxHp,ap,v.shenQStrong??false,v.shenEmpowerStacks)),'magic','Q KIẾM HỒN');refundShenEnergy(brain.resource);}
+        if(move==='basic'&&hit(atk*.85,'physical','ĐÁNH THƯỜNG',100)>0){if(v.shenEmpowerStacks>0){v.shenEmpowerStacks--;damage(Math.min(42,shenQDamage(boss.maxHp,ap,v.shenQStrong??false,v.shenEmpowerStacks)),'magic','Q KIẾM HỒN');refundShenEnergy(brain.resource);}else refundShenEnergy(brain.resource, SHEN_BASIC_ENERGY_REFUND);}
       }else{
         const mantra=c.mantra&&v.karmaMantra;
-        if(mantra){v.karmaMantra=false;v.karmaMantraTimer=0;cd.r=getAllyChampionCooldowns(id,level).R;}
-        if(move==='r'){v.karmaMantra=true;v.karmaMantraTimer=KARMA_MANTRA_HOLD_SECONDS;}
+        if(move==='e'||move==='w'&&d<=360||move==='q')advanceKarmaMantra(v);
         if(move==='e'){const effect=mantra?KARMA_MANTRA_E:KARMA_E;const selected=c.recipient??id;const target=party().find(t=>t.id===selected);if(target){const targets=mantra?party().filter(t=>Math.hypot(t.body.x+t.body.w/2-target.body.x-target.body.w/2,t.body.y-target.body.y)<=KARMA_MANTRA_E_RADIUS):[target];for(const t of targets){shield(t.id,Math.round(t.maxHp*effect.shieldRatio),effect.shieldSeconds,'karma');if(mantra)healFromKarmaE(t.id==='player'?p:allies![t.id],effect.healRatio);}ctx.hudVitalDirty=true;}}
         if(move==='w'&&d<=360){brain.tether={remaining:KARMA_W_LINK_SECONDS,ticks:0,mantra,refunded:false};}
-        if((move==='q'&&d<=520)||(move==='basic'&&d<=480)){const skill=move==='q',speed=skill?620:KARMA_BOT_BASIC_BOLT_SPEED,source={...bridgeAllyBox(a),onGround:Math.abs(a.y+a.h-deckY)<2},origin=karmaHandOrigin(source,face),angle=Math.atan2(by-origin.y,bx-origin.x);ctx.projectiles.push({bridgeAlly:id,bridgeAllyMove:move,...origin,karmaFlight:karmaProjectileFlight(source,origin,boss),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,homing:skill?undefined:{target:{kind:'enemy',uid:boss.uid},turnRate:RANGED_BASIC_TURN_RATE},lockedTargetOnly:!skill,radius:skill?(mantra?20:13):8,damage:skill?ap*(mantra?2.1:1.3):atk*.8,damageKind:skill?'magic':'physical',color:mantra?'#d9f99d':'#86efac',glowColor:'rgba(52,211,153,.9)',fromPlayer:true,life:skill?1:KARMA_BOT_BASIC_BOLT_LIFETIME,style:'orb',isSkill:skill,karmaQVisual:skill?(mantra?'mantra':'normal'):'basic',karmaMantraBlastDamage:mantra&&skill?ap*KARMA_BLAST_POWER:undefined});}
+        if(move==='q'||(move==='basic'&&d<=480)){const skill=move==='q',speed=skill?620:KARMA_BOT_BASIC_BOLT_SPEED,source={...bridgeAllyBox(a),onGround:Math.abs(a.y+a.h-deckY)<2},origin=karmaHandOrigin(source,face),angle=Math.atan2(by-origin.y,bx-origin.x);ctx.projectiles.push({bridgeAlly:id,bridgeAllyMove:move,...origin,karmaFlight:karmaProjectileFlight(source,origin,boss),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,homing:skill?undefined:{target:{kind:'enemy',uid:boss.uid},turnRate:RANGED_BASIC_TURN_RATE},lockedTargetOnly:!skill,radius:skill?(mantra?20:13):8,damage:skill?ap*(mantra?2.1:1.3):atk*.8,damageKind:skill?'magic':'physical',color:mantra?'#d9f99d':'#86efac',glowColor:'rgba(52,211,153,.9)',fromPlayer:true,life:skill?1:KARMA_BOT_BASIC_BOLT_LIFETIME,style:'orb',isSkill:skill,karmaQVisual:skill?(mantra?'mantra':'normal'):'basic',karmaMantraBlastDamage:mantra&&skill?ap*KARMA_BLAST_POWER:undefined});}
       }
     }
   }

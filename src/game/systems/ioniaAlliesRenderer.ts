@@ -6,7 +6,6 @@ import { drawShenRefuge, SHEN_W_DOME_SRC } from './shenRefugeVisual';
 import { SHEN_W_RADIUS, type ShenBlade } from '../champions/shenKit';
 import { drawShenSpiritBlade, sampleShenSpiritBlade, SHEN_SPIRIT_BLADE_SRC } from './shenSpiritBlade';
 import { prewarmKarmaQFireballs } from './karmaQVisual';
-import { KARMA_MANTRA_HOLD_SECONDS } from '../champions/karmaPassive';
 import { drawKarmaRGroundEffect, prewarmKarmaRGroundEffect } from './karmaRGroundVisual';
 import { drawKarmaEShield, prewarmKarmaEShield } from './karmaEShieldVisual';
 import type { KarmaEShieldVisual } from '../champions/karmaShield';
@@ -579,7 +578,7 @@ export function drawPlayableIonianChampion(
     shenLandingTimer?: number;
     shenRunDistance?: number;
     karmaMantra: boolean;
-    karmaMantraTimer?: number;
+    karmaMantraStacks?: number;
     karmaEShieldVisual?: KarmaEShieldVisual;
     karmaWTether?: { uid: number; remaining: number } | null;
     karmaMantraTether?: { uids: number[]; remaining: number } | null;
@@ -719,7 +718,7 @@ export function drawPlayableIonianChampion(
   if (ally === 'karma') {
     prewarmKarmaRGroundEffect();
     if (allyState.karmaMantra && player.defeatTimer <= 0) {
-      const elapsed = KARMA_MANTRA_HOLD_SECONDS - (allyState.karmaMantraTimer ?? KARMA_MANTRA_HOLD_SECONDS);
+      const elapsed = time;
       drawKarmaRGroundEffect(ctx, cx, floor, size, elapsed);
     }
   }

@@ -1,3 +1,5 @@
+import {sanitizeKennenRace} from './systems/kennenRace';
+import {sanitizeShadowQuest} from './systems/shadowQuest';
 import { cleanTargonSigils,TARGON_SIGIL_QUEST,TARGON_START_QUEST_INDEX } from './campaign/targon';
 import { getExpToNext, EXP_CURVE_VERSION, migrateExperience } from './systems/experienceCurve';
 import { cleanStarterQuestIds } from './systems/starterQuests';
@@ -33,6 +35,8 @@ export function createInitialSave(): PlayerSaveData {
     questCompletionOrder: [],
     questAcceptedIds:['q_tutorial_wasteland'],
     starterQuestCompletedIds:[],
+    shadowClues:[],shadowQuestAccepted:false,shadowQuestGuided:false,shadowQuestCompleted:false,
+    kennenRaceAccepted:false,kennenRaceCompleted:false,kennenRaceWon:false,kennenRaceBestMs:undefined,
     campaignRouteVersion: 3,
     templeBellsSolved:false, spiritFallsCleared:false,
     borderQuestAccepted:false, borderSkirmishCleared:false, borderWaveKills:[],
@@ -129,6 +133,8 @@ export function loadSaveData(): PlayerSaveData | null {
     }
     migrateChampionTransform(save);
     migrateExperience(save,parsed.expCurveVersion);
+    sanitizeShadowQuest(save);
+    sanitizeKennenRace(save);
     save.starterQuestCompletedIds = cleanStarterQuestIds(save.starterQuestCompletedIds);
     save.questCompletionOrder = getQuestCompletionOrder(save);
     recordQuestAcceptance(save);

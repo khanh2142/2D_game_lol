@@ -1,10 +1,12 @@
+import {RACE_QUEST,FIRST_FINISH_GOLD,FIRST_FINISH_EXP} from './kennenRace';
+import {SHADOW_QUEST_ID,cleanShadowClues} from './shadowQuest';
 import { cleanStarterQuestIds, STARTER_QUESTS, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestInstruction } from './starterQuests';
 import type { HudSnapshot, PlayerSaveData, RegionId } from '../types';
 import { QUESTS } from '../worldData';
 
 export const POTION_QUEST_ID = 'q_karma_first_potions';
 export const TRACE_QUEST_ID = 'q_atakhan_trace';
-type CompletionState = Pick<PlayerSaveData, 'questIndex' | 'firstPotionGranted' | 'unlockedRegions' | 'bossesDefeated' | 'questCompletionOrder' | 'starterQuestCompletedIds'>;
+type CompletionState = Pick<PlayerSaveData, 'questIndex' | 'firstPotionGranted' | 'unlockedRegions' | 'bossesDefeated' | 'questCompletionOrder' | 'starterQuestCompletedIds' | 'shadowQuestCompleted' | 'kennenRaceCompleted'>;
 
 /** Reconstruct a route-ordered history for saves which predate the journal.
  * Keep the exact historical order from recorded completions whenever available.
@@ -18,6 +20,8 @@ export function getQuestCompletionOrder(save: CompletionState): string[] {
     completed.splice(afterYone, 0, TRACE_QUEST_ID);
   }
   completed.push(...cleanStarterQuestIds(save.starterQuestCompletedIds));
+  if(save.shadowQuestCompleted)completed.push(SHADOW_QUEST_ID);
+  if(save.kennenRaceCompleted)completed.push(RACE_QUEST);
   const known = new Set(completed);
   const history = Array.isArray(save.questCompletionOrder)
     ? [...new Set(save.questCompletionOrder.filter(id => known.has(id)))]
@@ -44,7 +48,7 @@ const autoQuestRegion:Record<string,RegionId>={
   q_shurima_final:'shurima_ruins',
   q_targon_rakkor_path:'targon_rakkor',q_targon_solari_trial:'targon_solari',q_targon_moon_seals:'targon_lunari',q_targon_astral_guardian:'targon_summit',
 };
-type AcceptanceState=Pick<PlayerSaveData,'questIndex'|'questKills'|'firstPotionGranted'|'questAcceptedIds'|'templeQuestAccepted'|'borderQuestAccepted'|'starterQuestCompletedIds'> & {
+type AcceptanceState=Pick<PlayerSaveData,'questIndex'|'questKills'|'firstPotionGranted'|'questAcceptedIds'|'templeQuestAccepted'|'borderQuestAccepted'|'starterQuestCompletedIds'|'shadowQuestAccepted'|'shadowQuestCompleted'|'shadowQuestGuided'|'shadowClues'|'kennenRaceAccepted'|'kennenRaceCompleted'|'kennenRaceWon'|'kennenRaceBestMs'> & {
   currentRegion?:RegionId;regionId?:RegionId;
 };
 export function getQuestAcceptedIds(s:AcceptanceState):string[]{
@@ -62,6 +66,8 @@ export function getQuestAcceptedIds(s:AcceptanceState):string[]{
   if(!s.firstPotionGranted&&(region==='ionia_village'||stored.includes(POTION_QUEST_ID)))accepted.push(POTION_QUEST_ID);
   const done=new Set(cleanStarterQuestIds(s.starterQuestCompletedIds));
   accepted.push(...cleanStarterQuestIds(stored).filter(id=>!done.has(id)));
+  if(s.shadowQuestAccepted&&!s.shadowQuestCompleted)accepted.push(SHADOW_QUEST_ID);
+  if(s.kennenRaceAccepted&&!s.kennenRaceCompleted)accepted.push(RACE_QUEST);
   return accepted;
 }
 export function recordQuestAcceptance(save:PlayerSaveData):void {
@@ -102,6 +108,13 @@ export function buildQuestJournal(hud: JournalState): { pending: QuestJournalEnt
     entries.push({id:q.id,title:'Nhiệm vụ phụ · '+q.title,description:starterQuestInstruction(q),
       regionHint:'Làng Cổ Ionia',giver:q.giver,rewardGold:STARTER_QUEST_GOLD,rewardExp:STARTER_QUEST_EXP,
       routeOrder:6+index,status:starterDone.has(q.id)?'done':'active',progress:starterDone.has(q.id)?undefined:'0/1'});
+  }
+  if(hud.kennenRaceAccepted||hud.kennenRaceCompleted) entries.push({id:RACE_QUEST,title:"Nhiệm vụ phụ · Đường Đua Lôi Ảnh",giver:"Hayun",regionHint:"Làng Cổ Ionia",description:"Hoàn thành một lượt đua với Kennen; thắng nhận thưởng riêng một lần, có thể thử lại miễn phí.",rewardGold:FIRST_FINISH_GOLD,rewardExp:FIRST_FINISH_EXP,routeOrder:66,status:hud.kennenRaceCompleted?"done":"active",progress:hud.kennenRaceCompleted?undefined:"0/1"});
+  if(hud.shadowQuestAccepted||hud.shadowQuestCompleted){
+    const n=cleanShadowClues(hud.shadowClues).length;
+    entries.push({id:SHADOW_QUEST_ID,title:'Nhiệm vụ phụ · Dấu Vết Hội Bóng Tối',giver:'Shen',regionHint:n<10?'Ionia → đầu Noxus':'Phế Tích Hội Bóng Tối',
+      description:hud.shadowQuestCompleted?'Shen đã cứu ngươi khỏi Zed.':n<10?'Tìm đủ mười phi tiêu lạ trên đường từ làng Ionia tới Noxus.':hud.shadowQuestGuided?'Tìm cửa kín đầu Pháo Đài Noxus, điều tra phế tích.':'Trở lại gặp Shen để tìm lối vào phế tích.',
+      progress:hud.shadowQuestCompleted?undefined:`${n}/10`,routeOrder:65,status:hud.shadowQuestCompleted?'done':'active'});
   }
   if (hud.atakhanTracePending || history.includes(TRACE_QUEST_ID)) entries.push({
     id: TRACE_QUEST_ID, title: 'Dấu vết của Atakhan',

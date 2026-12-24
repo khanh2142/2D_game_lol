@@ -20,8 +20,8 @@ export const IONIA_GEAR = {
   silverCloak: { title: 'Áo Choàng Bạc', cost: 2400, slot: 'silverCloak', attack: 0, defense: 0, magicResist: 40, merchant: 'merchant_shen', icon: '/assets/items/silver-cloak.png', minLevel: 15 },
   mejai: { skillHaste: 10, title: 'Sách Chiêu Hồn Mejai', cost: 6000, slot: 'mejai', attack: 0, defense: 0, magicPower: 100, maxHp: 200, merchant: 'merchant_arelia', icon: '/assets/items/mejai.png', minLevel: 20 },
   longSword: { title: 'Kiếm Dài', cost: 600, slot: 'longSword', attack: 15, defense: 0, merchant: 'merchant_irelia', icon: '/assets/items/long-sword.png', minLevel: 10 },
-  eclipse: { title: 'Nguyệt Đao', cost: 5200, slot: 'eclipse', attack: 80, defense: 0, maxHp: 250, skillHaste: 15, merchant: 'merchant_irelia', icon: '/assets/items/eclipse.png', minLevel: 20 },
-  guardianSword: { title: 'Kiếm Vệ Quân', cost: 1300, slot: 'guardianSword', attack: 35, defense: 0, maxHp: 100, skillHaste: 10, merchant: 'merchant_irelia', icon: '/assets/items/guardian-sword.png', minLevel: 15 },
+  eclipse: { title: 'Nguyệt Đao', cost: 5400, slot: 'eclipse', attack: 80, defense: 0, maxHp: 250, skillHaste: 15, merchant: 'merchant_irelia', icon: '/assets/items/eclipse.png', minLevel: 20 },
+  guardianSword: { title: 'Kiếm Vệ Quân', cost: 1500, slot: 'guardianSword', attack: 35, defense: 0, maxHp: 100, skillHaste: 10, merchant: 'merchant_irelia', icon: '/assets/items/guardian-sword.png', minLevel: 15 },
   knightsVow: { title: 'Lời Thề Hiệp Sĩ', cost: 6950, slot: 'knightsVow', attack: 0, defense: 60, maxHp: 300, merchant: 'merchant_shen', icon: '/assets/items/knights-vow.png', minLevel: 20 },
   doranHelmet: { title: 'Mũ Doran', cost: 650, slot: 'advanced', attack: 0, defense: 10, maxHp: 100, merchant: 'merchant_shen', icon: '/assets/items/doran-helmet.png', minLevel: 10 },
 } as const;
@@ -43,7 +43,8 @@ export const DEMON_BOOK_RECIPE=6;
 export const MEJAI_UPGRADE_COST=1750;
 export const MEJAI_MAX_STACKS=25;
 export function sanitizeMejaiStacks(value:unknown):number{return typeof value==='number'&&Number.isFinite(value)?Math.max(0,Math.min(MEJAI_MAX_STACKS,Math.floor(value))):0;}
-export function grantMejaiKill(s:GearLoadout):number{if(!isIoniaGearEquipped(s.ioniaGear,'mejai'))return 0;const before=sanitizeMejaiStacks(s.mejaiStacks);s.mejaiStacks=Math.min(MEJAI_MAX_STACKS,before+1);return (s.mejaiStacks-before)*3;}
+export const MEJAI_MAX_LEVEL_GAP = 5;
+export function grantMejaiKill(s:GearLoadout & Pick<PlayerSaveData,'level'>,enemyLevel:number):number{if(!isIoniaGearEquipped(s.ioniaGear,'mejai')||!Number.isFinite(enemyLevel)||s.level-enemyLevel>MEJAI_MAX_LEVEL_GAP)return 0;const before=sanitizeMejaiStacks(s.mejaiStacks);s.mejaiStacks=Math.min(MEJAI_MAX_STACKS,before+1);return (s.mejaiStacks-before)*3;}
 export function halveMejaiStacks(s:GearLoadout):boolean{const before=sanitizeMejaiStacks(s.mejaiStacks);if(!before)return false;s.mejaiStacks=Math.floor(before/2);return true;}
 export function isStackableGear(id:IoniaGear):id is StackableGear{return id==='longSword'||id==='oldBook'||id==='demonBook'||id==='silkArmor'||id==='clothRobe'||id==='chainVest'||id==='silverCloak';}
 export function gearCount(owned:GearLoadout['ioniaGear'],id:IoniaGear):number{
@@ -208,7 +209,7 @@ export function getGearDescription(id:IoniaGear):string {
     case 'eclipse':return '+80 Công kích · +250 HP · +15 điểm hồi kỹ năng. Gây sát thương vật lý lên địch (bù nhìn chỉ trong Dev): khiên 6% HP tối đa trong 2 giây, hồi 7 giây, không cộng dồn. Chỉ trang bị một cái.';
     case 'guardianSword':return '+35 Công kích · +100 HP · +10 điểm hồi kỹ năng. Chỉ trang bị một cái; không nội tại.';
     case 'knightsVow':return '+300 HP · +60 Giáp · +60 Kháng phép. Khi mất HP thực sự do địch, hồi 3 HP/s; từ 30% HP trở xuống hồi 8 HP/s. Kéo dài 5 giây kể từ lần nhận đòn gần nhất; chỉ hồi khi đã gây sát thương lên địch trong 3 giây vừa qua. Không cộng dồn. Chỉ trang bị 1 cái. Ghép Mũ Doran + Giáp Lưới + Áo Choàng Bạc + 1.500 vàng.';
-    case 'mejai':return '+100 SMPT · +200 HP · +10 điểm hồi kỹ năng. Vinh quang: mỗi quái/boss +1 stack (+3 SMPT), tối đa 25. Chết mất nửa stack. Chỉ đeo một cuốn. Ghép 1 Sách Quỷ + 1 Phong ấn hắc ám + 1.750 vàng.';
+    case 'mejai':return '+100 SMPT · +200 HP · +10 điểm hồi kỹ năng. Vinh quang: mỗi quái/boss không thấp hơn người chơi quá 5 cấp +1 stack (+3 SMPT), tối đa 25. Chết mất nửa stack. Chỉ đeo một cuốn. Ghép 1 Sách Quỷ + 1 Phong ấn hắc ám + 1.750 vàng.';
   }
 }
 export function getEquippedMoveSpeedBonus(owned?:PlayerSaveData['ioniaGear']):number {

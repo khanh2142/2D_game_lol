@@ -7,8 +7,8 @@ import {IRELIA_Q_ATTACK_RATIO,IRELIA_E_MAGIC_RATIO,IRELIA_R_BLADE_ATTACK_RATIO} 
 import {ireliaWStrikeRatio,IRELIA_W_MAX_HOLD,ireliaWGuardMultiplier} from '../champions/ireliaWBalance';
 import {IRELIA_PASSIVE_MAX,IRELIA_PASSIVE_ATTACK,IRELIA_PASSIVE_ATTACK_SPEED} from '../champions/ireliaPassive';
 import {IRELIA_Q_KILL_HEAL_CAP,IRELIA_Q_KILL_HEAL_RATIO} from '../champions/ireliaQ';
-import {KARMA_BLAST_POWER} from '../champions/karmaMantraBlast';
-import {KARMA_W_TICK_RATIO,KARMA_W_BURST_RATIO,KARMA_MANTRA_W_TICK_RATIO,KARMA_MANTRA_W_BURST_RATIO,KARMA_MANTRA_HIT_REFUND_SECONDS,KARMA_MANTRA_HOLD_SECONDS} from '../champions/karmaPassive';
+import {KARMA_BLAST_POWER,KARMA_R_AP_RATIO,KARMA_R_BASE_DAMAGE,KARMA_R_WARNING_SECONDS,KARMA_R_STUN_SECONDS} from '../champions/karmaMantraBlast';
+import {KARMA_W_TICK_RATIO,KARMA_W_BURST_RATIO,KARMA_MANTRA_W_TICK_RATIO,KARMA_MANTRA_W_BURST_RATIO,KARMA_MANTRA_MAX_STACKS} from '../champions/karmaPassive';
 import {KARMA_E,KARMA_MANTRA_E} from '../champions/karmaShield';
 import {shenEDamage,shenQDamage,shenRShield,SHEN_W_SECONDS} from '../champions/shenKit';
 import {shenSoloRecovery} from './shenSoloRecall';
@@ -36,11 +36,11 @@ export function getSkillPreview(hud:HudSnapshot,skill:string):SkillPreviewRow[]{
    return [row('physical','Kiếm trái · 74% công',yoneBasicStrikeDamage(ad,ap,false,YONE_MOVES.slashLeft.strike.multiplier)),row('magic','Kiếm phải · 44,4% công + 29,6% SMPT',yoneBasicStrikeDamage(ad,ap,true,YONE_MOVES.slashRight.strike.multiplier))];
  }
  if(hud.champion==='karma'){
-   if(skill==='Q')return [row('magic','Q thường',ap*1.3),row('magic','R-Q · lần đầu / nổ sau',Math.round(ap*2.1)+' / '+Math.round(ap*KARMA_BLAST_POWER)),row('magic','R-Q · tổng nếu trúng cả hai',sum(ap*2.1,ap*KARMA_BLAST_POWER))];
-   if(skill==='W')return [row('magic','W · mỗi nhịp / nổ',Math.round(ap*KARMA_W_TICK_RATIO)+' / '+Math.round(ap*KARMA_W_BURST_RATIO)),row('magic','W · tổng 3 nhịp + nổ',3*Math.round(ap*KARMA_W_TICK_RATIO)+Math.round(ap*KARMA_W_BURST_RATIO)),row('magic','R-W · mỗi nhịp / nổ',Math.round(ap*KARMA_MANTRA_W_TICK_RATIO)+' / '+Math.round(ap*KARMA_MANTRA_W_BURST_RATIO)),row('magic','R-W · tổng mỗi mục tiêu',3*Math.round(ap*KARMA_MANTRA_W_TICK_RATIO)+Math.round(ap*KARMA_MANTRA_W_BURST_RATIO))];
-   if(skill==='E')return [row('shield','E thường',hp*KARMA_E.shieldRatio),row('shield','R-E · khiên bản thân',hp*KARMA_MANTRA_E.shieldRatio),row('heal','R-E · hồi bản thân tối đa',hp*KARMA_MANTRA_E.healRatio)];
-   if(skill==='R')return [row('time','Thời gian giữ Mantra',KARMA_MANTRA_HOLD_SECONDS+'s')];
-   return [row('time','Giảm hồi R mỗi Q/W thường trúng',KARMA_MANTRA_HIT_REFUND_SECONDS+'s')];
+   if(skill==='Q')return [row('magic','Q thường',ap*1.3),row('magic','Mantra Q · lần đầu / nổ sau',Math.round(ap*2.1)+' / '+Math.round(ap*KARMA_BLAST_POWER)),row('magic','Mantra Q · tổng nếu trúng cả hai',sum(ap*2.1,ap*KARMA_BLAST_POWER))];
+   if(skill==='W')return [row('magic','W · mỗi nhịp / nổ',Math.round(ap*KARMA_W_TICK_RATIO)+' / '+Math.round(ap*KARMA_W_BURST_RATIO)),row('magic','W · tổng 3 nhịp + nổ',3*Math.round(ap*KARMA_W_TICK_RATIO)+Math.round(ap*KARMA_W_BURST_RATIO)),row('magic','Mantra W · mỗi nhịp / nổ',Math.round(ap*KARMA_MANTRA_W_TICK_RATIO)+' / '+Math.round(ap*KARMA_MANTRA_W_BURST_RATIO)),row('magic','Mantra W · tổng mỗi mục tiêu',3*Math.round(ap*KARMA_MANTRA_W_TICK_RATIO)+Math.round(ap*KARMA_MANTRA_W_BURST_RATIO))];
+   if(skill==='E')return [row('shield','E thường',hp*KARMA_E.shieldRatio),row('shield','Mantra E · khiên bản thân',hp*KARMA_MANTRA_E.shieldRatio),row('heal','Mantra E · hồi bản thân tối đa',hp*KARMA_MANTRA_E.healRatio)];
+   if(skill==='R')return [row('magic','R',KARMA_R_BASE_DAMAGE+ap*KARMA_R_AP_RATIO),row('time','Cảnh báo / choáng',KARMA_R_WARNING_SECONDS+'s / '+KARMA_R_STUN_SECONDS+'s')];
+   return [row('time','Số chiêu thường để cường hóa',KARMA_MANTRA_MAX_STACKS)];
  }
  if(hud.champion==='shen'){
    if(skill==='Q'){const normal=[2,1,0].map(n=>Math.round(shenQDamage(targetHp,ap,false,n))),strong=[2,1,0].map(n=>Math.round(shenQDamage(targetHp,ap,true,n)));return [row('physical','Đòn đánh mỗi nhát',ad*.85),row('magic','Q thường · thêm'+targetLabel,normal.join(' / ')),row('magic','Q xuyên · thêm'+targetLabel,strong.join(' / '))];}

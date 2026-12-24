@@ -1,7 +1,12 @@
-import type { GameEngineContext } from '../systems/context';
-
-export const KARMA_MANTRA_HIT_REFUND_SECONDS = 0.75;
-export const KARMA_MANTRA_HOLD_SECONDS = 7;
+export const KARMA_MANTRA_MAX_STACKS=3;
+export interface KarmaMantraState { karmaMantra:boolean; karmaMantraStacks:number; }
+/** Invoke once per accepted Q/W/E; the cast after 3 ordinary casts consumes Mantra. */
+export function advanceKarmaMantra(state:KarmaMantraState):boolean {
+  const empowered=state.karmaMantra;
+  state.karmaMantraStacks=empowered?0:Math.min(KARMA_MANTRA_MAX_STACKS,state.karmaMantraStacks+1);
+  state.karmaMantra=state.karmaMantraStacks>=KARMA_MANTRA_MAX_STACKS;
+  return empowered;
+}
 export const KARMA_W_LINK_SECONDS = 1.75;
 export const KARMA_W_STUN_SECONDS = .75;
 export const KARMA_MANTRA_W_STUN_SECONDS = 1.5;
@@ -21,24 +26,4 @@ export function advanceKarmaW(tether: KarmaWTimeline, dt: number): number {
   while (tether.ticks < KARMA_W_TICK_TIMES.length &&
       elapsed + 1e-9 >= KARMA_W_TICK_TIMES[tether.ticks]) tether.ticks++;
   return tether.ticks - previous;
-}
-
-/** Returns post-expiry time from this simulation step, or null while still armed. */
-export function tickKarmaMantra(state: { karmaMantra: boolean; karmaMantraTimer: number }, dt: number): number | null {
-  if (!state.karmaMantra) return null;
-  if (dt + 1e-9 < state.karmaMantraTimer) {
-    state.karmaMantraTimer -= dt;
-    return null;
-  }
-  const overshoot = Math.max(0, dt - state.karmaMantraTimer);
-  state.karmaMantra = false;
-  state.karmaMantraTimer = 0;
-  return overshoot;
-}
-
-/** Call once, at the confirmed hit of a non-Mantra Q/W cast. */
-export function refundKarmaMantraOnHit(ctx: GameEngineContext): void {
-  if (ctx.getChampion() !== 'karma' || ctx.player.hp <= 0 || ctx.player.cdR <= 0) return;
-  ctx.player.cdR = Math.max(0, ctx.player.cdR - KARMA_MANTRA_HIT_REFUND_SECONDS);
-  ctx.hudVitalDirty = true;
 }

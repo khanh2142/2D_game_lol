@@ -8,6 +8,7 @@ import type { NpcDialogue as NpcDialogueComponent, NpcDialogueMode } from './com
 import type { GameHud as GameHudComponent } from './components/GameHud';
 import type { ActiveModalType } from './components/GameModals';
 import { TitleScreen } from './components/TitleScreen';
+import type {PracticeConfig} from './game/systems/practiceMode';
 import { soundFX } from './game/audio';
 import type { YasuoGameEngine } from './game/engine';
 import { loadAutoAttackOnFocus, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveMeleeTargeting, type AudioChannel } from './game/settings';
@@ -15,6 +16,7 @@ import { loadSaveData } from './game/save';
 import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId } from './game/types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/worldData';
 
+const PracticeSetup=lazy(()=>import('./components/PracticeSetup').then(mod=>({default:mod.PracticeSetup})));
 const DevPanel = lazy(() => import('./components/DevPanel').then(mod => ({default: mod.DevPanel})));
 const GameModals = lazy(() => import('./components/GameModals').then(mod => ({default: mod.GameModals})));
 
@@ -104,6 +106,8 @@ export default function App() {
   const [gameState, setGameState] = useState<GameScreenState>('TITLE_MENU');
   const [hud, setHud] = useState<HudSnapshot>(DEFAULT_HUD);
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
+  const [practiceSetupOpen,setPracticeSetupOpen]=useState(false);
+  const closePracticeSetup=useCallback(()=>setPracticeSetupOpen(false),[]);
   const introOpen = useRef(false);
   const advanceNpc = useRef<(() => void) | null>(null);
   const [introAnchor, setIntroAnchor] = useState<{ id: NpcId; name: string; line: string; mode: NpcDialogueMode } | null>(null);
@@ -151,7 +155,7 @@ export default function App() {
     saveChannelVolume(channel, normalized);
   };
   const [existingSave, setExistingSave] = useState<PlayerSaveData | null>(() => loadSaveData());
-  const [loadingEntry, setLoadingEntry] = useState<(EntryProgress & { mode: 'story' | 'dev' }) | null>(null);
+  const [loadingEntry, setLoadingEntry] = useState<(EntryProgress & { mode: 'story' | 'dev' | 'practice' }) | null>(null);
   const entryRequest = useRef<AbortController | null>(null);
   const [entryError, setEntryError] = useState(false);
   useEffect(() => {
@@ -263,27 +267,27 @@ export default function App() {
     setMuted(nextMuted);
   }, []);
 
-  const beginEntry = useCallback((kind: 'continue' | 'new' | 'dev') => {
+  const beginEntry = useCallback((kind: 'continue' | 'new' | 'dev' | 'practice',practice?:PracticeConfig) => {
     if (entryRequest.current) return;
     setEntryError(false);
     // Safari requires this call inside the Start/Dev click, not after a Promise.
     soundFX.unlockFromUserGesture();
     const controller = new AbortController();
     entryRequest.current = controller;
-    const mode = kind === 'dev' ? 'dev' : 'story';
+    const mode=kind==='practice'?'practice':kind==='dev'?'dev':'story';
     const continuedSave=kind==='continue'?loadSaveData():null;
-    const region = kind === 'dev' ? 'ionia_village' : continuedSave?.currentRegion ?? 'wasteland_prologue';
-    setActiveModal(null);
+    const region = kind === 'dev' || kind==='practice' ? 'ionia_village' : continuedSave?.currentRegion ?? 'wasteland_prologue';
+    setActiveModal(null);setPracticeSetupOpen(false);
     const jobs = [
       // The visual module imports renderers and sprite definitions. Keep all of that
       // off the title path; the same bounded entry deadline covers its lazy import.
       async (signal: AbortSignal) => {
         const { getEntryVisuals } = await import('./game/systems/entryAssets');
         if (signal.aborted) return;
-        await Promise.allSettled(getEntryVisuals(region, kind === 'dev').map(job =>
+        await Promise.allSettled(getEntryVisuals(region, kind === 'dev'||kind==='practice').map(job =>
           Promise.resolve().then(() => job(signal))));
       },
-      async () => { const champion=continuedSave?.campaignChampion??'yasuo'; if(champion==='yasuo'||champion==='yone')await soundFX.prepareChampionAudio(champion);else soundFX.preloadChampionGameAudio(champion); },
+      async () => { const champion=practice?.player.champion??continuedSave?.campaignChampion??'yasuo'; if(champion==='yasuo'||champion==='yone')await soundFX.prepareChampionAudio(champion);else soundFX.preloadChampionGameAudio(champion); },
     ];
     if (!gameplayUiRef.current) jobs.unshift(async signal => {
       const [{ GameHud }, { NpcDialogue }] = await Promise.all([
@@ -306,7 +310,8 @@ export default function App() {
         if (!gameplayUiRef.current) { setEntryError(true); return; }
         const engine = engineRef.current ?? (Engine ? createEngine(Engine) : null);
         if (!engine) { setEntryError(true); return; }
-        if (kind === 'dev') engine.startDevMode();
+        if(kind==='practice'&&practice)engine.startPracticeMode(practice);
+        else if (kind === 'dev') engine.startDevMode();
         else if (kind === 'new') engine.startNewGame();
         else engine.startOrContinueGame();
       });
@@ -322,9 +327,10 @@ export default function App() {
   }, [beginEntry,existingSave,gameState]);
   const confirmNewGame = useCallback(() => beginEntry('new'), [beginEntry]);
   const handleStartDevMode = useCallback(() => beginEntry('dev'), [beginEntry]);
+  const handleStartPractice=useCallback((config:PracticeConfig)=>beginEntry('practice',config),[beginEntry]);
 
   useEffect(() => {
-    if (gameState !== 'TITLE_MENU' || activeModal !== null || loadingEntry) return;
+    if (gameState !== 'TITLE_MENU' || activeModal !== null || loadingEntry || practiceSetupOpen) return;
     const onTitleKey = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       const interactive = Boolean(target?.closest(
@@ -336,7 +342,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onTitleKey);
     return () => window.removeEventListener('keydown', onTitleKey);
-  }, [gameState, activeModal, loadingEntry, handleStartContinue]);
+  }, [gameState, activeModal, loadingEntry, handleStartContinue,practiceSetupOpen]);
 
   const handlePause = useCallback(() => {
     setActiveModal(null);
@@ -410,15 +416,19 @@ export default function App() {
             onStartContinue={handleStartContinue}
             onNewGame={handleNewGame}
             onStartDevMode={handleStartDevMode}
+            onOpenPractice={()=>setPracticeSetupOpen(true)}
           />
         </div>
       )}
+
+      {!loadingEntry&&gameState==='TITLE_MENU'&&practiceSetupOpen&&<Suspense fallback={null}><PracticeSetup onStart={handleStartPractice} onClose={closePracticeSetup}/></Suspense>}
 
       {!loadingEntry && gameState !== 'TITLE_MENU' && GameHud && (
         <GameHud
           hud={hud}
           onPause={handlePause}
-          onOpenMap={() => setActiveModal((prev) => (prev === 'WORLD_MAP' ? null : 'WORLD_MAP'))}
+          onExitRace={()=>engineRef.current?.exitKennenRace()}
+          onOpenMap={() => {if(!hud.isPracticeMode)setActiveModal((prev) => (prev === 'WORLD_MAP' ? null : 'WORLD_MAP'));}}
           onOpenStats={() => setActiveModal((prev) => (prev === 'PLAYER_STATS' ? null : 'PLAYER_STATS'))}
           onOpenNearbyShop={handleOpenNearbyShop}
           onOpenQuestLog={() => setActiveModal((prev) => (prev === 'QUEST_LOG' ? null : 'QUEST_LOG'))}
@@ -428,7 +438,7 @@ export default function App() {
         />
       )}
 
-      {!loadingEntry && gameState === 'PLAYING' && hud.isDevMode && (
+      {!loadingEntry && gameState === 'PLAYING' && hud.isDevMode && !hud.isPracticeMode && (
         <Suspense fallback={null}>
         <DevPanel
           hud={hud}

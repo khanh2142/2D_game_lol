@@ -115,8 +115,9 @@ export function shenQDamage(targetMaxHp: number, ap: number, strong: boolean, re
   return (Number.isFinite(targetMaxHp) ? Math.max(0,targetMaxHp) : 0) * hpRatio + (Number.isFinite(ap) ? Math.max(0,ap) : 0) * (strong ? .15 : .10);
 }
 export function shenQSpeed(state: ShenKitState): number { return state.shenQStrong && state.shenEmpowerStacks > 0 ? 1.5 : 1; }
-export function refundShenEnergy(resource: CombatResource | undefined): void {
-  if (resource?.kind === 'energy') changeResource(resource, 10);
+export const SHEN_BASIC_ENERGY_REFUND = 3;
+export function refundShenEnergy(resource: CombatResource | undefined, amount = 10): void {
+  if (resource?.kind === 'energy') changeResource(resource, amount);
 }
 export function refreshShenPassive(state: ShenKitState): void {
   state.shenPassiveCd = Math.max(0,(state.shenPassiveCd ?? 0) - 4);

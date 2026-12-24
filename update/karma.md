@@ -4,6 +4,8 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 24/12/2026 | Bản vá | 🔵 **Cập nhật** | **Nội tại Mantra** | Dùng thành công Q/W/E 3 lần, không cần trúng; HUD 1/3, 2/3 rồi icon Mantra sẵn. Lần Q/W/E tiếp theo cường hóa rồi reset; không tự hết hạn. R không cộng hay tiêu stack. |
+| 24/12/2026 | Bản vá | 🔵 **Làm lại** | **R Linh Trận** | R độc lập: 14 giây, 25 mana, tầm chọn mục tiêu 520 px; vùng cố định 150 px báo trước 0,65 giây, nổ 50 + 30% SMPT sát thương phép, kéo và choáng 0,4 giây. Boss miễn khống chế không bị kéo/choáng. Bỏ hoàn hồi R khi Q/W trúng. Áp dụng player, bot và đồng minh Campaign. |
 | 23/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Hiệu ứng Cầu Gió** | Dây W/Mantra W bám từng đầu dây, khiên E/Mantra E theo chân người nhận, vòng hiệu ứng và đợt nổ Q bù độ võng cầu. |
 | 23/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Điểm xuất đạn** | Q thường, Mantra Q và đánh thường xuất từ lòng bàn tay; tính độ võng cầu khi vẽ đường bay, không dịch hitbox. |
 | 23/12/2026 | Bản vá | 🔵 **Cập nhật** | **AI đồng minh Cầu Gió** | Giữ tầm đánh, bắn đạn Q/đánh thường, W nối dây, Mantra và E ưu tiên người đang gặp nguy hiểm; dùng hiệu ứng thật. |

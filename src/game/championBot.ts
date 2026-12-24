@@ -103,6 +103,12 @@ export interface YoneBotPolicy {
   q3Range: number;
   lowHpRecall: number;
   prioritizeW: boolean;
+  smartCombo?: boolean;
+  weaveBasic?: boolean;
+  smartEngage?: boolean;
+  smartRecall?: boolean;
+  smartShield?: boolean;
+  smartR?: boolean;
   retreatBefore: number;
 }
 
@@ -122,11 +128,35 @@ export const HARD_DEV_YASUO_BOT_POLICY: Readonly<YasuoBotPolicy> = {
   punishOpening: true,
 };
 
-export const HARD_DEV_YONE_BOT_POLICY: Readonly<YoneBotPolicy> = {
+export const PREVIOUS_HARD_DEV_YONE_BOT_POLICY: Readonly<YoneBotPolicy> = {
   ...TRAINED_YONE_BOT_POLICY, pursuitSpacing: 50, thinkPeriod: 0.07, eMin: 145,
 };
 
+export const SMART_DEV_YONE_BOT_POLICY: Readonly<YoneBotPolicy> = {
+  ...PREVIOUS_HARD_DEV_YONE_BOT_POLICY, smartCombo: true,
+};
+export const HARD_DEV_YONE_BOT_POLICY = SMART_DEV_YONE_BOT_POLICY;
+
+/** Zed-specific behaviour knobs used by the offline trainer. They do not change damage or cooldowns. */
+export interface ZedBotPolicy {
+  thinkPeriod: number;
+  pursuitSpacing: number;
+  retreatBefore: number;
+  combo: boolean;
+  defensiveReturn: boolean;
+  /** The previous Q/basic-only implementation is kept solely for offline comparison. */
+  legacy?: boolean;
+}
+export const HARD_DEV_ZED_BOT_POLICY: Readonly<ZedBotPolicy> = {
+  thinkPeriod: .075, pursuitSpacing: 92, retreatBefore: .26, combo: true, defensiveReturn: true,
+};
+export const LEGACY_ZED_BOT_POLICY: Readonly<ZedBotPolicy> = {
+  thinkPeriod: .17, pursuitSpacing: 110, retreatBefore: 0, combo: false, defensiveReturn: false, legacy: true,
+};
+
 export interface ChampionBotState {
+  zedPolicy?: Readonly<ZedBotPolicy>;
+  zed?: import('./champions/zedBot').ZedBotState;
   devGear?: import('./systems/devBotGear').DevBotGearState;
   yonePolicy?: Readonly<YoneBotPolicy>;
   ionian?: import('./champions/ionianBot').IonianBotState;
@@ -182,6 +212,10 @@ interface BotSituation {
   opponentInvuln: number;
   projectileInbound: boolean;
   executeReady: boolean;
+  echoLethal?: boolean;
+  safeSpiritAnchor?: boolean;
+  opponentControlTime?: number;
+  threatSoon?: boolean;
   healthRatio: number;
 }
 
@@ -222,15 +256,26 @@ export function chooseBotMove(bot: ChampionBotState, sense: BotSituation): BotMo
     if (policy.readMotion && q3Ready) return basic <= 0 && canHitSoon && height <= 49 && distance < 86 ? 'basic' : undefined;
   } else if (bot.champion === 'yone') {
     const policy = bot.yonePolicy ?? BASELINE_YONE_BOT_POLICY;
+    const smartRecall=policy.smartCombo||policy.smartRecall;
+    const smartEngage=policy.smartCombo||policy.smartEngage;
+    const smartShield=policy.smartCombo||policy.smartShield;
+    const smartR=policy.smartCombo||policy.smartR;
+    const weaveBasic=policy.smartCombo||policy.weaveBasic;
+    const canBasic=basic<=0&&canHitSoon&&height<=45&&distance<84;
+    const comboReady=q<=.40||w<=.40||r<=.40;
+    if(smartRecall&&bot.spirit&&sense.echoLethal)return 'recall';
     if (bot.spirit && (sense.executeReady || bot.spirit.remaining <= 0.30 || sense.healthRatio < policy.lowHpRecall)) return 'recall';
     // Spend R on confirmed crowd control rather than telegraph it against a free-moving target.
     if (r <= 0 && sense.opponentKnockedUp && height <= 95 && sense.opponentInvuln < 0.45 && distance <= Math.round(YONE_MOVES.r.strike.reach * 325 / 390)) return 'r';
+    if (smartR&&r<=0&&canHitSoon&&height<=86&&distance<=325&&(sense.opponentControlTime??0)>=BOT_MOVES.yone.r!.at)return 'r';
     if (q3Ready && canHitSoon && aligned && distance <= policy.q3Range) return 'q3';
+    if (smartShield&&w<=0&&bot.shield<=0&&canHitSoon&&aligned&&distance<=153&&sense.threatSoon&&(q>.10||sense.healthRatio<.55))return 'w';
+    if (weaveBasic&&canBasic&&q>.14&&!sense.threatSoon)return 'basic';
     if (policy.earlyQ && q <= 0 && !q3Ready && canHitSoon && aligned && distance <= 172) return bot.qStacks === 1 ? 'q2' : 'q1';
     if (policy.reactR && r <= 0 && sense.opponentAttacking && !sense.opponentAirborne
       && canHitSoon && height <= 40 && distance <= 150) return 'r';
     if (policy.prioritizeW && w <= 0 && bot.shield <= 0 && canHitSoon && aligned && distance <= 156) return 'w';
-    if (e <= 0 && !bot.spirit && aligned && distance >= policy.eMin && distance < 235) return 'e';
+    if (e <= 0 && !bot.spirit && aligned && distance >= policy.eMin && distance < 235 && (!smartEngage||sense.safeDashLane&&sense.safeSpiritAnchor&&comboReady&&canHitSoon)) return 'e';
     if (w <= 0 && bot.shield <= 0 && canHitSoon && aligned && distance <= 156) return 'w';
   } else if (bot.champion === 'zed') {
     if (q <= 0 && canHitSoon && aligned && distance <= 132) return q3Ready ? 'q2' : 'q1';
