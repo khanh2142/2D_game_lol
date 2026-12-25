@@ -4,6 +4,8 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Móc Diệt Thủy Quái** | Lv20, tổng 5.000 vàng, +45 AD/+40% tốc đánh/+4% tốc chạy; Bắn Hạ đòn thường trúng thứ ba thêm vật lý 25 + 5% HP thiếu của tướng (quái/boss 25 + 2%, trần 100). |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Lông Đuôi** | Lv15, tổng 1.000 vàng, ghép Kiếm Dài +400 vàng, +15 AD và +4% tốc chạy mỗi món, không nội tại. |
 | 25/12/2026 | v0.5.0 | 🔵 Cập nhật | NPC Irelia | Thêm 5 món tốc đánh/chí mạng: Dao Găm, Cung Gỗ, Áo Choàng Tím, Song Kiếm, Rìu Nhanh Nhẹn. Các món dành cho mọi tướng đủ điều kiện, không đổi bộ chiêu riêng Irelia. Xem ITEMS.md. |
 | 25/12/2026 | Bản vá | 🟢 **Buff** | **Q Đâm Kiếm** | Q có mục tiêu trong 300 px được xuyên bậc/vách/sàn đặc, đáp an toàn, giữ cổng khóa và biên map. Q hụt/không mục tiêu không xuyên. Player và bot cùng dùng. |
 | 25/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **E Bước Nhảy Hoàn Vũ** | Tường Gió đối phương chặn đường nối hai dao, hủy nhát cắt và không gây sát thương, choáng, đánh dấu hoặc cộng nội tại. Giữ mana và hồi chiêu. |

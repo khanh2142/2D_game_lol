@@ -32,6 +32,7 @@ export interface DevBotGearState {
  helmet?:DoranHelmetState;
  eclipse?:EclipseState;
  slingshotReadyAt?:number;
+ krakenHits?:number;
  twilightBow?:import('./twilightBow').TwilightBowState;
  knightsVowRemaining?:number;
  knightsVowAttackRemaining?:number;

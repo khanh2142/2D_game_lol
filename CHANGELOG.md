@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.2
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🟢 **Buff** | Áo Choàng Bạc | Công thức **4 Áo Vải → 1 Áo Vải + 800 vàng**, tổng **2.400 → 1.400 vàng**; giữ Lv15 và +40 kháng phép. Lời Thề Hiệp Sĩ giữ tổng 6.950 vàng (phí ghép 1.500 → 2.500 vàng). |
+| Cơ chế | 🔵 **Cập nhật** | Móc Diệt Thủy Quái | Irelia, Lv20, 5.000 vàng (Lông Đuôi + Rìu Nhanh Nhẹn + Cung Gỗ + 750 vàng), +45 AD, +40% tốc đánh, +4% tốc chạy. Bắn Hạ mỗi đòn thường thứ ba gây thêm 25 + 5% máu đã mất của tướng địch sát thương vật lý; quái/boss 2% máu đã mất, tối đa 100 sát thương cộng thêm. Duy nhất một món. |
+| Cơ chế | 🔵 **Cập nhật** | Lông Đuôi | Irelia, Lv15, 1.000 vàng (Kiếm Dài + 400 vàng), +15 AD, +4% tốc chạy cho mỗi món; ô thường, không nội tại. |
+
 ## 25/12/2026 · v0.5.1
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

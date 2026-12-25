@@ -1,3 +1,4 @@
+import {krakenEquipped,krakenHitDamage,krakenNextCount} from './krakenSlayer';
 import {twilightPhase,twilightHit,twilightDefense,TWILIGHT_DARK_DAMAGE} from './twilightBow';
 import {slingshotHitDamage,SLINGSHOT_COOLDOWN,SLINGSHOT_SLOW_SECONDS} from './slingshot';
 import {crowdControlScale} from './bootEffects';
@@ -465,7 +466,7 @@ export function damageEnemy(
   // Reject invalid damage rather than contaminating stats, health, or damage text.
   if (!Number.isFinite(rawDamage) || isYoneBotUntargetable(e) || (e.bot?.champion==='zed'&&(e.bot.zed?.invulnerableUntil??0)>ctx.time)) return 0;
   if (shadowSceneLocked(ctx)) return 0;
-  const bonusPhysicalDamage=hitType==='basic'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(ctx.save.ioniaGear):0;
+  let bonusPhysicalDamage=hitType==='basic'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(ctx.save.ioniaGear):0;
   revealIxtalBrush(ctx);
   if (e.bridgeSkirmish && (!ctx.bridgeAssist?.opened || bridgeCinematicLocked(ctx.bridgeAssist))) return 0;
   if (hitType === 'basic' && !!e.bot && ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' &&
@@ -475,6 +476,8 @@ export function damageEnemy(
     pushDevLog(ctx,{sourceName:CHAMPION_NAMES[ctx.getChampion()]+' ('+skillLabel+')',targetName:e.name,sourceChampion:ctx.getChampion(),targetChampion:e.bot?.champion,direction:'outgoing',hitType:'basic',damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawDamage+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)),finalDamage:0,note:e.bot?.champion==='shen'&&e.bot.ionian&&shenSoloRefugeRemaining(e.bot.ionian.visual,ctx.time)>0?'Chặn hoàn toàn bởi Nhất Thống (R solo)':'Chặn hoàn toàn bởi Bảo Hộ (W)'});
     return 0;
   }
+  const krakenAttack=hitType==='basic'&&kind!=='true'&&rawDamage>0&&krakenEquipped(ctx.save.ioniaGear);
+  if(krakenAttack)bonusPhysicalDamage+=krakenHitDamage(ctx.save.ioniaGear,ctx.krakenHits,e.dummyHealth?.hp??e.hp,e.dummyHealth?.maxHp??e.maxHp,!e.isBoss&&isChampionTarget(e));
   const twilightAttack=hitType==='basic'&&kind!=='true'&&rawDamage>0?twilightPhase(ctx.save.ioniaGear,ctx.twilightBow):undefined;
   const twilightMagic=twilightAttack==='dark'?TWILIGHT_DARK_DAMAGE:0;
   const nashorMagic=hitType==='basic'&&kind!=='true'&&rawDamage>0?getNashorHitDamage(ctx.save.ioniaGear,computeChampionStats(ctx.save.level,ctx.getChampion(),ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).magicPower):0;
@@ -503,7 +506,7 @@ export function damageEnemy(
   });
 
   if (!Number.isFinite(result.finalDamage) || !Number.isFinite(result.shieldAbsorbed)) return 0;
-  if(result.finalDamage+result.shieldAbsorbed>0){mixedBasicMagic?.onResolved?.();if(twilightAttack){ctx.twilightBow=twilightHit(ctx.save.ioniaGear,ctx.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic){ctx.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;e.slingshotSlowUntil=Math.max(e.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(e.bot?.devGear?.gear));ctx.hudVitalDirty=true;}}
+  if(result.finalDamage+result.shieldAbsorbed>0){mixedBasicMagic?.onResolved?.();if(krakenAttack){ctx.krakenHits=krakenNextCount(ctx.krakenHits);ctx.hudVitalDirty=true;}if(twilightAttack){ctx.twilightBow=twilightHit(ctx.save.ioniaGear,ctx.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic){ctx.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;e.slingshotSlowUntil=Math.max(e.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(e.bot?.devGear?.gear));ctx.hudVitalDirty=true;}}
   if (e.bot) {
     const champAbsorbed=absorbEclipse(e.bot.devGear?.eclipse,itemShield,result.shieldAbsorbed);
     if (e.bot.champion === 'yasuo' && champAbsorbed > 0) {
@@ -659,7 +662,7 @@ export function resetPlayerCombatState(
   const p = ctx.player;
   ctx.doranRingRecovery=undefined;
   ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;
-  ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.slingshotSlowUntil=undefined;
+  ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.krakenHits=0;ctx.slingshotSlowUntil=undefined;
   ctx.bootProc=undefined;
   p.vx = 0;
   if (!keepVy) p.vy = 0;
@@ -753,7 +756,7 @@ export function damagePlayer(
   const unstoppable = champ === 'yone' && (ctx.yone.action?.kind === 'r' || ctx.yone.action?.kind === 'eBack');
   if (ctx.dev.practiceEnding || p.hp <= 0 || (p.invulnTimer > 0 && !unstoppable && !sameStrike) || ctx.gameState !== 'PLAYING') return null;
 
-  const bonusPhysicalDamage=hitType==='basic'&&mode==='normal'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(source?.bot?.devGear?.gear):0;
+  let bonusPhysicalDamage=hitType==='basic'&&mode==='normal'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(source?.bot?.devGear?.gear):0;
   const assist = ctx.bridgeAssist;
   const shenAlly=assist?.opened?assist.allies?.shen:undefined;
   if (((champ === 'shen' && shenRefugeProtects(ctx.allyChampion,p,ctx.time,p)) || (shenAlly&&!shenAlly.defeated&&shenAlly.brain&&shenRefugeProtects(shenAlly.brain.visual,p))) && hitType === 'basic' && mode === 'normal') {
@@ -778,6 +781,8 @@ export function damagePlayer(
   const guardingIrelia=champ === 'irelia' && ctx.allyChampion?.ireliaWHold !== undefined &&
     !(ctx.duelKnockup > 0 || ctx.duelStunnedUntilLanding || (ctx.duelStunTimer ?? 0) > 0 || (ctx.duelRoot ?? 0) > 0);
   const slingshotState=source?.bot?.devGear;
+  const krakenAttack=hitType==='basic'&&mode==='normal'&&kind!=='true'&&rawAtk>0&&krakenEquipped(slingshotState?.gear);
+  if(krakenAttack)bonusPhysicalDamage+=krakenHitDamage(slingshotState?.gear,slingshotState?.krakenHits,p.hp,p.maxHp,true);
   const twilightAttack=hitType==='basic'&&mode==='normal'&&kind!=='true'&&rawAtk>0?twilightPhase(slingshotState?.gear,slingshotState?.twilightBow):undefined;
   const twilightMagic=twilightAttack==='dark'?TWILIGHT_DARK_DAMAGE:0;
   const nashorMagic=hitType==='basic'&&mode==='normal'&&kind!=='true'&&rawAtk>0&&source?getNashorHitDamage(slingshotState?.gear,getEnemyOffense(source,'magic')):0;
@@ -818,7 +823,7 @@ export function damagePlayer(
   }
 
   const remaining = result.finalDamage;
-  if(remaining+result.shieldAbsorbed+(result.bridgeShieldAbsorbed??0)>0){mixedBasicMagic?.onResolved?.();if(twilightAttack&&slingshotState){slingshotState.twilightBow=twilightHit(slingshotState.gear,slingshotState.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic&&slingshotState){slingshotState.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;ctx.slingshotSlowUntil=Math.max(ctx.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear));ctx.hudVitalDirty=true;}}
+  if(remaining+result.shieldAbsorbed+(result.bridgeShieldAbsorbed??0)>0){mixedBasicMagic?.onResolved?.();if(krakenAttack&&slingshotState){slingshotState.krakenHits=krakenNextCount(slingshotState.krakenHits);ctx.hudVitalDirty=true;}if(twilightAttack&&slingshotState){slingshotState.twilightBow=twilightHit(slingshotState.gear,slingshotState.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic&&slingshotState){slingshotState.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;ctx.slingshotSlowUntil=Math.max(ctx.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear));ctx.hudVitalDirty=true;}}
   // Death Mark records actual HP damage dealt by this Zed, not shield absorption or overkill.
   if(source?.bot?.champion==='zed'&&source.bot.zed?.mark&&remaining>0&&mode!=='execute')source.bot.zed.mark.recordedDamage+=Math.min(remaining,p.hp);
   botResolvedHit(source,remaining+result.shieldAbsorbed,mode==='execute',ctx.time,mode==='normal'&&(kind==='physical'||kind==='crit'||bonusPhysicalDamage>0));

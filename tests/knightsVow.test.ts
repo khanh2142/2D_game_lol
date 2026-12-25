@@ -20,5 +20,5 @@ test('Knight vow refresh and expire with high/low rates and no stacking',()=>{
 });
 test('Knight vow quote uses missing gold only and nested recipe',()=>{
  assert.equal(getGearCraftPlan('knightsVow',{})?.gold,6950);
- assert.equal(getGearCraftPlan('knightsVow',{ioniaGear:{doranHelmet:true,silkArmor:2},ioniaGearStored:{silverCloak:1}})?.gold,2700);
+ assert.equal(getGearCraftPlan('knightsVow',{ioniaGear:{doranHelmet:true,silkArmor:2},ioniaGearStored:{silverCloak:1}})?.gold,3700);
 });

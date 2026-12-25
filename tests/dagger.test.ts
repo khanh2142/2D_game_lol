@@ -1,3 +1,4 @@
+import {krakenHitDamage} from '../src/game/systems/krakenSlayer';
 import {twilightDefense,twilightPhase} from '../src/game/systems/twilightBow';
 import {botGearDefense} from '../src/game/systems/devBotGear';
 import {spawnEnemyFromTemplate} from '../src/game/systems/enemies';
@@ -6,7 +7,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
-import {REGIONS,getChampionBasicAttackTime,getChampionQCooldown} from '../src/game/worldData';
+import {REGIONS,getChampionBasicAttackTime,getChampionQCooldown,getChampionMoveSpeed} from '../src/game/worldData';
 import {IONIA_GEAR,gearCount,equippedGearCount,normalizeIoniaGearLoadout,getEquippedAttackSpeedBonus,getEquippedCritChanceBonus,getEquippedBasicHitPhysicalBonus,getGearCraftPlan,ioniaGearBonus} from '../src/game/systems/ioniaGear';
 import {shopSellPrice} from '../src/game/systems/shopResale';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
@@ -204,4 +205,46 @@ test('Nashor every landed player basic adds independent noncritical AP magic, no
  bot.bot.devGear.gear={nashorsTooth:true};bot.magicPower=100;
  const incoming=(kind:'basic'|'skill')=>{s.player.invulnTimer=0;return damagePlayer(s,100,kind,'bot test','normal','physical',false,false,undefined,false,bot);};
  const first=incoming('basic');assert.ok(first!>incoming('skill')!);assert.equal(incoming('basic'),first);
+}));
+
+test('Tail Feather: one Long Sword +400g, stacked AD and movement percent, normal slot',()=>withEngine((eng,s)=>{
+ s.save.level=15;s.save.gold=5000;s.save.ioniaGear={longSword:1};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('tailFeather',s.save)?.gold,400);assert.equal(eng.buyIoniaGear('tailFeather').ok,true);assert.equal(s.save.gold,4600);
+ assert.equal(gearCount(s.save.ioniaGear,'longSword'),0);assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,15);
+ const base=getChampionMoveSpeed('yasuo',{});close(getChampionMoveSpeed('yasuo',s.save.ioniaGear),base*1.04);
+ assert.equal(eng.buyIoniaGear('tailFeather').ok,true);assert.equal(s.save.gold,3600);assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,30);
+ close(getChampionMoveSpeed('yasuo',s.save.ioniaGear),base*1.08);assert.equal(shopSellPrice('tailFeather'),333);
+}));
+
+test('Kraken recipe: tail feather + axe + bow +750, direct 5000, unique and correct stats',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=10000;s.save.ioniaGear={tailFeather:1,agileAxe:1};s.save.ioniaGearStored={recurveBow:true};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('krakenSlayer',s.save)?.gold,750);assert.equal(eng.buyIoniaGear('krakenSlayer').ok,true);assert.equal(s.save.gold,9250);
+ assert.equal(gearCount(s.save.ioniaGear,'tailFeather'),0);assert.equal(gearCount(s.save.ioniaGear,'agileAxe'),0);assert.equal(gearCount(s.save.ioniaGearStored,'recurveBow'),0);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,45);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.4);close(getChampionMoveSpeed('yasuo',s.save.ioniaGear),getChampionMoveSpeed('yasuo',{})*1.04);
+ assert.equal(eng.buyIoniaGear('krakenSlayer').ok,false);assert.equal(getGearCraftPlan('krakenSlayer',{ioniaGear:{},ioniaGearStored:{}})?.gold,5000);
+}));
+test('Kraken third successful player basic: target-specific missing HP, monster cap, no skill, no crit, equip reset',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.ioniaGear={krakenSlayer:true};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ assert.equal(krakenHitDamage(s.save.ioniaGear,2,100,1000,true),70);assert.equal(krakenHitDamage(s.save.ioniaGear,2,100,10000,false),100);
+ assert.equal(krakenHitDamage(s.save.ioniaGear,2,100,1000,false),43);assert.equal(krakenHitDamage(s.save.ioniaGear,1,100,1000,false),0);
+ spawnEnemyFromTemplate(s,-1,'dummy',300,REGIONS.ionia_village.groundY,200,400);const e=s.enemies.at(-1);e.armor=e.magicResist=0;e.dummyHealth={hp:1000,maxHp:2000,recoveryTimer:0};
+ const hit=(type:'basic'|'skill',crit=false)=>damageEnemy(s,e,100,crit,false,'test',type,'physical',undefined,false,{allowRandomCrit:false,hitAudio:false});
+ assert.equal(hit('basic'),100);assert.equal(s.krakenHits,1);assert.equal(hit('skill'),100);assert.equal(s.krakenHits,1);
+ assert.equal(hit('basic'),100);assert.equal(s.krakenHits,2);assert.equal(buildHudSnapshot(s).krakenHits,2);
+ const bonus=Math.round(25+.05*(e.dummyHealth.maxHp-e.dummyHealth.hp));assert.equal(hit('basic',true),130+bonus);assert.equal(s.krakenHits,0);
+ hit('basic');assert.equal(eng.actOnBag('krakenSlayer','unequip').ok,true);assert.equal(s.krakenHits,0);
+}));
+test('Kraken bot third accepted hit procs and rejected invulnerable hit does not increment',()=>withEngine((eng,s)=>{
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.ioniaGear={};s.time=10;
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ bot.bot.devGear.gear={krakenSlayer:true};const hit=(kind:'basic'|'skill')=>damagePlayer(s,100,kind,'bot test','normal','physical',false,false,undefined,false,bot);
+ s.player.invulnTimer=0;const first=hit('basic');assert.equal(bot.bot.devGear.krakenHits,1);
+ assert.equal(hit('basic'),null);assert.equal(bot.bot.devGear.krakenHits,1);
+ s.player.invulnTimer=0;hit('skill');assert.equal(bot.bot.devGear.krakenHits,1);
+ s.player.invulnTimer=0;assert.equal(hit('basic'),first);assert.equal(bot.bot.devGear.krakenHits,2);
+ s.player.invulnTimer=0;assert.ok(hit('basic')!>first!);assert.equal(bot.bot.devGear.krakenHits,0);
 }));

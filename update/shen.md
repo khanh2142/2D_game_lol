@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Áo Choàng Bạc** | Ghép 1 Áo Vải + 800 vàng, tổng giá 1.400 vàng; giữ +40 kháng phép và ô thường. Lời Thề Hiệp Sĩ giữ tổng 6.950 vàng, phí ghép 2.500 vàng. |
 | 25/12/2026 | v0.4.2 | 🟠 **Sửa lỗi** | E Khiêu khích | Quái thường di chuyển theo Shen, kể cả khi cần nhảy bậc; buộc đánh thường khi vào tầm, không vận skill. Thời lượng 1,75 giây giữ nguyên. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **R solo** | Hồi chiêu **14 → 18s**, vòm quanh Shen chặn đòn đánh thường trong 2,5s vận sức, không tiêu W. Kỹ năng và khống chế vẫn tác động. R cứu đồng minh 14s giữ nguyên; cả player/bot giữ tư thế vận sức khi chịu đòn không ngắt R. |
 | 24/12/2026 | Bản vá | 🟢 **Buff** | **Nội năng đòn đánh** | Đánh thường không có Q gây sát thương hoàn **0 → 3 nội năng**, một lần mỗi đòn. Q cường hóa/E vẫn hoàn 10, không cộng thêm 3. Player, bot và đồng minh dùng chung. |

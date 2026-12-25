@@ -197,7 +197,7 @@ test('Shen sells unlimited silk armor/cloth robe; each uses one slot and mitigat
  assert.equal(s.save.gold,6800);
 },true));
 
-test('Shen upgrades four base pieces to freely stackable 40 resistance gear; quote uses owned and missing materials',()=>withEngine((eng,s)=>{
+test('Shen upgrades four silk armor or one cloth plus fee to freely stackable 40 resistance gear; quote uses owned and missing materials',()=>withEngine((eng,s)=>{
  s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.gold=10000;s.save.level=14;
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
@@ -207,9 +207,10 @@ test('Shen upgrades four base pieces to freely stackable 40 resistance gear; quo
  const before=s.save.gold;assert.equal(eng.buyIoniaGear('chainVest').ok,true);assert.equal(s.save.gold,before-1200);
  assert.equal(s.save.ioniaGear.silkArmor,0);assert.equal(s.save.ioniaGear.chainVest,1);
  assert.equal(eng.buyIoniaGear('chainVest').ok,true);assert.equal(s.save.gold,before-3600);
- assert.equal(eng.buyIoniaGear('silverCloak').ok,true);assert.equal(s.save.gold,before-6000);
+ assert.equal(eng.buyIoniaGear('silverCloak').ok,true);assert.equal(s.save.gold,before-5000);
  assert.equal(buildHudSnapshot(s).armor,base.armor+80);assert.equal(buildHudSnapshot(s).magicResist,base.magicResist+40);
- assert.equal(shopSellPrice('chainVest'),800);assert.equal(shopSellPrice('silverCloak'),800);
+ assert.equal(eng.buyIoniaGear('clothRobe').ok,true);const afterCloth=s.save.gold;assert.equal(eng.buyIoniaGear('silverCloak').ok,true);assert.equal(s.save.gold,afterCloth-800);assert.equal(s.save.ioniaGear.clothRobe,0);assert.equal(buildHudSnapshot(s).magicResist,base.magicResist+80);
+ assert.equal(shopSellPrice('chainVest'),800);assert.equal(shopSellPrice('silverCloak'),466);
 },true));
 
 test('Knight vow crafts at Shen, consumes materials atomically, unique, correct combat stats',()=>withEngine((eng,s)=>{
@@ -217,8 +218,8 @@ test('Knight vow crafts at Shen, consumes materials atomically, unique, correct 
  s.player.x=npc.x-s.player.w/2;s.player.y=npc.y-s.player.h;s.save.level=19;s.save.gold=10000;
  assert.equal(eng.buyIoniaGear('knightsVow').ok,false);
  s.save.level=20;s.save.ioniaGear={doranHelmet:true,chainVest:1};s.save.ioniaGearStored={silverCloak:1};
- s.save.gold=1499;assert.equal(eng.buyIoniaGear('knightsVow').ok,false);assert.equal(s.save.ioniaGear.doranHelmet,true);
- s.save.gold=1500;assert.equal(eng.buyIoniaGear('knightsVow').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.knightsVow,true);
+ s.save.gold=2499;assert.equal(eng.buyIoniaGear('knightsVow').ok,false);assert.equal(s.save.ioniaGear.doranHelmet,true);
+ s.save.gold=2500;assert.equal(eng.buyIoniaGear('knightsVow').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.knightsVow,true);
  assert.equal(s.save.ioniaGear.doranHelmet,false);assert.equal(s.save.ioniaGear.chainVest,0);assert.equal(s.save.ioniaGearStored.silverCloak,0);
  const base=computeChampionStats(20,s.getChampion()),stats=computeChampionStats(20,s.getChampion(),s.save.ioniaGear);
  assert.equal(stats.armor,base.armor+60);assert.equal(stats.magicResist,base.magicResist+60);assert.equal(stats.maxHp,base.maxHp+300);

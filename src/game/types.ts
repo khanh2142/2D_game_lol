@@ -469,6 +469,7 @@ export interface HudSnapshot {
   eclipseShield?:number;
   eclipseCooldown?:number;
   slingshotCooldown?:number;
+  krakenHits?:number;
   twilightRemaining?:number;
   twilightNext?:'dark'|'light';
   firstPotionGranted: boolean;
@@ -537,6 +538,7 @@ export interface HudSnapshot {
     eclipseShield?:number;
     eclipseCooldown?:number;
   slingshotCooldown?:number;
+  krakenHits?:number;
   twilightRemaining?:number;
   twilightNext?:'dark'|'light';
     yoneExecuteReady: boolean;
