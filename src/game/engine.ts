@@ -489,6 +489,7 @@ export class YasuoGameEngine {
     s.rangedBasicTargetUid = target.uid;
     this.meleeAttackOrder = { uid: target.uid, repeat:s.autoAttackOnFocus };
     this.faceBasicTarget(target);
+    this.emitHud();
   };
 
   private handleKeyDown = (e: KeyboardEvent): void => {
@@ -927,6 +928,7 @@ export class YasuoGameEngine {
     s.rangedBasicTargetUid=target.uid;
     this.meleeAttackOrder={uid:target.uid,repeat:s.autoAttackOnFocus};
     this.faceBasicTarget(target);
+    this.emitHud();
   }
 
   public setTouchKey(code: string, down: boolean): void {
@@ -961,6 +963,7 @@ export class YasuoGameEngine {
       if (s.autoAttackOnFocus && !this.meleeAttackOrder?.repeat) this.meleeAttackOrder={uid:focused.uid,repeat:true};
       this.faceBasicTarget(focused);
     }
+    if (s.rangedBasicTargetUid !== previous) this.emitHud();
     return s.rangedBasicTargetUid;
   }
 

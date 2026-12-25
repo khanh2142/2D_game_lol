@@ -21,6 +21,7 @@ import { BRIDGE_INTEGRITY_MAX } from './bridgeBossPhases';
 import { SHEN_PASSIVE_COOLDOWN, SHEN_E_TAUNT_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, shenQSpeed } from '../champions/shenKit';
 import { snapshotResource } from './combatResource';
 import { isChampionTarget } from './targetKind';
+import { getLockedBasicTarget } from './meleeTargeting';
 import { ireliaPassiveAttackBonus, ireliaPassiveAttackSpeedMultiplier } from '../champions/ireliaPassive';
 import { bridgeCleared, bridgeWaveRemaining } from './bridgeWave';
 import { canCastR, getLastBreathTargets } from '../champions/yasuo';
@@ -89,7 +90,9 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     Math.abs(a.x + a.w / 2 - px) - Math.abs(b.x + b.w / 2 - px);
   const hasControl = (e: (typeof ctx.enemies)[number]) => isStunned(e) || e.airborneTimer > 0 || (e.shenTauntedUntil??0)>ctx.time||grievousRemaining(e,ctx.time)>0;
   const activeBossEntity =
-    nearbyEnemies.find(e => e.uid === ctx.rangedBasicTargetUid && hasControl(e)) ??
+    // Manual lock and HUD must refer to the same visible, targetable entity.
+    // Preserve the nearby boss/CC preview only when there is no valid lock.
+    getLockedBasicTarget(ctx) ??
     nearbyHudTargets.find(e => !e.isDummy) ??
     nearbyEnemies.filter(hasControl).sort(byDistance)[0] ??
     nearbyHudTargets.sort(byDistance)[0];

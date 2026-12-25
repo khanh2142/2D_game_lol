@@ -95,7 +95,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Bụi rậm | Đứng trong vùng bụi: ẩn khỏi quái thường ở ngoài; quái cùng bụi/boss vẫn thấy. Đánh hay trúng mục tiêu làm lộ **1,5s**, không vô hiệu đạn đã tung hoặc sát thương. Chưa có mắt/ward. |
 | Khiêu khích | Mục tiêu còn khả năng di chuyển sẽ tìm đường tới người gây hiệu ứng và đánh thường khi vào tầm. Có thể nhảy bậc, không xuyên sàn; khống chế cứng vẫn vô hiệu hóa di chuyển. Quái bất động không thể tự di chuyển. |
 | Vực nguy hiểm | Rơi xuống vực hợp lệ vẫn chết; không tự cứu khỏi mọi vực. |
-| Khóa mục tiêu | Chọn mục tiêu hợp lệ trong vùng nhìn, hiển thị dấu khóa. |
+| Khóa mục tiêu | Chọn mục tiêu hợp lệ trong vùng nhìn, hiển thị dấu khóa. HUD đối thủ ưu tiên đúng thực thể đang khóa và cập nhật ngay khi đổi/chạm chọn, kể cả quái chưa bị đánh; khi không còn khóa hợp lệ, trở lại HUD boss/trạng thái gần đó. |
 | Tự đánh | Có thể tự áp sát và đánh liên tục khi bật tùy chọn phù hợp. Di chuyển hoặc dùng chiêu thủ công sẽ hủy lệnh áp sát cũ. |
 | Tương tác trong giao tranh | Khi trận đang bị khóa, không thể mở shop, trò chuyện NPC hoặc đổi vùng; không hiện ô cảnh báo NPC chắn màn hình. Trong Dev, khi đấu bot tướng đang sống và AI bật, toàn bộ NPC tạm ẩn kể cả khi mở bảng Dev; hiện lại khi kết thúc trận. Không đổi dữ liệu NPC. |
 | Di chuyển khi dùng kỹ năng | Tùy kỹ năng: di chuyển tự do, đứng vận, lướt hoặc dịch chuyển. Va chạm địa hình vẫn được xử lý. |

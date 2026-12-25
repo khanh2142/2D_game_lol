@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.15
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🟠 **Sửa lỗi** | HUD mục tiêu | Khi đổi hoặc chạm chọn target, HUD cập nhật ngay đúng quái, boss hay tướng/bot được khóa: avatar, HP, tài nguyên, trạng thái và trang bị. Không cần đánh trúng trước. |
+
 ## 25/12/2026 · v0.5.14
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
