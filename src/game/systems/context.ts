@@ -138,6 +138,7 @@ export interface GameEngineCallbacks {
 }
 
 export interface GameEngineContext {
+  brushRevealUntil?:number;
   time: number;
   bootProc?: {id:'bootsGlutton'|'bootsImmortal';bonus:number;until:number};
   eclipse?: import('./eclipse').EclipseState;

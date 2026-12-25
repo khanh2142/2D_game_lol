@@ -20,7 +20,7 @@ function withGame(fn:(engine:any,s:any)=>void){
  const e:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
  try{e.startNewGame();fn(e,e.state);}finally{e.destroy();soundFX.setMuted(mute);Object.assign(globalThis,{window:w,Image:img});}
 }
-test('Ixtal campaign: locked until Targon, 4 quests, ordered Axiom puzzle, unique guardian defeat and victory',()=>withGame((engine,s)=>{
+test('Ixtal campaign: locked until Targon, 4 quests, ordered Axiom puzzle, unique Qiyana defeat and Piltover unlock',()=>withGame((engine,s)=>{
  s.save.level=100;s.save.expToNext=getExpToNext(100);s.save.questIndex=12;s.save.questKills=0;
  s.save.bossesDefeated=['boss_azir'];s.save.borderSkirmishCleared=true;
  engine.loadRegion('targon_summit');
@@ -46,7 +46,7 @@ test('Ixtal campaign: locked until Targon, 4 quests, ordered Axiom puzzle, uniqu
  const boss=s.enemies.find((u:any)=>u.kind==='boss_ixtal_axiarch');assert.ok(boss.maxHp>=s.player.maxHp*4);
  s.projectiles=[];executeEnemyAttack(s,boss);assert.equal(s.projectiles.length,3);assert.ok(s.projectiles.every((p:any)=>!p.homing&&p.isSkill));
  boss.hp=boss.maxHp*.49;s.projectiles=[];executeEnemyAttack(s,boss);assert.equal(s.projectiles.length,5);
- handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,QUESTS.length);assert.equal(s.gameState,'VICTORY');
+ handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,17);assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes('piltover_harbor'));
  const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
  engine.loadRegion('ixtal_ixaocan');assert.ok(!s.enemies.some((u:any)=>u.kind==='boss_ixtal_axiarch'));
 }));

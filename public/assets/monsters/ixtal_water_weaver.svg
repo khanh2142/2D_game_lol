@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#c1d7a2"/><stop offset=".45" stop-color="#698e6b"/><stop offset="1" stop-color="#223f36"/></linearGradient><radialGradient id="core"><stop stop-color="#f9ffd6"/><stop offset=".42" stop-color="#a4ffe1"/><stop offset="1" stop-color="#238f75"/></radialGradient><linearGradient id="water" x2="1" y2="1"><stop stop-color="#b5fff4"/><stop offset="1" stop-color="#208788"/></linearGradient></defs><g stroke="#24616b" stroke-width="3" stroke-linejoin="round"><ellipse cx="120" cy="195" rx="53" ry="16" fill="#56bdb7" opacity=".35"/><path d="M112 215Q34 169 41 110 24 77 84 35Q97 16 119 8 139 28 173 45 218 81 197 117 220 179 142 215 156 173 118 154 94 174 112 215Z" fill="url(#water)" opacity=".85"/><path d="M40 110Q7 98 11 143 35 178 64 142 M196 105Q240 96 235 142 205 176 180 142" fill="#82e0d9"/><path d="M83 76L118 47 157 78 145 116 111 135 85 108Z" fill="#376969"/><path d="M92 86L147 85 125 100 106 100Z" fill="#e0ffec"/><circle cx="120" cy="151" r="17" fill="url(#core)"/><path d="M98 30Q120-3 145 31" stroke="#e4fff4" stroke-width="5" fill="none"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320"><title>Gromp — Summoner's Rift (fan sprite)</title>
+<defs>
+<linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bed0d8"/><stop offset=".45" stop-color="#667d84"/><stop offset="1" stop-color="#273a49"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".3" stop-color="#bed0d8"/><stop offset="1" stop-color="#667d84" stop-opacity="0"/></radialGradient>
+</defs><g stroke="#273a49" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 233q-23-11-37 20 0 31 49 30l53-5-5-40m100-8q45-18 86 21 17 32-41 32l-58-5z" fill="#655e77"/>
+<path d="M44 204q-2-85 43-133 46-39 104-12 59 27 71 100 31 81-26 119-59 42-140 8-53-26-52-82z" fill="url(#a)" stroke-width="5"/>
+<path d="M87 214q20-53 83-62 58 10 68 51-3 58-55 80-63 20-91-19z" fill="#c5c0b0" stroke="#536273"/>
+<path d="M65 215q-34-16-45 20 2 35 33 37l57-8-8-32zM235 207q36-13 51 12 18 30-3 39l-51 6-22-14z" fill="#7e91a0"/>
+<path d="M75 102q5-35 39-41 37-1 49 36l30-6q11-32 39-25 33 8 35 47l-3 36 23 36-13 34-51 8-84-5-57-23-9-53z" fill="#91a6ac"/>
+<path d="M89 106q20-20 47-7l8 16-28 14-24-9zM208 111q18-18 39 0l8 11-24 15-22-12z" fill="#e7ab5d"/>
+<path d="M107 109l22 2-8 13-9 2zM229 113l14 1-5 14-8 3z" fill="#262b3b"/>
+<path d="M112 176q56 18 112 11 34-6 48-13" fill="none" stroke="#3e4351" stroke-width="6"/>
+<path d="M114 183l31 8q64 17 104 4" stroke="#c5c6b5" fill="none"/>
+<g fill="#79669c" stroke="#41475e"><circle cx="79" cy="86" r="12"/><circle cx="54" cy="140" r="8"/><circle cx="69" cy="162" r="11"/><circle cx="104" cy="75" r="9"/><circle cx="169" cy="61" r="13"/><circle cx="183" cy="79" r="7"/><circle cx="47" cy="191" r="9"/></g>
+<path d="M166 100l5 12m12-14l2 12" stroke="#536273" stroke-width="5"/>
+</g></svg>

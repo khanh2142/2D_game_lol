@@ -22,12 +22,14 @@ export function nearbyTargonSigil(region:RegionId,px:number,py:number){
   return region==='targon_lunari'?TARGON_SIGILS.find(s=>Math.hypot(s.x-px,s.y-py)<=90):undefined;
 }
 
+// Real Runeterra units: Mountain Goat (LoR 03MT092), Solari Soldier (03MT088),
+// The Serpent and The Warrior (Celestials). Existing IDs remain stable for old saves.
 export const TARGON_ENEMIES={
-  targon_bolor:{name:'Chim Săn Vách Đá',isBoss:false,w:53,h:57,hp:1300,atk:135,speed:158,attackRange:92,attackType:'leap',telegraphDuration:.48,expReward:210,goldReward:148,primaryColor:'#8b6b57',accentColor:'#ffcc88'},
-  targon_solar_guard:{name:'Vệ Binh Nhật Luân',isBoss:false,w:50,h:77,hp:1560,atk:147,speed:115,attackRange:82,attackType:'melee',telegraphDuration:.56,expReward:240,goldReward:162,primaryColor:'#85623d',accentColor:'#ffd98d'},
-  targon_moon_wisp:{name:'Nguyệt Linh',isBoss:false,hovers:true,w:46,h:58,hp:1190,atk:154,magicPower:154,speed:94,attackRange:390,attackType:'ranged',telegraphDuration:.60,expReward:255,goldReward:172,primaryColor:'#4e67a0',accentColor:'#9bcbff'},
-  targon_star_construct:{name:'Tinh Thể Canh Giữ',isBoss:false,w:55,h:80,hp:1760,atk:162,speed:108,attackRange:88,attackType:'melee',telegraphDuration:.60,expReward:280,goldReward:185,primaryColor:'#585280',accentColor:'#d6b5ff'},
-  boss_targon_guardian:{name:'Vệ Thần Ngân Hà',isBoss:true,hovers:true,w:96,h:132,hp:4300,atk:180,magicPower:180,speed:110,attackRange:455,attackType:'summon',telegraphDuration:.83,expReward:1300,goldReward:1350,primaryColor:'#514872',accentColor:'#ebe1ff'},
+  targon_bolor:{name:'Dê Núi Targon',isBoss:false,w:53,h:57,hp:1300,atk:135,speed:158,attackRange:92,attackType:'leap',telegraphDuration:.48,expReward:210,goldReward:148,primaryColor:'#8b6b57',accentColor:'#ffcc88'},
+  targon_solar_guard:{name:'Lính Solari',isBoss:false,w:50,h:77,hp:1560,atk:147,speed:115,attackRange:82,attackType:'melee',telegraphDuration:.56,expReward:240,goldReward:162,primaryColor:'#85623d',accentColor:'#ffd98d'},
+  targon_moon_wisp:{name:'Xà Tinh Thiên Giới',isBoss:false,hovers:true,w:46,h:58,hp:1190,atk:154,magicPower:154,speed:94,attackRange:390,attackType:'ranged',telegraphDuration:.60,expReward:255,goldReward:172,primaryColor:'#4e67a0',accentColor:'#9bcbff'},
+  targon_star_construct:{name:'Chiến Binh Thiên Giới',isBoss:false,w:55,h:80,hp:1760,atk:162,speed:108,attackRange:88,attackType:'melee',telegraphDuration:.60,expReward:280,goldReward:185,primaryColor:'#585280',accentColor:'#d6b5ff'},
+  boss_targon_guardian:{name:'Aurelion Sol',isBoss:true,hovers:true,w:96,h:132,hp:4300,atk:180,magicPower:180,speed:110,attackRange:455,attackType:'summon',telegraphDuration:.83,expReward:1300,goldReward:1350,primaryColor:'#514872',accentColor:'#ebe1ff'},
 } satisfies Record<string,EnemyTemplate>;
 
 const base=(id:TargonRegion,name:string,subtitle:string,width:number,groundY:number,skyTop:string,skyBottom:string,ambientColor:string):RegionDef=>({
@@ -67,8 +69,8 @@ export const TARGON_MAPS:Record<TargonRegion,RegionDef>={
 };
 
 export const TARGON_QUESTS:QuestDef[]=[
- {id:'q_targon_rakkor_path',title:'Con Đường Hành Hương',description:'Manh mối từ Đĩa Mặt Trời dẫn lên Targon. Hạ 4 Chim Săn Vách Đá để mở lối qua núi Rakkor.',regionHint:'Chân Núi Rakkor',targetRegion:'targon_rakkor',targetEnemyKind:'targon_bolor',targetCount:4,rewardGold:850,rewardExp:400,unlocksRegion:'targon_solari'},
- {id:'q_targon_solari_trial',title:'Thử Thách Nhật Luân',description:'Vượt qua 4 Vệ Binh Nhật Luân bị một luồng thiên lực làm mất kiểm soát. Tìm dấu vết dẫn tới hẻm Lunari.',regionHint:'Thánh Điện Solari',targetRegion:'targon_solari',targetEnemyKind:'targon_solar_guard',targetCount:4,rewardGold:1000,rewardExp:500,unlocksRegion:'targon_lunari'},
- {id:TARGON_SIGIL_QUEST,title:'Ba Ấn Nguyệt Linh',description:'Tìm và đánh thức 3 ấn ánh trăng ở các độ cao khác nhau. Thứ tự tùy ý, mỗi ấn chỉ tính một lần.',regionHint:'Hẻm Trăng Lunari',targetRegion:'targon_lunari',targetCount:3,rewardGold:1200,rewardExp:850,unlocksRegion:'targon_summit'},
- {id:'q_targon_astral_guardian',title:'Dưới Vòm Sao Thiên Giới',description:'Hạ Vệ Thần Ngân Hà đang canh giữ thiên môn. Hoàn tất chương Targon, mở đường tới Ixtal.',regionHint:'Đỉnh Targon',targetRegion:'targon_summit',targetEnemyKind:TARGON_FINAL_BOSS,targetCount:1,rewardGold:1800,rewardExp:1600,unlocksRegion:'ixtal_mistwood'},
+ {id:'q_targon_rakkor_path',title:'Con Đường Hành Hương',description:'Manh mối từ Đĩa Mặt Trời dẫn lên Targon. Hạ 4 Dê Núi Targon để mở lối qua núi Rakkor.',regionHint:'Chân Núi Rakkor',targetRegion:'targon_rakkor',targetEnemyKind:'targon_bolor',targetCount:4,rewardGold:850,rewardExp:400,unlocksRegion:'targon_solari'},
+ {id:'q_targon_solari_trial',title:'Thử Thách Nhật Luân',description:'Vượt qua 4 Lính Solari đang chặn đường. Tìm dấu vết dẫn tới hẻm Lunari.',regionHint:'Thánh Điện Solari',targetRegion:'targon_solari',targetEnemyKind:'targon_solar_guard',targetCount:4,rewardGold:1000,rewardExp:500,unlocksRegion:'targon_lunari'},
+ {id:TARGON_SIGIL_QUEST,title:'Ba Ấn Lunari',description:'Tìm và đánh thức 3 ấn ánh trăng ở các độ cao khác nhau. Thứ tự tùy ý, mỗi ấn chỉ tính một lần.',regionHint:'Hẻm Trăng Lunari',targetRegion:'targon_lunari',targetCount:3,rewardGold:1200,rewardExp:850,unlocksRegion:'targon_summit'},
+ {id:'q_targon_astral_guardian',title:'Dưới Vòm Sao Thiên Giới',description:'Vượt qua thử thách của Aurelion Sol ở đỉnh Targon: né các đợt sao và hạ Ác Long trong lần chạm trán. Hoàn tất chương Targon, mở đường tới Ixtal.',regionHint:'Đỉnh Targon',targetRegion:'targon_summit',targetEnemyKind:TARGON_FINAL_BOSS,targetCount:1,rewardGold:1800,rewardExp:1600,unlocksRegion:'ixtal_mistwood'},
 ];

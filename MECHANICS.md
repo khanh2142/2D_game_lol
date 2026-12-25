@@ -1,6 +1,6 @@
 # MECHANICS – Cơ chế chung của Runeterra
 
-> Bản v0.2.6 · 24/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
+> Bản v0.4.0 · 25/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
 
 ## 1. Chỉ số cơ bản và tăng trưởng
 
@@ -88,7 +88,9 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Nhảy lần 2 | Vận tốc nhảy 560 px/s; chỉ khi đã dùng nhảy lần 1 và bắt đầu rơi. |
 | Sàn một chiều | Nhảy xuyên từ dưới lên; có thể chủ động rơi xuống. |
 | Tương tác trụ theo thứ tự | Trụ có trạng thái chưa sáng/đã sáng. Đúng thứ tự cộng 1; sai reset chuỗi; trụ đã sáng không đếm lại. Tiến độ lưu giữa các lần vào map. |
-| Địa hình rắn | Lướt thường không xuyên. Kỹ năng lướt có mục tiêu được phép xuyên nếu thiết kế kỹ năng cho phép và có điểm đáp hợp lệ; cổng nhiệm vụ khóa và biên map vẫn chặn. Có cơ chế chống kẹt dưới sàn. |
+| Địa hình rắn | Lướt thường không xuyên. Kỹ năng lướt có mục tiêu được phép xuyên nếu thiết kế kỹ năng cho phép và có điểm đáp hợp lệ; cổng nhiệm vụ khóa và biên map vẫn chặn. Đi bộ và tự áp sát chặn tại cạnh bậc rắn trước khi xuyên hitbox. Chỉ rơi xuyên qua bệ một chiều; có cơ chế cứu khỏi địa hình nếu tọa độ bất hợp lệ. |
+| Dây leo và thang nâng | Nhấn tương tác khi đứng ở đầu tuyến; di chuyển có hoạt ảnh **1,35s / 1,75s**, hai chiều, không tiêu kỹ năng hoặc tài nguyên. Không miễn sát thương; khống chế có thể làm gián đoạn. |
+| Bụi rậm | Đứng trong vùng bụi: ẩn khỏi quái thường ở ngoài; quái cùng bụi/boss vẫn thấy. Đánh hay trúng mục tiêu làm lộ **1,5s**, không vô hiệu đạn đã tung hoặc sát thương. Chưa có mắt/ward. |
 | Vực nguy hiểm | Rơi xuống vực hợp lệ vẫn chết; không tự cứu khỏi mọi vực. |
 | Khóa mục tiêu | Chọn mục tiêu hợp lệ trong vùng nhìn, hiển thị dấu khóa. |
 | Tự đánh | Có thể tự áp sát và đánh liên tục khi bật tùy chọn phù hợp. Di chuyển hoặc dùng chiêu thủ công sẽ hủy lệnh áp sát cũ. |

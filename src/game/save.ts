@@ -1,3 +1,4 @@
+import {PILTOVER_REGIONS,PILTOVER_START_QUEST_INDEX,PILTOVER_POWER_QUEST,cleanPiltoverNodes,PILTOVER_NODES} from './campaign/piltover';
 import {IXTAL_REGIONS,IXTAL_AXIOM_QUEST,IXTAL_START_QUEST_INDEX,normalizeIxtalAxiomStep} from './campaign/ixtal';
 import {restoreCompletedCampaignDefeats} from './systems/campaignDefeats';
 import {sanitizeKennenRace} from './systems/kennenRaceData';
@@ -135,6 +136,15 @@ export function loadSaveData(): PlayerSaveData | null {
       for(let i=0;i<IXTAL_REGIONS.length&&save.questIndex>=IXTAL_START_QUEST_INDEX+i;i++){
         if(!save.unlockedRegions.includes(IXTAL_REGIONS[i]))save.unlockedRegions.push(IXTAL_REGIONS[i]);
       }
+    }
+    if(save.questIndex>=PILTOVER_START_QUEST_INDEX&&save.bossesDefeated.includes('boss_ixtal_axiarch')){
+      for(let i=0;i<PILTOVER_REGIONS.length&&save.questIndex>=PILTOVER_START_QUEST_INDEX+i;i++){
+        if(!save.unlockedRegions.includes(PILTOVER_REGIONS[i]))save.unlockedRegions.push(PILTOVER_REGIONS[i]);
+      }
+    }
+    if(save.piltoverPowerNodes!==undefined||QUESTS[save.questIndex]?.id===PILTOVER_POWER_QUEST||save.questIndex>PILTOVER_START_QUEST_INDEX+2){
+      save.piltoverPowerNodes=save.questIndex>PILTOVER_START_QUEST_INDEX+2?PILTOVER_NODES.map(n=>n.id):cleanPiltoverNodes(save.piltoverPowerNodes);
+      if(QUESTS[save.questIndex]?.id===PILTOVER_POWER_QUEST)save.questKills=save.piltoverPowerNodes.length;
     }
     if(save.ixtalAxiomStep!==undefined||QUESTS[save.questIndex]?.id===IXTAL_AXIOM_QUEST){
       save.ixtalAxiomStep=save.questIndex>IXTAL_START_QUEST_INDEX+2?3:normalizeIxtalAxiomStep(save.ixtalAxiomStep);

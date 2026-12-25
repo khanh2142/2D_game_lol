@@ -48,6 +48,7 @@ const autoQuestRegion:Record<string,RegionId>={
   q_shurima_final:'shurima_ruins',
   q_targon_rakkor_path:'targon_rakkor',q_targon_solari_trial:'targon_solari',q_targon_moon_seals:'targon_lunari',q_targon_astral_guardian:'targon_summit',
   q_ixtal_mistwood:'ixtal_mistwood',q_ixtal_valley:'ixtal_elemental_valley',q_ixtal_axiom:'ixtal_axiom_ruins',q_ixtal_axiarch:'ixtal_ixaocan',
+  q_piltover_harbor:'piltover_harbor',q_piltover_academy:'piltover_academy',q_piltover_power:'piltover_hextech',q_piltover_drake:'piltover_council',
 };
 type AcceptanceState=Pick<PlayerSaveData,'questIndex'|'questKills'|'firstPotionGranted'|'questAcceptedIds'|'templeQuestAccepted'|'borderQuestAccepted'|'starterQuestCompletedIds'|'shadowQuestAccepted'|'shadowQuestCompleted'|'shadowQuestGuided'|'shadowClues'|'kennenRaceAccepted'|'kennenRaceCompleted'|'kennenRaceWon'|'kennenRaceBestMs'> & {
   currentRegion?:RegionId;regionId?:RegionId;

@@ -1,3 +1,4 @@
+import {limitSolidHorizontalTravel} from './skillTerrain';
 import {jumpSpeedScale} from './bootEffects';
 import {isYoneBotUntargetable} from '../yone';
 import type { ChampionKind, EnemyEntity } from '../types';
@@ -71,8 +72,8 @@ export function getMeleeApproachVelocity(ctx: GameEngineContext, target: EnemyEn
   const span = getWalkableSpanAt(REGIONS[ctx.save.currentRegion], centerX(p), p.y + p.h, p.w);
   if (!span) return undefined;
   const offset = 1;
-  const min = Math.min(span.maxCenter, span.minCenter + offset);
-  const max = Math.max(min, span.maxCenter - offset);
+  const min = Math.min(span.maxCenter, Math.max(span.minCenter + offset,span.minX+p.w/2+offset));
+  const max = Math.max(min, Math.min(span.maxCenter-offset,span.maxX-p.w/2-offset));
   const safeCenter = Math.max(min, Math.min(max, centerX(target)));
   if (!canAttackFromApproach(ctx, { ...p, x: safeCenter - p.w / 2 }, target)) return undefined;
   const moveSpeed = getChampionMoveSpeed(ctx.getChampion(),ctx.save.ioniaGear);
@@ -90,16 +91,16 @@ export interface MeleeJumpPlan {
 
 type Region = (typeof REGIONS)[keyof typeof REGIONS];
 const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(max, x));
-const safeMin = (s: WalkableSpan) => Math.min(s.maxCenter, s.minCenter + 3);
-const safeMax = (s: WalkableSpan) => Math.max(safeMin(s), s.maxCenter - 3);
+const safeMin = (s:WalkableSpan,w:number) => Math.min(s.maxCenter,Math.max(s.minCenter+3,s.minX+w/2+3));
+const safeMax = (s:WalkableSpan,w:number) => Math.max(safeMin(s,w),Math.min(s.maxCenter-3,s.maxX-w/2-3));
 
-function getJumpStep(region: Region, a: WalkableSpan, b: WalkableSpan, width: number, x: number, targetX: number, dt: number, moveSpeed: number, maxFall: number, allowDropThrough: boolean, jumpSpeed: number, maxDrop: number): MeleeJumpPlan | undefined {
+function getJumpStep(region: Region, a: WalkableSpan, b: WalkableSpan, width: number,height:number, x: number, targetX: number, dt: number, moveSpeed: number, maxFall: number, allowDropThrough: boolean, jumpSpeed: number, maxDrop: number): MeleeJumpPlan | undefined {
   const step = clamp(dt, allowDropThrough ? 1/60 : 1/120, 0.05);
   // Prefer a controlled drop through a one-way platform when the same physics
   // and timer as manual drop predict a safe landing; otherwise try a normal jump.
   if (allowDropThrough && b.y > a.y && b.y - a.y <= maxDrop) {
-    const from = Math.max(safeMin(a), safeMin(b));
-    const to = Math.min(safeMax(a), safeMax(b));
+    const from = Math.max(safeMin(a,width), safeMin(b,width));
+    const to = Math.min(safeMax(a,width), safeMax(b,width));
     if (from <= to) {
       for (const dropX of [clamp(x, from, to), clamp(targetX, from, to), (from + to) / 2]) {
         const supportedBySolid = region.platforms.some(p => !p.oneWay && Math.abs(p.y - a.y) <= 6 &&
@@ -125,28 +126,29 @@ function getJumpStep(region: Region, a: WalkableSpan, b: WalkableSpan, width: nu
   const disc = arc ** 2 + 2 * GRAVITY * (b.y - a.y);
   if (disc <= 0 || b.y - a.y > maxDrop) return undefined;
   const time = (arc + Math.sqrt(disc)) / GRAVITY;
-  const landOptions = [clamp(x, safeMin(b), safeMax(b)), clamp(targetX, safeMin(b), safeMax(b)), (safeMin(b) + safeMax(b)) / 2];
+  const landOptions = [clamp(x, safeMin(b,width), safeMax(b,width)), clamp(targetX, safeMin(b,width), safeMax(b,width)), (safeMin(b,width) + safeMax(b,width)) / 2];
   if (b.y > a.y) {
     // To land below a solid ledge, clear it with the entire body on descent.
     for (const outside of [a.minX - width / 2 - 4, a.maxX + width / 2 + 4]) {
-      if (outside >= safeMin(b) && outside <= safeMax(b)) landOptions.push(outside);
+      if (outside >= safeMin(b,width) && outside <= safeMax(b,width)) landOptions.push(outside);
     }
-    landOptions.push(safeMin(b), safeMax(b));
+    landOptions.push(safeMin(b,width), safeMax(b,width));
   }
   for (const landingX of landOptions) {
-    const launchX = clamp(landingX, safeMin(a), safeMax(a));
+    const launchX = clamp(landingX, safeMin(a,width), safeMax(a,width));
     const velocity = (landingX - launchX) / Math.max(0.01, time - step);
     if (Math.abs(velocity) > moveSpeed) continue;
     let y = a.y, vy = -jumpSpeed, currentX = launchX;
     for (let elapsed = 0; elapsed < time + step * 3; elapsed += step) {
-      currentX += clamp(landingX - currentX, -moveSpeed * step, moveSpeed * step);
+      const desired=currentX+clamp(landingX-currentX,-moveSpeed*step,moveSpeed*step);
+      currentX=limitSolidHorizontalTravel(region,{x:currentX-width/2,y:y-height,w:width,h:height},desired-width/2)+width/2;
       vy = Math.min(maxFall, vy + GRAVITY * step);
       const nextY = y + vy * step;
       if (vy >= 0) {
         const hit = region.platforms.find(p => y <= p.y + 10 && nextY >= p.y &&
           currentX + width / 2 > p.x + 4 && currentX - width / 2 < p.x + p.w - 4);
         if (hit) {
-          if (hit.y === b.y && currentX >= safeMin(b) && currentX <= safeMax(b)) {
+          if (hit.y === b.y && currentX >= safeMin(b,width) && currentX <= safeMax(b,width)) {
             return { launchX, launchY: a.y, landingX, landingY: b.y, launched: false };
           }
           break;
@@ -162,7 +164,7 @@ function getJumpStep(region: Region, a: WalkableSpan, b: WalkableSpan, width: nu
 export function findMeleeJumpPlan(ctx: GameEngineContext, target: EnemyEntity, dt: number): MeleeJumpPlan | undefined {
   const p = ctx.player, region = REGIONS[ctx.save.currentRegion];
   return findSafePlatformRoute(region, p, centerX(target), target.y + target.h, dt, getChampionMoveSpeed(ctx.getChampion(),ctx.save.ioniaGear), span => {
-    const safeX = clamp(centerX(target), safeMin(span), safeMax(span));
+    const safeX = clamp(centerX(target), safeMin(span,p.w), safeMax(span,p.w));
     return canAttackFromApproach(ctx, { ...p, x: safeX - p.w / 2, y: span.y - p.h }, target);
   },{jumpSpeed:JUMP_SPEED*jumpSpeedScale(ctx.save.ioniaGear)});
 }
@@ -193,7 +195,7 @@ export function findSafePlatformRoute(
     for (const to of rows) {
       const id = key(to);
       if (visited.has(id)) continue;
-      const step = getJumpStep(region, from.at, to, body.w, from.x, targetX, dt, moveSpeed, maxFall, allowDropThrough, jumpSpeed, maxDrop);
+      const step = getJumpStep(region, from.at, to, body.w,body.h, from.x, targetX, dt, moveSpeed, maxFall, allowDropThrough, jumpSpeed, maxDrop);
       if (!step) continue;
       visited.add(id);
       queue.push({ at: to, x: step.landingX, first: from.first ?? step, hops: from.hops + 1 });

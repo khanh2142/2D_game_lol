@@ -1,21 +1,21 @@
 # Campaign — Hành Trình Runeterra
 
-> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 25/12/2026 với bản v0.3.0. Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
+> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 25/12/2026 với bản v0.4.0. Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
 
 ## 1. Tổng quan
 
 | Thông số | Hiện trạng |
 | :--- | :--- |
 | Nhân vật chính | Yasuo (Campaign); thắng Atakhan nhận một Thẻ Biến Đổi Champion dùng vô hạn tại Làng Ionia để đổi giữa Yasuo, Karma, Shen, Irelia, Yone hoặc Zed; giữ form tới lần đổi tiếp. |
-| Khu vực | Ionia → Noxus → Shurima → Targon → Ixtal |
-| Tổng số bản đồ | **17 chính tuyến + 2 khu tùy chọn** |
-| Nhiệm vụ chính có ID trong `QUESTS` | **17** |
+| Khu vực | Ionia → Noxus → Shurima → Targon → Ixtal → Piltover |
+| Tổng số bản đồ | **21 chính tuyến + 2 khu tùy chọn** |
+| Nhiệm vụ chính có ID trong `QUESTS` | **21** |
 | Mốc bắt buộc ngoài danh sách chính | Dọn cầu, đẩy lùi Atakhan, nhận bình Poro của Karma |
 | Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **2** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện; **1** nhiệm vụ ẩn Shen–Zed; **1** thử thách đua Kennen của Hayun |
-| Boss Campaign | Atakhan, Yone, Darius, Azir, Vệ Thần Ngân Hà, Vệ Thần Axiom (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
+| Boss Campaign | Atakhan, Yone, Darius, Azir, Aurelion Sol, Qiyana, Rồng Công Nghệ (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
 | Hồi sinh boss/tướng | Các boss/tướng đã bị hạ vĩnh viễn không spawn lại, không lặp thưởng. Atakhan cầu giữ cảnh rút lui; nếu thoát giữa cảnh vẫn nhận thưởng một lần khi tải lại, không đấu lại. Zed nhiệm vụ phụ giữ luật kết thúc kịch bản riêng; quái thường vẫn respawn. |
-| Độ khó boss | Atakhan/Yone HP ≥3× player, Darius/Azir ≥3,5×, Vệ Thần Ngân Hà/Vệ Thần Axiom ≥4×; giữ sàn gốc nếu cao hơn. Snapshot lúc spawn. Giáp/KP +20–30%; AD/AP theo vai trò, tốc chạy +5–8%. Đoạn Zed kịch bản không đổi. |
-| Kết thúc hiện tại | Hạ Vệ Thần Axiom và hoàn thành nhiệm vụ cuối → màn hình Chiến thắng; có thể tiếp tục khám phá. |
+| Độ khó boss | Atakhan/Yone HP ≥3× player, Darius/Azir ≥3,5×, Aurelion Sol/Qiyana/Rồng Công Nghệ ≥4×; giữ sàn gốc nếu cao hơn. Snapshot lúc spawn. Giáp/KP +20–30%; AD/AP theo vai trò, tốc chạy +5–8%. Đoạn Zed kịch bản không đổi. |
+| Kết thúc hiện tại | Hạ Rồng Công Nghệ và hoàn thành nhiệm vụ cuối → màn hình Chiến thắng; có thể tiếp tục khám phá. |
 | Sau Yone | **3 bản đồ Ionia**: Đền Ba Chuông Gió → Thác Linh Thủy → Cổng Biên Ionia. Không thêm boss ở ba map này. |
 
 ## 2. Tuyến bản đồ và kịch bản theo chương
@@ -31,16 +31,23 @@
 | 07 | **Cổng Biên Ionia** · 16 | Irelia báo trinh sát Noxus đã vượt biên; cần dọn sạch phòng tuyến trước khi tiến vào Noxus. | 3 chốt, 5 Lính Xung Kích + 2 Pháo Thủ Hắc Hỏa. **Không có boss.** | Gặp Irelia, hạ đủ 7 vị trí lính (Q06), cấp 21; mở cổng tới Pháo Đài Noxus. |
 | 08 | **Pháo Đài Noxus** · 21 | Yasuo phản công vào tiền đồn Noxus và quyết đấu Darius Bóng Tối. | 6 Lính Xung Kích (gồm 1 ở đoạn mở rộng), 3 Pháo Thủ Hắc Hỏa, boss Darius; có thể farm EXP. | Q07 và Q08 hoàn thành, đạt **cấp 31** rồi mới vào Shurima. |
 | 09 | **Phế Tích Shurima** · 31 | Yasuo tiến vào di tích và hạ Hoàng Đế Cát Azir Huyễn Ảnh, tìm manh mối dẫn lên Targon. | 5 Vệ Binh Cát (gồm 1 ở đoạn mở rộng), 3 Pháp Sư Thái Dương, boss Azir. | Hoàn thành Q09, đạt cấp 44 → Targon. |
-| 10 | **Chân Núi Rakkor** · 44 | Theo dấu Đĩa Mặt Trời lên núi. | Đường núi cao thấp; 4 Chim Săn Vách Đá và 2 hộ vệ. | Q10; cấp 50. |
-| 11 | **Thánh Điện Solari** · 50 | Vượt qua các vệ binh nhiễm thiên lực. | Sân đền bậc thang, 4 Vệ Binh Nhật Luân và 2 tinh thể. | Q11; cấp 55. |
-| 12 | **Hẻm Trăng Lunari** · 55 | Đánh thức ba ấn ánh trăng. | Các ấn ở ba cao độ, 3 Nguyệt Linh và 2 tinh thể. | Q12; cấp 60. |
-| 13 | **Đỉnh Targon** · 60 | Mở thiên môn, đối đầu Vệ Thần Ngân Hà. | Đường sống núi, đấu trường và boss tầm xa. | Q13, cấp 70 → Ixtal. |
-| 14 | **Rừng Màn Sương** · 70 | Vệt nguyên tố từ Targon dẫn tới rừng Ixtal. | Hạ 4 Thú Săn Màn Sương; rễ cây cao, thung lũng thấp, bậc trên tùy chọn. | Hạ đủ 4 thú; cấp 74. |
-| 15 | **Thung Lũng Nguyên Tố** · 74 | Linh thể bảo vệ dòng nguyên tố mất kiểm soát. | Hạ 4 Vệ Linh Thạch Mộc; sân đá, lòng sông và đảo đá phụ, Thủy Linh Axiom. | Hạ đủ 4 vệ linh; cấp 78. |
+| 10 | **Chân Núi Rakkor** · 44 | Theo dấu Đĩa Mặt Trời lên núi. | Đường núi cao thấp; 4 Dê Núi Targon và 2 hộ vệ. | Q10; cấp 50. |
+| 11 | **Thánh Điện Solari** · 50 | Vượt qua các vệ binh nhiễm thiên lực. | Sân đền bậc thang, 4 Lính Solari và 2 Chiến Binh Thiên Giới. | Q11; cấp 55. |
+| 12 | **Hẻm Trăng Lunari** · 55 | Đánh thức ba ấn ánh trăng. | Các ấn ở ba cao độ, 3 Xà Tinh và 2 Chiến Binh Thiên Giới. | Q12; cấp 60. |
+| 13 | **Đỉnh Targon** · 60 | Mở thiên môn, đối đầu Aurelion Sol. | Đường sống núi, đấu trường và boss tầm xa. | Q13, cấp 70 → Ixtal. |
+| 14 | **Rừng Màn Sương** · 70 | Vệt nguyên tố từ Targon dẫn tới rừng Ixtal. | Hạ 4 Sói Hắc Ám; rễ cây cao, thung lũng thấp, bậc trên tùy chọn. | Hạ đủ 4 sói; cấp 74. |
+| 15 | **Thung Lũng Nguyên Tố** · 74 | Linh thể bảo vệ dòng nguyên tố mất kiểm soát. | Hạ 4 Quái Đá (Krug); sân đá, lòng sông và đảo đá phụ, Cóc Thành Tinh. | Hạ đủ 4 Krug; cấp 78. |
 | 16 | **Tàn Tích Axiom** · 78 | Khôi phục mạch nguyên tố bằng ba trụ ở các cao độ khác nhau. | Theo thứ tự **Đất → Nước → Gió**; sai thì reset, không mất vật phẩm. Lưu tiến độ. | Hoàn thành mạch, cấp 82. |
-| 17 | **Ixaocan** · 82 | Vệ thần cản đường ở quảng trường nguyên tố. | Hộ vệ và Vệ Thần Axiom (từ LV93, ít nhất 4× HP player; đạn hình quạt 3→5 dưới 50%). | Thắng boss, kết thúc chương Ixtal. |
+| 17 | **Ixaocan** · 82 | Qiyana thách đấu người lạ ở quảng trường nguyên tố. | Bùa Xanh và Qiyana (từ LV93, ít nhất 4× HP player; đạn hình quạt 3→5 dưới 50%). | Thắng Qiyana, cấp 92 → Piltover. |
 
-### Cân bằng cấp quái và EXP (v0.3.0)
+| 18 | **Cảng Nhật Tiến** · 92 | Theo tuyến thương mại tới thành phố tiến bộ. | Cầu tàu, thùng hàng, 4 Cảnh Binh Tuần Tra, Robot Lắp Ráp. | Hạ đủ 4 cảnh binh; cấp 96. |
+| 19 | **Đại Lộ Học Viện** · 96 | Robot mất kiểm soát. | Đường mái cao, thang nâng 2 chiều, hạ 4 Robot Lắp Ráp. | Cấp 100. |
+| 20 | **Xưởng Hextech** · 100 | Khôi phục hệ thống năng lượng. | 3 bộ phận: cuộn dây, tụ Hextech, mạch điều khiển; kích hoạt bất kỳ thứ tự, lưu riêng từng bộ phận. | Cấp 104. |
+| 21 | **Tháp Hội Đồng** · 104 | Rồng Công Nghệ chặn đường. | Sân thượng 2.5D, đạn điện thẳng 1 → 5 dưới 50% HP; ít nhất 4× máu người chơi. | Chiến thắng chương Piltover. |
+
+**Ixtal:** Cây rậm, dây leo đu hai chiều bằng F (3 tuyến tắt), bụi rậm che mắt quái thường đứng ngoài. Tấn công làm lộ 1,5 giây, quái cùng bụi vẫn thấy; không miễn sát thương. Unit và boss sử dụng tên/thực thể từ LMHT/LoR, sprite vector fan-made; bộ chiêu boss được diễn giải cho engine hiện tại, không phải playable champion.
+
+### Cân bằng cấp quái và EXP (v0.4.0)
 Map chiến đấu trong một vùng cách 4 cấp, chuyển sang vùng đất lớn tiếp theo cách 12 cấp. Đèo/Cầu/Làng là phần tân thủ và không áp dụng khoảng cách này.
 
 | Map | Cấp vào | Quái thường (cận chiến / tầm xa) | Boss (gốc → tối đa) | EXP quái/quest × |
@@ -57,15 +64,19 @@ Map chiến đấu trong một vùng cách 4 cấp, chuyển sang vùng đất l
 | Rakkor | 44 | 53 / 55 | — | 270 |
 | Solari | 50 | 57 / 59 | — | 290 |
 | Lunari | 55 | 61 / 63 | — | 310 |
-| Đỉnh Targon | 60 | 65 / 67 | Vệ Thần Ngân Hà 69 → 73 | 330 |
+| Đỉnh Targon | 60 | 65 / 67 | Aurelion Sol 69 → 73 | 330 |
 | Rừng Màn Sương | 70 | 77 / 79 | — | 410 |
 | Thung Lũng Nguyên Tố | 74 | 81 / 83 | — | 435 |
 | Tàn Tích Axiom | 78 | 85 / 87 | — | 460 |
-| Ixaocan | 82 | 89 / 91 | Vệ Thần Axiom 93 → 97 | 490 |
+| Ixaocan | 82 | 89 / 91 | Qiyana 93 → 97 | 490 |
+| Cảng Nhật Tiến | 92 | 101 / 103 | — | 550 |
+| Đại Lộ Học Viện | 96 | 105 / 107 | — | 580 |
+| Xưởng Hextech | 100 | 109 / 111 | — | 610 |
+| Tháp Hội Đồng | 104 | 113 / 115 | Rồng Công Nghệ 117 → 121 | 640 |
 
-Quái thường cố định cấp và chỉ số kể cả hồi sinh, không scale theo người chơi. Giữ nguyên sức ép vùng đã buff (HP 103–120%, AD/AP 120–240% so với chỉ số gốc); với mỗi cấp tăng so với mốc cũ, thêm 48 HP (quái tinh anh 45 HP) và 5 AD/AP trước hệ số vùng. Đèo hướng dẫn giữ nguyên. Boss vẫn có cấp gốc mới theo vùng, tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4 khi spawn. Vàng không đổi.
+Quái thường cố định cấp và chỉ số kể cả hồi sinh, không scale theo người chơi. Giữ nguyên sức ép vùng đã buff (HP 103–128%, AD/AP 120–270% so với chỉ số gốc); với mỗi cấp tăng so với mốc cũ, thêm 48 HP (quái tinh anh 45 HP) và 5 AD/AP trước hệ số vùng. Đèo hướng dẫn giữ nguyên. Boss vẫn có cấp gốc mới theo vùng, tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4 khi spawn. Vàng không đổi.
 
-Ví dụ chỉ số gốc quái tại cấp cố định (chưa qua phòng thủ): Pháo Thủ Noxus cấp 31 có 1.721 HP/367 AD; Pháp Sư Shurima cấp 43 có 2.219 HP/482 AP; Nguyệt Linh Lunari cấp 63 có 3.472 HP/744 AP. Quái cuối vùng đánh đau hơn chứ không chỉ dài trận.
+Ví dụ chỉ số gốc quái tại cấp cố định (chưa qua phòng thủ): Pháo Thủ Noxus cấp 31 có 1.721 HP/367 AD; Pháp Sư Shurima cấp 43 có 2.219 HP/482 AP; Xà Tinh Thiên Giới cấp 63 có 3.472 HP/744 AP. Quái cuối vùng đánh đau hơn chứ không chỉ dài trận.
 
 EXP cấp 1–10 giữ nguyên; trên Lv10 dùng ngưỡng bậc hai theo cấp thay cho hàm mũ. Yasuo dùng 90% ngưỡng gốc, tướng biến đổi dùng 100%; Lv10 3.262, Lv20 13.046, Lv40 52.186, Lv100 326.160 EXP với Yasuo. Đủ một lượt dọn quái và hoàn thành nhiệm vụ mỗi map sẽ đạt cổng tiếp theo; bỏ qua quái có thể phải quay lại farm. Save cũ được giữ cấp hoặc nâng đến cổng vùng đã mở (một lần), giữ tỷ lệ EXP đang tích lũy và toàn bộ đồ/vàng/tiến độ.
 
@@ -86,14 +97,18 @@ EXP cấp 1–10 giữ nguyên; trên Lv10 dùng ngưỡng bậc hai theo cấp 
 | Q07 | `q_noxus_troopers` | **Đột Kích Tiền Đồn Noxus** · tự nhận | Xong Q06 và tới Noxus | Hạ 6 Lính Xung Kích **ở Pháo Đài Noxus**; Pháo Thủ và lính cổng biên không tính. | 420 | 420 → **46.200** | Q08 |
 | Q08 | `q_noxus_boss` | **Quyết Đấu Tướng Quân Darius** · tự nhận | Xong Q07 | Hạ Darius Bóng Tối. | 680 | 650 → **71.500** | Phế Tích Shurima (cấp 31) |
 | Q09 | `q_shurima_final` | **Chinh Phục Đĩa Mặt Trời** · tự nhận | Xong Q08 và tới Shurima | Thắng Azir Huyễn Ảnh. | 1.200 | 1.200 → **222.000** | Chân Núi Rakkor |
-| Q10 | `q_targon_rakkor_path` | Con Đường Hành Hương | Xong Q09, tới Rakkor | Hạ 4 Chim Săn Vách Đá | 850 | 400 → 108.000 | Solari |
-| Q11 | `q_targon_solari_trial` | Thử Thách Nhật Luân | Xong Q10 | Hạ 4 Vệ Binh Nhật Luân | 1.000 | 500 → 145.000 | Lunari |
+| Q10 | `q_targon_rakkor_path` | Con Đường Hành Hương | Xong Q09, tới Rakkor | Hạ 4 Dê Núi Targon | 850 | 400 → 108.000 | Solari |
+| Q11 | `q_targon_solari_trial` | Thử Thách Nhật Luân | Xong Q10 | Hạ 4 Lính Solari | 1.000 | 500 → 145.000 | Lunari |
 | Q12 | `q_targon_moon_seals` | Ba Ấn Nguyệt Linh | Xong Q11 | Tương tác 3 ấn khác nhau, thứ tự tùy ý | 1.200 | 850 → 263.500 | Đỉnh Targon |
-| Q13 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Xong Q12 | Hạ Vệ Thần Ngân Hà | 1.800 | 1.600 → 528.000 | Rừng Màn Sương |
-| Q14 | `q_ixtal_mistwood` | Dấu Vết Trong Màn Sương | Xong Q13 | Hạ 4 Thú Săn Màn Sương | 1.400 | 950 → 389.500 | Thung Lũng Nguyên Tố |
-| Q15 | `q_ixtal_valley` | Nhịp Đập Của Đất | Xong Q14 | Hạ 4 Vệ Linh Thạch Mộc | 1.700 | 1.050 → 456.750 | Tàn Tích Axiom |
+| Q13 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Xong Q12 | Hạ Aurelion Sol | 1.800 | 1.600 → 528.000 | Rừng Màn Sương |
+| Q14 | `q_ixtal_mistwood` | Dấu Vết Trong Màn Sương | Xong Q13 | Hạ 4 Sói Hắc Ám | 1.400 | 950 → 389.500 | Thung Lũng Nguyên Tố |
+| Q15 | `q_ixtal_valley` | Nhịp Đập Của Đất | Xong Q14 | Hạ 4 Quái Đá (Krug) | 1.700 | 1.050 → 456.750 | Tàn Tích Axiom |
 | Q16 | `q_ixtal_axiom` | Mạch Axiom | Xong Q15 | Kích hoạt Đất → Nước → Gió | 2.000 | 1.400 → 644.000 | Ixaocan |
-| Q17 | `q_ixtal_axiarch` | Trái Tim Thành Ixaocan | Xong Q16 | Hạ Vệ Thần Axiom | 3.300 | 2.000 → 980.000 | Chiến thắng |
+| Q17 | `q_ixtal_axiarch` | Trái Tim Thành Ixaocan | Xong Q16 | Hạ Qiyana | 3.300 | 2.000 → 980.000 | Cảng Nhật Tiến |
+| Q18 | `q_piltover_harbor` | Cửa Ngõ Thành Tiến Bộ | Xong Q17 | Hạ 4 Cảnh Binh Tuần Tra | 1.900 | 1.250 → 687.500 | Đại Lộ Học Viện |
+| Q19 | `q_piltover_academy` | Đại Lộ Bất Ổn | Xong Q18 | Hạ 4 Robot Lắp Ráp | 2.300 | 1.450 → 841.000 | Xưởng Hextech |
+| Q20 | `q_piltover_power` | Khôi Phục Lưới Điện | Xong Q19 | Bật 3 bộ phận khác nhau | 2.600 | 1.900 → 1.159.000 | Tháp Hội Đồng |
+| Q21 | `q_piltover_drake` | Sấm Sét Trên Thành Phố | Xong Q20 | Hạ Rồng Công Nghệ | 4.200 | 2.700 → 1.728.000 | Chiến thắng |
 
 ## 4. Mốc bắt buộc ngoài danh sách QUESTS
 
@@ -161,7 +176,7 @@ Các mục dưới đây là **nhận xét kiểm tra kịch bản / đề xuấ
 | Cao | Tính liền mạch của đoạn chuyển sang Noxus và Shurima | Nhiệm vụ Noxus/Shurima đều tự nhận, chưa có NPC đối thoại dẫn dắt. | Viết lời dẫn động cơ của Yasuo, kết nối trinh sát Noxus với Darius, lý do tiếp tục sang Shurima. |
 | Cao | Nhiệm vụ phụ theo từng NPC | Đã có 2 nhiệm vụ hướng dẫn mua trang bị tân thủ (giày riêng, chọn 1 món Doran). | Có thể mở rộng thêm nhiệm vụ riêng theo cốt truyện sau này, chưa triển khai. |
 | Trung bình | Nguy cơ lệch quest khi thắng Yone trước đủ bóng ma | Cổng đền kiểm tra thắng Yone + cấp; Q03 có cơ chế tự ghi nhận sau Q02, nhưng cổng không yêu cầu Q02 xong. | QA thử vào đền khi quest rừng chưa hoàn thành, bấm chuông, quay lại rừng; tránh mạch nhiệm vụ nhảy cóc. |
-| Đã xử lý | Boss/tướng bị hạ trước nhiệm vụ | Chiến thắng được lưu, không cần đấu lại; khi tới mục tiêu boss thì tự ghi nhận hoàn thành đúng một lần. | Yone, Darius, Azir, Vệ Thần Ngân Hà không hồi sinh sau khi hạ, kể cả đổi map hoặc tải save. |
+| Đã xử lý | Boss/tướng bị hạ trước nhiệm vụ | Chiến thắng được lưu, không cần đấu lại; khi tới mục tiêu boss thì tự ghi nhận hoàn thành đúng một lần. | Yone, Darius, Azir, Aurelion Sol không hồi sinh sau khi hạ, kể cả đổi map hoặc tải save. |
 | Trung bình | Hiển thị EXP nhiệm vụ | Nhật ký nhiệm vụ hiện dùng EXP thực nhận theo hệ số của từng vùng. | Giữ hiển thị khớp EXP được cộng. |
 | Trung bình | Nhịp farm và độ khó | Cấp vào Shurima 20, EXP nhân lớn; chưa có số đo thời lượng chơi thực tế từ cấp 1 tới cuối. | Chơi thử từ save mới, ghi phút/map, cấp vào/ra, số lần chết; cân lại nếu quá nhanh hoặc grind dài. |
 | Thấp | Lịch sử save cũ | Nhánh dấu Hoa Hồng Đen được giữ để tương thích, không nên hòa lẫn với tuyến Yone mới. | Giữ chú thích riêng, tránh người chơi tưởng Atakhan là boss thứ hai trong rừng. |

@@ -31,7 +31,11 @@ function bounds(ctx: GameEngineContext, body: Body, margin: number, enforceGate:
 export function limitSkillTravelX(ctx: GameEngineContext, body: Body, desiredX: number, margin = 12, enforceGate = true): number {
   const region = REGIONS[ctx.save.currentRegion];
   const { min, max } = bounds(ctx, body, margin, enforceGate);
-  let next = Math.max(min, Math.min(max, desiredX));
+  return limitSolidHorizontalTravel(region,body,Math.max(min, Math.min(max, desiredX)));
+}
+/** Pure side collision used by both real movement and approach simulation. */
+export function limitSolidHorizontalTravel(region:RegionDef,body:Body,desiredX:number):number {
+  let next=desiredX;
   for (const wall of region.platforms) {
     if (wall.oneWay || body.y + body.h <= wall.y + EPS || body.y >= wall.y + wall.h - EPS) continue;
     if (next > body.x && body.x + body.w <= wall.x + EPS && next + body.w > wall.x) next = wall.x - body.w;

@@ -1,3 +1,4 @@
+import {ixtalBrushHidesFrom,revealIxtalBrush} from '../campaign/ixtalBrush';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss,dariusPullOpportunity } from '../champions/dariusKit';
 import { recordCampaignChampions } from './championTrial';
@@ -101,6 +102,7 @@ export function spawnEnemyFromTemplate(
 
 export function updateEnemies(ctx: GameEngineContext, dt: number): void {
   const region = REGIONS[ctx.save.currentRegion];
+  if(ctx.player.attackAnimTimer>0||ctx.player.dashingTimer>0||ctx.player.ultTimer>0||ctx.yone.action||ctx.allyChampion.ireliaWHold!==undefined)revealIxtalBrush(ctx);
   const px = ctx.player.x + ctx.player.w / 2;
   const py = ctx.player.y + ctx.player.h / 2;
 
@@ -145,6 +147,8 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
         e.bossEngaged = true;
       }
     }
+    const obscured=ixtalBrushHidesFrom(ctx,e);
+    if(obscured){e.aggroAlert=false;if(e.aiState==='windup'){e.aiState='patrol';e.aiTimer=0;}if(e.bot)e.bot.action=null;}
     const shenTaunt = !e.isDummy && (e.shenTauntedUntil ?? 0) > ctx.time;
     const dariusSkillTraversal=e.kind==='boss_darius'&&!shenTaunt&&
       Boolean(e.darius?.action||dariusPullOpportunity(ctx,e));
@@ -183,7 +187,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     if (!aiActive) e.aggroAlert = false;
     else if (!e.bot && !e.isDummy && !ravinePursuer && e.kind !== 'boss_azakana') {
       const committed = e.aiState === 'windup' || e.aiState === 'recover';
-      e.aggroAlert = (distToPlayer <= 480 && canChase) || Boolean(committed && e.aggroAlert);
+      e.aggroAlert = (!obscured && distToPlayer <= 480 && canChase) || Boolean(committed && e.aggroAlert);
     }
     const timedStun = (e.stunTimer ?? 0) > 0;
     if (timedStun) e.vx = 0;
@@ -241,7 +245,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
         e.vx = 0;
       } else if (ravinePursuer && (ravineChasing = updateRavinePursuit(ctx, e, dt))) {
         // The ravine AI planned its own movement and landing.
-      } else if (!ravinePursuer && distToPlayer <= 480 && canChase) {
+      } else if (!obscured && !ravinePursuer && distToPlayer <= 480 && canChase) {
         if (e.isBoss) e.bossEngaged = true;
         e.facing = px >= ex ? 1 : -1;
         if (distToPlayer <= tmpl.attackRange && e.attackCooldown <= 0) {
@@ -345,12 +349,15 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
 
   if (e.attackType === 'ranged' || e.attackType === 'summon') {
     const axiom=e.kind==='boss_ixtal_axiarch';
-    const count = axiom && e.hp<e.maxHp*.5 ? 5 : e.isBoss ? 3 : 1;
-    const isSkillProj = e.isBoss || e.kind === 'noxus_cannoneer' || e.kind === 'sun_mage' || e.kind==='falls_channeler' || e.kind==='targon_moon_wisp'||e.kind==='ixtal_water_weaver';
+    const hextech=e.kind==='boss_hextech_drake';
+    const element=axiom?(e.elementalAttackIndex??0)%3:0;
+    if(axiom)e.elementalAttackIndex=(element+1)%3;
+    const count = hextech ? (e.hp<e.maxHp*.5?5:1) : axiom && e.hp<e.maxHp*.5 ? 5 : e.isBoss ? 3 : 1;
+    const isSkillProj = e.isBoss || e.kind === 'noxus_cannoneer' || e.kind === 'sun_mage' || e.kind==='falls_channeler' || e.kind==='targon_moon_wisp'||e.kind==='ixtal_water_weaver'||e.kind==='piltover_evolution_turret';
     for (let i = 0; i < count; i++) {
       const angleBase = Math.atan2(py - ey, px - ex);
-      const angle = angleBase + (i - (count - 1) / 2) * (axiom ? .33 : .22);
-      const speed = e.kind === 'noxus_cannoneer' ? 390 : 440;
+      const angle = angleBase + (i - (count - 1) / 2) * (hextech ? .24 : axiom ? [.25,.42,.32][element] : .22);
+      const speed = hextech ? (e.hp<e.maxHp*.5?550:520) : axiom ? [400,500,460][element] : e.kind === 'noxus_cannoneer' ? 390 : 440;
       const style = e.kind === 'shadow_archer'
         ? 'arrow'
         : e.kind === 'noxus_cannoneer'
@@ -365,12 +372,13 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         radius: style === 'cannon' ? 9 : 7,
-        damage: getEnemyOffense(e, style === 'orb' || style === 'sunbolt' ? 'magic' : 'physical'),
-        color: ENEMY_TEMPLATES[e.kind].accentColor,
-        glowColor: ENEMY_TEMPLATES[e.kind].accentColor,
+        damage: getEnemyOffense(e, axiom&&element===0?'physical':style === 'orb' || style === 'sunbolt' ? 'magic' : 'physical'),
+        ...(axiom?{damageKind:element===0?'physical' as const:'magic' as const}:{}),
+        color: axiom?['#ffc373','#6edbff','#8ee8a2'][element]:ENEMY_TEMPLATES[e.kind].accentColor,
+        glowColor: axiom?['#ffc373','#6edbff','#8ee8a2'][element]:ENEMY_TEMPLATES[e.kind].accentColor,
         fromPlayer: false,
         life: 2.6,
-        homing: (e.isBoss&&!axiom) || (e.kind === 'shadow_archer' && !ctx.dev.isDevMode && ctx.save.currentRegion === 'wasteland_prologue')
+        homing: (e.isBoss&&!axiom&&!hextech) || (e.kind === 'shadow_archer' && !ctx.dev.isDevMode && ctx.save.currentRegion === 'wasteland_prologue')
           ? { target: { kind: 'player' }, turnRate: RANGED_BASIC_TURN_RATE } : undefined,
         style,
         isSkill: isSkillProj,

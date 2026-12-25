@@ -1,3 +1,5 @@
+import {canDropThroughPlayerFloor} from './systems/physics';
+import {ixtalBrushHidden} from './campaign/ixtalBrush';
 import {inRace,raceDialogue,raceGateVisible,RACE_REGION,leaveRace,tickKennenRace} from './systems/kennenRace';
 import {shadowQuestDialogue,shadowSceneLocked,tickShadowEncounter,SHADOW_REGION} from './systems/shadowQuest';
 import {PRACTICE_RESULT_DELAY,type PracticeConfig} from './systems/practiceMode';
@@ -768,6 +770,7 @@ export class YasuoGameEngine {
     this.state.shadowEncounter=undefined;
     this.state.kennenRace=undefined;
     this.state.fallsClimb=undefined;
+    this.state.brushRevealUntil=0;
     this.state.templeBellStep = regionId==='ionia_wind_temple' && this.state.save.templeBellsSolved ? 3 : 0;
     this.state.templeBellRings = {};
     if (!this.state.save.templeBellsSolved && this.state.save.questIndex===3) this.state.save.questKills=0;
@@ -1341,14 +1344,14 @@ export class YasuoGameEngine {
       !rooted && (this.justPressedKeys.has('Space') ||
       this.justPressedKeys.has('ArrowUp'));
 
-    if (!rooted && this.justPressedKeys.has('MobileDrop') && p.onGround) {
+    if (!rooted && this.justPressedKeys.has('MobileDrop') && p.onGround && canDropThroughPlayerFloor(this.state)) {
       p.dropThroughTimer = 0.24;
       p.onGround = false;
       p.y += 4;
     }
 
     if (jumpPressed) {
-      if (down && p.onGround) {
+      if (down && p.onGround && canDropThroughPlayerFloor(this.state)) {
         p.dropThroughTimer = 0.24;
         p.onGround = false;
         p.y += 4;
@@ -1516,6 +1519,10 @@ export class YasuoGameEngine {
       templeBellRings: this.state.templeBellRings,
       targonSigils:this.state.save.targonSigils,
       ixtalAxiomStep:this.state.save.ixtalAxiomStep,
+      ixtalVineId:this.state.fallsClimb?.swing?.id,
+      ixtalBrushHidden:ixtalBrushHidden(this.state),
+      piltoverPowerNodes:this.state.save.piltoverPowerNodes,
+      piltoverLiftY:this.state.fallsClimb?.liftX!==undefined?p.y+p.h:region.id==='piltover_academy'&&Math.abs(p.x+p.w/2-1240)<95&&Math.abs(p.y+p.h-445)<8?445:undefined,
       shadowQuest: this.state.dev.isDevMode?undefined:{shadowClues:this.state.save.shadowClues,shadowQuestGuided:this.state.save.shadowQuestGuided,shadowQuestCompleted:this.state.save.shadowQuestCompleted},
       shadowEncounter:this.state.shadowEncounter,
       kennenRace:this.state.kennenRace,raceGate:this.state.dev.isDevMode?false:raceGateVisible(this.state.save),

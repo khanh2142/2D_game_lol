@@ -13,6 +13,8 @@ test('every location pin is on its regional land area in the overview asset',()=
    assert.ok(p.x>=31&&p.x<=37&&p.y>=74&&p.y<=88,id);
   }else if(id.startsWith('ixtal_')){
    assert.ok(p.x>=54&&p.x<=59&&p.y>=65&&p.y<=81,id);
+  }else if(id.startsWith('piltover_')){
+   assert.ok(p.x>=48&&p.x<=55&&p.y>=39&&p.y<=48,id);
   }
  }
  for(const [i,id] of REGION_ORDER.entries())for(const other of REGION_ORDER.slice(i+1)){

@@ -1,3 +1,4 @@
+import {revealIxtalBrush} from '../campaign/ixtalBrush';
 import {beginShadowRescue,shadowSceneLocked} from './shadowQuest';
 import { eclipseShield,procEclipse,absorbEclipse } from './eclipse';
 import { armKnightsVow, tickKnightsVow, KNIGHTS_VOW_ATTACK_SECONDS } from './knightsVow';
@@ -442,6 +443,7 @@ export function damageEnemy(
   // Reject invalid damage rather than contaminating stats, health, or damage text.
   if (!Number.isFinite(rawDamage) || isYoneBotUntargetable(e) || (e.bot?.champion==='zed'&&(e.bot.zed?.invulnerableUntil??0)>ctx.time)) return 0;
   if (shadowSceneLocked(ctx)) return 0;
+  revealIxtalBrush(ctx);
   if (e.bridgeSkirmish && (!ctx.bridgeAssist?.opened || bridgeCinematicLocked(ctx.bridgeAssist))) return 0;
   if (hitType === 'basic' && !!e.bot && ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' &&
       guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual,e,ctx.time,guard))) {

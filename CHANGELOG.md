@@ -4,7 +4,18 @@
 
 **Ký hiệu:** 🟢 **Buff** = mạnh hơn · 🔴 **Nerf** = yếu hơn · 🔵 **Cập nhật** = tính năng/thay đổi · 🟠 **Sửa lỗi** · 🟣 **Thử nghiệm** (chưa phải kết quả chính thức). Con số **cũ → mới** được in đậm.
 
-**Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md).
+**Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
+
+## 25/12/2026 · v0.4.0
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Piltover (4 map) | Cảng Nhật Tiến → Đại Lộ Học Viện → Xưởng Hextech → Tháp Hội Đồng; 4 nhiệm vụ, địa hình 2.5D, thang nâng và 3 công tắc điện; cấp cổng **92/96/100/104**, quái **101/105/109/113**. Boss **Rồng Công Nghệ**: cấp 117, HP ít nhất 4×; 1 đạn điện → 5 dưới nửa máu. Save hoàn thành Ixtal mở tiếp, không reset. |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Unit từ Runeterra | Targon: Dê Núi, Lính Solari, Xà Tinh và Chiến Binh Thiên Giới, boss **Aurelion Sol**. Ixtal: Sói Hắc Ám, Krug, Cóc Thành Tinh, Bùa Xanh, boss **Qiyana** luân phiên ba nguyên tố. Giữ ID, tiến độ và mốc thua/thắng cũ; thêm sprite vector fan-made, không thêm tướng chơi được. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Ixtal rừng rậm | Tăng cây, tán lá, rễ và dây leo nhiều lớp; giữ nền 2.5D, lối đi và bậc. Piltover có bốn nền riêng phong cách kiến trúc Hextech. |
+| Cơ chế | 🔵 **Cập nhật** | Dây leo và bụi rậm | 3 dây đu ở Ixtal, tương tác F hai chiều; ẩn khỏi quái ngoài bụi, đánh sẽ lộ **1,5 giây**, không miễn sát thương. Chưa có ward. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Kẹt bậc cao | Chặn va chạm ngang ở mọi địa hình rắn nhiều cao độ; giữ player ngoài vách thay vì kéo lại liên tục. Tự áp sát mục tiêu tính cả thân người và va chạm khi nhảy. Rơi xuyên chỉ qua bậc một chiều, không xuyên sàn đặc. |
+| Giao diện | 🟠 **Sửa lỗi** | Kết thúc Campaign | Màn hình chiến thắng giờ hiển thị chương hoàn thành đúng là Piltover; không còn báo kết thúc Targon. |
 
 ## 25/12/2026 · v0.3.0
 

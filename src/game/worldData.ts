@@ -1,3 +1,4 @@
+import {PILTOVER_MAPS,PILTOVER_ENEMIES,PILTOVER_QUESTS,PILTOVER_REGIONS} from './campaign/piltover';
 import {IXTAL_MAPS,IXTAL_ENEMIES,IXTAL_QUESTS,IXTAL_REGIONS} from './campaign/ixtal';
 import { ZED_AVATAR_SRC, ZED_ICONS } from './champions/zedAssets';
 import type { PlayerSaveData } from './types';
@@ -245,6 +246,7 @@ export const QUESTS: QuestDef[] = [
   },
   ...TARGON_QUESTS,
   ...IXTAL_QUESTS,
+  ...PILTOVER_QUESTS,
 ];
 
 export interface EnemyTemplate {
@@ -283,6 +285,7 @@ const DUEL_BOT = {
 export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
   ...TARGON_ENEMIES,
   ...IXTAL_ENEMIES,
+  ...PILTOVER_ENEMIES,
   yasuo_bot: { ...DUEL_BOT, name: 'Bot Yasuo', botChampion: 'yasuo', accentColor: '#67e8f9' },
   yone_bot: { ...DUEL_BOT, name: 'Bot Yone', botChampion: 'yone', accentColor: '#fb7185' },
   zed_bot: { ...DUEL_BOT, name: 'Bot Zed', botChampion: 'zed', accentColor: '#991b1b' },
@@ -549,6 +552,7 @@ const BASE_REGIONS: Record<RegionId, RegionDef> = {
   },
   ...TARGON_MAPS,
   ...IXTAL_MAPS,
+  ...PILTOVER_MAPS,
   wasteland_prologue: {
     id: 'wasteland_prologue',
     name: 'Đèo Gió Hoang Vắng',
@@ -1034,6 +1038,7 @@ export const REGION_ORDER: Exclude<RegionId,"shadow_order_ruins"|"ionia_kennen_r
   'shurima_ruins',
   ...TARGON_REGIONS,
   ...IXTAL_REGIONS,
+  ...PILTOVER_REGIONS,
 ];
 
 export const REGION_MIN_LEVEL: Record<RegionId, number> = {
@@ -1049,6 +1054,7 @@ export const REGION_MIN_LEVEL: Record<RegionId, number> = {
   shurima_ruins: 31,
   targon_rakkor:44,targon_solari:50,targon_lunari:55,targon_summit:60,
   ixtal_mistwood:70,ixtal_elemental_valley:74,ixtal_axiom_ruins:78,ixtal_ixaocan:82,
+  piltover_harbor:92,piltover_academy:96,piltover_hextech:100,piltover_council:104,
 };
 
 // Only forward progression is gated. Returning to an earlier map is always allowed by level.
@@ -1067,6 +1073,7 @@ export const REGION_EXP_MULTIPLIER: Partial<Record<RegionId, number>> = {
   shurima_ruins: 185,
   targon_rakkor:270,targon_solari:290,targon_lunari:310,targon_summit:330,
   ixtal_mistwood:410,ixtal_elemental_valley:435,ixtal_axiom_ruins:460,ixtal_ixaocan:490,
+  piltover_harbor:550,piltover_academy:580,piltover_hextech:610,piltover_council:640,
 };
 
 export function getChampionMoveSpeed(champion: ChampionKind, gear?: PlayerSaveData['ioniaGear']): number {

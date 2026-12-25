@@ -47,6 +47,7 @@ export const WORLD_MAP_POINTS: Record<Exclude<RegionId,"shadow_order_ruins"|"ion
   targon_lunari: { x: 34.5, y: 83.2 },
   targon_summit: { x: 36.1, y: 87.1 },
   ixtal_mistwood:{x:54.8,y:65.7},ixtal_elemental_valley:{x:57.5,y:69.5},ixtal_axiom_ruins:{x:55.7,y:73.8},ixtal_ixaocan:{x:58.0,y:78.1},
+  piltover_harbor:{x:54.5,y:47.0},piltover_academy:{x:52.5,y:44.8},piltover_hextech:{x:50.5,y:42.5},piltover_council:{x:48.5,y:39.8},
 };
 
 export type ActiveModalType =
@@ -344,7 +345,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
     return (
       <ModalShell title="Chinh Phục Runeterra">
         <p className="mb-4 text-sm leading-relaxed text-slate-200">
-          {CHAMPION_NAMES[hud.champion]} đã vượt qua Ionia, Noxus, Shurima và Vệ Thần Ngân Hà tại Đỉnh Targon. Chương Targon hoàn tất!
+          {CHAMPION_NAMES[hud.champion]} đã vượt qua Ionia, Noxus, Shurima, Targon, Ixtal và Rồng Công Nghệ tại Piltover. Chương Piltover hoàn tất!
         </p>
         <div className="mb-6 grid grid-cols-3 gap-3 border border-slate-800 bg-slate-950/70 p-3 text-center font-mono-num">
           <div>

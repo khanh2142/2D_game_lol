@@ -15,12 +15,14 @@ export const IXTAL_AXIOMS=[
 export const IXTAL_AXIOM_HINT='Đất → Nước → Gió';
 export function normalizeIxtalAxiomStep(v:unknown):number{return typeof v==='number'&&Number.isInteger(v)?Math.max(0,Math.min(3,v)):0;}
 export function nearbyIxtalAxiom(region:RegionId,x:number,y:number){return region==='ixtal_axiom_ruins'?IXTAL_AXIOMS.find(a=>Math.hypot(a.x-x,a.y-y)<=90):undefined;}
+// Summoner's Rift jungle creatures as roaming monsters, and Qiyana of Ixaocan.
+// The campaign encounter is an adaptation, not Qiyana's complete PC champion kit.
 export const IXTAL_ENEMIES={
- ixtal_mist_stalker:{name:'Thú Săn Màn Sương',isBoss:false,w:64,h:57,hp:2250,atk:190,speed:170,attackRange:90,attackType:'leap',telegraphDuration:.52,expReward:320,goldReward:210,primaryColor:'#194b38',accentColor:'#c5ed82'},
- ixtal_earth_guard:{name:'Vệ Linh Thạch Mộc',isBoss:false,w:64,h:85,hp:2900,atk:205,speed:112,attackRange:94,attackType:'melee',telegraphDuration:.61,expReward:350,goldReward:240,primaryColor:'#5c7650',accentColor:'#ffcb74'},
- ixtal_water_weaver:{name:'Thủy Linh Axiom',isBoss:false,hovers:true,w:52,h:66,hp:1980,atk:188,magicPower:205,speed:103,attackRange:380,attackType:'ranged',telegraphDuration:.65,expReward:360,goldReward:245,primaryColor:'#367b85',accentColor:'#84f3e1'},
- ixtal_axiom_sentinel:{name:'Hộ Vệ Nguyên Tố',isBoss:false,w:69,h:90,hp:3300,atk:225,speed:125,attackRange:105,attackType:'melee',telegraphDuration:.65,expReward:410,goldReward:275,primaryColor:'#63745a',accentColor:'#ffe5a7'},
- boss_ixtal_axiarch:{name:'Vệ Thần Axiom',isBoss:true,hovers:true,w:120,h:150,hp:7200,atk:270,magicPower:315,speed:115,attackRange:500,attackType:'summon',telegraphDuration:1.0,expReward:1750,goldReward:2300,primaryColor:'#446454',accentColor:'#9fffe2'},
+ ixtal_mist_stalker:{name:'Sói Hắc Ám',isBoss:false,w:64,h:57,hp:2250,atk:190,speed:170,attackRange:90,attackType:'leap',telegraphDuration:.52,expReward:320,goldReward:210,primaryColor:'#194b38',accentColor:'#c5ed82'},
+ ixtal_earth_guard:{name:'Quái Đá (Krug)',isBoss:false,w:64,h:85,hp:2900,atk:205,speed:112,attackRange:94,attackType:'melee',telegraphDuration:.61,expReward:350,goldReward:240,primaryColor:'#5c7650',accentColor:'#ffcb74'},
+ ixtal_water_weaver:{name:'Cóc Thành Tinh',isBoss:false,hovers:true,w:52,h:66,hp:1980,atk:188,magicPower:205,speed:103,attackRange:380,attackType:'ranged',telegraphDuration:.65,expReward:360,goldReward:245,primaryColor:'#367b85',accentColor:'#84f3e1'},
+ ixtal_axiom_sentinel:{name:'Bùa Xanh',isBoss:false,w:69,h:90,hp:3300,atk:225,speed:125,attackRange:105,attackType:'melee',telegraphDuration:.65,expReward:410,goldReward:275,primaryColor:'#63745a',accentColor:'#ffe5a7'},
+ boss_ixtal_axiarch:{name:'Qiyana',isBoss:true,hovers:true,w:120,h:150,hp:7200,atk:270,magicPower:315,speed:115,attackRange:500,attackType:'summon',telegraphDuration:1.0,expReward:1750,goldReward:2300,primaryColor:'#446454',accentColor:'#9fffe2'},
 } satisfies Record<string,EnemyTemplate>;
 const base=(id:IxtalRegion,name:string,subtitle:string,width:number,groundY:number,skyTop:string,skyBottom:string,ambientColor:string):RegionDef=>({
  id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/ixtal/'+id+'.svg',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
@@ -54,13 +56,13 @@ export const IXTAL_MAPS:Record<IxtalRegion,RegionDef>={
   ...base('ixtal_ixaocan','Ixaocan','Ixtal · Thành phố nguyên tố',3220,720,'#13394d','#9fc8aa','#e3ffb3'),
   // Stepped entrance, descending garden and wide ceremonial arena for the boss.
   platforms:[solid(0,720,530,'stone'),solid(530,650,520,'stone'),solid(1050,580,420,'stone'),solid(1470,675,480,'stone'),solid(1950,720,1270,'stone'),ledge(205,530,240,'stone'),ledge(760,485,215,'stone'),ledge(1590,525,210,'stone'),ledge(2160,545,230,'stone'),ledge(2850,530,220,'stone')],
-  portals:[portal('ixaocan_back',65,720,'ixtal_axiom_ruins',2700,730,'Tàn Tích Axiom')],
+  portals:[portal('ixaocan_back',65,720,'ixtal_axiom_ruins',2700,730,'Tàn Tích Axiom'),portal('ixaocan_harbor',3110,720,'piltover_harbor',125,715,'Cảng Nhật Tiến',17)],
   spawns:[enemy('ixtal_axiom_sentinel',380,720,220,490),enemy('ixtal_earth_guard',830,650,600,1010),enemy('ixtal_water_weaver',1200,580,1100,1430),enemy('ixtal_axiom_sentinel',1760,675,1510,1900),enemy('ixtal_water_weaver',2280,545,2180,2370),enemy('boss_ixtal_axiarch',2740,720,2420,3060,200)],
  },
 };
 export const IXTAL_QUESTS:QuestDef[]=[
- {id:'q_ixtal_mistwood',title:'Dấu Vết Trong Màn Sương',description:'Vệt năng lượng trên đỉnh Targon dẫn xuống miền rừng Ixtal. Hạ 4 Thú Săn Màn Sương mở đường vào thung lũng.',regionHint:'Rừng Màn Sương',targetRegion:'ixtal_mistwood',targetEnemyKind:'ixtal_mist_stalker',targetCount:4,rewardGold:1400,rewardExp:950,unlocksRegion:'ixtal_elemental_valley'},
- {id:'q_ixtal_valley',title:'Nhịp Đập Của Đất',description:'Những linh thể canh dòng nguyên tố đang mất kiểm soát. Hạ 4 Vệ Linh Thạch Mộc để tới di tích Axiom.',regionHint:'Thung Lũng Nguyên Tố',targetRegion:'ixtal_elemental_valley',targetEnemyKind:'ixtal_earth_guard',targetCount:4,rewardGold:1700,rewardExp:1050,unlocksRegion:'ixtal_axiom_ruins'},
+ {id:'q_ixtal_mistwood',title:'Dấu Vết Trong Màn Sương',description:'Vệt năng lượng trên đỉnh Targon dẫn xuống miền rừng Ixtal. Hạ 4 Sói Hắc Ám mở đường vào thung lũng.',regionHint:'Rừng Màn Sương',targetRegion:'ixtal_mistwood',targetEnemyKind:'ixtal_mist_stalker',targetCount:4,rewardGold:1400,rewardExp:950,unlocksRegion:'ixtal_elemental_valley'},
+ {id:'q_ixtal_valley',title:'Nhịp Đập Của Đất',description:'Quái Đá (Krug) đang chặn các lối dọc thung lũng. Hạ 4 Quái Đá để tới di tích Axiom.',regionHint:'Thung Lũng Nguyên Tố',targetRegion:'ixtal_elemental_valley',targetEnemyKind:'ixtal_earth_guard',targetCount:4,rewardGold:1700,rewardExp:1050,unlocksRegion:'ixtal_axiom_ruins'},
  {id:IXTAL_AXIOM_QUEST,title:'Mạch Axiom',description:'Kích hoạt đúng thứ tự Đất → Nước → Gió. Nếu sai, mạch tắt và phải làm lại từ Đất. Ba trụ nằm ở các độ cao khác nhau.',regionHint:'Tàn Tích Axiom',targetRegion:'ixtal_axiom_ruins',targetCount:3,rewardGold:2000,rewardExp:1400,unlocksRegion:'ixtal_ixaocan'},
- {id:'q_ixtal_axiarch',title:'Trái Tim Thành Ixaocan',description:'Mạch nguyên tố dẫn đến vệ thần ở quảng trường. Né các loạt đạn nguyên tố và hạ Vệ Thần Axiom để kết thúc chương Ixtal.',regionHint:'Ixaocan',targetRegion:'ixtal_ixaocan',targetEnemyKind:'boss_ixtal_axiarch',targetCount:1,rewardGold:3300,rewardExp:2000},
+ {id:'q_ixtal_axiarch',title:'Trái Tim Thành Ixaocan',description:'Mạch nguyên tố dẫn đến quảng trường của Ixaocan, nơi Nữ Hoàng Nguyên Tố Qiyana thách đấu người lạ. Né những loạt phép nguyên tố và thắng cuộc thử thách.',regionHint:'Ixaocan',targetRegion:'ixtal_ixaocan',targetEnemyKind:'boss_ixtal_axiarch',targetCount:1,rewardGold:3300,rewardExp:2000,unlocksRegion:'piltover_harbor'},
 ];

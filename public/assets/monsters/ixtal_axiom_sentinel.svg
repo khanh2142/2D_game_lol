@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#c1d7a2"/><stop offset=".45" stop-color="#698e6b"/><stop offset="1" stop-color="#223f36"/></linearGradient><radialGradient id="core"><stop stop-color="#f9ffd6"/><stop offset=".42" stop-color="#a4ffe1"/><stop offset="1" stop-color="#238f75"/></radialGradient><linearGradient id="water" x2="1" y2="1"><stop stop-color="#b5fff4"/><stop offset="1" stop-color="#208788"/></linearGradient></defs><g stroke="#233c33" stroke-width="4" stroke-linejoin="round"><path d="M75 92L124 55 164 84 177 144 160 183 154 222 124 225 110 178 95 223 65 222 79 176 62 132Z" fill="url(#metal)"/><path d="M96 31L126 13 157 32 155 65 126 83 96 64Z" fill="#799d7a"/><path d="M106 43L145 43 139 53 113 53Z" fill="#efffc4"/><path d="M47 84L82 98 74 163 35 181 12 140 20 103Z" fill="#9eaf79"/><path d="M35 104L60 123 45 154 24 134Z" fill="url(#core)"/><path d="M173 106L207 110 226 139 201 151 180 140Z" fill="#658e70"/><path d="M201 141L218 68 233 44 235 99 219 151Z" fill="#adf6c8"/><path d="M112 100L144 112 131 147 103 128Z" fill="url(#core)"/><path d="M80 164L152 164" stroke="#e0d09b" stroke-width="7"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320"><title>Blue Sentinel — Summoner's Rift (fan sprite)</title>
+<defs>
+<linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b3c6c2"/><stop offset=".45" stop-color="#778988"/><stop offset="1" stop-color="#263f46"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b3c6c2"/><stop offset="1" stop-color="#778988" stop-opacity="0"/></radialGradient>
+</defs><g stroke="#263f46" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M103 213l-26 75 19 16 44-5 17-74m24-8l17 85 42-3 14-15-33-77" fill="#667d7b"/>
+<path d="M93 124l-64 14-19 51 28 74 40-3 25-72zM222 125l62 16 27 51-35 75-40-11-22-70z" fill="#87958e" stroke-width="6"/>
+<path d="M81 117l69-41 69 32 28 63-27 84-58 23-64-31-31-74z" fill="url(#a)" stroke-width="6"/>
+<path d="M111 55l53-25 45 27 7 42-30 41-49-3-34-38z" fill="#788d8d" stroke-width="5"/>
+<path d="M106 71l43-17 48 18-20 19-37-5-25 4z" fill="#4d656a"/>
+<path d="M124 83l20 5m29 0l19-5" stroke="#72f0ff" stroke-width="7"/>
+<path d="M107 143l50-28 54 25 14 48-20 46-50 13-43-30z" fill="#4c646a" stroke="#a0b8b3"/>
+<path d="M154 136l27 20 19 29-20 27-28 19-37-43 16-29z" fill="#4ba7c4" stroke="#1e687c" stroke-width="6"/>
+<path d="M154 142 171 161 180 184 158 216 135 189 141 161z" fill="#b3faff" stroke="none"/>
+<circle cx="156" cy="184" r="40" fill="url(#glow)" stroke="none" opacity=".65"/>
+<path d="M29 141l29-17 34 4 7 12-20 4-12 18-35 9-13-13zM226 128l40-6 26 17-24 21-31-1-12-17zM105 53l18-22 24 0-7 22-22 4z" fill="#567b54" stroke="#345d4e"/>
+<path d="M39 179l18 14-13 15 13 40m224-65l-24 17 14 17-12 38M112 271l-13 14m102-10 16 14" fill="none" stroke="#637c80"/>
+</g></svg>

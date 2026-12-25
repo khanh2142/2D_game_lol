@@ -50,7 +50,7 @@ export const ENEMY_UNIT_ORDER: EnemyKind[] = [
   'sand_sentinel',
   'sun_mage',
   'boss_azir',
-  'targon_bolor','targon_solar_guard','targon_moon_wisp','targon_star_construct','boss_targon_guardian','ixtal_mist_stalker','ixtal_earth_guard','ixtal_water_weaver','ixtal_axiom_sentinel','boss_ixtal_axiarch',
+  'targon_bolor','targon_solar_guard','targon_moon_wisp','targon_star_construct','boss_targon_guardian','ixtal_mist_stalker','ixtal_earth_guard','ixtal_water_weaver','ixtal_axiom_sentinel','boss_ixtal_axiarch','piltover_patrol_warden','piltover_assembly_bot','piltover_evolution_turret','piltover_plaza_guardian','boss_hextech_drake',
 ];
 
 export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'boss'|'monster'|'dummy';strip?:boolean}{
@@ -76,6 +76,7 @@ const REGION_OPTIONS: Array<{ id: RegionId; label: string }> = [
   { id: 'shurima_ruins', label: 'Shurima' },
   {id:'targon_rakkor',label:'Chân Núi Rakkor'},{id:'targon_solari',label:'Thánh Điện Solari'},{id:'targon_lunari',label:'Hẻm Trăng Lunari'},{id:'targon_summit',label:'Đỉnh Targon'},
   {id:'ixtal_mistwood',label:'Rừng Màn Sương'},{id:'ixtal_elemental_valley',label:'Thung Lũng Nguyên Tố'},{id:'ixtal_axiom_ruins',label:'Tàn Tích Axiom'},{id:'ixtal_ixaocan',label:'Ixaocan'},
+  {id:'piltover_harbor',label:'Cảng Nhật Tiến'},{id:'piltover_academy',label:'Đại Lộ Học Viện'},{id:'piltover_hextech',label:'Xưởng Hextech'},{id:'piltover_council',label:'Tháp Hội Đồng'},
 ];
 
 export const DevPanel: React.FC<DevPanelProps> = ({

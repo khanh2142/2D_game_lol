@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#c1d7a2"/><stop offset=".45" stop-color="#698e6b"/><stop offset="1" stop-color="#223f36"/></linearGradient><radialGradient id="core"><stop stop-color="#f9ffd6"/><stop offset=".42" stop-color="#a4ffe1"/><stop offset="1" stop-color="#238f75"/></radialGradient><linearGradient id="water" x2="1" y2="1"><stop stop-color="#b5fff4"/><stop offset="1" stop-color="#208788"/></linearGradient></defs><g stroke="#25392d" stroke-width="5" stroke-linejoin="round"><path d="M57 91L102 48 155 52 190 90 175 142 154 174 153 220 118 225 102 178 86 217 53 222 52 170 64 140Z" fill="url(#metal)"/><path d="M66 88L29 108 18 153 39 173 65 157 82 115Z M171 80L201 87 223 139 208 162 181 149 166 118Z" fill="#59794e"/><path d="M86 51L89 23 128 13 163 34 159 61 133 78 99 69Z" fill="#7e9970"/><path d="M98 43L151 40 137 53 111 54Z" fill="#ffdf91"/><path d="M118 88L144 114 119 144 94 114Z" fill="#e5bb67"/><path d="M59 78L82 60 79 84 98 69 94 93M151 169L181 158 171 186" stroke="#c9e18d" fill="none"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320"><title>Ancient Krug — Summoner's Rift (fan sprite)</title>
+<defs>
+<linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bea385"/><stop offset=".45" stop-color="#87715f"/><stop offset="1" stop-color="#3d3a3d"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".3" stop-color="#bea385"/><stop offset="1" stop-color="#87715f" stop-opacity="0"/></radialGradient>
+</defs><g stroke="#3d3a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M67 278l34-23 117-11 36 37-15 23H87z" fill="#695a54"/>
+<path d="M47 144l45-37 27 31 5 82-50 43-34-30-11-49zM221 139l50-13 31 56-18 65-51 18-24-38z" fill="#81786b"/>
+<path d="M99 98l60-31 72 30 25 68-25 85-61 30-70-30-33-73z" fill="url(#a)" stroke-width="6"/>
+<path d="M104 95l40-47 49-9 47 48-18 54-64 17-54-30z" fill="#a58f76" stroke-width="6"/>
+<path d="M132 91l40-13 39 12-13 14-39 9-29-8z" fill="#3c3b41"/>
+<path d="M145 94l12 4m28-2l12-5" stroke="#f4b86f" stroke-width="7"/>
+<path d="M128 156l32 9 38-14 32 29-7 53-50 24-43-20-17-40z" fill="#746658"/>
+<path d="M83 123l-24 34 13 51m167-62l35 4 17 38-12 42m-167-87 24-14 10-18m61 41 28 22-6 32m-63 20 20 8 23-14" stroke="#e6c69b" opacity=".55" fill="none"/>
+<path d="M169 47l-17 34 15 13 24-9 13-39m-29 185l-3-28 20-24" fill="none" stroke="#514a44" stroke-width="4"/>
+<path d="M40 177l42 8 24 22m142-18 48-7M100 271l37 11 18-13m51 1 35 12 17-12" fill="none" stroke="#544941"/>
+</g></svg>

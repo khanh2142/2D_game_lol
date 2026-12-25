@@ -1,3 +1,6 @@
+import {drawIxtalBrushes} from './campaign/ixtalBrush';
+import {drawIxtalVines} from './campaign/ixtalVines';
+import {drawPiltoverLift,drawPiltoverPower} from './campaign/piltoverRenderer';
 import {drawIxtalAxioms} from './campaign/ixtalRenderer';
 import {drawKennenRacer,drawRaceGate,drawRaceTrack} from './systems/kennenRaceRenderer';
 import {RACE_REGION,type KennenRace} from './systems/kennenRace';
@@ -150,6 +153,10 @@ export interface RenderWorldState {
   templeBellStep?: number;
   targonSigils?: readonly string[];
   ixtalAxiomStep?: number;
+  ixtalVineId?:string;
+  ixtalBrushHidden?:boolean;
+  piltoverPowerNodes?:string[];
+  piltoverLiftY?:number;
   shadowQuest?:{shadowClues?:string[];shadowQuestGuided?:boolean;shadowQuestCompleted?:boolean};
   shadowEncounter?:ShadowEncounter;
   kennenRace?:KennenRace;
@@ -279,6 +286,10 @@ export function renderGameWorld(
   if (region.id==='ionia_spirit_falls') drawSpiritFalls(ctx,world.cameraX,viewW,time);
   if(region.id==='targon_lunari')drawTargonSigils(ctx,world.targonSigils??[],time);
   if(region.id==='ixtal_axiom_ruins')drawIxtalAxioms(ctx,world.ixtalAxiomStep??0,time);
+  if(region.id.startsWith('ixtal_'))drawIxtalBrushes(ctx,region.id,time,false);
+  if(region.id.startsWith('ixtal_'))drawIxtalVines(ctx,region.id,world.player,world.ixtalVineId,time);
+  if(region.id==='piltover_academy')drawPiltoverLift(ctx,world.piltoverLiftY,time);
+  if(region.id==='piltover_hextech')drawPiltoverPower(ctx,world.piltoverPowerNodes,time);
   if(region.id==="ionia_village"&&world.raceGate)drawRaceGate(ctx,time);
   if(region.id===RACE_REGION)drawRaceTrack(ctx);
   if(world.shadowQuest)drawShadowQuestWorld(ctx,region.id,world.shadowQuest,time,world.shadowEncounter);
@@ -449,6 +460,7 @@ export function renderGameWorld(
     );
   }
 
+  if(world.ixtalBrushHidden){ctx.save();ctx.globalAlpha*=.42;}
   if (world.player.devAnimationOverride && world.player.devAnimationOverride !== 'auto' && world.player.hp > 0 && drawDevAnimation(ctx, world.champion ?? 'yasuo', world.player.devAnimationOverride,time,world.player)) {
     // Preview replaces the player render in the existing game canvas.
   } else if (world.champion === 'zed' && world.zed) {
@@ -469,6 +481,8 @@ export function renderGameWorld(
     drawYasuo(ctx, world.player, time);
   }
 
+  if(world.ixtalBrushHidden)ctx.restore();
+  if(region.id.startsWith('ixtal_'))drawIxtalBrushes(ctx,region.id,time,true);
   if((world.eclipseShield??0)>0&&world.player.hp>0)drawEclipseBarrier(ctx,world.player);
   if (playerDeckOffset) ctx.restore();
   if (region.id==='ionia_spirit_falls') drawSpiritFalls(ctx,world.cameraX,viewW,time,true);

@@ -20,6 +20,13 @@ export function canUseSecondJump(jumpsLeft: number, verticalVelocity: number): b
 }
 
 
+/** Down-drop is only legal through a one-way surface, never a solid floor. */
+export function canDropThroughPlayerFloor(ctx:GameEngineContext):boolean {
+  const p=ctx.player,foot=p.y+p.h;
+  const surfaces=REGIONS[ctx.save.currentRegion].platforms.filter(f=>Math.abs(f.y-foot)<2&&p.x+p.w>f.x+2&&p.x<f.x+f.w-2);
+  return surfaces.some(f=>f.oneWay)&&!surfaces.some(f=>!f.oneWay);
+}
+
 export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
   const p = ctx.player;
   const region = REGIONS[ctx.save.currentRegion];
@@ -57,7 +64,7 @@ export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
   const walkScale = dashDt > 0 ? 1 : getIreliaRMoveScale(ctx.slashArcs, p, p.x + p.w / 2, p.y + p.h, true);
   p.x = Math.max(12, Math.min(region.width - p.w - 12, p.x + p.vx * (dashDt || dt) * walkScale * poolDrag));
 
-  if (dashDt > 0 || region.id==='ionia_wind_temple' || region.id==='ionia_spirit_falls' || region.id==='ionia_border_gate') {
+  if (dashDt > 0 || region.id==='ionia_wind_temple' || region.id==='ionia_spirit_falls' || region.id==='ionia_border_gate' || (!region.resetOnFall&&region.platforms.some(f=>!f.oneWay&&f.y!==region.groundY))) {
     const intended = p.x;
     p.x = limitSkillTravelX(ctx,{x:prevX,y:p.y,w:p.w,h:p.h},intended);
     if (p.x !== intended) p.vx = 0;

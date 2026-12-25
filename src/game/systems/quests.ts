@@ -1,3 +1,5 @@
+import {nearbyIxtalVine,startIxtalVine} from '../campaign/ixtalVines';
+import {PILTOVER_REGIONS,PILTOVER_START_QUEST_INDEX,PILTOVER_POWER_QUEST,PILTOVER_NODES,isPiltoverRegion,nearbyPiltoverNode,cleanPiltoverNodes} from '../campaign/piltover';
 import {IXTAL_REGIONS,IXTAL_START_QUEST_INDEX,IXTAL_AXIOM_QUEST,IXTAL_AXIOMS,IXTAL_AXIOM_HINT,isIxtalRegion,nearbyIxtalAxiom,normalizeIxtalAxiomStep} from '../campaign/ixtal';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import {acceptKennenRace,racePrompt,tryRaceInteract,inRace,RACE_REGION} from './kennenRace';
@@ -313,7 +315,9 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
   if (!ctx.dev.isDevMode && isTargonRegion(portal.targetRegion) &&
       (ctx.save.questIndex<TARGON_START_QUEST_INDEX+TARGON_REGIONS.indexOf(portal.targetRegion)||!ctx.save.bossesDefeated.includes('boss_azir'))) return 'Hoàn thành chương trước để mở đường tới Targon';
   if(!ctx.dev.isDevMode&&isIxtalRegion(portal.targetRegion)&&
-     (ctx.save.questIndex<IXTAL_START_QUEST_INDEX+IXTAL_REGIONS.indexOf(portal.targetRegion)||!ctx.save.bossesDefeated.includes('boss_targon_guardian')))return 'Hạ Vệ Thần Ngân Hà và hoàn thành chương trước để tới Ixtal';
+     (ctx.save.questIndex<IXTAL_START_QUEST_INDEX+IXTAL_REGIONS.indexOf(portal.targetRegion)||!ctx.save.bossesDefeated.includes('boss_targon_guardian')))return 'Thắng Aurelion Sol và hoàn thành chương trước để tới Ixtal';
+  if(!ctx.dev.isDevMode&&isPiltoverRegion(portal.targetRegion)&&
+     (ctx.save.questIndex<PILTOVER_START_QUEST_INDEX+PILTOVER_REGIONS.indexOf(portal.targetRegion)||!ctx.save.bossesDefeated.includes('boss_ixtal_axiarch')))return 'Hoàn thành Ixtal để mở Piltover';
   if (portal.requiredQuestIndex !== undefined && ctx.save.questIndex < portal.requiredQuestIndex) {
     return 'Chưa hoàn thành nhiệm vụ';
   }
@@ -335,6 +339,8 @@ export function travelToRegion(ctx: GameEngineContext, regionId: RegionId): bool
      (ctx.save.questIndex<TARGON_START_QUEST_INDEX+TARGON_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_azir'))) return false;
   if(!ctx.dev.isDevMode&&isIxtalRegion(regionId)&&
      (ctx.save.questIndex<IXTAL_START_QUEST_INDEX+IXTAL_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_targon_guardian')))return false;
+  if(!ctx.dev.isDevMode&&isPiltoverRegion(regionId)&&
+     (ctx.save.questIndex<PILTOVER_START_QUEST_INDEX+PILTOVER_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_ixtal_axiarch')))return false;
   const current = ctx.save.currentRegion;
   const bossLock = getBossTravelLockReason(ctx);
   if (bossLock) {
@@ -522,6 +528,18 @@ export function tryInteract(ctx: GameEngineContext): void {
   if (ctx.fallsClimb) return;
   if (recoverDeathGold(ctx) || pickUpBagDrop(ctx)) return;
   if (!getNpcCombatLockReason(ctx) && (tryRaceInteract(ctx)||tryShadowInteract(ctx))) return;
+  const node=nearbyPiltoverNode(region.id,px,py);
+  if(node){
+    if(ctx.dev.isDevMode){ctx.showBanner(node.label+' · Xưởng Hextech');return;}
+    if(QUESTS[ctx.save.questIndex]?.id!==PILTOVER_POWER_QUEST)return;
+    const active=cleanPiltoverNodes(ctx.save.piltoverPowerNodes);
+    if(active.includes(node.id)){ctx.showBanner(node.label+' đã hoạt động.');return;}
+    ctx.save.piltoverPowerNodes=[...active,node.id];ctx.save.questKills=ctx.save.piltoverPowerNodes.length;
+    soundFX.playUiClick();
+    if(ctx.save.questKills===PILTOVER_NODES.length)completeCurrentQuest(ctx);
+    else ctx.showBanner(node.label+' · '+ctx.save.questKills+'/3');
+    ctx.persistSave();ctx.emitHud();return;
+  }
   const axiom=nearbyIxtalAxiom(region.id,px,py);
   if(axiom){
     if(ctx.dev.isDevMode){ctx.showBanner('Trụ '+axiom.label+' · '+IXTAL_AXIOM_HINT);return;}
@@ -551,6 +569,8 @@ export function tryInteract(ctx: GameEngineContext): void {
     else ctx.showBanner(sigil.label+' · '+ctx.save.questKills+'/3');
     ctx.persistSave();ctx.emitHud();return;
   }
+  const vine=nearbyIxtalVine(ctx);
+  if(vine&&startIxtalVine(ctx,vine)){soundFX.playUiClick();ctx.emitHud();return;}
   const rope=nearFallsRope(ctx);
   if (rope) {
     if (startFallsClimb(ctx,rope)) {soundFX.playUiClick();ctx.emitHud();}
@@ -670,12 +690,18 @@ export function getNearbyInteraction(
   if (ctx.fallsClimb) return {prompt:null,npcId:null};
   const secretPrompt=racePrompt(ctx)??shadowPrompt(ctx);
   if(secretPrompt&&!getNpcCombatLockReason(ctx))return {prompt:secretPrompt,npcId:null};
+  const node=nearbyPiltoverNode(region.id,px,py);
+  if(node&&(ctx.dev.isDevMode||QUESTS[ctx.save.questIndex]?.id===PILTOVER_POWER_QUEST))
+    return {prompt:'[F] '+node.label+(cleanPiltoverNodes(ctx.save.piltoverPowerNodes).includes(node.id)?' · Đã bật':' · Khởi động'),npcId:null};
   const axiom=nearbyIxtalAxiom(region.id,px,py);
   if(axiom&&(ctx.dev.isDevMode||QUESTS[ctx.save.questIndex]?.id===IXTAL_AXIOM_QUEST))
     return {prompt:'[F] Trụ '+axiom.label+' · '+IXTAL_AXIOM_HINT,npcId:null};
   const sigil=nearbyTargonSigil(region.id,px,py);
   if(sigil&&(ctx.dev.isDevMode||QUESTS[ctx.save.questIndex]?.id===TARGON_SIGIL_QUEST)&&!cleanTargonSigils(ctx.save.targonSigils).includes(sigil.id))return {prompt:'[F] Đánh thức '+sigil.label,npcId:null};
+  const vine=nearbyIxtalVine(ctx);
+  if(vine)return {prompt:'[F] Đu dây leo',npcId:null};
   const rope=nearFallsRope(ctx);
+  if(rope&&region.id==='piltover_academy')return {prompt:rope==='up'?'[F] Thang nâng lên mái':'[F] Thang nâng xuống phố',npcId:null};
   if (rope) return {prompt:rope==='up'?'[F] Bám dây lên đỉnh thác':'[F] Bám dây xuống chân thác',npcId:null};
   if (nearFallsMarker(ctx)) return {prompt:'[F] Kiểm tra mốc đường bên kia thác',npcId:null};
   const bell=nearbyTempleBell(ctx);

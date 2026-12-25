@@ -31,6 +31,10 @@ export const CAMPAIGN_SCENES: Partial<Record<RegionId, Scene>> = {
   ixtal_elemental_valley:{alpha:.96,framing:.25,rate:.22,fallback:'/assets/terrain/ixtal/ixtal_elemental_valley.svg',cap:'#8a967b',light:'#d4e2b0',layer:'#398881',face:'#42716a',shadow:'#213f46',trim:'#9dae74',accent:'#81efe1',mist:'85,156,148'},
   ixtal_axiom_ruins:{alpha:.96,framing:.25,rate:.22,fallback:'/assets/terrain/ixtal/ixtal_axiom_ruins.svg',cap:'#847a57',light:'#d2c68e',layer:'#526750',face:'#485748',shadow:'#27352f',trim:'#aa9b58',accent:'#f7d480',mist:'109,140,105'},
   ixtal_ixaocan:{alpha:.96,framing:.25,rate:.22,fallback:'/assets/terrain/ixtal/ixtal_ixaocan.svg',cap:'#8b9671',light:'#d8dcb8',layer:'#658b80',face:'#44695d',shadow:'#213a3a',trim:'#b6ab67',accent:'#a0ffdb',mist:'97,151,141'},
+  piltover_harbor:{alpha:.98,framing:.24,rate:.24,fallback:'/assets/terrain/piltover/piltover_harbor.svg',cap:'#8b9aaa',light:'#d2e2df',layer:'#64778a',face:'#526372',shadow:'#273f50',trim:'#c0a36c',accent:'#8ee9f0',mist:'111,156,170'},
+  piltover_academy:{alpha:.98,framing:.24,rate:.24,fallback:'/assets/terrain/piltover/piltover_academy.svg',cap:'#b39c78',light:'#f7e5b8',layer:'#7f8a91',face:'#686e76',shadow:'#354459',trim:'#bf9b59',accent:'#9bdfff',mist:'151,176,188'},
+  piltover_hextech:{alpha:.98,framing:.24,rate:.24,fallback:'/assets/terrain/piltover/piltover_hextech.svg',cap:'#736f6e',light:'#b4c6c7',layer:'#3d5964',face:'#394550',shadow:'#172c40',trim:'#b48552',accent:'#7bf0ff',mist:'84,137,161'},
+  piltover_council:{alpha:.98,framing:.24,rate:.24,fallback:'/assets/terrain/piltover/piltover_council.svg',cap:'#b7b3a4',light:'#e7e8d9',layer:'#6e8296',face:'#4e6377',shadow:'#263f58',trim:'#c1a06b',accent:'#9cebff',mist:'113,159,192'},
 };
 
 function inView(x: number, cameraX: number, width: number) {
@@ -63,7 +67,7 @@ export function drawCampaignSetDressing(
   if (!p) return;
   for (let index = 1; index <= 5; index++) {
     const x = region.width * (index / 6) - 24;
-    const y = (region.id==='ionia_wind_temple'||region.id==='ionia_spirit_falls'||region.id==='ionia_border_gate'||region.id.startsWith('targon_')||region.id.startsWith('ixtal_')) ? (region.platforms.find(p=>!p.oneWay && x>=p.x && x<p.x+p.w)?.y??region.groundY) : region.groundY;
+    const y = (region.id==='ionia_wind_temple'||region.id==='ionia_spirit_falls'||region.id==='ionia_border_gate'||region.id.startsWith('targon_')||region.id.startsWith('ixtal_')||region.id.startsWith('piltover_')) ? (region.platforms.find(p=>!p.oneWay && x>=p.x && x<p.x+p.w)?.y??region.groundY) : region.groundY;
     if (!inView(x, cameraX, vw) || region.portals.some((portal) => Math.abs(x - portal.x) < 115)
       || region.npcs.some((npc) => Math.abs(x - npc.x) < 105)) continue;
     ctx.save();

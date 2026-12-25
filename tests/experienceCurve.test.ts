@@ -38,7 +38,8 @@ test('new EXP budget reaches every next gate with one normal clear for Yasuo and
   ['noxus_bastion',[6,7],'shurima_ruins'],['shurima_ruins',[8],'targon_rakkor'],
   ['targon_rakkor',[9],'targon_solari'],['targon_solari',[10],'targon_lunari'],
   ['targon_lunari',[11],'targon_summit'],['targon_summit',[12],'ixtal_mistwood'],
-  ['ixtal_mistwood',[13],'ixtal_elemental_valley'],['ixtal_elemental_valley',[14],'ixtal_axiom_ruins'],['ixtal_axiom_ruins',[15],'ixtal_ixaocan'],['ixtal_ixaocan',[16],null],
+  ['ixtal_mistwood',[13],'ixtal_elemental_valley'],['ixtal_elemental_valley',[14],'ixtal_axiom_ruins'],['ixtal_axiom_ruins',[15],'ixtal_ixaocan'],['ixtal_ixaocan',[16],'piltover_harbor'],
+  ['piltover_harbor',[17],'piltover_academy'],['piltover_academy',[18],'piltover_hextech'],['piltover_hextech',[19],'piltover_council'],['piltover_council',[20],null],
  ] as const;
  for(const transformed of [false,true]){
   let level=3,exp=0;
@@ -48,7 +49,7 @@ test('new EXP budget reaches every next gate with one normal clear for Yasuo and
    while(exp>=getExpToNext(level,transformed)){exp-=getExpToNext(level,transformed);level++;}
    if(next)assert.ok(level>=REGION_MIN_LEVEL[next],region+' full clear Lv'+level+' below '+REGION_MIN_LEVEL[next]);
   }
-  assert.ok(level>=95&&level<=105);
+  assert.ok(level>=112&&level<=135);
  }
 });
 
