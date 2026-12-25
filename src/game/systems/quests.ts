@@ -560,7 +560,7 @@ export function tryInteract(ctx: GameEngineContext): void {
   }
 
   if (ctx.fallsClimb) return;
-  if (recoverDeathGold(ctx) || pickUpBagDrop(ctx) || tryInteractWorldEvent(ctx)) return;
+  if (recoverDeathGold(ctx) || pickUpBagDrop(ctx)) return;
   if (!getNpcCombatLockReason(ctx) && (tryRaceInteract(ctx)||tryShadowInteract(ctx))) return;
   const valve=nearbyZaunValve(region.id,px,py);
   if(valve){
@@ -713,6 +713,8 @@ export function tryInteract(ctx: GameEngineContext): void {
       return;
     }
   }
+
+  tryInteractWorldEvent(ctx);
 }
 
 export function getNearbyInteraction(
@@ -734,8 +736,6 @@ export function getNearbyInteraction(
   if (bagDrop) return {prompt:`[F] Nhặt ${BAG_ITEM_LABELS[bagDrop.item]}`,npcId:null};
 
   if (ctx.fallsClimb) return {prompt:null,npcId:null};
-  const worldEventPrompt = getNearbyWorldEventPrompt(ctx);
-  if (worldEventPrompt && !getNpcCombatLockReason(ctx)) return { prompt: worldEventPrompt, npcId: null };
   const secretPrompt=racePrompt(ctx)??shadowPrompt(ctx);
   if(secretPrompt&&!getNpcCombatLockReason(ctx))return {prompt:secretPrompt,npcId:null};
   const valve=nearbyZaunValve(region.id,px,py);
@@ -781,6 +781,9 @@ export function getNearbyInteraction(
       };
     }
   }
+
+  const worldEventPrompt = getNearbyWorldEventPrompt(ctx);
+  if (worldEventPrompt && !getNpcCombatLockReason(ctx)) return { prompt: worldEventPrompt, npcId: null };
 
   return { prompt: null, npcId: null };
 }
