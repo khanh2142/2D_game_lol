@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.13
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🟠 **Sửa lỗi** | Áo Choàng Gai / Giáp Gai | Khi mang cả hai, HUD player và bot chỉ hiện Giáp Gai; Vết Thương Sâu giữ một hiệu ứng 40%. Ba lô và bảng thông tin vẫn hiển thị cả hai món. |
+
 ## 25/12/2026 · v0.5.12
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

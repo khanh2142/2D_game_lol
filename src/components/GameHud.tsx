@@ -30,6 +30,10 @@ import { MobileMovePad, useShowTouchControls, WildRiftCombatCluster } from './Mo
 
 const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['jaksho','unendingDespair','bamisCinder','sunfireAegis','deadMansPlate','brambleVest','thornmail','doran','doranRing','doranHelmet','scythe','darkSeal','mejai','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
 export const hasStatusEffect=(id:IoniaGear)=>STATUS_EFFECT_ITEMS.has(id);
+/** Lower-tier copies with the same passive remain equipped but do not duplicate HUD status. */
+export function statusEffectGearIds(ids:readonly IoniaGear[]):IoniaGear[]{
+ return ids.filter(id=>hasStatusEffect(id)&&!(id==='bamisCinder'&&ids.includes('sunfireAegis'))&&!(id==='brambleVest'&&ids.includes('thornmail')));
+}
 const NPC_PROMPT_BUTTON = "pointer-events-auto min-h-11 border border-amber-400/80 bg-[#090f1c]/95 px-4 py-2 text-center text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20 cursor-pointer";
 const YASUO_Q3_ICON = '/assets/aistudio/image_748dc827.png';
 const YONE_Q3_ICON = `${YONE_ASSETS}/q3.png`;
@@ -80,8 +84,8 @@ export const GameHud: React.FC<GameHudProps> = ({
   const expPct = Math.max(0, Math.min(100, (hud.exp / Math.max(1, hud.expToNext)) * 100));
   const statusTimer = hud.yoneRecallTimer ?? hud.yoneSpiritTimer;
   const activeBoss = hud.activeBoss;
-  const playerGear = equippedGearIds(hud.ioniaGear).filter(id=>hasStatusEffect(id)&&!(id==='bamisCinder'&&hud.ioniaGear?.sunfireAegis));
-  const enemyGear=(activeBoss?.devGear??[]).filter(id=>hasStatusEffect(id)&&!(id==='bamisCinder'&&activeBoss?.devGear?.includes('sunfireAegis')));
+  const playerGear = statusEffectGearIds(equippedGearIds(hud.ioniaGear));
+  const enemyGear=statusEffectGearIds(activeBoss?.devGear??[]);
   const showTouchControls = useShowTouchControls();
   const pendingQuests=buildQuestJournal(hud).pending.length;
 

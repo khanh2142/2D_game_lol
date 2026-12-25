@@ -202,7 +202,7 @@ Ba lô Dev tối đa 4 trang × 64 ô (256 ô); Campaign giữ 2 trang × 64 ô.
 - Darius E chốt hướng tại lúc tung, quét hitbox qua đường kéo trong 0,35 giây; bậc một chiều cho phép đi xuyên xuống, vật cản đặc chặn kéo. Sau khi kéo xong, choáng 0,4 giây (có áp dụng kháng khống chế). Không gây sát thương.
 
 ### Xem đối thủ
-Chạm/click avatar tướng hoặc boss trên HUD để mở bảng chỉ xem gồm HP/tài nguyên, chỉ số từ thực thể, kỹ năng/hồi chiêu hiện có và tất cả ô trang bị đang đeo (ô giày riêng). Bảng dùng cách tạm dừng như ba lô và đóng khi mục tiêu không còn tương ứng. HUD chỉ hiện trang bị có nội tại/hiệu ứng thực tế, không liệt kê món chỉ cộng chỉ số; ba lô và bảng đối thủ vẫn hiện đủ trang bị.
+Chạm/click avatar tướng hoặc boss trên HUD để mở bảng chỉ xem gồm HP/tài nguyên, chỉ số từ thực thể, kỹ năng/hồi chiêu hiện có và tất cả ô trang bị đang đeo (ô giày riêng). Bảng dùng cách tạm dừng như ba lô và đóng khi mục tiêu không còn tương ứng. HUD chỉ hiện trang bị có nội tại/hiệu ứng thực tế, không liệt kê món chỉ cộng chỉ số; khi đeo cả Giáp Gai và Áo Choàng Gai thì chỉ hiện Giáp Gai, tương tự Khiên Thái Dương với Bami. Ba lô và bảng đối thủ vẫn hiện đủ trang bị.
 
 ### Vết Thương Sâu và phản sát thương
 Áo Choàng Gai (+30 giáp) và Giáp Gai (+200 HP/+85 giáp) áp Vết Thương Sâu lên kẻ gây sát thương trúng, giảm 40% hồi HP từ mọi nguồn hồi chiến đấu (bình máu, hút máu toàn phần, kỹ năng chữa trị và hồi từ trang bị). Tướng/boss 3 giây, quái 1,5 giây; làm mới, không cộng dồn; đòn bị chặn hoàn toàn và sát thương môi trường không kích hoạt. Không giảm khiên, hồi đầy khi hồi sinh/đổi map. Giáp Gai phản 20 + 10% giáp cộng thêm sát thương phép sau kháng phép; không chí mạng, không hút máu hoặc kích hoạt phản đòn lặp lại.

@@ -10,7 +10,7 @@ import {botGearDefense,botMoveSpeed,botCrowdControlScale,botJumpSpeedScale,botSk
 import {ioniaGearBonus,equippedGearCount} from '../src/game/systems/ioniaGear';
 import {updateChampionBot} from '../src/game/champions/championBotRunner';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
-import {GameHud} from '../src/components/GameHud';
+import {GameHud,statusEffectGearIds} from '../src/components/GameHud';
 import {DevPanel,devEnemyAvatar,ENEMY_UNIT_ORDER} from '../src/components/DevPanel';
 import {existsSync,readFileSync} from 'node:fs';
 import {IONIA_GEAR,gearCount,equippedGearIds,IONIA_GEAR_IDS,isStackableGear,ownedGearCount} from '../src/game/systems/ioniaGear';
@@ -203,4 +203,17 @@ test('Vow status appears only with pending debt, including unequipped player and
  e.bot.devGear.gear={};e.vowDebt=[{amount:45,nextIn:1,ticks:3,source:{name:'Yasuo'}}];
  html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
  assert.match(html,/data-vow-debt-status/);assert.match(html,/Còn 30 sát thương/);assert.match(html,/Còn 45 sát thương/);
+}));
+
+test('Thornmail hides its lower bramble status for player and bot without deleting either item',()=>withEngine((eng,s)=>{
+ const e=spawn(eng,s,'shen');s.save.ioniaGear={brambleVest:true,thornmail:true};e.bot.devGear.gear={brambleVest:true,thornmail:true};
+ const hud=buildHudSnapshot(s);
+ assert.equal(equippedGearIds(hud.ioniaGear).filter(id=>id==='thornmail'||id==='brambleVest').length,2);
+ assert.equal(hud.activeBoss!.devGear!.filter(id=>id==='thornmail'||id==='brambleVest').length,2);
+ assert.deepEqual(statusEffectGearIds(['brambleVest']),['brambleVest']);
+ assert.deepEqual(statusEffectGearIds(['brambleVest','thornmail','bamisCinder','sunfireAegis']),['thornmail','sunfireAegis']);
+ const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));
+ assert.doesNotMatch(html,/data-equipped-status-item="brambleVest"/);assert.match(html,/data-equipped-status-item="thornmail"/);
+ const panel=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'OPPONENT_STATS'} as any));
+ assert.match(panel,/data-opponent-gear="brambleVest"/);assert.match(panel,/data-opponent-gear="thornmail"/);
 }));
