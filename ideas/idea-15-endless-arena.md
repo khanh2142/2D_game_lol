@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-15` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/endless-arena` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/dau-truong-sinh-ton` (tách thẳng từ `main`) |
 | **Ưu tiên** | Trung bình |
 | **Độ khó ghép** | Trung bình |
 | **Ảnh hưởng save Campaign** | Không (lưu `yasuo-game:endless-records`) |
@@ -19,7 +19,7 @@ Chế độ giải trí ngắn 5–10 phút để cày đợt cao nhất theo t�
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy xây dựng chế độ "Đấu Trường Sinh Tồn" (Endless Wave Survival) trên nhánh riêng `feat/endless-arena` tách từ `main`, tách biệt khỏi save Campaign.
+Hãy xây dựng chế độ "Đấu Trường Sinh Tồn" (Endless Wave Survival) trên nhánh riêng `feat/dau-truong-sinh-ton` tách từ `main`, tách biệt khỏi save Campaign.
 
 Yêu cầu:
 1. Chọn 1 trong 6 tướng vào 1 đấu trường duy nhất; quái ra theo đợt vô tận (mỗi đợt tăng dần HP/sát thương, mỗi 5 đợt xuất hiện 1 mini-boss).
@@ -29,6 +29,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/endless-arena` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/dau-truong-sinh-ton` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

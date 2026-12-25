@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-10` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/ghost-replay` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/bong-ma-ky-luc` (tách thẳng từ `main`) |
 | **Ưu tiên** | Cao |
 | **Độ khó ghép** | Trung bình |
 | **Ảnh hưởng save Campaign** | Không (lưu nén < 20 KB vào `yasuo-game:ghost-replay`) |
@@ -19,7 +19,7 @@ Biến đường đua Kennen (và về sau Boss Rush) thành cuộc đua phá k�
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy thêm tính năng "Bóng Ma Kỷ Lục" (Ghost Replay) trên nhánh riêng `feat/ghost-replay` tách từ `main`.
+Hãy thêm tính năng "Bóng Ma Kỷ Lục" (Ghost Replay) trên nhánh riêng `feat/bong-ma-ky-luc` tách từ `main`.
 
 Yêu cầu:
 1. Ghi lại vị trí `(t, x, y, facing)` lấy mẫu 15 Hz trong suốt lượt Đua Kennen (`ionia_kennen_race`).
@@ -29,6 +29,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/ghost-replay` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/bong-ma-ky-luc` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

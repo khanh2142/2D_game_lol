@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-12` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/item-loadouts` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/bo-trang-bi-luu-san` (tách thẳng từ `main`) |
 | **Ưu tiên** | Trung bình |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (lưu `yasuo-game:build-presets`) |
@@ -19,7 +19,7 @@ Cắt giảm thao tác chọn đồ lặp lại ở Shop & Luyện Tập.
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy thêm "Bộ Trang Bị Lưu Sẵn" (Build Presets) và xem trước chênh lệch chỉ số trên nhánh riêng `feat/item-loadouts` tách từ `main`.
+Hãy thêm "Bộ Trang Bị Lưu Sẵn" (Build Presets) và xem trước chênh lệch chỉ số trên nhánh riêng `feat/bo-trang-bi-luu-san` tách từ `main`.
 
 Yêu cầu:
 1. Cho phép lưu tối đa 3 bộ đồ đặt tên riêng cho từng tướng vào `localStorage` (`yasuo-game:build-presets`), dùng nhanh trong màn Luyện Tập.
@@ -28,6 +28,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/item-loadouts` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/bo-trang-bi-luu-san` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

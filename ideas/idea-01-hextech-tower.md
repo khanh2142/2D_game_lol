@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-01` |
 | **Trạng thái** | Đã code xong & đẩy nhánh riêng |
-| **Nhánh GitHub** | [`feat/hextech-tower`](https://github.com/khanh2142/2D_game_lol/tree/feat/hextech-tower) (`1795723`, tách từ `main` @ `73ab3d4`) |
+| **Nhánh GitHub** | [`feat/thap-hextech`](https://github.com/khanh2142/2D_game_lol/tree/feat/thap-hextech) (`1795723`, tách từ `main` @ `73ab3d4`) |
 | **Ưu tiên** | Cao (#1) |
 | **Độ khó ghép** | Trung bình |
 | **Ảnh hưởng save Campaign** | Không (tách riêng, khôi phục save Campaign khi thoát) |
@@ -21,7 +21,7 @@ Tạo vòng lặp chơi lại kiểu *Hades × LMHT Arena* từ chính 6 tướn
 ## Kiểm thử & Build
 - `tests/hextechTower.test.ts` 3/3 pass · `npm run lint` exit 0 · Browser QA mobile `390×844` & desktop `1280×720` pass
 
-## Danh sách file thay đổi (`main..feat/hextech-tower`)
+## Danh sách file thay đổi (`main..feat/thap-hextech`)
 - `src/App.tsx`
 - `src/components/GameHud.tsx`
 - `src/components/HextechTowerModal.tsx`
@@ -40,12 +40,12 @@ Tạo vòng lặp chơi lại kiểu *Hades × LMHT Arena* từ chính 6 tướn
 ```bash
 # Xem thử riêng nhánh này
 git fetch origin
-git checkout feat/hextech-tower
+git checkout feat/thap-hextech
 
 # Merge vào main nếu phù hợp
 git checkout main
-git merge --no-ff feat/hextech-tower
+git merge --no-ff feat/thap-hextech
 
 # Xóa nhánh trên GitHub nếu không dùng
-git push origin --delete feat/hextech-tower
+git push origin --delete feat/thap-hextech
 ```

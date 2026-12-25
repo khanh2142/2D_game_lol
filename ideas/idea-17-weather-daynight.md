@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-17` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/weather-daynight` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/thoi-tiet-dong` (tách thẳng từ `main`) |
 | **Ưu tiên** | Thấp–Trung bình |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (không thêm asset vào `public/`, có công tắc tắt) |
@@ -18,7 +18,7 @@ Nâng chất điện ảnh của 12 vùng đất bằng hạt thời tiết canv
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy thêm hệ thống "Thời Tiết Động & Sắc Độ Ánh Sáng" trên nhánh riêng `feat/weather-daynight` tách từ `main`.
+Hãy thêm hệ thống "Thời Tiết Động & Sắc Độ Ánh Sáng" trên nhánh riêng `feat/thoi-tiet-dong` tách từ `main`.
 
 Yêu cầu:
 1. Tạo renderer phụ `src/game/systems/weatherEffects.ts` vẽ hạt thời tiết nhẹ theo từng vùng (mưa chéo ở Bilgewater/Quần Đảo Bóng Đêm, tuyết rơi ở Freljord, tro bụi ở Noxus, hoa anh đào gió nhẹ ở Ionia, sấm chớp mờ ở Hư Không).
@@ -27,6 +27,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/weather-daynight` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/thoi-tiet-dong` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

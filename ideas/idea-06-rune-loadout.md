@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-06` |
 | **Trạng thái** | Đã code xong & đẩy nhánh riêng |
-| **Nhánh GitHub** | [`feat/rune-loadout`](https://github.com/khanh2142/2D_game_lol/tree/feat/rune-loadout) (`f65d16f`, tách từ `main` @ `73ab3d4`) |
+| **Nhánh GitHub** | [`feat/bang-ngoc`](https://github.com/khanh2142/2D_game_lol/tree/feat/bang-ngoc) (`f65d16f`, tách từ `main` @ `73ab3d4`) |
 | **Ưu tiên** | Trung bình (#6) |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (mặc định `none` để giữ cân bằng gốc, lưu riêng `yasuo-game:keystone-rune`) |
@@ -20,7 +20,7 @@ Cho phép cá nhân hóa lối chơi cho từng tướng bằng 1 ngọc chủ �
 ## Kiểm thử & Build
 - `tests/runeLoadout.test.ts` 3/3 pass · `lint` 0 · `build` `index` `429.82 kB` (0 warning, `RuneLoadoutModal` `2.39 kB`)
 
-## Danh sách file thay đổi (`main..feat/rune-loadout`)
+## Danh sách file thay đổi (`main..feat/bang-ngoc`)
 - `src/App.tsx`
 - `src/components/GameHud.tsx`
 - `src/components/RuneLoadoutModal.tsx`
@@ -38,12 +38,12 @@ Cho phép cá nhân hóa lối chơi cho từng tướng bằng 1 ngọc chủ �
 ```bash
 # Xem thử riêng nhánh này
 git fetch origin
-git checkout feat/rune-loadout
+git checkout feat/bang-ngoc
 
 # Merge vào main nếu phù hợp
 git checkout main
-git merge --no-ff feat/rune-loadout
+git merge --no-ff feat/bang-ngoc
 
 # Xóa nhánh trên GitHub nếu không dùng
-git push origin --delete feat/rune-loadout
+git push origin --delete feat/bang-ngoc
 ```

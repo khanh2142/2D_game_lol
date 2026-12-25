@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-05` |
 | **Trạng thái** | Đã code xong & đẩy nhánh riêng |
-| **Nhánh GitHub** | [`feat/boss-rush`](https://github.com/khanh2142/2D_game_lol/tree/feat/boss-rush) (`c151ed4`, tách từ `main` @ `73ab3d4`) |
+| **Nhánh GitHub** | [`feat/dau-truong-boss`](https://github.com/khanh2142/2D_game_lol/tree/feat/dau-truong-boss) (`c151ed4`, tách từ `main` @ `73ab3d4`) |
 | **Ưu tiên** | Cao (#5) |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (tách riêng, khôi phục save Campaign khi thoát) |
@@ -21,7 +21,7 @@ Tạo chế độ đấu boss liên hoàn tốc độ cao để so trình và c�
 ## Kiểm thử & Build
 - `tests/bossRush.test.ts` 3/3 pass · `lint` 0 · `build` `index` `428.63 kB` · Browser QA pass (`52.5px` clearance dưới thẻ Boss)
 
-## Danh sách file thay đổi (`main..feat/boss-rush`)
+## Danh sách file thay đổi (`main..feat/dau-truong-boss`)
 - `src/App.tsx`
 - `src/components/BossRushModal.tsx`
 - `src/components/GameHud.tsx`
@@ -39,12 +39,12 @@ Tạo chế độ đấu boss liên hoàn tốc độ cao để so trình và c�
 ```bash
 # Xem thử riêng nhánh này
 git fetch origin
-git checkout feat/boss-rush
+git checkout feat/dau-truong-boss
 
 # Merge vào main nếu phù hợp
 git checkout main
-git merge --no-ff feat/boss-rush
+git merge --no-ff feat/dau-truong-boss
 
 # Xóa nhánh trên GitHub nếu không dùng
-git push origin --delete feat/boss-rush
+git push origin --delete feat/dau-truong-boss
 ```

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-19` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/accessibility-clarity` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/tro-nang-hien-thi` (tách thẳng từ `main`) |
 | **Ưu tiên** | Thấp–Trung bình |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (lưu `yasuo-game:accessibility`, mặc định giữ nguyên gốc) |
@@ -18,7 +18,7 @@ Giúp giao tranh dễ đọc trên màn hình nhỏ và thân thiện với ngư
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy thêm mục "Trợ Năng & Hiển Thị" trong Cài đặt trên nhánh riêng `feat/accessibility-clarity` tách từ `main`.
+Hãy thêm mục "Trợ Năng & Hiển Thị" trong Cài đặt trên nhánh riêng `feat/tro-nang-hien-thi` tách từ `main`.
 
 Yêu cầu:
 1. Bảng màu thân thiện mù màu (Mặc định / Deuteranopia / Protanopia / Tương phản cao) áp dụng cho thanh máu ta/địch và vùng báo nguy hiểm (telegraph).
@@ -28,6 +28,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/accessibility-clarity` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/tro-nang-hien-thi` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

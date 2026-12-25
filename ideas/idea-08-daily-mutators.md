@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-08` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/daily-mutators` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/bien-so-thu-thach` (tách thẳng từ `main`) |
 | **Ưu tiên** | Cao |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (mặc định tắt, lưu `yasuo-game:mutators`) |
@@ -19,7 +19,7 @@ Tăng gấp đôi độ chơi lại cho các chế độ đánh boss/tháp chỉ
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy thêm hệ thống "Biến Số Thử Thách" (Mutators) trên nhánh riêng `feat/daily-mutators` tách từ `main`.
+Hãy thêm hệ thống "Biến Số Thử Thách" (Mutators) trên nhánh riêng `feat/bien-so-thu-thach` tách từ `main`.
 
 Yêu cầu:
 1. Tạo module thuần `src/game/systems/mutators.ts` gồm 5 biến số bật/tắt (mặc định tắt để giữ nguyên cân bằng gốc):
@@ -34,6 +34,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/daily-mutators` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/bien-so-thu-thach` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

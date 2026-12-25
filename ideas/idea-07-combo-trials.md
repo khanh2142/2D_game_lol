@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-07` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/combo-trials` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/thu-thach-combo` (tách thẳng từ `main`) |
 | **Ưu tiên** | Cao |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (lưu `yasuo-game:combo-trials`) |
@@ -19,7 +19,7 @@ Giúp người chơi làm quen cơ chế riêng của 6 tướng nhanh hơn nhi�
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy xây dựng chế độ "Thử Thách Combo" (Combo Trials) trên nhánh riêng `feat/combo-trials` tách từ `main`, hoàn toàn tách biệt với save Campaign.
+Hãy xây dựng chế độ "Thử Thách Combo" (Combo Trials) trên nhánh riêng `feat/thu-thach-combo` tách từ `main`, hoàn toàn tách biệt với save Campaign.
 
 Yêu cầu:
 1. Mỗi tướng trong 6 tướng (Yasuo, Yone, Zed, Karma, Shen, Irelia) có 4 bài combo chuẩn từ cơ bản đến nâng cao (ví dụ: Yasuo E→Q→Q3→R, Zed W→E→Q→R→AA, Irelia E→Q→R→Q→Q, Shen E→Q→3AA, Karma R+Q→W→E, Yone E→Q3→R→W→E2).
@@ -29,6 +29,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/combo-trials` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/thu-thach-combo` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

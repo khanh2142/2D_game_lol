@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-11` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/champion-mastery` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/thong-thao-tuong` (tách thẳng từ `main`) |
 | **Ưu tiên** | Trung bình |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (lưu `yasuo-game:mastery`) |
@@ -19,7 +19,7 @@ Tạo gắn bó cá nhân với tướng tủ đúng chất LMHT bằng huy hi�
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy xây dựng hệ thống "Thông Thạo Tướng" (Cấp 1–7) trên nhánh riêng `feat/champion-mastery` tách từ `main`.
+Hãy xây dựng hệ thống "Thông Thạo Tướng" (Cấp 1–7) trên nhánh riêng `feat/thong-thao-tuong` tách từ `main`.
 
 Yêu cầu:
 1. Tích lũy điểm thông thạo riêng cho từng tướng trong 6 tướng (lưu `localStorage` `yasuo-game:mastery`) dựa trên số quái/boss hạ gục và trận thắng Luyện tập/Campaign.
@@ -29,6 +29,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/champion-mastery` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/thong-thao-tuong` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

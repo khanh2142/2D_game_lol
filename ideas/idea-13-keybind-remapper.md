@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-13` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/keybind-remapper` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/tuy-chinh-phim-tat` (tách thẳng từ `main`) |
 | **Ưu tiên** | Cao (PC & Mobile) |
 | **Độ khó ghép** | Trung bình |
 | **Ảnh hưởng save Campaign** | Không (lưu `yasuo-game:keybinds`, mặc định khớp 100% phím gốc) |
@@ -18,7 +18,7 @@ Tối ưu cảm giác điều khiển cá nhân trên cả bàn phím và màn h
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy thêm trình "Tùy Chỉnh Phím & Nút Cảm Ứng" trên nhánh riêng `feat/keybind-remapper` tách từ `main`.
+Hãy thêm trình "Tùy Chỉnh Phím & Nút Cảm Ứng" trên nhánh riêng `feat/tuy-chinh-phim-tat` tách từ `main`.
 
 Yêu cầu:
 1. Tab mới "Phím & Bố cục" trong Cài đặt cho phép đổi phím bàn phím (`Q`, `W`, `E`, `R`, `A`, `F`, `Space`, `1`, `2`), tự cảnh báo nếu bị trùng phím, và có nút "Khôi phục mặc định".
@@ -28,6 +28,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/keybind-remapper` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/tuy-chinh-phim-tat` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-02` |
 | **Trạng thái** | Đã code xong & đẩy nhánh riêng |
-| **Nhánh GitHub** | [`feat/combat-feel`](https://github.com/khanh2142/2D_game_lol/tree/feat/combat-feel) (`24131de`, tách từ `main` @ `73ab3d4`) |
+| **Nhánh GitHub** | [`feat/cam-giac-danh`](https://github.com/khanh2142/2D_game_lol/tree/feat/cam-giac-danh) (`24131de`, tách từ `main` @ `73ab3d4`) |
 | **Ưu tiên** | Cao (#2) |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (chỉ lưu tùy chọn bật/tắt trong localStorage) |
@@ -21,7 +21,7 @@ Nâng phản hồi tay khi giao tranh mà không làm lệch frame-timing mô ph
 ## Kiểm thử & Build
 - `combatFeel.test.ts` + `devAlliesPlayable.test.ts` 174/174 pass · `lint` 0 · `build` `index` `427.29 kB` · Browser QA pass
 
-## Danh sách file thay đổi (`main..feat/combat-feel`)
+## Danh sách file thay đổi (`main..feat/cam-giac-danh`)
 - `src/App.tsx`
 - `src/components/GameHud.tsx`
 - `src/components/GameModals.tsx`
@@ -42,12 +42,12 @@ Nâng phản hồi tay khi giao tranh mà không làm lệch frame-timing mô ph
 ```bash
 # Xem thử riêng nhánh này
 git fetch origin
-git checkout feat/combat-feel
+git checkout feat/cam-giac-danh
 
 # Merge vào main nếu phù hợp
 git checkout main
-git merge --no-ff feat/combat-feel
+git merge --no-ff feat/cam-giac-danh
 
 # Xóa nhánh trên GitHub nếu không dùng
-git push origin --delete feat/combat-feel
+git push origin --delete feat/cam-giac-danh
 ```

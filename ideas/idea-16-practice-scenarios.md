@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-16` |
 | **Trạng thái** | Đề xuất · chưa triển khai |
-| **Nhánh dự kiến** | `feat/practice-scenarios` (tách thẳng từ `main`) |
+| **Nhánh dự kiến** | `feat/phong-tap-phan-xa` (tách thẳng từ `main`) |
 | **Ưu tiên** | Trung bình |
 | **Độ khó ghép** | Trung bình |
 | **Ảnh hưởng save Campaign** | Không |
@@ -19,7 +19,7 @@ Luyện đúng từng tình huống khó (né lốc Q3, né R Yone, né Q ngoài
 
 ## Prompt triển khai (copy-paste dùng ngay)
 ```text
-Hãy mở rộng "Phòng Tập" bằng mục "Kịch Bản Phản Xạ" trên nhánh riêng `feat/practice-scenarios` tách từ `main`.
+Hãy mở rộng "Phòng Tập" bằng mục "Kịch Bản Phản Xạ" trên nhánh riêng `feat/phong-tap-phan-xa` tách từ `main`.
 
 Yêu cầu:
 1. Thêm 4 kịch bản ngắn lặp lại vô hạn:
@@ -32,6 +32,6 @@ Yêu cầu:
 ```
 
 ## Ràng buộc chung khi triển khai
-- Tạo nhánh riêng `feat/practice-scenarios` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
+- Tạo nhánh riêng `feat/phong-tap-phan-xa` tách thẳng từ `main`, không chạm nhánh `QA` hoặc các nhánh `feat/*` khác.
 - Tách logic ra module riêng dưới `src/game/systems/`, modal UI dùng lazy-load để bundle `index` giữ dưới `500 kB`.
 - Chạy unit test mới, full `npm test` (0 regression mới ngoài các lỗi cũ sẵn có trên `main`), `npm run lint`, `npm run build` và test live trên browser.

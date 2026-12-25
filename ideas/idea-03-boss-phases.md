@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Mã** | `idea-03` |
 | **Trạng thái** | Đã code xong & đẩy nhánh riêng |
-| **Nhánh GitHub** | [`feat/boss-phases`](https://github.com/khanh2142/2D_game_lol/tree/feat/boss-phases) (`c444d4f`, tách từ `main` @ `73ab3d4`) |
+| **Nhánh GitHub** | [`feat/boss-nhieu-pha`](https://github.com/khanh2142/2D_game_lol/tree/feat/boss-nhieu-pha) (`c444d4f`, tách từ `main` @ `73ab3d4`) |
 | **Ưu tiên** | Cao (#3) |
 | **Độ khó ghép** | Thấp |
 | **Ảnh hưởng save Campaign** | Không (giữ nguyên quy tắc boss đã hạ không hồi sinh) |
@@ -20,7 +20,7 @@ Biến trận đấu boss thành điểm nhấn hành động 2D với nhịp 2 
 ## Kiểm thử & Build
 - `bossPhases.test.ts` + `dariusKit.test.ts` 15/15 pass · `lint` 0 · `build` `index` `426.98 kB` · Browser QA live cả 3 boss pass
 
-## Danh sách file thay đổi (`main..feat/boss-phases`)
+## Danh sách file thay đổi (`main..feat/boss-nhieu-pha`)
 - `src/components/GameHud.tsx`
 - `src/game/renderer.ts`
 - `src/game/systems/bossPhases.ts`
@@ -34,12 +34,12 @@ Biến trận đấu boss thành điểm nhấn hành động 2D với nhịp 2 
 ```bash
 # Xem thử riêng nhánh này
 git fetch origin
-git checkout feat/boss-phases
+git checkout feat/boss-nhieu-pha
 
 # Merge vào main nếu phù hợp
 git checkout main
-git merge --no-ff feat/boss-phases
+git merge --no-ff feat/boss-nhieu-pha
 
 # Xóa nhánh trên GitHub nếu không dùng
-git push origin --delete feat/boss-phases
+git push origin --delete feat/boss-nhieu-pha
 ```
