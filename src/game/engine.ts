@@ -592,7 +592,7 @@ export class YasuoGameEngine {
   public setGameState(state: GameScreenState): void {
     if(state==='PAUSED'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
-    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
+    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
@@ -745,7 +745,7 @@ export class YasuoGameEngine {
     if(champion!=='shen'||restoreFull||p.cdR<=0)p.maxCdR=cds.R;
     if (restoreFull) {
       this.trialResourceFractions={};
-      this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;
+      this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;
       this.state.scytheProc=undefined;
       this.state.bootProc=undefined;
       p.hp = p.maxHp;
@@ -1190,7 +1190,7 @@ export class YasuoGameEngine {
       for (const point of p.scarfPoints) {point.x=p.x+p.w/2;point.y=p.y+18;}
       this.state.showBanner(retry ? 'Thử lại từ đầu đoạn đường.' : 'Đã đưa nhân vật về vị trí an toàn.');
     } else if (!climbed && intentionalWalk && Math.sign(p.x-beforeWalkX)===Math.sign(intentionalVx)) {
-      if(chargeDeadMansPlate(p,this.state.save.ioniaGear,Math.min(Math.abs(p.x-beforeWalkX),Math.abs(intentionalVx*dt))))this.state.hudVitalDirty=true;
+      if(chargeDeadMansPlate(p,this.state.save.ioniaGear,Math.min(Math.abs(p.x-beforeWalkX),Math.abs(intentionalVx*dt)),this.state.time))this.state.hudVitalDirty=true;
     }
     updateUltSequence(this.state, dt);
     updateBridgeEncounter(this.state, dt);

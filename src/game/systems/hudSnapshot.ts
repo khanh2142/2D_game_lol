@@ -1,3 +1,4 @@
+import {deadMansDisplayCharge} from './deadMansPlate';
 import {adaptiveShellActive,adaptiveShellCharge,playerBonusDefense} from './adaptiveShell';
 import {vowDebtRemaining} from './knightsVow';
 import {baseHealthRegen} from './healthRegen';
@@ -212,7 +213,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           adaptiveShellRemaining:adaptiveShellCharge(activeBossEntity.bot?.devGear?.gear,activeBossEntity.adaptiveShell),
           despairNext:activeBossEntity.despair?.next??0,
           immolateRemaining:activeBossEntity.immolate?.remaining??0,
-          deadMansCharge:Math.floor(activeBossEntity.deadMansCharge??0),
+          deadMansCharge:deadMansDisplayCharge(activeBossEntity),
           krakenHits:activeBossEntity.bot?.devGear?.krakenHits??0,
           twilightRemaining:twilightRemaining(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow,ctx.time),
           twilightNext:twilightPhase(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow),
@@ -263,7 +264,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     adaptiveShellRemaining:adaptiveShellCharge(ctx.save.ioniaGear,ctx.player.adaptiveShell),
     despairNext:ctx.player.despair?.next??0,
     immolateRemaining:ctx.player.immolate?.remaining??0,
-    deadMansCharge:Math.floor(ctx.player.deadMansCharge??0),
+    deadMansCharge:deadMansDisplayCharge(ctx.player),
     krakenHits:ctx.krakenHits??0,
     twilightRemaining:twilightRemaining(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
     twilightNext:twilightPhase(ctx.save.ioniaGear,ctx.twilightBow),

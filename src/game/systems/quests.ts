@@ -239,7 +239,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,[key]:true};
       if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair'))ctx.player.despair=undefined;if(ctx.player.immolate&&immolateItem(s.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;
     }else if(key==='deadMansPlate'){
-      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,deadMansPlate:true};ctx.player.deadMansCharge=0;
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,deadMansPlate:true};ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;
     }else if(key==='thornmail'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,thornmail:true};
     }else if(key==='brambleVest'){
@@ -295,7 +295,7 @@ export function sellShopItem(ctx:GameEngineContext,item:BagItemId,quantity:numbe
   if(!isBagItem(item))return {ok:false,message:'Vật phẩm không hợp lệ.'};
   const gold=removeShopSale(ctx.save,item,quantity);
   if(gold===undefined)return {ok:false,message:'Không có đủ vật phẩm mua từ cửa hàng để bán.'};
-  if(isGear(item)){if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair'))ctx.player.despair=undefined;if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate'))ctx.player.deadMansCharge=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranHelmet'))ctx.doranHelmet=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'scythe'))ctx.scytheProc=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
+  if(isGear(item)){if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair'))ctx.player.despair=undefined;if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate')){ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranHelmet'))ctx.doranHelmet=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'scythe'))ctx.scytheProc=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
   soundFX.playCoin();ctx.persistSave();ctx.emitHud();
   return {ok:true,message:`Đã bán ${quantity} × ${BAG_ITEM_LABELS[item]} · +${gold} vàng.`};
 }
@@ -478,7 +478,7 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
       ctx.save.ioniaGear={...ctx.save.ioniaGear,[item]:false};
       ctx.save.ioniaGearStored={...ctx.save.ioniaGearStored,[item]:true};
     }
-    if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair'))ctx.player.despair=undefined;if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate'))ctx.player.deadMansCharge=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;
+    if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair'))ctx.player.despair=undefined;if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate')){ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;
     if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;
     if(IONIA_GEAR[item].slot==='advanced'){ctx.doranHelmet=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
     if(isStackableGear(item)||item==='mejai'||item==='knightsVow'||item==='guardianSword'||item==='eclipse'||item==='twilightBow'||item==='nashorsTooth'||item==='krakenSlayer'||item==='witsEnd'||item==='guinsoo'||item==='brambleVest'||item==='thornmail'||item==='deadMansPlate'||item==='bamisCinder'||item==='sunfireAegis'||item==='unendingDespair'||item==='jaksho')ctx.recalcPlayerStats();
@@ -873,7 +873,7 @@ export function completeRecordedCampaignQuest(ctx:GameEngineContext):boolean{
 
 export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   if (e.dead) return;
-  e.dead = true;e.grievousUntil=undefined;e.hpRegenTickTimer=0;e.vowDebt=undefined;e.deadMansCharge=0;e.immolate=undefined;e.despair=undefined;e.adaptiveShell=undefined;
+  e.dead = true;e.grievousUntil=undefined;e.hpRegenTickTimer=0;e.vowDebt=undefined;e.deadMansCharge=0;e.deadMansConsumedAt=undefined;e.immolate=undefined;e.despair=undefined;e.adaptiveShell=undefined;
   if(!ctx.dev.isDevMode&&!ctx.dev.practice&&isRecordedCampaignDefeat(ctx.save,ctx.save.currentRegion,e.spawnIndex,e.kind)){
     // A stale duplicate cannot grant a second boss kill or item proc.
     completeRecordedCampaignQuest(ctx);

@@ -1,3 +1,7 @@
+import {chargeDeadMansPlate} from '../src/game/systems/deadMansPlate';
+import {updateYoneCombat} from '../src/game/champions/yoneCombat';
+import {tryBasicAttackAllyChampion} from '../src/game/champions/ioniaAlliesCombat';
+import {updateProjectiles} from '../src/game/systems/projectiles';
 import {armAdaptiveShell,tickAdaptiveShell,adaptiveShellActive,playerBonusDefense} from '../src/game/systems/adaptiveShell';
 import {armDespair,despairDamage} from '../src/game/systems/unendingDespair';
 import {tickPlayerDespair,tickEnemyDespair} from '../src/game/systems/combat';
@@ -583,4 +587,53 @@ test('Adaptive Shell bot defense uses dynamic bonus and real hit, not dummy or a
  s.time+=4;tickAdaptiveShell(bot,bot.bot.devGear.gear,4,s.time);assert.equal(adaptiveShellActive(bot.bot.devGear.gear,bot.adaptiveShell),true);close(botGearDefense(bot,s.time,'magic'),85*1.3);
  const after=damageEnemy(s,bot,200,false,false,'skill','skill','magic',undefined,false,{allowRandomCrit:false});assert.ok(after<before);assert.equal(bot.adaptiveShell.remaining,5);
  s.time+=5;tickAdaptiveShell(bot,bot.bot.devGear.gear,5,s.time);assert.equal(bot.adaptiveShell,undefined);
+}));
+
+test('Dead Mans Plate actual champions basic attacks consume 100 exactly once, including ranged and mixed basics',()=>withEngine((eng,s)=>{
+ for(const champ of ['yasuo','yone','zed','shen','irelia','karma']){
+   eng.selectDevUnit(champ);eng.selectDevUnit('dummy');
+   s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.ioniaGear={deadMansPlate:true};s.save.ioniaGearStored={};
+   const p=s.player,enemy=s.enemies.find((e:any)=>e.isDummy);assert.ok(enemy,champ);
+   Object.assign(enemy,{x:p.x+(champ==='karma'?150:45),y:p.y});enemy.dummyHealth.hp=enemy.dummyHealth.maxHp=100000;
+   const strike=()=>{p.basicAttackCooldown=0;p.attackAnimTimer=0;p.facing=1;s.yone.action=null;eng.fireBasicAttack();if(champ==='yone')updateYoneCombat(s,.3);if(champ==='karma')for(let i=0;i<36;i++)updateProjectiles(s,1/60);};
+   p.deadMansCharge=0;p.deadMansConsumedAt=undefined;chargeDeadMansPlate(p,s.save.ioniaGear,600,s.time);assert.equal(buildHudSnapshot(s).deadMansCharge,100,champ);
+   const before=enemy.dummyHealth.hp;strike();assert.ok(enemy.dummyHealth.hp<before,champ);assert.equal(p.deadMansCharge,0,champ);assert.equal(buildHudSnapshot(s).deadMansCharge,0,champ);
+   // Neither fresh displacement nor a second strike in the same simulation frame can restore the proc.
+   chargeDeadMansPlate(p,s.save.ioniaGear,600,s.time);assert.equal(p.deadMansCharge,0,champ);
+   s.time+=1/60;chargeDeadMansPlate(p,s.save.ioniaGear,6,s.time);assert.equal(buildHudSnapshot(s).deadMansCharge,1,champ);
+ }
+}));
+
+test('Dead Mans Plate actual mobile input while walking publishes zero after successful shield hit, not on miss',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('shen');eng.selectDevUnit('yasuo_bot');const e=s.enemies.find((e:any)=>e.bot);assert.ok(e?.bot);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.ioniaGear={deadMansPlate:true};s.player.deadMansCharge=100;s.player.deadMansConsumedAt=undefined;
+ e.bot.devGear.gear={};e.bot.shield=10000;e.bot.shieldTimer=10;
+ const p=s.player;Object.assign(p,{facing:1,basicAttackCooldown:0,attackAnimTimer:0});
+ e.x=p.x+400;e.y=p.y;tryBasicAttackAllyChampion(s,true);assert.equal(p.deadMansCharge,100);
+ e.x=p.x+45;p.basicAttackCooldown=0;p.attackAnimTimer=0;s.allyChampion.shenEmpowerStacks=2;s.rangedBasicTargetUid=e.uid;
+ eng.setTouchKey('ArrowRight',true);eng.setTouchKey('MobileAttack',true);
+ eng.update(1/60);eng.setTouchKey('MobileAttack',false);
+ assert.ok(e.bot.shield<10000);assert.equal(buildHudSnapshot(s).deadMansCharge,0);
+ for(let i=0;i<12&&p.deadMansCharge===0;i++)eng.update(1/60);assert.ok(p.deadMansCharge>0&&p.deadMansCharge<100);
+ eng.setTouchKey('ArrowRight',false);
+}));
+
+test('Dead Mans Plate actual Shen and Karma bots consume on basic hit, shield and projectile',()=>withEngine((eng,s)=>{
+ for(const champ of ['shen','karma']){
+   eng.selectDevUnit(champ==='shen'?'shen_bot':'karma_bot');
+   const e=s.enemies.find((e:any)=>e.bot);assert.ok(e?.bot?.devGear);s.dev.panelOpen=false;s.dev.enemyAiActive=true;s.dev.godMode=false;
+   e.bot.devGear.gear={deadMansPlate:true};e.deadMansCharge=100;e.deadMansConsumedAt=undefined;
+   Object.assign(e.bot.cooldowns,{q:99,w:99,e:99,r:99,basic:0});e.bot.thinkDelay=0;
+   const p=s.player;e.x=p.x+(champ==='karma'?130:55);e.y=p.y;e.onGround=true;p.invulnTimer=0;s.yone.shield=10000;s.yone.shieldTimer=5;
+   for(let i=0;i<120&&e.deadMansCharge===100;i++){s.time+=1/60;updateChampionBot(s,e,e.bot,1/60,false);updateProjectiles(s,1/60);}
+   assert.equal(e.deadMansCharge,0,champ);assert.ok(s.yone.shield<10000,champ);
+ }
+}));
+
+test('Dead Mans Plate HUD never displays 100 earlier than actual proc readiness',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('dummy');s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.ioniaGear={deadMansPlate:true};const p=s.player,e=s.enemies.find((v:any)=>v.isDummy);
+ p.deadMansCharge=99.999;assert.equal(buildHudSnapshot(s).deadMansCharge,99);
+ damageEnemy(s,e,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(p.deadMansCharge,99.999);
+ p.deadMansCharge=99.9999999999;assert.equal(buildHudSnapshot(s).deadMansCharge,100);
+ damageEnemy(s,e,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(buildHudSnapshot(s).deadMansCharge,0);
 }));

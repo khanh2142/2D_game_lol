@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Sword, X } from 'lucide-react';
 import type { ChampionKind } from '../game/types';
 import { CHAMPION_NAMES,CHAMPION_PORTRAITS } from '../game/worldData';
-import { IONIA_GEAR,equippedGearIds,gearCount } from '../game/systems/ioniaGear';
+import { IONIA_GEAR,equippedGearIds,gearCount,getGearDescription } from '../game/systems/ioniaGear';
 import {getPracticeGearGroups,type PracticeGearGroupMode} from '../game/systems/practiceGearGroups';
+import {ItemTooltip,getItemRecipe,itemPriceLabel} from './ItemTooltip';
 import {itemBorderClass} from '../game/systems/bagItems';
-import { PRACTICE_DEFAULT_CONFIG,PRACTICE_MAX_LEVEL,changePracticeGear,practiceLevel,resolvePracticeConfig,type PracticeConfig,type PracticeSide,type PracticePreset } from '../game/systems/practiceMode';
+import { PRACTICE_DEFAULT_CONFIG,PRACTICE_MAX_LEVEL,changePracticeGear,practiceLevel,resolvePracticeConfig,selectPracticePreset,type PracticeConfig,type PracticeSide,type PracticePreset } from '../game/systems/practiceMode';
 
 const champions:ChampionKind[]=['yasuo','yone','karma','shen','irelia','zed'];
 const presets:{id:PracticePreset;label:string}[]=[{id:'none',label:'Không đồ'},{id:'high',label:'Đồ cao'},{id:'custom',label:'Tự chọn'}];
@@ -16,15 +17,15 @@ export function GearPicker({side,level,onChange}:{side:PracticeSide;level:number
  return <>
   <div className="grid grid-cols-3 gap-1" aria-label="Chọn trang bị">
    {presets.map(p=><button type="button" data-practice-preset={p.id} key={p.id} aria-pressed={side.preset===p.id}
-    onClick={()=>onChange({...side,preset:p.id})} className={`min-h-9 rounded border px-1 text-xs ${side.preset===p.id?'border-teal-400 bg-teal-950 text-teal-100':'border-slate-700 text-slate-300'}`}>{p.label}</button>)}
+    onClick={()=>onChange(selectPracticePreset(side,p.id))} className={`min-h-9 rounded border px-1 text-xs ${side.preset===p.id?'border-teal-400 bg-teal-950 text-teal-100':'border-slate-700 text-slate-300'}`}>{p.label}</button>)}
   </div>
   <div data-practice-equipment-count className="flex items-center justify-between text-[11px] text-slate-300"><span>Trang bị {ids.length}/6</span><span>5 ô thường + 1 giày</span></div>
   <div className="grid grid-cols-6 gap-1">
    {Array.from({length:6},(_,i)=>{
     const id=i===5?ids.find(i=>IONIA_GEAR[i].slot==='boots'):ids.filter(i=>IONIA_GEAR[i].slot!=='boots')[i];
-    return id?<button type="button" disabled={side.preset!=='custom'} title={side.preset==='custom'?'Gỡ '+IONIA_GEAR[id].title:IONIA_GEAR[id].title} aria-label={'Trang bị '+IONIA_GEAR[id].title}
-      key={i} className="aspect-square rounded border border-teal-500/60 bg-slate-950 p-0.5"
-      onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level,true)})}><img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/></button>:
+    return id?<ItemTooltip key={i} id={id} description={getGearDescription(id)} price={itemPriceLabel('buy',IONIA_GEAR[id].cost)} recipe={getItemRecipe(id)} detail='Đang trang bị · Luyện tập miễn phí' touchReveal><button type="button" disabled={side.preset!=='custom'} title={side.preset==='custom'?'Gỡ '+IONIA_GEAR[id].title:IONIA_GEAR[id].title} aria-label={'Trang bị '+IONIA_GEAR[id].title}
+      className="aspect-square w-full rounded border border-teal-500/60 bg-slate-950 p-0.5"
+      onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level,true)})}><img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/></button></ItemTooltip>:
       <div key={i} className="flex aspect-square items-center justify-center rounded border border-dashed border-slate-700 bg-slate-950/50 text-[9px] text-slate-500">{i===5?'Giày':''}</div>;
    })}
   </div>
@@ -34,14 +35,14 @@ export function GearPicker({side,level,onChange}:{side:PracticeSide;level:number
    </div>
    {groups.map(group=><section key={group.id} data-practice-gear-group={group.id} aria-label={group.label}>
     <div className="mb-1 flex items-center justify-between text-[10px] font-semibold text-slate-300"><span>{group.label}</span><span className="text-slate-500">{group.items.length}</span></div>
-    <div className="grid grid-cols-6 gap-1">{group.items.map(id=><button type="button" key={id} data-practice-item={id} title={`${IONIA_GEAR[id].title} · ${IONIA_GEAR[id].cost.toLocaleString('vi-VN')} vàng`} aria-label={'Thêm '+IONIA_GEAR[id].title}
-     className="min-w-0 rounded focus-visible:ring-2 focus-visible:ring-teal-400" onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level)})}>
+    <div className="grid grid-cols-6 gap-1">{group.items.map(id=><ItemTooltip key={id} id={id} description={getGearDescription(id)} price={itemPriceLabel('buy',IONIA_GEAR[id].cost)} recipe={getItemRecipe(id)} detail='Luyện tập: không tốn vàng' touchReveal><button type="button" data-practice-item={id} title={`${IONIA_GEAR[id].title} · ${IONIA_GEAR[id].cost.toLocaleString('vi-VN')} vàng`} aria-label={'Thêm '+IONIA_GEAR[id].title}
+     className="min-w-0 w-full rounded focus-visible:ring-2 focus-visible:ring-teal-400" onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level)})}>
      <span className={`relative block aspect-square overflow-hidden rounded border p-0.5 hover:border-teal-400 ${itemBorderClass(id)}`}>
       <img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/>
       {gearCount(side.gear,id)>0&&<span className="absolute bottom-0 right-0 rounded bg-teal-900 px-1 text-[10px] text-white">{gearCount(side.gear,id)}</span>}
      </span>
      <span className="flex items-center justify-center gap-0.5 text-[9px] leading-tight text-amber-200">{IONIA_GEAR[id].cost.toLocaleString('vi-VN')}<img className="size-2.5" src="/assets/icons/money_icon.svg" alt="vàng"/></span>
-    </button>)}</div>
+    </button></ItemTooltip>)}</div>
    </section>)}
    {!groups.length&&<p className="py-2 text-center text-[11px] text-slate-400">Chưa có trang bị ở cấp này.</p>}
   </div>}

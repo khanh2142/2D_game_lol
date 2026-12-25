@@ -1,6 +1,6 @@
 # ITEMS – Danh sách vật phẩm Runeterra
 
-> Bản v0.5.13 · ngày 25/12/2026. Danh mục hiện tại; giày nâng cấp tại Hayun. Giá tính bằng vàng.
+> Bản v0.5.14 · ngày 25/12/2026. Danh mục hiện tại; giày nâng cấp tại Hayun. Giá tính bằng vàng.
 
 ## 1. Danh sách vật phẩm
 

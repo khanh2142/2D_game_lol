@@ -32,3 +32,25 @@ test('custom practice picker exposes all 3 grouping controls, category labels an
  assert.doesNotMatch(html,/data-practice-item="eclipse"/);
  assert.doesNotMatch(renderToStaticMarkup(createElement(GearPicker,{...props,side:{...props.side,preset:'high'}})),/data-practice-group-mode/);
 });
+
+import {PRACTICE_DEFAULT_CONFIG,resolvePracticeConfig,selectPracticePreset,changePracticeGear} from '../src/game/systems/practiceMode';
+test('clicking custom starts with no prior items, then selecting items keeps custom build',()=>{
+ const before=resolvePracticeConfig(PRACTICE_DEFAULT_CONFIG);
+ assert.ok(Object.keys(before.player.gear).length>0);
+ const updated=resolvePracticeConfig({...before,player:selectPracticePreset(before.player,'custom')});
+ assert.deepEqual(updated.player.gear,{});
+ assert.deepEqual(updated.opponent.gear,before.opponent.gear);
+ const gear=changePracticeGear(updated.player.gear,'dagger',updated.level);
+ const next=resolvePracticeConfig({...updated,player:{...updated.player,gear}});
+ assert.equal(next.player.gear.dagger,1);
+ assert.deepEqual(selectPracticePreset(next.player,'custom').gear,{});
+});
+test('custom gear grid and equipped slots expose full tooltip details and recipes',()=>{
+ const html=renderToStaticMarkup(createElement(GearPicker,{side:{champion:'irelia',preset:'custom',gear:{dagger:2}},level:30,onChange:()=>{}}));
+ assert.match(html,/data-item-tooltip="dagger"/);
+ assert.match(html,/10% Tốc độ đánh mỗi món/);
+ assert.match(html,/Yêu cầu Lv10/);
+ assert.match(html,/Giá mua: 500 vàng\/món/);
+ assert.match(html,/data-item-tooltip="recurveBow"/);
+ assert.match(html,/Công thức: 1 × Dao Găm \+ 750 vàng/);
+});

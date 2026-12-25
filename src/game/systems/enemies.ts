@@ -320,7 +320,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       }
     }
 
-    if(intentionalWalk&&chargeDeadMansPlate(e,e.bot?.devGear?.gear,Math.abs(e.x-walkX)))ctx.hudVitalDirty=true;
+    if(intentionalWalk&&chargeDeadMansPlate(e,e.bot?.devGear?.gear,Math.abs(e.x-walkX),ctx.time))ctx.hudVitalDirty=true;
     const prevFootY = e.y + e.h;
     e.y += e.vy * dt;
     const newFootY = e.y + e.h;

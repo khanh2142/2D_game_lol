@@ -54,7 +54,7 @@ export function itemTooltipPosition(rect:Pick<DOMRect,'left'|'right'|'top'|'bott
 }
 
 /** Shared shop/inventory tooltip, independent of scroll-clipping modal containers. */
-export function ItemTooltip({id,description,price,detail,recipe,children}:{id:BagItemId;description:string;price?:string;detail?:string;recipe?:ItemRecipe;children:ReactElement<{'aria-describedby'?:string}>}){
+export function ItemTooltip({id,description,price,detail,recipe,touchReveal=false,children}:{id:BagItemId;description:string;price?:string;detail?:string;recipe?:ItemRecipe;touchReveal?:boolean;children:ReactElement<{'aria-describedby'?:string}>}){
   const uid=useId(),anchor=useRef<HTMLSpanElement>(null),tip=useRef<HTMLDivElement>(null);
   const [open,setOpen]=useState(false);
   const [position,setPosition]=useState<{left:number;top:number}>();
@@ -66,12 +66,14 @@ export function ItemTooltip({id,description,price,detail,recipe,children}:{id:Ba
     const rect=anchor.current.getBoundingClientRect(),size=tip.current.getBoundingClientRect();
     setPosition(itemTooltipPosition(rect,window.innerWidth,window.innerHeight,size.width,size.height));
     window.addEventListener('scroll',dismiss,true);window.addEventListener('resize',dismiss);
-    return ()=>{window.removeEventListener('scroll',dismiss,true);window.removeEventListener('resize',dismiss);};
-  },[open,description,price,detail]);
+    const outside=(e:PointerEvent)=>{if(!anchor.current?.contains(e.target as Node))dismiss();};
+    if(touchReveal)document.addEventListener('pointerdown',outside);
+    return ()=>{window.removeEventListener('scroll',dismiss,true);window.removeEventListener('resize',dismiss);if(touchReveal)document.removeEventListener('pointerdown',outside);};
+  },[open,description,price,detail,touchReveal]);
   return <span ref={anchor} data-item-tooltip={id} className="inline-flex min-w-0 justify-center"
-    onPointerEnter={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')reveal();}} onPointerLeave={dismiss}
+    onPointerEnter={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')reveal();}} onPointerLeave={e=>{if(!touchReveal||e.pointerType!=='touch')dismiss();}}
     onFocus={e=>{if((e.target as HTMLElement).matches(':focus-visible'))reveal();}} onBlur={dismiss}
-    onPointerDown={e=>{if(e.pointerType==='touch')dismiss();}} onKeyDown={e=>{if(e.key==='Escape')dismiss();}}>
+    onPointerDown={e=>{if(e.pointerType==='touch'){if(touchReveal)reveal();else dismiss();}}} onKeyDown={e=>{if(e.key==='Escape')dismiss();}}>
     {cloneElement(children,{'aria-describedby':uid})}
     <span id={uid} className="sr-only">{BAG_ITEM_LABELS[id]} · {description}{level?' · '+level:''}{price?' · '+price:''}{detail?' · '+detail:''}{recipe?' · Công thức: '+recipe.materials.map(m=>m.count+' × '+IONIA_GEAR[m.id].title).join(', ')+(recipe.gold?' + '+recipe.gold.toLocaleString('vi-VN')+' vàng':''):''}</span>
     {open&&typeof document!=='undefined'&&createPortal(<div ref={tip} role="tooltip" aria-hidden="true" data-item-tooltip-popup={id}

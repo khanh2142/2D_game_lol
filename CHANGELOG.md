@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.14
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Giáp Liệt Sĩ | Khi đòn thường thực sự tận dụng Nhịp Độ Đáy Sâu, tích tụ **100 → 0** ngay; chỉ tích lại từ chuyển động hợp lệ. Không tiêu khi hụt hoặc bị chặn. |
+| Giao diện | 🔵 **Cập nhật** | Tự chọn đồ Luyện tập | Bấm Tự chọn dọn 6 ô của riêng bên đang chọn; icon trang bị có tooltip hiện chỉ số, nội tại, giá, cấp và công thức; hover PC hoặc chạm mobile. |
+
 ## 25/12/2026 · v0.5.13
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

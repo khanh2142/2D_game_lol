@@ -33,6 +33,7 @@ export interface PlayerCombatState {
   despair?:import('./unendingDespair').DespairState;
   immolate?:import('./immolate').ImmolateState;
   deadMansCharge?:number;
+  deadMansConsumedAt?:number;
   vowDebt?:import('./knightsVow').VowDamageDebt[];
   resource?: CombatResource;
   x: number;

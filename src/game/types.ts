@@ -216,6 +216,7 @@ export interface EnemyEntity {
   despair?:import('./systems/unendingDespair').DespairState;
   immolate?:import('./systems/immolate').ImmolateState;
   deadMansCharge?:number;
+  deadMansConsumedAt?:number;
   vowDebt?:import('./systems/knightsVow').VowDamageDebt[];
   /** Transient practice-only death pose timestamp. */
   practiceDefeatedAt?:number;
