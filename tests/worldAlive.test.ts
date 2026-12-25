@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { YasuoGameEngine } from '../src/game/engine';
-import { BGM_THEMES, DynamicBgmEngine, resolveBgmTheme } from '../src/game/systems/dynamicBgm';
+import { BGM_THEME_LABELS, BGM_THEMES, DynamicBgmEngine, resolveBgmTheme } from '../src/game/systems/dynamicBgm';
 import { DEFAULT_BGM_VOLUME } from '../src/game/settings';
 import {
   ALTAR_BUFF_SECONDS,
@@ -29,14 +29,36 @@ function createEngine() {
   ) as any;
 }
 
-test('Dynamic BGM maps regions to 4 themes + Boss / Boss P2 tempo boost, respects mute and volume', () => {
-  assert.equal(resolveBgmTheme('ionia_forest'), 'ionia');
-  assert.equal(resolveBgmTheme('noxus_bastion'), 'noxus_piltover');
-  assert.equal(resolveBgmTheme('piltover_hextech'), 'noxus_piltover');
-  assert.equal(resolveBgmTheme('zaun_sump'), 'dark_realm');
-  assert.equal(resolveBgmTheme('void_rift'), 'dark_realm');
-  assert.equal(resolveBgmTheme('targon_summit'), 'epic_summit');
-  assert.equal(resolveBgmTheme('freljord_pass'), 'epic_summit');
+test('Dynamic BGM maps all 13 Runeterra regions to distinct soundscapes + Boss / Boss P2, respects mute and volume', () => {
+  const sampleRegions = [
+    ['wasteland_prologue', 'wasteland'],
+    ['ionia_forest', 'ionia'],
+    ['noxus_bastion', 'noxus'],
+    ['shurima_ruins', 'shurima'],
+    ['targon_summit', 'targon'],
+    ['ixtal_ixaocan', 'ixtal'],
+    ['piltover_hextech', 'piltover'],
+    ['zaun_sump', 'zaun'],
+    ['bilgewater_harbor', 'bilgewater'],
+    ['isles_sanctum', 'isles'],
+    ['void_rift', 'void'],
+    ['demacia_capital', 'demacia'],
+    ['freljord_pass', 'freljord'],
+  ] as const;
+  const resolved = sampleRegions.map(([region, expected]) => {
+    const theme = resolveBgmTheme(region);
+    assert.equal(theme, expected, `${region} should resolve to ${expected}`);
+    return theme;
+  });
+  assert.equal(new Set(resolved).size, 13, 'all 13 regions must have distinct BGM themes');
+
+  for (const [id, cfg] of Object.entries(BGM_THEMES)) {
+    assert.equal(cfg.notes.length, 16, `${id} should have 16 melodic steps`);
+    assert.equal(cfg.bass.length, 8, `${id} should have 8 bass steps`);
+    assert.ok(cfg.filterHz > 0, `${id} must have a valid filterHz`);
+    assert.ok(BGM_THEME_LABELS[id as keyof typeof BGM_THEME_LABELS], `missing label for ${id}`);
+  }
+
   assert.equal(resolveBgmTheme('ionia_forest', { hp: 800, maxHp: 1000 }), 'boss');
   assert.equal(resolveBgmTheme('ionia_forest', { hp: 400, maxHp: 1000 }), 'boss_p2');
   assert.equal(resolveBgmTheme('ionia_forest', { hp: 500, maxHp: 1000, isDummy: true }), 'ionia');
@@ -46,7 +68,7 @@ test('Dynamic BGM maps regions to 4 themes + Boss / Boss P2 tempo boost, respect
   assert.equal(bgm.getVolume(), DEFAULT_BGM_VOLUME);
   bgm.setVolume(0.75);
   assert.equal(bgm.getVolume(), 0.75);
-  assert.equal(bgm.sync('noxus_bastion', null, true, 0.55), 'noxus_piltover');
+  assert.equal(bgm.sync('noxus_bastion', null, true, 0.55), 'noxus');
   assert.equal(bgm.isMuted(), true);
   assert.equal(bgm.getActiveNodeCount(), 0);
   bgm.stop();
