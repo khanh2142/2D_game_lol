@@ -1,4 +1,5 @@
 import {REGION_ORDER} from '../worldData';
+import { isLolMonsterModelsEnabled } from './monsterModels';
 import {createDevBotGear,DEV_POTION_STOCK,type DevBotGearPreset} from './devBotGear';
 import {isIoniaGearActive,ioniaGearBonus,IONIA_GEAR_IDS,isStackableGear,gearCount} from './ioniaGear';
 import { DEV_MANA_POTION_STARTING_STOCK } from './bagItems';
@@ -262,9 +263,10 @@ export function spawnDevPracticeLine(ctx: GameEngineContext, count: 10 | 15): vo
   ctx.player.jumpsLeft = 2;
   // Exercise real reset rules instead of Dev's general 'no cooldown' switch.
   ctx.dev.noCooldown = false;
+  const practiceKind: EnemyKind = isLolMonsterModelsEnabled() ? 'lol_minion_melee' : 'wasteland_stalker';
   for (let i = 0; i < amount; i++) {
     const x = first + spacing * i;
-    spawnEnemyFromTemplate(ctx, -1, 'wasteland_stalker', x, village.groundY, x, x);
+    spawnEnemyFromTemplate(ctx, -1, practiceKind, x, village.groundY, x, x);
     const minion = ctx.enemies[ctx.enemies.length - 1];
     minion.name = 'Lính tập';
     minion.hp = minion.maxHp = 1;

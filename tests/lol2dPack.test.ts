@@ -6,7 +6,7 @@ import { IONIA_GEAR, ioniaGearBonus, getEquippedAttackSpeedBonus, getEquippedCri
 import { getPracticeGearGroups } from '../src/game/systems/practiceGearGroups';
 import { skillHaste } from '../src/game/systems/bootEffects';
 import { ENEMY_TEMPLATES, getGearMoveSpeedMultiplier } from '../src/game/worldData';
-import { LOL_2D_BOSS_UPGRADES, LOL_2D_MONSTER_SKIN_MAP, monsterModelSrc } from '../src/game/systems/monsterModels';
+import { LOL_2D_BOSS_UPGRADES, LOL_2D_MONSTER_SKIN_MAP, isLolMonsterModelsEnabled, monsterModelSrc } from '../src/game/systems/monsterModels';
 import { LOL_OFFICIAL_PORTRAITS, getChampionPortraitSrc } from '../src/game/systems/lolPortraits';
 import { loadLolMonsterModels, loadLolPortraits, saveLolMonsterModels, saveLolPortraits } from '../src/game/settings';
 import type { ChampionKind, EnemyKind } from '../src/game/types';
@@ -153,6 +153,10 @@ test('engine.spawnLolMinionWave spawns 3 melee + 2 caster + 1 cannon minions in 
     assert.equal(added.filter((k: string) => k === 'lol_minion_melee').length, 3);
     assert.equal(added.filter((k: string) => k === 'lol_minion_caster').length, 2);
     assert.equal(added.filter((k: string) => k === 'lol_minion_cannon').length, 1);
+    eng.spawnDevPracticeLine(10);
+    const practiceKinds = state.enemies.filter((e: any) => e.devPracticeMinion).map((e: any) => e.kind);
+    assert.equal(practiceKinds.length, 10);
+    assert.ok(practiceKinds.every((k: string) => k === (isLolMonsterModelsEnabled() ? 'lol_minion_melee' : 'wasteland_stalker')));
     eng.destroy();
   } finally {
     Object.assign(globalThis, { window: prevWindow, Image: prevImage });
