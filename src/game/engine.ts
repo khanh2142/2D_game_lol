@@ -1,3 +1,4 @@
+import { createRuneState, getRuneAttackSpeedMultiplier, getRuneMoveSpeedMultiplier, saveKeystoneRune, tickRuneState, type KeystoneRuneId } from './systems/runeLoadout';
 import {tickBaseHealthRegen} from './systems/healthRegen';
 import {healingScale} from './systems/grievousWounds';
 import {tickBilgewaterSurges} from './campaign/bilgewaterHazards';
@@ -857,6 +858,12 @@ export class YasuoGameEngine {
     this.emitHud();
   }
 
+  public setKeystoneRune(id: KeystoneRuneId): void {
+    saveKeystoneRune(id);
+    this.state.runeState = createRuneState(id);
+    this.emitHud();
+  }
+
   public setMeleeTargetingEnabled(enabled: boolean): void {
     this.state.meleeTargetingEnabled = enabled;
     if (!enabled && this.state.getChampion() !== 'karma') {
@@ -1040,6 +1047,10 @@ export class YasuoGameEngine {
       return;
     }
     if(tickShadowEncounter(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();return;}
+    if(!this.state.runeState)this.state.runeState=createRuneState();
+    tickRuneState(this.state, dt);
+    const asMult=getRuneAttackSpeedMultiplier(this.state);
+    if(asMult>1&&p.basicAttackCooldown>0)p.basicAttackCooldown=Math.max(0,p.basicAttackCooldown-dt*(asMult-1));
     if(tickAdaptiveShell(p,this.state.save.ioniaGear,dt,this.state.time))this.state.hudVitalDirty=true;
     tickPlayerVowDebt(this.state,dt);
     tickPlayerImmolate(this.state,dt);
@@ -1395,7 +1406,7 @@ export class YasuoGameEngine {
         this.state.tutorialFlags.moved = true;
         p.facing = moveDir as 1 | -1;
         const speedBoost = this.state.allyChampion.moveBoostTimer > 0 ? 1.28 : 1;
-        p.vx = moveDir * getChampionMoveSpeed(this.state.getChampion(),this.state.save.ioniaGear) * speedBoost;
+        p.vx = moveDir * getChampionMoveSpeed(this.state.getChampion(),this.state.save.ioniaGear) * speedBoost * getRuneMoveSpeedMultiplier(this.state);
       } else {
         p.vx *= Math.pow(0.001, dt);
         if (Math.abs(p.vx) < 8) p.vx = 0;

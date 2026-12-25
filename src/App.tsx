@@ -1,3 +1,4 @@
+import { loadKeystoneRune, saveKeystoneRune, type KeystoneRuneId } from './game/systems/runeLoadoutTypes';
 import {GameRecovery} from './components/GameRecovery';
 import { getExpToNext } from './game/systems/experienceCurve';
 import { canKeepShopOpen, guardedShopTrade, isShopModal, modalBlocksGameplay, nearbyShopModal } from './game/systems/liveShopModal';
@@ -18,6 +19,7 @@ import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, Regio
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/worldData';
 
 const PracticeSetup=lazy(()=>import('./components/PracticeSetup').then(mod=>({default:mod.PracticeSetup})));
+const RuneLoadoutModal=lazy(()=>import('./components/RuneLoadoutModal').then(mod=>({default:mod.RuneLoadoutModal})));
 const DevPanel = lazy(() => import('./components/DevPanel').then(mod => ({default: mod.DevPanel})));
 const GameModals = lazy(() => import('./components/GameModals').then(mod => ({default: mod.GameModals})));
 
@@ -159,6 +161,13 @@ export default function App() {
   };
   const [existingSave, setExistingSave] = useState<PlayerSaveData | null>(() => loadSaveData());
   const [loadingEntry, setLoadingEntry] = useState<(EntryProgress & { mode: 'story' | 'dev' | 'practice' }) | null>(null);
+  const [runeModalOpen, setRuneModalOpen] = useState(false);
+  const [selectedRune, setSelectedRune] = useState<KeystoneRuneId>(() => loadKeystoneRune());
+  const handleSelectRune = useCallback((id: KeystoneRuneId) => {
+    setSelectedRune(id);
+    saveKeystoneRune(id);
+    engineRef.current?.setKeystoneRune(id);
+  }, []);
   const entryRequest = useRef<AbortController | null>(null);
   const [entryError, setEntryError] = useState(false);
   const [runtimeError,setRuntimeError]=useState(false);
@@ -426,8 +435,15 @@ export default function App() {
             onNewGame={handleNewGame}
             onStartDevMode={handleStartDevMode}
             onOpenPractice={()=>setPracticeSetupOpen(true)}
+            onOpenRunes={()=>setRuneModalOpen(true)}
           />
         </div>
+      )}
+
+      {!loadingEntry&&runeModalOpen&&(
+        <Suspense fallback={null}>
+          <RuneLoadoutModal selected={selectedRune} onSelect={handleSelectRune} onClose={()=>setRuneModalOpen(false)} />
+        </Suspense>
       )}
 
       {!loadingEntry&&gameState==='TITLE_MENU'&&practiceSetupOpen&&<Suspense fallback={null}><PracticeSetup onStart={handleStartPractice} onClose={closePracticeSetup}/></Suspense>}

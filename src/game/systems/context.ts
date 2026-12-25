@@ -145,6 +145,7 @@ export interface GameEngineCallbacks {
 }
 
 export interface GameEngineContext {
+  runeState?: import('./runeLoadout').RuneRuntimeState;
   brushRevealUntil?:number;
   time: number;
   bootProc?: {id:'bootsGlutton'|'bootsImmortal';bonus:number;until:number};

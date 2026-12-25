@@ -604,6 +604,7 @@ export interface HudSnapshot {
   isDevMode: boolean;
   isPracticeMode?: boolean;
   practiceOpponent?: ChampionKind;
+  keystoneRune?: import('./systems/runeLoadout').RuneHudState;
   devDuel: boolean;
   duelPlayerExecuteReady: boolean;
   champion: ChampionKind;

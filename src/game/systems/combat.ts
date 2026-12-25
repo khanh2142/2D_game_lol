@@ -1,3 +1,4 @@
+import { applyRuneOutgoingDamage, onRuneHitLanded, onRuneTakedown } from './runeLoadout';
 import {armAdaptiveShell,playerBonusDefense} from './adaptiveShell';
 import {armDespair,tickDespair,despairDamage,despairHeal,isDespairChampion} from './unendingDespair';
 import {armImmolate,tickImmolate,immolateDamage,inImmolateRange} from './immolate';
@@ -473,6 +474,7 @@ export function damageEnemy(
   // Reject invalid damage rather than contaminating stats, health, or damage text.
   if (!Number.isFinite(rawDamage) || isYoneBotUntargetable(e) || (e.bot?.champion==='zed'&&(e.bot.zed?.invulnerableUntil??0)>ctx.time)) return 0;
   if (shadowSceneLocked(ctx)) return 0;
+  rawDamage = applyRuneOutgoingDamage(ctx, rawDamage);
   let bonusPhysicalDamage=hitType==='basic'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(ctx.save.ioniaGear):0;
   revealIxtalBrush(ctx);
   if (e.bridgeSkirmish && (!ctx.bridgeAssist?.opened || bridgeCinematicLocked(ctx.bridgeAssist))) return 0;
@@ -633,12 +635,16 @@ export function damageEnemy(
   }
   e.hp -= dmg;
   if(!aura)botHelmetHit(e,ctx.time,dmg);
+  if (!reflected && !aura && dmg > 0 && (hitType === 'basic' || hitType === 'skill')) {
+    onRuneHitLanded(ctx, e, hitType, dmg);
+  }
   if (heavyImpact) {
     ctx.hitstopTimer = Math.max(ctx.hitstopTimer, 0.042);
     addShake(ctx, 5.5, 0.15);
   }
 
   if ((e.hp <= 0 || (e.bridgeSkirmish && e.hp <= 100)) && onDeath) {
+    onRuneTakedown(ctx);
     onDeath(e);
   }else reflectAfterHit();
   return dmg;

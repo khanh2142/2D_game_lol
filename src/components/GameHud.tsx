@@ -220,6 +220,25 @@ export const GameHud: React.FC<GameHudProps> = ({
 
   return (
     <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
+      {hud.keystoneRune && (
+        <div
+          data-keystone-badge={hud.keystoneRune.id}
+          className="fixed left-[max(0.5rem,env(safe-area-inset-left))] top-[calc(max(0.5rem,env(safe-area-inset-top))+8.4rem)] z-20 flex items-center gap-1.5 rounded-md border bg-[#091120]/90 px-2 py-0.5 text-[10px] font-bold text-slate-100 backdrop-blur-sm sm:top-[8.9rem]"
+          style={{ borderColor: hud.keystoneRune.accent }}
+        >
+          <span className="inline-block size-2 rounded-full" style={{ backgroundColor: hud.keystoneRune.accent }} />
+          <span>{hud.keystoneRune.name}</span>
+          {hud.keystoneRune.stacks !== undefined && (
+            <span className="font-mono text-amber-200">{hud.keystoneRune.stacks}</span>
+          )}
+          {hud.keystoneRune.ready && (
+            <span className="text-[9px] text-emerald-300">Sẵn</span>
+          )}
+          {hud.keystoneRune.cooldown !== undefined && hud.keystoneRune.cooldown > 0 && (
+            <span className="font-mono text-[9px] text-slate-400">{hud.keystoneRune.cooldown}s</span>
+          )}
+        </div>
+      )}
       {/* Top Row: Player Stats | Boss | Action Icons and Quests (independently anchored so tall quests never push bottom controls off-screen) */}
       <div className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex flex-col gap-2">
         <div data-top-hud-row className="flex items-start justify-between gap-2 sm:gap-3">
