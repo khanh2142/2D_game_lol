@@ -108,6 +108,7 @@ export default function App() {
   const [gameState, setGameState] = useState<GameScreenState>('TITLE_MENU');
   const [hud, setHud] = useState<HudSnapshot>(DEFAULT_HUD);
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
+  const [inspectedOpponent,setInspectedOpponent]=useState<number|null>(null);
   const [practiceSetupOpen,setPracticeSetupOpen]=useState(false);
   const closePracticeSetup=useCallback(()=>setPracticeSetupOpen(false),[]);
   const introOpen = useRef(false);
@@ -259,7 +260,9 @@ export default function App() {
   useEffect(() => {
     if (distantShop) setActiveModal(previous => previous === activeModal ? null : previous);
   }, [distantShop, activeModal]);
-  const visibleModal = distantShop ? null : activeModal;
+  const missingOpponent=activeModal==='OPPONENT_STATS'&&(hud.activeBoss?.uid!==inspectedOpponent||!hud.activeBoss||gameState!=='PLAYING');
+  useEffect(()=>{if(missingOpponent)setActiveModal(previous=>previous==='OPPONENT_STATS'?null:previous);},[missingOpponent]);
+  const visibleModal = distantShop||missingOpponent ? null : activeModal;
   const npcAnchor = introAnchor && engineRef.current?.getNpcDialogue(introAnchor.id, true);
   const closeDistantNpc = introAnchor !== null && !npcAnchor;
   useEffect(() => { if (closeDistantNpc) closeIntro(); }, [closeDistantNpc, closeIntro]);
@@ -436,6 +439,7 @@ export default function App() {
           onExitRace={()=>engineRef.current?.exitKennenRace()}
           onOpenMap={() => {if(!hud.isPracticeMode)setActiveModal((prev) => (prev === 'WORLD_MAP' ? null : 'WORLD_MAP'));}}
           onOpenStats={() => setActiveModal((prev) => (prev === 'PLAYER_STATS' ? null : 'PLAYER_STATS'))}
+          onInspectOpponent={uid=>{if(gameState==='PLAYING'&&hud.activeBoss?.uid===uid){setInspectedOpponent(uid);setActiveModal('OPPONENT_STATS');}}}
           onOpenNearbyShop={handleOpenNearbyShop}
           onOpenQuestLog={() => setActiveModal((prev) => (prev === 'QUEST_LOG' ? null : 'QUEST_LOG'))}
           onTriggerSkill={handleTriggerSkill}

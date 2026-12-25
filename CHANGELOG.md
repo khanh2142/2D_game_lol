@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.5
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Tối ưu & kiểm thử | 🔵 **Cập nhật** | Quy trình kiểm thử | Chỉ chạy các case cần thiết và hồi quy liên quan cho mỗi nâng cấp nhỏ; không chạy toàn bộ suite mặc định trước push. |
+| Giao diện | 🔵 **Cập nhật** | Status bar trang bị | Chỉ hiện món có nội tại/hiệu ứng; đồ chỉ số thuần ẩn khỏi HUD người chơi và đối thủ. Ba lô và bảng thông tin vẫn liệt kê đầy đủ. |
+| Giao diện | 🔵 **Cập nhật** | Bảng thông tin đối thủ | Bấm avatar tướng hoặc boss trên HUD để mở thông tin chỉ đọc, xem chỉ số, trang bị thật và kỹ năng. Thiết kế tương thích desktop và mobile, không chỉnh đồ đối thủ. |
+
 ## 25/12/2026 · v0.5.4
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

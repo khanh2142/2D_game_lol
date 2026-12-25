@@ -1,3 +1,4 @@
+import {buildOpponentInspection} from './opponentInspection';
 import {guinsooAttackSpeed,guinsooActive} from './guinsoo';
 import {twilightDefense,twilightRemaining,twilightPhase} from './twilightBow';
 import {slingshotCooldown} from './slingshot';
@@ -189,6 +190,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     activeBoss: activeBossEntity
       ? {
           uid: activeBossEntity.uid,
+          inspection:buildOpponentInspection(activeBossEntity,ctx.time),
           resource: snapshotResource(activeBossEntity.resource),
           name: activeBossEntity.name,
           isDummy: activeBossEntity.isDummy,

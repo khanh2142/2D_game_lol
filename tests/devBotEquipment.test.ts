@@ -89,7 +89,7 @@ test('Dev bot equipment and potion counters render in enemy HUD; inventory pagin
 }));
 
 test('HUD layout puts effects on left, gear on right in rows of at most three',()=>withEngine((eng,s)=>{
- const e=spawn(eng,s,'karma');s.save.ioniaGear={doranBlade:true,scythe:true,bootsGlutton:true};
+ const e=spawn(eng,s,'karma');s.save.ioniaGear={doran:true,scythe:true,bootsGlutton:true};
  const hud=buildHudSnapshot(s);
  hud.activeBoss!.devGear=['doranBlade','doranRing','doran','scythe','darkSeal','bootsGlutton'];
  hud.activeBoss!.hpPotionRegenTimer=4;hud.activeBoss!.hpPotionRegenMaxDuration=6;hud.activeBoss!.mpPotionRegen=3;
@@ -169,4 +169,29 @@ test('Inactive Eclipse is absent from Dev high gear and portrait HUD',()=>withEn
  const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));assert.doesNotMatch(html,/data-equipped-status-item="eclipse"|data-boot-buff="eclipse"/);
  const css=readFileSync('src/index.css','utf8');
  assert.match(css,/@media \(orientation: portrait\) and \(max-width: 767px\) \{[\s\S]*?\[data-dev-bot-gear\] > img,\s*\[data-player-hud-stack\] \[data-dev-bot-gear\] \[data-boot-buff\] \{ width: 18px; height: 18px; \}/);
+}));
+
+test('Opponent inspection is read-only and shows actual equipment including hidden stat items, both HUD cards filter pure stats',()=>withEngine((eng,s)=>{
+ const e=spawn(eng,s,'karma');e.atk=177;e.magicPower=230;e.bot.cooldowns.q=2.5;e.bot.devGear.gear={pickaxe:1,oldBook:1,nashorsTooth:true,bootsAgility:true,scythe:true};
+ s.save.ioniaGear={pickaxe:1,oldBook:1,nashorsTooth:true,bootsAgility:true,scythe:true};
+ const hud=buildHudSnapshot(s),target=hud.activeBoss!;
+ assert.equal(target.inspection?.stats.find(x=>x.label==='Công kích')?.value,177);
+ assert.equal(target.inspection?.stats.find(x=>x.label==='Sức mạnh phép thuật')?.value,230);
+ assert.equal(target.inspection?.skills.find(x=>x.key==='Q')?.remaining,2.5);
+ assert.equal(target.devGear?.length,5);
+ const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));assert.equal([...html.matchAll(/data-opponent-avatar=/g)].length,2);
+ for(const item of ['pickaxe','oldBook','bootsAgility'])assert.doesNotMatch(html,new RegExp('data-equipped-status-item="'+item+'"'));
+ for(const item of ['nashorsTooth','scythe'])assert.match(html,new RegExp('data-equipped-status-item="'+item+'"'));
+ const modal=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'OPPONENT_STATS'} as any));
+ assert.match(modal,/data-opponent-inspection/);assert.match(modal,/177/);assert.match(modal,/230/);
+ for(const item of ['pickaxe','oldBook','bootsAgility','nashorsTooth','scythe'])assert.match(modal,new RegExp('data-opponent-gear="'+item+'"'));
+ assert.doesNotMatch(modal,/data-bag-slot|data-shop-item/);
+ s.enemies=[];assert.equal(buildHudSnapshot(s).activeBoss,null);
+ const empty=renderToStaticMarkup(createElement(GameModals,{hud:{...hud,activeBoss:null},gameState:'PLAYING',activeModal:'OPPONENT_STATS'} as any));assert.match(empty,/Mục tiêu không còn/);
+}));
+test('Darius and Galio inspection uses actual boss kit, current cooldown and existing avatar',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('boss_darius');let hud=buildHudSnapshot(s);const e=s.enemies.find((e:any)=>e.kind==='boss_darius');assert.ok(e);e.darius.cooldowns.r=6;
+ hud=buildHudSnapshot(s);assert.equal(hud.activeBoss?.inspection?.skills.find(x=>x.key==='R')?.remaining,6);
+ assert.ok(hud.activeBoss?.inspection?.skills.some(x=>x.name==='Xuất Huyết'));assert.ok(existsSync('public'+hud.activeBoss?.inspection?.portrait.src));
+ eng.selectDevUnit('boss_demacia_galio');hud=buildHudSnapshot(s);assert.equal(hud.activeBoss?.inspection?.skills.length,1);assert.match(hud.activeBoss?.inspection?.skills[0].detail??'',/3 đạn phép/);
 }));

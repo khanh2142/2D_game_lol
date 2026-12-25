@@ -28,6 +28,8 @@ import { YONE_W_SHIELD_DURATION } from '../game/champions/yoneWShield';
 import { KARMA_MANTRA_MAX_STACKS } from '../game/champions/karmaPassive';
 import { MobileMovePad, useShowTouchControls, WildRiftCombatCluster } from './MobileControls';
 
+const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['doran','doranRing','doranHelmet','scythe','darkSeal','mejai','knightsVow','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
+export const hasStatusEffect=(id:IoniaGear)=>STATUS_EFFECT_ITEMS.has(id);
 const NPC_PROMPT_BUTTON = "pointer-events-auto min-h-11 border border-amber-400/80 bg-[#090f1c]/95 px-4 py-2 text-center text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20 cursor-pointer";
 const YASUO_Q3_ICON = '/assets/aistudio/image_748dc827.png';
 const YONE_Q3_ICON = `${YONE_ASSETS}/q3.png`;
@@ -38,6 +40,7 @@ interface GameHudProps {
   onExitRace?:()=>void;
   onOpenMap: () => void;
   onOpenStats: () => void;
+  onInspectOpponent?: (uid:number) => void;
   onOpenQuestLog: () => void;
   onOpenNearbyShop: () => void;
   onTriggerSkill: (skill: 'Q' | 'W' | 'E' | 'R' | 'HP' | 'MP' | 'INTERACT') => void;
@@ -51,6 +54,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   onExitRace,
   onOpenMap,
   onOpenStats,
+  onInspectOpponent,
   onOpenQuestLog,
   onOpenNearbyShop,
   onTriggerSkill,
@@ -76,14 +80,17 @@ export const GameHud: React.FC<GameHudProps> = ({
   const expPct = Math.max(0, Math.min(100, (hud.exp / Math.max(1, hud.expToNext)) * 100));
   const statusTimer = hud.yoneRecallTimer ?? hud.yoneSpiritTimer;
   const activeBoss = hud.activeBoss;
-  const playerGear = equippedGearIds(hud.ioniaGear);
+  const playerGear = equippedGearIds(hud.ioniaGear).filter(hasStatusEffect);
+  const enemyGear=(activeBoss?.devGear??[]).filter(hasStatusEffect);
   const showTouchControls = useShowTouchControls();
   const pendingQuests=buildQuestJournal(hud).pending.length;
 
   const bossCard = (compact:boolean) => activeBoss && (
             <div key={activeBoss.uid} data-enemy-card={compact ? 'mobile' : 'desktop'} className={`bg-[#090f1c]/92 border border-rose-500/60 px-2 py-1.5 ${compact?'w-full':'w-48 lg:w-64'}`}>
-              <div className="mb-1"><VitalCaption boss label={<>{activeBoss.name}{activeBoss.level !== undefined && <span className="ml-1 text-amber-300">Lv.{activeBoss.level}</span>}</>}
-                value={<>{activeBoss.isDummy ? '∞/∞' : `${Math.ceil(activeBoss.hp)}/${Math.ceil(activeBoss.maxHp)}`}{activeBoss.shield+(activeBoss.eclipseShield??0)>0 && <span className="ml-1 text-white">+{Math.ceil(activeBoss.shield+(activeBoss.eclipseShield??0))}</span>}</>} /></div>
+              <div className="mb-1 flex items-center gap-1">
+                {activeBoss.inspection&&<button type="button" data-opponent-avatar={activeBoss.uid} aria-label={`Xem thông tin ${activeBoss.name}`} title="Xem thông tin đối thủ" onClick={()=>onInspectOpponent?.(activeBoss.uid)} className="pointer-events-auto relative size-9 shrink-0 overflow-hidden border border-rose-400/70 bg-slate-950 focus-visible:ring-2 focus-visible:ring-teal-400"><img src={activeBoss.inspection.portrait.src} alt="" className={activeBoss.inspection.portrait.strip?'absolute left-0 top-0 h-full w-[200%] max-w-none object-fill':'h-full w-full object-contain'}/></button>}
+                <div className="min-w-0 flex-1"><VitalCaption boss label={<>{activeBoss.name}{activeBoss.level !== undefined && <span className="ml-1 text-amber-300">Lv.{activeBoss.level}</span>}</>}
+                value={<>{activeBoss.isDummy ? '∞/∞' : `${Math.ceil(activeBoss.hp)}/${Math.ceil(activeBoss.maxHp)}`}{activeBoss.shield+(activeBoss.eclipseShield??0)>0 && <span className="ml-1 text-white">+{Math.ceil(activeBoss.shield+(activeBoss.eclipseShield??0))}</span>}</>} /></div></div>
               <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} itemShield={activeBoss.eclipseShield??0} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
               {activeBoss.resource && <CombatResourceBar boss champion={activeBoss.champion} resource={activeBoss.resource} />}
               <div data-status-layout="enemy" className="mt-1 flex items-start justify-between gap-1">
@@ -179,8 +186,8 @@ export const GameHud: React.FC<GameHudProps> = ({
                   )}
                 </div>
               )}
-                {!!activeBoss.devGear?.length && <div data-dev-bot-gear="" data-status-items="enemy" aria-label="Trang bị kẻ địch" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(activeBoss.devGear.length)}`}>
-                  {activeBoss.devGear.map((id,i)=>id==='guinsoo'?<GuinsooStatus key={id+i} stacks={activeBoss.guinsoo?.stacks??0} fullHits={activeBoss.guinsoo?.fullHits??0}/>:id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
+                {!!enemyGear.length && <div data-dev-bot-gear="" data-status-items="enemy" aria-label="Trang bị kẻ địch" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(enemyGear.length)}`}>
+                  {enemyGear.map((id,i)=>id==='guinsoo'?<GuinsooStatus key={id+i} stacks={activeBoss.guinsoo?.stacks??0} fullHits={activeBoss.guinsoo?.fullHits??0}/>:id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
                 </div>}
               </div>
             </div>

@@ -529,6 +529,7 @@ export interface HudSnapshot {
   dariusBleedStacks?:number;
   dariusBleedRemaining?:number;
   activeBoss: {
+    inspection?:import('./systems/opponentInspection').OpponentInspection;
     resource?: ResourceMeter;
     uid: number;
     name: string;

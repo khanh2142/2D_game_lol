@@ -1,3 +1,4 @@
+import {OpponentInspectionPanel} from './OpponentInspectionPanel';
 import { QuestJournal } from './QuestJournal';
 import {DevCombatLog} from './DevCombatLog';
 import {ShopTradeTabs,type ShopSellAction,type ShopOffer} from './ShopTradeTabs';
@@ -64,7 +65,8 @@ export type ActiveModalType =
   | 'WORLD_MAP'
   | 'BAG_UPGRADE'
   | 'QUEST_LOG'
-  | 'PLAYER_STATS';
+  | 'PLAYER_STATS'
+  | 'OPPONENT_STATS';
 
 interface GameModalsProps {
   gameState: GameScreenState;
@@ -394,6 +396,9 @@ export const GameModals: React.FC<GameModalsProps> = ({
     );
   }
 
+  if(activeModal==='OPPONENT_STATS'){
+    return <ModalShell title="Thông tin đối thủ" onClose={onCloseModal} wide inventory>{hud.activeBoss?<OpponentInspectionPanel key={hud.activeBoss.uid} target={hud.activeBoss}/>:<p className="text-xs text-slate-300">Mục tiêu không còn trong khu vực.</p>}</ModalShell>;
+  }
   if (activeModal === 'PLAYER_STATS' || activeModal === 'BAG_UPGRADE') {
     const num = (value: number) => value.toLocaleString('vi-VN');
     const percent = (ratio: number) => `${(ratio * 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%`;

@@ -14,7 +14,7 @@
 
 - Ưu tiên chạy các testcase liên quan trực tiếp tới tính năng hoặc lỗi vừa sửa, gồm cả các luồng dễ bị ảnh hưởng và một số testcase hồi quy cần thiết. Không mặc định chạy toàn bộ `npm test` cho mỗi bản vá nhỏ.
 - Chạy kiểm tra kiểu `npm run lint` và `npm run build` khi thay đổi có ảnh hưởng đến TypeScript, giao diện, asset hoặc tích hợp. Với giao diện, kiểm tra trực tiếp luồng thao tác trên kích thước màn hình phù hợp nếu có thể.
-- Chỉ chạy toàn bộ test suite khi thay đổi lớn, đụng hệ thống dùng chung có phạm vi rộng, trước khi chốt bản phát hành lên main, hoặc khi các test trọng tâm phát hiện dấu hiệu hồi quy. Không tuyên bố toàn bộ test đạt nếu chỉ chạy test trọng tâm.
+- Không mặc định chạy toàn bộ test suite, kể cả khi push main hoặc phát hành bản nhỏ. Chỉ chạy những testcase thật sự cần thiết cho phần thay đổi và hồi quy trực tiếp. Mở rộng kiểm thử nếu phát hiện lỗi liên quan hoặc thay đổi có rủi ro lớn trên nhiều hệ thống; ưu tiên tốc độ phản hồi. Không tuyên bố toàn bộ test đạt nếu chỉ chạy test trọng tâm.
 
 ## Quy ước cửa hàng
 

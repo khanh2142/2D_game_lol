@@ -200,3 +200,6 @@ Ba lô Dev tối đa 4 trang × 64 ô (256 ô); Campaign giữ 2 trang × 64 ô.
 
 ### Kéo đa hướng và vùng cảnh báo boss
 - Darius E chốt hướng tại lúc tung, quét hitbox qua đường kéo trong 0,35 giây; bậc một chiều cho phép đi xuyên xuống, vật cản đặc chặn kéo. Sau khi kéo xong, choáng 0,4 giây (có áp dụng kháng khống chế). Không gây sát thương.
+
+### Xem đối thủ
+Chạm/click avatar tướng hoặc boss trên HUD để mở bảng chỉ xem gồm HP/tài nguyên, chỉ số từ thực thể, kỹ năng/hồi chiêu hiện có và tất cả ô trang bị đang đeo (ô giày riêng). Bảng dùng cách tạm dừng như ba lô và đóng khi mục tiêu không còn tương ứng. HUD chỉ hiện trang bị có nội tại/hiệu ứng thực tế, không liệt kê món chỉ cộng chỉ số; ba lô và bảng đối thủ vẫn hiện đủ trang bị.
