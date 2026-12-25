@@ -111,7 +111,7 @@ function impact(ctx:GameEngineContext,e:EnemyEntity,s:DariusKitState,a:DariusAct
   const to={x:e.x+e.w/2+side*60-p.w/2,y:e.y+e.h-p.h};
   if(!dariusPullPathClear(region,p,to))return;
   a.pull={from:{x:p.x,y:p.y},to,elapsed:0};p.dashingTimer=p.attackAnimTimer=p.wAnimTimer=0;p.vx=p.vy=0;
-  ctx.yone.action=null;ctx.yone.q3Followup=undefined;
+  ctx.yone.action=null;
   p.dropThroughTimer=Math.max(p.dropThroughTimer,DARIUS.e.pull+.05);ctx.jumpBufferTimer=0;
   ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,DARIUS.e.pull);
  }else{

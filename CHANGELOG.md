@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.4.1
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | EXP quái thường | Giữ phần tân thủ Đèo/Cầu và phòng tuyến Ionia một lần; quái farm Rừng Linh Hồn, Đền, Thác còn **50%**, Noxus/Shurima/Targon còn **35%**, Ixtal/Piltover còn **20%** EXP cũ. Sói Hắc Ám Lv77 **131.200 → 26.240 EXP** (~15% cấp 70 của tướng biến đổi), khoảng 7 con/cấp. Giữ EXP boss, nhiệm vụ, tiến độ và vàng. |
+| Cơ chế | 🔵 **Cập nhật** | Yone/Yasuo bỏ buffer kỹ năng | Yone Q3 → R bỏ đệm **0,2 giây**; Q không có bộ đệm. Yasuo không có bộ đệm kỹ năng 0,2 giây trong bản hiện tại. Giữ thời gian hồi chiêu, động tác và sát thương. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Dịch chuyển Campaign | Hoàn thành nhiệm vụ chỉ mở cổng; phải thực sự vào map qua cổng lần đầu mới dịch chuyển được. Map đã mở nhưng chưa khám phá có chấm cam; giữ tiến độ và vùng đã có bằng chứng từng đến từ save cũ. Dev giữ dịch chuyển tự do. |
+
 ## 25/12/2026 · v0.4.0
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

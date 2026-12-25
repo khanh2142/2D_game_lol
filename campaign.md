@@ -1,6 +1,6 @@
 # Campaign — Hành Trình Runeterra
 
-> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 25/12/2026 với bản v0.4.0. Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
+> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 25/12/2026 với bản v0.4.1. Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
 
 ## 1. Tổng quan
 
@@ -47,10 +47,12 @@
 
 **Ixtal:** Cây rậm, dây leo đu hai chiều bằng F (3 tuyến tắt), bụi rậm che mắt quái thường đứng ngoài. Tấn công làm lộ 1,5 giây, quái cùng bụi vẫn thấy; không miễn sát thương. Unit và boss sử dụng tên/thực thể từ LMHT/LoR, sprite vector fan-made; bộ chiêu boss được diễn giải cho engine hiện tại, không phải playable champion.
 
-### Cân bằng cấp quái và EXP (v0.4.0)
+### Cân bằng cấp quái và EXP (v0.4.1)
+Hoàn thành nhiệm vụ chỉ mở cổng; phải đi qua cổng lần đầu mới cho phép dịch chuyển trên bản đồ. Map đã mở nhưng chưa từng ghé vẫn khóa tele. Save cũ xác định map từng ghé từ vị trí hiện tại và tiến độ quest.
+
 Map chiến đấu trong một vùng cách 4 cấp, chuyển sang vùng đất lớn tiếp theo cách 12 cấp. Đèo/Cầu/Làng là phần tân thủ và không áp dụng khoảng cách này.
 
-| Map | Cấp vào | Quái thường (cận chiến / tầm xa) | Boss (gốc → tối đa) | EXP quái/quest × |
+| Map | Cấp vào | Quái thường (cận chiến / tầm xa) | Boss (gốc → tối đa) | EXP boss/quest × |
 | :--- | ---: | :--- | :--- | ---: |
 | Đèo Gió | 1 | 1 / 2 | — | 1 |
 | Cầu Gió | 2 | 2 / 3 | Atakhan 5 → 9 | 1 |
@@ -78,13 +80,13 @@ Quái thường cố định cấp và chỉ số kể cả hồi sinh, không s
 
 Ví dụ chỉ số gốc quái tại cấp cố định (chưa qua phòng thủ): Pháo Thủ Noxus cấp 31 có 1.721 HP/367 AD; Pháp Sư Shurima cấp 43 có 2.219 HP/482 AP; Xà Tinh Thiên Giới cấp 63 có 3.472 HP/744 AP. Quái cuối vùng đánh đau hơn chứ không chỉ dài trận.
 
-EXP cấp 1–10 giữ nguyên; trên Lv10 dùng ngưỡng bậc hai theo cấp thay cho hàm mũ. Yasuo dùng 90% ngưỡng gốc, tướng biến đổi dùng 100%; Lv10 3.262, Lv20 13.046, Lv40 52.186, Lv100 326.160 EXP với Yasuo. Đủ một lượt dọn quái và hoàn thành nhiệm vụ mỗi map sẽ đạt cổng tiếp theo; bỏ qua quái có thể phải quay lại farm. Save cũ được giữ cấp hoặc nâng đến cổng vùng đã mở (một lần), giữ tỷ lệ EXP đang tích lũy và toàn bộ đồ/vàng/tiến độ.
+EXP cấp 1–10 giữ nguyên; trên Lv10 dùng ngưỡng bậc hai theo cấp thay cho hàm mũ. Yasuo dùng 90% ngưỡng gốc, tướng biến đổi dùng 100%; Lv10 3.262, Lv20 13.046, Lv40 52.186, Lv100 326.160 EXP với Yasuo. Sau khi nerf EXP quái thường, mỗi map có thể cần farm thêm trước khi đủ cấp mở cổng. EXP nhiệm vụ và boss giữ hệ số bảng; riêng quái farm Rừng Linh Hồn, Đền, Thác ×0,50, Noxus/Shurima/Targon ×0,35, Ixtal/Piltover ×0,20 so với EXP trước đây; Đèo/Cầu và phòng tuyến Ionia một lần giữ nguyên. Sói Hắc Ám cấp 77 nhận 26.240 EXP thay vì 131.200. Save cũ được giữ cấp hoặc nâng đến cổng vùng đã mở (một lần), giữ tỷ lệ EXP đang tích lũy và toàn bộ đồ/vàng/tiến độ.
 
 
 
 ## 3. Danh sách nhiệm vụ chính (đúng thứ tự trong code)
 
-**Thưởng nhiệm vụ** là vàng và EXP cộng trực tiếp, chưa tính EXP và tiền rơi riêng từ quái/boss. Cột EXP ghi **gốc → thực nhận** theo map làm nhiệm vụ thông thường. Thưởng nhiệm vụ chính và EXP hạ quái cùng nhân hệ số vùng; thưởng phụ cố định không đổi.
+**Thưởng nhiệm vụ** là vàng và EXP cộng trực tiếp, chưa tính EXP và tiền rơi riêng từ quái/boss. Cột EXP ghi **gốc → thực nhận** theo map làm nhiệm vụ thông thường. Thưởng nhiệm vụ chính và boss nhân hệ số vùng; quái thường nhân thêm hệ số giảm tùy chương như trên. Thưởng phụ cố định không đổi.
 
 | STT | ID nhiệm vụ | Tên nhiệm vụ / Người giao | Điều kiện nhận | Điều kiện hoàn thành | Vàng | EXP gốc → thực nhận | Mở tiếp |
 | :---: | :--- | :--- | :--- | :--- | ---: | ---: | :--- |

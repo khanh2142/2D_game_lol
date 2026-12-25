@@ -11,7 +11,7 @@ import { soundFX } from '../src/game/audio';
 import { getNearbyInteraction, handleEnemyDeath } from '../src/game/systems/quests';
 import { updateRespawns } from '../src/game/systems/enemies';
 import { buildHudSnapshot, getOpeningHint } from '../src/game/systems/hudSnapshot';
-import { REGIONS } from '../src/game/worldData';
+import { REGIONS,REGION_MIN_LEVEL } from '../src/game/worldData';
 import { ATAKHAN_OUTRO_SEC } from '../src/game/systems/atakhanStory';
 import { BRIDGE_ATTACK_AT, BRIDGE_BLAST_AT, BRIDGE_BOSS_LAND_AT, BRIDGE_FIGHT_X, BRIDGE_WIN_GOLD, BRIDGE_WIN_EXP, getBridgeIntroCenter } from '../src/game/systems/bridgeEncounter';
 import { damageEnemy } from '../src/game/systems/combat';
@@ -308,6 +308,12 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     assert.equal(state.save.questIndex,5);
     assert.equal(engine.travelToRegion('noxus_bastion'),false,'one more Ionia chapter remains');
     assert.ok(state.save.unlockedRegions.includes('ionia_border_gate'));
+    // Normal monster EXP is intentionally reduced. Farm respawned falls mobs if necessary.
+    for(let wave=0;wave<6&&state.save.level<REGION_MIN_LEVEL.ionia_border_gate;wave++){
+      updateRespawns(state,120);
+      for(const enemy of state.enemies.filter((e:typeof target)=>!e.dead&&!e.isBoss))handleEnemyDeath(state,enemy);
+    }
+    assert.ok(state.save.level>=16);
     atPortal('ionia_spirit_falls','ionia_border_gate');
     engine.triggerSkillFromUi('INTERACT');
     assert.equal(state.save.currentRegion,'ionia_border_gate');
@@ -353,7 +359,11 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     assert.equal(state.save.currentRegion, 'noxus_bastion', 'Darius quest alone does not bypass the level gate');
     state.save.level=actualLevel;
     for (const enemy of state.enemies.filter((e:typeof target)=>!e.dead&&!e.isBoss)) handleEnemyDeath(state,enemy);
-    assert.ok(state.save.level >= 31, 'one Noxus clear suffices without repeatedly killing Darius');
+    for(let wave=0;wave<6&&state.save.level<31;wave++){
+      updateRespawns(state,120);
+      for(const enemy of state.enemies.filter((e:typeof target)=>!e.dead&&!e.isBoss))handleEnemyDeath(state,enemy);
+    }
+    assert.ok(state.save.level >= 31, 'ordinary troop farm reaches the gate without repeating Darius');
     const currentLevel = state.save.level;
     updateRespawns(state, 55.1);
     const respawnedTrooper = state.enemies.find((e: typeof target) => !e.dead && e.spawnIndex === firstTrooper.spawnIndex);

@@ -1,3 +1,4 @@
+import {recordVisitedRegion} from './systems/visitedRegions';
 import {canDropThroughPlayerFloor} from './systems/physics';
 import {ixtalBrushHidden} from './campaign/ixtalBrush';
 import {inRace,raceDialogue,raceGateVisible,RACE_REGION,leaveRace,tickKennenRace} from './systems/kennenRace';
@@ -778,6 +779,7 @@ export class YasuoGameEngine {
     const deck = regionId === 'ionia_bridge' ? region.platforms.find((p) => p.style === 'bridge') : undefined;
     this.windBridge = deck ? createWindBridge(deck, 52) : undefined;
     this.state.save.currentRegion = regionId;
+    if(!this.state.dev.isDevMode&&!this.state.dev.practice)recordVisitedRegion(this.state.save,regionId);
     if(!this.state.dev.isDevMode)recordQuestAcceptance(this.state.save);
     if (regionId!==SHADOW_REGION&&regionId!==RACE_REGION&&!this.state.save.unlockedRegions.includes(regionId)) {
       this.state.save.unlockedRegions.push(regionId);
@@ -1146,7 +1148,6 @@ export class YasuoGameEngine {
       p.jumpsLeft = 2;
       p.afterimages = [];
       this.state.yone.action = null;
-      this.state.yone.q3Followup = undefined;
       if (this.state.yone.spirit) {
         this.state.yone.spirit = null;
         p.cdE = Math.max(p.cdE,p.maxCdE);

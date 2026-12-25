@@ -1076,6 +1076,20 @@ export const REGION_EXP_MULTIPLIER: Partial<Record<RegionId, number>> = {
   piltover_harbor:550,piltover_academy:580,piltover_hextech:610,piltover_council:640,
 };
 
+/** Ordinary monster farming is deliberately slower than first-clear progression.
+ * Boss/champion and mission payouts retain their prior area multiplier.
+ * The tutorial keeps its small fixed rewards. */
+export function campaignMonsterExpScale(region:RegionId):number {
+  if(region==='ionia_forest'||region==='ionia_wind_temple'||region==='ionia_spirit_falls')return .5;
+  if(region==='noxus_bastion'||region==='shurima_ruins'||region.startsWith('targon_'))return .35;
+  if(region.startsWith('ixtal_')||region.startsWith('piltover_'))return .2;
+  return 1;
+}
+export function getCampaignEnemyExperience(region:RegionId,kind:EnemyKind,baseExp=ENEMY_TEMPLATES[kind].expReward):number{
+  const enemy=ENEMY_TEMPLATES[kind];
+  return Math.max(0,Math.round(baseExp*(REGION_EXP_MULTIPLIER[region]??1)*(enemy.isBoss||enemy.botChampion?1:campaignMonsterExpScale(region))));
+}
+
 export function getChampionMoveSpeed(champion: ChampionKind, gear?: PlayerSaveData['ioniaGear']): number {
   return getBaseChampionMoveSpeed(champion) + getEquippedMoveSpeedBonus(gear);
 }

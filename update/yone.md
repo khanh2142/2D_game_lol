@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | v0.4.1 | 🔵 **Cập nhật** | Q3 → R | Bỏ bộ đệm 0,2 giây; R phải nhấn lại khi Q3 hết khóa. Q3 hất tung 0,85 giây, R cast 0,55 giây và mọi chỉ số giữ nguyên. |
 | 25/12/2026 | Bản vá | 🟢 **Buff** | **Boss Campaign** | HP ≥3× max HP player lúc spawn; AD ×1,25, AP ×1,15 (có sàn theo HP player), giáp/kháng phép ×1,20 theo cấp, tốc chạy ×1,07. Không đổi Dev/Practice/player. |
 | 25/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Boss Campaign** | Đã bị hạ sẽ không hồi sinh sau thời gian chờ, đổi map hoặc tải save; thắng trước nhiệm vụ vẫn được ghi nhận đúng một lần. |
 | 24/12/2026 | Bản vá | 🟢 **Buff** | Q3 → R | Hất tung Q3 **0,75 → 0,85s**, thêm buffer R 0,2s cuối Q3 trúng; R vẫn chạm 0,55s sau cast, không đổi sát thương/tầm/CD. Player và bot đều nhận hất tung 0,85s. |

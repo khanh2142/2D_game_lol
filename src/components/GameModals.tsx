@@ -515,10 +515,11 @@ export const GameModals: React.FC<GameModalsProps> = ({
     const destinations = REGION_ORDER.map((id) => {
       const current = hud.regionId === id;
       const unlocked = hud.unlockedRegions.includes(id);
+      const visited = hud.isDevMode||current||Boolean(hud.visitedRegions?.includes(id));
       const onOpeningRoute = !hud.isDevMode && (hud.regionId === 'wasteland_prologue' || hud.regionId === 'ionia_bridge');
       const needsPotion = !hud.isDevMode && id === 'ionia_forest' && !hud.firstPotionGranted;
       const minimum = hud.isDevMode ? undefined : getForwardLevelRequirement(hud.regionId, id, hud.level);
-      const blocked = onOpeningRoute || needsPotion || minimum !== undefined;
+      const blocked = !visited || onOpeningRoute || needsPotion || minimum !== undefined;
       const region = REGIONS[id];
       const status = current
         ? 'Vị trí hiện tại'
@@ -526,19 +527,21 @@ export const GameModals: React.FC<GameModalsProps> = ({
           ? `Cần cấp ${minimum} (hiện cấp ${hud.level})`
           : !unlocked
             ? 'Chưa mở khóa'
+            : !visited
+              ? 'Đã mở cổng · Đi bộ qua lần đầu'
             : onOpeningRoute
               ? 'Đi bộ qua Cầu Gió trước'
               : needsPotion
                 ? 'Gặp Karma ở Làng Cổ Ionia trước'
                 : travelBlocked ? 'Không thể dịch chuyển lúc này' : id === 'ionia_village' ? 'Dịch chuyển · Hồi đầy HP và MP/nội năng' : 'Nhấn để dịch chuyển';
-      return {id,current,unlocked,blocked,status,region};
+      return {id,current,unlocked,visited,blocked,status,region};
     });
     return (
       <ModalShell title="Bản Đồ Runeterra" onClose={onCloseModal} wide>
         {travelLockReason && <p className="mb-3 text-xs text-rose-300" role="status">{travelLockReason}</p>}
         <div className="relative overflow-hidden border-4 border-[#6b442a] bg-[#132027]">
           <img src="/assets/maps/runeterra-overview.webp" alt="Bản đồ các khu vực Runeterra" className="block w-full" />
-          {destinations.map(({id,current,unlocked,blocked,status,region}) => {
+          {destinations.map(({id,current,unlocked,visited,blocked,status,region}) => {
             return (
               <div
                 key={id}
@@ -558,6 +561,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
                 >
                   <span className={`h-1.5 w-1.5 rounded-full border border-white/90 sm:h-2.5 sm:w-2.5 ${
                     current ? 'bg-amber-400 shadow-[0_0_8px_2px_rgba(250,204,21,.7)]' :
+                    unlocked&&!visited ? 'bg-orange-500/85' :
                     unlocked && !blocked && !travelBlocked ? 'bg-teal-400 shadow-[0_0_5px_1px_rgba(45,212,191,.65)]' :
                     'bg-slate-600/80'
                   }`} />

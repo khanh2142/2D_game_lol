@@ -1,3 +1,4 @@
+import {migrateVisitedRegions} from './systems/visitedRegions';
 import {PILTOVER_REGIONS,PILTOVER_START_QUEST_INDEX,PILTOVER_POWER_QUEST,cleanPiltoverNodes,PILTOVER_NODES} from './campaign/piltover';
 import {IXTAL_REGIONS,IXTAL_AXIOM_QUEST,IXTAL_START_QUEST_INDEX,normalizeIxtalAxiomStep} from './campaign/ixtal';
 import {restoreCompletedCampaignDefeats} from './systems/campaignDefeats';
@@ -34,6 +35,7 @@ export function createInitialSave(): PlayerSaveData {
     hpPotionHealPercent: PORO_POTION_BASE_HEAL_PERCENT,
     currentRegion: 'wasteland_prologue',
     unlockedRegions: ['wasteland_prologue'],
+    visitedRegions: ['wasteland_prologue'],
     questIndex: 0,
     questCompletionOrder: [],
     questAcceptedIds:['q_tutorial_wasteland'],
@@ -169,6 +171,7 @@ export function loadSaveData(): PlayerSaveData | null {
     }
     sanitizeShadowQuest(save);
     sanitizeKennenRace(save);
+    save.visitedRegions=migrateVisitedRegions(save,parsed.visitedRegions);
     save.starterQuestCompletedIds = cleanStarterQuestIds(save.starterQuestCompletedIds);
     save.questCompletionOrder = getQuestCompletionOrder(save);
     recordQuestAcceptance(save);

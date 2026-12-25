@@ -23,7 +23,6 @@ import {
   YONE_Q3_DASH,
   YONE_Q3_RECOVERY,
   YONE_Q3_KNOCKUP_SECONDS,
-  YONE_Q3_R_BUFFER_SECONDS,
   YONE_R_DASH,
   YONE_R_PULL_DURATION,
   crossesYoneRGust,
@@ -49,7 +48,6 @@ export function clearYoneCombat(ctx: GameEngineContext): void {
   ctx.yone.shieldTimer = 0;
   ctx.yone.nextSlashRight = false;
   ctx.yone.q3Recovery = 0;
-  ctx.yone.q3Followup = undefined;
 }
 
 export function isYoneUnstoppable(ctx: GameEngineContext): boolean {
@@ -61,7 +59,6 @@ export function beginYoneAction(
   kind: YoneAction['kind'],
   duration: number = YONE_MOVES[kind].duration
 ): void {
-  ctx.yone.q3Followup = undefined;
   const { x, y, facing } = ctx.player;
   const endX = kind === 'r' ? limitSkillTravelX(ctx,ctx.player,x + facing * YONE_R_DASH.distance) : x;
   ctx.yone.action = {
@@ -90,43 +87,8 @@ export function tryBasicAttackYone(ctx: GameEngineContext, directional = false):
   ctx.yone.nextSlashRight = !ctx.yone.nextSlashRight;
 }
 
-function q3FollowupTarget(ctx:GameEngineContext):EnemyEntity|undefined {
-  const p=ctx.player,follow=ctx.yone.q3Followup;
-  if(!follow)return;
-  return follow.targets.map(t=>ctx.enemies.find(e=>e.uid===t.uid&&e.knockedUpAt===t.knockedUpAt&&
-    e.airborneTimer>0&&isBasicTargetable(ctx,e)&&!(e.bot?.champion==='zed'&&(e.bot.zed?.invulnerableUntil??0)>ctx.time)))
-    .filter((e):e is EnemyEntity=>!!e)
-    .find(e=>{
-      const facing=e.x+e.w/2>=p.x+p.w/2?1:-1;
-      return yoneRReachesBody(e,p.x+p.w/2,p.y+p.h/2,facing,YONE_MOVES.r.strike.reach,YONE_MOVES.r.strike.height);
-    });
-}
-function q3FollowupBlocked(ctx:GameEngineContext):boolean {
-  return ctx.player.hp<=0||ctx.gameState!=='PLAYING'||ctx.getChampion()!=='yone'||
-    ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0||
-    (ctx.shenTaunt?.until??0)>ctx.time||Boolean(ctx.fallsClimb)||ctx.yone.action?.kind==='eBack';
-}
-function consumeQ3Followup(ctx:GameEngineContext):void {
-  const follow=ctx.yone.q3Followup;
-  if(!follow)return;
-  if(q3FollowupBlocked(ctx)){ctx.yone.q3Followup=undefined;return;}
-  if(ctx.yone.action?.kind==='q3'||ctx.yone.q3Recovery>1e-6)return;
-  const target=q3FollowupTarget(ctx);
-  ctx.yone.q3Followup=undefined;
-  if(!follow.queued||!target||ctx.yone.action)return;
-  const gap=target.x+target.w/2-ctx.player.x-ctx.player.w/2;
-  if(gap)ctx.player.facing=gap>0?1:-1;
-  tryCastYoneSkill(ctx,'R');
-}
 export function tryCastYoneSkill(ctx: GameEngineContext, skill: CombatSkill): void {
   const p = ctx.player;
-  const q3=ctx.yone.action?.kind==='q3'?ctx.yone.action:undefined;
-  const lockRemaining=Math.max(ctx.yone.q3Recovery,q3?q3.duration-q3.elapsed:0);
-  if(skill==='R'&&lockRemaining>1e-6&&lockRemaining<=YONE_Q3_R_BUFFER_SECONDS+1e-6&&ctx.yone.q3Followup){
-    if(!q3FollowupBlocked(ctx)&&(p.cdR<=0||ctx.dev.isDevMode&&ctx.dev.noCooldown)&&q3FollowupTarget(ctx))
-      ctx.yone.q3Followup.queued=true;
-    return;
-  }
   if (p.hp <= 0 || ctx.yone.q3Recovery > 1e-6 || ctx.yone.action?.kind === 'eBack') return;
   if (skill === 'E' && ctx.yone.spirit) {
     if (ctx.yone.action?.kind !== 'eStart' && ctx.yone.action?.kind !== 'r') beginYoneRecall(ctx);
@@ -180,7 +142,6 @@ export function tryCastYoneSkill(ctx: GameEngineContext, skill: CombatSkill): vo
 }
 
 export function beginYoneRecall(ctx: GameEngineContext): void {
-  ctx.yone.q3Followup = undefined;
   const anchor = ctx.yone.spirit;
   if (!anchor) return;
   const p = ctx.player;
@@ -228,7 +189,6 @@ function finishYoneRecall(ctx: GameEngineContext, anchor: YoneSpirit): void {
 }
 
 export function updateYoneCombat(ctx: GameEngineContext, dt: number): void {
-  if(q3FollowupBlocked(ctx))ctx.yone.q3Followup=undefined;
   ctx.yone.q3Recovery = Math.max(0, ctx.yone.q3Recovery - dt);
   const anchor = ctx.yone.spirit;
   if (anchor && ctx.yone.action?.kind !== 'eBack') {
@@ -238,7 +198,7 @@ export function updateYoneCombat(ctx: GameEngineContext, dt: number): void {
     if (anchor.remaining === 0 && ctx.yone.q3Recovery <= 1e-6 && ctx.yone.action?.kind !== 'q3' && ctx.yone.action?.kind !== 'r') beginYoneRecall(ctx);
   }
   const action = ctx.yone.action;
-  if (!action) {consumeQ3Followup(ctx);return;}
+  if (!action) return;
 
   const move: YoneMove = YONE_MOVES[action.kind];
   const previous = action.elapsed;
@@ -289,7 +249,6 @@ export function updateYoneCombat(ctx: GameEngineContext, dt: number): void {
       }
     }
     ctx.yone.action = null;
-    consumeQ3Followup(ctx);
   }
 }
 
@@ -382,15 +341,7 @@ function applyYoneStrike(ctx: GameEngineContext, action: YoneAction, strike: Non
     );
     if (action.kind === 'w') addYoneWHitEffect(ctx.slashArcs, enemy, action.facing);
     if (lineAttack) {
-      const validQ3=action.kind==='q3'&&!enemy.dead&&enemy.suspendedTimer<=0&&
-        !(enemy.bot?.champion==='zed'&&(enemy.bot.zed?.invulnerableUntil??0)>ctx.time);
       knockupEnemy(ctx, enemy, action.kind==='q3'?YONE_Q3_KNOCKUP_SECONDS:undefined);
-      if(validQ3&&enemy.knockedUpAt===ctx.time&&enemy.airborneTimer>0){
-        const follow=ctx.yone.q3Followup??={targets:[],queued:false};
-        const target={uid:enemy.uid,knockedUpAt:enemy.knockedUpAt};
-        if(enemy.uid===action.q3TargetUid)follow.targets.unshift(target);
-        else follow.targets.push(target);
-      }
     }
     if (action.kind === 'r') {
       action.impacts.push({ x: ex, y: ey });

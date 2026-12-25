@@ -30,8 +30,8 @@ test('old high-level exponential EXP converts to the same fraction of the level'
  const once={...save};migrateExperience(save,2);assert.deepEqual(save,once);
 });
 
-test('new EXP budget reaches every next gate with one normal clear for Yasuo and transformed champions',async()=>{
- const {REGIONS,REGION_MIN_LEVEL,REGION_EXP_MULTIPLIER,ENEMY_TEMPLATES,QUESTS}=await import('../src/game/worldData');
+test('nerfed normal farm and unchanged quest/boss EXP reach progression gates in a bounded number of extra kills',async()=>{
+ const {REGIONS,REGION_MIN_LEVEL,REGION_EXP_MULTIPLIER,ENEMY_TEMPLATES,QUESTS,getCampaignEnemyExperience}=await import('../src/game/worldData');
  const route=[
   ['ionia_forest',[1,2],'ionia_wind_temple'],['ionia_wind_temple',[3],'ionia_spirit_falls'],
   ['ionia_spirit_falls',[4],'ionia_border_gate'],['ionia_border_gate',[5],'noxus_bastion'],
@@ -44,12 +44,17 @@ test('new EXP budget reaches every next gate with one normal clear for Yasuo and
  for(const transformed of [false,true]){
   let level=3,exp=0;
   for(const [region,quests,next] of route){
-   const base=REGIONS[region].spawns.reduce((sum,spawn)=>sum+ENEMY_TEMPLATES[spawn.kind].expReward,0)+quests.reduce<number>((sum,i)=>sum+QUESTS[i].rewardExp,0);
-   exp+=base*(REGION_EXP_MULTIPLIER[region]??1);
-   while(exp>=getExpToNext(level,transformed)){exp-=getExpToNext(level,transformed);level++;}
-   if(next)assert.ok(level>=REGION_MIN_LEVEL[next],region+' full clear Lv'+level+' below '+REGION_MIN_LEVEL[next]);
+   const normal=REGIONS[region].spawns.filter(spawn=>!ENEMY_TEMPLATES[spawn.kind].isBoss);
+   const add=(amount:number)=>{exp+=amount;while(exp>=getExpToNext(level,transformed)){exp-=getExpToNext(level,transformed);level++;}};
+   add(REGIONS[region].spawns.reduce((sum,spawn)=>sum+getCampaignEnemyExperience(region,spawn.kind),0)
+       +quests.reduce<number>((sum,i)=>sum+QUESTS[i].rewardExp,0)*(REGION_EXP_MULTIPLIER[region]??1));
+   let extraKills=0;
+   while(next&&level<REGION_MIN_LEVEL[next]&&extraKills<30){
+     add(getCampaignEnemyExperience(region,normal[extraKills%normal.length].kind));extraKills++;
+   }
+   if(next)assert.ok(level>=REGION_MIN_LEVEL[next]&&extraKills<=24,region+' Lv'+level+' extra kills '+extraKills);
   }
-  assert.ok(level>=112&&level<=135);
+  assert.ok(level>=110&&level<=120);
  }
 });
 
@@ -69,4 +74,16 @@ test('legacy map access gets a one-time level floor without changing gold, gear,
   writeSaveData(save);
   const again=loadSaveData()!;assert.equal(again.level,save.level);assert.equal(again.exp,save.exp);
  }finally{Object.assign(globalThis,{localStorage:previous});}
+});
+
+test('Ixtal Lv77 wolf gives 26,240 not 131,200 EXP, roughly 15% of transformed Lv70; quest and boss rewards unchanged',async()=>{
+ const {getCampaignEnemyExperience,ENEMY_TEMPLATES,REGION_EXP_MULTIPLIER,campaignMonsterExpScale,QUESTS}=await import('../src/game/worldData');
+ assert.equal(getCampaignEnemyExperience('ixtal_mistwood','ixtal_mist_stalker'),26240);
+ const fraction=26240/getExpToNext(70,true);assert.ok(fraction>.14&&fraction<.16);
+ assert.equal(getCampaignEnemyExperience('ixtal_ixaocan','boss_ixtal_axiarch'),ENEMY_TEMPLATES.boss_ixtal_axiarch.expReward*REGION_EXP_MULTIPLIER.ixtal_ixaocan!);
+ assert.equal(QUESTS[13].rewardExp*REGION_EXP_MULTIPLIER.ixtal_mistwood!,389500);
+ assert.equal(campaignMonsterExpScale('ionia_bridge'),1);
+ assert.equal(campaignMonsterExpScale('ionia_forest'),.5);
+ assert.equal(campaignMonsterExpScale('noxus_bastion'),.35);
+ assert.equal(campaignMonsterExpScale('piltover_council'),.2);
 });

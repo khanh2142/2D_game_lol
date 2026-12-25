@@ -124,8 +124,6 @@ export interface YoneCombatState {
   shieldTimer: number;
   nextSlashRight: boolean;
   q3Recovery: number;
-  /** Only targets actually knocked up by the current Q3 may receive a buffered R. */
-  q3Followup?: { targets: Array<{uid:number;knockedUpAt:number}>; queued: boolean };
 }
 
 export interface GameEngineCallbacks {

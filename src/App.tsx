@@ -60,6 +60,7 @@ const DEFAULT_HUD: HudSnapshot = {
   questIndex: 0,
   questKills: 0,
   unlockedRegions: ['wasteland_prologue'],
+  visitedRegions: ['wasteland_prologue'],
   totalKills: 0,
   bossesDefeated: [],
   nearbyPrompt: null,

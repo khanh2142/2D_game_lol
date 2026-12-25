@@ -164,6 +164,7 @@ export interface PlayerSaveData {
   hpPotionHealPercent: number;
   currentRegion: RegionId;
   unlockedRegions: RegionId[];
+  visitedRegions?: RegionId[];
   questIndex: number;
   /** IDs in chronological completion order (oldest first). */
   questCompletionOrder?: string[];
@@ -498,6 +499,7 @@ export interface HudSnapshot {
   borderQuestAccepted?: boolean;
   questKills: number;
   unlockedRegions: RegionId[];
+  visitedRegions?: RegionId[];
   totalKills: number;
   bossesDefeated: EnemyKind[];
   nearbyPrompt: string | null;

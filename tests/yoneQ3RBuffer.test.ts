@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
-import {tryCastYoneSkill,beginYoneRecall,clearYoneCombat} from '../src/game/champions/yoneCombat';
+import {clearYoneCombat} from '../src/game/champions/yoneCombat';
 import {knockupEnemy,knockupDuelPlayer,Q3_STUN_DURATION} from '../src/game/systems/combat';
-import {YONE_MOVES,YONE_Q3_KNOCKUP_SECONDS,YONE_Q3_R_BUFFER_SECONDS} from '../src/game/yone';
+import {YONE_MOVES,YONE_Q3_KNOCKUP_SECONDS} from '../src/game/yone';
 import {updateChampionBot} from '../src/game/champions/championBotRunner';
 
 const dt=1/120;
@@ -26,42 +26,27 @@ function fixture(level:number,run:(e:any,s:any,target:any)=>void){
 function stepUntil(e:any,condition:()=>boolean,seconds=2){for(let i=0;i<seconds/dt&&!condition();i++)e.update(dt);assert.ok(condition(),'condition not reached');}
 const lock=(s:any)=>Math.max(s.yone.q3Recovery,s.yone.action?.kind==='q3'?s.yone.action.duration-s.yone.action.elapsed:0);
 for(const level of [1,30]){
- test('Lv'+level+' landed Q3 buffers R during final .2s without cancelling action or recovery',()=>fixture(level,(e,s,target)=>{
+ test('Lv'+level+' Q3 no longer buffers R; a fresh press after recovery still casts',()=>fixture(level,(e,s,target)=>{
   e.triggerSkillFromUi('Q');
-  stepUntil(e,()=>Boolean(s.yone.q3Followup));
+  stepUntil(e,()=>target.airborneTimer>0);
   assert.ok(target.airborneTimer>=YONE_Q3_KNOCKUP_SECONDS-dt*2);
-  assert.ok(lock(s)>YONE_Q3_R_BUFFER_SECONDS);
-  e.triggerSkillFromUi('R');assert.equal(s.yone.q3Followup.queued,false);
   stepUntil(e,()=>lock(s)<=.17);
-  const t=s.time;e.triggerSkillFromUi('R');assert.equal(s.yone.q3Followup.queued,true);
+  e.triggerSkillFromUi('R');
   assert.notEqual(s.yone.action?.kind,'r');assert.equal(s.player.cdR,0);
-  stepUntil(e,()=>s.yone.action?.kind==='r');
-  assert.ok(s.time-t>=.15);assert.equal(s.yone.action.elapsed,0);
-  assert.equal(s.yone.q3Recovery,0);assert.equal(s.yone.q3Followup,undefined);
-  const rStart=s.time;
-  stepUntil(e,()=>s.dev.damageLogs.some((l:any)=>l.action==='R'));
-  assert.ok(s.time-rStart>=YONE_MOVES.r.strike.at-dt);
-  assert.equal(YONE_MOVES.r.strike.at,.55);
+  stepUntil(e,()=>!s.yone.action&&lock(s)<=0);
+  assert.equal(s.player.cdR,0);
+  s.rangedBasicTargetUid=target.uid;s.player.facing=target.x+target.w/2>=s.player.x+s.player.w/2?1:-1;
+  e.triggerSkillFromUi('R');assert.equal(s.yone.action?.kind,'r');
+  const start=s.time;stepUntil(e,()=>s.dev.damageLogs.some((l:any)=>l.action==='R'));
+  assert.ok(s.time-start>=YONE_MOVES.r.strike.at-dt);assert.equal(YONE_MOVES.r.strike.at,.55);
  }));
 }
-
-test('miss, dead target, stun, reset and E recall cannot trigger buffered R',()=>fixture(30,(e,s,target)=>{
- const start=()=>{clearYoneCombat(s);s.player.qStacks=2;s.player.qStackTimer=8;s.player.cdQ=s.player.cdR=0;s.player.x=950;s.player.facing=1;
-  target.x=1075;target.dead=false;target.hp=10000;target.y=s.player.y+s.player.h-target.h;target.airborneTimer=0;target.suspendedTimer=0;s.duelStunTimer=0;s.duelKnockup=0;s.duelStunnedUntilLanding=false;
-  e.triggerSkillFromUi('Q');};
- target.x=1600;e.triggerSkillFromUi('Q');stepUntil(e,()=>s.yone.q3Recovery>0);
- stepUntil(e,()=>lock(s)<=.17);e.triggerSkillFromUi('R');assert.equal(s.yone.q3Followup,undefined);
- stepUntil(e,()=>lock(s)<=0);assert.equal(s.player.cdR,0);
- for(const invalidate of ['dead','stun','reset','recall']){
-  start();stepUntil(e,()=>Boolean(s.yone.q3Followup));stepUntil(e,()=>lock(s)<=.17);tryCastYoneSkill(s,'R');assert.equal(s.yone.q3Followup.queued,true,invalidate);
-  if(invalidate==='dead')target.dead=true;
-  if(invalidate==='stun')s.duelStunTimer=.5;
-  if(invalidate==='reset')clearYoneCombat(s);
-  if(invalidate==='recall'){s.yone.spirit={x:s.player.x,y:s.player.y,facing:1,remaining:3,damage:new Map()};beginYoneRecall(s);}
-  for(let i=0;i<90;i++)e.update(dt);
-  assert.equal(s.player.cdR,0,invalidate);
-  assert.equal(s.yone.q3Followup,undefined,invalidate);
- }
+test('player Q early tap during cooldown is not queued on mobile; fresh tap works',()=>fixture(30,(e,s)=>{
+ clearYoneCombat(s);s.player.qStacks=0;s.player.cdQ=.13;
+ e.triggerSkillFromUi('Q');assert.equal(s.yone.action,null);
+ for(let i=0;i<30;i++)e.update(dt);
+ assert.equal(s.yone.action,null);
+ e.triggerSkillFromUi('Q');assert.equal(s.yone.action?.kind,'qLeft');
 }));
 
 test('shared default knockup remains .75, Yone bot Q3 only uses .85',()=>fixture(30,(e,s,target)=>{

@@ -75,6 +75,7 @@ test('loadSaveData writes and reloads valid save data', () => {
     hpPotionHealPercent: 12,
     currentRegion: 'ionia_forest' as const,
     unlockedRegions: ['wasteland_prologue', 'ionia_village', 'ionia_forest'] as Array<'wasteland_prologue' | 'ionia_village' | 'ionia_forest'>,
+    visitedRegions: ['wasteland_prologue', 'ionia_village', 'ionia_forest'] as Array<'wasteland_prologue' | 'ionia_village' | 'ionia_forest'>,
     questIndex: 2,
     questCompletionOrder: ['q_tutorial_wasteland', 'q_karma_first_potions', 'q_ionia_spirits'],
     questAcceptedIds:['q_ionia_boss'],

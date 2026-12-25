@@ -1,6 +1,6 @@
 # MECHANICS – Cơ chế chung của Runeterra
 
-> Bản v0.4.0 · 25/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
+> Bản v0.4.1 · 25/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
 
 ## 1. Chỉ số cơ bản và tăng trưởng
 
@@ -17,6 +17,7 @@
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Sát thương chí mạng"> | Hệ số chí mạng | 130% | — | Đòn hợp lệ gây 1,3 lần sát thương gốc. |
 | <img src="public/assets/stat-icons/lifesteal.png" width="28" alt="Hút máu toàn phần"> | Hút máu toàn phần | 0% | — | Tăng từ trang bị; quy tắc ở mục 3. |
 | <img src="public/assets/stat-icons/level.svg" width="28" alt="Cấp độ"> | EXP cần lên cấp đầu | 90 | Theo công thức | Cấp 1–10 giữ đường cong gốc (100, ngưỡng sau = làm tròn(ngưỡng gốc trước × 1,38 + 40)); từ cấp 11 ngưỡng gốc = 3.624 × (cấp/10)². Yasuo ban đầu dùng 90%, sau lần dùng thẻ đầu tiên luôn dùng 100% kể cả đổi lại Yasuo, làm tròn một lần. |
+| EXP quái thường | Nhân EXP gốc theo vùng, sau đó giảm thêm | — | Tân thủ và phòng tuyến một lần giữ nguyên; quái farm Rừng/Đền/Thác Ionia ×0,50, Noxus/Shurima/Targon ×0,35, Ixtal/Piltover ×0,20 so với hệ số cũ. Không giảm EXP boss/nhiệm vụ. |
 
 Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nhân vật, nội tại, hiệu ứng trong trận hoặc trang bị. Giá trị tăng theo cấp tính từ cấp 1: `giá trị cấp 1 + (cấp − 1) × tăng trưởng`.
 
@@ -89,6 +90,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Sàn một chiều | Nhảy xuyên từ dưới lên; có thể chủ động rơi xuống. |
 | Tương tác trụ theo thứ tự | Trụ có trạng thái chưa sáng/đã sáng. Đúng thứ tự cộng 1; sai reset chuỗi; trụ đã sáng không đếm lại. Tiến độ lưu giữa các lần vào map. |
 | Địa hình rắn | Lướt thường không xuyên. Kỹ năng lướt có mục tiêu được phép xuyên nếu thiết kế kỹ năng cho phép và có điểm đáp hợp lệ; cổng nhiệm vụ khóa và biên map vẫn chặn. Đi bộ và tự áp sát chặn tại cạnh bậc rắn trước khi xuyên hitbox. Chỉ rơi xuyên qua bệ một chiều; có cơ chế cứu khỏi địa hình nếu tọa độ bất hợp lệ. |
+| Dịch chuyển Campaign | Cổng mở khi đủ nhiệm vụ/cấp; bản đồ chỉ cho tele đến map đã ghé lần đầu. Dev không bị khóa này; save cũ giữ các map đã có dấu vết khám phá. |
 | Dây leo và thang nâng | Nhấn tương tác khi đứng ở đầu tuyến; di chuyển có hoạt ảnh **1,35s / 1,75s**, hai chiều, không tiêu kỹ năng hoặc tài nguyên. Không miễn sát thương; khống chế có thể làm gián đoạn. |
 | Bụi rậm | Đứng trong vùng bụi: ẩn khỏi quái thường ở ngoài; quái cùng bụi/boss vẫn thấy. Đánh hay trúng mục tiêu làm lộ **1,5s**, không vô hiệu đạn đã tung hoặc sát thương. Chưa có mắt/ward. |
 | Vực nguy hiểm | Rơi xuống vực hợp lệ vẫn chết; không tự cứu khỏi mọi vực. |

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
-import {QUESTS,REGIONS,REGION_EXP_MULTIPLIER} from '../src/game/worldData';
+import {QUESTS,REGIONS,REGION_EXP_MULTIPLIER,getCampaignEnemyExperience} from '../src/game/worldData';
 import {updateRespawns,spawnEnemyFromTemplate} from '../src/game/systems/enemies';
 import {damageEnemy} from '../src/game/systems/combat';
 import {handleEnemyDeath} from '../src/game/systems/quests';
@@ -54,7 +54,7 @@ test('Darius killed before troop mission is credited once when the troop objecti
  handleEnemyDeath(s,trooper);
  assert.equal(s.save.questIndex,bossQuest+1);
  assert.equal(s.save.gold,gold+QUESTS[troopsQuest].rewardGold+QUESTS[bossQuest].rewardGold);
- assert.equal(s.save.exp,exp+(trooper.expReward+QUESTS[troopsQuest].rewardExp+QUESTS[bossQuest].rewardExp)*(REGION_EXP_MULTIPLIER[region]??1));
+ assert.equal(s.save.exp,exp+getCampaignEnemyExperience(region,trooper.kind,trooper.expReward)+(QUESTS[troopsQuest].rewardExp+QUESTS[bossQuest].rewardExp)*(REGION_EXP_MULTIPLIER[region]??1));
  assert.ok(s.save.unlockedRegions.includes('shurima_ruins'));
  e.loadRegion(region);assert.ok(!liveBoss(s));
 }));

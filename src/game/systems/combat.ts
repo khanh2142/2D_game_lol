@@ -410,7 +410,6 @@ export function knockupDuelPlayer(ctx: GameEngineContext, duration=Q3_STUN_DURAT
   const unstoppable = ctx.getChampion() === 'yone' && (ctx.yone.action?.kind === 'r' || ctx.yone.action?.kind === 'eBack');
   if (p.hp <= 0 || unstoppable) return;
   ctx.yone.action = null;
-  ctx.yone.q3Followup = undefined;
   p.dashingTimer = p.attackAnimTimer = p.wAnimTimer = 0;
   p.onGround = false;
   p.vx = 0;
@@ -669,7 +668,6 @@ export function resetPlayerCombatState(
   if (p.resource?.kind==='rage') p.resource.current=0;
   ctx.yone.nextSlashRight = false;
   ctx.yone.q3Recovery = 0;
-  ctx.yone.q3Followup = undefined;
   resetAllyChampionState(ctx.allyChampion);
 
   ctx.duelKnockup = 0;

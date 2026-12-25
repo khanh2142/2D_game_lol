@@ -4,8 +4,9 @@ import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
 import {handleEnemyDeath,getPortalLockReason} from '../src/game/systems/quests';
 import {TARGON_REGIONS,TARGON_SIGILS} from '../src/game/campaign/targon';
-import {REGIONS,QUESTS} from '../src/game/worldData';
+import {REGIONS,QUESTS,REGION_MIN_LEVEL} from '../src/game/worldData';
 import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
+import {updateRespawns} from '../src/game/systems/enemies';
 import {getExpToNext} from '../src/game/systems/experienceCurve';
 
 test('Targon campaign continues after Azir, locks forward portals, saves distinct seals and opens Ixtal after the guardian',()=>{
@@ -22,16 +23,23 @@ test('Targon campaign continues after Azir, locks forward portals, saves distinc
   const enter=(region:string)=>{const portal=REGIONS[s.save.currentRegion as keyof typeof REGIONS].portals.find(p=>p.targetRegion===region)!;
     s.player.x=portal.x-s.player.w/2;s.player.y=portal.y-s.player.h;
     engine.triggerSkillFromUi('INTERACT');};
+  const farmTo=(next:keyof typeof REGIONS)=>{
+    for(let wave=0;wave<8&&s.save.level<REGION_MIN_LEVEL[next];wave++){
+      updateRespawns(s,120);
+      for(const unit of s.enemies.filter((x:any)=>!x.dead&&!x.isBoss))handleEnemyDeath(s,unit);
+    }
+    assert.ok(s.save.level>=REGION_MIN_LEVEL[next],next);
+  };
   enter('targon_rakkor');assert.equal(s.save.currentRegion,'shurima_ruins');
   for(const e of s.enemies.filter((e:any)=>!e.dead&&!e.isBoss))handleEnemyDeath(s,e);
   handleEnemyDeath(s,azir);assert.equal(s.save.questIndex,9);assert.equal(s.gameState,'PLAYING');
   assert.ok(s.save.unlockedRegions.includes('targon_rakkor'));
-  enter('targon_rakkor');assert.equal(s.save.currentRegion,'targon_rakkor');
+  farmTo('targon_rakkor');enter('targon_rakkor');assert.equal(s.save.currentRegion,'targon_rakkor');
   for(const [region,next,kind] of [['targon_rakkor','targon_solari','targon_bolor'],['targon_solari','targon_lunari','targon_solar_guard']] as const){
    const portal=REGIONS[region].portals.find(p=>p.targetRegion===next)!;
    assert.ok(getPortalLockReason(s,portal));assert.equal(engine.travelToRegion(next),false);
    for(const e of s.enemies.filter((e:any)=>!e.dead))handleEnemyDeath(s,e);
-   assert.equal(getPortalLockReason(s,portal),undefined);enter(next);assert.equal(s.save.currentRegion,next);
+   farmTo(next);assert.equal(getPortalLockReason(s,portal),undefined);enter(next);assert.equal(s.save.currentRegion,next);
   }
   assert.equal(s.save.questIndex,11);
   const activate=(i:number)=>{const seal=TARGON_SIGILS[i];s.player.x=seal.x-s.player.w/2;s.player.y=seal.y-s.player.h;engine.triggerSkillFromUi('INTERACT');};
@@ -40,7 +48,7 @@ test('Targon campaign continues after Azir, locks forward portals, saves distinc
   engine.loadRegion('targon_solari');engine.loadRegion('targon_lunari');assert.equal(s.save.questKills,1);
   for(const e of s.enemies.filter((e:any)=>!e.dead))handleEnemyDeath(s,e);
   activate(2);activate(0);assert.equal(s.save.questIndex,12);assert.equal(s.save.targonSigils.length,3);
-  enter('targon_summit');assert.equal(s.save.currentRegion,'targon_summit');
+  farmTo('targon_summit');enter('targon_summit');assert.equal(s.save.currentRegion,'targon_summit');
   const boss=s.enemies.find((e:any)=>e.kind==='boss_targon_guardian');
   handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,13);assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes('ixtal_mistwood'));
   const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);

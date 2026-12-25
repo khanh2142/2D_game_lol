@@ -1,3 +1,4 @@
+import {hasVisitedRegion} from './visitedRegions';
 import {nearbyIxtalVine,startIxtalVine} from '../campaign/ixtalVines';
 import {PILTOVER_REGIONS,PILTOVER_START_QUEST_INDEX,PILTOVER_POWER_QUEST,PILTOVER_NODES,isPiltoverRegion,nearbyPiltoverNode,cleanPiltoverNodes} from '../campaign/piltover';
 import {IXTAL_REGIONS,IXTAL_START_QUEST_INDEX,IXTAL_AXIOM_QUEST,IXTAL_AXIOMS,IXTAL_AXIOM_HINT,isIxtalRegion,nearbyIxtalAxiom,normalizeIxtalAxiomStep} from '../campaign/ixtal';
@@ -27,6 +28,7 @@ import {
   QUESTS,
   REGIONS,
   REGION_EXP_MULTIPLIER,
+  getCampaignEnemyExperience,
   getForwardLevelRequirement,
   getNextPoroPotionUpgrade,
   getStoryRespawnRegion,
@@ -335,6 +337,7 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
 export function travelToRegion(ctx: GameEngineContext, regionId: RegionId): boolean {
   if(ctx.dev.practice||regionId===SHADOW_REGION||ctx.save.currentRegion===SHADOW_REGION||regionId===RACE_REGION||inRace(ctx))return false;
   if (blockYoneSpiritTravel(ctx) || !ctx.save.unlockedRegions.includes(regionId)) return false;
+  if(!ctx.dev.isDevMode&&!hasVisitedRegion(ctx.save,regionId)){ctx.showBanner('Đi qua cổng lần đầu để mở dịch chuyển tới '+REGIONS[regionId].name+'.');return false;}
   if(!ctx.dev.isDevMode && isTargonRegion(regionId) &&
      (ctx.save.questIndex<TARGON_START_QUEST_INDEX+TARGON_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_azir'))) return false;
   if(!ctx.dev.isDevMode&&isIxtalRegion(regionId)&&
@@ -883,7 +886,7 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
     spawnFloatingText(ctx,e.x+e.w/2,e.y-16,`+${scytheBonus} vàng · Lưỡi hái`,'#facc15',.8);
   }
   ctx.save.totalKills += 1;
-  grantExp(ctx, e.expReward * (REGION_EXP_MULTIPLIER[region.id] ?? 1));
+  grantExp(ctx,getCampaignEnemyExperience(region.id,e.kind,e.expReward));
 
   const coinCount = e.isBoss ? 8 : 3;
   const goldPerCoin = Math.max(1, Math.round(e.goldReward / coinCount));

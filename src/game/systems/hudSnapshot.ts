@@ -166,6 +166,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     borderQuestAccepted:ctx.save.borderQuestAccepted,
     questKills: ctx.save.questKills,
     unlockedRegions: [...ctx.save.unlockedRegions],
+    visitedRegions: [...(ctx.save.visitedRegions??[])],
     totalKills: ctx.save.totalKills,
     bossesDefeated: [...ctx.save.bossesDefeated],
     nearbyPrompt: nearby.prompt,

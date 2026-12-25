@@ -38,7 +38,7 @@ export function recordQuestCompletion(save: PlayerSaveData, id: string): void {
 // Automatic objectives are received on entering their area; the two NPC
 // quests are only received after the actual interaction. Retain accepted
 // IDs when travelling back, but never expose a future main quest.
-const autoQuestRegion:Record<string,RegionId>={
+export const autoQuestRegion:Record<string,RegionId>={
   q_tutorial_wasteland:'wasteland_prologue',
   q_ionia_spirits:'ionia_forest',
   q_ionia_boss:'ionia_forest',

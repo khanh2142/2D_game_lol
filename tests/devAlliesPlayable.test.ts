@@ -3278,6 +3278,7 @@ for (const hz of [25,60]) {
       const s = raw as GameEngineContext;
       s.dev.isDevMode = false;
       s.save.firstPotionGranted = true;
+      engine.loadRegion('ionia_village');
       engine.loadRegion('ionia_forest');
       const p = s.player, e = s.enemies.find(enemy => enemy.kind === 'boss_yone');
       assert.ok(e);
