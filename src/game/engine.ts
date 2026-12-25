@@ -1,3 +1,6 @@
+import { P1_LOCAL_KEYMAP, P2_LOCAL_KEYMAP, readPvpInput } from './systems/pvpController';
+import { applyPvpWorldSnapshot, buildPvpWorldSnapshot, stepGuestInterpolation } from './systems/pvpSnapshot';
+import { clonePvpInput, EMPTY_PVP_INPUT, type PvpConfig, type PvpInputState, type PvpWorldSnapshot } from './systems/pvpTypes';
 import {inRace,raceDialogue,raceGateVisible,RACE_REGION,leaveRace,tickKennenRace} from './systems/kennenRace';
 import {shadowQuestDialogue,shadowSceneLocked,tickShadowEncounter,SHADOW_REGION} from './systems/shadowQuest';
 import type { PracticeConfig } from './systems/practiceMode';
@@ -75,6 +78,7 @@ import {
   startDevDuel,
   startDevMode,
   startPracticeMode,
+  startPvpRound,
   switchDevChampion,
   triggerDevUnitAirborne,
   triggerDevUnitAttack,
@@ -485,11 +489,12 @@ export class YasuoGameEngine {
 
     if(this.state.gameState==='PLAYING'&&inRace(this.state)&&code==='KeyP'){this.exitKennenRace();return;}
     if (this.state.gameState === 'PLAYING' && code === 'KeyM') {
-      if(this.state.dev.practice)return;
+      if (this.state.dev.practice || this.state.pvp) return;
       this.state.callbacks.onToggleMap();
       return;
     }
     if (this.state.gameState === 'PLAYING' && code === 'KeyB') {
+      if (this.state.pvp) return;
       this.state.callbacks.onToggleBag();
       return;
     }
@@ -500,7 +505,7 @@ export class YasuoGameEngine {
 
     // Shop is an independent interaction, like F. The Dev panel itself must
     // not disable P when the keyboard is focused on gameplay.
-    if (this.state.gameState === 'PLAYING' && (code === 'KeyP' || e.key?.toLowerCase() === 'p') &&
+    if (!this.state.pvp && this.state.gameState === 'PLAYING' && (code === 'KeyP' || e.key?.toLowerCase() === 'p') &&
         !e.ctrlKey && !e.altKey && !e.metaKey && !e.isComposing) {
       if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
       e.preventDefault();
@@ -510,6 +515,9 @@ export class YasuoGameEngine {
 
     if (code === 'Escape') {
       if (e.repeat) return;
+      if (this.state.pvp && this.state.pvp.config.role !== 'local') {
+        return;
+      }
       if (this.state.gameState === 'PLAYING') {
         this.setGameState('PAUSED');
         soundFX.playUiClick();
@@ -518,6 +526,11 @@ export class YasuoGameEngine {
     }
 
     if (this.state.gameState !== 'PLAYING') return;
+    if (this.state.pvp) {
+      if (!this.heldKeys.has(code)) this.justPressedKeys.add(code);
+      this.heldKeys.add(code);
+      return;
+    }
     if (this.isManualCombatInput(code)) this.cancelMeleeOrder();
 
     if ((code === 'Backquote' || e.key === String.fromCharCode(96)) &&
@@ -560,6 +573,8 @@ export class YasuoGameEngine {
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
+      this.state.pvp = undefined;
+      this.state.dev.practice = undefined;
       this.state.dev.practice=undefined;
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
@@ -581,6 +596,7 @@ export class YasuoGameEngine {
 
   public startOrContinueGame(): void {
     soundFX.playUiClick();
+    this.state.pvp = undefined;
     if (this.state.dev.isDevMode) {
       switchDevChampion(this.state, 'yasuo');
       this.state.dev.practice=undefined;
@@ -608,6 +624,7 @@ export class YasuoGameEngine {
 
   public startNewGame(): void {
     soundFX.playUiClick();
+    this.state.pvp = undefined;
     switchDevChampion(this.state, 'yasuo');
     this.state.dev.practice=undefined;
     this.state.dev.isDevMode = false;
@@ -630,11 +647,58 @@ export class YasuoGameEngine {
   }
 
   public startDevMode(): void {
+    this.state.pvp = undefined;
     this.stashCurrentRespawns();
     startDevMode(this.state);
   }
   public startPracticeMode(config:PracticeConfig):void{
+    this.state.pvp = undefined;
     this.stashCurrentRespawns();startPracticeMode(this.state,config);
+  }
+  public startPvpMatch(config: PvpConfig): void {
+    this.stashCurrentRespawns();
+    startPvpRound(this.state, { ...config, role: config.role === 'guest' ? 'host' : config.role }, true);
+  }
+  public startPvpGuest(config: PvpConfig): void {
+    this.stashCurrentRespawns();
+    startPvpRound(this.state, { ...config, role: 'guest' }, true);
+  }
+  public rematchPvp(): void {
+    if (!this.state.pvp) return;
+    startPvpRound(this.state, this.state.pvp.config, true);
+  }
+  public nextPvpRound(): void {
+    if (!this.state.pvp) return;
+    startPvpRound(this.state, this.state.pvp.config, false, this.state.pvp.score, this.state.pvp.round + 1);
+  }
+  public setRemoteP2Input(input: PvpInputState): void {
+    const pvp = this.state.pvp;
+    if (!pvp || pvp.config.role !== 'host') return;
+    const prevNet = pvp.p2LastNetInput;
+    const next = clonePvpInput(input);
+    (Object.keys(EMPTY_PVP_INPUT) as (keyof PvpInputState)[]).forEach((k) => {
+      if (next[k] && !prevNet[k]) pvp.p2LatchedPresses[k] = true;
+    });
+    pvp.p2LastNetInput = clonePvpInput(next);
+    pvp.p2NextInput = next;
+  }
+  public applyRemotePvpSnapshot(snap: PvpWorldSnapshot): void {
+    if (!this.state.pvp || this.state.pvp.config.role !== 'guest') return;
+    applyPvpWorldSnapshot(this.state, snap, 0);
+    this.emitHud();
+  }
+  public getPvpWorldSnapshot(): PvpWorldSnapshot | null {
+    if (!this.state.pvp || this.state.pvp.config.role !== 'host') return null;
+    return buildPvpWorldSnapshot(this.state);
+  }
+  public setPvpNetworkMeta(meta: { pingMs?: number | null; peerConnected?: boolean }): void {
+    if (!this.state.pvp) return;
+    if (meta.pingMs !== undefined) this.state.pvp.pingMs = meta.pingMs;
+    if (meta.peerConnected !== undefined) this.state.pvp.peerConnected = meta.peerConnected;
+    this.emitHud();
+  }
+  public getPvpSession(): GameEngineContext['pvp'] {
+    return this.state.pvp;
   }
   public selectDevUnit(unit: DevUnitKind): void { selectDevUnit(this.state, unit); }
   public spawnDevSelectedEnemy(): void { spawnDevSelectedEnemy(this.state); }
@@ -867,6 +931,9 @@ export class YasuoGameEngine {
   }
 
   private isIreliaWHeld(): boolean {
+    if (this.state.pvp?.config.role === 'local') {
+      return this.heldKeys.has('KeyE');
+    }
     return this.heldKeys.has('KeyW') || this.heldKeys.has('IreliaPointerW');
   }
 
@@ -976,6 +1043,77 @@ export class YasuoGameEngine {
     }
 
     const p = this.state.player;
+    const pvp = this.state.pvp;
+    if (pvp) {
+      if (pvp.config.role === 'guest') {
+        stepGuestInterpolation(this.state, dt);
+        updateEffects(this.state, dt);
+        this.justPressedKeys.clear();
+        this.hudSyncTimer += dt;
+        if (this.hudSyncTimer >= 0.05) {
+          this.hudSyncTimer = 0;
+          this.emitHud();
+        }
+        return;
+      }
+      if (pvp.countdown > 0) {
+        pvp.countdown = Math.max(0, pvp.countdown - dt);
+        p.vx = 0;
+        const p2 = this.state.enemies[0];
+        if (p2) p2.vx = 0;
+        updateCamera(this.state, dt);
+        this.justPressedKeys.clear();
+        this.hudSyncTimer += dt;
+        if (this.hudSyncTimer >= 0.05) {
+          this.hudSyncTimer = 0;
+          this.emitHud();
+        }
+        return;
+      }
+      if (pvp.roundWinner !== null) {
+        if (!pvp.matchWinner) {
+          pvp.roundOverTimer -= dt;
+          if (pvp.roundOverTimer <= 0) {
+            this.nextPvpRound();
+            return;
+          }
+        }
+        updateEffects(this.state, dt);
+        updateCamera(this.state, dt);
+        this.justPressedKeys.clear();
+        this.hudSyncTimer += dt;
+        if (this.hudSyncTimer >= 0.05) {
+          this.hudSyncTimer = 0;
+          this.emitHud();
+        }
+        return;
+      }
+      // Build P2's frame input from held state + latched rising edges so fast taps never drop.
+      if (pvp.config.role === 'local') {
+        const heldP2 = readPvpInput(this.heldKeys, P2_LOCAL_KEYMAP);
+        const tappedP2 = readPvpInput(this.justPressedKeys, P2_LOCAL_KEYMAP);
+        pvp.p2Input = {
+          left: heldP2.left || tappedP2.left,
+          right: heldP2.right || tappedP2.right,
+          jump: heldP2.jump || tappedP2.jump,
+          drop: heldP2.drop || tappedP2.drop,
+          basic: heldP2.basic || tappedP2.basic,
+          q: heldP2.q || tappedP2.q,
+          w: heldP2.w || tappedP2.w,
+          e: heldP2.e || tappedP2.e,
+          r: heldP2.r || tappedP2.r,
+        };
+      } else {
+        const merged = clonePvpInput(pvp.p2NextInput);
+        (Object.keys(pvp.p2LatchedPresses) as (keyof PvpInputState)[]).forEach((k) => {
+          if (pvp.p2LatchedPresses[k]) merged[k] = true;
+        });
+        pvp.p2LatchedPresses = {};
+        pvp.p2Input = merged;
+      }
+      // Check KO before normal Campaign defeat handling so PvP never opens GAME_OVER.
+      if (this.resolvePvpRoundKo()) return;
+    }
     if(inRace(this.state)){
       if(this.justPressedKeys.has('KeyF')||this.justPressedKeys.has('Enter'))tryInteract(this.state);
       const jump=this.justPressedKeys.has('Space')||this.justPressedKeys.has('ArrowUp');
@@ -1144,6 +1282,10 @@ export class YasuoGameEngine {
       e.airborneTimer<=0 && e.suspendedTimer<=0 && !e.stunnedUntilLanding && (e.stunTimer??0)<=0)
       .map(e=>({e,x:e.x,dash:['e','eq1','eq2','eq3'].includes(e.bot?.action?.move??'')}));
     updateEnemies(this.state, dt);
+    if (pvp && pvp.config.role !== 'guest') {
+      pvp.p2PrevInput = clonePvpInput(pvp.p2Input);
+      if (this.resolvePvpRoundKo()) return;
+    }
     for(const {e,x,dash} of flowTrack) {
       const bot=e.bot!;
       const shield=chargeYasuoFlow(e.resource,e.x-x,dt,dash?1000:getChampionMoveSpeed('yasuo'),e.maxHp,bot.shield,bot.shieldTimer);
@@ -1208,6 +1350,26 @@ export class YasuoGameEngine {
       this.hudSyncTimer = 0;
       this.emitHud();
     }
+  }
+
+  private resolvePvpRoundKo(): boolean {
+    const pvp = this.state.pvp;
+    if (!pvp || pvp.roundWinner !== null || pvp.config.role === 'guest') return false;
+    const p = this.state.player;
+    const p2 = this.state.enemies[0];
+    const p1Dead = p.hp <= 0;
+    const p2Dead = Boolean(p2 && (p2.hp <= 0 || p2.dead));
+    if (!p1Dead && !p2Dead) return false;
+    const winner: 1 | 2 = p1Dead ? 2 : 1;
+    pvp.score[winner - 1] += 1;
+    pvp.roundWinner = winner;
+    const winsNeeded = Math.ceil(pvp.config.format / 2);
+    pvp.matchWinner = pvp.score[winner - 1] >= winsNeeded ? winner : null;
+    pvp.roundOverTimer = 2.2;
+    p.vx = 0;
+    if (p2) p2.vx = 0;
+    this.emitHud();
+    return true;
   }
 
   private updateCooldowns(dt: number): void {
@@ -1299,6 +1461,69 @@ export class YasuoGameEngine {
       }
     }
     if (taunt) this.state.shenTaunt = undefined;
+    if (this.state.pvp?.config.role === 'local') {
+      const p1Input = readPvpInput(this.heldKeys, P1_LOCAL_KEYMAP);
+      const rooted = (this.state.duelRoot ?? 0) > 0;
+      const left = !rooted && p1Input.left;
+      const right = !rooted && p1Input.right;
+      const down = !rooted && p1Input.drop;
+      const dropTap = !rooted && this.justPressedKeys.has('KeyS') && p.onGround && p.y + p.h < REGIONS[this.state.save.currentRegion].groundY - 4;
+      const jumpPressed = !rooted && this.justPressedKeys.has('KeyW');
+      if (dropTap) {
+        p.dropThroughTimer = 0.24;
+        p.onGround = false;
+        p.y += 4;
+        p.vy = Math.max(p.vy, 110);
+      } else if (jumpPressed) {
+        if (down && p.onGround) {
+          p.dropThroughTimer = 0.24;
+          p.onGround = false;
+          p.y += 4;
+        } else {
+          this.state.jumpBufferTimer = 0.11;
+        }
+      } else {
+        this.state.jumpBufferTimer = Math.max(0, this.state.jumpBufferTimer - dt);
+      }
+      if (p.dashingTimer <= 0) {
+        const moveDir = (right ? 1 : 0) - (left ? 1 : 0);
+        if (moveDir !== 0) {
+          p.facing = moveDir as 1 | -1;
+          const speedBoost = this.state.allyChampion.moveBoostTimer > 0 ? 1.28 : 1;
+          p.vx = moveDir * getChampionMoveSpeed(this.state.getChampion(), this.state.save.ioniaGear) * speedBoost;
+        } else {
+          p.vx *= Math.pow(0.001, dt);
+          if (Math.abs(p.vx) < 8) p.vx = 0;
+        }
+        if (this.state.jumpBufferTimer > 0) {
+          if (p.onGround || this.state.coyoteTimer > 0) {
+            p.vy = -JUMP_SPEED * jumpSpeedScale(this.state.save.ioniaGear);
+            p.onGround = false;
+            p.jumpsLeft = 1;
+            this.state.coyoteTimer = 0;
+            this.state.jumpBufferTimer = 0;
+            soundFX.playJump();
+            spawnBurst(this.state, p.x + p.w / 2, p.y + p.h, '#99f6e4', 6, 90);
+          } else if (canUseSecondJump(p.jumpsLeft, p.vy)) {
+            p.vy = -DOUBLE_JUMP_SPEED * jumpSpeedScale(this.state.save.ioniaGear);
+            p.jumpsLeft -= 1;
+            this.state.jumpBufferTimer = 0;
+            soundFX.playJump();
+            spawnBurst(this.state, p.x + p.w / 2, p.y + p.h, '#67e8f9', 9, 130);
+          }
+        }
+      }
+      if (this.justPressedKeys.has('KeyQ')) this.triggerSkillFromUi('Q');
+      if (this.justPressedKeys.has('KeyE')) this.triggerSkillFromUi('W', true);
+      if (this.justPressedKeys.has('KeyR')) this.triggerSkillFromUi('E');
+      if (this.justPressedKeys.has('KeyT')) this.triggerSkillFromUi('R');
+      const skillPressed = ['KeyQ', 'KeyE', 'KeyR', 'KeyT'].some((code) => this.justPressedKeys.has(code));
+      if (!skillPressed && (this.justPressedKeys.has('KeyF') || this.heldKeys.has('KeyF'))) {
+        if (p.basicAttackCooldown <= 0) this.fireBasicAttack(true);
+      }
+      return;
+    }
+
     const rooted = (this.state.duelRoot ?? 0) > 0;
     if (rooted) this.cancelMeleeOrder();
     const left = !rooted && this.heldKeys.has('ArrowLeft');
@@ -1529,6 +1754,7 @@ export class YasuoGameEngine {
         ? { action: this.state.yone.action, spirit: this.state.yone.spirit, shield: this.state.yone.shield, wShieldRemaining: this.state.yone.shieldTimer }
         : undefined,
       rTargets: this.state.getChampion() === 'yasuo' && canCastR(this.state) ? getLastBreathTargets(this.state) : [],
+      isPvp: Boolean(this.state.pvp),
       projectiles: this.state.projectiles,
       karmaBlasts: this.state.karmaBlasts,
       tornadoes: this.state.tornadoes,

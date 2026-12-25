@@ -264,6 +264,7 @@ export interface EnemyEntity {
   dead: boolean;
   retreatTime?: number;
   bridgeSkirmish?: boolean;
+  dropThroughTimer?: number;
   devDrop?: { fromY: number; direction: 1 | -1 };
 }
 
@@ -584,4 +585,5 @@ export interface HudSnapshot {
   devLastDamageTaken: number;
   devTotalDamageTaken: number;
   devDamageLogs: DevDamageLogEntry[];
+  pvp?: import('./systems/pvpTypes').PvpHudState;
 }

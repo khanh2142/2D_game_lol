@@ -9,6 +9,9 @@ import type { GameHud as GameHudComponent } from './components/GameHud';
 import type { ActiveModalType } from './components/GameModals';
 import { TitleScreen } from './components/TitleScreen';
 import type {PracticeConfig} from './game/systems/practiceMode';
+import { EMPTY_PVP_INPUT, clonePvpInput, type PvpConfig, type PvpInputState, type PvpLobbyState, type PvpTransportMode } from './game/systems/pvpTypes';
+import { SOLO_SCREEN_KEYMAP, readPvpInput } from './game/systems/pvpController';
+import type { PvpTransport } from './game/systems/pvpTransport';
 import { soundFX } from './game/audio';
 import type { YasuoGameEngine } from './game/engine';
 import { loadAutoAttackOnFocus, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveMeleeTargeting, type AudioChannel } from './game/settings';
@@ -19,6 +22,24 @@ import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/wor
 const PracticeSetup=lazy(()=>import('./components/PracticeSetup').then(mod=>({default:mod.PracticeSetup})));
 const DevPanel = lazy(() => import('./components/DevPanel').then(mod => ({default: mod.DevPanel})));
 const GameModals = lazy(() => import('./components/GameModals').then(mod => ({default: mod.GameModals})));
+const PvpLobbyModal = lazy(() => import('./components/PvpLobbyModal').then(mod => ({ default: mod.PvpLobbyModal })));
+const PvpHud = lazy(() => import('./components/PvpHud').then(mod => ({ default: mod.PvpHud })));
+
+const DEFAULT_PVP_LOBBY: PvpLobbyState = {
+  level: 30,
+  format: 3,
+  p1: { champion: 'yasuo', preset: 'high', gear: {} },
+  p2: { champion: 'zed', preset: 'high', gear: {} },
+};
+
+function readInitialPvpParams(): { room: string; relay: string } {
+  if (typeof window === 'undefined') return { room: '', relay: '' };
+  const params = new URLSearchParams(window.location.search);
+  return {
+    room: (params.get('pvpRoom') ?? '').trim().toUpperCase(),
+    relay: (params.get('relay') ?? '').trim(),
+  };
+}
 
 const DEFAULT_HUD: HudSnapshot = {
   hp: 180,
@@ -108,6 +129,23 @@ export default function App() {
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
   const [practiceSetupOpen,setPracticeSetupOpen]=useState(false);
   const closePracticeSetup=useCallback(()=>setPracticeSetupOpen(false),[]);
+  const initialPvpParams = useRef(readInitialPvpParams());
+  const [pvpLobbyOpen, setPvpLobbyOpen] = useState(() => Boolean(initialPvpParams.current.room || initialPvpParams.current.relay));
+  const [pvpTransport, setPvpTransport] = useState<PvpTransport | null>(null);
+  const pvpTransportRef = useRef<PvpTransport | null>(null);
+  const [pvpNetRole, setPvpNetRole] = useState<'host' | 'guest' | null>(null);
+  const pvpNetRoleRef = useRef<'host' | 'guest' | null>(null);
+  const [pvpNetMode, setPvpNetMode] = useState<PvpTransportMode>('lan');
+  const [pvpLobbyState, setPvpLobbyState] = useState<PvpLobbyState>(DEFAULT_PVP_LOBBY);
+  const pvpLobbyRef = useRef<PvpLobbyState>(DEFAULT_PVP_LOBBY);
+  pvpLobbyRef.current = pvpLobbyState;
+  const guestHeldKeysRef = useRef<Set<string>>(new Set());
+  const guestTouchInputRef = useRef<PvpInputState>({ ...EMPTY_PVP_INPUT });
+  const guestSeqRef = useRef(0);
+  const lastGuestInputJsonRef = useRef('');
+  const pvpActiveRef = useRef(false);
+  pvpActiveRef.current = Boolean(hud.pvp) && gameState === 'PLAYING';
+  const closePvpLobby = useCallback(() => setPvpLobbyOpen(false), []);
   const introOpen = useRef(false);
   const advanceNpc = useRef<(() => void) | null>(null);
   const [introAnchor, setIntroAnchor] = useState<{ id: NpcId; name: string; line: string; mode: NpcDialogueMode } | null>(null);
@@ -167,6 +205,7 @@ export default function App() {
     }
     return ()=>{
       entryRequest.current?.abort();entryRequest.current=null;
+      pvpTransportRef.current?.close();pvpTransportRef.current=null;
       engineRef.current?.destroy();engineRef.current=null;
     };
   }, []);
@@ -317,6 +356,314 @@ export default function App() {
       });
   }, [createEngine]);
 
+  const beginPvpEntry = useCallback((config: PvpConfig) => {
+    if (entryRequest.current) return;
+    setEntryError(false);
+    soundFX.unlockFromUserGesture();
+    const controller = new AbortController();
+    entryRequest.current = controller;
+    setActiveModal(null);
+    setPracticeSetupOpen(false);
+    setPvpLobbyOpen(false);
+    const jobs = [
+      async (signal: AbortSignal) => {
+        const { getEntryVisuals } = await import('./game/systems/entryAssets');
+        if (signal.aborted) return;
+        await Promise.allSettled(getEntryVisuals('ionia_village', true).map((job) =>
+          Promise.resolve().then(() => job(signal))));
+      },
+      async () => {
+        for (const champion of new Set([config.p1.champion, config.p2.champion])) {
+          if (champion === 'yasuo' || champion === 'yone') await soundFX.prepareChampionAudio(champion);
+          else soundFX.preloadChampionGameAudio(champion);
+        }
+      },
+    ];
+    if (!gameplayUiRef.current) jobs.unshift(async (signal) => {
+      const [{ GameHud }, { NpcDialogue }] = await Promise.all([
+        import('./components/GameHud'),
+        import('./components/NpcDialogue'),
+      ]);
+      if (!signal.aborted) gameplayUiRef.current = { GameHud, NpcDialogue };
+    });
+    let Engine: typeof YasuoGameEngine | undefined;
+    if (!engineRef.current) jobs.unshift(async (signal) => {
+      const module = await import('./game/engine');
+      if (!signal.aborted) Engine = module.YasuoGameEngine;
+    });
+    void prepareEntryAssets(jobs, (progress) => setLoadingEntry({ ...progress, mode: 'practice' }), 5500, controller.signal)
+      .finally(() => {
+        if (controller.signal.aborted || entryRequest.current !== controller) return;
+        entryRequest.current = null;
+        setLoadingEntry(null);
+        if (!gameplayUiRef.current) { setEntryError(true); return; }
+        const engine = engineRef.current ?? (Engine ? createEngine(Engine) : null);
+        if (!engine) { setEntryError(true); return; }
+        guestHeldKeysRef.current.clear();
+        guestTouchInputRef.current = { ...EMPTY_PVP_INPUT };
+        lastGuestInputJsonRef.current = '';
+        if (config.role === 'guest') {
+          engine.startPvpGuest(config);
+        } else {
+          engine.startPvpMatch(config);
+        }
+        engine.setPvpNetworkMeta({
+          pingMs: pvpTransportRef.current?.getPingMs() ?? null,
+          peerConnected: config.role === 'local' ? true : Boolean(pvpTransportRef.current),
+        });
+      });
+  }, [createEngine]);
+  const beginPvpEntryRef = useRef(beginPvpEntry);
+  beginPvpEntryRef.current = beginPvpEntry;
+
+  const disconnectPvp = useCallback(() => {
+    pvpTransportRef.current?.close();
+    pvpTransportRef.current = null;
+    setPvpTransport(null);
+    pvpNetRoleRef.current = null;
+    setPvpNetRole(null);
+    guestHeldKeysRef.current.clear();
+    guestTouchInputRef.current = { ...EMPTY_PVP_INPUT };
+  }, []);
+
+  const handleAttachPvpTransport = useCallback((
+    transport: PvpTransport,
+    role: 'host' | 'guest',
+    mode: PvpTransportMode,
+  ) => {
+    if (pvpTransportRef.current && pvpTransportRef.current !== transport) {
+      pvpTransportRef.current.close();
+    }
+    pvpTransportRef.current = transport;
+    setPvpTransport(transport);
+    pvpNetRoleRef.current = role;
+    setPvpNetRole(role);
+    setPvpNetMode(mode);
+  }, []);
+
+  const handleUpdatePvpLobby = useCallback((lobby: PvpLobbyState) => {
+    setPvpLobbyState(lobby);
+    if (pvpTransportRef.current && pvpNetRoleRef.current === 'host') {
+      pvpTransportRef.current.send({ type: 'lobby_state', lobby });
+    }
+  }, []);
+
+  const handleStartLocalPvp = useCallback((config: PvpConfig) => {
+    disconnectPvp();
+    beginPvpEntry({ ...config, mode: 'local', role: 'local' });
+  }, [beginPvpEntry, disconnectPvp]);
+
+  const handleStartNetworkPvp = useCallback((config: PvpConfig) => {
+    const transport = pvpTransportRef.current;
+    if (!transport) return;
+    const hostConfig: PvpConfig = { ...config, role: 'host' };
+    transport.send({ type: 'match_start', config: { ...config, role: 'guest' } });
+    beginPvpEntry(hostConfig);
+  }, [beginPvpEntry]);
+
+  const handlePvpRematch = useCallback(() => {
+    const role = hud.pvp?.role;
+    if (!role) return;
+    if (role === 'guest') {
+      pvpTransportRef.current?.send({ type: 'rematch' });
+      return;
+    }
+    engineRef.current?.rematchPvp();
+    if (role === 'host') {
+      pvpTransportRef.current?.send({ type: 'rematch' });
+      const snap = engineRef.current?.getPvpWorldSnapshot();
+      if (snap) pvpTransportRef.current?.send({ type: 'state', snap });
+    }
+  }, [hud.pvp?.role]);
+
+  const handlePvpBackToLobby = useCallback(() => {
+    const role = hud.pvp?.role;
+    if (role === 'host' || role === 'guest') {
+      pvpTransportRef.current?.send({ type: 'back_to_lobby' });
+    }
+    setActiveModal(null);
+    engineRef.current?.setGameState('TITLE_MENU');
+    setPvpLobbyOpen(true);
+  }, [hud.pvp?.role]);
+
+  const handleExitPvp = useCallback(() => {
+    disconnectPvp();
+    setActiveModal(null);
+    setPvpLobbyOpen(false);
+    engineRef.current?.setGameState('TITLE_MENU');
+  }, [disconnectPvp]);
+
+  const handlePvpLocalInput = useCallback((action: keyof PvpInputState, down: boolean) => {
+    const role = hud.pvp?.role;
+    if (role === 'guest') {
+      guestTouchInputRef.current = { ...guestTouchInputRef.current, [action]: down };
+      const keyInput = readPvpInput(guestHeldKeysRef.current, SOLO_SCREEN_KEYMAP);
+      const merged: PvpInputState = {
+        left: keyInput.left || guestTouchInputRef.current.left,
+        right: keyInput.right || guestTouchInputRef.current.right,
+        jump: keyInput.jump || guestTouchInputRef.current.jump,
+        drop: keyInput.drop || guestTouchInputRef.current.drop,
+        basic: keyInput.basic || guestTouchInputRef.current.basic,
+        q: keyInput.q || guestTouchInputRef.current.q,
+        w: keyInput.w || guestTouchInputRef.current.w,
+        e: keyInput.e || guestTouchInputRef.current.e,
+        r: keyInput.r || guestTouchInputRef.current.r,
+      };
+      guestSeqRef.current += 1;
+      pvpTransportRef.current?.send({ type: 'input', seq: guestSeqRef.current, input: merged });
+      return;
+    }
+    const map: Record<keyof PvpInputState, string> = {
+      left: 'ArrowLeft',
+      right: 'ArrowRight',
+      jump: 'Space',
+      drop: 'MobileDrop',
+      basic: 'MobileAttack',
+      q: 'KeyQ',
+      w: 'KeyW',
+      e: 'KeyE',
+      r: 'KeyR',
+    };
+    engineRef.current?.setTouchKey(map[action], down);
+  }, [hud.pvp?.role]);
+
+  // Wire PvP transport messages (lobby sync, input, snapshots, rematch, disconnect).
+  useEffect(() => {
+    if (!pvpTransport) return;
+    const offMsg = pvpTransport.onMessage((msg) => {
+      const role = pvpNetRoleRef.current;
+      if (msg.type === 'peer_joined' && role === 'host') {
+        pvpTransport.send({ type: 'lobby_state', lobby: pvpLobbyRef.current });
+        engineRef.current?.setPvpNetworkMeta({ peerConnected: true });
+      } else if (msg.type === 'lobby_state' && role === 'guest') {
+        setPvpLobbyState(msg.lobby);
+      } else if (msg.type === 'guest_pick' && role === 'host') {
+        setPvpLobbyState((cur) => {
+          const next = { ...cur, p2: msg.side };
+          pvpTransport.send({ type: 'lobby_state', lobby: next });
+          return next;
+        });
+      } else if (msg.type === 'match_start' && role === 'guest') {
+        beginPvpEntryRef.current({ ...msg.config, role: 'guest' });
+      } else if (msg.type === 'input' && role === 'host') {
+        engineRef.current?.setRemoteP2Input(msg.input);
+      } else if (msg.type === 'state' && role === 'guest') {
+        engineRef.current?.applyRemotePvpSnapshot(msg.snap);
+      } else if (msg.type === 'rematch') {
+        engineRef.current?.rematchPvp();
+        if (role === 'host') {
+          pvpTransport.send({ type: 'rematch' });
+          const snap = engineRef.current?.getPvpWorldSnapshot();
+          if (snap) pvpTransport.send({ type: 'state', snap });
+        }
+      } else if (msg.type === 'back_to_lobby') {
+        setActiveModal(null);
+        engineRef.current?.setGameState('TITLE_MENU');
+        setPvpLobbyOpen(true);
+      }
+    });
+    const offStatus = pvpTransport.onStatus((status) => {
+      if (status === 'connected') {
+        engineRef.current?.setPvpNetworkMeta({ peerConnected: true });
+        if (pvpNetRoleRef.current === 'host') {
+          pvpTransport.send({ type: 'lobby_state', lobby: pvpLobbyRef.current });
+        }
+      } else if (status === 'disconnected' || status === 'error') {
+        engineRef.current?.setPvpNetworkMeta({ peerConnected: false });
+      }
+    });
+    return () => {
+      offMsg();
+      offStatus();
+    };
+  }, [pvpTransport]);
+
+  // Host 45Hz snapshot broadcast + immediate round-result push + ping meta update.
+  const pvpRoleActive = hud.pvp?.role;
+  const pvpOutcomeKey = `${hud.pvp?.round ?? 0}:${hud.pvp?.roundWinner ?? 0}:${hud.pvp?.matchWinner ?? 0}`;
+  useEffect(() => {
+    if (!pvpTransport || pvpRoleActive !== 'host' || gameState !== 'PLAYING') return;
+    const sendSnap = () => {
+      const snap = engineRef.current?.getPvpWorldSnapshot();
+      if (snap) pvpTransport.send({ type: 'state', snap });
+    };
+    sendSnap();
+    const snapTimer = setInterval(sendSnap, 22);
+    const metaTimer = setInterval(() => {
+      engineRef.current?.setPvpNetworkMeta({ pingMs: pvpTransport.getPingMs() });
+    }, 500);
+    return () => {
+      clearInterval(snapTimer);
+      clearInterval(metaTimer);
+    };
+  }, [pvpTransport, pvpRoleActive, gameState]);
+
+  useEffect(() => {
+    if (!pvpTransport || pvpRoleActive !== 'host' || gameState !== 'PLAYING') return;
+    const snap = engineRef.current?.getPvpWorldSnapshot();
+    if (snap) pvpTransport.send({ type: 'state', snap });
+  }, [pvpOutcomeKey, pvpTransport, pvpRoleActive, gameState]);
+
+  // Guest input sender: immediate edge send + 50ms heartbeat + blur release guard.
+  useEffect(() => {
+    if (!pvpTransport || pvpRoleActive !== 'guest' || gameState !== 'PLAYING') return;
+    const buildMerged = (): PvpInputState => {
+      const k = readPvpInput(guestHeldKeysRef.current, SOLO_SCREEN_KEYMAP);
+      const t = guestTouchInputRef.current;
+      return {
+        left: k.left || t.left,
+        right: k.right || t.right,
+        jump: k.jump || t.jump,
+        drop: k.drop || t.drop,
+        basic: k.basic || t.basic,
+        q: k.q || t.q,
+        w: k.w || t.w,
+        e: k.e || t.e,
+        r: k.r || t.r,
+      };
+    };
+    const sendInput = (force = false) => {
+      const input = buildMerged();
+      const json = JSON.stringify(input);
+      if (!force && json === lastGuestInputJsonRef.current) return;
+      lastGuestInputJsonRef.current = json;
+      guestSeqRef.current += 1;
+      pvpTransport.send({ type: 'input', seq: guestSeqRef.current, input: clonePvpInput(input) });
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
+      if (e.code in SOLO_SCREEN_KEYMAP) {
+        e.preventDefault();
+        guestHeldKeysRef.current.add(e.code);
+        sendInput(false);
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (guestHeldKeysRef.current.delete(e.code)) {
+        sendInput(false);
+      }
+    };
+    const onBlur = () => {
+      guestHeldKeysRef.current.clear();
+      guestTouchInputRef.current = { ...EMPTY_PVP_INPUT };
+      sendInput(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    const heartbeat = setInterval(() => sendInput(true), 50);
+    const metaTimer = setInterval(() => {
+      engineRef.current?.setPvpNetworkMeta({ pingMs: pvpTransport.getPingMs() });
+    }, 500);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      clearInterval(heartbeat);
+      clearInterval(metaTimer);
+    };
+  }, [pvpTransport, pvpRoleActive, gameState]);
+
   const handleStartContinue = useCallback(() => beginEntry('continue'), [beginEntry]);
   const handleNewGame = useCallback(() => {
     if (existingSave || loadSaveData() || gameState !== 'TITLE_MENU') {
@@ -330,7 +677,7 @@ export default function App() {
   const handleStartPractice=useCallback((config:PracticeConfig)=>beginEntry('practice',config),[beginEntry]);
 
   useEffect(() => {
-    if (gameState !== 'TITLE_MENU' || activeModal !== null || loadingEntry || practiceSetupOpen) return;
+    if (gameState !== 'TITLE_MENU' || activeModal !== null || loadingEntry || practiceSetupOpen || pvpLobbyOpen) return;
     const onTitleKey = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       const interactive = Boolean(target?.closest(
@@ -342,7 +689,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onTitleKey);
     return () => window.removeEventListener('keydown', onTitleKey);
-  }, [gameState, activeModal, loadingEntry, handleStartContinue,practiceSetupOpen]);
+  }, [gameState, activeModal, loadingEntry, handleStartContinue, practiceSetupOpen, pvpLobbyOpen]);
 
   const handlePause = useCallback(() => {
     setActiveModal(null);
@@ -417,13 +764,45 @@ export default function App() {
             onNewGame={handleNewGame}
             onStartDevMode={handleStartDevMode}
             onOpenPractice={()=>setPracticeSetupOpen(true)}
+            onOpenPvp={()=>setPvpLobbyOpen(true)}
           />
         </div>
       )}
 
       {!loadingEntry&&gameState==='TITLE_MENU'&&practiceSetupOpen&&<Suspense fallback={null}><PracticeSetup onStart={handleStartPractice} onClose={closePracticeSetup}/></Suspense>}
 
-      {!loadingEntry && gameState !== 'TITLE_MENU' && GameHud && (
+      {!loadingEntry && gameState === 'TITLE_MENU' && pvpLobbyOpen && (
+        <Suspense fallback={null}>
+          <PvpLobbyModal
+            initialRoomCode={initialPvpParams.current.room}
+            initialRelayUrl={initialPvpParams.current.relay}
+            activeTransport={pvpTransport}
+            activeRole={pvpNetRole}
+            activeMode={pvpNetMode}
+            activeLobby={pvpLobbyState}
+            onStartLocal={handleStartLocalPvp}
+            onAttachTransport={handleAttachPvpTransport}
+            onUpdateLobby={handleUpdatePvpLobby}
+            onStartNetworkMatch={handleStartNetworkPvp}
+            onDisconnect={disconnectPvp}
+            onClose={closePvpLobby}
+          />
+        </Suspense>
+      )}
+
+      {!loadingEntry && gameState !== 'TITLE_MENU' && hud.pvp && (
+        <Suspense fallback={null}>
+          <PvpHud
+            pvp={hud.pvp}
+            onRematch={handlePvpRematch}
+            onBackToLobby={handlePvpBackToLobby}
+            onExit={handleExitPvp}
+            onLocalInput={hud.pvp.role === 'local' ? undefined : handlePvpLocalInput}
+          />
+        </Suspense>
+      )}
+
+      {!loadingEntry && gameState !== 'TITLE_MENU' && !hud.pvp && GameHud && (
         <GameHud
           hud={hud}
           onPause={handlePause}

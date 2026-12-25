@@ -1,3 +1,5 @@
+import { pvpKeyJustPressed, stepHumanP2Movement } from '../systems/pvpController';
+import type { PvpInputState } from '../systems/pvpTypes';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import { BOT_MOVES, HARD_DEV_ZED_BOT_POLICY, type ChampionBotState } from '../championBot';
 import { CRITICAL_DAMAGE_MULTIPLIER, damageDevBotPlayer, getChampionCritChance, spawnBurst, spawnFloatingText } from '../systems/combat';
@@ -103,11 +105,39 @@ function castBasic(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:Ze
 }
 /** Actual Dev Zed bot: observe current target and cooldowns, use real shadow
  * geometry, reposition once per shadow, and retreat only to a safer anchor. */
-export function updateZedBot(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,dt:number):boolean{
+export function updateZedBot(
+  ctx:GameEngineContext,
+  e:EnemyEntity,
+  bot:ChampionBotState,
+  dt:number,
+  human?: { input: PvpInputState; prev: PvpInputState },
+):boolean{
  const z=bot.zed??(bot.zed=createZedBotState()),p=ctx.player,policy=bot.zedPolicy??HARD_DEV_ZED_BOT_POLICY;
  const taunted=(e.shenTauntedUntil??0)>ctx.time;
  if(e.dead||p.hp<=0||e.airborneTimer>0||e.suspendedTimer>0||e.stunnedUntilLanding||(e.stunTimer??0)>0||
     (ctx.dev.isDevMode&&ctx.dev.panelOpen)){z.animation=undefined;e.vx=0;return false;}
+ if (human) {
+  if (ctx.pvp && (ctx.pvp.countdown > 0 || ctx.pvp.roundWinner !== null || ctx.pvp.matchWinner !== null)) {
+   z.animation = undefined;
+   e.vx = 0;
+   return false;
+  }
+  if (z.animation) { e.vx = 0; return false; }
+  stepHumanP2Movement(ctx, e, bot, human.input, human.prev, dt);
+  const w = activeW(z), r = z.rShadow;
+  if (pvpKeyJustPressed(human.input, human.prev, 'r')) {
+   if (r && !z.rReturned && r.life > 0) { z.rReturned = true; swap(ctx, e, r); animate(ctx, e, z, 'r', 'R ↩'); return false; }
+   if (bot.cooldowns.r <= 0 && !r) { castR(ctx, e, bot, z); return false; }
+  }
+  if (pvpKeyJustPressed(human.input, human.prev, 'w')) {
+   if (w && !z.wReturned && w.life > 0) { z.wReturned = true; swap(ctx, e, w); animate(ctx, e, z, 'w', 'W ↩'); return false; }
+   if (bot.cooldowns.w <= 0 && !w) { castW(ctx, e, bot, z); return false; }
+  }
+  if (pvpKeyJustPressed(human.input, human.prev, 'e') && bot.cooldowns.e <= 0) { castE(ctx, e, bot, z); return false; }
+  if (pvpKeyJustPressed(human.input, human.prev, 'q') && bot.cooldowns.q <= 0) { castQ(ctx, e, bot, z); return false; }
+  if (human.input.basic && bot.cooldowns.basic <= 0 && castBasic(ctx, e, bot, z)) return false;
+  return false;
+ }
  const origin=center(e),point=center(p),dx=point.x-origin.x,dy=point.y-origin.y,distance=Math.abs(dx),d=gap(origin,point);
  const facing:1|-1=dx>=0?1:-1; e.facing=facing;
  if((ctx.dev.isDevMode&&!ctx.dev.enemyAiActive&&!taunted)||(!ctx.dev.isDevMode&&distance>540)||isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)){e.vx=0;return false;}

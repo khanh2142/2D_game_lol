@@ -1,3 +1,4 @@
+import { chooseHumanYasuoYoneMove, stepHumanP2Movement } from '../systems/pvpController';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear,tickBotKnightsVow} from '../systems/devBotGear';
 import { eclipseShield } from '../systems/eclipse';
@@ -82,7 +83,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
     }
   }
 
-  if (ctx.dev.isDevMode && ctx.dev.enemyAiActive && !ctx.dev.panelOpen && bot.hpPotions > 0 &&
+  if (!ctx.pvp && ctx.dev.isDevMode && ctx.dev.enemyAiActive && !ctx.dev.panelOpen && bot.hpPotions > 0 &&
     bot.hpPotionCooldown <= 0 && bot.hpPotionRegenTimer <= 0 && e.hp < e.maxHp * DEV_BOT_POTION_HEALTH_RATIO) {
     bot.hpPotions -= 1;
     bot.hpPotionCooldown = 1;
@@ -109,9 +110,10 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
   if (bot.spirit) bot.spirit.remaining = Math.max(0, bot.spirit.remaining - dt);
 
   const smartZed=bot.champion==='zed'&&!bot.zedPolicy?.legacy;
+  const humanP2 = ctx.pvp && e === ctx.enemies[0] ? { input: ctx.pvp.p2Input, prev: ctx.pvp.p2PrevInput } : undefined;
   if(smartZed)tickZedBot(ctx,e,bot,dt);
   if (followingPlatformRoute) return false;
-  if(smartZed)return updateZedBot(ctx,e,bot,dt);
+  if(smartZed)return updateZedBot(ctx,e,bot,dt,humanP2);
 
   // Taunt is an explicit forced basic attack, independent of normal Dev AI decisions.
   const taunted=(e.shenTauntedUntil??0)>ctx.time&&ctx.player.hp>0;
@@ -133,7 +135,34 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
     return false;
   }
 
-  if (isPlayableIonianAlly(bot.champion)) return updateIonianBot(ctx, e, bot, bot.champion, dt);
+  if (isPlayableIonianAlly(bot.champion)) return updateIonianBot(ctx, e, bot, bot.champion, dt, humanP2);
+
+  if (humanP2) {
+    if (ctx.pvp && (ctx.pvp.countdown > 0 || ctx.pvp.roundWinner !== null || ctx.pvp.matchWinner !== null || e.dead || ctx.player.hp <= 0)) {
+      bot.action = null;
+      e.vx = 0;
+      return false;
+    }
+    if (e.airborneTimer > 0 || e.stunnedUntilLanding || (e.stunTimer ?? 0) > 0) {
+      bot.action = null;
+      e.vx *= 0.94;
+      return false;
+    }
+    if (bot.action) return advanceBotMove(ctx, e, bot, dt);
+    if (bot.spirit?.remaining === 0) {
+      startBotMove(ctx, e, bot, 'recall');
+      return advanceBotMove(ctx, e, bot, dt);
+    }
+    stepHumanP2Movement(ctx, e, bot, humanP2.input, humanP2.prev, dt);
+    if (bot.q3Recovery <= 1e-6) {
+      const move = chooseHumanYasuoYoneMove(ctx, e, bot, humanP2.input, humanP2.prev);
+      if (move) {
+        startBotMove(ctx, e, bot, move);
+        return advanceBotMove(ctx, e, bot, dt);
+      }
+    }
+    return false;
+  }
 
   if (e.airborneTimer > 0 || e.stunnedUntilLanding || (e.stunTimer ?? 0) > 0) {
     bot.action = null;

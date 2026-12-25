@@ -21,6 +21,99 @@ import { YONE_EXECUTE_HP_RATIO, YONE_SPIRIT_DURATION, isYoneExecuteReady } from 
 import type { GameEngineContext } from './context';
 import { ATAKHAN_TRACE_HINT, ATAKHAN_TRACE_RECOVERY_HINT, hasPendingAtakhanTrace, isAtakhanOutroPlaying } from './atakhanStory';
 import { getBossTravelLockReason, getNearbyInteraction } from './quests';
+import type { PvpFighterHud, PvpHudState } from './pvpTypes';
+
+function buildPvpHudState(ctx: GameEngineContext): PvpHudState | undefined {
+  const pvp = ctx.pvp;
+  if (!pvp) return undefined;
+  const p = ctx.player;
+  const p2 = ctx.enemies[0];
+  const remote = pvp.config.role === 'guest' ? pvp.remoteSnapshot : undefined;
+  const p1Champ = ctx.getChampion();
+  const p2Champ = p2?.bot?.champion ?? pvp.config.p2.champion;
+  const p1Gear = remote?.p1.gear ?? equippedGearIds(ctx.save.ioniaGear);
+  const p1Eclipse = remote?.p1.eclipseShield ?? eclipseShield(ctx.save.ioniaGear, ctx.eclipse, ctx.time);
+  const p1Scale = skillCooldownScale(ctx.save.ioniaGear);
+  const p1Stunned = ctx.duelStunnedUntilLanding || (ctx.duelStunTimer ?? 0) > 0;
+
+  const p1Hud: PvpFighterHud = {
+    champion: p1Champ,
+    hp: Math.max(0, Math.round(p.hp)),
+    maxHp: Math.max(1, Math.round(p.maxHp)),
+    shield: Math.round(ctx.yone.shield),
+    eclipseShield: Math.round(p1Eclipse),
+    resource: snapshotResource(p.resource),
+    cooldowns: remote?.p1.cooldowns ?? {
+      q: Math.round(p.cdQ * p1Scale * 100) / 100,
+      w: Math.round(p.cdW * p1Scale * 100) / 100,
+      e: Math.round(p.cdE * p1Scale * 100) / 100,
+      r: Math.round(p.cdR * p1Scale * 100) / 100,
+      maxQ: Math.max(0.1, p.maxCdQ * p1Scale),
+      maxW: Math.max(0.1, p.maxCdW * p1Scale),
+      maxE: Math.max(0.1, p.maxCdE * p1Scale),
+      maxR: Math.max(0.1, p.maxCdR * p1Scale),
+    },
+    qStacks: p.qStacks,
+    ireliaStacks: p1Champ === 'irelia' ? ctx.allyChampion.ireliaPassiveStacks : 0,
+    karmaMantraStacks: p1Champ === 'karma' ? ctx.allyChampion.karmaMantraStacks : 0,
+    karmaMantraActive: p1Champ === 'karma' && ctx.allyChampion.karmaMantra,
+    spiritTimer: p1Champ === 'yone' ? (ctx.yone.spirit?.remaining ?? null) : null,
+    stunRemaining: p1Stunned ? Math.max(0, ctx.duelStunTimer ?? 0) : 0,
+    tauntRemaining: Math.max(0, (ctx.shenTaunt?.until ?? 0) - ctx.time),
+    airborneRemaining: Math.max(0, ctx.duelKnockup ?? 0),
+    gear: p1Gear,
+  };
+
+  const bot = p2?.bot;
+  const cd = bot?.cooldowns ?? { q: 0, w: 0, e: 0, r: 0 };
+  const p2Gear = remote?.p2.gear ?? (bot?.devGear ? equippedGearIds(bot.devGear.gear) : []);
+  const p2Eclipse = remote?.p2.eclipseShield ?? eclipseShield(bot?.devGear?.gear, bot?.devGear?.eclipse, ctx.time);
+  const p2Stunned = Boolean(p2 && ((p2.stunTimer ?? 0) > 0 || Boolean(p2.stunnedUntilLanding && p2.suspendedTimer > 0)));
+
+  const p2Hud: PvpFighterHud = {
+    champion: p2Champ,
+    hp: Math.max(0, Math.round(p2?.hp ?? remote?.p2.hp ?? 0)),
+    maxHp: Math.max(1, Math.round(p2?.maxHp ?? remote?.p2.maxHp ?? 1)),
+    shield: Math.round(bot?.shield ?? remote?.p2.shield ?? 0),
+    eclipseShield: Math.round(p2Eclipse),
+    resource: snapshotResource(p2?.resource) ?? remote?.p2.resource,
+    cooldowns: remote?.p2.cooldowns ?? {
+      q: Math.round(cd.q * 100) / 100,
+      w: Math.round(cd.w * 100) / 100,
+      e: Math.round(cd.e * 100) / 100,
+      r: Math.round(cd.r * 100) / 100,
+      maxQ: Math.max(cd.q, 4),
+      maxW: Math.max(cd.w, 8),
+      maxE: Math.max(cd.e, 7),
+      maxR: Math.max(cd.r, 14),
+    },
+    qStacks: bot?.qStacks ?? remote?.p2.qStacks ?? 0,
+    ireliaStacks: p2Champ === 'irelia' ? (bot?.ionian?.visual.ireliaPassiveStacks ?? 0) : 0,
+    karmaMantraStacks: p2Champ === 'karma' ? (bot?.ionian?.visual.karmaMantraStacks ?? 0) : 0,
+    karmaMantraActive: p2Champ === 'karma' && Boolean(bot?.ionian?.visual.karmaMantra),
+    spiritTimer: p2Champ === 'yone' ? (bot?.spirit?.remaining ?? null) : null,
+    stunRemaining: p2Stunned && p2 ? Math.max(0, p2.stunTimer ?? 0, p2.stunnedUntilLanding ? p2.suspendedTimer : 0) : 0,
+    tauntRemaining: p2 ? Math.max(0, (p2.shenTauntedUntil ?? 0) - ctx.time) : 0,
+    airborneRemaining: p2 ? Math.max(0, p2.airborneTimer) : 0,
+    gear: p2Gear,
+  };
+
+  return {
+    mode: pvp.config.mode,
+    role: pvp.config.role,
+    format: pvp.config.format,
+    round: pvp.round,
+    score: [pvp.score[0], pvp.score[1]],
+    roundWinner: pvp.roundWinner,
+    matchWinner: pvp.matchWinner,
+    countdown: pvp.countdown,
+    pingMs: pvp.pingMs,
+    peerConnected: pvp.peerConnected,
+    roomCode: pvp.config.roomCode,
+    p1: p1Hud,
+    p2: p2Hud,
+  };
+}
 
 export function getOpeningHint(ctx: GameEngineContext): string | undefined {
   if (ctx.dev.isDevMode) return undefined;
@@ -269,5 +362,6 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     devLastDamageTaken: ctx.dev.lastDamageTaken,
     devTotalDamageTaken: ctx.dev.totalDamageTaken,
     devDamageLogs: [...ctx.dev.damageLogs],
+    pvp: buildPvpHudState(ctx),
   };
 }

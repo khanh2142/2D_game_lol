@@ -1,3 +1,5 @@
+import { pvpKeyJustPressed, stepHumanP2Movement } from '../systems/pvpController';
+import type { PvpInputState } from '../systems/pvpTypes';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import { karmaHandOrigin, karmaProjectileFlight } from '../systems/karmaProjectileOrigin';
 import {botMoveSpeed} from '../systems/devBotGear';
@@ -87,7 +89,14 @@ const center = (p: { x: number; y: number; w: number; h: number }) => ({ x: p.x 
 export const IONIAN_BOT_WINDUP: Record<Move, number> = { basic: 0.19, q: 0.25, w: IRELIA_BOT_W_CHANNEL_SECONDS, e: 0.32, r: 0.34 };
 const windup=IONIAN_BOT_WINDUP;
 
-export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotState, champ: PlayableIonianAlly, dt: number): boolean {
+export function updateIonianBot(
+  ctx: GameEngineContext,
+  e: EnemyEntity,
+  bot: ChampionBotState,
+  champ: PlayableIonianAlly,
+  dt: number,
+  human?: { input: PvpInputState; prev: PvpInputState },
+): boolean {
   const brain = bot.ionian ??= { visual: createInitialAllyChampionState(), marked: 0, tether: 0 };
   const policy = brain.policy ?? getIonianBotPolicy(champ,ctx.getChampion(),ctx.dev.isDevMode);
   const v = brain.visual, p = ctx.player;
@@ -183,7 +192,8 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
     }
   }
   const controlled = e.airborneTimer > 0 || e.stunnedUntilLanding || (e.stunTimer ?? 0) > 0 || (champ === 'irelia' && e.suspendedTimer > 0);
-  if (controlled || (!ctx.dev.enemyAiActive && !taunted) || ctx.dev.panelOpen || p.hp <= 0) {
+  if (controlled || (!human && !ctx.dev.enemyAiActive && !taunted) || ctx.dev.panelOpen || p.hp <= 0 ||
+      (human && ctx.pvp && (ctx.pvp.countdown > 0 || ctx.pvp.roundWinner !== null || ctx.pvp.matchWinner !== null))) {
     if (champ === 'irelia' && brain.cast?.move === 'w' && !brain.cast.spent) {
       if (controlled) {
         finishW(brain.cast.facing, x <= 205 && y <= 70);
@@ -242,7 +252,9 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
     if (chargingW) v.ireliaWHold = Math.max(0, v.actionDuration - v.actionTimer);
     const held = v.ireliaWHold ?? 0;
     const ready = chargingW
-      ? held >= IRELIA_BOT_W_CHANNEL_SECONDS && (!threatened || held >= .65 || x > 205)
+      ? (human
+          ? !human.input.w || held >= .65
+          : held >= IRELIA_BOT_W_CHANNEL_SECONDS && (!threatened || held >= .65 || x > 205))
       : v.actionTimer <= v.actionDuration - windup[cast.move] + 1e-8;
     if (!cast.spent && ready) {
       if (chargingW) { cast.facing = facing; v.actionTimer = .20; }
@@ -253,6 +265,43 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
     if (v.actionTimer <= 0) brain.cast = undefined;
     return false;
   }
+  if (human) {
+    stepHumanP2Movement(ctx, e, bot, human.input, human.prev, dt);
+    const canCastHuman = (skill: 'Q' | 'W' | 'E' | 'R') =>
+      (e.shenTauntedUntil ?? 0) <= ctx.time && canSpendResource(e.resource, championSkillCost(champ, skill));
+    let move: Move | undefined;
+    if (pvpKeyJustPressed(human.input, human.prev, 'r') && cd.r <= 0 && canCastHuman('R')) move = 'r';
+    else if (pvpKeyJustPressed(human.input, human.prev, 'e') && cd.e <= 0 && canCastHuman('E')) move = 'e';
+    else if (pvpKeyJustPressed(human.input, human.prev, 'w') && cd.w <= 0 && canCastHuman('W')) move = 'w';
+    else if (pvpKeyJustPressed(human.input, human.prev, 'q') && cd.q <= 0 && canCastHuman('Q')) move = 'q';
+    else if (human.input.basic && cd.basic <= 0) move = 'basic';
+    if (move) {
+      const castFacing: 1 | -1 = e.facing;
+      if (move !== 'basic') spendResource(e.resource, championSkillCost(champ, move.toUpperCase() as 'Q' | 'W' | 'E' | 'R'));
+      e.botEngaged = true;
+      const cooldowns = getAllyChampionCooldowns(champ, bot.level);
+      const mantra = champ === 'karma' && v.karmaMantra && (move === 'q' || move === 'w' || move === 'e');
+      if (move === 'basic') cd.basic = getChampionBasicAttackTime(champ, bot.level, champ === 'irelia' ? ireliaPassiveAttackSpeedMultiplier(v.ireliaPassiveStacks) : champ === 'shen' ? shenQSpeed(v) : 1);
+      else if (!(champ === 'irelia' && (move === 'w' || move === 'e'))) cd[move] = cooldowns[move.toUpperCase() as 'Q' | 'W' | 'E' | 'R'];
+      brain.cast = { move, spent: false, facing: castFacing, mantra };
+      if (champ === 'karma' && move === 'r') queueKarmaR(ctx, p, getEnemyOffense(e, 'magic'), e);
+      v.actionKind = move;
+      if (champ === 'shen' && move === 'basic') v.shenBasicEmpowered = v.shenEmpowerStacks > 0;
+      if (champ === 'irelia' && move === 'e') {
+        v.ireliaEPlacement = placeIreliaE(a.x, a.y, castFacing);
+        soundFX.playIonianCue('irelia', 'eplace', () => soundFX.playDash(), 'bot');
+      }
+      if (champ === 'irelia' && move === 'w') {
+        v.ireliaWHold = 0; v.ireliaWReleased = false; v.ireliaWFinish = undefined;
+        soundFX.playIreliaWCharge();
+      }
+      v.actionTimer = v.actionDuration = (champ === 'irelia' && move === 'w' ? .65 : windup[move]) + .20;
+      e.vx = 0;
+    }
+    if (e.onGround && champ === 'shen') v.shenRunDistance = (v.shenRunDistance + Math.abs(e.vx * dt)) % 98;
+    return false;
+  }
+
   e.facing = facing;
   if (!e.onGround) return false;
   const low = e.hp < e.maxHp * .44;

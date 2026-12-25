@@ -151,6 +151,7 @@ export interface GameEngineContext {
   gameState: GameScreenState;
   save: PlayerSaveData;
   dev: DevSandboxState;
+  pvp?: import('./pvpTypes').PvpSessionState;
   yone: YoneCombatState;
   allyChampion: AllyChampionState;
   zed: ZedState;

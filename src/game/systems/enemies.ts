@@ -6,6 +6,7 @@ import { getIreliaRMoveScale } from './ireliaRVisual';
 import { cancelRavinePursuit, isRavineMeleePursuer, updateRavinePursuit } from './ravinePursuit';
 import { ATAKHAN_LEGACY_KIND } from './atakhanStory';
 import { getEngagedForestYone, isForestYone } from './yoneForestEncounter';
+import { clampPvpX } from './pvpController';
 import { cancelBotPlatformRoute, botPlatformDropThrough, updateBotPlatformPursuit, updateFallbackBossDescent, consumeBotClimbFrame } from './botPlatformPursuit';
 import { RANGED_BASIC_TURN_RATE } from './rangedBasicTarget';
 import { createChampionBot } from '../championBot';
@@ -137,10 +138,12 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       }
     }
     const shenTaunt = !e.isDummy && (e.shenTauntedUntil ?? 0) > ctx.time;
+    const isPvpP2 = Boolean(ctx.pvp && e === ctx.enemies[0]);
+    if (isPvpP2 && (e.dropThroughTimer ?? 0) > 0) e.dropThroughTimer = Math.max(0, (e.dropThroughTimer ?? 0) - dt);
     const dariusPullOpportunity=e.kind==='boss_darius'&&(e.darius?.cooldowns.e??0)<=0&&
       Math.hypot(px-(e.x+e.w/2),py-(e.y+e.h/2))<=250;
-    const followingPlatformRoute = !dariusPullOpportunity&&updateBotPlatformPursuit(ctx, e, dt);
-    const controlledDevDescent = !dariusPullOpportunity && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
+    const followingPlatformRoute = !isPvpP2 && !dariusPullOpportunity&&updateBotPlatformPursuit(ctx, e, dt);
+    const controlledDevDescent = !isPvpP2 && !dariusPullOpportunity && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
     const controlledPlatformRoute = followingPlatformRoute || controlledDevDescent;
     if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)) continue;
     if (consumeBotClimbFrame(e)) continue;
@@ -261,8 +264,8 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     const slow = e.bridgeSkirmish && (ctx.bridgeAssist?.slowUntil ?? 0) > ctx.time ? .62 : 1;
     const wallSlow = getIreliaRMoveScale(ctx.slashArcs, e, e.x + e.w / 2, e.y + e.h, false);
     e.x += e.vx * dt * Math.min(slow, wallSlow, (e.shenQSlowUntil ?? 0) > ctx.time ? SHEN_Q_SLOW_MOVE_SCALE : 1);
-    e.x = Math.max(20, Math.min(region.width - e.w - 20, e.x));
-    if (!stunned && groundedSpan && !controlledPlatformRoute && e.onGround) {
+    e.x = isPvpP2 ? clampPvpX(e.x, e.w) : Math.max(20, Math.min(region.width - e.w - 20, e.x));
+    if (!isPvpP2 && !stunned && groundedSpan && !controlledPlatformRoute && e.onGround) {
       const clampedX = clampLeftXToSpan(e.x, e.w, groundedSpan);
       if (clampedX !== e.x) {
         e.x = clampedX;
@@ -285,7 +288,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     e.onGround = false;
 
     for (const plat of region.platforms) {
-      if (plat.oneWay && botPlatformDropThrough(e)) continue;
+      if (plat.oneWay && ((isPvpP2 && (e.dropThroughTimer ?? 0) > 0) || botPlatformDropThrough(e))) continue;
       if (e.x + e.w <= plat.x + 4 || e.x >= plat.x + plat.w - 4) continue;
       if (e.vy >= 0 && prevFootY <= plat.y + 10 && newFootY >= plat.y) {
         e.y = plat.y - e.h;

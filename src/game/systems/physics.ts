@@ -1,3 +1,4 @@
+import { clampPvpX, computePvpCamera } from './pvpController';
 import { limitSkillTravelX } from './skillTerrain';
 import { FALLS_GROTTO } from './spiritFalls';
 import { bridgeArenaBounds } from './bridgeBossPhases';
@@ -55,7 +56,9 @@ export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
   const poolDrag = region.id==='ionia_spirit_falls' && p.x+p.w/2>=FALLS_GROTTO.left && p.x+p.w/2<=FALLS_GROTTO.right &&
     p.y+p.h>=FALLS_GROTTO.floor-24 ? .78 : 1;
   const walkScale = dashDt > 0 ? 1 : getIreliaRMoveScale(ctx.slashArcs, p, p.x + p.w / 2, p.y + p.h, true);
-  p.x = Math.max(12, Math.min(region.width - p.w - 12, p.x + p.vx * (dashDt || dt) * walkScale * poolDrag));
+  p.x = ctx.pvp
+    ? clampPvpX(p.x + p.vx * (dashDt || dt) * walkScale * poolDrag, p.w)
+    : Math.max(12, Math.min(region.width - p.w - 12, p.x + p.vx * (dashDt || dt) * walkScale * poolDrag));
 
   if (dashDt > 0 || region.id==='ionia_wind_temple' || region.id==='ionia_spirit_falls' || region.id==='ionia_border_gate') {
     const intended = p.x;
@@ -174,6 +177,14 @@ export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
 export function updateCamera(ctx: GameEngineContext, dt: number): void {
   const { viewW, viewH } = ctx.getViewportSize();
   const region = REGIONS[ctx.save.currentRegion];
+
+  if (ctx.pvp) {
+    const { targetX, targetY } = computePvpCamera(ctx.player, ctx.enemies[0], viewW, viewH, region);
+    ctx.cameraX += (targetX - ctx.cameraX) * Math.min(1, dt * 10);
+    ctx.cameraY += (targetY - ctx.cameraY) * Math.min(1, dt * 10);
+    if (ctx.shakeTimer > 0) ctx.shakeTimer = Math.max(0, ctx.shakeTimer - dt);
+    return;
+  }
 
   const fight = ctx.bridgeAssist;
   const phaseFocus = fight?.phaseScene?.cameraX ?? (fight?.collapse ? ctx.player.x + ctx.player.w/2 : undefined);

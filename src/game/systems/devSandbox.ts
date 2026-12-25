@@ -33,6 +33,8 @@ import { blockYoneSpiritTravel } from './quests';
 import { cancelBotPlatformRoute } from './botPlatformPursuit';
 import { getBossTravelLockReason } from './quests';
 import { castZedSkill,createZedState } from '../champions/zedCombat';
+import { PVP_ARENA } from './pvpController';
+import { EMPTY_PVP_INPUT, type PvpConfig } from './pvpTypes';
 import {resolvePracticeConfig,type PracticeConfig} from './practiceMode';
 
 /** The village prop is part of the map, not one of the manually spawned sparring targets. */
@@ -105,7 +107,120 @@ export function startDevMode(ctx: GameEngineContext): void {
 
 /** A clean PvE round: same sandbox isolation, but no Dev inventory, flags,
  * NPC interactions, dummy targets or Campaign rewards. */
+/** Clean 2-player PvP round (local / host / guest). Isolated from Campaign saves. */
+export function startPvpRound(
+  ctx: GameEngineContext,
+  config: PvpConfig,
+  resetScore = true,
+  previousScore: [number, number] = [0, 0],
+  roundNumber = 1,
+): void {
+  const resolved = resolvePracticeConfig({
+    level: config.level,
+    player: config.p1,
+    opponent: config.p2,
+  });
+  const normalized: PvpConfig = {
+    ...config,
+    level: resolved.level,
+    p1: resolved.player,
+    p2: resolved.opponent,
+  };
+  ctx.dev.practice = {
+    level: resolved.level,
+    player: resolved.player,
+    opponent: resolved.opponent,
+  };
+  ctx.pvp = {
+    config: normalized,
+    round: resetScore ? 1 : roundNumber,
+    score: resetScore ? [0, 0] : [previousScore[0], previousScore[1]],
+    roundWinner: null,
+    matchWinner: null,
+    countdown: config.role === 'guest' ? 1.5 : 1.8,
+    roundOverTimer: 0,
+    p2Input: { ...EMPTY_PVP_INPUT },
+    p2PrevInput: { ...EMPTY_PVP_INPUT },
+    p2NextInput: { ...EMPTY_PVP_INPUT },
+    p2LastNetInput: { ...EMPTY_PVP_INPUT },
+    p2LatchedPresses: {},
+    pingMs: ctx.pvp?.pingMs ?? null,
+    peerConnected: config.role === 'local' ? true : (ctx.pvp?.peerConnected ?? true),
+    snapshotSeq: ctx.pvp?.snapshotSeq ?? 0,
+    lastAppliedSeq: -1,
+  };
+  Object.assign(ctx.dev, {
+    isDevMode: true,
+    panelOpen: false,
+    selectedUnit: `${resolved.opponent.champion}_bot`,
+    timeScale: 1,
+    godMode: false,
+    noCooldown: false,
+    enemyAiActive: true,
+    botGearPreset: 'high',
+    animationOverride: 'auto',
+    damageLogs: [],
+    lastDamageDealt: 0,
+    totalDamageDealt: 0,
+    lastDamageTaken: 0,
+    totalDamageTaken: 0,
+    logUid: 1,
+  });
+  ctx.save = {
+    ...createInitialSave(),
+    level: resolved.level,
+    gold: 0,
+    hpPotions: 0,
+    manaPotions: 0,
+    firstPotionGranted: false,
+    currentRegion: PVP_ARENA.regionId,
+    unlockedRegions: [PVP_ARENA.regionId],
+    ioniaGear: { ...resolved.player.gear },
+    ioniaGearStored: {},
+    mejaiStacks: resolved.player.gear.mejai ? 25 : 0,
+    darkSealStacks: resolved.player.gear.darkSeal ? 60 : 0,
+  };
+  ctx.dev.champion = '' as ChampionKind;
+  switchDevChampion(ctx, resolved.player.champion);
+  ctx.save.hpPotions = 0;
+  ctx.save.manaPotions = 0;
+  ctx.zed = createZedState();
+  clearYoneCombat(ctx);
+  resetAllyChampionState(ctx.allyChampion);
+  resetPlayerCombatState(ctx);
+  ctx.recalcPlayerStats(true);
+  ctx.loadRegion(PVP_ARENA.regionId, { x: PVP_ARENA.p1SpawnX, y: PVP_ARENA.groundY });
+  ctx.enemies = [];
+  ctx.respawnTimers = [];
+  ctx.projectiles = [];
+  ctx.karmaBlasts = [];
+  ctx.windWalls = [];
+  ctx.tornadoes = [];
+  ctx.slashArcs = [];
+  ctx.player.x = PVP_ARENA.p1SpawnX;
+  ctx.player.y = PVP_ARENA.groundY - ctx.player.h;
+  ctx.player.facing = 1;
+  ctx.player.invulnTimer = 0;
+  ctx.rangedBasicTargetUid = undefined;
+  ctx.hitstopTimer = 0;
+  spawnDevEnemyAtFront(ctx, `${resolved.opponent.champion}_bot`);
+  const p2 = ctx.enemies[0];
+  if (p2) {
+    p2.x = PVP_ARENA.p2SpawnX;
+    p2.y = PVP_ARENA.groundY - p2.h;
+    p2.facing = -1;
+    p2.vx = 0;
+    p2.vy = 0;
+    p2.onGround = true;
+    p2.dropThroughTimer = 0;
+    p2.botEngaged = true;
+  }
+  ctx.setGameState('PLAYING');
+  ctx.emitHud();
+}
+
 export function startPracticeMode(ctx:GameEngineContext,request:PracticeConfig):void{
+ ctx.pvp = undefined;
  const config=resolvePracticeConfig(request);
  ctx.dev.practice=config;
  Object.assign(ctx.dev,{isDevMode:true,panelOpen:false,selectedUnit:`${config.opponent.champion}_bot`,timeScale:1,godMode:false,noCooldown:false,enemyAiActive:true,botGearPreset:'high',animationOverride:'auto',damageLogs:[],lastDamageDealt:0,totalDamageDealt:0,lastDamageTaken:0,totalDamageTaken:0,logUid:1});

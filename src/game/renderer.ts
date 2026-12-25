@@ -165,6 +165,7 @@ export interface RenderWorldState {
   rangedBasicTargetUid?: number;
   meleeTargetingEnabled?: boolean;
   rTargets: EnemyEntity[];
+  isPvp?: boolean;
   projectiles: Projectile[];
   karmaBlasts?: readonly KarmaBlast[];
   tornadoes: TornadoProjectile[];
@@ -512,6 +513,38 @@ export function renderGameWorld(
     const status = enemySkillChannel(enemy);
     const offset = world.windBridge && status ? windBridgeBodyOffset(world.windBridge, enemy) : 0;
     drawSkillChannelBadge(ctx, enemy, status, offset, channelIcon);
+  }
+
+  // Crisp P1 / P2 floating badges in PvP so mirror matches stay readable at high speed.
+  if (world.isPvp) {
+    const drawPvpBadge = (x: number, y: number, label: string, bg: string, border: string) => {
+      ctx.save();
+      ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const padX = 6;
+      const w = ctx.measureText(label).width + padX * 2;
+      const h = 15;
+      const bx = x - w / 2;
+      const by = y - h;
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, by + h / 2 + 0.5);
+      ctx.restore();
+    };
+    if (world.player.hp > 0) {
+      drawPvpBadge(world.player.x + world.player.w / 2, world.player.y - 16 + playerDeckOffset, 'P1', '#67e8f9', '#ecfeff');
+    }
+    const p2 = world.enemies[0];
+    if (p2 && !p2.dead && p2.hp > 0) {
+      drawPvpBadge(p2.x + p2.w / 2, p2.y - 16, 'P2', '#fb7185', '#fff1f2');
+    }
   }
 
   ctx.restore();

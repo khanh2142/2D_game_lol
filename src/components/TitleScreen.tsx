@@ -1,5 +1,5 @@
 import { GameVersionLabel } from './GameVersionLabel';
-import { Bug,Settings } from 'lucide-react';
+import { Bug, Settings, Swords } from 'lucide-react';
 import React, { useEffect, useId, useState } from 'react';
 import type { PlayerSaveData } from '../game/types';
 import { REGIONS } from '../game/worldData';
@@ -99,10 +99,11 @@ interface TitleScreenProps {
   onNewGame: () => void;
   onStartDevMode: () => void;
   onOpenPractice?: () => void;
+  onOpenPvp?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
-  existingSave, muted, onOpenAudio, onStartContinue, onNewGame, onStartDevMode,onOpenPractice,
+  existingSave, muted, onOpenAudio, onStartContinue, onNewGame, onStartDevMode, onOpenPractice, onOpenPvp,
 }) => {
   const hasProgress = existingSave !== null;
   const regionName = existingSave ? (REGIONS[existingSave.currentRegion]?.name || 'Đèo Gió Hoang Vắng') : 'Đèo Gió Hoang Vắng';
@@ -174,15 +175,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </p>
         )}
         <nav aria-label="Menu chính" data-title-actions
-          className={`mx-auto grid w-full max-w-[36rem] grid-cols-2 gap-2 ${hasProgress ? 'sm:max-w-[50rem] sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
+          className={`mx-auto grid w-full max-w-[36rem] grid-cols-2 gap-2 ${hasProgress ? 'sm:max-w-[54rem] sm:grid-cols-5' : 'sm:max-w-[46rem] sm:grid-cols-4'}`}>
           <button type="button" onClick={onStartContinue}
-            className={`${ACTION} ${hasProgress ? '' : 'col-span-2 sm:col-span-1'} border-amber-200 bg-amber-200 font-bold text-[#162339] hover:bg-amber-100`}>
+            className={`${ACTION} ${hasProgress ? 'col-span-2 sm:col-span-1' : 'col-span-2 sm:col-span-1'} border-amber-200 bg-amber-200 font-bold text-[#162339] hover:bg-amber-100`}>
             {hasProgress ? 'Tiếp Tục Hành Trình' : 'Bắt Đầu Hành Trình'}
           </button>
           {hasProgress && (
             <button type="button" onClick={onNewGame} aria-haspopup="dialog" className={`${ACTION} ${SECONDARY}`}>Chơi Mới</button>
           )}
           <button type="button" onClick={onOpenPractice} className={`${ACTION} ${SECONDARY}`}>Luyện Tập</button>
+          <button type="button" data-title-pvp onClick={onOpenPvp} className={`${ACTION} border-cyan-300/45 bg-[#0b1c2e]/95 text-cyan-100 hover:border-cyan-200 hover:bg-[#13304d]`}>
+            <Swords aria-hidden="true" className="h-4 w-4 shrink-0" />
+            Đấu 2 Người
+          </button>
           <button type="button" onClick={onOpenAudio} aria-haspopup="dialog"
             title={muted ? 'Cài Đặt (đang tắt tiếng)' : 'Cài Đặt'} className={`${ACTION} ${SECONDARY}`}>
             <Settings aria-hidden="true" className="h-4 w-4 shrink-0" />

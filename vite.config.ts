@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {attachPvpRelay, getLocalLanUrls} from './server/pvpRelay.mjs';
 
 export default defineConfig(() => {
   const revision = process.env.VERCEL_GIT_COMMIT_SHA;
@@ -13,6 +14,29 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'runeterra-pvp-relay',
+        apply: 'serve',
+        configureServer(server) {
+          if (server.httpServer) {
+            const relay = attachPvpRelay(server.httpServer, { wsPath: '/ws/pvp' });
+            server.httpServer.once('close', () => relay.close());
+          }
+          server.middlewares.use('/api/pvp-info', (_req, res) => {
+            const addr = server.httpServer?.address();
+            const port = typeof addr === 'object' && addr ? addr.port : (server.config.server.port || 3000);
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(
+              JSON.stringify({
+                wsPath: '/ws/pvp',
+                port,
+                urls: getLocalLanUrls(port),
+              }),
+            );
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
