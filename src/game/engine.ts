@@ -86,6 +86,7 @@ import {
   setDevAnimation,
   spawnDevPracticeLine,
   spawnDevSelectedEnemy,
+  spawnLolMinionWave,
   startDevDuel,
   startDevMode,
   startPracticeMode,
@@ -683,6 +684,10 @@ export class YasuoGameEngine {
     spawnDevPracticeLine(this.state, count);
     this.cancelMeleeOrder();
     updateCamera(this.state, 1);
+  }
+  public spawnLolMinionWave(): void {
+    if (!this.state.dev.isDevMode) return;
+    spawnLolMinionWave(this.state);
   }
   public clearDevEnemies(): void { clearDevEnemies(this.state); }
   public triggerDevUnitAttack(): void { triggerDevUnitAttack(this.state); }

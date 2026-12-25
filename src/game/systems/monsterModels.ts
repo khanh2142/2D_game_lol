@@ -19,6 +19,15 @@ export const MONSTER_MODEL_SPECS = {
   sun_mage: { anchor: .47, scale: 1.17 },
   boss_azir: { anchor: .49, scale: 1.16 },
 } as const satisfies Partial<Record<EnemyKind,{anchor:number;scale:number}>>;
+/** Painted 2D LoL minions and jungle camps (standalone single-pose transparent .webp models). */
+export const LOL_2D_MODEL_SPECS = {
+  lol_minion_melee: { anchor: .50, scale: 1.16 },
+  lol_minion_caster: { anchor: .50, scale: 1.16 },
+  lol_minion_cannon: { anchor: .50, scale: 1.24 },
+  lol_minion_super: { anchor: .50, scale: 1.22 },
+  lol_red_brambleback: { anchor: .50, scale: 1.24 },
+  lol_blue_sentinel: { anchor: .50, scale: 1.24 },
+} as const satisfies Partial<Record<EnemyKind,{anchor:number;scale:number}>>;
 const TARGON_MODEL_SPECS={
   targon_bolor:{anchor:.5,scale:1.30},targon_solar_guard:{anchor:.50,scale:1.18},targon_moon_wisp:{anchor:.50,scale:1.20},
   targon_star_construct:{anchor:.50,scale:1.18},boss_targon_guardian:{anchor:.50,scale:1.22},
@@ -53,7 +62,7 @@ const TARGON_MODEL_SPECS={
 } as const;
 export type MonsterModelKind=keyof typeof MONSTER_MODEL_SPECS;
 export function monsterModelSrc(kind:EnemyKind):string|undefined {
-  return Object.hasOwn(TARGON_MODEL_SPECS,kind)?'/assets/monsters/'+kind+'.svg':Object.hasOwn(MONSTER_MODEL_SPECS,kind)?'/assets/monsters/'+kind+'.webp':undefined;
+  return Object.hasOwn(TARGON_MODEL_SPECS,kind)?'/assets/monsters/'+kind+'.svg':(Object.hasOwn(MONSTER_MODEL_SPECS,kind)||Object.hasOwn(LOL_2D_MODEL_SPECS,kind))?'/assets/monsters/'+kind+'.webp':undefined;
 }
 export function sampleMonsterPose(e:Pick<EnemyEntity,'uid'|'vx'|'onGround'|'aiState'|'aiTimer'|'telegraphDuration'>,time:number){
   const running=e.onGround&&Math.abs(e.vx)>12;
@@ -64,12 +73,20 @@ export function sampleMonsterPose(e:Pick<EnemyEntity,'uid'|'vx'|'onGround'|'aiSt
     angle:anticipation*-.08+(strike?.10:0)+(running?Math.sin(phase)*.028:0),bob:running?-Math.abs(Math.sin(phase))*1.8:0};
 }
 /** Called in the existing body transform: origin at feet, +X facing forward. */
+/** Painted 2D LoL boss model upgrades rendered in-game while keeping monsterModelSrc() .svg compatible. */
+export const LOL_2D_BOSS_UPGRADES: Partial<Record<EnemyKind, string>> = {
+  boss_ixtal_axiarch: '/assets/lol-2d/bosses/boss_ixtal_axiarch.webp',
+  boss_targon_guardian: '/assets/lol-2d/bosses/boss_targon_guardian.webp',
+  boss_demacia_galio: '/assets/lol-2d/bosses/boss_demacia_galio.webp',
+  boss_freljord_lissandra: '/assets/lol-2d/bosses/boss_freljord_lissandra.webp',
+};
 export function drawMonsterModel(ctx:CanvasRenderingContext2D,e:EnemyEntity,time:number,image?:CanvasImageSource|null):boolean {
   const src=monsterModelSrc(e.kind);
   if(!src)return false;
-  const spec=MONSTER_MODEL_SPECS[e.kind as MonsterModelKind]??TARGON_MODEL_SPECS[e.kind as keyof typeof TARGON_MODEL_SPECS];
+  const spec=MONSTER_MODEL_SPECS[e.kind as MonsterModelKind]??LOL_2D_MODEL_SPECS[e.kind as keyof typeof LOL_2D_MODEL_SPECS]??TARGON_MODEL_SPECS[e.kind as keyof typeof TARGON_MODEL_SPECS];
   if(image===undefined&&drawMonsterAnimation(ctx,e,time,spec.scale))return true;
-  const model=image===undefined?getCachedImage(src):image;
+  const upgradeSrc=image===undefined?LOL_2D_BOSS_UPGRADES[e.kind]:undefined;
+  const model=image===undefined?(upgradeSrc?getCachedImage(upgradeSrc)??getCachedImage(src):getCachedImage(src)):image;
   if(!model)return false;
   const img=model as HTMLImageElement;
   const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;

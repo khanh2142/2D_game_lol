@@ -12,7 +12,7 @@ import { TitleScreen } from './components/TitleScreen';
 import type {PracticeConfig} from './game/systems/practiceMode';
 import { soundFX } from './game/audio';
 import type { YasuoGameEngine } from './game/engine';
-import { loadAutoAttackOnFocus, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveMeleeTargeting, type AudioChannel } from './game/settings';
+import { loadAutoAttackOnFocus, loadLolPortraits, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveLolPortraits, saveMeleeTargeting, type AudioChannel } from './game/settings';
 import { loadSaveData } from './game/save';
 import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId } from './game/types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/worldData';
@@ -135,6 +135,11 @@ export default function App() {
     setAutoAttackOnFocus(enabled);
     saveAutoAttackOnFocus(enabled);
     engineRef.current?.setAutoAttackOnFocus(enabled);
+  };
+  const [lolPortraits, setLolPortraits] = useState(loadLolPortraits);
+  const handleLolPortraits = (enabled: boolean) => {
+    setLolPortraits(enabled);
+    saveLolPortraits(enabled);
   };
   const handleOpenNearbyShop = useCallback(() => {
     const shop = nearbyShopModal(engineRef.current);
@@ -435,6 +440,7 @@ export default function App() {
       {!loadingEntry && gameState !== 'TITLE_MENU' && GameHud && (
         <GameHud
           hud={hud}
+          lolPortraits={lolPortraits}
           onPause={handlePause}
           onExitRace={()=>engineRef.current?.exitKennenRace()}
           onOpenMap={() => {if(!hud.isPracticeMode)setActiveModal((prev) => (prev === 'WORLD_MAP' ? null : 'WORLD_MAP'));}}
@@ -452,9 +458,11 @@ export default function App() {
         <Suspense fallback={null}>
         <DevPanel
           hud={hud}
+          lolPortraits={lolPortraits}
           onSelectUnit={(unit: DevUnitKind) => engineRef.current?.selectDevUnit(unit)}
           onSpawnUnit={() => engineRef.current?.spawnDevSelectedEnemy()}
           onSpawnPracticeLine={(count) => engineRef.current?.spawnDevPracticeLine(count)}
+          onSpawnLolMinionWave={() => engineRef.current?.spawnLolMinionWave()}
           onClearUnits={() => engineRef.current?.clearDevEnemies()}
           onTriggerAttack={() => engineRef.current?.triggerDevUnitAttack()}
           onSelectAnimation={(anim) => engineRef.current?.setDevAnimation(anim)}
@@ -489,6 +497,8 @@ export default function App() {
         onMeleeTargeting={handleMeleeTargeting}
         autoAttackOnFocus={autoAttackOnFocus}
         onAutoAttackOnFocus={handleAutoAttackOnFocus}
+        lolPortraits={lolPortraits}
+        onLolPortraits={handleLolPortraits}
         onOpenSettings={handleOpenAudio}
         onCloseModal={() => setActiveModal(null)}
         onResume={handleResume}

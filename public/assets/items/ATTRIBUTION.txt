@@ -12,3 +12,11 @@ mejai.png: icon do Khánh cung cấp ngày 24/12/2026.
 silk-armor.png, cloth-robe.png: icon do Khánh cung cấp ngày 24/12/2026.
 
 chain-vest.png, silver-cloak.png: icon do Khánh cung cấp ngày 24/12/2026.
+
+# LoL 2D Pack (Data Dragon 16.24.1) — © Riot Games, Inc.
+infinity-edge.png: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png (Vô Cực Kiếm)
+rabadon.png: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png (Mũ Phù Thủy Rabadon)
+zhonya.png: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3157.png (Đồng Hồ Cát Zhonya)
+bork.png: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3153.png (Gươm Của Vua Vô Danh)
+trinity-force.png: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3078.png (Tam Hợp Kiếm)
+guardian-angel.png: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3026.png (Giáp Thiên Thần)

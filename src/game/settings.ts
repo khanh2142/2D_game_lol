@@ -18,6 +18,16 @@ export function saveAutoAttackOnFocus(on: boolean): void {
   catch { /* Keep working when storage is unavailable. */ }
 }
 
+const LOL_PORTRAITS_KEY = 'yasuo-game:lol-portraits';
+export function loadLolPortraits(): boolean {
+  try { return globalThis.localStorage?.getItem(LOL_PORTRAITS_KEY) === 'on'; }
+  catch { return false; }
+}
+export function saveLolPortraits(on: boolean): void {
+  try { globalThis.localStorage?.setItem(LOL_PORTRAITS_KEY, on ? 'on' : 'off'); }
+  catch { /* Keep working when storage is unavailable. */ }
+}
+
 export const DEFAULT_GAME_VOLUME = .55;
 export const DEFAULT_CHANNEL_VOLUME = { sfx: .05, voice: .20 } as const;
 export type AudioChannel = keyof typeof DEFAULT_CHANNEL_VOLUME;

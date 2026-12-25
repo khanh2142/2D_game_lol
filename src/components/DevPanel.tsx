@@ -1,5 +1,6 @@
 import { REGIONS,REGION_ORDER } from '../game/worldData';
-import {monsterModelSrc} from '../game/systems/monsterModels';
+import { LOL_2D_BOSS_UPGRADES, monsterModelSrc } from '../game/systems/monsterModels';
+import { getChampionPortraitSrc } from '../game/systems/lolPortraits';
 import { ChevronDown, ChevronUp, Crosshair, Flame, LogOut, RotateCcw, Shield, Swords, Trash2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { AnimationInspector } from './AnimationInspector';
@@ -14,6 +15,8 @@ interface DevPanelProps {
   onSelectUnit: (unit: DevUnitKind) => void;
   onSpawnUnit: () => void;
   onSpawnPracticeLine: (count: 10 | 15) => void;
+  onSpawnLolMinionWave?: () => void;
+  lolPortraits?: boolean;
   onClearUnits: () => void;
   onTriggerAttack: () => void;
   onSelectAnimation: (id:string) => void;
@@ -52,6 +55,7 @@ export const ENEMY_UNIT_ORDER: EnemyKind[] = [
   'sun_mage',
   'boss_azir',
   'targon_bolor','targon_solar_guard','targon_moon_wisp','targon_star_construct','boss_targon_guardian','ixtal_mist_stalker','ixtal_earth_guard','ixtal_water_weaver','ixtal_axiom_sentinel','boss_ixtal_axiarch','piltover_patrol_warden','piltover_assembly_bot','piltover_evolution_turret','piltover_plaza_guardian','boss_hextech_drake','zaun_sumpworker','zaun_sump_dredger','zaun_chempunk','zaun_experimenter','boss_chemtech_drake','bilgewater_jagged_butcher','bilgewater_powder_monkey','bilgewater_fortune_croaker','bilgewater_jaull_hunter','boss_bilgewater_nautilus','isles_mistwraith','isles_wraithcaller','isles_phantom_prankster','isles_undying','boss_isles_hecarim','void_voidling','void_xersai_hatchling','void_blaster','void_dunebreaker','boss_void_belveth','demacia_vanguard','demacia_mageseeker','demacia_silverwing','demacia_laurent','boss_demacia_galio','freljord_rimefang_wolf','freljord_icevale_archer','freljord_frostguard_thrall','freljord_draklorn_inquisitor','boss_freljord_lissandra',
+  'lol_minion_melee','lol_minion_caster','lol_minion_cannon','lol_minion_super','lol_red_brambleback','lol_blue_sentinel',
 ];
 
 export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'boss'|'monster'|'dummy';strip?:boolean}{
@@ -59,7 +63,7 @@ export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'
  if(template.botChampion)return {src:CHAMPION_PORTRAITS[template.botChampion],category:template.isBoss?'boss':'champion'};
  if(template.isDummy)return {src:'/assets/dummy/dummy_chibi_transparent.webp',category:'dummy'};
  if(kind==='boss_azakana')return {src:'/assets/bosses/atakhan/idle.webp',category:'boss',strip:true};
- const src=monsterModelSrc(kind);
+ const src=LOL_2D_BOSS_UPGRADES[kind]??monsterModelSrc(kind);
  if(!src)throw Error('Missing Dev opponent avatar '+kind);
  return {src,category:template.isBoss?'boss':'monster'};
 }
@@ -72,6 +76,8 @@ export const DevPanel: React.FC<DevPanelProps> = ({
   onSelectUnit,
   onSpawnUnit,
   onSpawnPracticeLine,
+  onSpawnLolMinionWave,
+  lolPortraits = false,
   onClearUnits,
   onTriggerAttack,
   onSelectAnimation,
@@ -188,7 +194,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                     aria-label={CHAMPION_NAMES[champion]} aria-pressed={hud.champion === champion}
                     onClick={() => onSelectUnit(champion)}
                     className={`h-8 w-8 sm:h-9 sm:w-9 overflow-hidden rounded-sm border transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-300 ${hud.champion === champion ? 'border-teal-300 ring-1 ring-teal-300' : 'border-slate-700 hover:border-slate-400'}`}>
-                    <img src={CHAMPION_PORTRAITS[champion]} alt="" className="h-full w-full object-cover" />
+                    <img src={getChampionPortraitSrc(champion, lolPortraits)} alt="" className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -367,6 +373,13 @@ export const DevPanel: React.FC<DevPanelProps> = ({
               </button>
             ))}
           </div>
+          {onSpawnLolMinionWave && (
+            <button type="button" data-spawn-lol-wave
+              className="mt-2 h-8 w-full cursor-pointer border border-amber-500/60 bg-amber-950/35 text-xs font-semibold text-amber-200 hover:border-amber-400 hover:bg-amber-900/40"
+              onClick={() => { onSpawnLolMinionWave(); setCollapsed(true); }}>
+              Đợt Lính LMHT
+            </button>
+          )}
         </fieldset>
 
         {/* 3. Playback Speed, Toggles & Arena */}

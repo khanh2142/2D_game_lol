@@ -18,8 +18,9 @@ import { AIRBORNE_ICON, STUN_ICON } from '../game/systems/stunBirds';
 import { Droplet, Link2, Map as MapIcon, Pause, ScrollText } from 'lucide-react';
 import React, { useRef } from 'react';
 import { HudSnapshot } from '../game/types';
+import { getChampionPortraitSrc } from '../game/systems/lolPortraits';
 import {
-  CHAMPION_NAMES, CHAMPION_PASSIVES, CHAMPION_PORTRAITS, KARMA_ICONS, LAST_BREATH_ICON_SRC, PORO_POTION_ICON_SRC, IRELIA_ICONS, SHEN_ICONS,
+  CHAMPION_NAMES, CHAMPION_PASSIVES, KARMA_ICONS, LAST_BREATH_ICON_SRC, PORO_POTION_ICON_SRC, IRELIA_ICONS, SHEN_ICONS,
   SWEEPING_BLADE,
 } from '../game/worldData';
 import { ALLY_CHAMPION_SKILLS, IRELIA_W_MAX_HOLD, SHEN_Q_EMPOWER_STACKS, isPlayableIonianAlly } from '../game/champions/ioniaAlliesCombat';
@@ -40,6 +41,7 @@ const YONE_Q3_ICON = `${YONE_ASSETS}/q3.png`;
 
 interface GameHudProps {
   hud: HudSnapshot;
+  lolPortraits?: boolean;
   onPause: () => void;
   onExitRace?:()=>void;
   onOpenMap: () => void;
@@ -54,6 +56,7 @@ interface GameHudProps {
 
 export const GameHud: React.FC<GameHudProps> = ({
   hud,
+  lolPortraits = false,
   onPause,
   onExitRace,
   onOpenMap,
@@ -239,7 +242,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             >
               <div className="h-full w-full overflow-hidden rounded-full bg-slate-950">
                 <img
-                  src={CHAMPION_PORTRAITS[hud.champion]}
+                  src={getChampionPortraitSrc(hud.champion, lolPortraits)}
                   alt={CHAMPION_NAMES[hud.champion]}
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"

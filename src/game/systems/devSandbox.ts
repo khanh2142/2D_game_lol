@@ -275,6 +275,43 @@ export function spawnDevPracticeLine(ctx: GameEngineContext, count: 10 | 15): vo
   ctx.emitHud();
 }
 
+const LOL_MINION_WAVE_KINDS: readonly EnemyKind[] = [
+  'lol_minion_melee',
+  'lol_minion_melee',
+  'lol_minion_melee',
+  'lol_minion_caster',
+  'lol_minion_caster',
+  'lol_minion_cannon',
+];
+
+export function spawnLolMinionWave(ctx: GameEngineContext): void {
+  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
+  const region = REGIONS[ctx.save.currentRegion];
+  const dir = ctx.player.facing || 1;
+  const baseX = ctx.player.x + dir * 210;
+  const spacing = 68;
+  for (let i = 0; i < LOL_MINION_WAVE_KINDS.length; i++) {
+    const kind = LOL_MINION_WAVE_KINDS[i];
+    const x = Math.max(80, Math.min(region.width - 80, baseX + dir * i * spacing));
+    spawnEnemyFromTemplate(
+      ctx,
+      -1,
+      kind,
+      x,
+      region.groundY,
+      Math.max(40, x - 200),
+      Math.min(region.width - 40, x + 200),
+    );
+    const spawned = ctx.enemies[ctx.enemies.length - 1];
+    if (spawned) {
+      spawned.facing = ctx.player.x >= x ? 1 : -1;
+      spawned.attackCooldown = 0;
+    }
+  }
+  ctx.showBanner('Đợt Lính LMHT · 3 Cận Chiến, 2 Đánh Xa, 1 Pháo');
+  ctx.emitHud();
+}
+
 export function spawnDevSelectedEnemy(ctx: GameEngineContext): void {
   if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   const selected = ctx.dev.selectedUnit;
