@@ -1,3 +1,5 @@
+import { dynamicBgm } from './systems/dynamicBgm';
+import { maybeSpawnWorldEvent, tickWorldEvents } from './systems/worldEvents';
 import {tickBaseHealthRegen} from './systems/healthRegen';
 import {healingScale} from './systems/grievousWounds';
 import {tickBilgewaterSurges} from './campaign/bilgewaterHazards';
@@ -317,6 +319,7 @@ export class YasuoGameEngine {
 
   public destroy(): void {
     soundFX.setYasuoWindWallActive(false);
+    dynamicBgm.stop();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -595,6 +598,7 @@ export class YasuoGameEngine {
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
     if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
+    if (state === 'TITLE_MENU') dynamicBgm.stop();
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
       this.state.dev.practice=undefined;
@@ -854,6 +858,9 @@ export class YasuoGameEngine {
     });
 
     completeRecordedCampaignQuest(this.state);
+    maybeSpawnWorldEvent(this.state, regionId);
+    const activeBoss = this.state.enemies.find((e) => e.isBoss && !e.dead && !e.isDummy) ?? null;
+    dynamicBgm.sync(regionId, activeBoss, soundFX.isMuted(), soundFX.getVolume());
     this.emitHud();
   }
 
@@ -1040,6 +1047,9 @@ export class YasuoGameEngine {
       return;
     }
     if(tickShadowEncounter(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();return;}
+    tickWorldEvents(this.state, dt);
+    const bgmBoss = this.state.enemies.find((e) => e.isBoss && !e.dead && !e.isDummy && (e.bossEngaged || Math.abs(e.x - p.x) < 620)) ?? null;
+    dynamicBgm.sync(this.state.save.currentRegion, bgmBoss, soundFX.isMuted(), soundFX.getVolume());
     if(tickAdaptiveShell(p,this.state.save.ioniaGear,dt,this.state.time))this.state.hudVitalDirty=true;
     tickPlayerVowDebt(this.state,dt);
     tickPlayerImmolate(this.state,dt);
@@ -1536,6 +1546,7 @@ export class YasuoGameEngine {
       time: this.state.time,
       region,
       hideNpcs: hideDevCombatNpcs(this.state),
+      worldEvent: !this.state.dev.isDevMode && !this.state.dev.practice ? this.state.worldEvent : undefined,
       cameraX: this.state.cameraX,
       cameraY: this.state.cameraY,
       shakeX,

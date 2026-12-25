@@ -145,6 +145,8 @@ export interface GameEngineCallbacks {
 }
 
 export interface GameEngineContext {
+  worldEvent?: import('./worldEvents').WorldEventState;
+  worldEventBuffRemaining?: number;
   brushRevealUntil?:number;
   time: number;
   bootProc?: {id:'bootsGlutton'|'bootsImmortal';bonus:number;until:number};

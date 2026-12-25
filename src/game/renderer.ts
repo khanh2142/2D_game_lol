@@ -150,6 +150,7 @@ export interface RenderWorldState {
   time: number;
   region: RegionDef;
   hideNpcs?: boolean;
+  worldEvent?: import('./systems/worldEvents').WorldEventState;
   cameraX: number;
   cameraY: number;
   shakeX: number;
@@ -548,6 +549,29 @@ export function renderGameWorld(
     const status = enemySkillChannel(enemy);
     const offset = world.windBridge && status ? windBridgeBodyOffset(world.windBridge, enemy) : 0;
     drawSkillChannelBadge(ctx, enemy, status, offset, channelIcon);
+  }
+
+  // Random Campaign world event marker (Rương Bị Nguyền / Bệ Tế / Thương Nhân Lữ Hành)
+  const we = world.worldEvent;
+  if (we && !we.completed && we.regionId === region.id) {
+    const color = we.kind === 'cursed_chest' ? '#c084fc' : we.kind === 'runeterra_altar' ? '#f97316' : '#facc15';
+    const glyph = we.kind === 'cursed_chest' ? 'Rương' : we.kind === 'runeterra_altar' ? 'Bệ Tế' : 'Thương Nhân';
+    const bob = Math.sin(time * 3.5) * 4;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.22;
+    ctx.beginPath();
+    ctx.arc(we.x, we.y - 26 + bob, 32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(we.x - 14, we.y - 34 + bob, 28, 28);
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(glyph, we.x, we.y - 44 + bob);
+    ctx.restore();
   }
 
   ctx.restore();

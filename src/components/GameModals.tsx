@@ -79,6 +79,8 @@ interface GameModalsProps {
   onVolume?: (value: number) => void;
   channelVolumes?: Record<AudioChannel, number>;
   onChannelVolume?: (channel: AudioChannel, value: number) => void;
+  bgmVolume?: number;
+  onBgmVolume?: (value: number) => void;
   meleeTargeting?: boolean;
   onMeleeTargeting?: (enabled: boolean) => void;
   autoAttackOnFocus?: boolean;
@@ -112,15 +114,16 @@ function VolumeSlider({ label, value, onChange }: { label: string; value: number
   );
 }
 
-type AudioMixerProps = Pick<GameModalsProps, 'muted' | 'onToggleMute' | 'volume' | 'onVolume' | 'channelVolumes' | 'onChannelVolume'>;
+type AudioMixerProps = Pick<GameModalsProps, 'muted' | 'onToggleMute' | 'volume' | 'onVolume' | 'channelVolumes' | 'onChannelVolume' | 'bgmVolume' | 'onBgmVolume'>;
 
 function AudioMixer({ muted, onToggleMute, volume = DEFAULT_GAME_VOLUME, onVolume,
-  channelVolumes = DEFAULT_CHANNEL_VOLUME, onChannelVolume }: AudioMixerProps) {
+  channelVolumes = DEFAULT_CHANNEL_VOLUME, onChannelVolume, bgmVolume = 0.35, onBgmVolume }: AudioMixerProps) {
   return (
     <div className="grid gap-3" >
       <VolumeSlider label="Âm lượng game" value={volume} onChange={onVolume} />
       <VolumeSlider label="Hiệu ứng (SFX)" value={channelVolumes.sfx} onChange={value => onChannelVolume?.('sfx', value)} />
       <VolumeSlider label="Giọng tướng" value={channelVolumes.voice} onChange={value => onChannelVolume?.('voice', value)} />
+      <VolumeSlider label="Nhạc nền (BGM)" value={bgmVolume} onChange={onBgmVolume} />
       <button type="button" onClick={onToggleMute}
         className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-none border border-slate-700 bg-slate-900 px-3 text-sm text-slate-200 hover:border-teal-400 focus-visible:ring-2 focus-visible:ring-teal-400">
         {muted ? <VolumeX aria-hidden="true" className="size-4" /> : <Volume2 aria-hidden="true" className="size-4" />}
@@ -230,6 +233,8 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onVolume,
   channelVolumes = DEFAULT_CHANNEL_VOLUME,
   onChannelVolume,
+  bgmVolume = 0.35,
+  onBgmVolume,
   meleeTargeting = false,
   onMeleeTargeting,
   autoAttackOnFocus = false,
@@ -251,7 +256,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onTravelRegion,
 }) => {
   const [playerTab, setPlayerTab] = useState<'stats' | 'skills'>('stats');
-  const audioMixer = { muted, onToggleMute, volume, onVolume, channelVolumes, onChannelVolume };
+  const audioMixer = { muted, onToggleMute, volume, onVolume, channelVolumes, onChannelVolume, bgmVolume, onBgmVolume };
   const combatSettings = { meleeTargeting, onMeleeTargeting, autoAttackOnFocus, onAutoAttackOnFocus };
   if (activeModal === 'CONFIRM_NEW_GAME') return <NewGameConfirmation onCancel={onCloseModal} onConfirm={onConfirmNewGame} />;
   if (activeModal === 'AUDIO') return <SettingsDialog onClose={onCloseModal} {...audioMixer} settings={combatSettings} champion={hud?.champion ?? 'yasuo'} />;

@@ -220,6 +220,22 @@ export const GameHud: React.FC<GameHudProps> = ({
 
   return (
     <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
+      {hud.worldEvent && (
+        <div
+          data-world-event-pill={hud.worldEvent.kind}
+          className="fixed left-1/2 top-[calc(max(0.5rem,env(safe-area-inset-top))+4.2rem)] z-20 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-lg border border-purple-400/50 bg-[#0b1020]/90 px-3 py-1 text-[11px] font-semibold text-purple-100 backdrop-blur-sm"
+        >
+          <span>{hud.worldEvent.title}</span>
+          <span className="text-slate-500">·</span>
+          <span className="text-amber-300">{hud.worldEvent.detail}</span>
+          {hud.worldEvent.timer !== undefined && (
+            <span className="font-mono text-rose-300">{hud.worldEvent.timer.toFixed(1)}s</span>
+          )}
+          {hud.worldEvent.buffRemaining !== undefined && (
+            <span className="font-mono text-emerald-300">{hud.worldEvent.buffRemaining}s</span>
+          )}
+        </div>
+      )}
       {/* Top Row: Player Stats | Boss | Action Icons and Quests (independently anchored so tall quests never push bottom controls off-screen) */}
       <div className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex flex-col gap-2">
         <div data-top-hud-row className="flex items-start justify-between gap-2 sm:gap-3">

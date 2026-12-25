@@ -10,9 +10,10 @@ import type { GameHud as GameHudComponent } from './components/GameHud';
 import type { ActiveModalType } from './components/GameModals';
 import { TitleScreen } from './components/TitleScreen';
 import type {PracticeConfig} from './game/systems/practiceMode';
+import { dynamicBgm } from './game/systems/dynamicBgm';
 import { soundFX } from './game/audio';
 import type { YasuoGameEngine } from './game/engine';
-import { loadAutoAttackOnFocus, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveMeleeTargeting, type AudioChannel } from './game/settings';
+import { loadAutoAttackOnFocus, loadMeleeTargeting, saveAutoAttackOnFocus, saveBgmVolume, saveChannelVolume, saveGameVolume, saveMeleeTargeting, type AudioChannel } from './game/settings';
 import { loadSaveData } from './game/save';
 import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId } from './game/types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/worldData';
@@ -146,6 +147,13 @@ export default function App() {
     soundFX.setVolume(value);
     setVolume(soundFX.getVolume());
     saveGameVolume(soundFX.getVolume());
+  };
+  const [bgmVolume, setBgmVolume] = useState(() => dynamicBgm.getVolume());
+  const handleBgmVolume = (value: number) => {
+    dynamicBgm.setVolume(value);
+    const normalized = dynamicBgm.getVolume();
+    setBgmVolume(normalized);
+    saveBgmVolume(normalized);
   };
   const [channelVolumes, setChannelVolumes] = useState(() => ({
     sfx: soundFX.getChannelVolume('sfx'),
@@ -485,6 +493,8 @@ export default function App() {
         onVolume={handleVolume}
         channelVolumes={channelVolumes}
         onChannelVolume={handleChannelVolume}
+        bgmVolume={bgmVolume}
+        onBgmVolume={handleBgmVolume}
         meleeTargeting={meleeTargeting}
         onMeleeTargeting={handleMeleeTargeting}
         autoAttackOnFocus={autoAttackOnFocus}

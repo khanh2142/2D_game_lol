@@ -45,3 +45,8 @@ export const saveGameVolume = (volume: number) => saveVolume(GAME_VOLUME_KEY, vo
 export const loadChannelVolume = (channel: AudioChannel) => loadVolume(channelVolumeKey(channel), DEFAULT_CHANNEL_VOLUME[channel]);
 export const saveChannelVolume = (channel: AudioChannel, volume: number) =>
   saveVolume(channelVolumeKey(channel), volume, DEFAULT_CHANNEL_VOLUME[channel]);
+
+export const DEFAULT_BGM_VOLUME = 0.35;
+const BGM_VOLUME_KEY = 'yasuo-game:volume:bgm';
+export const loadBgmVolume = () => loadVolume(BGM_VOLUME_KEY, DEFAULT_BGM_VOLUME);
+export const saveBgmVolume = (volume: number) => saveVolume(BGM_VOLUME_KEY, volume, DEFAULT_BGM_VOLUME);
