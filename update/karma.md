@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🔴 **Nerf** | **R Linh Trận** | Hồi chiêu **14 → 15 giây**, độc lập Mantra. Giữ sát thương, hiệu ứng và mana; áp dụng player, bot và đồng minh. |
 | 24/12/2026 | Bản vá | 🔴 **Nerf** | **Mana** | Hồi MP tự nhiên **12 → 0 MP/s** cho Karma player/bot ở mọi chế độ. Giữ MP tối đa, chi phí kỹ năng, bình và hiệu ứng trang bị. |
 | 24/12/2026 | Bản vá | 🔵 **Cập nhật** | **Nội tại Mantra** | Dùng thành công Q/W/E 3 lần, không cần trúng; HUD 1/3, 2/3 rồi icon Mantra sẵn. Lần Q/W/E tiếp theo cường hóa rồi reset; không tự hết hạn. R không cộng hay tiêu stack. |
 | 24/12/2026 | Bản vá | 🔵 **Làm lại** | **R Linh Trận** | R độc lập: 14 giây, 25 mana, tầm chọn mục tiêu 520 px; vùng cố định 150 px báo trước 0,65 giây, nổ 50 + 30% SMPT sát thương phép, kéo và choáng 0,4 giây. Boss miễn khống chế không bị kéo/choáng. Bỏ hoàn hồi R khi Q/W trúng. Áp dụng player, bot và đồng minh Campaign. |

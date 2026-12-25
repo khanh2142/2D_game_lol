@@ -1,4 +1,5 @@
 import { QuestJournal } from './QuestJournal';
+import {DevCombatLog} from './DevCombatLog';
 import {ShopTradeTabs,type ShopSellAction,type ShopOffer} from './ShopTradeTabs';
 import { GameVersionLabel } from './GameVersionLabel';
 import { type TrialChampion } from '../game/systems/championTrial';
@@ -254,6 +255,10 @@ export const GameModals: React.FC<GameModalsProps> = ({
       <div data-practice-result={paused?'paused':gameState==='VICTORY'?'win':'loss'} className="space-y-4">
         <p className="text-sm text-slate-300">{CHAMPION_NAMES[hud.champion]} đấu {hud.practiceOpponent?CHAMPION_NAMES[hud.practiceOpponent]:'bot'} · Cấp {hud.level}</p>
         {!paused&&<div className="grid grid-cols-2 gap-2 text-center text-sm"><div className="rounded border border-slate-700 p-2 text-teal-200">Sát thương gây ra<br/><strong>{Math.round(hud.devTotalDamageDealt).toLocaleString('vi-VN')}</strong></div><div className="rounded border border-slate-700 p-2 text-rose-200">Sát thương nhận<br/><strong>{Math.round(hud.devTotalDamageTaken).toLocaleString('vi-VN')}</strong></div></div>}
+        {!paused&&<details data-practice-combat-log="" className="rounded border border-slate-700 bg-slate-950/60 p-2">
+          <summary className="cursor-pointer font-semibold text-sm text-teal-200">Chi tiết giao tranh ({hud.devDamageLogs.length})</summary>
+          <div className="mt-2"><DevCombatLog logs={hud.devDamageLogs}/></div>
+        </details>}
         <div className="grid gap-2">
           {paused&&<button type="button" onClick={onResume} className="min-h-11 rounded bg-teal-400 font-bold text-slate-950">Tiếp tục</button>}
           <button type="button" onClick={onRespawn} className="min-h-11 rounded border border-teal-400 bg-teal-950 text-teal-100 font-semibold">Đấu lại</button>

@@ -44,6 +44,29 @@ function canControlPlayer(ctx:GameEngineContext){
  return ctx.player.hp>0&&!isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)&&
  !(ctx.getChampion()==='yone'&&(ctx.yone.action?.kind==='r'||ctx.yone.action?.kind==='eBack'))&&ctx.player.ultTimer<=0;
 }
+/** Pull only if the locked cone can reach the target and the destination/path is safe.
+ * An outer-ring Q already in reach is a better use of Darius's current position. */
+export function dariusPullOpportunity(ctx:GameEngineContext,e:EnemyEntity):boolean {
+ const s=e.darius,p=ctx.player,at=center(e),target=center(p);
+ if(!s||s.action||s.cooldowns.e>0||!canControlPlayer(ctx))return false;
+ const dx=target.x-at.x,dy=target.y-at.y,d=Math.hypot(dx,dy);
+ if(d>DARIUS.e.range||(Math.abs(dy)<=55&&d<=120))return false;
+ if(dariusQZone(at,target)==='outer'&&s.cooldowns.q<=0)return false;
+ const to={x:at.x+(dx>=0?1:-1)*60-p.w/2,y:e.y+e.h-p.h};
+ return dariusPullPathClear(REGIONS[ctx.save.currentRegion],p,to);
+}
+
+/** R spends a visible stack advantage or a realistically lethal strike, not an
+ * arbitrary 25% HP threshold. A high target cannot be reached by the horizontal leap. */
+function shouldDariusUlt(ctx:GameEngineContext,e:EnemyEntity,s:DariusKitState,dy:number,d:number):boolean {
+ if(s.cooldowns.r>0||d>DARIUS.r.range||Math.abs(dy)>95||!canControlPlayer(ctx))return false;
+ const stacks=s.bleedRemaining>DARIUS.r.windup?s.bleedStacks:0;
+ const raw=(stacks>=DARIUS.bleedMax?e.atk*(1+DARIUS.fullAdBonus):e.atk)*(DARIUS.r.baseRatio+DARIUS.r.stackRatio*stacks);
+ const effectiveHp=ctx.player.hp+Math.max(0,ctx.yone.shield);
+ if(raw>=effectiveHp)return true;
+ return stacks===DARIUS.bleedMax ||
+   (stacks===DARIUS.bleedMax-1&&s.bleedRemaining<=DARIUS.r.windup+1.05&&s.cooldowns.basic>.45&&s.cooldowns.w>.45);
+}
 export function tickDariusKit(ctx:GameEngineContext,e:EnemyEntity,dt:number){
  const s=e.darius??=createDariusKitState();
  for(const key of Object.keys(s.cooldowns) as DariusMove[])s.cooldowns[key]=Math.max(0,s.cooldowns[key]-dt);
@@ -60,6 +83,10 @@ export function beginDariusMove(ctx:GameEngineContext,e:EnemyEntity,move:DariusM
  const origin=center(e),target=center(ctx.player),angle=Math.atan2(target.y-origin.y,target.x-origin.x);
  const facing=target.x>=origin.x?1:-1;
  s.action={move,elapsed:0,resolved:false,origin,target,angle,facing};s.cooldowns[move]=DARIUS[move].cd;
+ if(move==='r'){
+  const to={x:limitSkillTravelX(ctx,e,target.x-facing*50-e.w/2,20,false),y:e.y};
+  if(dariusPullPathClear(REGIONS[ctx.save.currentRegion],e,to))s.action.leap={from:{x:e.x,y:e.y},to};
+ }
  if(move==='w')s.cooldowns.basic=0;
  e.facing=facing;e.vx=0;e.telegraphDuration=DARIUS[move].windup;e.aiState='windup';e.aiTimer=e.telegraphDuration;
  return true;
@@ -116,10 +143,6 @@ export function updateDariusBoss(ctx:GameEngineContext,e:EnemyEntity,dt:number){
   }
   a.elapsed+=dt;
   if(a.move==='r'&&!a.resolved&&a.elapsed>=DARIUS.r.windup-.24){
-   if(!a.leap){
-    const to={x:limitSkillTravelX(ctx,e,p.x+p.w/2-a.facing*50-e.w/2,20,false),y:e.y};
-    if(dariusPullPathClear(REGIONS[ctx.save.currentRegion],e,to))a.leap={from:{x:e.x,y:e.y},to};
-   }
    if(a.leap){
     const t=Math.max(0,Math.min(1,(a.elapsed-DARIUS.r.windup+.24)/.24));
     const next={x:a.leap.from.x+(a.leap.to.x-a.leap.from.x)*t,y:a.leap.from.y-Math.sin(Math.PI*t)*48};
@@ -134,11 +157,26 @@ export function updateDariusBoss(ctx:GameEngineContext,e:EnemyEntity,dt:number){
  const region=REGIONS[ctx.save.currentRegion],span=e.onGround?getWalkableSpanAt(region,at.x,e.y+e.h,e.w):null;
  if(d<=480||e.bossEngaged){
   e.bossEngaged=true;e.aggroAlert=true;e.facing=target.x>=at.x?1:-1;
-  if(s.cooldowns.r<=0&&d<=DARIUS.r.range&&(s.bleedStacks>=4||p.hp<=p.maxHp*.25)){beginDariusMove(ctx,e,'r');return;}
-  if(s.cooldowns.e<=0&&d<=DARIUS.e.range&&(Math.abs(target.y-at.y)>55||d>120)){beginDariusMove(ctx,e,'e');return;}
-  if(s.cooldowns.q<=0&&dariusQZone(at,target)){beginDariusMove(ctx,e,'q');return;}
-  if(s.cooldowns.w<=0&&d<=DARIUS.w.range){beginDariusMove(ctx,e,'w');return;}
+  const dx=target.x-at.x,dy=target.y-at.y,zone=dariusQZone(at,target);
+  if(shouldDariusUlt(ctx,e,s,dy,d)){beginDariusMove(ctx,e,'r');return;}
+  // Land the blade, rather than waste Q on the weak handle or pull someone
+  // already standing in the strongest ring. The warning never tracks midcast.
+  if(s.cooldowns.q<=0&&zone==='outer'){beginDariusMove(ctx,e,'q');return;}
+  if(dariusPullOpportunity(ctx,e)){beginDariusMove(ctx,e,'e');return;}
+  // Auto first, then W resets the basic cooldown to chain strikes/stacks.
   if(s.cooldowns.basic<=0&&d<=DARIUS.basic.range){beginDariusMove(ctx,e,'basic');return;}
-  e.aiState='chase';e.vx=d>75&&(!span||canStepInDirection(region,at.x,e.y+e.h,e.w,e.facing,4))?e.facing*ENEMY_TEMPLATES[e.kind].speed:0;
+  if(s.cooldowns.w<=0&&d<=DARIUS.w.range){beginDariusMove(ctx,e,'w');return;}
+  // Basic and W are unavailable: safely walk back into Q's outer band on
+  // the current footing. Never step backward into a pit or cast an auto-aiming Q.
+  if(s.cooldowns.q<=0&&zone==='inner'&&Math.abs(dy)<=DARIUS.q.innerY){
+   const away=-e.facing as 1|-1;
+   if(span&&canStepInDirection(region,at.x,e.y+e.h,e.w,away,24)){
+    e.aiState='chase';e.vx=away*ENEMY_TEMPLATES[e.kind].speed;return;
+   }
+   beginDariusMove(ctx,e,'q');return;
+  }
+  e.aiState='chase';
+  const advance=Math.abs(dx)>75&&(!span||canStepInDirection(region,at.x,e.y+e.h,e.w,e.facing,4));
+  e.vx=advance?e.facing*ENEMY_TEMPLATES[e.kind].speed:0;
  }else{e.aiState='patrol';e.vx=0;}
 }

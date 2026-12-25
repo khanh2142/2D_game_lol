@@ -1,5 +1,6 @@
-import {sanitizeKennenRace} from './systems/kennenRace';
-import {sanitizeShadowQuest} from './systems/shadowQuest';
+import {restoreCompletedCampaignDefeats} from './systems/campaignDefeats';
+import {sanitizeKennenRace} from './systems/kennenRaceData';
+import {sanitizeShadowQuest} from './systems/shadowQuestData';
 import { cleanTargonSigils,TARGON_SIGIL_QUEST,TARGON_START_QUEST_INDEX } from './campaign/targon';
 import { getExpToNext, EXP_CURVE_VERSION, migrateExperience } from './systems/experienceCurve';
 import { cleanStarterQuestIds } from './systems/starterQuests';
@@ -126,6 +127,8 @@ export function loadSaveData(): PlayerSaveData | null {
         bridgeWaveKills: [...new Set(bridgeWaveKills.filter((i) => Number.isInteger(i) && i >= 0 && i < REGIONS.ionia_bridge.spawns.length))],
       } : {}),
     };
+    if(save.bridgeAtakhanCleared||!Number.isFinite(save.bridgeAtakhanPendingRewardLevel)||save.bridgeAtakhanPendingRewardLevel!<1)delete save.bridgeAtakhanPendingRewardLevel;
+    restoreCompletedCampaignDefeats(save);
     if(save.questIndex>=TARGON_START_QUEST_INDEX && save.bossesDefeated.includes('boss_azir')&&!save.unlockedRegions.includes('targon_rakkor'))save.unlockedRegions.push('targon_rakkor');
     if(save.targonSigils!==undefined || QUESTS[save.questIndex]?.id===TARGON_SIGIL_QUEST){
       save.targonSigils=cleanTargonSigils(save.targonSigils);

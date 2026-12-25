@@ -13,6 +13,7 @@
 | Mốc bắt buộc ngoài danh sách chính | Dọn cầu, đẩy lùi Atakhan, nhận bình Poro của Karma |
 | Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **2** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện; **1** nhiệm vụ ẩn Shen–Zed; **1** thử thách đua Kennen của Hayun |
 | Boss Campaign | Atakhan, Yone, Darius, Azir, Vệ Thần Ngân Hà (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
+| Hồi sinh boss/tướng | Các boss/tướng đã bị hạ vĩnh viễn không spawn lại, không lặp thưởng. Atakhan cầu giữ cảnh rút lui; nếu thoát giữa cảnh vẫn nhận thưởng một lần khi tải lại, không đấu lại. Zed nhiệm vụ phụ giữ luật kết thúc kịch bản riêng; quái thường vẫn respawn. |
 | Kết thúc hiện tại | Hạ Vệ Thần Ngân Hà và hoàn thành nhiệm vụ cuối → màn hình Chiến thắng; có thể tiếp tục khám phá. |
 | Sau Yone | **3 bản đồ Ionia**: Đền Ba Chuông Gió → Thác Linh Thủy → Cổng Biên Ionia. Không thêm boss ở ba map này. |
 
@@ -145,7 +146,7 @@ Các mục dưới đây là **nhận xét kiểm tra kịch bản / đề xuấ
 | Cao | Tính liền mạch của đoạn chuyển sang Noxus và Shurima | Nhiệm vụ Noxus/Shurima đều tự nhận, chưa có NPC đối thoại dẫn dắt. | Viết lời dẫn động cơ của Yasuo, kết nối trinh sát Noxus với Darius, lý do tiếp tục sang Shurima. |
 | Cao | Nhiệm vụ phụ theo từng NPC | Đã có 2 nhiệm vụ hướng dẫn mua trang bị tân thủ (giày riêng, chọn 1 món Doran). | Có thể mở rộng thêm nhiệm vụ riêng theo cốt truyện sau này, chưa triển khai. |
 | Trung bình | Nguy cơ lệch quest khi thắng Yone trước đủ bóng ma | Cổng đền kiểm tra thắng Yone + cấp; Q03 có cơ chế tự ghi nhận sau Q02, nhưng cổng không yêu cầu Q02 xong. | QA thử vào đền khi quest rừng chưa hoàn thành, bấm chuông, quay lại rừng; tránh mạch nhiệm vụ nhảy cóc. |
-| Trung bình | Darius trước khi hoàn thành lính | Code xử lý thắng Yone sớm nhưng Darius vẫn theo questIndex; Darius có thể respawn. | Kiểm tra thắng Darius trước Q07 có buộc đấu lại không; chọn khóa boss, ghi chiến thắng, hoặc giải thích rõ. |
+| Đã xử lý | Boss/tướng bị hạ trước nhiệm vụ | Chiến thắng được lưu, không cần đấu lại; khi tới mục tiêu boss thì tự ghi nhận hoàn thành đúng một lần. | Yone, Darius, Azir, Vệ Thần Ngân Hà không hồi sinh sau khi hạ, kể cả đổi map hoặc tải save. |
 | Trung bình | Hiển thị EXP nhiệm vụ | Nhật ký nhiệm vụ hiện dùng EXP thực nhận theo hệ số của từng vùng. | Giữ hiển thị khớp EXP được cộng. |
 | Trung bình | Nhịp farm và độ khó | Cấp vào Shurima 20, EXP nhân lớn; chưa có số đo thời lượng chơi thực tế từ cấp 1 tới cuối. | Chơi thử từ save mới, ghi phút/map, cấp vào/ra, số lần chết; cân lại nếu quá nhanh hoặc grind dài. |
 | Thấp | Lịch sử save cũ | Nhánh dấu Hoa Hồng Đen được giữ để tương thích, không nên hòa lẫn với tuyến Yone mới. | Giữ chú thích riêng, tránh người chơi tưởng Atakhan là boss thứ hai trong rừng. |

@@ -1,6 +1,6 @@
 import {inRace,raceDialogue,raceGateVisible,RACE_REGION,leaveRace,tickKennenRace} from './systems/kennenRace';
 import {shadowQuestDialogue,shadowSceneLocked,tickShadowEncounter,SHADOW_REGION} from './systems/shadowQuest';
-import type { PracticeConfig } from './systems/practiceMode';
+import {PRACTICE_RESULT_DELAY,type PracticeConfig} from './systems/practiceMode';
 import {eclipseShield} from './systems/eclipse';
 import { starterQuestDialogue } from './systems/starterQuests';
 import {recordQuestAcceptance} from './systems/questJournal';
@@ -109,6 +109,7 @@ import {
   buyIoniaGear,
   finishAreliaIntro,
   getPortalLockReason,
+  completeRecordedCampaignQuest,
   getBossTravelLockReason,
   hideDevCombatNpcs,
   respawnInVillage,
@@ -118,7 +119,7 @@ import {
   upgradeManaPotion,
   useHpPotion,
 } from './systems/quests';
-import { ATAKHAN_LEGACY_KIND, getAtakhanTracePosition, isAtakhanOutroPlaying, updateAtakhanOutro } from './systems/atakhanStory';
+import { getAtakhanTracePosition, isAtakhanOutroPlaying, updateAtakhanOutro } from './systems/atakhanStory';
 import { startBridgeCollapse, updateBridgeEncounter } from './systems/bridgeEncounter';
 import { createWindBridge, updateWindBridgeLoads, windBridgeBodyOffset, windBridgeEffectOffset, type BridgeLoad, type WindBridge } from './systems/windBridge';
 import {
@@ -129,7 +130,7 @@ import {
   PlayerSaveData,
   RegionId,
 } from './types';
-import { REGIONS, getChampionMoveSpeed, DUELIST_R_COOLDOWN, SWEEPING_BLADE, getChampionQCooldown } from './worldData';
+import { QUESTS, REGIONS, getChampionMoveSpeed, DUELIST_R_COOLDOWN, SWEEPING_BLADE, getChampionQCooldown } from './worldData';
 
 export type EngineCallbacks = GameEngineCallbacks;
 
@@ -212,7 +213,7 @@ export class YasuoGameEngine {
       bannerMessage: null,
       bannerTimer: 0,
       hudVitalDirty: false,
-      victoryShownOnce: initialSave.bossesDefeated.includes('boss_targon_guardian'),
+      victoryShownOnce: initialSave.questIndex >= QUESTS.length,
       nextEnemyUid: 1,
       enemies: [],
       respawnTimers: [],
@@ -464,7 +465,7 @@ export class YasuoGameEngine {
 
   private handleKeyDown = (e: KeyboardEvent): void => {
     const code = e.code;
-    if (code === 'Tab') return;
+    if (code === 'Tab'||(this.state.gameState==='PLAYING'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))) return;
     // The title UI owns its shortcuts and native keyboard button activation.
     if (this.state.gameState === 'TITLE_MENU') return;
     // Leave native keyboard activation/scrolling to the pause settings UI.
@@ -555,12 +556,14 @@ export class YasuoGameEngine {
   }
 
   public setGameState(state: GameScreenState): void {
+    if(state==='PAUSED'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
     if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
       this.state.dev.practice=undefined;
+      this.state.dev.practiceEnding=undefined;
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
       this.state.dev.panelOpen = false;
@@ -584,6 +587,7 @@ export class YasuoGameEngine {
     if (this.state.dev.isDevMode) {
       switchDevChampion(this.state, 'yasuo');
       this.state.dev.practice=undefined;
+      this.state.dev.practiceEnding=undefined;
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
       this.state.dev.panelOpen = false;
@@ -610,6 +614,7 @@ export class YasuoGameEngine {
     soundFX.playUiClick();
     switchDevChampion(this.state, 'yasuo');
     this.state.dev.practice=undefined;
+    this.state.dev.practiceEnding=undefined;
     this.state.dev.isDevMode = false;
     this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
     this.state.dev.panelOpen = false;
@@ -808,10 +813,10 @@ export class YasuoGameEngine {
       if (!this.state.dev.isDevMode && regionId===BORDER_REGION && cleanBorderWaveKills(this.state.save.borderWaveKills).includes(index)) return;
       if (!this.state.dev.isDevMode && regionId === 'ionia_bridge' && !bridgeCleared(this.state.save)
           && this.state.save.bridgeWaveKills?.includes(index)) return;
-      if (!this.state.dev.isDevMode && (sp.kind === 'boss_yone' || sp.kind === ATAKHAN_LEGACY_KIND || sp.kind==='boss_targon_guardian') && this.state.save.bossesDefeated.includes(sp.kind)) return;
       spawnEnemyFromTemplate(this.state, index, sp.kind, sp.x, sp.y, sp.patrolMinX, sp.patrolMaxX);
     });
 
+    completeRecordedCampaignQuest(this.state);
     this.emitHud();
   }
 
@@ -833,7 +838,7 @@ export class YasuoGameEngine {
   public triggerSkillFromUi(skill: CombatSkill | 'HP' | 'MP' | 'INTERACT', holdIreliaW = false): void {
     if(inRace(this.state)){if(skill==='INTERACT'&&this.state.gameState==='PLAYING')tryInteract(this.state);return;}
     if (skill !== 'HP' && skill !== 'MP' && skill !== 'INTERACT') { this.cancelMeleeOrder(); this.state.dev.animationOverride='auto'; }
-    if (this.state.gameState !== 'PLAYING' || this.state.fallsClimb || shadowSceneLocked(this.state) || bridgeCinematicLocked(this.state.bridgeAssist)) return;
+    if (this.state.gameState !== 'PLAYING' || this.state.dev.practiceEnding || this.state.player.hp<=0 || this.state.fallsClimb || shadowSceneLocked(this.state) || bridgeCinematicLocked(this.state.bridgeAssist)) return;
     if (skill !== 'HP' && skill !== 'MP' && (this.state.allyChampion.shenR || (this.state.shenTaunt?.until ?? 0) > this.state.time)) return;
     if ((this.state.duelKnockup > 0 || this.state.duelStunnedUntilLanding || (this.state.duelStunTimer ?? 0) > 0) &&
       (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) {
@@ -889,6 +894,7 @@ export class YasuoGameEngine {
   }
 
   public setTouchKey(code: string, down: boolean): void {
+    if(down&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if (code === 'KeyW' && (this.state.getChampion() === 'irelia' || this.heldKeys.has('IreliaPointerW'))) {
       code = 'IreliaPointerW';
     }
@@ -942,7 +948,7 @@ export class YasuoGameEngine {
 
   private update(rawDt: number): void {
     if (!Number.isFinite(rawDt) || rawDt <= 0) return;
-    if (this.inputPaused) {
+    if (this.inputPaused && !(this.state.gameState==='PLAYING'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))) {
       soundFX.setYasuoWindWallActive(false);
       this.justPressedKeys.clear();
       return;
@@ -966,6 +972,16 @@ export class YasuoGameEngine {
     if (this.state.bannerTimer > 0) {
       this.state.bannerTimer -= dt;
       if (this.state.bannerTimer <= 0) this.state.bannerMessage = null;
+    }
+
+    const ending=this.state.dev.practiceEnding;
+    if(ending){
+      this.cancelMeleeOrder();this.heldKeys.clear();this.justPressedKeys.clear();
+      this.state.player.vx=0;
+      ending.elapsed+=rawDt;
+      updateEffects(this.state,dt);updateCamera(this.state,dt);
+      if(ending.elapsed>=PRACTICE_RESULT_DELAY-1e-6)this.setGameState(ending.result);
+      return;
     }
 
     if (this.state.hitstopTimer > 0) {
@@ -1003,7 +1019,7 @@ export class YasuoGameEngine {
       updateEffects(this.state, dt);
       updateCamera(this.state, dt);
       this.justPressedKeys.clear();
-      if (p.defeatTimer >= 0.85) {
+      if (p.defeatTimer >= (this.state.dev.practice?PRACTICE_RESULT_DELAY:0.85)-1e-6) {
         this.resetRavineAttempt();
         this.setGameState('GAME_OVER');
       }

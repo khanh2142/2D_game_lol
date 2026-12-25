@@ -276,6 +276,28 @@ export function startBridgeCollapse(ctx:GameEngineContext):boolean {
   return true;
 }
 
+// The normal outro pays at its existing time. If the browser was closed
+// after the lethal hit, the pending marker prevents another fight and
+// delivers its exact reward once as the map resumes.
+function finalizeBridgeVictory(ctx:GameEngineContext,level:number):void{
+  if(bridgeCleared(ctx.save))return;
+  ctx.save.bridgeAtakhanCleared = true;
+  delete ctx.save.bridgeAtakhanPendingRewardLevel;
+  delete ctx.save.bridgeWaveKills;
+  const scytheBonus=scytheKillGold(ctx.save.ioniaGear,true,ctx.save.level,Math.min(level,getCampaignEnemyBaseLevel('ionia_bridge',ATAKHAN_LEGACY_KIND)));
+  const winGold = BRIDGE_WIN_GOLD + scytheBonus;
+  if(scytheBonus>0)ctx.scytheProc={gold:scytheBonus,until:ctx.time+1.5};
+  ctx.save.gold += winGold;
+  grantDarkSealKill(ctx.save,true);
+  grantMejaiKill(ctx.save,level);
+  grantBootKill(ctx,true);
+  grantExp(ctx, BRIDGE_WIN_EXP);
+  grantChampionTransformCard(ctx.save);
+  ctx.showBanner(`Atakhan đã rút lui · +${winGold} vàng · +${BRIDGE_WIN_EXP} EXP · Thẻ Biến Đổi Champion. Cả nhóm, vào làng!`);
+  ctx.persistSave();
+  ctx.emitHud();
+}
+
 export function updateBridgeEncounter(ctx: GameEngineContext, dt = 0) {
   if (ctx.dev.isDevMode || ctx.save.currentRegion !== 'ionia_bridge') return;
   const p = ctx.player;
@@ -287,21 +309,12 @@ export function updateBridgeEncounter(ctx: GameEngineContext, dt = 0) {
     cancelBridgeAllyCasts(fight);
     if (fight.allies) Object.values(fight.allies).forEach(ally => { ally.moving = false; });
     if (!bridgeCleared(ctx.save) && ctx.time - (fight.enemy.retreatTime ?? ctx.time) >= ATAKHAN_OUTRO_SEC) {
-      ctx.save.bridgeAtakhanCleared = true;
-      delete ctx.save.bridgeWaveKills;
-      const scytheBonus=scytheKillGold(ctx.save.ioniaGear,true,ctx.save.level,Math.min(fight.enemy.level??Infinity,getCampaignEnemyBaseLevel('ionia_bridge',fight.enemy.kind)));
-      const winGold = BRIDGE_WIN_GOLD + scytheBonus;
-      if(scytheBonus>0)ctx.scytheProc={gold:scytheBonus,until:ctx.time+1.5};
-      ctx.save.gold += winGold;
-      grantDarkSealKill(ctx.save,true);
-      grantMejaiKill(ctx.save,fight.enemy.level??getCampaignEnemyBaseLevel('ionia_bridge',fight.enemy.kind));
-      grantBootKill(ctx,true);
-      grantExp(ctx, BRIDGE_WIN_EXP);
-      grantChampionTransformCard(ctx.save);
-      ctx.showBanner(`Atakhan đã rút lui · +${winGold} vàng · +${BRIDGE_WIN_EXP} EXP · Thẻ Biến Đổi Champion. Cả nhóm, vào làng!`);
-      ctx.persistSave();
-      ctx.emitHud();
+      finalizeBridgeVictory(ctx,fight.enemy.level??getCampaignEnemyBaseLevel('ionia_bridge',fight.enemy.kind));
     }
+    return;
+  }
+  if(!fight&&ctx.save.bridgeAtakhanPendingRewardLevel!==undefined){
+    finalizeBridgeVictory(ctx,ctx.save.bridgeAtakhanPendingRewardLevel);
     return;
   }
   if (bridgeCleared(ctx.save) || p.hp <= 0) return;

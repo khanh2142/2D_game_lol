@@ -398,6 +398,7 @@ export function damageEnemy(
   { allowRandomCrit = true, splitPhysicalMagic = false, hitAudio = true, applyArmorPenBonus = true, ireliaPassive }:
     { allowRandomCrit?: boolean; splitPhysicalMagic?: boolean; hitAudio?: boolean; applyArmorPenBonus?: boolean; ireliaPassive?: IreliaPassiveCast | 'basic' } = {}
 ): number {
+  if(ctx.dev.practice&&(ctx.dev.practiceEnding||ctx.player.hp<=0))return 0;
   // Reject invalid damage rather than contaminating stats, health, or damage text.
   if (!Number.isFinite(rawDamage) || isYoneBotUntargetable(e) || (e.bot?.champion==='zed'&&(e.bot.zed?.invulnerableUntil??0)>ctx.time)) return 0;
   if (shadowSceneLocked(ctx)) return 0;
@@ -669,7 +670,7 @@ export function damagePlayer(
   if (shadowSceneLocked(ctx)||bridgeCinematicLocked(ctx.bridgeAssist)) return null;
   if(isYonePlayerUntargetable(champ,ctx.yone.action)) return null;
   const unstoppable = champ === 'yone' && (ctx.yone.action?.kind === 'r' || ctx.yone.action?.kind === 'eBack');
-  if (p.hp <= 0 || (p.invulnTimer > 0 && !unstoppable && !sameStrike) || ctx.gameState !== 'PLAYING') return null;
+  if (ctx.dev.practiceEnding || p.hp <= 0 || (p.invulnTimer > 0 && !unstoppable && !sameStrike) || ctx.gameState !== 'PLAYING') return null;
 
   const assist = ctx.bridgeAssist;
   const shenAlly=assist?.opened?assist.allies?.shen:undefined;

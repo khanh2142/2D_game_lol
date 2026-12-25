@@ -1,3 +1,4 @@
+import { ZED_AVATAR_SRC, ZED_ICONS } from './champions/zedAssets';
 import type { PlayerSaveData } from './types';
 import { TARGON_MAPS,TARGON_ENEMIES,TARGON_QUESTS,TARGON_REGIONS } from './campaign/targon';
 import { getEquippedMoveSpeedBonus } from './systems/ioniaGear';
@@ -75,7 +76,7 @@ export const CHAMPION_PASSIVES: Record<ChampionKind, { icon: string; label: stri
   karma: { icon: KARMA_ICONS.passive, label: 'Tụ Hỏa' },
   shen: { icon: SHEN_ICONS.passive, label: 'Lá Chắn Kiếm Khí' },
   irelia: { icon: IRELIA_ICONS.passive, label: 'Tinh Thần Ionia' },
-  zed: { icon: '/assets/zed-portrait.png', label: 'Khinh Thường Kẻ Yếu' },
+  zed: { icon: ZED_ICONS.passive, label: 'Khinh Thường Kẻ Yếu' },
 };
 export const Q3_MIN_COOLDOWN = 1.25;
 export const DUELIST_R_COOLDOWN = 14;
@@ -140,7 +141,7 @@ export const CHAMPION_PORTRAITS: Record<ChampionKind, string> = {
   karma: '/assets/aistudio/image_3bef3627.png',
   shen: '/assets/aistudio/image_b3857438.png',
   irelia: '/assets/aistudio/image_a3e267bf.png',
-  zed: '/assets/zed-avatar.png',
+  zed: ZED_AVATAR_SRC,
 };
 export const DEV_CHAMPION_LEVEL = 30;
 export const DEV_LEVEL_LIMIT = 9999;

@@ -89,17 +89,26 @@ export function updateWindWalls(ctx: GameEngineContext, dt: number): void {
 export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
   updateKarmaBlasts(ctx, dt);
   const p = ctx.player;
-  for (let i = ctx.projectiles.length - 1; i >= 0; i--) {
-    const proj = ctx.projectiles[i];
+  // A hit can synchronously reset combat on defeat/rescue or clear encounter
+  // projectiles. Iterate a frame snapshot and remove by identity, not an index
+  // into the possibly replaced array. New projectiles start next frame.
+  const frameProjectiles = [...ctx.projectiles];
+  const removeProjectile = (projectile: typeof frameProjectiles[number]) => {
+    const index = ctx.projectiles.indexOf(projectile);
+    if (index >= 0) ctx.projectiles.splice(index, 1);
+  };
+  for (let i = frameProjectiles.length - 1; i >= 0; i--) {
+    const proj = frameProjectiles[i];
+    if (!ctx.projectiles.includes(proj)) continue;
     const rVolley = proj.ireliaRVolleyVisual;
     if (rVolley?.wallPlaced) {
-      ctx.projectiles.splice(i,1);
+      removeProjectile(proj);
       continue;
     }
     proj.life -= dt;
     const lock = proj.lockedTargetOnly ? proj.homing?.target : undefined;
     if (lock?.kind === 'enemy' && !ctx.enemies.some(e => e.uid === lock.uid && !e.dead && e.hp > 0)) {
-      ctx.projectiles.splice(i, 1);
+      removeProjectile(proj);
       continue;
     }
     if (proj.homing) {
@@ -193,7 +202,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         if(proj.karmaMantraBlastDamage)queueKarmaBlast(ctx,{x:proj.x,y:proj.y,radius:100,damage:proj.karmaMantraBlastDamage,bridgeAlly:'karma'});
         removed=true;
       }
-      if(removed)ctx.projectiles.splice(i,1);
+      if(removed)removeProjectile(proj);
       continue;
     }
 
@@ -309,7 +318,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
     }
 
     if (removed) {
-      ctx.projectiles.splice(i, 1);
+      removeProjectile(proj);
     }
   }
   // Some siblings may already have advanced earlier in this frame. Remove

@@ -110,6 +110,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Cách lấy lại vàng | Nhặt túi vàng đã rơi ở vị trí an toàn. Chết tiếp thay túi vàng cũ. |
 | Hồi sinh | Theo điểm hồi sinh và luật thử lại của từng vùng, không mặc định xóa cấp. |
 | Lưu game | Lưu cục bộ trên trình duyệt; không đồng bộ tài khoản. Chơi mới khi đang có save cần xác nhận. |
+| Hồi sinh địch Campaign | Boss/tướng địch chính thức theo vị trí spawn đã hạ được lưu vĩnh viễn, không xuất hiện khi chờ, đi lại hoặc tải save; không lặp phần thưởng. Quái thường hồi sinh theo nhịp map. Trận kịch bản dùng điều kiện kết thúc riêng, Dev/Luyện tập vẫn đấu lại. |
 | Dev Mode | Môi trường thử riêng; mặc định Lv30, chỉnh 1–9.999. Có chế độ thử bất tử, bỏ hồi chiêu và thay đổi tốc thời gian. Bot Dev mặc trang bị phù hợp theo cấp, dùng nội tại thật và tự uống bình khi cần; reset trận nạp lại kho bình cho hai bên. Không chuyển thành quả Dev vào Campaign. |
 | Dữ liệu | Không thu hành vi người chơi; dữ liệu tập luyện tạo offline. |
 
@@ -185,6 +186,7 @@ Ba lô Dev tối đa 4 trang × 64 ô (256 ô); Campaign giữ 2 trang × 64 ô.
 | :--- | :--- |
 | Cấu hình | Chọn tướng người chơi và bot, cùng cấp độ (mặc định 30), đồ Cao/không đồ/tự chọn; giữ giới hạn 5 ô thường và 1 ô giày, item đúng cấp. |
 | Trận đấu | Một tướng bot AI thật, không bất tử hay bỏ hồi chiêu; đồ tích lũy đủ stack lúc bắt đầu. Có kết quả, đấu lại cùng cấu hình hoặc thoát. Không ghi save Campaign, không thưởng EXP/vàng, không NPC/shop. |
+| Kết thúc | Khóa kết quả ngay khi có bên bị hạ, không nhận đòn thêm. Giữ cảnh hạ gục 1,2 giây rồi hiện kết quả. Mở Chi tiết giao tranh để xem đòn/kỹ năng, mục tiêu, loại sát thương, sát thương gốc/sau giảm, mất HP và khiên; lọc chiều gây/nhận và xuất JSON. Đấu lại reset log. |
 
 ### Kéo đa hướng và vùng cảnh báo boss
 - Darius E chốt hướng tại lúc tung, quét hitbox qua đường kéo trong 0,35 giây; bậc một chiều cho phép đi xuyên xuống, vật cản đặc chặn kéo. Sau khi kéo xong, choáng 0,4 giây (có áp dụng kháng khống chế). Không gây sát thương.

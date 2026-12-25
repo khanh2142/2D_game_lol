@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Boss Campaign** | Đã bị hạ sẽ không hồi sinh sau thời gian chờ, đổi map hoặc tải save; thắng trước nhiệm vụ vẫn được ghi nhận đúng một lần. |
 | 24/12/2026 | Bản vá | 🟢 **Buff** | Q3 → R | Hất tung Q3 **0,75 → 0,85s**, thêm buffer R 0,2s cuối Q3 trúng; R vẫn chạm 0,55s sau cast, không đổi sát thương/tầm/CD. Player và bot đều nhận hất tung 0,85s. |
 | 24/12/2026 | Bản vá | 🔵 **Cập nhật** | AI Dev | Xen A giữa Q, E có đường về và thu khi đủ sát thương, R ưu tiên mục tiêu bị khống chế, W khi bị đe dọa. Holdout 31/80 → 31/80, không chứng minh tăng winrate. |
 | 24/12/2026 | Bản vá | 🟠 **Sửa lỗi** | Nội tại | Kiếm vật lý 74% AD, kiếm phép **74% AD → 44,4% AD + 29,6% AP**; tỉ trọng AD/AP 60/40, bot giữ hệ số 78%. Cả hai được chí mạng; Q/W/E/R không đổi. |

@@ -14,6 +14,7 @@ export interface ZedRenderPlayer {
   onGround?: boolean;
   attackAnimTimer?: number;
   attackAnimKind?: string;
+  defeatTimer?:number;
 }
 
 export type ZedAnimName = 'idle' | 'run' | 'jump' | 'basic';
@@ -156,6 +157,13 @@ export function drawZed(
   zed: ZedState,
   time: number,
 ): void {
+  if((p.defeatTimer??0)>0){
+    const progress=Math.min(1,(p.defeatTimer??0)/.72);
+    const x=p.x+p.w/2,y=p.y+p.h;
+    ctx.save();ctx.translate(x,y);ctx.rotate(-p.facing*progress*Math.PI*.43);ctx.translate(-x,-y);
+    drawZedBody(ctx,{...p,vx:0,onGround:true,attackAnimTimer:0},p.x,p.y,Math.max(.35,1-progress*.3),false,time,false);
+    ctx.restore();return;
+  }
   for (const shadow of zed.shadows) drawZedShadow(ctx, p, shadow, time);
   if (!(p.invulnTimer > 0 && Math.floor(time * 18) % 2 === 0)) {
     drawZedBody(ctx, p, p.x, p.y, 1, false, time, true);

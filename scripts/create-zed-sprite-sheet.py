@@ -6,9 +6,9 @@ from PIL import Image
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SOURCE = PROJECT_ROOT / "public" / "assets" / "zed-animation" / "zed-sprite-sheet.png"
+DEFAULT_SOURCE = PROJECT_ROOT / "scripts" / "assets" / "zed" / "zed-sprite-sheet.png"
 OUTPUT = PROJECT_ROOT / "public" / "assets" / "zed-animation" / "zed-sprite-sheet-packed.png"
-IDLE_SOURCE = PROJECT_ROOT / "public" / "assets" / "zed-animation" / "zed-idle.png"
+IDLE_SOURCE = PROJECT_ROOT / "scripts" / "assets" / "zed" / "zed-idle.png"
 
 COLUMN_LINES = (26, 193, 360, 522, 672, 840, 1007)
 ROW_RANGES = {
@@ -138,7 +138,7 @@ def main() -> None:
     if not source_path.exists():
         raise FileNotFoundError(
             f"Missing source asset: {source_path}. "
-            "Keep zed-original.png unchanged and place it at that path."
+            "Restore the original Zed source sheet at that path or pass --source."
         )
 
     source = Image.open(source_path).convert("RGBA")

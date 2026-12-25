@@ -69,6 +69,7 @@ export function refillDevInventory(ctx:GameEngineContext):void {
 export function startDevMode(ctx: GameEngineContext): void {
   soundFX.playUiClick();
   ctx.dev.practice = undefined;
+  ctx.dev.practiceEnding=undefined;
   ctx.dev.isDevMode = true;
   ctx.dev.panelOpen = true;
   switchDevChampion(ctx, 'yasuo');
@@ -108,6 +109,7 @@ export function startDevMode(ctx: GameEngineContext): void {
 export function startPracticeMode(ctx:GameEngineContext,request:PracticeConfig):void{
  const config=resolvePracticeConfig(request);
  ctx.dev.practice=config;
+ ctx.dev.practiceEnding=undefined;
  Object.assign(ctx.dev,{isDevMode:true,panelOpen:false,selectedUnit:`${config.opponent.champion}_bot`,timeScale:1,godMode:false,noCooldown:false,enemyAiActive:true,botGearPreset:'high',animationOverride:'auto',damageLogs:[],lastDamageDealt:0,totalDamageDealt:0,lastDamageTaken:0,totalDamageTaken:0,logUid:1});
  ctx.save={...createInitialSave(),level:config.level,gold:0,hpPotions:0,manaPotions:0,firstPotionGranted:false,currentRegion:'ionia_village',unlockedRegions:['ionia_village'],ioniaGear:{...config.player.gear},ioniaGearStored:{},mejaiStacks:config.player.gear.mejai?25:0,darkSealStacks:config.player.gear.darkSeal?60:0};
  switchDevChampion(ctx,config.player.champion);

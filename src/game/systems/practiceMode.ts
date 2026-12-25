@@ -11,6 +11,7 @@ export const PRACTICE_DEFAULT_CONFIG:PracticeConfig={
  level:30,player:{champion:'yasuo',preset:'high',gear:{}},opponent:{champion:'irelia',preset:'high',gear:{}},
 };
 export const PRACTICE_MAX_LEVEL=100;
+export const PRACTICE_RESULT_DELAY=1.2;
 export function practiceLevel(value:number):number{return Number.isFinite(value)?Math.max(1,Math.min(PRACTICE_MAX_LEVEL,Math.floor(value))):30;}
 export function legalPracticeGear(gear:PracticeGear,level:number):PracticeGear{
  const result:PracticeGear={};

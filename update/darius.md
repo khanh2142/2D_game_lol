@@ -11,3 +11,7 @@ Boss Tướng Quân Darius Bóng Tối ở Pháo Đài Noxus và đối thủ th
 | R Máy Chém Noxus | Tầm 200 px, báo trước 0,65 giây, nhảy bổ; sát thương chuẩn = AD hiện tại × (75% + 15% mỗi stack). Hồi 18 giây, reset khi chính R kết liễu; vẫn cần hồi động tác 0,45 giây. |
 
 Các giá trị theo AD chính thức của boss khi spawn; không mô phỏng chỉ số Darius LMHT. Đồ họa giữ nguyên asset, bổ sung hiệu ứng vẽ trên canvas.
+
+## 25/12/2026
+- 🟠 **Sửa lỗi:** Darius Campaign đã hạ không hồi sinh sau timer, đổi map hoặc tải save; thắng sớm vẫn tính nhiệm vụ, không thưởng lặp.
+- 🔵 **AI:** ưu tiên Q lưỡi rìu, đánh thường → W reset, lùi an toàn vào vành Q; E chỉ tung khi đường kéo và tầm hợp lệ; R dùng khi đủ stack/kết liễu, khóa mục tiêu từ lúc báo trước. Biết đi các bậc địa hình. Giữ nguyên sát thương, hồi chiêu, tầm và chỉ số.

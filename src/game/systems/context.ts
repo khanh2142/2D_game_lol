@@ -91,6 +91,7 @@ export interface DevSandboxState {
   isDevMode: boolean;
   /** Internal sandbox-backed practice; never persisted to Campaign. */
   practice?: import('./practiceMode').PracticeConfig;
+  practiceEnding?: { result: 'VICTORY'|'GAME_OVER'; elapsed: number };
   selectedUnit: DevUnitKind;
   champion: ChampionKind;
   timeScale: number;

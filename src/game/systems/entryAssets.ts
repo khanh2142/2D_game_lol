@@ -1,3 +1,4 @@
+import { ZED_SPRITE_SHEET_PACKED } from '../champions/zedAssets';
 import {monsterAnimationSrc} from './monsterAnimation';
 import {monsterModelSrc} from './monsterModels';
 import { YASUO_E_MARK_ICON } from './yasuoEMarkVisual';
@@ -18,11 +19,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     REGIONS[region].bgImage,
     CHAMPION_PORTRAITS.yasuo,
     CHAMPION_PORTRAITS.zed,
-    '/assets/zed-body.png',
-    '/assets/zed-animation/movement-sheet.png',
-    '/assets/zed-animation/attack-sheet.png',
-    '/assets/zed-animation/zed-sprite-sheet.png',
-    '/assets/zed-animation/zed-sprite-sheet-packed.png',
+    ZED_SPRITE_SHEET_PACKED,
   ]);
   images.add(CHANNELING_ICON);
   images.add(IRELIA_MARK_ICON);

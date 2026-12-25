@@ -1,5 +1,5 @@
-import {RACE_QUEST,FIRST_FINISH_GOLD,FIRST_FINISH_EXP} from './kennenRace';
-import {SHADOW_QUEST_ID,cleanShadowClues} from './shadowQuest';
+import {RACE_QUEST,FIRST_FINISH_GOLD,FIRST_FINISH_EXP} from './kennenRaceData';
+import {SHADOW_QUEST_ID,cleanShadowClues} from './shadowQuestData';
 import { canonicalStarterQuestId, cleanStarterQuestIds, STARTER_QUESTS, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestInstruction } from './starterQuests';
 import type { HudSnapshot, PlayerSaveData, RegionId } from '../types';
 import { QUESTS, REGION_EXP_MULTIPLIER } from '../worldData';

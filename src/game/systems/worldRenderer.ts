@@ -173,10 +173,19 @@ export function drawPlatform(ctx: CanvasRenderingContext2D, plat: Platform): voi
   }
 }
 
-export function drawPortal(ctx: CanvasRenderingContext2D, portal: Portal, time: number, lockReason?: string): void {
+export function portalLabelBounds(x:number,textWidth:number,viewport?:{left:number;width:number}) {
+  const pad=8;
+  if(!viewport) return {x,width:textWidth+2*pad};
+  const available = Math.max(1, viewport.width-2*pad);
+  const width = Math.min(textWidth+2*pad, available);
+  const left = viewport.left+pad;
+  return {x:Math.max(left+width/2,Math.min(left+available-width/2,x)),width};
+}
+export function drawPortal(ctx: CanvasRenderingContext2D, portal: Portal, time: number, lockReason?: string, viewport?:{left:number;width:number}): void {
   const locked = Boolean(lockReason);
   const cx = portal.x;
   const cy = portal.y - 54;
+  if (viewport && (cx + 56 < viewport.left || cx - 56 > viewport.left + viewport.width)) return;
 
   ctx.save();
   const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 56);
@@ -210,13 +219,14 @@ export function drawPortal(ctx: CanvasRenderingContext2D, portal: Portal, time: 
   ctx.textAlign = 'center';
   const labelText = locked ? `${portal.label} · ${lockReason}` : portal.label;
   ctx.fillStyle = 'rgba(7, 11, 20, 0.78)';
-  const tw = ctx.measureText(labelText).width + 16;
-  ctx.fillRect(cx - tw / 2, cy - 68, tw, 22);
+  const label = portalLabelBounds(cx,ctx.measureText(labelText).width,viewport);
+  const tw = label.width;
+  ctx.fillRect(label.x - tw / 2, cy - 68, tw, 22);
   ctx.strokeStyle = locked ? 'rgba(239, 68, 68, 0.5)' : 'rgba(94, 234, 212, 0.5)';
   ctx.lineWidth = 1;
-  ctx.strokeRect(cx - tw / 2, cy - 68, tw, 22);
+  ctx.strokeRect(label.x - tw / 2, cy - 68, tw, 22);
   ctx.fillStyle = locked ? '#fca5a5' : '#ccfbf1';
-  ctx.fillText(labelText, cx, cy - 53);
+  ctx.fillText(labelText, label.x, cy - 53, Math.max(1,tw-16));
   ctx.restore();
 }
 

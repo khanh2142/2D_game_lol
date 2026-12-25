@@ -15,8 +15,11 @@ export function drawDariusBehind(ctx:CanvasRenderingContext2D,e:EnemyEntity){
  if(a.move==='q'){
   const warn=clamp(a.elapsed/DARIUS.q.windup);
   if(!a.resolved){
-   for(const [rx,ry] of [[DARIUS.q.outerX,52],[DARIUS.q.innerX,26]]){
-    ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.strokeStyle='rgba(248,113,113,'+(.20+.48*warn)+')';ctx.lineWidth=rx===DARIUS.q.outerX?2:1;ctx.stroke();
+   // Telegraph the actual center/radii used by dariusQZone. The narrower
+   // 2.5D sweep below remains purely decorative.
+   const hitY=e.y+e.h/2;
+   for(const [rx,ry] of [[DARIUS.q.outerX,DARIUS.q.outerY],[DARIUS.q.innerX,DARIUS.q.innerY]]){
+    ctx.beginPath();ctx.ellipse(x,hitY,rx,ry,0,0,TAU);ctx.strokeStyle='rgba(248,113,113,'+(.20+.48*warn)+')';ctx.lineWidth=rx===DARIUS.q.outerX?2:1;ctx.stroke();
    }
   }
   drawSweepHalf(ctx,x,y,a.elapsed,a.facing,true);
@@ -25,7 +28,11 @@ export function drawDariusBehind(ctx:CanvasRenderingContext2D,e:EnemyEntity){
   ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,DARIUS.e.range,a.angle-DARIUS.e.angle,a.angle+DARIUS.e.angle);ctx.closePath();
   ctx.fillStyle='rgba(220,38,38,'+alpha+')';ctx.fill();ctx.strokeStyle='#fca5a5';ctx.lineWidth=2;ctx.stroke();
  }else if(a.move==='r'&&!a.resolved){
+  // Position is fixed when the warning appears, matching the locked jump.
+  const impactX=a.leap?a.leap.to.x+e.w/2:a.origin.x;
   ctx.beginPath();ctx.ellipse(a.target.x,a.target.y+30,44,14,0,0,TAU);ctx.strokeStyle='#fb7185';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(impactX,a.origin.y,120,0,TAU);
+  ctx.strokeStyle='rgba(248,113,113,.45)';ctx.lineWidth=1.5;ctx.stroke();
  }
  ctx.restore();
 }

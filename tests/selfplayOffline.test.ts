@@ -15,3 +15,9 @@ for(const c of CHAMPS)test('offline terrain report for '+c,()=>{
  const results=probeTerrain(c,baseline(c)); assert.equal(results.length,4);
  assert.ok(results.every(r=>r.pass),JSON.stringify(results));
 });
+
+test('Zed vs Karma selfplay completes when defeat clears player projectiles during projectile update',()=>{
+ const r=duel('zed','karma',STYLES[1],baseline('karma'),1966439025);
+ assert.ok(['challenger','defender','draw','timeout'].includes(r.winner));
+ assert.ok(r.frames.length>2);
+});

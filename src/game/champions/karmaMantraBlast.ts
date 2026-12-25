@@ -15,7 +15,7 @@ export const KARMA_R_WARNING_SECONDS=.65;
 export const KARMA_R_AP_RATIO=.30;
 export const KARMA_R_BASE_DAMAGE=50;
 export const KARMA_R_STUN_SECONDS=.40;
-export const KARMA_R_COOLDOWN=14;
+export const KARMA_R_COOLDOWN=15;
 export const KARMA_R_TARGET_RANGE=520;
 
 export interface KarmaBlast {

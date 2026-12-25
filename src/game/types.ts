@@ -180,6 +180,7 @@ export interface PlayerSaveData {
   deathGoldPouch?: DeathGoldPouch;
   ravineQuestRewardClaimed?: boolean;
   bridgeAtakhanCleared?: boolean;
+  bridgeAtakhanPendingRewardLevel?: number;
   bridgeWaveKills?: number[];
   ioniaGear?: Partial<Record<IoniaGear, boolean | number>>;
 }
@@ -200,6 +201,8 @@ export interface AtakhanAction {
 }
 
 export interface EnemyEntity {
+  /** Transient practice-only death pose timestamp. */
+  practiceDefeatedAt?:number;
   darius?:import('./champions/dariusKit').DariusKitState;
   zedMark?: { remaining: number; recordedDamage: number };
   zedHitSources?: Set<string>;

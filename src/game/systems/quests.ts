@@ -1,3 +1,4 @@
+import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import {acceptKennenRace,racePrompt,tryRaceInteract,inRace,RACE_REGION} from './kennenRace';
 import {acknowledgeShadowQuest,shadowPrompt,tryShadowInteract,shadowEncounterActive,SHADOW_REGION} from './shadowQuest';
 import { cleanTargonSigils,nearbyTargonSigil,TARGON_SIGIL_QUEST,TARGON_SIGILS,TARGON_REGIONS,TARGON_START_QUEST_INDEX,isTargonRegion } from '../campaign/targon';
@@ -742,12 +743,9 @@ export function completeCurrentQuest(ctx: GameEngineContext): void {
     ctx.showBanner(`Hoàn thành: ${q.title} (+${q.rewardGold} Vàng)${unlockedMsg}`);
   }
 
-  // The player may defeat Yone before the five spirits; that win must still count later.
-  if (q.id === 'q_ionia_spirits' && ctx.save.bossesDefeated.includes('boss_yone')
-      && QUESTS[ctx.save.questIndex]?.id === ATAKHAN_QUEST) {
-    completeCurrentQuest(ctx);
-    return;
-  }
+  // A boss killed before its objective was accepted must count once when
+  // the preceding quest finishes (or when its own map is revisited).
+  if(completeRecordedCampaignQuest(ctx))return;
 
   if (QUESTS[ctx.save.questIndex]?.id===WIND_TEMPLE_QUEST && ctx.save.templeBellsSolved) {
     completeCurrentQuest(ctx);
@@ -764,19 +762,42 @@ export function completeCurrentQuest(ctx: GameEngineContext): void {
   ctx.persistSave();
 }
 
+/** Reward a previously defeated boss once, in its authored region. */
+export function completeRecordedCampaignQuest(ctx:GameEngineContext):boolean{
+  const q=QUESTS[ctx.save.questIndex],region=REGIONS[ctx.save.currentRegion];
+  if(ctx.dev?.isDevMode||ctx.dev?.practice||!q?.targetEnemyKind||!ctx.save.bossesDefeated.includes(q.targetEnemyKind))return false;
+  if(q.targetRegion&&q.targetRegion!==region.id)return false;
+  if(!region.spawns.some((sp,i)=>sp.kind===q.targetEnemyKind&&isPermanentCampaignEnemy(region.id,i,sp.kind)))return false;
+  completeCurrentQuest(ctx);
+  return true;
+}
+
 export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   if (e.dead) return;
   e.dead = true;
+  if(!ctx.dev.isDevMode&&!ctx.dev.practice&&isRecordedCampaignDefeat(ctx.save,ctx.save.currentRegion,e.spawnIndex,e.kind)){
+    // A stale duplicate cannot grant a second boss kill or item proc.
+    completeRecordedCampaignQuest(ctx);
+    ctx.emitHud();return;
+  }
   if (ctx.getChampion() === 'yone' && !e.isDummy) soundFX.playYoneGameVoice('kill');
   if (e.kind === ATAKHAN_LEGACY_KIND) e.retreatTime = ctx.time;
   if (e.bridgeSkirmish) {
+    if(!ctx.dev.isDevMode&&!ctx.dev.practice&&!bridgeCleared(ctx.save)){
+      ctx.save.bridgeAtakhanPendingRewardLevel=e.level??getCampaignEnemyBaseLevel('ionia_bridge',e.kind);
+      ctx.persistSave();
+    }
     e.vx = e.vy = 0;
     ctx.showBanner('Atakhan rút lui khỏi Cầu Gió…');
     ctx.emitHud();
     return;
   }
 
-  if(ctx.dev.practice&&e.bot){ctx.setGameState(ctx.player.hp>0?'VICTORY':'GAME_OVER');ctx.emitHud();return;}
+  if(ctx.dev.practice&&e.bot){
+    e.hp=0;e.vx=e.vy=0;e.practiceDefeatedAt=ctx.time;
+    if(!ctx.dev.practiceEnding)ctx.dev.practiceEnding={result:ctx.player.hp>0?'VICTORY':'GAME_OVER',elapsed:0};
+    ctx.emitHud();return;
+  }
   if(!e.isDummy)grantBootKill(ctx,e.isBoss);
   const mejaiBonus=!e.isDummy&&(ctx.dev.isDevMode||e.isBoss||!e.bot)?grantMejaiKill(ctx.save,e.level??(ctx.dev.isDevMode?ctx.save.level:getCampaignEnemyBaseLevel(ctx.save.currentRegion,e.kind))):0;
   if(mejaiBonus>0)spawnFloatingText(ctx,e.x+e.w/2,e.y-40,"+3 SMPT · Vinh quang","#e879f9",.8);
@@ -792,7 +813,8 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
 
   const region = REGIONS[ctx.save.currentRegion];
   const spawnDef = region.spawns[e.spawnIndex];
-  if (spawnDef && e.kind !== ATAKHAN_LEGACY_KIND && e.kind !== 'boss_yone' && e.kind!=='boss_targon_guardian') {
+  const permanent=isPermanentCampaignEnemy(region.id,e.spawnIndex,e.kind);
+  if (spawnDef && !permanent) {
     if (region.id===BORDER_REGION && (spawnDef.kind==='noxus_trooper'||spawnDef.kind==='noxus_cannoneer')) {
       ctx.save.borderWaveKills=cleanBorderWaveKills([...(ctx.save.borderWaveKills??[]),e.spawnIndex]);
     } else if (region.id === 'ionia_bridge' && !bridgeCleared(ctx.save)) {
@@ -849,7 +871,7 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
 
   spawnBurst(ctx, e.x + e.w / 2, e.y + e.h / 2, e.isBoss ? '#fbbf24' : '#5eead4', e.isBoss ? 32 : 14, 240);
 
-  if (e.isBoss) {
+  if (e.isBoss || permanent) {
     ctx.hitstopTimer = 0.07;
     addShake(ctx, 12, 0.35);
     if (!ctx.save.bossesDefeated.includes(e.kind)) {

@@ -6,6 +6,19 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md).
 
+## 25/12/2026 · v0.2.7
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| AI & bot | 🔵 **Cập nhật** | Darius | Ưu tiên lưỡi Q, đánh thường rồi W reset; lùi vào vành Q an toàn, E chỉ khi đường kéo hợp lệ, R khi đủ 5 dấu/đủ sát thương kết liễu (hoặc 4 dấu sắp hết). R khóa vị trí ngay khi cảnh báo; đi bậc chủ động. Giữ sát thương, hồi chiêu, tầm và chỉ số. |
+| Campaign & bản đồ | 🟠 **Sửa lỗi** | Boss/tướng Campaign | Atakhan, Yone, Darius, Azir và Vệ Thần Ngân Hà đã bị hạ thì không hồi sinh sau timer, đổi map hay tải save. Thắng sớm vẫn tính đúng nhiệm vụ; không thưởng trùng. Atakhan nếu thoát lúc kết thúc trận vẫn nhận thưởng đúng một lần; quái thường, Dev/Luyện tập và kịch bản Zed giữ nguyên. |
+| Giao diện | 🟠 **Sửa lỗi** | QA-32/33 | Banner nằm dưới HUD, tránh bảng Dev; nhãn cổng không bị cắt ở mép màn hình. Màn dọc giữ HUD/ba lô mobile khi dùng phím B. |
+| Tối ưu & kiểm thử | 🟠 **Sửa lỗi** | QA-31 · Asset Zed | Bỏ asset nguồn dư khỏi public, giữ sprite đang chạy nguyên vẹn; icon nội tại dùng avatar nhẹ. Public giảm **50,20 MB**; hai nguồn cần tái tạo sprite giữ ngoài public. |
+| Tối ưu & kiểm thử | 🟠 **Sửa lỗi** | QA-28 · Bundle | Tách dữ liệu nhiệm vụ phụ dùng khi tải save khỏi runtime chiến đấu; JS màn hình chính giảm khoảng **595 → 342 kB**, không còn cảnh báo >500 kB. |
+| Giao diện | 🔵 **Cập nhật** | Kết quả Luyện tập | Khóa kết quả khi hạ gục, dành **1,2 giây** cho cảnh kết liễu rồi hiện popup; thêm mục Chi tiết giao tranh thu gọn với log từng đòn, bộ lọc và xuất JSON. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Projectile khi hạ gục | Không còn treo trận nếu đạn và phi tiêu bị dọn đồng thời khi nhân vật gục hoặc kết thúc giao tranh. |
+| Cân bằng | 🔴 **Nerf** | Karma R | Hồi chiêu Linh Trận **14 → 15 giây**, độc lập với Mantra. Giữ sát thương, hiệu ứng và mana. |
+
 ## 25/12/2026 · v0.2.6
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

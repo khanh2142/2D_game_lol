@@ -207,7 +207,8 @@ export const GameHud: React.FC<GameHudProps> = ({
   return (
     <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
       {/* Top Row: Player Stats | Boss | Action Icons and Quests (independently anchored so tall quests never push bottom controls off-screen) */}
-      <div className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex items-start justify-between gap-2 sm:gap-3">
+      <div className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex flex-col gap-2">
+        <div data-top-hud-row className="flex items-start justify-between gap-2 sm:gap-3">
         {/* Top-Left: Champion Portrait & Meters */}
         <div className="flex shrink-0 flex-col items-stretch gap-1" data-player-hud-stack>
         <div data-compact-player className="grid grid-cols-[auto_minmax(0,1fr)] shrink-0 items-center gap-2 bg-[#090f1c]/88 border border-slate-700/80 p-2">
@@ -376,16 +377,18 @@ export const GameHud: React.FC<GameHudProps> = ({
 
 
         </div>
-      </div>
-
-      {/* Transient Zone / Quest Banner */}
-      {hud.bannerMessage && (
-        <div className="fixed top-20 left-1/2 z-20 -translate-x-1/2 bg-[#090f1c]/90 border border-teal-500/50 px-5 py-1.5 text-center font-display text-sm font-bold tracking-wider text-teal-200 whitespace-nowrap sm:top-24 sm:px-6 sm:py-2 sm:text-base">
-          {hud.bannerMessage}
         </div>
-      )}
 
-      {hud.kennenRace && <div className="fixed top-[8.5rem] sm:top-24 left-1/2 -translate-x-1/2 z-30 bg-[#13152b]/95 border border-violet-400 rounded-lg px-4 py-2 text-center text-xs text-violet-100 shadow-xl">
+        {/* Position the transient banner below the actual height of the cards.
+            For Dev, reserve the right-hand panel's width on desktop. */}
+        {hud.bannerMessage && (
+          <div data-hud-banner-track className={`flex min-w-0 justify-center ${hud.isDevMode&&!hud.isPracticeMode?'md:pr-[372px]':''}`}>
+            <div data-hud-banner className="min-w-0 max-w-full break-words bg-[#090f1c]/90 border border-teal-500/50 px-3 py-1.5 text-center font-display text-sm font-bold tracking-wider text-teal-200 sm:px-5 sm:py-2 sm:text-base">
+              {hud.bannerMessage}
+            </div>
+          </div>
+        )}
+      {hud.kennenRace && <div className="self-center z-30 bg-[#13152b]/95 border border-violet-400 rounded-lg px-4 py-2 text-center text-xs text-violet-100 shadow-xl">
         <div className="font-bold text-violet-200">ĐƯỜNG ĐUA LÔI ẢNH</div>
         <div className="font-mono text-xl font-bold">{hud.kennenRace.phase==='countdown'?Math.max(1,Math.ceil(hud.kennenRace.countdown)):hud.kennenRace.phase==='ready'?'Sẵn sàng':hud.kennenRace.elapsed.toFixed(1)+'s'}</div>
         <div>{hud.kennenRace.phase==='finished'?(hud.kennenRace.result==='win'?'🏆 Bạn thắng!':hud.kennenRace.result==='timeout'?'Hết giờ':'Kennen thắng'):'Chạy · nhảy · không dùng chiêu'}</div>
@@ -395,6 +398,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         {hud.kennenRace.firstWin&&<div className="text-amber-200">Thắng lần đầu: +100 vàng</div>}
         <button type="button" onClick={onExitRace} className="pointer-events-auto mt-1 rounded border border-violet-400 px-3 py-1 text-violet-100">Rời đường đua [P]</button>
       </div>}
+      </div>
       {/* Bottom Anchored Controls & Prompts (never pushed off-screen by top HUD height) */}
       <div data-bottom-hud className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex flex-col items-center gap-2">
         {hud.openingHint && !hud.nearbyPrompt && (

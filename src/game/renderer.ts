@@ -49,6 +49,7 @@ import { drawEnemy } from './systems/enemyRenderer';
 import { IRELIA_DEFEAT_SECONDS, ireliaDefeatAge } from './systems/ireliaSprites';
 import { getCachedImage } from './systems/imageCache';
 import { drawZed } from './champions/zedRenderer';
+import { drawChampionBot } from './champions/botRenderer';
 import type { ZedState } from './champions/zedCombat';
 import { drawIoniaRavineMist, drawIoniaRavinePlatform } from './systems/ioniaRavineRenderer';
 import {
@@ -282,7 +283,7 @@ export function renderGameWorld(
   for (const enemy of world.enemies) drawAtakhanAttack(ctx, enemy);
 
   for (const portal of region.portals) {
-    drawPortal(ctx, portal, time, world.portalLockReason(portal));
+    drawPortal(ctx, portal, time, world.portalLockReason(portal), {left:Math.round(world.cameraX-world.shakeX),width:viewW});
   }
 
   for (const npc of world.hideNpcs ? [] : region.npcs) {
@@ -338,6 +339,10 @@ export function renderGameWorld(
   if (!rangedTarget) eraseTargetReticleHistory(ctx);
   const controlImages = { birds: getCachedImage(STUN_BIRDS_SRC), stun: getCachedImage(STUN_ICON), airborne: getCachedImage(AIRBORNE_ICON) };
   for (const enemy of world.enemies) {
+    if(enemy.dead&&enemy.bot&&enemy.practiceDefeatedAt!==undefined){
+      drawChampionBot(ctx,enemy,enemy.bot,time,undefined,Math.max(.001,Math.min(1.2,time-enemy.practiceDefeatedAt)));
+      continue;
+    }
     if (enemy.bot?.champion==='shen') {
       const age=shenDefeatAge(enemy,enemy.dead,time);
       if(age!==undefined&&age<SHEN_DEFEAT_SECONDS+.15){

@@ -5,12 +5,8 @@ import { REGIONS,getChampionMoveSpeed } from '../worldData';
 import { recordQuestCompletion } from './questJournal';
 import { grantExp } from './quests';
 
-export const RACE_REGION='ionia_kennen_race' as const;
-export const RACE_QUEST='q_hayun_kennen_race';
-export const RACE_GATE={x:640,y:700};
-export const RACE_START=170,RACE_FINISH=3150,RACE_GROUND=790;
-export const FIRST_FINISH_GOLD=150,FIRST_FINISH_EXP=100,FIRST_WIN_GOLD=100;
-export const RACE_TIMEOUT=90;
+import {RACE_REGION,RACE_QUEST,RACE_GATE,RACE_START,RACE_FINISH,RACE_GROUND,FIRST_FINISH_GOLD,FIRST_FINISH_EXP,FIRST_WIN_GOLD,RACE_TIMEOUT} from './kennenRaceData';
+export {RACE_REGION,RACE_QUEST,RACE_GATE,RACE_START,RACE_FINISH,RACE_GROUND,FIRST_FINISH_GOLD,FIRST_FINISH_EXP,FIRST_WIN_GOLD,RACE_TIMEOUT,sanitizeKennenRace} from './kennenRaceData';
 type RaceBody={x:number;y:number;w:number;h:number;vx:number;vy:number;onGround:boolean;jumpsLeft:number;facing:1|-1};
 export type KennenRace={phase:'ready'|'countdown'|'racing'|'finished';elapsed:number;countdown:number;opponent:RaceBody;opponentTime?:number;playerTime?:number;result?:'win'|'loss'|'timeout';speed:number;bestMs?:number;newBest?:boolean;firstFinish?:boolean;firstWin?:boolean};
 type RaceSave=Pick<PlayerSaveData,'level'|'ioniaGear'|'ioniaGearStored'|'kennenRaceAccepted'|'kennenRaceCompleted'|'kennenRaceWon'|'kennenRaceBestMs'>;
@@ -24,14 +20,6 @@ export function raceDialogue(s:RaceSave,npc:NpcId):string|undefined{
 export function acceptKennenRace(ctx:GameEngineContext,npc:NpcId):void{
  if(ctx.dev.isDevMode||!raceDialogue(ctx.save,npc))return;
  ctx.save.kennenRaceAccepted=true;ctx.persistSave();ctx.emitHud();
-}
-export function sanitizeKennenRace(s:PlayerSaveData){
- s.kennenRaceAccepted=s.kennenRaceAccepted===true;
- s.kennenRaceCompleted=s.kennenRaceCompleted===true&&s.kennenRaceAccepted;
- s.kennenRaceWon=s.kennenRaceWon===true&&s.kennenRaceCompleted;
- if(!Number.isSafeInteger(s.kennenRaceBestMs)||s.kennenRaceBestMs!<=0||s.kennenRaceBestMs!>RACE_TIMEOUT*1000||!s.kennenRaceCompleted)s.kennenRaceBestMs=undefined;
- if(s.currentRegion===RACE_REGION)s.currentRegion='ionia_village';
- s.unlockedRegions=s.unlockedRegions.filter(r=>r!==RACE_REGION);
 }
 export function inRace(ctx:GameEngineContext):boolean{return !ctx.dev.isDevMode&&ctx.save.currentRegion===RACE_REGION;}
 export function raceGateVisible(s:RaceSave):boolean{return s.kennenRaceAccepted===true&&raceEligible(s);}

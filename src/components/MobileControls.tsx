@@ -4,19 +4,29 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const TOUCH_MEDIA_QUERY = '(max-width: 767px), (pointer: coarse)';
 
+/** A narrow viewport takes priority over pointer type or hardware keyboard. */
+export function shouldShowTouchControls(viewportWidth:number, mediaMatches:boolean):boolean {
+  return (viewportWidth > 0 && viewportWidth < 768) || mediaMatches;
+}
+function touchLayout():boolean {
+  if (typeof window === 'undefined') return false;
+  return shouldShowTouchControls(window.innerWidth, window.matchMedia?.(TOUCH_MEDIA_QUERY)?.matches??false);
+}
+
 export function useShowTouchControls(): boolean {
-  const [showTouch, setShowTouch] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return false;
-    return window.matchMedia(TOUCH_MEDIA_QUERY).matches;
-  });
+  const [showTouch, setShowTouch] = useState<boolean>(touchLayout);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia(TOUCH_MEDIA_QUERY);
-    const update = () => setShowTouch(mq.matches);
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia?.(TOUCH_MEDIA_QUERY);
+    const update = () => setShowTouch(touchLayout());
     update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    mq?.addEventListener('change', update);
+    window.addEventListener('resize',update);
+    return () => {
+      mq?.removeEventListener('change', update);
+      window.removeEventListener('resize',update);
+    };
   }, []);
 
   return showTouch;

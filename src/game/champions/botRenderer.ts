@@ -15,15 +15,16 @@ export function drawChampionBot(
   bot: ChampionBotState,
   time: number,
   effectDeckProjection?: (x:number,y:number)=>number,
+  defeatAge=0,
 ): void {
   const showKarmaShield = !e.dead && e.hp > 0 && bot.karmaEShieldVisual;
   const drawShield = (size: number) => {
     if (showKarmaShield) drawKarmaEShield(ctx, showKarmaShield, bot.shield, time, e.x + e.w / 2, e.y + e.h, size);
   };
   if (isPlayableIonianAlly(bot.champion)) {
-    drawPlayableIonianChampion(ctx, bot.champion, { ...e, defeatTimer: 0 },
+    drawPlayableIonianChampion(ctx, bot.champion, { ...e, defeatTimer: defeatAge },
       bot.ionian?.visual ?? createInitialAllyChampionState(),
-      showKarmaShield && time < showKarmaShield.expiresAt && isKarmaEShieldReady() ? 0 : bot.shield, time,[],undefined,false,effectDeckProjection);
+      defeatAge||showKarmaShield && time < showKarmaShield.expiresAt && isKarmaEShieldReady() ? 0 : bot.shield, time,[],undefined,false,effectDeckProjection);
     drawShield(bot.champion === 'karma' ? 91 : bot.champion === 'shen' ? 90 : 88);
     return;
   }
@@ -33,7 +34,7 @@ export function drawChampionBot(
   const striking = move === 'basic' || isBotEQ(move) || move === 'q1' || move === 'q2' || move === 'q3';
   const pose: RenderPlayerState = {
     ...e,
-    defeatTimer: 0,
+    defeatTimer: defeatAge,
     scaleX: 1,
     scaleY: 1,
     invulnTimer: 0,
@@ -51,7 +52,7 @@ export function drawChampionBot(
     afterimages: [],
   };
   if (bot.champion === 'yone') {
-    drawYone(ctx, pose, { action: yoneBotPose(bot), spirit: bot.spirit, shield: bot.shield, wShieldRemaining: bot.yoneWShieldRemaining }, time, effectDeckProjection);
+    drawYone(ctx, pose, { action: defeatAge?null:yoneBotPose(bot), spirit: defeatAge?null:bot.spirit, shield: defeatAge?0:bot.shield, wShieldRemaining: defeatAge?0:bot.yoneWShieldRemaining }, time, effectDeckProjection);
   } else if (bot.champion === 'zed') {
     const animation=bot.zed?.animation;
     drawZed(ctx, animation?{...pose,attackAnimKind:animation.move,attackAnimTimer:animation.remaining}:pose, bot.zed??createZedState(), time);

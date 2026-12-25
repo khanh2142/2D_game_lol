@@ -77,3 +77,66 @@ test('full engine E pulls a standing target down from a real Noxus one-way platf
  for(let i=0;i<105;i++)engine.update(dt);
  assert.ok(p.y+p.h>=region.groundY-4,'pulled through platform to ground');assert.ok(s.duelStunTimer>.25);assert.equal(s.dev.totalDamageTaken,0);
 }));
+
+test('Darius AI exploits available outer Q instead of pulling a target already in its strongest ring',()=>fixture((_engine,s,e)=>{
+ const p=s.player;const start=e.x+e.w/2;
+ p.x=start-p.w/2+135;
+ updateEnemies(s,dt);
+ assert.equal(e.darius.action?.move,'q');
+ step(s,e,DARIUS.q.windup+.03);
+ assert.equal(e.darius.bleedStacks,1);
+ assert.ok(e.hp>1000);
+ assert.equal(e.darius.cooldowns.e,0,'E stays available for an escaping target');
+}));
+
+test('Darius AI uses basic then W to reset, and backs away for outer Q while both close tools recharge',()=>fixture((_engine,s,e)=>{
+ const p=s.player,origin=e.x+e.w/2;
+ p.x=origin-p.w/2+48;
+ updateEnemies(s,dt);assert.equal(e.darius.action?.move,'basic');
+ step(s,e,DARIUS.basic.windup+DARIUS.basic.recovery+.04);
+ assert.equal(e.darius.action?.move,'w','W follows first basic');
+ assert.equal(e.darius.cooldowns.basic,0,'W actually resets basic cooldown');
+ // Isolate spacing while melee attacks are cooling down.
+ e.darius.action=undefined;e.darius.cooldowns.basic=2;e.darius.cooldowns.w=2;e.darius.cooldowns.q=0;
+ e.darius.cooldowns.e=4;e.aiState='chase';p.x=origin-p.w/2+48;
+ let chosen:any;
+ for(let i=0;i<90;i++){updateEnemies(s,dt);if(e.darius.action){chosen=e.darius.action;break;}}
+ assert.ok(chosen,'Darius eventually attacks');
+ assert.equal(chosen.move,'q');
+ assert.ok(e.x+e.w/2<origin-15,'Darius backed into safe spacing');
+ assert.equal(dariusQZone(chosen.origin,chosen.target),'outer');
+}));
+
+test('Darius holds R at weak nonlethal HP threshold, spends five stacks, and locks the actual leap target',()=>fixture((_engine,s,e)=>{
+ const p=s.player,origin=e.x+e.w/2;
+ p.hp=500;p.maxHp=5000;p.x=origin-p.w/2+135;
+ updateEnemies(s,dt);assert.equal(e.darius.action?.move,'q','25% threshold alone is not a kill estimate');
+ e.darius.action=undefined;e.darius.cooldowns.q=0;e.darius.cooldowns.r=0;e.aiState='chase';p.hp=5000;
+ for(let i=0;i<5;i++)addDariusBleed(e.darius);
+ updateEnemies(s,dt);assert.equal(e.darius.action?.move,'r');
+ const locked=e.darius.action.target.x;
+ p.x=origin-p.w/2-110;
+ step(s,e,DARIUS.r.windup+.01);
+ assert.ok(e.x+e.w/2>origin,'leap committed towards the telegraph instead of retargeting');
+ assert.equal(e.darius.action.target.x,locked);
+ assert.equal(s.dev.damageLogs.filter((log:any)=>log.action==='R').length,0,'player can evade R');
+}));
+
+test('Darius campaign uses a real platform route when E is unavailable instead of pacing beneath a reachable ledge',()=>fixture((engine,s,_e)=>{
+ engine.travelToRegion('noxus_bastion');
+ const boss=s.enemies.find((x:any)=>x.kind==='boss_darius');assert.ok(boss);
+ s.dev.isDevMode=false;s.dev.panelOpen=false;s.enemies=[boss];
+ const p=s.player,region=REGIONS.noxus_bastion,platform=region.platforms.find(x=>x.oneWay&&region.groundY-x.y<=170)!;
+ const x=platform.x+platform.w/2;
+ Object.assign(p,{x:x-p.w/2,y:platform.y-p.h,onGround:true,vx:0,vy:0,invulnTimer:0,hp:5000,maxHp:5000});
+ Object.assign(boss,{x:x-boss.w/2,y:region.groundY-boss.h,onGround:true,vx:0,vy:0,bossEngaged:true});
+ boss.darius.cooldowns.e=9;
+ let lifted=false,landed=false;
+ for(let i=0;i<180;i++){
+  engine.update(dt);
+  if(boss.y+boss.h<region.groundY-40)lifted=true;
+  if(boss.onGround&&Math.abs(boss.y+boss.h-platform.y)<3){landed=true;break;}
+ }
+ assert.ok(lifted,'common navigation jumps toward the actual upper platform');
+ assert.ok(landed,'Darius reaches the platform rather than freezing below');
+}));

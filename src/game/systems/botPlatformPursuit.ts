@@ -86,13 +86,14 @@ function targetFooting(ctx:GameEngineContext):{span:WalkableSpan;x:number}|undef
 export function updateBotPlatformPursuit(ctx: GameEngineContext, e: EnemyEntity, dt: number): boolean {
   const { player, dev } = ctx, bot=e.bot;
   const taunted=(e.shenTauntedUntil??0)>ctx.time;
+  const nativeDarius=e.kind==='boss_darius'&&(dev.isDevMode||ctx.save.currentRegion==='noxus_bastion');
   const active=dev.isDevMode ? (dev.enemyAiActive||taunted)&&!dev.panelOpen :
-    !!bot&&(taunted||e.bossEngaged||e.botEngaged||e.aggroAlert);
-  if(!active||(!bot&&(!e.isBoss||ctx.save.currentRegion!=='ionia_village'))||e.bridgeSkirmish||
+    (!!bot||nativeDarius)&&(taunted||e.bossEngaged||e.botEngaged||e.aggroAlert);
+  if(!active||(!bot&&!nativeDarius&&(!e.isBoss||ctx.save.currentRegion!=='ionia_village'))||e.bridgeSkirmish||
       player.hp<=0||e.dead||e.suspendedTimer>0||e.airborneTimer>0||
       e.stunnedUntilLanding||(e.stunTimer??0)>0||bot?.action||
       (bot?.q3Recovery??0)>1e-6||(bot?.spirit?.remaining??1)<=dt||
-      bot?.ionian?.cast||(bot?.ionian?.tether??0)>0||e.atakhanAction||
+      bot?.ionian?.cast||(bot?.ionian?.tether??0)>0||e.atakhanAction||e.darius?.action||
       (!bot&&(e.aiState==='windup'||e.aiState==='recover'))||dt<=0) {
     cancelBotPlatformRoute(e);
     return false;
