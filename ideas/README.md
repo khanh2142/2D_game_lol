@@ -33,7 +33,7 @@
 | :--- | :---: | :--- |
 | [`feat/nang-cap-ky-nang`](https://github.com/khanh2142/2D_game_lol/tree/feat/nang-cap-ky-nang) | `8600cf7` | Hệ thống cộng điểm nâng cấp kỹ năng 2 tầng (Lv.1–100, 18+18 điểm) |
 | [`feat/choi-2-nguoi`](https://github.com/khanh2142/2D_game_lol/tree/feat/choi-2-nguoi) | `993a2b1` | Chế độ PvP 2 người (1 máy, LAN WebSocket, Online WebRTC P2P) |
-| [`feat/goi-lmht-2d`](https://github.com/khanh2142/2D_game_lol/tree/feat/goi-lmht-2d) | `63cfbec` | Gói tài nguyên LMHT 2D: 6 trang bị & 6 chân dung Data Dragon 16.24.1 (mặc định bật), 6 unit lính/bùa rừng 2D thay thế toàn bộ quái thường mặc định (nút `Đợt Lính LMHT` + đầu nhóm Quái Dev Panel), 4/6 boss nâng cấp `.webp` (Qiyana, Aurelion Sol, Galio, Lissandra) |
+| [`feat/goi-lmht-2d`](https://github.com/khanh2142/2D_game_lol/tree/feat/goi-lmht-2d) | `10cafcc` | Gói tài nguyên LMHT 2D: 6 trang bị & 6 chân dung Data Dragon 16.24.1 (mặc định bật), 6 unit lính/bùa rừng 2D gốc + **48 biến thể 2D theo 13 vùng Runeterra** tạo từ gốc quái LMHT (mặc định bật ngoài map & Bảng Dev 0 SVG thừa), 4/6 boss nâng cấp `.webp` (Qiyana, Aurelion Sol, Galio, Lissandra) |
 
 ## Bản demo gộp thử cả 6 tính năng (Idea 01–06)
 
