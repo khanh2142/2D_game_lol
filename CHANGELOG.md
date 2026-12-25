@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.11
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Áo Choàng Diệt Vong | Shen, Lv20, 5.000 vàng (Giáp Lưới + Hoả Ngọc + Hồng Ngọc +1.800 vàng), +400 HP, +50 giáp, +15 AH. Đau Đớn: mỗi 4 giây giao tranh với tướng, gây 30 + 2% HP cộng thêm sát thương phép lên tướng địch trong 160px và hồi 250% HP damage thực nhận của địch. Vết Thương Sâu giảm hồi; không kích hoạt từ quái/boss/bù nhìn hoặc tự làm mới bằng Đau Đớn. |
+
 ## 25/12/2026 · v0.5.10
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

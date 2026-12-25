@@ -212,6 +212,7 @@ export interface AtakhanAction {
 export interface EnemyEntity {
   grievousUntil?:number;
   hpRegenTickTimer?:number;
+  despair?:import('./systems/unendingDespair').DespairState;
   immolate?:import('./systems/immolate').ImmolateState;
   deadMansCharge?:number;
   vowDebt?:import('./systems/knightsVow').VowDamageDebt[];
@@ -476,6 +477,7 @@ export interface HudSnapshot {
   eclipseShield?:number;
   eclipseCooldown?:number;
   slingshotCooldown?:number;
+  despairNext?:number;
   immolateRemaining?:number;
   deadMansCharge?:number;
   krakenHits?:number;
@@ -551,6 +553,7 @@ export interface HudSnapshot {
     eclipseShield?:number;
     eclipseCooldown?:number;
   slingshotCooldown?:number;
+  despairNext?:number;
   immolateRemaining?:number;
   deadMansCharge?:number;
   krakenHits?:number;

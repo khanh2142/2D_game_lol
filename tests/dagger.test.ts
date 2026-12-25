@@ -1,3 +1,5 @@
+import {armDespair,despairDamage} from '../src/game/systems/unendingDespair';
+import {tickPlayerDespair,tickEnemyDespair} from '../src/game/systems/combat';
 import {armImmolate,immolateDamage} from '../src/game/systems/immolate';
 import {tickPlayerImmolate,tickEnemyImmolate} from '../src/game/systems/combat';
 import {baseHealthRegen,tickBaseHealthRegen} from '../src/game/systems/healthRegen';
@@ -515,4 +517,36 @@ test('Immolate incoming bot aura and blocked hit, no refresh or item procs; uneq
  const pHP=s.player.hp,eHP=bot.hp;s.time+=1;tickEnemyImmolate(s,bot,1);assert.ok(s.player.hp<pHP);assert.equal(bot.hp,eHP);assert.equal(bot.immolate.remaining,2);assert.equal(s.player.immolate.remaining,3);
  eng.actOnBag('bamisCinder','unequip');assert.equal(s.player.immolate,undefined);
  s.time+=2;tickEnemyImmolate(s,bot,2);assert.equal(bot.immolate,undefined);
+}));
+
+test('Unending Despair Áo Choàng Diệt Vong recipe and unique stats in Shen shop',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=6000;s.save.ioniaGear={kindlegem:1,rubyCrystal:1};s.save.ioniaGearStored={chainVest:1};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('unendingDespair',s.save)?.gold,1800);assert.equal(eng.buyIoniaGear('unendingDespair').ok,true);assert.equal(s.save.gold,4200);assert.equal(eng.buyIoniaGear('unendingDespair').ok,false);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,400);assert.equal(ioniaGearBonus(s.save.ioniaGear).armor,50);assert.equal(buildHudSnapshot(s).skillHaste,15);assert.equal(despairDamage(s.save.ioniaGear),38);
+}));
+
+test('Unending Despair champion only, 4s cadence, real HP loss and no shield heal or aura refresh',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;
+ s.save.ioniaGear={unendingDespair:true};bot.bot.devGear.gear={unendingDespair:true,knightsVow:true};bot.bot.shield=0;
+ s.player.x=bot.x;s.player.y=bot.y;s.player.hp=300;s.time=10;bot.isBoss=true;
+ damageEnemy(s,bot,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.despair,undefined);assert.equal(bot.despair,undefined);
+ bot.isBoss=false;damageEnemy(s,bot,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.despair.next,4);assert.equal(bot.despair.next,4);
+ s.time+=3;tickPlayerDespair(s,3);assert.equal(s.player.despair.next,1);armDespair(s.player,s.save.ioniaGear,s.time);
+ bot.bot.shield=100;const hp=s.player.hp;s.time+=1;tickPlayerDespair(s,1);assert.equal(s.player.hp,hp);assert.equal(s.player.despair.next,4);assert.equal(s.player.despair.remaining,4);
+ bot.bot.shield=0;s.player.grievousUntil=s.time+10;const enemyHP=bot.hp;
+ s.time+=4;tickPlayerDespair(s,4);const lost=enemyHP-bot.hp;assert.ok(lost>0);close(s.player.hp,hp+lost*2.5*.6);assert.equal(s.player.despair,undefined);assert.equal(bot.despair.remaining,5);
+ // An ordinary champion hit outside radius still arms combat; aura misses until target comes into range.
+ damageEnemy(s,bot,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});bot.x=s.player.x+300;
+ const playerBefore=s.player.hp,botBefore=bot.hp;s.time+=4;tickPlayerDespair(s,4);assert.equal(bot.hp,botBefore);assert.equal(s.player.hp,playerBefore);
+}));
+
+test('Unending Despair bot heals real damage only and cannot self refresh; unequip clears',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;
+ s.save.ioniaGear={unendingDespair:true};bot.bot.devGear.gear={unendingDespair:true};bot.bot.shield=0;bot.hp=100;s.player.x=bot.x;s.player.y=bot.y;s.time=10;
+ s.player.invulnTimer=1;damagePlayer(s,50,'basic','blocked','normal','physical',false,false,undefined,false,bot);assert.equal(bot.despair,undefined);assert.equal(s.player.despair,undefined);
+ s.player.invulnTimer=0;damagePlayer(s,50,'basic','test','normal','physical',false,false,undefined,false,bot);assert.equal(bot.despair.next,4);assert.equal(s.player.despair.next,4);
+ const hp=s.player.hp,enemyHP=bot.hp;s.time+=4;tickEnemyDespair(s,bot,4);const lost=hp-s.player.hp;assert.ok(lost>0);close(bot.hp,enemyHP+lost*2.5);assert.equal(bot.despair.remaining,1);assert.equal(s.player.despair.remaining,5);
+ eng.actOnBag('unendingDespair','unequip');assert.equal(s.player.despair,undefined);
+ s.time+=1;tickEnemyDespair(s,bot,1);assert.equal(bot.despair,undefined);
 }));

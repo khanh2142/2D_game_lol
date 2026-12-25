@@ -220,3 +220,7 @@ Nhóm danh sách theo loại (Starter, công kích/tốc đánh, phép/hồi k�
 ### Hiến Tế (Tàn Tích Bami / Khiên Thái Dương)
 - Đòn đánh/kỹ năng gây hoặc nhận sát thương hợp lệ kích hoạt aura trong 3 giây; trúng tiếp làm mới thời lượng nhưng không dời tick. Tick đầu sau 1 giây mô phỏng, từng giây khi đang giao tranh, không chạy offline. Bán kính tính giữa tâm thân 160px.
 - Bami: 10 + 1% HP cộng thêm sát thương phép mỗi tick; Khiên Thái Dương: 20 + 2% HP cộng thêm. Chỉ một aura mạnh nhất nếu đeo cả hai; người chơi và bot cùng luật. Không chí mạng, hút máu, cộng dấu, kích hoạt đòn đánh/nội tại khác hoặc tự làm mới. Chết/tháo món xóa aura.
+
+### Đau Đớn (Áo Choàng Diệt Vong)
+- Chỉ đòn đánh/kỹ năng tướng trúng tướng thù hợp lệ kích hoạt giao tranh 5s; đòn tiếp theo làm mới 5s nhưng không khởi động lại nhịp. Mỗi 4 giây mô phỏng, gây 30 + 2% HP cộng thêm sát thương phép lên các tướng địch còn sống trong bán kính 160px (tâm thân). Không kích hoạt hoặc đánh quái thường, boss, bù nhìn.
+- Hồi 250% HP mục tiêu thực mất sau kháng phép, khiên và giới hạn HP, không tính sát thương vượt HP hoặc đang hoãn; chịu Vết Thương Sâu, tối đa HP đã mất người mặc. Không kích hoạt hiệu ứng đòn đánh, phản đòn, dấu ấn, hút máu hoặc tự làm mới giao tranh. Chết/tháo món xóa nhịp; khi ngoài giao tranh không có tick.

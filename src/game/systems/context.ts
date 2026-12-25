@@ -29,6 +29,7 @@ import type { ZedState } from '../champions/zedCombat';
 export interface PlayerCombatState {
   grievousUntil?:number;
   hpRegenTickTimer?:number;
+  despair?:import('./unendingDespair').DespairState;
   immolate?:import('./immolate').ImmolateState;
   deadMansCharge?:number;
   vowDebt?:import('./knightsVow').VowDamageDebt[];
