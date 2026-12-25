@@ -6,6 +6,15 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.6
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Hoả Ngọc | Shen, Lv15, 1.300 vàng (Hồng Ngọc + Bụi Lấp Lánh + 400 vàng), +200 HP, +10 điểm hồi kỹ năng mỗi món; ô thường, không nội tại. |
+| Cơ chế | 🔵 **Cập nhật** | Hồng Ngọc | Shen, Lv10, 500 vàng, +150 HP mỗi món; ô thường, không nội tại. |
+| Cơ chế | 🔵 **Cập nhật** | Giáp Gai | Shen, Lv20, 5.000 vàng (Áo Choàng Gai + Giáp Lưới + Hồng Ngọc +1.500 vàng), +200 HP, +85 giáp. Phản đòn: khi nhận đòn trúng, trả 20 + 10% giáp cộng thêm sát thương phép vào kẻ gây sát thương và gây Vết Thương Sâu như Áo Choàng Gai, không phản đòn dây chuyền. Duy nhất một món. |
+| Cơ chế | 🔵 **Cập nhật** | Áo Choàng Gai | Shen, Lv15, 1.600 vàng (2 Giáp Lụa + 400 vàng), +30 giáp. Khi nhận đòn trúng, kẻ gây sát thương bị Vết Thương Sâu giảm hồi máu 40% trong 3 giây (tướng/boss) hoặc 1,5 giây (quái thường); làm mới, không cộng dồn. Duy nhất một món. |
+
 ## 25/12/2026 · v0.5.5
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

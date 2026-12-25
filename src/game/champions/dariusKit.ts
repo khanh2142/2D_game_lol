@@ -1,3 +1,4 @@
+import {healingScale} from '../systems/grievousWounds';
 import {getEnemyMoveSpeed} from '../systems/encounterBalance';
 /** Reusable boss kit; does not register Darius as a playable champion. */
 import type {EnemyEntity,RegionDef} from '../types';
@@ -100,7 +101,7 @@ function impact(ctx:GameEngineContext,e:EnemyEntity,s:DariusKitState,a:DariusAct
  if(a.move==='q'){
   const zone=dariusQZone(at,target);if(!zone)return;
   const dealt=hit(ctx,e,ad*(zone==='outer'?DARIUS.q.outerRatio:DARIUS.q.innerRatio),'q');
-  if(dealt!==null&&dealt>0&&zone==='outer'){addDariusBleed(s);const heal=Math.round((e.maxHp-e.hp)*DARIUS.q.healMissing);e.hp=Math.min(e.maxHp,e.hp+heal);if(heal>0)spawnFloatingText(ctx,at.x,e.y-15,'+'+heal+' HP','#4ade80',.8);}
+  if(dealt!==null&&dealt>0&&zone==='outer'){addDariusBleed(s);const heal=Math.round((e.maxHp-e.hp)*DARIUS.q.healMissing*healingScale(e,ctx.time));e.hp=Math.min(e.maxHp,e.hp+heal);if(heal>0)spawnFloatingText(ctx,at.x,e.y-15,'+'+heal+' HP','#4ade80',.8);}
  }else if(a.move==='basic'||a.move==='w'){
   const spec=DARIUS[a.move];if(dist>spec.range||((target.x-at.x)*a.facing)<-p.w/2)return;
   const dealt=hit(ctx,e,ad*spec.ratio,a.move);

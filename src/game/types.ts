@@ -210,6 +210,7 @@ export interface AtakhanAction {
 }
 
 export interface EnemyEntity {
+  grievousUntil?:number;
   /** Transient practice-only death pose timestamp. */
   practiceDefeatedAt?:number;
   darius?:import('./champions/dariusKit').DariusKitState;
@@ -423,6 +424,7 @@ export interface DevDamageLogEntry {
 }
 
 export interface HudSnapshot {
+  grievousRemaining?:number;
   tauntRemaining?: number;
   tauntMaxDuration?: number;
   resource?: ResourceMeter;
@@ -529,6 +531,7 @@ export interface HudSnapshot {
   dariusBleedStacks?:number;
   dariusBleedRemaining?:number;
   activeBoss: {
+    grievousRemaining?:number;
     inspection?:import('./systems/opponentInspection').OpponentInspection;
     resource?: ResourceMeter;
     uid: number;

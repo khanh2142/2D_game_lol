@@ -1,3 +1,4 @@
+import {grievousRemaining} from './grievousWounds';
 import {buildOpponentInspection} from './opponentInspection';
 import {guinsooAttackSpeed,guinsooActive} from './guinsoo';
 import {twilightDefense,twilightRemaining,twilightPhase} from './twilightBow';
@@ -81,7 +82,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
   const nearbyHudTargets = nearbyEnemies.filter(e => e.isBoss || isChampionTarget(e));
   const byDistance = (a: (typeof nearbyEnemies)[number], b: (typeof nearbyEnemies)[number]) =>
     Math.abs(a.x + a.w / 2 - px) - Math.abs(b.x + b.w / 2 - px);
-  const hasControl = (e: (typeof ctx.enemies)[number]) => isStunned(e) || e.airborneTimer > 0 || (e.shenTauntedUntil??0)>ctx.time;
+  const hasControl = (e: (typeof ctx.enemies)[number]) => isStunned(e) || e.airborneTimer > 0 || (e.shenTauntedUntil??0)>ctx.time||grievousRemaining(e,ctx.time)>0;
   const activeBossEntity =
     nearbyEnemies.find(e => e.uid === ctx.rangedBasicTargetUid && hasControl(e)) ??
     nearbyHudTargets.find(e => !e.isDummy) ??
@@ -98,6 +99,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     tauntRemaining,
     tauntMaxDuration:playerTaunt?.maxDuration??SHEN_E_TAUNT_SECONDS,
     hp: Math.ceil(p.hp),
+    grievousRemaining:grievousRemaining(p,ctx.time),
     resource: snapshotResource(p.resource),
     maxHp: p.maxHp,
     passiveCd: Number((champion === 'shen' ? ctx.allyChampion.shenPassiveCd ?? 0 : p.passiveCd).toFixed(1)),
@@ -190,6 +192,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     activeBoss: activeBossEntity
       ? {
           uid: activeBossEntity.uid,
+          grievousRemaining:grievousRemaining(activeBossEntity,ctx.time),
           inspection:buildOpponentInspection(activeBossEntity,ctx.time),
           resource: snapshotResource(activeBossEntity.resource),
           name: activeBossEntity.name,

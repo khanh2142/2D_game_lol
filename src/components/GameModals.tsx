@@ -472,7 +472,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
     const unavailable = () => ({ok:false,message:'Cửa hàng chưa sẵn sàng.'});
     const gearOffer = (id:IoniaGear):ShopOffer => {
       const gear=IONIA_GEAR[id], upgrading=isUpgradedBoots(id)&&ownsBasicBoots(hud), price=gearPurchasePrice(id,hud), equipped=isIoniaGearEquipped(hud.ioniaGear,id), stored=!!hud.ioniaGearStored?.[id];
-      if(id==='recurveBow'||id==='scoutSlingshot'||id==='twilightBow'||id==='nashorsTooth'||id==='krakenSlayer'||id==='witsEnd'||id==='guinsoo'){
+      if(id==='recurveBow'||id==='scoutSlingshot'||id==='twilightBow'||id==='nashorsTooth'||id==='krakenSlayer'||id==='witsEnd'||id==='guinsoo'||id==='brambleVest'||id==='thornmail'){
         return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:equipped||stored?'Đã sở hữu '+gear.title:hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
       }
       if(id==='eclipse'){
@@ -489,7 +489,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       }
       if(isStackableGear(id)){
         const material=ownedGearCount(hud,'oldBook');
-        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:id==='demonBook'||id==='songSwords'||id==='agileAxe'||id==='tailFeather'?'Ghép':undefined,
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:id==='demonBook'||id==='songSwords'||id==='agileAxe'||id==='tailFeather'||id==='kindlegem'?'Ghép':undefined,
           description:getGearDescription(id)+(id==='demonBook'?` · Nguyên liệu: ${material}/1 Sách Cũ, ${ownedGearCount(hud,'glowingDust')}/1 Bụi Lấp Lánh.`:''),
           disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:hud.gold<price?'Không đủ vàng':undefined,
           buy:()=>onBuyIoniaGear?.(id)??unavailable()};
@@ -513,7 +513,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       buy:()=>onBuyPotion?.('mp')??unavailable(),
       upgrade:mpUpgrade?{label:`Nâng lên ${mpUpgrade.healPercent}% · ${mpUpgrade.cost.toLocaleString('vi-VN')} vàng`,disabled:!mayBuyMana||hud.gold<mpUpgrade.cost||!onUpgradeManaPotion,run:()=>onUpgradeManaPotion?.()??unavailable()}
         :{label:`Đã tối đa: ${MANA_POTION_MAX_HEAL_PERCENT}% MP`,disabled:true,run:unavailable}};
-    const offers=activeModal==='NPC_SHEN'?[gearOffer('doran'),gearOffer('doranHelmet'),gearOffer('silkArmor'),gearOffer('clothRobe'),gearOffer('chainVest'),gearOffer('silverCloak'),gearOffer('knightsVow')]:activeModal==='NPC_IRELIA'?[gearOffer('doranBlade'),gearOffer('scythe'),gearOffer('dagger'),gearOffer('critCloak'),gearOffer('recurveBow'),gearOffer('scoutSlingshot'),gearOffer('twilightBow'),gearOffer('krakenSlayer'),gearOffer('witsEnd'),gearOffer('guinsoo'),gearOffer('songSwords'),gearOffer('agileAxe'),gearOffer('tailFeather'),gearOffer('pickaxe'),gearOffer('longSword'),gearOffer('guardianSword')]:activeModal==='NPC_HAYUN'?[gearOffer('boots'),...UPGRADED_BOOTS.map(gearOffer)]:[hpOffer,mpOffer,gearOffer('doranRing'),gearOffer('darkSeal'),gearOffer('oldBook'),gearOffer('glowingDust'),gearOffer('blastingWand'),gearOffer('demonBook'),gearOffer('nashorsTooth'),gearOffer('mejai')];
+    const offers=activeModal==='NPC_SHEN'?[gearOffer('doran'),gearOffer('doranHelmet'),gearOffer('rubyCrystal'),gearOffer('kindlegem'),gearOffer('silkArmor'),gearOffer('clothRobe'),gearOffer('chainVest'),gearOffer('brambleVest'),gearOffer('thornmail'),gearOffer('silverCloak'),gearOffer('knightsVow')]:activeModal==='NPC_IRELIA'?[gearOffer('doranBlade'),gearOffer('scythe'),gearOffer('dagger'),gearOffer('critCloak'),gearOffer('recurveBow'),gearOffer('scoutSlingshot'),gearOffer('twilightBow'),gearOffer('krakenSlayer'),gearOffer('witsEnd'),gearOffer('guinsoo'),gearOffer('songSwords'),gearOffer('agileAxe'),gearOffer('tailFeather'),gearOffer('pickaxe'),gearOffer('longSword'),gearOffer('guardianSword')]:activeModal==='NPC_HAYUN'?[gearOffer('boots'),...UPGRADED_BOOTS.map(gearOffer)]:[hpOffer,mpOffer,gearOffer('doranRing'),gearOffer('darkSeal'),gearOffer('oldBook'),gearOffer('glowingDust'),gearOffer('blastingWand'),gearOffer('demonBook'),gearOffer('nashorsTooth'),gearOffer('mejai')];
     const title=activeModal==='NPC_SHEN'?'Shen · Vũ khí phòng thủ':activeModal==='NPC_IRELIA'?'Irelia · Vũ khí tấn công':activeModal==='NPC_HAYUN'?'Hayun · Người Buôn Cổ Vật':'Karma · Cửa hàng bình hồi phục';
     return <ModalShell title={title} onClose={onCloseModal} merchant>
       <ShopTradeTabs key={activeModal} hud={hud} onSell={onSellShopItem} offers={offers}/>

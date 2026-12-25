@@ -153,6 +153,7 @@ function resolveAttack(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction)
     for (let i = 0; i < count; i++) {
       const angle = a.angle + (i - (count - 1) / 2) * .25;
       ctx.projectiles.push({
+        owner:e,
         x: a.originX, y: a.originY - e.h / 2,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
         radius: 9, damage: getEnemyOffense(e, 'magic') * spec.power, color: '#fb7185', glowColor: '#be123c',
@@ -167,7 +168,7 @@ function resolveAttack(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction)
     const p = ctx.player;
     if (p.hp > 0 && a.zones.some(z => p.x + p.w > z.x && p.x < z.x + z.w &&
       p.y + p.h > z.y && p.y < z.y + z.h)) {
-      const dealt = damagePlayer(ctx, damage, 'skill', e.name, 'normal', damageKind);
+      const dealt = damagePlayer(ctx, damage, 'skill', e.name, 'normal', damageKind,false,false,undefined,false,e);
       if ((a.kind === 'rupture' || a.kind === 'dive') && dealt !== null && dealt > 0 && p.hp > 0) {
         knockupDuelPlayer(ctx);
       }

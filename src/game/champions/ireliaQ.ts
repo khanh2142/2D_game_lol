@@ -5,10 +5,9 @@ export const IRELIA_Q_MISS_DISTANCE = 180;
 export const IRELIA_Q_KILL_HEAL_RATIO = 0.10;
 export const IRELIA_Q_KILL_HEAL_CAP = 35;
 
-export function healIreliaQKill(caster: { hp: number; maxHp: number }, damage: number): number {
+export function healIreliaQKill(caster: { hp: number; maxHp: number }, damage: number,healScale=1): number {
   if (caster.hp <= 0 || damage <= 0) return 0;
-  const heal = Math.max(0, Math.min(caster.maxHp - caster.hp, IRELIA_Q_KILL_HEAL_CAP,
-    Math.round(damage * IRELIA_Q_KILL_HEAL_RATIO)));
+  const heal = Math.max(0, Math.min(caster.maxHp - caster.hp, Math.round(Math.min(IRELIA_Q_KILL_HEAL_CAP,damage*IRELIA_Q_KILL_HEAL_RATIO)*healScale)));
   caster.hp += heal;
   return heal;
 }

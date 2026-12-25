@@ -1,3 +1,4 @@
+import {healingScale} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getEquippedCritChanceBonus} from '../systems/ioniaGear';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
@@ -143,7 +144,8 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
             e.vx = e.vy = 0;
             e.onGround = true;
             v.shenBlade = { ...shenCenter(e), hits: new Set() };
-            const {heal,shield} = shenSoloRecovery(e);
+            const {heal:rawHeal,shield} = shenSoloRecovery(e);
+            const heal=Math.round(rawHeal*healingScale(e,ctx.time));
             e.hp = Math.min(e.maxHp,e.hp+heal);
             bot.shield = Math.max(bot.shield,shield);
             bot.shieldTimer = Math.max(bot.shieldTimer,2);
@@ -421,7 +423,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         v.moveBoostTimer = effect.boostSeconds;
         ring(mantra ? KARMA_MANTRA_E_RADIUS : 84, '#6ee7b7');
         const healRecipient = (ally: EnemyEntity) => {
-          const heal = healFromKarmaE(ally, effect.healRatio);
+          const heal = healFromKarmaE(ally, effect.healRatio,healingScale(ally,ctx.time));
           if (heal > 0) {
             ctx.hudVitalDirty = true;
             spawnFloatingText(ctx, center(ally).x, ally.y - 24, `+${Math.round(heal)} HP`, '#4ade80', 0.85);
@@ -538,7 +540,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       v.ireliaQVisual = beginIreliaQVisual(ctx.time, a.x, e.x + e.w / 2, e.y + e.h, dir, landed ? b : undefined, landingFacing,false,fromFloor);
       e.facing = landingFacing;
       if (landed) {
-        const heal = hpBeforeHit > 0 && p.hp <= 0 ? healIreliaQKill(e, dealt) : 0;
+        const heal = hpBeforeHit > 0 && p.hp <= 0 ? healIreliaQKill(e, dealt,healingScale(e,ctx.time)) : 0;
         if (heal > 0) {
           ctx.hudVitalDirty = true;
           spawnFloatingText(ctx, e.x + e.w / 2, e.y - 16, `+${heal} HP`, '#4ade80', 0.8);

@@ -28,7 +28,7 @@ import { YONE_W_SHIELD_DURATION } from '../game/champions/yoneWShield';
 import { KARMA_MANTRA_MAX_STACKS } from '../game/champions/karmaPassive';
 import { MobileMovePad, useShowTouchControls, WildRiftCombatCluster } from './MobileControls';
 
-const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['doran','doranRing','doranHelmet','scythe','darkSeal','mejai','knightsVow','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
+const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['brambleVest','thornmail','doran','doranRing','doranHelmet','scythe','darkSeal','mejai','knightsVow','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
 export const hasStatusEffect=(id:IoniaGear)=>STATUS_EFFECT_ITEMS.has(id);
 const NPC_PROMPT_BUTTON = "pointer-events-auto min-h-11 border border-amber-400/80 bg-[#090f1c]/95 px-4 py-2 text-center text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20 cursor-pointer";
 const YASUO_Q3_ICON = '/assets/aistudio/image_748dc827.png';
@@ -94,9 +94,10 @@ export const GameHud: React.FC<GameHudProps> = ({
               <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} itemShield={activeBoss.eclipseShield??0} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
               {activeBoss.resource && <CombatResourceBar boss champion={activeBoss.champion} resource={activeBoss.resource} />}
               <div data-status-layout="enemy" className="mt-1 flex items-start justify-between gap-1">
-              {(activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
+              {((activeBoss.grievousRemaining??0)>0 || activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
                 activeBoss.dariusBloodrage || activeBoss.yoneSpiritTimer !== null || activeBoss.markedByETimer > 0 || (activeBoss.tauntRemaining??0)>0 || activeBoss.crowdControl) && (
                 <div data-status-effects="enemy" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái kẻ địch">
+                  {(activeBoss.grievousRemaining??0)>0&&<TimedStatusIcon src="/assets/items/bramble-vest.png" remaining={activeBoss.grievousRemaining!} maxDuration={3} title="Vết Thương Sâu" description="Giảm 40% hồi máu" borderClass="border-red-500" precision={1}/>}
                   {activeBoss.dariusBloodrage&&<StatusTooltip label="Huyết Nộ" detail="Darius đủ 5 cộng dồn, tăng 25% công vật lý."><span className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/></span></StatusTooltip>}
                   {activeBoss.isDummy && (
                     <StatusTooltip label="Bù nhìn bất tử" detail="Máu vô hạn; dùng để luyện đòn đánh và kỹ năng.">
@@ -265,6 +266,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           </div>
           <div data-status-layout="player" className="col-span-2 flex items-start justify-between gap-1">
             <div data-status-effects="player" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái">
+              {(hud.grievousRemaining??0)>0&&<TimedStatusIcon src="/assets/items/bramble-vest.png" remaining={hud.grievousRemaining!} maxDuration={3} title="Vết Thương Sâu" description="Giảm 40% hồi máu" borderClass="border-red-500" precision={1}/>}
               {(hud.dariusBleedStacks??0)>0&&<StatusTooltip label="Xuất Huyết" detail={`${hud.dariusBleedStacks}/5 cộng dồn · sát thương vật lý mỗi giây.`}><span data-darius-bleed-stacks={hud.dariusBleedStacks} className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/><span className="absolute bottom-0 right-0 bg-black text-[10px] text-white">{hud.dariusBleedStacks}</span></span></StatusTooltip>}
               <PassiveStatus karmaStacks={mantraStacks} champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
               {(hud.tauntRemaining??0)>0 && <TimedStatusIcon src={TAUNT_ICON} remaining={hud.tauntRemaining!} maxDuration={hud.tauntMaxDuration??SHEN_E_TAUNT_SECONDS} title="Khiêu khích" description="Bị buộc đánh thường vào Shen." borderClass="border-orange-500/70" precision={1} />}

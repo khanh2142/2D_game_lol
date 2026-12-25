@@ -18,6 +18,10 @@ export const IONIA_GEAR = {
   demonBook: { skillHaste: 10, title: 'Sách Quỷ', cost: 1400, slot: 'demonBook', attack: 0, defense: 0, magicPower: 25, merchant: 'merchant_arelia', icon: '/assets/items/demon-book.png', minLevel: 10 },
   silkArmor: { title: 'Giáp Lụa', cost: 600, slot: 'silkArmor', attack: 0, defense: 0, armor: 15, merchant: 'merchant_shen', icon: '/assets/items/silk-armor.png', minLevel: 10 },
   clothRobe: { title: 'Áo Vải', cost: 600, slot: 'clothRobe', attack: 0, defense: 0, magicResist: 15, merchant: 'merchant_shen', icon: '/assets/items/cloth-robe.png', minLevel: 10 },
+  kindlegem: { title: 'Hoả Ngọc', cost: 1300, slot: 'kindlegem', attack: 0, defense: 0, maxHp: 200, skillHaste: 10, merchant: 'merchant_shen', icon: '/assets/items/kindlegem.png', minLevel: 15 },
+  rubyCrystal: { title: 'Hồng Ngọc', cost: 500, slot: 'rubyCrystal', attack: 0, defense: 0, maxHp: 150, merchant: 'merchant_shen', icon: '/assets/items/ruby-crystal.png', minLevel: 10 },
+  thornmail: { title: 'Giáp Gai', cost: 5000, slot: 'thornmail', attack: 0, defense: 0, armor: 85, maxHp: 200, merchant: 'merchant_shen', icon: '/assets/items/thornmail.png', minLevel: 20 },
+  brambleVest: { title: 'Áo Choàng Gai', cost: 1600, slot: 'brambleVest', attack: 0, defense: 0, armor: 30, merchant: 'merchant_shen', icon: '/assets/items/bramble-vest.png', minLevel: 15 },
   chainVest: { title: 'Giáp Lưới', cost: 1400, slot: 'chainVest', attack: 0, defense: 0, armor: 40, merchant: 'merchant_shen', icon: '/assets/items/chain-vest.png', minLevel: 15 },
   silverCloak: { title: 'Áo Choàng Bạc', cost: 1400, slot: 'silverCloak', attack: 0, defense: 0, magicResist: 40, merchant: 'merchant_shen', icon: '/assets/items/silver-cloak.png', minLevel: 15 },
   mejai: { skillHaste: 10, title: 'Sách Chiêu Hồn Mejai', cost: 6000, slot: 'mejai', attack: 0, defense: 0, magicPower: 100, maxHp: 200, merchant: 'merchant_arelia', icon: '/assets/items/mejai.png', minLevel: 20 },
@@ -51,11 +55,11 @@ export const IONIA_GEAR_IDS = Object.keys(IONIA_GEAR) as IoniaGear[];
 /** Retain inactive item IDs and assets for old saves and future reactivation. */
 export const isIoniaGearActive=(id:IoniaGear):boolean=>id!=='eclipse';
 export type IoniaGearSlot = typeof IONIA_GEAR[IoniaGear]['slot'];
-export const IONIA_GEAR_SLOT_LABELS:Record<IoniaGearSlot,string>={starter:'Starter',boots:'Giày',advanced:'T2',oldBook:'Ô thường',blastingWand:'Ô thường',glowingDust:'Ô thường',demonBook:'Ô thường',silkArmor:'Ô thường',clothRobe:'Ô thường',chainVest:'Ô thường',silverCloak:'Ô thường',mejai:'Mejai',knightsVow:'Lời Thề Hiệp Sĩ',guardianSword:'Kiếm Vệ Quân',longSword:'Ô thường',dagger:'Ô thường',critCloak:'Ô thường',songSwords:'Ô thường',tailFeather:'Ô thường',pickaxe:'Ô thường',agileAxe:'Ô thường',recurveBow:'Cung Gỗ',scoutSlingshot:'Ná Cao Su Trinh Sát',twilightBow:'Cung Chạng Vạng',nashorsTooth:'Nanh Nashor',krakenSlayer:'Móc Diệt Thủy Quái',witsEnd:'Đao Tím',guinsoo:'Cuồng Đao Guinsoo',eclipse:'Nguyệt Đao'};
+export const IONIA_GEAR_SLOT_LABELS:Record<IoniaGearSlot,string>={starter:'Starter',boots:'Giày',advanced:'T2',oldBook:'Ô thường',blastingWand:'Ô thường',glowingDust:'Ô thường',demonBook:'Ô thường',silkArmor:'Ô thường',clothRobe:'Ô thường',chainVest:'Ô thường',brambleVest:'Áo Choàng Gai',rubyCrystal:'Ô thường',kindlegem:'Ô thường',thornmail:'Giáp Gai',silverCloak:'Ô thường',mejai:'Mejai',knightsVow:'Lời Thề Hiệp Sĩ',guardianSword:'Kiếm Vệ Quân',longSword:'Ô thường',dagger:'Ô thường',critCloak:'Ô thường',songSwords:'Ô thường',tailFeather:'Ô thường',pickaxe:'Ô thường',agileAxe:'Ô thường',recurveBow:'Cung Gỗ',scoutSlingshot:'Ná Cao Su Trinh Sát',twilightBow:'Cung Chạng Vạng',nashorsTooth:'Nanh Nashor',krakenSlayer:'Móc Diệt Thủy Quái',witsEnd:'Đao Tím',guinsoo:'Cuồng Đao Guinsoo',eclipse:'Nguyệt Đao'};
 export const IONIA_EQUIPMENT_CAPACITY=6;
 export const IONIA_GEAR_SLOTS=[...new Set(IONIA_GEAR_IDS.map(id=>IONIA_GEAR[id].slot))];
 type GearLoadout=Pick<PlayerSaveData,'ioniaGear'|'ioniaGearStored'|'darkSealStacks'|'mejaiStacks'>;
-export type StackableGear='pickaxe'|'tailFeather'|'glowingDust'|'blastingWand'|'agileAxe'|'songSwords'|'critCloak'|'dagger'|'longSword'|'oldBook'|'demonBook'|'silkArmor'|'clothRobe'|'chainVest'|'silverCloak';
+export type StackableGear='kindlegem'|'rubyCrystal'|'pickaxe'|'tailFeather'|'glowingDust'|'blastingWand'|'agileAxe'|'songSwords'|'critCloak'|'dagger'|'longSword'|'oldBook'|'demonBook'|'silkArmor'|'clothRobe'|'chainVest'|'silverCloak';
 export const DEMON_BOOK_RECIPE=1;
 export const MEJAI_UPGRADE_COST=3950;
 export const MEJAI_MAX_STACKS=25;
@@ -63,7 +67,7 @@ export function sanitizeMejaiStacks(value:unknown):number{return typeof value===
 export const MEJAI_MAX_LEVEL_GAP = 5;
 export function grantMejaiKill(s:GearLoadout & Pick<PlayerSaveData,'level'>,enemyLevel:number):number{if(!isIoniaGearEquipped(s.ioniaGear,'mejai')||!Number.isFinite(enemyLevel)||s.level-enemyLevel>MEJAI_MAX_LEVEL_GAP)return 0;const before=sanitizeMejaiStacks(s.mejaiStacks);s.mejaiStacks=Math.min(MEJAI_MAX_STACKS,before+1);return (s.mejaiStacks-before)*3;}
 export function halveMejaiStacks(s:GearLoadout):boolean{const before=sanitizeMejaiStacks(s.mejaiStacks);if(!before)return false;s.mejaiStacks=Math.floor(before/2);return true;}
-export function isStackableGear(id:IoniaGear):id is StackableGear{return id==='pickaxe'||id==='tailFeather'||id==='glowingDust'||id==='blastingWand'||id==='agileAxe'||id==='songSwords'||id==='critCloak'||id==='dagger'||id==='longSword'||id==='oldBook'||id==='demonBook'||id==='silkArmor'||id==='clothRobe'||id==='chainVest'||id==='silverCloak';}
+export function isStackableGear(id:IoniaGear):id is StackableGear{return id==='kindlegem'||id==='rubyCrystal'||id==='pickaxe'||id==='tailFeather'||id==='glowingDust'||id==='blastingWand'||id==='agileAxe'||id==='songSwords'||id==='critCloak'||id==='dagger'||id==='longSword'||id==='oldBook'||id==='demonBook'||id==='silkArmor'||id==='clothRobe'||id==='chainVest'||id==='silverCloak';}
 export function gearCount(owned:GearLoadout['ioniaGear'],id:IoniaGear):number{
   const raw=owned?.[id];
   if(raw===true)return 1;
@@ -73,10 +77,13 @@ export function ownedGearCount(s:GearLoadout,id:IoniaGear):number{
   return isStackableGear(id)?gearCount(s.ioniaGear,id)+gearCount(s.ioniaGearStored,id):Number(gearCount(s.ioniaGear,id)>0||gearCount(s.ioniaGearStored,id)>0);
 }
 /** Same recipe data drives the store quote, atomic consumption, and tooltip. */
-export type GearRecipe={materials:readonly {id:StackableGear|'darkSeal'|'doranHelmet'|'guardianSword'|'recurveBow';count:number}[];gold:number};
+export type GearRecipe={materials:readonly {id:StackableGear|'darkSeal'|'doranHelmet'|'guardianSword'|'recurveBow'|'brambleVest';count:number}[];gold:number};
 export const GEAR_RECIPES:Partial<Record<IoniaGear,GearRecipe>>={
   demonBook:{materials:[{id:'oldBook',count:DEMON_BOOK_RECIPE},{id:'glowingDust',count:1}],gold:400},
   mejai:{materials:[{id:'demonBook',count:1},{id:'darkSeal',count:1}],gold:MEJAI_UPGRADE_COST},
+  kindlegem:{materials:[{id:'rubyCrystal',count:1},{id:'glowingDust',count:1}],gold:400},
+  thornmail:{materials:[{id:'brambleVest',count:1},{id:'chainVest',count:1},{id:'rubyCrystal',count:1}],gold:1500},
+  brambleVest:{materials:[{id:'silkArmor',count:2}],gold:400},
   chainVest:{materials:[{id:'silkArmor',count:1}],gold:800},
   silverCloak:{materials:[{id:'clothRobe',count:1}],gold:800},
   agileAxe:{materials:[{id:'longSword',count:2},{id:'dagger',count:1}],gold:300},
@@ -92,9 +99,9 @@ export const GEAR_RECIPES:Partial<Record<IoniaGear,GearRecipe>>={
   eclipse:{materials:[{id:'guardianSword',count:1},{id:'longSword',count:4}],gold:1500},
   knightsVow:{materials:[{id:'doranHelmet',count:1},{id:'chainVest',count:1},{id:'silverCloak',count:1}],gold:3500},
 };
-export function getGearCraftPlan(id:IoniaGear,s:GearLoadout):{consume:Partial<Record<StackableGear|'darkSeal'|'doranHelmet'|'guardianSword'|'recurveBow',number>>;gold:number}|undefined{
+export function getGearCraftPlan(id:IoniaGear,s:GearLoadout):{consume:Partial<Record<StackableGear|'darkSeal'|'doranHelmet'|'guardianSword'|'recurveBow'|'brambleVest',number>>;gold:number}|undefined{
   if(!GEAR_RECIPES[id])return;
-  const consume:Partial<Record<StackableGear|'darkSeal'|'doranHelmet'|'guardianSword'|'recurveBow',number>>={};
+  const consume:Partial<Record<StackableGear|'darkSeal'|'doranHelmet'|'guardianSword'|'recurveBow'|'brambleVest',number>>={};
   let gold=0;
   const plan=(target:IoniaGear,count:number)=>{
     const recipe=GEAR_RECIPES[target];
@@ -149,7 +156,7 @@ export function normalizeIoniaGearLoadout(s:GearLoadout):void {
     if(!isIoniaGearActive(id)||used.has(slot)||(slot!=='boots'&&general>=5)){equipped[id]=false;stored[id]=true;}
     else{used.add(slot);stored[id]=false;if(slot!=='boots')general++;}
   }
-  for(const id of ['oldBook','blastingWand','glowingDust','demonBook','silkArmor','clothRobe','chainVest','silverCloak','longSword','dagger','critCloak','songSwords','agileAxe','tailFeather','pickaxe'] as const){
+  for(const id of ['oldBook','blastingWand','glowingDust','demonBook','silkArmor','clothRobe','chainVest','silverCloak','longSword','dagger','critCloak','songSwords','agileAxe','tailFeather','pickaxe','rubyCrystal','kindlegem'] as const){
     if(equipped[id]===undefined&&stored[id]===undefined)continue;
     const count=gearCount(equipped,id),bag=gearCount(stored,id),keep=Math.min(count,Math.max(0,5-general));
     equipped[id]=keep;stored[id]=Math.min(Number.MAX_SAFE_INTEGER-6,bag+count-keep);general+=keep;
@@ -233,6 +240,10 @@ export function getGearDescription(id:IoniaGear):string {
     case 'doranHelmet':return DORAN_HELMET_DESCRIPTION;
     case 'silkArmor':return '+15 Giáp mỗi món. Chiếm 1 ô thường, được trang bị nhiều bản. Không nội tại.';
     case 'clothRobe':return '+15 Kháng phép mỗi món. Chiếm 1 ô thường, được trang bị nhiều bản. Không nội tại.';
+    case 'kindlegem':return '+200 HP tối đa, +10 điểm hồi kỹ năng mỗi món; ghép Hồng Ngọc + Bụi Lấp Lánh + 400 vàng. Một ô thường, không nội tại.';
+    case 'rubyCrystal':return '+150 HP tối đa mỗi món; chiếm một ô thường, không nội tại.';
+    case 'thornmail':return '+200 HP tối đa, +85 giáp. Khi bị địch gây sát thương, phản lại 20 + 10% giáp cộng thêm sát thương phép (không chí mạng, không hút máu, không phản lại sát thương phản). Áp Vết Thương Sâu 40% trong 3s với tướng/boss, 1,5s quái, không cộng dồn. Ghép Áo Choàng Gai + Giáp Lưới + Hồng Ngọc + 1.500 vàng. Một món.';
+    case 'brambleVest':return '+30 Giáp. Khi bị địch gây sát thương, áp dụng Vết Thương Sâu 40% giảm hồi máu lên kẻ gây sát thương: tướng/boss 3 giây, quái 1,5 giây. Không cộng dồn, làm mới thời lượng. Ghép 2 Giáp Lụa +400 vàng. Một món.';
     case 'chainVest':return '+40 Giáp mỗi món. Ghép 1 Giáp Lụa + 800 vàng. Chiếm 1 ô thường, được đeo nhiều bản.';
     case 'silverCloak':return '+40 Kháng phép mỗi món. Ghép 1 Áo Vải + 800 vàng. Chiếm 1 ô thường, được đeo nhiều bản.';
     case 'guinsoo':return '+30 Công kích, +30 SMPT, +25% tốc đánh. Thịnh Nộ: đòn thường trúng thêm 30 sát thương phép không chí mạng, +8% tốc đánh trong 3 giây mỗi cộng dồn (tối đa 4, làm mới thời gian). Khi đủ cộng dồn, mỗi đòn thứ ba kế tiếp gây 60 sát thương phép riêng của Thịnh Nộ. Ghép Sách Cũ + Cuốc Chim + Cung Gỗ + 1.650 vàng. Một món.';
@@ -294,7 +305,7 @@ export function scytheKillGold(owned:PlayerSaveData['ioniaGear'],boss:boolean,pl
 export function ioniaGearBonus(owned?: PlayerSaveData['ioniaGear'],darkSealStacks=0,mejaiStacks=0) {
   const sealEquipped=isIoniaGearEquipped(owned,'darkSeal');
   const helmetEquipped=isIoniaGearEquipped(owned,'doranHelmet');
-  return { armor:Math.min(5,gearCount(owned,'silkArmor'))*IONIA_GEAR.silkArmor.armor+Math.min(5,gearCount(owned,'chainVest'))*IONIA_GEAR.chainVest.armor, magicResist:(isIoniaGearEquipped(owned,'witsEnd')?IONIA_GEAR.witsEnd.magicResist:0)+Math.min(5,gearCount(owned,'clothRobe'))*IONIA_GEAR.clothRobe.magicResist+Math.min(5,gearCount(owned,'silverCloak'))*IONIA_GEAR.silverCloak.magicResist, attack: (isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.attack:0)+(isIoniaGearEquipped(owned,'krakenSlayer')?IONIA_GEAR.krakenSlayer.attack:0)+(isIoniaGearEquipped(owned,'twilightBow')?IONIA_GEAR.twilightBow.attack:0)+(isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.attack : 0)+(isIoniaGearEquipped(owned,'scythe')?IONIA_GEAR.scythe.attack:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.attack:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.attack:0)+Math.min(5,gearCount(owned,'longSword'))*IONIA_GEAR.longSword.attack+Math.min(5,gearCount(owned,'agileAxe'))*IONIA_GEAR.agileAxe.attack+Math.min(5,gearCount(owned,'tailFeather'))*IONIA_GEAR.tailFeather.attack+Math.min(5,gearCount(owned,'pickaxe'))*IONIA_GEAR.pickaxe.attack, defense: (isIoniaGearEquipped(owned,'doran') ? IONIA_GEAR.doran.defense : 0)+(helmetEquipped?IONIA_GEAR.doranHelmet.defense:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.defense:0), magicPower: (isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.magicPower:0)+(isIoniaGearEquipped(owned,'nashorsTooth')?IONIA_GEAR.nashorsTooth.magicPower:0)+(isIoniaGearEquipped(owned,'doranRing') ? IONIA_GEAR.doranRing.magicPower : 0)+(sealEquipped?IONIA_GEAR.darkSeal.magicPower+sanitizeDarkSealStacks(darkSealStacks)/2:0)+Math.min(5,gearCount(owned,'oldBook'))*IONIA_GEAR.oldBook.magicPower+Math.min(5,gearCount(owned,'blastingWand'))*IONIA_GEAR.blastingWand.magicPower+Math.min(5,gearCount(owned,'demonBook'))*IONIA_GEAR.demonBook.magicPower+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.magicPower+3*sanitizeMejaiStacks(mejaiStacks):0), maxHp:(sealEquipped?IONIA_GEAR.darkSeal.maxHp:0)+(helmetEquipped?IONIA_GEAR.doranHelmet.maxHp:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.maxHp:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.maxHp:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.maxHp:0)+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.maxHp:0), omnivamp: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.omnivamp : 0)+(isIoniaGearEquipped(owned,'bootsImmortal')?.03:0) };
+  return { armor:(isIoniaGearEquipped(owned,'thornmail')?IONIA_GEAR.thornmail.armor:0)+(isIoniaGearEquipped(owned,'brambleVest')?IONIA_GEAR.brambleVest.armor:0)+Math.min(5,gearCount(owned,'silkArmor'))*IONIA_GEAR.silkArmor.armor+Math.min(5,gearCount(owned,'chainVest'))*IONIA_GEAR.chainVest.armor, magicResist:(isIoniaGearEquipped(owned,'witsEnd')?IONIA_GEAR.witsEnd.magicResist:0)+Math.min(5,gearCount(owned,'clothRobe'))*IONIA_GEAR.clothRobe.magicResist+Math.min(5,gearCount(owned,'silverCloak'))*IONIA_GEAR.silverCloak.magicResist, attack: (isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.attack:0)+(isIoniaGearEquipped(owned,'krakenSlayer')?IONIA_GEAR.krakenSlayer.attack:0)+(isIoniaGearEquipped(owned,'twilightBow')?IONIA_GEAR.twilightBow.attack:0)+(isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.attack : 0)+(isIoniaGearEquipped(owned,'scythe')?IONIA_GEAR.scythe.attack:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.attack:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.attack:0)+Math.min(5,gearCount(owned,'longSword'))*IONIA_GEAR.longSword.attack+Math.min(5,gearCount(owned,'agileAxe'))*IONIA_GEAR.agileAxe.attack+Math.min(5,gearCount(owned,'tailFeather'))*IONIA_GEAR.tailFeather.attack+Math.min(5,gearCount(owned,'pickaxe'))*IONIA_GEAR.pickaxe.attack, defense: (isIoniaGearEquipped(owned,'doran') ? IONIA_GEAR.doran.defense : 0)+(helmetEquipped?IONIA_GEAR.doranHelmet.defense:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.defense:0), magicPower: (isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.magicPower:0)+(isIoniaGearEquipped(owned,'nashorsTooth')?IONIA_GEAR.nashorsTooth.magicPower:0)+(isIoniaGearEquipped(owned,'doranRing') ? IONIA_GEAR.doranRing.magicPower : 0)+(sealEquipped?IONIA_GEAR.darkSeal.magicPower+sanitizeDarkSealStacks(darkSealStacks)/2:0)+Math.min(5,gearCount(owned,'oldBook'))*IONIA_GEAR.oldBook.magicPower+Math.min(5,gearCount(owned,'blastingWand'))*IONIA_GEAR.blastingWand.magicPower+Math.min(5,gearCount(owned,'demonBook'))*IONIA_GEAR.demonBook.magicPower+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.magicPower+3*sanitizeMejaiStacks(mejaiStacks):0), maxHp:(isIoniaGearEquipped(owned,'thornmail')?IONIA_GEAR.thornmail.maxHp:0)+Math.min(5,gearCount(owned,'rubyCrystal'))*IONIA_GEAR.rubyCrystal.maxHp+Math.min(5,gearCount(owned,'kindlegem'))*IONIA_GEAR.kindlegem.maxHp+(sealEquipped?IONIA_GEAR.darkSeal.maxHp:0)+(helmetEquipped?IONIA_GEAR.doranHelmet.maxHp:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.maxHp:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.maxHp:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.maxHp:0)+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.maxHp:0), omnivamp: (isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.omnivamp : 0)+(isIoniaGearEquipped(owned,'bootsImmortal')?.03:0) };
 }
 
 export function ioniaGearResistance(gear:PlayerSaveData['ioniaGear'],kind:'physical'|'magic'|'true'):number{

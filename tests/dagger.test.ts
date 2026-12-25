@@ -1,3 +1,7 @@
+import {healingScale,grievousRemaining,thornReflection} from '../src/game/systems/grievousWounds';
+import {healIreliaQKill} from '../src/game/champions/ireliaQ';
+import {healFromKarmaE} from '../src/game/champions/karmaShield';
+import {tickKnightsVow} from '../src/game/systems/knightsVow';
 import {guinsooAttackSpeed,guinsooActive} from '../src/game/systems/guinsoo';
 import {crowdControlScale} from '../src/game/systems/bootEffects';
 import {krakenHitDamage} from '../src/game/systems/krakenSlayer';
@@ -320,4 +324,67 @@ test('Guinsoo bot landed hits stack and third at full doubles only own onhit; bl
  for(let i=0;i<5;i++)assert.equal(hit(),first);
  assert.ok(hit()!>first!);assert.equal(bot.bot.devGear.guinsoo.stacks,4);
  s.time+=3;assert.equal(hit(),first);assert.equal(bot.bot.devGear.guinsoo.stacks,1);
+}));
+
+test('Ruby and thorn gear recipes, stats, unique armor and correct nested prices',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=10000;s.save.ioniaGear={silkArmor:2};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('brambleVest',s.save)?.gold,400);assert.equal(eng.buyIoniaGear('brambleVest').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).armor,30);
+ assert.equal(eng.buyIoniaGear('brambleVest').ok,false);assert.equal(eng.buyIoniaGear('rubyCrystal').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,150);
+ assert.equal(eng.buyIoniaGear('rubyCrystal').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,300);
+ assert.equal(eng.buyIoniaGear('chainVest').ok,true);assert.equal(getGearCraftPlan('thornmail',s.save)?.gold,1500);
+ assert.equal(eng.buyIoniaGear('thornmail').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).armor,85);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,350);
+ assert.equal(gearCount(s.save.ioniaGear,'brambleVest'),0);assert.equal(gearCount(s.save.ioniaGear,'chainVest'),0);assert.equal(gearCount(s.save.ioniaGear,'rubyCrystal'),1);
+ assert.equal(getGearCraftPlan('thornmail',{ioniaGear:{},ioniaGearStored:{}})?.gold,5000);assert.equal(eng.buyIoniaGear('thornmail').ok,false);
+}));
+test('Bramble applies to actual source, refresh/no stack, 3s champion/1.5s monster; no environmental effect',()=>withEngine((eng,s)=>{
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.ioniaGear={brambleVest:true};s.time=10;s.enemies=[];
+ spawnEnemyFromTemplate(s,-1,'spirit_wisp',300,REGIONS.ionia_village.groundY,200,400);const monster=s.enemies.at(-1);
+ const hit=(source:any)=>{s.player.invulnTimer=0;return damagePlayer(s,100,'skill','hit','normal','physical',false,false,undefined,false,source);};
+ hit(monster);close(grievousRemaining(monster,10),1.5);assert.equal(healingScale(monster,10),.6);s.time=11;hit(monster);close(grievousRemaining(monster,11),1.5);
+ hit(undefined);assert.equal(s.player.grievousUntil,undefined);
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);s.save.ioniaGear={brambleVest:true};hit(bot);close(grievousRemaining(bot,s.time),3);
+ s.save.ioniaGear={};bot.bot.devGear.gear={brambleVest:true};
+ const before=s.player.hp;damageEnemy(s,bot,100,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.hp,before);close(grievousRemaining(s.player,s.time),3);
+ assert.equal(buildHudSnapshot(s).grievousRemaining,3);
+}));
+test('Wounds reduce actual healing including capped Irelia Q, Karma heal, Knight Vow and potion, expire cleanly',()=>withEngine((eng,s)=>{
+ const vital={hp:500,maxHp:1000,grievousUntil:13};const scale=healingScale(vital,10);assert.equal(scale,.6);
+ assert.equal(healIreliaQKill(vital,500,scale),21);assert.equal(healFromKarmaE(vital,.06,scale),36);
+ const start=vital.hp;const vow=tickKnightsVow(vital,{knightsVow:true},5,1,3,scale);close(vow.healed,1.8);close(vital.hp,start+1.8);
+ assert.equal(healingScale(vital,13),1);
+ s.time=10;s.player.hp=100;s.player.grievousUntil=13;s.player.hpPotionRegenTimer=6;s.save.hpPotionHealPercent=10;const max=s.player.maxHp;
+ eng.updateCooldowns(1);close(s.player.hp,100+max*.10/6*.6);
+}));
+test('Thornmail actual retaliation mitigated by magic resistance, no reflection chain or lifesteal',()=>withEngine((eng,s)=>{
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.time=10;eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.save.ioniaGear={thornmail:true,doranBlade:true};bot.bot.devGear.gear={thornmail:true};bot.magicResist=130;bot.bot.shield=0;
+ const hp=s.player.hp,enemyHp=bot.hp;
+ // Enemy hit reflects one magic strike on enemy; its own thornmail does not retaliate again.
+ const primary=damagePlayer(s,100,'basic','bot test','normal','physical',false,false,undefined,false,bot)!;
+ assert.equal(s.player.hp,hp-primary);assert.equal(bot.hp,enemyHp-Math.round(Math.round(thornReflection(s.save.ioniaGear,85))*.5));
+ close(grievousRemaining(bot,s.time),3);assert.equal(s.player.grievousUntil,undefined);
+ // Player's successful outgoing basic triggers one enemy reflection and wound, no loop.
+ s.save.ioniaGear={thornmail:true};s.player.invulnTimer=0;
+ const pBefore=s.player.hp, eBefore=bot.hp;const outgoing=damageEnemy(s,bot,100,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});
+ assert.equal(bot.hp,eBefore-outgoing);assert.ok(s.player.hp<pBefore);assert.ok(s.player.hp>pBefore-40);close(grievousRemaining(s.player,s.time),3);
+}));
+
+test('Lethal original hit does not trigger retaliation on dead wearer with both thornmail',()=>withEngine((eng,s)=>{
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.time=10;eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.save.ioniaGear={thornmail:true};bot.bot.devGear.gear={thornmail:true};bot.bot.shield=0;bot.hp=1;
+ const pBefore=s.player.hp;damageEnemy(s,bot,100,false,false,'lethal','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.hp,pBefore);assert.ok(bot.hp<=0);
+ eng.selectDevUnit('yasuo_bot');const next=s.enemies.find((v:any)=>v.bot);assert.ok(next);next.bot.devGear.gear={thornmail:true};s.save.ioniaGear={thornmail:true};s.player.hp=1;s.player.invulnTimer=0;
+ const before=next.hp;damagePlayer(s,100,'skill','lethal','normal','magic',false,false,undefined,false,next);assert.equal(s.player.hp,0);assert.equal(next.hp,before);
+}));
+
+test('Kindlegem crafted Ruby Crystal and Glowing Dust +400g, stackable HP and AH',()=>withEngine((eng,s)=>{
+ s.save.level=15;s.save.gold=5000;s.save.ioniaGear={rubyCrystal:1};s.save.ioniaGearStored={glowingDust:1};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('kindlegem',s.save)?.gold,400);assert.equal(eng.buyIoniaGear('kindlegem').ok,true);assert.equal(s.save.gold,4600);
+ assert.equal(gearCount(s.save.ioniaGear,'rubyCrystal'),0);assert.equal(gearCount(s.save.ioniaGearStored,'glowingDust'),0);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,200);assert.equal(buildHudSnapshot(s).skillHaste,10);
+ assert.equal(eng.buyIoniaGear('kindlegem').ok,true);assert.equal(s.save.gold,3300);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,400);assert.equal(buildHudSnapshot(s).skillHaste,20);
 }));

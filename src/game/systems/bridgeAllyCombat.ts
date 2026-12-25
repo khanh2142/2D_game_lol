@@ -1,3 +1,4 @@
+import {healingScale} from './grievousWounds';
 import { karmaHandOrigin, karmaProjectileFlight } from './karmaProjectileOrigin';
 import type { BridgeAssist, BridgeAllyState, BridgeAllyId } from './bridgeEncounter';
 import { grantBridgeAllyShield, BRIDGE_RETREAT_HP } from './bridgeEncounter';
@@ -237,7 +238,7 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
       }else{
         const mantra=c.mantra&&v.karmaMantra;
         if(move==='e'||move==='w'&&d<=360||move==='q')advanceKarmaMantra(v);
-        if(move==='e'){const effect=mantra?KARMA_MANTRA_E:KARMA_E;const selected=c.recipient??id;const target=party().find(t=>t.id===selected);if(target){const targets=mantra?party().filter(t=>Math.hypot(t.body.x+t.body.w/2-target.body.x-target.body.w/2,t.body.y-target.body.y)<=KARMA_MANTRA_E_RADIUS):[target];for(const t of targets){shield(t.id,Math.round(t.maxHp*effect.shieldRatio),effect.shieldSeconds,'karma');if(mantra)healFromKarmaE(t.id==='player'?p:allies![t.id],effect.healRatio);}ctx.hudVitalDirty=true;}}
+        if(move==='e'){const effect=mantra?KARMA_MANTRA_E:KARMA_E;const selected=c.recipient??id;const target=party().find(t=>t.id===selected);if(target){const targets=mantra?party().filter(t=>Math.hypot(t.body.x+t.body.w/2-target.body.x-target.body.w/2,t.body.y-target.body.y)<=KARMA_MANTRA_E_RADIUS):[target];for(const t of targets){shield(t.id,Math.round(t.maxHp*effect.shieldRatio),effect.shieldSeconds,'karma');if(mantra)healFromKarmaE(t.id==='player'?p:allies![t.id],effect.healRatio,t.id==='player'?healingScale(p,ctx.time):1);}ctx.hudVitalDirty=true;}}
         if(move==='w'&&d<=360){brain.tether={remaining:KARMA_W_LINK_SECONDS,ticks:0,mantra,refunded:false};}
         if(move==='q'||(move==='basic'&&d<=480)){const skill=move==='q',speed=skill?620:KARMA_BOT_BASIC_BOLT_SPEED,source={...bridgeAllyBox(a),onGround:Math.abs(a.y+a.h-deckY)<2},origin=karmaHandOrigin(source,face),angle=Math.atan2(by-origin.y,bx-origin.x);ctx.projectiles.push({bridgeAlly:id,bridgeAllyMove:move,...origin,karmaFlight:karmaProjectileFlight(source,origin,boss),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,homing:skill?undefined:{target:{kind:'enemy',uid:boss.uid},turnRate:RANGED_BASIC_TURN_RATE},lockedTargetOnly:!skill,radius:skill?(mantra?20:13):8,damage:skill?ap*(mantra?2.1:1.3):atk*.8,damageKind:skill?'magic':'physical',color:mantra?'#d9f99d':'#86efac',glowColor:'rgba(52,211,153,.9)',fromPlayer:true,life:skill?1:KARMA_BOT_BASIC_BOLT_LIFETIME,style:'orb',isSkill:skill,karmaQVisual:skill?(mantra?'mantra':'normal'):'basic',karmaMantraBlastDamage:mantra&&skill?ap*KARMA_BLAST_POWER:undefined});}
       }

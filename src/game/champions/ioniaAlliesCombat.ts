@@ -1,3 +1,4 @@
+import {healingScale} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import { karmaHandOrigin, karmaProjectileFlight } from '../systems/karmaProjectileOrigin';
 import {botCrowdControlScale} from '../systems/devBotGear';
@@ -593,7 +594,7 @@ export function tryCastAllyChampionSkill(ctx: GameEngineContext, skill: CombatSk
       };
       spawnBurst(ctx, px, py, '#6ee7b7', mantra ? 20 : 12, 150);
       spawnFloatingText(ctx, px, p.y - 20, `KHIÊN +${shieldAmt}`, '#6ee7b7', 0.92);
-      const selfHeal = healFromKarmaE(p, effect.healRatio);
+      const selfHeal = healFromKarmaE(p, effect.healRatio,healingScale(p,ctx.time));
       if (selfHeal > 0) spawnFloatingText(ctx, px, p.y - 38, `+${Math.round(selfHeal)} HP`, '#4ade80', 0.85);
       // Only living bridge companions are allied to the player. Dev enemies are opponents.
       if (mantra && ctx.bridgeAssist?.opened) {
@@ -739,7 +740,7 @@ export function tryCastAllyChampionSkill(ctx: GameEngineContext, skill: CombatSk
       const dealt = damageEnemy(ctx, target, attack * IRELIA_Q_ATTACK_RATIO, wasMarked, false, 'Q Đâm Kiếm', 'skill', 'physical', (dead) => handleEnemyDeath(ctx, dead), false, {ireliaPassive:newIreliaPassiveCast()});
       const resetCd = wasMarked || target.dead;
       if (wasMarked) target.ireliaMarkTimer = 0;
-      const heal = target.dead ? healIreliaQKill(p, dealt) : 0;
+      const heal = target.dead ? healIreliaQKill(p, dealt,healingScale(p,ctx.time)) : 0;
       if (heal > 0) spawnFloatingText(ctx, p.x + p.w / 2, p.y - 16, `+${heal} HP`, '#4ade80', 0.8);
       spawnBurst(ctx, target.x + target.w / 2, target.y + target.h / 2, '#7dd3fc', 12, 160);
       p.cdQ = resetCd ? 0 : cooldown;
@@ -1090,7 +1091,8 @@ export function updateAllyChampionCombat(ctx: GameEngineContext, dt: number, ire
             p.dropThroughTimer = 0;
             p.onGround = true;
             state.shenBlade = { ...shenCenter(p), hits: new Set() };
-            const {heal,shield} = shenSoloRecovery(p);
+            const {heal:rawHeal,shield} = shenSoloRecovery(p);
+            const heal=Math.round(rawHeal*healingScale(p,ctx.time));
             p.hp = Math.min(p.maxHp,p.hp + heal);
             ctx.yone.shield = Math.max(ctx.yone.shield,shield);
             ctx.yone.shieldTimer = Math.max(ctx.yone.shieldTimer,2);

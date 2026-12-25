@@ -218,7 +218,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
             const angle=Math.atan2(py-ey,px-ex),speed=440;
             ctx.projectiles.push({owner:e,x:ex+e.facing*20,y:ey-6,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,radius:7,damage:e.atk,damageKind:'physical',color:tmpl.accentColor,glowColor:tmpl.accentColor,fromPlayer:false,life:2.6,homing:{target:{kind:'player'},turnRate:RANGED_BASIC_TURN_RATE},style:e.kind==='shadow_archer'?'arrow':'orb',isSkill:false,sourceName:e.name+' · Khiêu khích'});
           }else if(e.kind==='boss_darius'&&e.darius){const dealt=damagePlayer(ctx,dariusAttack(e.atk,e.darius),'basic',e.name+' · Khiêu khích','normal','physical',false,false,undefined,false,e);if(dealt!==null&&dealt>0){addDariusBleed(e.darius);ctx.hudVitalDirty=true;}}
-          else damagePlayer(ctx, e.atk, 'basic', e.name + ' · Khiêu khích');
+          else damagePlayer(ctx, e.atk, 'basic', e.name + ' · Khiêu khích','normal','physical',false,false,undefined,false,e);
         }
       } else {
         e.aiState = 'chase';
@@ -384,6 +384,7 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
         : 'orb';
 
       ctx.projectiles.push({
+        owner:e,
         x: ex + e.facing * 20,
         y: ey - 6,
         vx: Math.cos(angle) * speed,
@@ -413,6 +414,7 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
     e.vx = e.facing * safeSpeed;
     if (e.kind === 'boss_azakana') {
       ctx.projectiles.push({
+        owner:e,
         x: ex + e.facing * 24,
         y: ey,
         vx: e.facing * 420,
@@ -434,7 +436,7 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
   const hitDist = e.isBoss ? 125 : 88;
   if (Math.hypot(px - ex, py - ey) <= hitDist) {
     const hitKind: 'basic' | 'skill' = e.isBoss || e.attackType === 'leap' ? 'skill' : 'basic';
-    damagePlayer(ctx, e.atk, hitKind, e.name,'normal',e.kind==='falls_skimmer'?'magic':'physical');
+    damagePlayer(ctx, e.atk, hitKind, e.name,'normal',e.kind==='falls_skimmer'?'magic':'physical',false,false,undefined,false,e);
   }
 }
 

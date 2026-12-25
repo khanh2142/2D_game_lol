@@ -27,6 +27,7 @@ import type { AllyChampionState } from '../champions/ioniaAlliesCombat';
 import type { ZedState } from '../champions/zedCombat';
 
 export interface PlayerCombatState {
+  grievousUntil?:number;
   resource?: CombatResource;
   x: number;
   y: number;

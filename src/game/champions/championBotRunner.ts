@@ -1,3 +1,4 @@
+import {healingScale} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear,tickBotKnightsVow} from '../systems/devBotGear';
@@ -73,7 +74,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
     bot.hpPotionRegenTickTimer += regenDt;
     while (bot.hpPotionRegenTickTimer >= 1 - 1e-6) {
       bot.hpPotionRegenTickTimer -= 1;
-      const heal = e.maxHp * (PORO_POTION_BASE_HEAL_PERCENT / 100 / 6);
+      const heal = e.maxHp * (PORO_POTION_BASE_HEAL_PERCENT / 100 / 6)*healingScale(e,ctx.time);
       e.hp = Math.min(e.maxHp, e.hp + heal);
       spawnFloatingText(ctx, e.x + e.w / 2, e.y - 12, `+${Math.round(heal)} HP`, '#4ade80', 0.78);
     }
@@ -94,7 +95,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
     spawnBurst(ctx, e.x + e.w / 2, e.y + e.h / 2, '#4ade80', 10, 100);
   }
 
-  if(tickBotKnightsVow(e,dt)>0)ctx.hudVitalDirty=true;
+  if(tickBotKnightsVow(e,dt,ctx.time)>0)ctx.hudVitalDirty=true;
   const mana=tickBotManaGear(e,dt,ctx.dev.isDevMode&&ctx.dev.enemyAiActive&&!ctx.dev.panelOpen);
   if(mana.used){soundFX.playPotion();spawnFloatingText(ctx,e.x+e.w/2,e.y-24,'BÌNH MP · 6s','#38bdf8',.78);}
   if(mana.restored>0){ctx.hudVitalDirty=true;spawnFloatingText(ctx,e.x+e.w/2,e.y-12,`+${Math.round(mana.restored)} MP`,'#38bdf8',.78);}
