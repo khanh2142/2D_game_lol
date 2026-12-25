@@ -10,6 +10,7 @@
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
 | :--- | :--- | :--- | :--- |
+| Cân bằng | 🔵 **Cập nhật** | Shen R solo | Hồi chiêu **14 → 18 giây**. Vòm Bảo Hộ quanh người chặn đòn đánh thường trong **2,5 giây** vận sức, không tiêu W; kỹ năng/khống chế vẫn tác động. R cứu đồng minh giữ 14 giây. Nhận đòn không ngắt R vẫn giữ hoạt ảnh vận sức. |
 | Sửa lỗi | 🟠 **Sửa lỗi** | Irelia E gặp Tường Gió | Tường Gió đối phương chặn nhát cắt giữa hai dao; E không gây sát thương, choáng, dấu Đâm Xuyên hay cộng nội tại. Áp dụng player, bot và đồng minh. |
 | Hình ảnh & âm thanh | 🟠 **Sửa lỗi** | Icon nội tại Zed | Dùng biểu tượng Khinh Thường Kẻ Yếu chính thức từ Riot Data Dragon thay avatar; không đổi cơ chế, PNG 64×64, khoảng 6,5 kB. |
 | Cân bằng | 🟢 **Buff** | Boss Campaign | Máu theo HP tối đa player lúc spawn: Atakhan/Yone **×3**, Darius/Azir **×3,5**, Vệ Thần Ngân Hà **×4**, giữ sàn HP cũ. Giáp/KP **+20–30%** trên nền cấp boss; AD/AP tăng theo vai trò, tốc chạy **+5–8%**. Giữ tầm, thời gian báo chiêu, hồi chiêu; quái thường, Zed cốt truyện, Dev/Luyện tập không đổi. |
@@ -21,6 +22,7 @@
 | Tối ưu & kiểm thử | 🟠 **Sửa lỗi** | QA-28 · Bundle | Tách dữ liệu nhiệm vụ phụ dùng khi tải save khỏi runtime chiến đấu; JS màn hình chính giảm khoảng **595 → 342 kB**, không còn cảnh báo >500 kB. |
 | Giao diện | 🔵 **Cập nhật** | Kết quả Luyện tập | Khóa kết quả khi hạ gục, dành **1,2 giây** cho cảnh kết liễu rồi hiện popup; thêm mục Chi tiết giao tranh thu gọn với log từng đòn, bộ lọc và xuất JSON. |
 | Sửa lỗi | 🟠 **Sửa lỗi** | Projectile khi hạ gục | Không còn treo trận nếu đạn và phi tiêu bị dọn đồng thời khi nhân vật gục hoặc kết thúc giao tranh. |
+| Cân bằng | 🔴 **Nerf** | Zed · đòn đánh thường | Người chơi bỏ chí mạng bắt buộc, dùng **72% công kích thực** và tốc đánh chuẩn (**0,48 → 0,813 giây ở Lv30**). Đòn A vật lý và nội tại dưới 50% HP gây thêm 6% HP tối đa sát thương phép không chí mạng, tính như một đòn duy nhất cả người chơi lẫn bot Dev/Luyện tập (hệ số A bot **0,78 → 0,72 AD**); không nhân hiệu ứng trang bị, W Shen chặn toàn bộ. Giữ Zed cốt truyện. |
 | Cân bằng | 🔴 **Nerf** | Karma R | Hồi chiêu Linh Trận **14 → 15 giây**, độc lập với Mantra. Giữ sát thương, hiệu ứng và mana. |
 
 ## 25/12/2026 · v0.2.6

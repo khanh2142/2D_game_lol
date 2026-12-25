@@ -7,7 +7,7 @@ import { canStepInDirection, getWalkableSpanAt } from '../systems/terrainAwarene
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { REGIONS, getChampionBasicAttackTime } from '../worldData';
 import type { EnemyEntity } from '../types';
-import { createZedState, type ZedState, type ZedShadow } from './zedCombat';
+import { createZedState, ZED_BASIC_AD_RATIO, type ZedState, type ZedShadow } from './zedCombat';
 import { isYonePlayerUntargetable } from '../yone';
 
 type Point = {x:number;y:number};
@@ -111,10 +111,16 @@ function castBasic(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:Ze
  const p=ctx.player,point=center(p),origin=center(e);
  if(Math.abs(point.x-origin.x)>=100||Math.abs(point.y-origin.y)>=70)return false;
  const passive=p.hp<p.maxHp*.5&&ctx.time>=z.passiveUntil;
- const raw=e.atk*(BOT_MOVES.zed.basic?.power??.78)+(passive?p.maxHp*.06:0);
+ const raw=e.atk*(ctx.dev.isDevMode?ZED_BASIC_AD_RATIO:(BOT_MOVES.zed.basic?.power??.78));
  const critical=Math.random()<getChampionCritChance(bot.level);
- const hit=damageDevBotPlayer(ctx,e,raw*(critical?crit():1),'basic',e.name+' (Đánh thường)','normal',passive?'magic':critical?'crit':'physical',critical);
- if(passive&&hit!==null&&hit>0)z.passiveUntil=ctx.time+10;
+ if(!ctx.dev.isDevMode){
+  // The scripted story duel retains its original full-strike formula.
+  const hit=damageDevBotPlayer(ctx,e,(raw+(passive?p.maxHp*.06:0))*(critical?crit():1),'basic',e.name+' (Đánh thường)','normal',passive?'magic':critical?'crit':'physical',critical);
+  if(passive&&hit!==null&&hit>0)z.passiveUntil=ctx.time+10;
+ }else{
+  damageDevBotPlayer(ctx,e,raw*(critical?crit():1),'basic',e.name+' (Đánh thường)','normal',critical?'crit':'physical',critical,false,undefined,false,
+   passive?{damage:p.maxHp*.06,onResolved:()=>{z.passiveUntil=ctx.time+10;}}:undefined);
+ }
  bot.cooldowns.basic=getChampionBasicAttackTime('zed',bot.level);animate(ctx,e,z,'basic','A');return true;
 }
 /** Actual Dev Zed bot: observe current target and cooldowns, use real shadow

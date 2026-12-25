@@ -5,7 +5,7 @@ import {crowdControlScale} from '../systems/bootEffects';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { findShenSoloLandingFor, shenSoloRecovery } from '../systems/shenSoloRecall';
 import { beginShenQ, beginShenW, shenCenter, shenEDamage, shenQDamage, shenQSpeed, shenRShield, shenRefugeProtects, tickShenKit, refundShenEnergy, refreshShenPassive,
-   triggerShenPassive, SHEN_BASIC_ENERGY_REFUND, SHEN_Q_SLOW_SECONDS, SHEN_E_TAUNT_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS } from './shenKit';
+   triggerShenPassive, SHEN_BASIC_ENERGY_REFUND, SHEN_Q_SLOW_SECONDS, SHEN_E_TAUNT_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS, shenRCooldown } from './shenKit';
 import { canSpendResource, championSkillCost, spendResource } from '../systems/combatResource';
 import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from './ireliaSkillBalance';
 import { IRELIA_R_BLADE_LAYOUT, IRELIA_R_FLIGHT_SECONDS, IRELIA_R_FLIGHT_SPEED, newIreliaRVolleyVisual } from '../systems/ireliaRVisual';
@@ -313,7 +313,8 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       const cooldowns = getAllyChampionCooldowns(champ, bot.level);
       const mantra = champ === 'karma' && v.karmaMantra && (move === 'q' || move === 'w' || move === 'e');
       if (move === 'basic') cd.basic = getChampionBasicAttackTime(champ,bot.level,champ==='irelia'?ireliaPassiveAttackSpeedMultiplier(v.ireliaPassiveStacks):champ==='shen'?shenQSpeed(v):1);
-      else if (!(champ === 'irelia' && (move === 'w' || move === 'e'))) cd[move] = cooldowns[move.toUpperCase() as 'Q' | 'W' | 'E' | 'R'];
+      else if (!(champ === 'irelia' && (move === 'w' || move === 'e'))) cd[move] =
+        champ==='shen'&&move==='r'?shenRCooldown(shenAllies.length===0):cooldowns[move.toUpperCase() as 'Q' | 'W' | 'E' | 'R'];
       brain.cast = { move, spent: false, facing, mantra };
       if(champ==='karma'&&move==='r')queueKarmaR(ctx,p,getEnemyOffense(e,'magic'),e);
       v.actionKind = move;
@@ -469,6 +470,11 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
           else cd.r = 0;
         }
         if (v.shenRBot) {
+          const solo=v.shenRBot.soloRoll!==undefined;
+          // The existing R cooldown began at windup selection. Change only
+          // the 4-second difference if the target type changed before cast.
+          if(solo&&cd.r<=shenRCooldown(false))cd.r+=shenRCooldown(true)-shenRCooldown(false);
+          if(!solo&&cd.r>shenRCooldown(false))cd.r-=shenRCooldown(true)-shenRCooldown(false);
           v.actionTimer = v.actionDuration = v.shenRBot.soloRoll !== undefined ? SHEN_R_SOLO_CHANNEL_SECONDS : SHEN_R_CHANNEL_SECONDS;
           v.actionKind = 'r';
         }
@@ -497,7 +503,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         if (empowered) v.shenEmpowerStacks--;
         const dealt = hit(.85, false, 100, 62);
         if (!empowered && (dealt ?? 0) > 0) refundShenEnergy(e.resource, SHEN_BASIC_ENERGY_REFUND);
-        if (empowered && dealt !== null && !shenRefugeProtects(ctx.allyChampion,p)) {
+        if (empowered && dealt !== null && !shenRefugeProtects(ctx.allyChampion,p,ctx.time,p)) {
           const bonus = shenQDamage(p.maxHp,ap,v.shenBlade?.hits.has(p) ?? false,v.shenEmpowerStacks);
           const extra = damageDevBotPlayer(ctx,e,bonus,'skill',e.name+' · Q Kiếm Hồn','normal','magic',false,true);
           if ((extra ?? 0) > 0) refundShenEnergy(e.resource);

@@ -3,7 +3,7 @@ import {botCrowdControlScale} from '../systems/devBotGear';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { findShenSoloLandingFor, shenSoloRecovery } from '../systems/shenSoloRecall';
 import { beginShenQ, beginShenW, getShenBlade, refreshShenPassive, refundShenEnergy, shenCenter, shenEDamage, shenQDamage, shenQSpeed, shenRefugeProtects, shenRShield, tickShenKit, triggerShenPassive,
-  SHEN_BASIC_ENERGY_REFUND, SHEN_E_TAUNT_SECONDS, SHEN_Q_SLOW_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS, type ShenKitState } from './shenKit';
+  SHEN_BASIC_ENERGY_REFUND, SHEN_E_TAUNT_SECONDS, SHEN_Q_SLOW_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS, SHEN_R_SOLO_COOLDOWN, shenRCooldown, type ShenKitState } from './shenKit';
 import type { BridgeAllyId } from '../systems/bridgeEncounter';
 import { canSpendResource, championSkillCost, spendResource } from '../systems/combatResource';
 import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from './ireliaSkillBalance';
@@ -147,7 +147,7 @@ export function isPlayableIonianAlly(champion: string): champion is PlayableIoni
 
 export const ALLY_CHAMPION_COOLDOWNS: Record<PlayableIonianAlly, Record<CombatSkill, number>> = {
   karma: { Q: 3.2, W: 6.5, E: 5.5, R: KARMA_R_COOLDOWN },
-  shen: { Q: 4.2, W: 7.5, E: 6.5, R: 14 },
+  shen: { Q: 4.2, W: 7.5, E: 6.5, R: SHEN_R_SOLO_COOLDOWN },
   irelia: { Q: 3.8, W: IRELIA_W_COOLDOWN, E: 7.5, R: 18 },
 };
 
@@ -189,7 +189,7 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
       { key: 'Q', name: 'Công Kích Hoàng Hôn', label: 'Kiếm Hồn', icon: SHEN_ICONS.q, detail: 'Kéo Kiếm Hồn về, cường hóa 3 đòn: lần lượt thêm 2,5% / 2,5% / 3% máu tối đa mục tiêu + 10% Sức mạnh phép mỗi đòn. Mục tiêu bị kiếm xuyên chịu 3,5% / 3,5% / 4% + 15% Sức mạnh phép mỗi đòn; xuyên tướng địch còn tăng tốc đánh. Kẻ địch bị kiếm xuyên chậm 90% trong 0,25 giây.' },
       { key: 'W', name: 'Bảo Hộ Linh Hồn', label: 'Bảo Hộ', icon: SHEN_ICONS.w, detail: 'Dựng vùng quanh Kiếm Hồn chặn đòn đánh thường cho Shen và đồng minh trong 1,75 giây. Vùng kích hoạt khi đồng minh vào, hoặc sau 2 giây.' },
       { key: 'E', name: 'Vô Ảnh Bộ', label: 'Vô Ảnh Bộ', icon: SHEN_ICONS.e, detail: 'Lướt thẳng theo hướng đang quay mặt, gây sát thương phép (35 + 9% phần máu tối đa vượt 700 + 15% Sức mạnh phép) và khiêu khích 1,75 giây. Đòn Q cường hóa hoặc E gây sát thương giúp hồi 10 nội năng.' },
-      { key: 'R', name: 'Nhất Thống', label: 'Nhất Thống', icon: SHEN_ICONS.r, detail: 'Tạo khiên cho đồng minh trong 5 giây: 20% máu tối đa + 22% máu đã mất của đồng minh + 5% Sức mạnh phép của Shen. Vận sức 2,75 giây rồi cùng Kiếm Hồn dịch chuyển đến họ. Khi solo, vận sức 2,5 giây rồi dịch chuyển đến điểm an toàn xa nhất trên toàn bản đồ hiện tại (xa địch ít nhất 250 px, không vượt cổng khóa) rồi nhận khiên bằng 5% máu tối đa và hồi 15% máu đã mất. Không gây sát thương.' },
+      { key: 'R', name: 'Nhất Thống', label: 'Nhất Thống', icon: SHEN_ICONS.r, detail: 'Tạo khiên cho đồng minh trong 5 giây: 20% máu tối đa + 22% máu đã mất của đồng minh + 5% Sức mạnh phép của Shen. Vận sức 2,75 giây rồi cùng Kiếm Hồn dịch chuyển đến họ. Hồi chiêu cứu đồng minh 14 giây. Khi solo, hồi chiêu 18 giây và tạo vòm quanh người chặn đòn đánh thường trong 2,5 giây vận sức; kỹ năng gây sát thương và khống chế vẫn tác động. Vận sức xong dịch chuyển đến điểm an toàn xa nhất trên toàn bản đồ hiện tại (xa địch ít nhất 250 px, không vượt cổng khóa) rồi nhận khiên bằng 5% máu tối đa và hồi 15% máu đã mất. Không gây sát thương.' },
     ],
   },
   irelia: {
@@ -204,13 +204,13 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
   },
 };
 
-export function getAllyChampionCooldowns(champion: PlayableIonianAlly, level: number): Record<CombatSkill, number> {
+export function getAllyChampionCooldowns(champion: PlayableIonianAlly, level: number, shenHasAllies=false): Record<CombatSkill, number> {
   const base = ALLY_CHAMPION_COOLDOWNS[champion];
   return {
     Q: getChampionQCooldown(champion, level),
     W: base.W,
     E: base.E,
-    R: base.R,
+    R: champion==='shen'?shenRCooldown(!shenHasAllies):base.R,
   };
 }
 
@@ -406,7 +406,7 @@ export function tryBasicAttackAllyChampion(ctx: GameEngineContext, directional =
     if (empowered && hits.length > 0) {
       let dealt = false;
       for (const enemy of hits) {
-        if (enemy.dead || ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' && guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual, enemy))) continue;
+        if (enemy.dead || ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' && guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual, enemy, ctx.time, guard))) continue;
         const bonus = shenQDamage(combatTargetMaxHp(enemy), stats.magicPower, state.shenBlade?.hits.has(enemy) ?? false, state.shenEmpowerStacks);
         dealt = damageEnemy(ctx, enemy, bonus, false, false, 'Q Kiếm Hồn', 'skill', 'magic',
           dead => handleEnemyDeath(ctx, dead), false, { allowRandomCrit: false }) > 0 || dealt;
@@ -688,7 +688,8 @@ export function tryCastAllyChampionSkill(ctx: GameEngineContext, skill: CombatSk
         state.shenR = {until,soloRoll};
       }
       spend();
-      p.cdR = getEffectiveCd(ctx, cds.R);
+      p.maxCdR = shenRCooldown(!target);
+      p.cdR = getEffectiveCd(ctx, p.maxCdR);
       state.actionTimer = state.actionDuration = channelDuration;
       state.actionKind = 'r';
       p.vx = 0;
@@ -1058,6 +1059,7 @@ export function updateAllyChampionCombat(ctx: GameEngineContext, dt: number, ire
   if (champ === 'shen') {
     const p = ctx.player;
     const allies = shenPlayerAllies(ctx);
+    if(p.cdR<=0&&!state.shenR)p.maxCdR=shenRCooldown(allies.length===0);
     tickShenKit(state, p, ctx.time, dt, ctx.enemies.filter(e => isBasicTargetable(ctx,e)), enemy => {
       enemy.shenQSlowUntil = Math.max(enemy.shenQSlowUntil ?? 0, ctx.time + SHEN_Q_SLOW_SECONDS*botCrowdControlScale(enemy));
       return !!enemy.bot;

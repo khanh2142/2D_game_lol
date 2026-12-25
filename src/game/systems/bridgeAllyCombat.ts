@@ -201,7 +201,7 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
       if(id==='shen')v.shenRunDistance=(v.shenRunDistance+Math.abs(step))%98;
     }
     function start(move:Move,recipient?:Recipient){
-      const durations=getAllyChampionCooldowns(id,level);
+      const durations=getAllyChampionCooldowns(id,level,true);
       let impactAt=IONIAN_BOT_WINDUP[move];
       if(id==='irelia'&&move==='w')impactAt=danger?Math.max(.23,Math.min(1.15,(attack?.windup??.5)-(attack?.elapsed??0)+.12)):.25;
       if(id==='shen'&&move==='r')impactAt=SHEN_R_CHANNEL_SECONDS;

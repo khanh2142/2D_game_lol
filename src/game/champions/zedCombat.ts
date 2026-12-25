@@ -1,7 +1,10 @@
 ﻿import type { GameEngineContext } from '../systems/context';
-import { damageEnemy, spawnBurst, spawnFloatingText } from '../systems/combat';
+import { combatTargetMaxHp, computeChampionStats, damageEnemy, spawnBurst, spawnFloatingText } from '../systems/combat';
 import { handleEnemyDeath } from '../systems/quests';
 import { aimMeleeBasicAttack, isBasicTargetable } from '../systems/meleeTargeting';
+import { getChampionBasicAttackTime } from '../worldData';
+
+export const ZED_BASIC_AD_RATIO=.72;
 
 export interface ZedShadow { x: number; y: number; life: number; maxLife: number; kind: 'w' | 'r' }
 export interface ZedTargetSample { time: number; x: number; y: number }
@@ -124,16 +127,18 @@ export function updateZed(ctx: GameEngineContext, dt: number): void {
 
 export function tryBasicAttackZed(ctx: GameEngineContext, directional = false): void {
   const { player: p, enemies, zed } = ctx;
-  if (p.basicAttackCooldown > 0) return;
+  if (p.hp<=0 || p.basicAttackCooldown > 0 || p.attackAnimTimer>0 || p.dashingTimer>0 || p.ultTimer>0) return;
   const lockedUid = aimMeleeBasicAttack(ctx, directional);
   const target = enemies.filter(e => isBasicTargetable(ctx, e) && (lockedUid === undefined || e.uid === lockedUid) &&
     (!directional || (e.x + e.w / 2 - (p.x + p.w / 2)) * p.facing >= -e.w / 2) &&
     Math.abs(e.x + e.w / 2 - (p.x + p.w / 2)) < 100 && Math.abs(e.y + e.h / 2 - (p.y + p.h / 2)) < 70)
     .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
   if (target) {
-    const bonus = target.hp / target.maxHp < .5 && !zed.passiveCooldowns.has(target.uid) ? target.maxHp * .06 : 0;
-    if (bonus) zed.passiveCooldowns.set(target.uid, 10);
-    damageEnemy(ctx, target, ctx.save.level * 3 + 60 + bonus, true, true, 'Đòn đánh Zed', 'basic', bonus ? 'magic' : 'physical', dead => handleEnemyDeath(ctx, dead));
+    const maxHp=combatTargetMaxHp(target),hp=target.isDummy?target.dummyHealth?.hp??maxHp:target.hp;
+    const bonus = maxHp>0&&hp<maxHp*.5&&!zed.passiveCooldowns.has(target.uid) ? maxHp*.06 : 0;
+    const attack=computeChampionStats(ctx.save.level,'zed',ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).attack;
+    damageEnemy(ctx, target, attack*ZED_BASIC_AD_RATIO, false, false, 'Đòn đánh Zed', 'basic', 'physical', dead=>handleEnemyDeath(ctx,dead),false,
+      bonus>0?{mixedBasicMagic:{damage:bonus,onResolved:()=>zed.passiveCooldowns.set(target.uid,10)}}:undefined);
   }
-  p.basicAttackCooldown = .48; p.attackAnimTimer = .26; p.attackAnimKind = 'basic';
+  p.basicAttackCooldown=getChampionBasicAttackTime('zed',ctx.save.level);p.attackAnimTimer=.26;p.attackAnimKind='basic';
 }

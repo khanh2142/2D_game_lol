@@ -55,6 +55,9 @@ export function selectShenPose(
   variant:1|2=1,
 ):ShenPose {
   if((p.defeatTimer??0)>0)return {kind:'defeat',progress:p.defeatTimer!/SHEN_DEFEAT_SECONDS};
+  // A non-interrupting hit does not replace the channel pose. The combat
+  // state clears actionTimer when crowd control interrupts R.
+  if(state?.actionKind==='r'&&state.actionTimer>0)return {kind:'r',progress:1-state.actionTimer/Math.max(.01,state.actionDuration)};
   if(state&&state.hurtAnimTimer>0)return {kind:'hit',progress:1-state.hurtAnimTimer/SHEN_HURT_DURATION};
   if(!state&&p.hitFlashTimer>0)return {kind:'hit',progress:1-p.hitFlashTimer/.2};
   if(state&&state.actionTimer>0&&state.actionKind!=='none'){

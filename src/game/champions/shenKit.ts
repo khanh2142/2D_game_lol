@@ -15,6 +15,14 @@ export function shenEDamage(maxHp: number, magicPower: number): number {
 }
 export const SHEN_R_CHANNEL_SECONDS = 2.75;
 export const SHEN_R_SOLO_CHANNEL_SECONDS = 2.5;
+export const SHEN_R_ALLY_COOLDOWN = 14;
+export const SHEN_R_SOLO_COOLDOWN = 18;
+export function shenRCooldown(solo:boolean):number { return solo?SHEN_R_SOLO_COOLDOWN:SHEN_R_ALLY_COOLDOWN; }
+type ShenRChannel = {until:number;soloRoll?:number};
+export function shenSoloRefugeRemaining(state:{shenR?:ShenRChannel;shenRBot?:ShenRChannel},now:number):number {
+  const cast=state.shenR??state.shenRBot;
+  return cast?.soloRoll!==undefined ? Math.max(0,cast.until-now) : 0;
+}
 export const SHEN_R_SHIELD_SECONDS = 5;
 
 export type ShenPoint = { x: number; y: number };
@@ -26,6 +34,8 @@ export type ShenKitState = {
   shenQStrong?: boolean;
   shenQUntil?: number;
   shenDomeTimer: number;
+  shenR?: ShenRChannel;
+  shenRBot?: ShenRChannel;
   shenWArming?: number;
   shenPassiveCd?: number;
   shenERefunded?: boolean;
@@ -101,8 +111,9 @@ export function shenInsideRefuge(blade: ShenPoint, unit: ShenBox): boolean {
   const at = shenCenter(unit);
   return Math.hypot(blade.x - at.x, blade.y - at.y) <= SHEN_W_RADIUS;
 }
-export function shenRefugeProtects(state: ShenKitState, unit: ShenBox): boolean {
-  return state.shenDomeTimer > 0 && !!state.shenBlade && shenInsideRefuge(state.shenBlade,unit);
+export function shenRefugeProtects(state: ShenKitState, unit: ShenBox, now?:number, caster?:ShenBox): boolean {
+  return (now!==undefined && caster===unit && shenSoloRefugeRemaining(state,now)>0) ||
+    (state.shenDomeTimer > 0 && !!state.shenBlade && shenInsideRefuge(state.shenBlade,unit));
 }
 export function beginShenW(state: ShenKitState, caster: Caster, allies: readonly ShenBox[] = []): void {
   const blade = getShenBlade(state,caster);

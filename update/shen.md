@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **R solo** | Hồi chiêu **14 → 18s**, vòm quanh Shen chặn đòn đánh thường trong 2,5s vận sức, không tiêu W. Kỹ năng và khống chế vẫn tác động. R cứu đồng minh 14s giữ nguyên; cả player/bot giữ tư thế vận sức khi chịu đòn không ngắt R. |
 | 24/12/2026 | Bản vá | 🟢 **Buff** | **Nội năng đòn đánh** | Đánh thường không có Q gây sát thương hoàn **0 → 3 nội năng**, một lần mỗi đòn. Q cường hóa/E vẫn hoàn 10, không cộng thêm 3. Player, bot và đồng minh dùng chung. |
 | 23/12/2026 | Bản vá | 🟢 **Buff** | **R** | Solo **3 → 2,5s**, đồng đội **3 → 2,75s**. Giữ cơ chế điểm đáp, khiên và hồi máu. |
 | 23/12/2026 | Bản vá | 🟢 **Buff** | **E** | Khiêu khích **1,5 → 1,75 giây** cho cả player/bot. Không đổi sát thương hoặc hồi chiêu. |

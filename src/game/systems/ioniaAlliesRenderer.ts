@@ -3,7 +3,7 @@ import { drawHayunIdle } from './hayunIdle';
 import { ATAKHAN_PHASE_LINES, BRIDGE_PHASE_SCENE_SECONDS } from './bridgeBossPhases';
 import { shenWeaponPose, type ShenWeaponPose } from './shenWeaponPose';
 import { drawShenRefuge, SHEN_W_DOME_SRC } from './shenRefugeVisual';
-import { SHEN_W_RADIUS, type ShenBlade } from '../champions/shenKit';
+import { SHEN_W_RADIUS, SHEN_R_SOLO_CHANNEL_SECONDS, shenSoloRefugeRemaining, type ShenBlade } from '../champions/shenKit';
 import { drawShenSpiritBlade, sampleShenSpiritBlade, SHEN_SPIRIT_BLADE_SRC } from './shenSpiritBlade';
 import { prewarmKarmaQFireballs } from './karmaQVisual';
 import { drawKarmaRGroundEffect, prewarmKarmaRGroundEffect } from './karmaRGroundVisual';
@@ -586,6 +586,8 @@ export function drawPlayableIonianChampion(
     shenBasicEmpowered?: boolean;
     shenPreviewVariant?: 1|2;
     shenDomeTimer: number;
+    shenR?: {until:number;soloRoll?:number};
+    shenRBot?: {until:number;soloRoll?:number};
     shenBlade?: ShenBlade;
     shenWArming?: number;
     moveBoostTimer: number;
@@ -745,6 +747,10 @@ export function drawPlayableIonianChampion(
     const groundY=anchor.y+deckProjection+size*.31;
     drawShenRefuge(ctx,anchor.x,groundY,SHEN_W_RADIUS,allyState.shenDomeTimer,allyState.shenDomeTimer<=0,layer);
   }
+  if(ally==='shen'&&player.defeatTimer<=0){
+    const soloRemaining=shenSoloRefugeRemaining(allyState,time);
+    if(soloRemaining>0)drawShenRefuge(ctx,cx,floor,SHEN_W_RADIUS,soloRemaining,false,layer,SHEN_R_SOLO_CHANNEL_SECONDS);
+  }
   };
   drawRefugeLayer('back');
 
@@ -762,7 +768,7 @@ export function drawPlayableIonianChampion(
   ctx.save();
   if (player.defeatTimer > 0 && ally!=='shen') ctx.globalAlpha = Math.max(0.2, 1 - player.defeatTimer);
   // Do not filter every W orbit trail segment on guarded hits (costly on mobile Canvas).
-  if (player.hitFlashTimer > 0 && wOrbit === undefined) ctx.filter = 'brightness(1.55)';
+  if (player.hitFlashTimer > 0 && wOrbit === undefined && !(ally==='shen'&&active&&allyState.actionKind==='r')) ctx.filter = 'brightness(1.55)';
   const shenPose = ally === 'shen' ? selectShenPose({ ...player, vy: player.vy ?? 0 }, allyState,
     previewAnimation ? allyState.shenPreviewVariant??1 : shenSwingVariant(allyState,active&&allyState.actionKind==='basic',allyState.actionTimer)) : undefined;
   if (q) drawIreliaQPetals(ctx, q, time, size, effectDeckProjection);

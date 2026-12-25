@@ -726,7 +726,8 @@ export class YasuoGameEngine {
       champion==='zed'?{Q:4.2,W:9,E:5.5,R:16}:
       isPlayableIonianAlly(champion)?getAllyChampionCooldowns(champion,level):
       {Q:stats.maxCdQ,W:8.5,E:SWEEPING_BLADE.missCooldown,R:DUELIST_R_COOLDOWN};
-    p.maxCdQ=cds.Q; p.maxCdW=cds.W; p.maxCdE=cds.E; p.maxCdR=cds.R;
+    p.maxCdQ=cds.Q; p.maxCdW=cds.W; p.maxCdE=cds.E;
+    if(champion!=='shen'||restoreFull||p.cdR<=0)p.maxCdR=cds.R;
     if (restoreFull) {
       this.trialResourceFractions={};
       this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;
