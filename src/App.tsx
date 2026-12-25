@@ -16,7 +16,7 @@ import { soundFX } from './game/audio';
 import type { YasuoGameEngine } from './game/engine';
 import { loadAutoAttackOnFocus, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveMeleeTargeting, type AudioChannel } from './game/settings';
 import { loadSaveData } from './game/save';
-import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId, type ChampionKind } from './game/types';
+import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId } from './game/types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/worldData';
 
 import type { ChampionKind } from './game/types';

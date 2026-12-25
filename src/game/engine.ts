@@ -10,7 +10,6 @@ import {
   tickHextechTower,
 } from './systems/hextechTower';
 import type { HextechAugmentId } from './systems/hextechTowerTypes';
-import type { ChampionKind } from './types';
 import { exitBossRushRun, startBossRushRun, tickBossRush, type BossRushPack } from './systems/bossRush';
 import { createRuneState, getRuneAttackSpeedMultiplier, getRuneMoveSpeedMultiplier, saveKeystoneRune, tickRuneState, type KeystoneRuneId } from './systems/runeLoadout';
 import {tickBaseHealthRegen} from './systems/healthRegen';
