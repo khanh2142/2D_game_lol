@@ -147,7 +147,7 @@ export function isPlayableIonianAlly(champion: string): champion is PlayableIoni
 export const ALLY_CHAMPION_COOLDOWNS: Record<PlayableIonianAlly, Record<CombatSkill, number>> = {
   karma: { Q: 3.2, W: 6.5, E: 5.5, R: KARMA_R_COOLDOWN },
   shen: { Q: 4.2, W: 7.5, E: 6.5, R: 14 },
-  irelia: { Q: 3.8, W: IRELIA_W_COOLDOWN, E: 7.5, R: 14 },
+  irelia: { Q: 3.8, W: IRELIA_W_COOLDOWN, E: 7.5, R: 18 },
 };
 
 export interface AllySkillMeta {

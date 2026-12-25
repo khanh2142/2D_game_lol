@@ -3648,7 +3648,7 @@ test('Yone E initial 0.1s makes player and bot untargetable and immune, ending a
  });
 });
 
-test('Irelia E and R use the shared 7.5s and 14s cooldowns',()=>{withDevEngine((engine,s)=>{engine.selectDevUnit('irelia');assert.equal(s.player.maxCdE,7.5);assert.equal(s.player.maxCdR,14);});});
+test('Irelia E and R use the shared 7.5s and 18s cooldowns',()=>{withDevEngine((engine,s)=>{engine.selectDevUnit('irelia');assert.equal(s.player.maxCdE,7.5);assert.equal(s.player.maxCdR,18);});});
 
 test('Dev supports custom levels above 30 and keeps the level when changing champions or bots',()=>{
  withDevEngine((engine,s)=>{

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md).
 
+## 25/12/2026 · v0.2.6
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | Irelia R | Hồi chiêu Tiên Phong **14 → 18 giây**; người chơi, bot và đồng minh cùng dùng giá trị này. Giữ sát thương, hiệu ứng và mana. |
+
 ## 24/12/2026 · v0.2.6
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
