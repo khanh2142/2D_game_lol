@@ -166,7 +166,7 @@ export class DynamicBgmEngine {
 
   private effectiveGain(): number {
     if (this.muted) return 0;
-    return Math.max(0, Math.min(1, this.gameVolume * this.bgmVolume * 0.24));
+    return Math.max(0, Math.min(1, this.gameVolume * this.bgmVolume * 0.75));
   }
 
   private syncMasterGain(): void {
@@ -231,13 +231,13 @@ export class DynamicBgmEngine {
       const t = this.ctx.currentTime;
       const dur = stepMs / 1000;
       const noteFreq = cfg.notes[track.step % cfg.notes.length];
-      this.playTone(this.ctx, track, noteFreq, cfg.wave, t, dur * 0.85, 0.16);
+      this.playTone(this.ctx, track, noteFreq, cfg.wave, t, dur * 0.85, 0.38);
       if (track.step % 2 === 0) {
         const bassFreq = cfg.bass[Math.floor(track.step / 2) % cfg.bass.length];
-        this.playTone(this.ctx, track, bassFreq, cfg.bassWave, t, dur * 1.65, 0.11);
+        this.playTone(this.ctx, track, bassFreq, cfg.bassWave, t, dur * 1.65, 0.28);
       }
       if (cfg.pulsePercussion && track.step % 2 === 1) {
-        this.playTone(this.ctx, track, 68, 'sine', t, 0.08, 0.22);
+        this.playTone(this.ctx, track, 68, 'sine', t, 0.08, 0.42);
       }
       track.step += 1;
     };
