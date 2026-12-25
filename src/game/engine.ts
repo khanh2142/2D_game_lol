@@ -142,6 +142,8 @@ export class YasuoGameEngine {
   private rafId: number | null = null;
   private lastTimestamp = 0;
   private hudSyncTimer = 0;
+  /** Reusable card cannot refill mana by switching through resource-free forms. */
+  private trialResourceFractions:Partial<Record<'mana'|'energy'|'rage',number>>={};
   private readonly yasuoMoveAudio = createYasuoMoveAudio();
   private readonly yoneMoveAudio = createYoneMoveAudioState();
   private ionianMoveAudio = createIonianMoveAudio();
@@ -355,28 +357,35 @@ export class YasuoGameEngine {
 
   public startChampionTrial(champion: TrialChampion): { ok: boolean; message: string } {
     const s = this.state;
+    if(!s.dev.isDevMode&&s.save.currentRegion!=='ionia_village')return {ok:false,message:'Chỉ có thể dùng Thẻ Biến Đổi Champion tại Làng Ionia.'};
     if (s.dev.isDevMode || s.gameState !== 'PLAYING' || s.player.hp<=0 ||
-        bridgeCinematicLocked(s.bridgeAssist) || getBossTravelLockReason(s) || s.yone.spirit || s.save.campaignChampion ||
+        bridgeCinematicLocked(s.bridgeAssist) || getBossTravelLockReason(s) || s.yone.spirit ||
+        s.player.dashingTimer>0||s.player.ultTimer>0||s.yone.action||s.allyChampion.ireliaWHold!==undefined||
+        s.enemies.some(e=>!e.dead&&!e.isDummy&&e.hp>0&&e.aiState!=='patrol'&&Math.hypot(e.x-s.player.x,e.y-s.player.y)<240)||
         (s.save.trialCards??0)<=0 || !canSelectTrialChampion(s.save, champion)) {
       return {ok:false,message:'Không thể dùng thẻ cho tướng này lúc này.'};
     }
-    s.save.trialCards = 0;
+    s.save.trialCards = 1;
     s.save.championTransformGranted = true;
     s.save.expToNext = getExpToNext(s.save.level,true);
     s.trialRemaining = undefined;
     this.switchTrialForm(champion);
     s.persistSave();
-    s.showBanner('Đã biến đổi champion vĩnh viễn · EXP theo ngưỡng gốc.');
+    s.showBanner('Đã đổi champion · Thẻ vẫn còn · EXP theo ngưỡng gốc.');
     s.emitHud();
-    return {ok:true,message:'Đã đổi tướng vĩnh viễn.'};
+    return {ok:true,message:'Đã đổi tướng vĩnh viễn; thẻ dùng lại được.'};
   }
 
   private switchTrialForm(champion: TrialChampion): void {
     const s=this.state, p=s.player;
     // A change of form must not heal the player, clear crowd control, or reset active cooldowns.
     const hpRatio = p.hp / p.maxHp;
+    const oldResource=p.resource;
+    if(oldResource)this.trialResourceFractions[oldResource.kind]=Math.max(0,Math.min(1,oldResource.current/oldResource.max));
+    const manaMotion={manaPotionRegen:p.manaPotionRegen,manaPotionRegenMaxDuration:p.manaPotionRegenMaxDuration,
+      manaPotionRegenTickTimer:p.manaPotionRegenTickTimer};
     const motion = {vx:p.vx, cdQ:p.cdQ, cdW:p.cdW, cdE:p.cdE, cdR:p.cdR,
-      basicAttackCooldown:p.basicAttackCooldown, hpPotionCooldown:p.hpPotionCooldown,
+      basicAttackCooldown:p.basicAttackCooldown, passiveCd:p.passiveCd, manaPotionCooldown:p.manaPotionCooldown, hpPotionCooldown:p.hpPotionCooldown,
       hpPotionRegenTimer:p.hpPotionRegenTimer,hpPotionRegenMaxDuration:p.hpPotionRegenMaxDuration,
       hpPotionRegenTickTimer:p.hpPotionRegenTickTimer,invulnTimer:p.invulnTimer,dropThroughTimer:p.dropThroughTimer};
     const cc = {duelKnockup:s.duelKnockup,duelStunTimer:s.duelStunTimer,duelStunnedUntilLanding:s.duelStunnedUntilLanding};
@@ -388,6 +397,11 @@ export class YasuoGameEngine {
     s.save.campaignChampion=champion;
     soundFX.preloadChampionGameAudio(champion);
     this.recalcPlayerStats(false);
+    if(p.resource){
+      const fraction=this.trialResourceFractions[p.resource.kind];
+      if(fraction!==undefined)p.resource.current=Math.min(p.resource.max,p.resource.max*fraction);
+      if(oldResource?.kind==='mana'&&p.resource.kind==='mana')Object.assign(p,manaMotion);
+    }
     p.hp=hpRatio>0?Math.max(1,Math.round(hpRatio*p.maxHp)):0;
     s.rangedBasicTargetUid=undefined;
     this.cancelMeleeOrder();
@@ -714,6 +728,7 @@ export class YasuoGameEngine {
       {Q:stats.maxCdQ,W:8.5,E:SWEEPING_BLADE.missCooldown,R:DUELIST_R_COOLDOWN};
     p.maxCdQ=cds.Q; p.maxCdW=cds.W; p.maxCdE=cds.E; p.maxCdR=cds.R;
     if (restoreFull) {
+      this.trialResourceFractions={};
       this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;
       this.state.scytheProc=undefined;
       this.state.bootProc=undefined;

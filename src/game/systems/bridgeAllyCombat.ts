@@ -11,7 +11,7 @@ import { REGIONS, IRELIA_BOT_BASIC_CAST_REACH, IRELIA_BOT_BASIC_HIT_REACH, getCh
 import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from '../champions/ireliaSkillBalance';
 import { IRELIA_MARK_SECONDS, ireliaPassiveAttackBonus, ireliaPassiveAttackSpeedMultiplier, newIreliaPassiveCast, recordIreliaPassiveHit, tickIreliaPassive } from '../champions/ireliaPassive';
 import { IRELIA_W_COOLDOWN, ireliaWStrikeRatio } from '../champions/ireliaWBalance';
-import { IRELIA_E_CUT_DELAY_SECONDS, IRELIA_E_HALF_RANGE, endIreliaE, ireliaECutHits, placeIreliaE } from './ireliaE';
+import { IRELIA_E_CUT_DELAY_SECONDS, IRELIA_E_HALF_RANGE, endIreliaE, ireliaECutBlocked, ireliaECutHits, placeIreliaE } from './ireliaE';
 import { IRELIA_R_BLADE_LAYOUT, IRELIA_R_FLIGHT_SECONDS, IRELIA_R_FLIGHT_SPEED, newIreliaRVolleyVisual } from './ireliaRVisual';
 import { IRELIA_W_ORBIT_SECONDS } from './ireliaWOrbit';
 import { recordIreliaBasicVisual } from './ireliaBasicVisual';
@@ -132,7 +132,8 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
     if(id==='irelia'&&v.ireliaECutDelay!==undefined&&v.ireliaECut){
       v.ireliaECutDelay-=dt;
       if(v.ireliaECutDelay<=1e-8){v.ireliaECutDelay=undefined;v.ireliaECut.at=now;
-        if(ireliaECutHits(v.ireliaECut,boss)&&damage(ap*IRELIA_E_MAGIC_RATIO,'magic','E ĐÁNH DẤU')>0){brain.markedUntil=now+IRELIA_MARK_SECONDS;passive();}}
+        if(ireliaECutBlocked(v.ireliaECut,ctx.windWalls,true))v.ireliaECut=undefined;
+        else if(ireliaECutHits(v.ireliaECut,boss)&&damage(ap*IRELIA_E_MAGIC_RATIO,'magic','E ĐÁNH DẤU')>0){brain.markedUntil=now+IRELIA_MARK_SECONDS;passive();}}
     }
     if(id==='karma'&&brain.tether){
       const t=brain.tether;

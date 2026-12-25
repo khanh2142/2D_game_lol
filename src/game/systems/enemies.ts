@@ -1,4 +1,4 @@
-import {isRecordedCampaignDefeat} from './campaignDefeats';
+import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss,dariusPullOpportunity } from '../champions/dariusKit';
 import { recordCampaignChampions } from './championTrial';
 import { SHEN_Q_SLOW_MOVE_SCALE } from '../champions/shenKit';
@@ -15,7 +15,7 @@ import { updateChampionBot } from '../champions/championBotRunner';
 import type { EnemyEntity, EnemyKind } from '../types';
 import { ENEMY_TEMPLATES, REGIONS } from '../worldData';
 import { damagePlayer } from './combat';
-import { getCampaignEnemyStats, getEnemyOffense } from './encounterBalance';
+import { getCampaignEnemyStats, getEnemyOffense, getEnemyMoveSpeed, isCampaignBossKind, getCampaignBossSpawnStats } from './encounterBalance';
 import type { GameEngineContext } from './context';
 import { GRAVITY } from './physics';
 import { cancelAtakhanAttack, updateAtakhanCombat } from './atakhanCombat';
@@ -40,9 +40,13 @@ export function spawnEnemyFromTemplate(
   if(!ctx.dev.isDevMode&&!ctx.dev.practice&&isRecordedCampaignDefeat(ctx.save,ctx.save.currentRegion,spawnIndex,kind))return;
   const tmpl = ENEMY_TEMPLATES[kind];
   // Snapshot on spawn so enemies do not gain HP in the middle of a fight.
-  const stats = ctx.dev.isDevMode
+  const campaignBoss=!ctx.dev.isDevMode&&!ctx.dev.practice&&isCampaignBossKind(kind)&&
+    (isPermanentCampaignEnemy(ctx.save.currentRegion,spawnIndex,kind)||
+    (ctx.save.currentRegion==='ionia_bridge'&&spawnIndex===-1&&kind==='boss_azakana'));
+  const bossStats=campaignBoss&&isCampaignBossKind(kind)?getCampaignBossSpawnStats(ctx.save.currentRegion,kind,ctx.save.level,ctx.player.maxHp):undefined;
+  const stats = ctx.dev.isDevMode||ctx.dev.practice
     ? { hp: tmpl.hp, atk: tmpl.atk, magicPower: tmpl.magicPower, level: undefined }
-    : getCampaignEnemyStats(ctx.save.currentRegion, kind, ctx.save.level);
+    : bossStats??getCampaignEnemyStats(ctx.save.currentRegion, kind, ctx.save.level);
   const botLevel = stats.level ?? ctx.save.level;
   const left = x - tmpl.w / 2;
   const onGround = REGIONS[ctx.save.currentRegion].platforms.some(
@@ -74,6 +78,7 @@ export function spawnEnemyFromTemplate(
       : undefined,
     atk: stats.atk,
     magicPower: ('magicPower' in stats ? stats.magicPower : undefined),
+    ...(bossStats?{armor:bossStats.armor,magicResist:bossStats.magicResist,moveSpeed:bossStats.moveSpeed}:{}),
     expReward: tmpl.expReward,
     goldReward: tmpl.goldReward,
     patrolMinX,
@@ -207,7 +212,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       } else {
         e.aiState = 'chase';
         if (ravinePursuer) ravineChasing = updateRavinePursuit(ctx, e, dt);
-        if (!ravineChasing && !followingPlatformRoute) e.vx = groundedSpan && canStepInDirection(region,ex,e.y + e.h,e.w,e.facing,4) ? e.facing * tmpl.speed : 0;
+        if (!ravineChasing && !followingPlatformRoute) e.vx = groundedSpan && canStepInDirection(region,ex,e.y + e.h,e.w,e.facing,4) ? e.facing * getEnemyMoveSpeed(e) : 0;
       }
     } else if (ctx.dev.isDevMode && e.devPracticeMinion && !stunned) {
       e.vx = 0;
@@ -245,7 +250,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
           e.vx = 0;
         } else if (distToPlayer > tmpl.attackRange * 0.72) {
           const canAdvance = !groundedSpan || canStepInDirection(region, ex, e.y + e.h, e.w, e.facing, 4);
-          e.vx = canAdvance ? e.facing * tmpl.speed : 0;
+          e.vx = canAdvance ? e.facing * getEnemyMoveSpeed(e) : 0;
         } else {
           e.vx = 0;
         }
@@ -254,13 +259,13 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
         const patrolMax = groundedSpan ? Math.min(e.patrolMaxX, groundedSpan.maxCenter) : e.patrolMaxX;
         const safeMin = patrolMin <= patrolMax ? patrolMin : (groundedSpan ? groundedSpan.minCenter : e.patrolMinX);
         const safeMax = patrolMin <= patrolMax ? patrolMax : (groundedSpan ? groundedSpan.maxCenter : e.patrolMaxX);
-        if (e.vx === 0) e.vx = (e.facing || 1) * tmpl.speed * 0.55;
+        if (e.vx === 0) e.vx = (e.facing || 1) * getEnemyMoveSpeed(e) * 0.55;
         if (ex <= safeMin) {
           e.facing = 1;
-          e.vx = safeMin < safeMax ? tmpl.speed * 0.55 : 0;
+          e.vx = safeMin < safeMax ? getEnemyMoveSpeed(e) * 0.55 : 0;
         } else if (ex >= safeMax) {
           e.facing = -1;
-          e.vx = safeMin < safeMax ? -tmpl.speed * 0.55 : 0;
+          e.vx = safeMin < safeMax ? -getEnemyMoveSpeed(e) * 0.55 : 0;
         }
       }
     } else if (!e.bot && stunned) {

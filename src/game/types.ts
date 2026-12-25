@@ -241,6 +241,10 @@ export interface EnemyEntity {
   dummyHealth?: { hp: number; maxHp: number; recoveryTimer: number };
   atk: number;
   magicPower?: number;
+  /** Optional campaign boss-only spawn snapshots. */
+  armor?: number;
+  magicResist?: number;
+  moveSpeed?: number;
   expReward: number;
   goldReward: number;
   patrolMinX: number;

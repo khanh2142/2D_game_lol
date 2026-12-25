@@ -15,3 +15,4 @@ Các giá trị theo AD chính thức của boss khi spawn; không mô phỏng c
 ## 25/12/2026
 - 🟠 **Sửa lỗi:** Darius Campaign đã hạ không hồi sinh sau timer, đổi map hoặc tải save; thắng sớm vẫn tính nhiệm vụ, không thưởng lặp.
 - 🔵 **AI:** ưu tiên Q lưỡi rìu, đánh thường → W reset, lùi an toàn vào vành Q; E chỉ tung khi đường kéo và tầm hợp lệ; R dùng khi đủ stack/kết liễu, khóa mục tiêu từ lúc báo trước. Biết đi các bậc địa hình. Giữ nguyên sát thương, hồi chiêu, tầm và chỉ số.
+- 🟢 **Buff:** HP ≥3,5× max HP player lúc spawn, AD ×1,20 (sàn 9% HP player), giáp ×1,30 / kháng phép ×1,20 theo cấp, chạy ×1,05. Giữ bộ kỹ năng và thời gian báo chiêu.

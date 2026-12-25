@@ -1,3 +1,4 @@
+import type { WindWallEntity } from '../types';
 import { drawIreliaECutSprite, getIreliaECutImage, sampleIreliaETrace } from './ireliaECutVisual';
 import { drawIreliaBlades, ireliaBladeVerticalSpan } from './ireliaBlades';
 import {
@@ -65,6 +66,11 @@ export function ireliaECutHits(cut: IreliaECut, target: { x: number; y: number; 
     if (near > far) return false;
   }
   return true;
+}
+
+/** Both blades must connect. An opposing live Wind Wall intercepts the whole cut. */
+export function ireliaECutBlocked(cut: IreliaECut, walls: readonly WindWallEntity[], fromPlayer: boolean): WindWallEntity | undefined {
+  return walls.find(wall => wall.life > 0 && Boolean(wall.owner) === fromPlayer && ireliaECutHits(cut,wall));
 }
 
 function tightenEOrbit<T extends { x: number; y: number }>(pose: T): T {

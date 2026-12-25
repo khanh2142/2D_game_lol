@@ -10,7 +10,7 @@ import { canSpendResource, championSkillCost, spendResource } from '../systems/c
 import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from './ireliaSkillBalance';
 import { IRELIA_R_BLADE_LAYOUT, IRELIA_R_FLIGHT_SECONDS, IRELIA_R_FLIGHT_SPEED, newIreliaRVolleyVisual } from '../systems/ireliaRVisual';
 import { karmaWireBlocked } from '../systems/karmaWindWall';
-import { IRELIA_E_CUT_DELAY_SECONDS, IRELIA_E_HALF_RANGE, IRELIA_E_STUN_SECONDS, endIreliaE, ireliaECutHits, placeIreliaE } from '../systems/ireliaE';
+import { IRELIA_E_CUT_DELAY_SECONDS, IRELIA_E_HALF_RANGE, IRELIA_E_STUN_SECONDS, endIreliaE, ireliaECutBlocked, ireliaECutHits, placeIreliaE } from '../systems/ireliaE';
 import { IRELIA_MARK_SECONDS, ireliaPassiveAttackBonus, ireliaPassiveAttackSpeedMultiplier, newIreliaPassiveCast, recordIreliaPassiveHit, tickIreliaPassive } from './ireliaPassive';
 import { IRELIA_BOT_W_CHANNEL_SECONDS, IRELIA_W_COOLDOWN, ireliaWStrikeRatio } from './ireliaWBalance';
 import { IRELIA_W_ORBIT_SECONDS } from '../systems/ireliaWOrbit';
@@ -23,7 +23,7 @@ import type { ChampionBotState } from '../championBot';
 import { REGIONS, ENEMY_TEMPLATES, IRELIA_BOT_BASIC_CAST_REACH, IRELIA_BOT_BASIC_HIT_REACH, getChampionBasicAttackTime } from '../worldData';
 import type { EnemyEntity } from '../types';
 import type { GameEngineContext } from '../systems/context';
-import { damageDevBotPlayer, spawnBurst, spawnFloatingText } from '../systems/combat';
+import { damageDevBotPlayer, pushDevLog, spawnBurst, spawnFloatingText } from '../systems/combat';
 import { getWalkableSpanAt, canStepInDirection } from '../systems/terrainAwareness';
 import { getEnemyOffense } from '../systems/encounterBalance';
 import { RANGED_BASIC_TURN_RATE,KARMA_BOT_BASIC_BOLT_SPEED,KARMA_BOT_BASIC_BOLT_LIFETIME } from '../systems/rangedBasicTarget';
@@ -169,17 +169,26 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       v.ireliaECutDelay = undefined;
       const cut = v.ireliaECut;
       cut.at = ctx.time;
-      soundFX.playIonianCue('irelia', 'e', () => soundFX.playBlockProjectile(), 'bot');
-      if (ireliaECutHits(cut, p)) {
-        const dealt = damageDevBotPlayer(ctx,e,getEnemyOffense(e, 'magic') * IRELIA_E_MAGIC_RATIO,'skill',e.name+' · E','normal','magic',false,false,{champion:'irelia',impact:'eHit'});
-        if (dealt !== null) {
-          brain.marked = 3;
-          ctx.duelStunTimer = Math.max(ctx.duelStunTimer ?? 0, IRELIA_E_STUN_SECONDS*crowdControlScale(ctx.save.ioniaGear));
-          p.vx = 0;
-          p.dashingTimer = 0;
-          ctx.jumpBufferTimer = 0;
-          spawnFloatingText(ctx,b.x,p.y-18,'CHOÁNG!','#bfddff',.75,false,'status');
-          if (dealt > 0) recordIreliaPassiveHit(v,newIreliaPassiveCast(),true);
+      const wall = ireliaECutBlocked(cut,ctx.windWalls,false);
+      if (wall) {
+        v.ireliaECut = undefined;
+        if (!soundFX.playYasuoSfx('wBlock')) soundFX.playBlockProjectile();
+        spawnBurst(ctx,wall.x+wall.w/2,wall.y+wall.h/2,'#5eead4',10,140);
+        spawnFloatingText(ctx,wall.x+wall.w/2,wall.y-10,'CHẶN!','#5eead4',.85);
+        if (ctx.dev.isDevMode) pushDevLog(ctx,{sourceName:e.name+' · E',targetName:'Tường Gió (W)',direction:'incoming',sourceChampion:'irelia',targetChampion:'yasuo',damageKind:'magic',hpDamage:0,shieldAbsorbed:0,hitType:'skill',rawDamage:Math.round(getEnemyOffense(e,'magic') * IRELIA_E_MAGIC_RATIO),finalDamage:0,note:'Chặn bởi Tường Gió (W)'});
+      } else {
+        soundFX.playIonianCue('irelia', 'e', () => soundFX.playBlockProjectile(), 'bot');
+        if (ireliaECutHits(cut, p)) {
+          const dealt = damageDevBotPlayer(ctx,e,getEnemyOffense(e, 'magic') * IRELIA_E_MAGIC_RATIO,'skill',e.name+' · E','normal','magic',false,false,{champion:'irelia',impact:'eHit'});
+          if (dealt !== null) {
+            brain.marked = 3;
+            ctx.duelStunTimer = Math.max(ctx.duelStunTimer ?? 0, IRELIA_E_STUN_SECONDS*crowdControlScale(ctx.save.ioniaGear));
+            p.vx = 0;
+            p.dashingTimer = 0;
+            ctx.jumpBufferTimer = 0;
+            spawnFloatingText(ctx,b.x,p.y-18,'CHOÁNG!','#bfddff',.75,false,'status');
+            if (dealt > 0) recordIreliaPassiveHit(v,newIreliaPassiveCast(),true);
+          }
         }
       }
     }

@@ -1,3 +1,4 @@
+import {getEnemyMoveSpeed} from './encounterBalance';
 import { atakhanPhaseAt, bridgeArenaBounds } from './bridgeBossPhases';
 import { karmaWireBlocked } from './karmaWindWall';
 import { getEnemyOffense } from './encounterBalance';
@@ -309,7 +310,7 @@ export function updateAtakhanCombat(ctx: GameEngineContext, e: EnemyEntity, dt: 
     const wantsMove = Math.abs(dx) > (kind === 'cleave' ? 120 : 320);
     const canAdvance = wantsMove && canStepInDirection(region, e.x + e.w / 2, e.y + e.h, e.w, e.facing, 6);
     const speedScale = enraged ? 1.4 : 1.15;
-    e.vx = canAdvance ? e.facing * ENEMY_TEMPLATES[e.kind].speed * speedScale : 0;
+    e.vx = canAdvance ? e.facing * getEnemyMoveSpeed(e) * speedScale : 0;
   }
 }
 

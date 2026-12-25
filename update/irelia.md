@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **E Bước Nhảy Hoàn Vũ** | Tường Gió đối phương chặn đường nối hai dao, hủy nhát cắt và không gây sát thương, choáng, đánh dấu hoặc cộng nội tại. Giữ mana và hồi chiêu. |
 | 25/12/2026 | Bản vá | 🔴 **Nerf** | **R Thanh Kiếm Tiên Phong** | Hồi chiêu **14 → 18 giây**; áp dụng player, bot và đồng minh. Giữ sát thương, hiệu ứng và mana. |
 | 24/12/2026 | Bản vá | 🔴 **Nerf** | **Mana** | Hồi MP tự nhiên **10 → 0 MP/s** cho Irelia player/bot ở mọi chế độ. Giữ MP tối đa, chi phí kỹ năng, bình và hiệu ứng trang bị. |
 | 24/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Q Đâm Kiếm** | Q lao theo vector đến mục tiêu hợp lệ trong bán kính 300 px, kể cả phía trên/dưới hoặc chéo. Vệt lao và model xoay theo quỹ đạo; không xuyên vách/sàn rắn, chỉ nhận hit/reset nếu thực sự tiếp xúc. Giữ ưu tiên dấu, mana, damage, hồi chiêu và Q không mục tiêu như cũ; áp dụng cả bot. |

@@ -70,7 +70,7 @@ Ghép ưu tiên dùng nguyên liệu trong ba lô, sau đó trang bị đang đe
 
 | Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua&nbsp;&#8288;(vàng) | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
 | :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |
-| <img src="public/assets/items/champion-trial.png" width="40" alt="Thẻ Biến Đổi Champion"> | Thẻ Biến Đổi Champion | Đặc biệt / tiêu hao | Không bán | Không bán lại | Không | Thắng Atakhan | Một thẻ duy nhất. Đổi vĩnh viễn sang champion khác đang chơi được, EXP cần lên cấp trở lại mức gốc. Không thả hoặc hoàn lại. |
+| <img src="public/assets/items/champion-trial.png" width="40" alt="Thẻ Biến Đổi Champion"> | Thẻ Biến Đổi Champion | Đặc biệt / tái sử dụng | Không bán | Không bán lại | Không | Thắng Atakhan | Một thẻ duy nhất, dùng vô hạn. Đổi giữa 6 champion (kể cả Yasuo) tại Làng Ionia, ngoài giao chiến, giữ form đến lần đổi tiếp; EXP theo mức gốc từ lần đổi đầu. Không bán/thả, không hồi tài nguyên khi đổi. |
 
 *Save cũ đã qua Cầu Gió nhận tối đa một thẻ nếu chưa biến đổi. Không còn biến hình 90 giây.
 

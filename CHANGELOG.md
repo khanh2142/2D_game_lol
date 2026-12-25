@@ -10,6 +10,10 @@
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
 | :--- | :--- | :--- | :--- |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Irelia E gặp Tường Gió | Tường Gió đối phương chặn nhát cắt giữa hai dao; E không gây sát thương, choáng, dấu Đâm Xuyên hay cộng nội tại. Áp dụng player, bot và đồng minh. |
+| Hình ảnh & âm thanh | 🟠 **Sửa lỗi** | Icon nội tại Zed | Dùng biểu tượng Khinh Thường Kẻ Yếu chính thức từ Riot Data Dragon thay avatar; không đổi cơ chế, PNG 64×64, khoảng 6,5 kB. |
+| Cân bằng | 🟢 **Buff** | Boss Campaign | Máu theo HP tối đa player lúc spawn: Atakhan/Yone **×3**, Darius/Azir **×3,5**, Vệ Thần Ngân Hà **×4**, giữ sàn HP cũ. Giáp/KP **+20–30%** trên nền cấp boss; AD/AP tăng theo vai trò, tốc chạy **+5–8%**. Giữ tầm, thời gian báo chiêu, hồi chiêu; quái thường, Zed cốt truyện, Dev/Luyện tập không đổi. |
+| Cơ chế | 🟢 **Buff** | Thẻ Biến Đổi Champion | Thẻ thưởng Atakhan **dùng 1 lần → dùng vô hạn**, giữ đúng 1 thẻ trong túi. Chỉ đổi tại Làng Ionia, qua cả 6 tướng kể cả Yasuo; form giữ đến lần đổi tiếp. Cấp bù thẻ đã dùng cho save cũ. Không bán/thả, không hồi HP/MP hay xoá hồi chiêu khi đổi; EXP gốc từ lần đổi đầu. |
 | AI & bot | 🔵 **Cập nhật** | Darius | Ưu tiên lưỡi Q, đánh thường rồi W reset; lùi vào vành Q an toàn, E chỉ khi đường kéo hợp lệ, R khi đủ 5 dấu/đủ sát thương kết liễu (hoặc 4 dấu sắp hết). R khóa vị trí ngay khi cảnh báo; đi bậc chủ động. Giữ sát thương, hồi chiêu, tầm và chỉ số. |
 | Campaign & bản đồ | 🟠 **Sửa lỗi** | Boss/tướng Campaign | Atakhan, Yone, Darius, Azir và Vệ Thần Ngân Hà đã bị hạ thì không hồi sinh sau timer, đổi map hay tải save. Thắng sớm vẫn tính đúng nhiệm vụ; không thưởng trùng. Atakhan nếu thoát lúc kết thúc trận vẫn nhận thưởng đúng một lần; quái thường, Dev/Luyện tập và kịch bản Zed giữ nguyên. |
 | Giao diện | 🟠 **Sửa lỗi** | QA-32/33 | Banner nằm dưới HUD, tránh bảng Dev; nhãn cổng không bị cắt ở mép màn hình. Màn dọc giữ HUD/ba lô mobile khi dùng phím B. |

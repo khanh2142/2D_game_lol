@@ -7,7 +7,7 @@ import {IONIA_GEAR,getGearDescription,sanitizeDarkSealStacks,sanitizeMejaiStacks
 export function describeItem(id:BagItemId,hud:HudSnapshot):string {
   if(id==='hp')return `Hồi ${hud.hpPotionHealPercent}% HP tối đa trong 6 giây.`;
   if(id==='mp')return `Hồi ${sanitizeManaPotionPercent(hud.manaPotionHealPercent)}% MP tối đa trong ${MANA_POTION_SECONDS} giây. Chỉ tướng có Mana mới dùng được.`;
-  if(id==='trial')return 'Đổi vĩnh viễn sang champion đã chọn. Chỉ 1 thẻ từ Atakhan; bỏ ưu đãi giảm 10% EXP cần lên cấp. Không bán hoặc thả.';
+  if(id==='trial')return 'Đổi sang bất kỳ champion nào đang chơi được, vĩnh viễn cho đến lần đổi tiếp. Thẻ dùng vô hạn, chỉ 1 thẻ từ Atakhan; chỉ sử dụng tại Làng Ionia. Sau lần đầu bỏ ưu đãi giảm 10% EXP. Không bán hoặc thả.';
   return getGearDescription(id)+(id==='mejai'? ` · Vinh quang: ${sanitizeMejaiStacks(hud.mejaiStacks)}/25 (+${3*sanitizeMejaiStacks(hud.mejaiStacks)} SMPT)`:'')+(id==='doranHelmet'? ` · Chống chịu đang tích +${((hud.doranHelmetStacks??0)/2).toLocaleString('vi-VN')}/15 mỗi loại`:'')+(id==='darkSeal'? ` · Đã tích +${(sanitizeDarkSealStacks(hud.darkSealStacks)/2).toLocaleString('vi-VN')}/30 SMPT`:'');
 }
 

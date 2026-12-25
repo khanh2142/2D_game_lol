@@ -150,11 +150,16 @@ test('MP potion upgrade is stored separately from HP and old saves preserve thei
  writeSaveData(result);assert.equal(loadSaveData()?.manaPotionHealPercent,17,'new save never nerfs a second time');
 });
 
-test('existing bridge-cleared save receives only one transform card; selected form persists',()=>{
+test('existing bridge-cleared save receives one reusable transform card even if previously consumed; selected form persists',()=>{
  const old={...createInitialSave(),unlockedRegions:['wasteland_prologue','ionia_bridge','ionia_village'],bridgeAtakhanCleared:true,trialCards:3};
  storage.setItem(SAVE_KEY,JSON.stringify(old));
  const first=loadSaveData()!;assert.equal(first.trialCards,1);assert.equal(first.championTransformGranted,true);
  first.campaignChampion='zed';first.trialCards=0;first.expToNext=100;
  writeSaveData(first);const next=loadSaveData()!;
- assert.equal(next.campaignChampion,'zed');assert.equal(next.trialCards,0);assert.equal(next.expToNext,100);
+ assert.equal(next.campaignChampion,'zed');assert.equal(next.trialCards,1);assert.equal(next.expToNext,100);
+});
+
+test('returned Yasuo form persists with reusable card and original EXP cost',()=>{
+ const save=createInitialSave();Object.assign(save,{unlockedRegions:['wasteland_prologue','ionia_bridge','ionia_village'],bridgeAtakhanCleared:true,campaignChampion:'yasuo',championTransformGranted:true,trialCards:1});
+ writeSaveData(save);const loaded=loadSaveData()!;assert.equal(loaded.campaignChampion,'yasuo');assert.equal(loaded.trialCards,1);
 });

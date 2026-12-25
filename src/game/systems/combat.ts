@@ -104,6 +104,8 @@ export interface OutgoingDamageInput {
     currentHp?:number;
   };
   bypassShield?: boolean;
+  /** Explicit target resistances for snapshotted campaign bosses. */
+  targetResistance?: number;
 }
 
 export interface OutgoingDamageResult {
@@ -138,6 +140,7 @@ export function computeOutgoingDamage(input: OutgoingDamageInput): OutgoingDamag
     splitPhysicalMagic = false,
     randomValue,
     bot,
+    targetResistance,
     bypassShield = false,
   } = input;
 
@@ -146,11 +149,11 @@ export function computeOutgoingDamage(input: OutgoingDamageInput): OutgoingDamag
   const isCrit = kind !== 'true' && (forceCrit || (allowRandomCrit && hitType !== 'echo' && critRoll < critChance));
   let incoming = Math.round(rawDamage * (isCrit ? CRITICAL_DAMAGE_MULTIPLIER : 1) * (armorPenActive && kind !== 'true' ? 1.2 : 1));
 
-  if (bot && kind !== 'true') {
+  if ((bot || targetResistance!==undefined) && kind !== 'true') {
     // Mixed R keeps the same one-hit magic mitigation budget as the old R.
     const resistanceKind = splitPhysicalMagic ? 'magic' : kind;
-    const botResistance = computePlayerDefense(bot.level, resistanceKind, bot.champion)+(bot.gearDefense??0);
-    incoming = damageAfterResistance(incoming,botResistance);
+    const resistance = (targetResistance??(bot?computePlayerDefense(bot.level,resistanceKind,bot.champion):0))+(bot?.gearDefense??0);
+    incoming = damageAfterResistance(incoming,resistance);
   }
 
   if (bot?.champion === 'irelia' && bot.ireliaWHolding && !(hitType === 'echo' && bypassShield)) {
@@ -420,6 +423,7 @@ export function damageEnemy(
     attackerLevel: ctx.save.level,
     allowRandomCrit,
     splitPhysicalMagic,
+    targetResistance:splitPhysicalMagic||kind==='magic'?e.magicResist:e.armor,
     bot: e.bot ? { ...e.bot, shield:e.bot.shield+itemShield,maxHp: e.maxHp,currentHp:e.hp,gearDefense:botGearDefense(e,ctx.time,splitPhysicalMagic?'magic':kind==='crit'?'physical':kind),doranShield:botGearShield(e), ireliaWHolding: e.bot.ionian?.visual.ireliaWHold !== undefined &&
       !(e.airborneTimer > 0 || e.suspendedTimer > 0 || e.stunnedUntilLanding || (e.stunTimer ?? 0) > 0) } : undefined,
     bypassShield,

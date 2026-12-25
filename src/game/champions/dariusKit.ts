@@ -1,3 +1,4 @@
+import {getEnemyMoveSpeed} from '../systems/encounterBalance';
 /** Reusable boss kit; does not register Darius as a playable champion. */
 import type {EnemyEntity,RegionDef} from '../types';
 import type {GameEngineContext} from '../systems/context';
@@ -171,12 +172,12 @@ export function updateDariusBoss(ctx:GameEngineContext,e:EnemyEntity,dt:number){
   if(s.cooldowns.q<=0&&zone==='inner'&&Math.abs(dy)<=DARIUS.q.innerY){
    const away=-e.facing as 1|-1;
    if(span&&canStepInDirection(region,at.x,e.y+e.h,e.w,away,24)){
-    e.aiState='chase';e.vx=away*ENEMY_TEMPLATES[e.kind].speed;return;
+    e.aiState='chase';e.vx=away*getEnemyMoveSpeed(e);return;
    }
    beginDariusMove(ctx,e,'q');return;
   }
   e.aiState='chase';
   const advance=Math.abs(dx)>75&&(!span||canStepInDirection(region,at.x,e.y+e.h,e.w,e.facing,4));
-  e.vx=advance?e.facing*ENEMY_TEMPLATES[e.kind].speed:0;
+  e.vx=advance?e.facing*getEnemyMoveSpeed(e):0;
  }else{e.aiState='patrol';e.vx=0;}
 }

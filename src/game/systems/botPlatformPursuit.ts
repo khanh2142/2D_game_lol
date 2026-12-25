@@ -1,3 +1,4 @@
+import {getEnemyMoveSpeed} from './encounterBalance';
 import {botMoveSpeed,botJumpSpeedScale} from './devBotGear';
 import type { EnemyEntity } from '../types';
 import { ENEMY_TEMPLATES, REGIONS } from '../worldData';
@@ -206,6 +207,6 @@ export function updateFallbackBossDescent(ctx: GameEngineContext, enemy: EnemyEn
   // Don't reverse immediately at the edge: otherwise collision can put the
   // boss right back on the platform before its feet have cleared the surface.
   enemy.facing = enemy.devDrop.direction;
-  enemy.vx = enemy.facing * ENEMY_TEMPLATES[enemy.kind].speed;
+  enemy.vx = enemy.facing * getEnemyMoveSpeed(enemy);
   return true;
 }

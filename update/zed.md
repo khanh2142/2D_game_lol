@@ -2,6 +2,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Icon nội tại** | Thay avatar bằng icon Khinh Thường Kẻ Yếu chính thức từ Riot Data Dragon 16.24.1 (ZedP.png); giữ nguyên cơ chế. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Asset Zed** | Dọn file nguồn thừa khỏi public, giảm 50,20 MB; giữ sprite runtime nguyên vẹn, đổi icon nội tại sang avatar nhẹ. |
 | 24/12/2026 | Bản vá | 🔴 Nerf | Bot Dev / Luyện tập | Q có 0,2 giây lấy đà, hướng khóa lúc bắt đầu; bị khống chế sẽ hủy. Phi tiêu đầu giữ 100% và phi tiêu trúng sau còn **60%**. E chí mạng theo xác suất thường; miễn sát thương R **0,65 → 0,4 giây**. Không đổi người chơi, Campaign, W, hồi chiêu và dấu R. |
 | 24/12/2026 | Bản vá | 🔵 Cập nhật | AI Zed và self-play | Bot biết tạo/đổi bóng W, Q từ các nguồn, E không nhân damage khi bóng chồng, R ghi sát thương HP và nổ một lần; thêm bộ điều khiển Zed vào huấn luyện. Không đổi công thức sát thương player. |

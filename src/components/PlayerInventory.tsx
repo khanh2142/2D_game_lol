@@ -205,10 +205,10 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
       </div>
       {mobileSlotCount>32&&<div className="mt-1 flex justify-end gap-1 md:hidden"><button type="button" aria-label="Cuộn đồ lên" className="min-h-8 min-w-10 rounded border border-slate-700 text-slate-200" onClick={()=>bagScrollRef.current?.scrollBy({top:-150,behavior:'smooth'})}>▲</button><button type="button" aria-label="Cuộn đồ xuống" className="min-h-8 min-w-10 rounded border border-slate-700 text-slate-200" onClick={()=>bagScrollRef.current?.scrollBy({top:150,behavior:'smooth'})}>▼</button></div>}
       <div data-mobile-item-detail="" className={`${selected?'mt-1.5 flex h-[68px] items-stretch gap-2 rounded border border-slate-700 bg-[#0d1524] p-1.5':'hidden'} md:hidden`}>
-        {selected?<><div className="min-w-0 flex-1 overflow-y-auto overscroll-contain text-[10px] leading-snug text-slate-300"><p className="font-semibold text-[11px] text-amber-200">{BAG_ITEM_LABELS[selected]} {selection?.source==='equip'&&<span className="text-teal-300">· Đang mang</span>}</p><ItemDescription description={description(selected)}/>{itemLevelLabel(selected)&&<p className="text-slate-400">{itemLevelLabel(selected)}</p>}<p className="text-amber-300">{sellPrice(selected)}</p></div><button type="button" data-mobile-item-action="" className="self-center min-h-10 shrink-0 rounded border border-teal-500 bg-teal-950/60 px-2 text-[11px] font-semibold text-teal-200 disabled:opacity-40" disabled={selected==='mp'&&hud.resource?.kind!=='mana'} onClick={()=>isGear(selected)?perform(selected,selection?.source==='equip'?'unequip':'equip'):selected==='trial'?setTrialPicker(true):perform(selected,'use')}>{isGear(selected)?selection?.source==='equip'?'Gỡ':'Trang bị':'Sử dụng'}</button></>:null}
+        {selected?<><div className="min-w-0 flex-1 overflow-y-auto overscroll-contain text-[10px] leading-snug text-slate-300"><p className="font-semibold text-[11px] text-amber-200">{BAG_ITEM_LABELS[selected]} {selection?.source==='equip'&&<span className="text-teal-300">· Đang mang</span>}</p><ItemDescription description={description(selected)}/>{itemLevelLabel(selected)&&<p className="text-slate-400">{itemLevelLabel(selected)}</p>}<p className="text-amber-300">{sellPrice(selected)}</p></div><button type="button" data-mobile-item-action="" className="self-center min-h-10 shrink-0 rounded border border-teal-500 bg-teal-950/60 px-2 text-[11px] font-semibold text-teal-200 disabled:opacity-40" disabled={(selected==='mp'&&hud.resource?.kind!=='mana')||(selected==='trial'&&(hud.isDevMode||hud.regionId!=='ionia_village'))} title={selected==='trial'&&hud.regionId!=='ionia_village'?'Chỉ sử dụng tại Làng Ionia':undefined} onClick={()=>isGear(selected)?perform(selected,selection?.source==='equip'?'unequip':'equip'):selected==='trial'?setTrialPicker(true):perform(selected,'use')}>{isGear(selected)?selection?.source==='equip'?'Gỡ':'Trang bị':'Sử dụng'}</button></>:null}
       </div>
       <div className="relative mt-1.5 flex h-9 items-center justify-between gap-1 text-xs md:mt-2 md:h-8" role="group" aria-label="Trang ba lô">
-        {selected&&!isGear(selected)?<button type="button" className="hidden md:block h-8 shrink-0 rounded border border-teal-600 px-2 text-[11px] font-semibold text-teal-200" disabled={selected==='mp'&&hud.resource?.kind!=='mana'} onClick={()=>selected==='trial'?setTrialPicker(true):perform(selected,'use')}>Sử dụng</button>:<span className="text-slate-400">64 ô / trang</span>}
+        {selected&&!isGear(selected)?<button type="button" className="hidden md:block h-8 shrink-0 rounded border border-teal-600 px-2 text-[11px] font-semibold text-teal-200" disabled={(selected==='mp'&&hud.resource?.kind!=='mana')||(selected==='trial'&&(hud.isDevMode||hud.regionId!=='ionia_village'))} title={selected==='trial'&&hud.regionId!=='ionia_village'?'Chỉ sử dụng tại Làng Ionia':undefined} onClick={()=>selected==='trial'?setTrialPicker(true):perform(selected,'use')}>Sử dụng</button>:<span className="text-slate-400">64 ô / trang</span>}
         {feedback&&<p role="status" data-bag-feedback="" className="pointer-events-none absolute bottom-full left-0 z-10 mb-1 max-w-full rounded bg-slate-950/95 px-2 py-1 text-[11px] text-teal-200 shadow-md">{feedback}</p>}
         <div className="flex gap-1">
           {Array.from({length:pageCount},(_,i)=><button type="button" key={i} data-bag-page={i+1} aria-label={`Trang ${i+1}`} aria-pressed={activePage===i}
@@ -245,17 +245,17 @@ export function TrialChampionDialog({hud,onCancel,onConfirm}:{hud:HudSnapshot;on
       <h3 className="font-display text-base font-bold text-amber-200">Chọn champion vĩnh viễn</h3>
       <button type="button" className={button} onClick={onCancel} aria-label="Đóng chọn tướng">×</button>
     </div>
-    <p className="mb-2 text-xs text-slate-300">Đổi tướng một lần, vĩnh viễn. EXP cần lên cấp trở lại mức gốc (cao hơn 11,1% so với Yasuo). Chỉ trừ thẻ khi xác nhận.</p>
+    <p className="mb-2 text-xs text-slate-300">Đổi tướng vĩnh viễn, thẻ không bị tiêu hao. Chỉ đổi được tại Làng Ionia, khi không giao chiến. Sau lần đổi đầu, EXP cần lên cấp theo mức gốc (cao hơn 11,1% so với Yasuo ban đầu).</p>
     {<div className="grid grid-cols-3 gap-2">
       {champions.map(champion=><button type="button" key={champion} onClick={()=>setChoice(champion)}
-        aria-pressed={choice===champion} className={button+(choice===champion?' border-amber-300 bg-amber-950':'')}>
-        <img src={CHAMPION_PORTRAITS[champion]} alt="" className="mx-auto mb-1 size-10 rounded object-cover"/>{CHAMPION_NAMES[champion]}
+        disabled={champion===hud.champion} aria-pressed={choice===champion} className={button+(choice===champion?' border-amber-300 bg-amber-950':'')}>
+        <img src={CHAMPION_PORTRAITS[champion]} alt="" className="mx-auto mb-1 size-10 rounded object-cover"/>{CHAMPION_NAMES[champion]}{champion===hud.champion&&<span className="block text-[10px] text-teal-300">Đang chơi</span>}
       </button>)}
     </div>}
     {feedback&&<p role="status" className="mt-2 text-xs text-rose-200">{feedback}</p>}
     <div className="mt-4 flex justify-end gap-2">
       <button type="button" className={button} onClick={onCancel}>Hủy</button>
-      <button type="button" className={button+' border-amber-300 bg-amber-900/60'} disabled={!choice||!champions.includes(choice)||!(hud.trialCards??0)||hud.isDevMode}
+      <button type="button" className={button+' border-amber-300 bg-amber-900/60'} disabled={!choice||choice===hud.champion||!champions.includes(choice)||!(hud.trialCards??0)||hud.isDevMode||hud.regionId!=='ionia_village'}
         onClick={()=>{if(choice){const result=onConfirm(choice);if(!result.ok)setFeedback(result.message);}}}>Xác nhận biến đổi</button>
     </div>
   </dialog>;

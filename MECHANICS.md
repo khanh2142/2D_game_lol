@@ -16,7 +16,7 @@
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Chí mạng"> | Tỉ lệ chí mạng | 5% | +0,25 điểm % | Tối đa 100%. |
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Sát thương chí mạng"> | Hệ số chí mạng | 130% | — | Đòn hợp lệ gây 1,3 lần sát thương gốc. |
 | <img src="public/assets/stat-icons/lifesteal.png" width="28" alt="Hút máu toàn phần"> | Hút máu toàn phần | 0% | — | Tăng từ trang bị; quy tắc ở mục 3. |
-| <img src="public/assets/stat-icons/level.svg" width="28" alt="Cấp độ"> | EXP cần lên cấp đầu | 90 | Theo công thức | Cấp 1–10 giữ đường cong gốc (100, ngưỡng sau = làm tròn(ngưỡng gốc trước × 1,38 + 40)); từ cấp 11 ngưỡng gốc = 3.624 × (cấp/10)². Yasuo dùng 90%, tướng biến đổi dùng 100%, làm tròn một lần. |
+| <img src="public/assets/stat-icons/level.svg" width="28" alt="Cấp độ"> | EXP cần lên cấp đầu | 90 | Theo công thức | Cấp 1–10 giữ đường cong gốc (100, ngưỡng sau = làm tròn(ngưỡng gốc trước × 1,38 + 40)); từ cấp 11 ngưỡng gốc = 3.624 × (cấp/10)². Yasuo ban đầu dùng 90%, sau lần dùng thẻ đầu tiên luôn dùng 100% kể cả đổi lại Yasuo, làm tròn một lần. |
 
 Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nhân vật, nội tại, hiệu ứng trong trận hoặc trang bị. Giá trị tăng theo cấp tính từ cấp 1: `giá trị cấp 1 + (cấp − 1) × tăng trưởng`.
 
@@ -110,7 +110,9 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Cách lấy lại vàng | Nhặt túi vàng đã rơi ở vị trí an toàn. Chết tiếp thay túi vàng cũ. |
 | Hồi sinh | Theo điểm hồi sinh và luật thử lại của từng vùng, không mặc định xóa cấp. |
 | Lưu game | Lưu cục bộ trên trình duyệt; không đồng bộ tài khoản. Chơi mới khi đang có save cần xác nhận. |
+| Biến đổi champion | Thắng trận Atakhan nhận đúng một thẻ sử dụng vô hạn; chọn lại tướng chỉ ở Làng Ionia, ngoài giao chiến, form giữ vĩnh viễn đến lần đổi tiếp, không tiêu thẻ. Giữ HP/MP tương đối, hồi chiêu và tiến độ; đổi qua tướng không có mana không làm đầy lại MP. Dev/Luyện tập không dùng thẻ. |
 | Hồi sinh địch Campaign | Boss/tướng địch chính thức theo vị trí spawn đã hạ được lưu vĩnh viễn, không xuất hiện khi chờ, đi lại hoặc tải save; không lặp phần thưởng. Quái thường hồi sinh theo nhịp map. Trận kịch bản dùng điều kiện kết thúc riêng, Dev/Luyện tập vẫn đấu lại. |
+| Sức mạnh boss | HP boss thật có sàn theo cấp và HP tối đa player lúc spawn (**×3–4**), chỉ snapshot một lần cho trận. Giáp/KP +20–30% so với nền theo cấp; công vật lý/phép theo vai trò (sàn tỉ lệ HP player), tốc chạy +5–8%. Sát thương chuẩn bỏ qua phòng thủ; không đổi đơn vị thường, Dev hoặc Luyện tập. |
 | Dev Mode | Môi trường thử riêng; mặc định Lv30, chỉnh 1–9.999. Có chế độ thử bất tử, bỏ hồi chiêu và thay đổi tốc thời gian. Bot Dev mặc trang bị phù hợp theo cấp, dùng nội tại thật và tự uống bình khi cần; reset trận nạp lại kho bình cho hai bên. Không chuyển thành quả Dev vào Campaign. |
 | Dữ liệu | Không thu hành vi người chơi; dữ liệu tập luyện tạo offline. |
 

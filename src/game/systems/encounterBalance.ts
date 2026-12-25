@@ -110,3 +110,38 @@ export function getCampaignEnemyStats(region: RegionId, kind: EnemyKind, playerL
     ...(base.magicPower !== undefined ? { magicPower: Math.round((base.magicPower+offenseGain)*power.offense) } : {}),
   };
 }
+
+/** Snapshot additional campaign boss strength at a real authored encounter.
+ * Roles use the authored stat floor, then a proportional floor based on
+ * the player's equipped max HP. The bridge's previous 1.25x assist-fight
+ * bonus is included here exactly once. */
+export const CAMPAIGN_BOSS_ROLES = {
+  boss_azakana:{health:3,armor:1.20,magicResist:1.20,ad:1.05,ap:0,adHp:.075,apHp:0,speed:1.05},
+  boss_yone:{health:3,armor:1.20,magicResist:1.20,ad:1.25,ap:1.15,adHp:.09,apHp:.075,speed:1.07},
+  boss_darius:{health:3.5,armor:1.30,magicResist:1.20,ad:1.20,ap:0,adHp:.09,apHp:0,speed:1.05},
+  boss_azir:{health:3.5,armor:1.20,magicResist:1.30,ad:1.05,ap:1.25,adHp:.06,apHp:.10,speed:1.08},
+  boss_targon_guardian:{health:4,armor:1.30,magicResist:1.30,ad:1.18,ap:1.18,adHp:.085,apHp:.085,speed:1.05},
+} as const;
+type CampaignBossKind=keyof typeof CAMPAIGN_BOSS_ROLES;
+export function getCampaignBossSpawnStats(region:RegionId,kind:CampaignBossKind,playerLevel:number,playerMaxHp:number){
+  const old=getCampaignEnemyStats(region,kind,playerLevel), role=CAMPAIGN_BOSS_ROLES[kind], level=old.level!;
+  const hp=Number.isFinite(playerMaxHp)?Math.max(0,playerMaxHp):0;
+  const bridge=kind==='boss_azakana'&&region==='ionia_bridge';
+  const oldHp=bridge?Math.round(old.hp*1.25):old.hp;
+  const oldAd=bridge?Math.max(old.atk,92):old.atk;
+  const oldAp=('magicPower' in old?old.magicPower:undefined)??(kind==='boss_yone'?CHAMPION_BASE_STATS.magicPower+(level-1)*CHAMPION_BASE_STATS.magicPowerPerLevel:undefined);
+  return {
+    level,hp:Math.max(oldHp,Math.round(hp*role.health)),
+    atk:Math.round(Math.max(oldAd*role.ad,hp*role.adHp)),
+    magicPower:role.ap>0?Math.round(Math.max((oldAp??old.atk)*role.ap,hp*role.apHp)):oldAp,
+    armor:Math.round((CHAMPION_BASE_STATS.armor+(level-1)*CHAMPION_BASE_STATS.armorPerLevel)*role.armor),
+    magicResist:Math.round((CHAMPION_BASE_STATS.magicResist+(level-1)*CHAMPION_BASE_STATS.magicResistPerLevel)*role.magicResist),
+    moveSpeed:ENEMY_TEMPLATES[kind].speed*role.speed,
+  };
+}
+export function isCampaignBossKind(kind:EnemyKind):kind is CampaignBossKind{
+  return Object.hasOwn(CAMPAIGN_BOSS_ROLES,kind);
+}
+export function getEnemyMoveSpeed(e:Pick<EnemyEntity,'kind'|'moveSpeed'>):number{
+  return e.moveSpeed??ENEMY_TEMPLATES[e.kind].speed;
+}

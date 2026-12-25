@@ -3485,7 +3485,7 @@ test('Champion transformation picker includes every playable alternate, confirma
  const mod=TRIAL_TEST_DIALOG;
  const html=renderToStaticMarkup(createElement(mod,{hud,onCancel(){},onConfirm(){return {ok:true,message:''};}}));
  assert.match(html,/<dialog[^>]+aria-modal="true"[^>]+aria-label="Chọn champion biến đổi"/);
- for(const name of ['Karma','Shen','Irelia','Yone','Zed'])assert.match(html,new RegExp(name));
+ for(const name of ['Yasuo','Karma','Shen','Irelia','Yone','Zed'])assert.match(html,new RegExp(name));
  assert.match(html,/disabled="">Xác nhận biến đổi/);
  assert.match(html,/vĩnh viễn/);assert.match(html,/11,1%/);
  const source=readFileSync('src/components/PlayerInventory.tsx','utf8');
@@ -3700,3 +3700,38 @@ for(const [kind,hz,dir] of [['irelia_bot',60,1],['irelia_bot',25,-1],['yasuo_bot
     assert.ok(landed,`bot stayed at ${e.x+e.w/2}, ${e.y+e.h}`);
   }));
 }
+
+test('Irelia E crossing enemy Wind Wall is canceled before dealing damage, stun, mark or passive',()=>withDevEngine((_engine,s)=>{
+  selectDevUnit(s,'irelia');
+  const p=s.player,e=s.enemies[0],v=s.allyChampion;
+  Object.assign(e,{x:p.x+30,y:p.y,hp:10000,stunTimer:0,ireliaMarkTimer:0});
+  p.facing=1;
+  tryCastAllyChampionSkill(s,'E');p.facing=-1;
+  tryCastAllyChampionSkill(s,'E');
+  const cut=v.ireliaECut;
+  s.windWalls=[{x:p.x+70,y:cut.y1-60,w:24,h:120,life:1,maxLife:1,facing:-1,owner:e}];
+  updateAllyChampionCombat(s,.1);
+  assert.equal(e.hp,10000);assert.equal(e.stunTimer,0);assert.equal(e.ireliaMarkTimer,0);
+  assert.equal(v.ireliaPassiveStacks,0);assert.equal(v.ireliaECut,undefined);
+  assert.equal(p.cdE,7.5);
+  assert.ok(s.dev.damageLogs.some((l:any)=>l.targetName==='Tường Gió (W)'&&l.hpDamage===0));
+}));
+
+test('Irelia bot E crossing player Wind Wall is blocked; expired or allied wall does not block',()=>{
+  for(const kind of ['enemy','expired','friendly','off-line']) withDevEngine((engine,s)=>{
+    engine.selectDevUnit('irelia_bot');s.dev.panelOpen=false;s.dev.enemyAiActive=true;
+    const p=s.player,e=s.enemies[0],bot=e.bot;
+    Object.assign(e,{x:p.x-95,y:p.y+p.h-e.h,onGround:true});
+    p.invulnTimer=0;s.duelStunTimer=0;p.passiveCd=99;
+    Object.assign(bot.cooldowns,{q:3,w:3,e:0,r:3,basic:3});
+    bot.thinkDelay=0;updateIonianBot(s,e,bot,'irelia',.01);updateIonianBot(s,e,bot,'irelia',.32);
+    const v=bot.ionian.visual,cut=v.ireliaECut;assert.ok(cut);
+    const hp=p.hp;
+    s.windWalls=[{x:(cut.x1+cut.x2)/2-12,y:kind==='off-line'?cut.y1-400:cut.y1-60,w:24,h:120,life:kind==='expired'?0:1,maxLife:1,facing:1,owner:kind==='friendly'?e:undefined}];
+    updateIonianBot(s,e,bot,'irelia',.1);
+    if(kind==='enemy'){
+      assert.equal(p.hp,hp);assert.equal(s.duelStunTimer,0);assert.equal(bot.ionian.marked,0);
+      assert.equal(v.ireliaPassiveStacks,0);assert.equal(v.ireliaECut,undefined);
+    } else {assert.ok(p.hp<hp,kind);assert.equal(s.duelStunTimer,1,kind);}
+  });
+});

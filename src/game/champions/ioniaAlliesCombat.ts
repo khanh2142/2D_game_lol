@@ -9,7 +9,7 @@ import { canSpendResource, championSkillCost, spendResource } from '../systems/c
 import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from './ireliaSkillBalance';
 import { IRELIA_R_BLADE_LAYOUT, IRELIA_R_FLIGHT_SECONDS, IRELIA_R_FLIGHT_SPEED, IRELIA_R_PLAYER_WINDUP, newIreliaRVolleyVisual } from '../systems/ireliaRVisual';
 import { karmaWireBlocked } from '../systems/karmaWindWall';
-import { IRELIA_E_CUT_DELAY_SECONDS, IRELIA_E_STUN_SECONDS, endIreliaE, ireliaECutHits, ireliaELineBounds, placeIreliaE, type IreliaECut, type IreliaEPlacement } from '../systems/ireliaE';
+import { IRELIA_E_CUT_DELAY_SECONDS, IRELIA_E_STUN_SECONDS, endIreliaE, ireliaECutBlocked, ireliaECutHits, ireliaELineBounds, placeIreliaE, type IreliaECut, type IreliaEPlacement } from '../systems/ireliaE';
 import { IRELIA_MARK_SECONDS, ireliaPassiveAttackBonus, ireliaPassiveAttackSpeedMultiplier, newIreliaPassiveCast, tickIreliaPassive, type IreliaPassiveCast } from './ireliaPassive';
 import { IRELIA_W_COOLDOWN, IRELIA_W_MAX_HOLD, ireliaWStrikeRatio } from './ireliaWBalance';
 import type { IreliaWFinish } from '../systems/ireliaWFinish';
@@ -32,6 +32,7 @@ import {
   combatTargetMaxHp,
   damageEnemy,
   getChampionCritChance,
+  pushDevLog,
   knockupEnemy,
   spawnBurst,
   spawnFloatingText,
@@ -197,7 +198,7 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
     skills: [
       { key: 'Q', name: 'Đâm Kiếm', label: 'Đâm Kiếm', icon: IRELIA_ICONS.q, detail: `Lao nhanh tới mục tiêu, gây sát thương vật lý. Kết liễu hồi ${Math.round(IRELIA_Q_KILL_HEAL_RATIO * 100)}% sát thương Q sau giảm trừ, tối đa ${IRELIA_Q_KILL_HEAL_CAP} máu. Trúng mục tiêu có dấu Đâm Xuyên thì tiêu dấu và đặt lại Q. Hạ gục cũng đặt lại Q; mục tiêu không dấu sống sót hoặc lao hụt vẫn tính hồi chiêu.` },
       { key: 'W', name: 'Vũ Điệu Thách Thức', label: 'Thách Thức', icon: IRELIA_ICONS.w, detail: 'Giữ tối đa 2,75 giây. Khi gồng giảm 80% sát thương vật lý và phép, 40% sát thương chuẩn; không tạo khiên. Nhát chém tăng từ 55% đến 135% Công theo thời gian giữ. Hồi 10 giây sau khi W kết thúc.' },
-      { key: 'E', name: 'Bước Nhảy Hoàn Vũ', label: 'Hoàn Vũ', icon: IRELIA_ICONS.e, detail: 'Dao đầu đặt cách 200 px theo hướng đang nhìn, dao hai cách 170 px theo hướng lúc kích hoạt. Dao hai tự đặt sau 2 giây nếu không bấm lại. Đường nối hai dao gây sát thương phép, choáng 1 giây và đặt dấu Đâm Xuyên riêng lên từng mục tiêu trúng.' },
+      { key: 'E', name: 'Bước Nhảy Hoàn Vũ', label: 'Hoàn Vũ', icon: IRELIA_ICONS.e, detail: 'Dao đầu đặt cách 200 px theo hướng đang nhìn, dao hai cách 170 px theo hướng lúc kích hoạt. Dao hai tự đặt sau 2 giây nếu không bấm lại. Đường nối hai dao gây sát thương phép, choáng 1 giây và đặt dấu Đâm Xuyên riêng lên từng mục tiêu trúng. Nếu đường nối bị Tường Gió đối phương chặn, nhát cắt bị hủy.' },
       { key: 'R', name: 'Thanh Kiếm Tiên Phong', label: 'Tiên Phong', icon: IRELIA_ICONS.r, detail: 'Phóng 4 lưỡi kiếm cùng hướng, gây sát thương phép và đặt dấu Đâm Xuyên lên mục tiêu đầu tiên trúng. Mục tiêu bị làm chậm 90% trong 0,5 giây; địch trong tường kiếm chữ U bị làm chậm 50%. Tường tồn tại 2 giây; hai mức không cộng dồn.' },
     ],
   },
@@ -913,8 +914,19 @@ function tickIreliaECut(ctx: GameEngineContext, dt: number): void {
   if (state.ireliaECutDelay > 1e-8) return;
   state.ireliaECutDelay = undefined;
   cut.at = ctx.time;
-  const {left,right,top,bottom} = ireliaELineBounds(cut);
   const {magicPower} = computeChampionStats(ctx.save.level,'irelia',ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
+  const wall = ireliaECutBlocked(cut,ctx.windWalls,true);
+  if (wall) {
+    state.ireliaECut = undefined;
+    if (!soundFX.playYasuoSfx('wBlock')) soundFX.playBlockProjectile();
+    spawnBurst(ctx,wall.x+wall.w/2,wall.y+wall.h/2,'#5eead4',10,140);
+    spawnFloatingText(ctx,wall.x+wall.w/2,wall.y-10,'CHẶN!','#5eead4',.85);
+    if (ctx.dev.isDevMode) pushDevLog(ctx,{sourceName:'Irelia · E',targetName:'Tường Gió (W)',direction:'outgoing',sourceChampion:'irelia',targetChampion:'yasuo',damageKind:'magic',hpDamage:0,shieldAbsorbed:0,hitType:'skill',rawDamage:Math.round(magicPower * IRELIA_E_MAGIC_RATIO),finalDamage:0,note:'Chặn bởi Tường Gió (W)'});
+    ctx.emitHud();
+    return;
+  }
+  const {left,right,top,bottom} = ireliaELineBounds(cut);
+
   soundFX.playIonianCue('irelia','e',()=>soundFX.playBlockProjectile());
   hitEnemiesInBox(ctx,left,right,top,bottom,magicPower * IRELIA_E_MAGIC_RATIO,
     'E Bước Nhảy Hoàn Vũ','magic','skill',

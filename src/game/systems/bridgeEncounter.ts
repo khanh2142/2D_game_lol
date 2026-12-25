@@ -321,8 +321,8 @@ export function updateBridgeEncounter(ctx: GameEngineContext, dt = 0) {
   if (!fight && bridgeWaveRemaining(ctx.save) === 0 && px >= BRIDGE_FIGHT_X && ctx.save.level >= 3 && p.y + p.h > floor - 172) {
     spawnEnemyFromTemplate(ctx, -1, ATAKHAN_LEGACY_KIND, 1540 + WIND_BRIDGE_EAST_SHIFT, floor, ARENA_LEFT, 1635 + WIND_BRIDGE_EAST_SHIFT);
     const enemy = ctx.enemies.at(-1)!;
-    // Keep scaled campaign boss HP and offense so Atakhan feels genuinely dangerous.
-    const scaledMaxHp = Math.round(enemy.maxHp * 1.25);
+    // The campaign spawn snapshot already includes the original 1.25x bridge floor.
+    const scaledMaxHp = enemy.maxHp;
     Object.assign(enemy, {
       maxHp: scaledMaxHp,
       hp: scaledMaxHp,

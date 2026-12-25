@@ -1,4 +1,4 @@
-import { ZED_SPRITE_SHEET_PACKED } from '../champions/zedAssets';
+import { ZED_ICONS,ZED_SPRITE_SHEET_PACKED } from '../champions/zedAssets';
 import {monsterAnimationSrc} from './monsterAnimation';
 import {monsterModelSrc} from './monsterModels';
 import { YASUO_E_MARK_ICON } from './yasuoEMarkVisual';
@@ -19,6 +19,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     REGIONS[region].bgImage,
     CHAMPION_PORTRAITS.yasuo,
     CHAMPION_PORTRAITS.zed,
+    ZED_ICONS.passive,
     ZED_SPRITE_SHEET_PACKED,
   ]);
   images.add(CHANNELING_ICON);

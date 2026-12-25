@@ -302,7 +302,7 @@ test('Atakhan card permanently transforms a campaign champion and restores the o
   s.player.hp=Math.round(s.player.maxHp*.5); s.player.cdQ=1;
   assert.equal(engine.startChampionTrial('karma').ok,true,'all playable alternates unlocked, no NPC meeting needed');
   assert.equal(s.getChampion(),'karma'); assert.equal(s.save.campaignChampion,'karma');
-  assert.equal(s.save.trialCards,0); assert.equal(s.save.expToNext,3624); assert.equal(s.save.exp,900);
+  assert.equal(s.save.trialCards,1); assert.equal(s.save.expToNext,3624); assert.equal(s.save.exp,900);
   assert.equal(s.trialRemaining,undefined);
   assert.ok(Math.abs(s.player.hp/s.player.maxHp-.5)<.01); assert.equal(s.player.cdQ,1);
   const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as ComponentProps<typeof GameHud>));
@@ -315,7 +315,21 @@ test('Atakhan card permanently transforms a campaign champion and restores the o
   assert.equal(s.getChampion(),'karma','no timeout');
   engine.respawnInVillage();assert.equal(s.getChampion(),'karma');
   engine.setGameState('TITLE_MENU');engine.startOrContinueGame();assert.equal(s.getChampion(),'karma');
-  s.save.trialCards=1;assert.equal(engine.startChampionTrial('zed').ok,false,'transformation cannot be repeated');
+  assert.equal(s.save.trialCards,1);
+  s.save.currentRegion='ionia_forest';assert.match(engine.startChampionTrial('shen').message,/Làng Ionia/);assert.equal(s.getChampion(),'karma');assert.equal(s.save.trialCards,1);s.save.currentRegion='ionia_village';
+  assert.equal(engine.startChampionTrial('karma').ok,false,'cannot refresh current form');
+  s.enemies=[];
+  s.player.resource.current=Math.round(s.player.resource.max*.25);
+  const manaBefore=s.player.resource.current/s.player.resource.max;
+  assert.equal(engine.startChampionTrial('zed').ok,true,'reusable transformation');
+  assert.equal(s.getChampion(),'zed');assert.equal(s.save.trialCards,1);
+  assert.equal(engine.startChampionTrial('irelia').ok,true);
+  assert.ok(Math.abs(s.player.resource.current/s.player.resource.max-manaBefore)<.01,'resource-free form cannot refill mana');
+  assert.equal(engine.startChampionTrial('yasuo').ok,true,'can return to Yasuo');
+  assert.equal(s.getChampion(),'yasuo');assert.equal(s.save.trialCards,1);
+  assert.equal(s.save.expToNext,3624,'switching to Yasuo must not restore EXP discount');
+  assert.equal(engine.startChampionTrial('karma').ok,true);
+  assert.ok(Math.abs(s.player.resource.current/s.player.resource.max-manaBefore)<.01);
   engine.startNewGame();assert.equal(s.getChampion(),'yasuo');assert.equal(s.save.expToNext,90);
 }));
 

@@ -1,3 +1,4 @@
+import {getEnemyMoveSpeed} from './encounterBalance';
 import {procEclipse,type EclipseState} from './eclipse';
 import { armKnightsVow,tickKnightsVow,KNIGHTS_VOW_ATTACK_SECONDS } from './knightsVow';
 import type {ChampionKind,EnemyEntity,PlayerSaveData} from '../types';
@@ -51,7 +52,7 @@ export function createDevBotGear(champion:ChampionKind,level:number,preset:DevBo
  return {gear,mpPotions:preset!=='none'&&(champion==='karma'||champion==='irelia')?DEV_POTION_STOCK:0,mpCooldown:0,mpRegen:0,mpTick:0};
 }
 export const botGear=(e:EnemyEntity)=>e.bot?.devGear?.gear;
-export const botMoveSpeed=(e:EnemyEntity)=>ENEMY_TEMPLATES[e.kind].speed+getEquippedMoveSpeedBonus(botGear(e));
+export const botMoveSpeed=(e:EnemyEntity)=>getEnemyMoveSpeed(e)+getEquippedMoveSpeedBonus(botGear(e));
 export const botSkillCooldownScale=(e:EnemyEntity)=>skillCooldownScale(botGear(e));
 export const botCrowdControlScale=(e:EnemyEntity)=>crowdControlScale(botGear(e));
 export const botJumpSpeedScale=(e:EnemyEntity)=>jumpSpeedScale(botGear(e));
