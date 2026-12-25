@@ -10,6 +10,7 @@
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
 | :--- | :--- | :--- | :--- |
+| Cân bằng | 🟢 **Buff** | Irelia Q | Có mục tiêu trong **300 px** thì Q được xuyên bậc/vách/sàn đặc để lao theo hướng mục tiêu, chỉ đáp ở vị trí hợp lệ. Cổng nhiệm vụ khóa và biên map vẫn chặn; Q không mục tiêu vẫn va chạm như cũ. Áp dụng player/bot. |
 | Cân bằng | 🔵 **Cập nhật** | Shen R solo | Hồi chiêu **14 → 18 giây**. Vòm Bảo Hộ quanh người chặn đòn đánh thường trong **2,5 giây** vận sức, không tiêu W; kỹ năng/khống chế vẫn tác động. R cứu đồng minh giữ 14 giây. Nhận đòn không ngắt R vẫn giữ hoạt ảnh vận sức. |
 | Sửa lỗi | 🟠 **Sửa lỗi** | Irelia E gặp Tường Gió | Tường Gió đối phương chặn nhát cắt giữa hai dao; E không gây sát thương, choáng, dấu Đâm Xuyên hay cộng nội tại. Áp dụng player, bot và đồng minh. |
 | Hình ảnh & âm thanh | 🟠 **Sửa lỗi** | Icon nội tại Zed | Dùng biểu tượng Khinh Thường Kẻ Yếu chính thức từ Riot Data Dragon thay avatar; không đổi cơ chế, PNG 64×64, khoảng 6,5 kB. |

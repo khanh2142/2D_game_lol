@@ -95,3 +95,32 @@ export function sweepSkillTravel(ctx:GameEngineContext, body:Body, desiredX:numb
   }
   return {x:lastX,y:lastY,contact};
 }
+
+/** A targeted dash may pass through ordinary terrain, but must touch its
+ * target and end in a valid hitbox. Locked progression gates stay solid. */
+export function phaseTargetedSkillTravel(ctx:GameEngineContext,body:Body,desiredX:number,desiredY:number,
+  target:Body,margin=20,enforceGate=true):{x:number;y:number;contact:boolean}{
+  const region=REGIONS[ctx.save.currentRegion];
+  const {min,max}=bounds(ctx,body,margin,enforceGate);
+  if(enforceGate&&region.id==='ionia_wind_temple'&&!ctx.save.templeBellsSolved&&ctx.templeBellStep!==3
+    && body.x+body.w<=TEMPLE_GATE_X-50+EPS && target.x+target.w/2>TEMPLE_GATE_X-50){
+    return sweepSkillTravel(ctx,body,desiredX,desiredY,undefined,margin,enforceGate);
+  }
+  const x=Math.max(min,Math.min(max,desiredX));
+  const y=Math.max(0,Math.min(region.height-body.h,desiredY));
+  const dx=x-body.x,dy=y-body.y,steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3));
+  const touches=(xx:number,yy:number)=>xx+body.w>=target.x&&xx<=target.x+target.w&&yy+body.h>=target.y&&yy<=target.y+target.h;
+  let contact=false;
+  let safe:{x:number;y:number;contact:boolean}|undefined;
+  for(let i=0;i<=steps;i++){
+    const xx=body.x+dx*i/steps,yy=body.y+dy*i/steps;
+    contact ||= touches(xx,yy);
+    if(contact&&xx>=min-EPS&&xx<=max+EPS&&yy>=0&&yy+body.h<=region.height+EPS
+      && !intersectsSolidTerrain(region,{...body,x:xx,y:yy})){
+      safe={x:xx,y:yy,contact:true};
+    }
+  }
+  // No legal landing on/after contact: do not phase into terrain or award a
+  // hit from a remote fallback position. Use the ordinary collision sweep.
+  return safe ?? sweepSkillTravel(ctx,body,desiredX,desiredY,target,margin,enforceGate);
+}

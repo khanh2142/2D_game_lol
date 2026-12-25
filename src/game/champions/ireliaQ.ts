@@ -29,7 +29,7 @@ export function getIreliaQFacingAtLanding(caster: Hitbox, target: Hitbox, travel
 }
 
 import type { GameEngineContext } from '../systems/context';
-import { sweepSkillTravel } from '../systems/skillTerrain';
+import { phaseTargetedSkillTravel } from '../systems/skillTerrain';
 import { REGIONS } from '../worldData';
 type QBody={x:number;y:number;w:number;h:number};
 /** Q uses its existing 300px reach in every direction, measured center to center. */
@@ -47,7 +47,7 @@ export function planIreliaQDash(ctx:GameEngineContext,caster:QBody,target:QBody,
  // For level horizontal targets this equals the previous exact Q offset.
  const clearance=Math.min(Math.abs(ux)>1e-6?(caster.w/2+target.w/2+IRELIA_Q_STOP_GAP)/Math.abs(ux):Infinity,
    Math.abs(uy)>1e-6?(caster.h/2+target.h/2+IRELIA_Q_STOP_GAP)/Math.abs(uy):Infinity);
- const landed=sweepSkillTravel(ctx,caster,tx+ux*clearance-caster.w/2,(dy===0?caster.y:ty+uy*clearance-caster.h/2),target,margin,enforceGate);
+ const landed=phaseTargetedSkillTravel(ctx,caster,tx+ux*clearance-caster.w/2,(dy===0?caster.y:ty+uy*clearance-caster.h/2),target,margin,enforceGate);
  const travelFacing:1|-1=Math.abs(dx)>1e-6?(dx>0?1:-1):facing;
  const landingGap=tx-(landed.x+caster.w/2);
  const landingFacing:1|-1=Math.abs(landingGap)>1e-6?(landingGap>0?1:-1):travelFacing;

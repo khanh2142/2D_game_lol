@@ -50,15 +50,16 @@ for (const [champ,skill] of cases) {
     assert.equal(p.y+p.h,765);assert.equal(p.onGround,true);
   }));
 }
-test('Irelia targeted Q cannot hit a marked enemy through a solid uphill wall',()=>withEngine('irelia','ionia_wind_temple',(engine,s,p)=>{
+test('Irelia targeted Q hits marked enemy through a solid uphill wall and lands safely',()=>withEngine('irelia','ionia_wind_temple',(engine,s,p)=>{
   engine.selectDevUnit('dummy');const target=s.enemies.find((e:any)=>e.isDummy);
   s.enemies=[target];place(p,650,700,1);
   Object.assign(target,{x:790,y:645-target.h,onGround:true,ireliaMarkTimer:3});
   const before=s.dev.totalDamageDealt;
   engine.triggerSkillFromUi('Q');
-  assert.equal(s.dev.totalDamageDealt,before);
-  assert.ok(target.ireliaMarkTimer>0);assert.ok(p.cdQ>0);
-  simulate(engine,180);assert.equal(p.y+p.h,700);
+  assert.ok(s.dev.totalDamageDealt>before);
+  assert.equal(target.ireliaMarkTimer,0);assert.equal(p.cdQ,0);
+  assert.ok(!intersectsSolidTerrain(REGIONS.ionia_wind_temple,p));
+  simulate(engine,180);assert.equal(p.y+p.h,645);
 }));
 test('Irelia Q still lands behind target on an unobstructed floor and can step down naturally',()=>withEngine('irelia','ionia_wind_temple',(engine,s,p)=>{
   engine.selectDevUnit('dummy');const target=s.enemies.find((e:any)=>e.isDummy);
