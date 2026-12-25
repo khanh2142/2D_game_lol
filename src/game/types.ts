@@ -611,6 +611,7 @@ export interface HudSnapshot {
   isPracticeMode?: boolean;
   practiceOpponent?: ChampionKind;
   hextechTower?: import('./systems/hextechTowerTypes').HextechTowerHudState;
+  bossRush?: import('./systems/bossRush').BossRushHudState;
   devDuel: boolean;
   duelPlayerExecuteReady: boolean;
   champion: ChampionKind;

@@ -1,3 +1,4 @@
+import type { BossRushPack } from './game/systems/bossRush';
 import {GameRecovery} from './components/GameRecovery';
 import { getExpToNext } from './game/systems/experienceCurve';
 import { canKeepShopOpen, guardedShopTrade, isShopModal, modalBlocksGameplay, nearbyShopModal } from './game/systems/liveShopModal';
@@ -14,13 +15,14 @@ import { soundFX } from './game/audio';
 import type { YasuoGameEngine } from './game/engine';
 import { loadAutoAttackOnFocus, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveMeleeTargeting, type AudioChannel } from './game/settings';
 import { loadSaveData } from './game/save';
-import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId } from './game/types';
+import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId, type ChampionKind } from './game/types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/worldData';
 
 import type { ChampionKind } from './game/types';
 const PracticeSetup=lazy(()=>import('./components/PracticeSetup').then(mod=>({default:mod.PracticeSetup})));
 const HextechTowerSetup = lazy(() => import('./components/HextechTowerModal').then((mod) => ({ default: mod.HextechTowerSetup })));
 const HextechTowerOverlay = lazy(() => import('./components/HextechTowerModal').then((mod) => ({ default: mod.HextechTowerOverlay })));
+const BossRushModal = lazy(() => import('./components/BossRushModal').then((mod) => ({ default: mod.BossRushModal })));
 const DevPanel = lazy(() => import('./components/DevPanel').then(mod => ({default: mod.DevPanel})));
 const GameModals = lazy(() => import('./components/GameModals').then(mod => ({default: mod.GameModals})));
 
@@ -164,6 +166,7 @@ export default function App() {
   };
   const [existingSave, setExistingSave] = useState<PlayerSaveData | null>(() => loadSaveData());
   const [loadingEntry, setLoadingEntry] = useState<(EntryProgress & { mode: 'story' | 'dev' | 'practice' }) | null>(null);
+  const [bossRushOpen, setBossRushOpen] = useState(false);
   const entryRequest = useRef<AbortController | null>(null);
   const [entryError, setEntryError] = useState(false);
   const [runtimeError,setRuntimeError]=useState(false);
@@ -279,17 +282,17 @@ export default function App() {
     setMuted(nextMuted);
   }, []);
 
-  const beginEntry = useCallback((kind: 'continue' | 'new' | 'dev' | 'practice',practice?:PracticeConfig) => {
+  const beginEntry = useCallback((kind: 'continue' | 'new' | 'dev' | 'practice' | 'bossrush', practice?: PracticeConfig, bossRushCfg?: { champion: ChampionKind; pack: BossRushPack }) => {
     if (entryRequest.current) return;
     setEntryError(false);
     // Safari requires this call inside the Start/Dev click, not after a Promise.
     soundFX.unlockFromUserGesture();
     const controller = new AbortController();
     entryRequest.current = controller;
-    const mode=kind==='practice'?'practice':kind==='dev'?'dev':'story';
+    const mode=kind==='practice'?'practice':kind==='dev'||kind==='bossrush'?'dev':'story';
     const continuedSave=kind==='continue'?loadSaveData():null;
-    const region = kind === 'dev' || kind==='practice' ? 'ionia_village' : continuedSave?.currentRegion ?? 'wasteland_prologue';
-    setActiveModal(null);setPracticeSetupOpen(false);
+    const region = kind === 'dev' || kind==='practice' || kind==='bossrush' ? 'ionia_village' : continuedSave?.currentRegion ?? 'wasteland_prologue';
+    setActiveModal(null);setPracticeSetupOpen(false);setBossRushOpen(false);
     const jobs = [
       // The visual module imports renderers and sprite definitions. Keep all of that
       // off the title path; the same bounded entry deadline covers its lazy import.
@@ -322,7 +325,8 @@ export default function App() {
         if (!gameplayUiRef.current) { setEntryError(true); return; }
         const engine = engineRef.current ?? (Engine ? createEngine(Engine) : null);
         if (!engine) { setEntryError(true); return; }
-        if(kind==='practice'&&practice)engine.startPracticeMode(practice);
+        if(kind==='bossrush'&&bossRushCfg)engine.startBossRush(bossRushCfg.champion,bossRushCfg.pack);
+        else if(kind==='practice'&&practice)engine.startPracticeMode(practice);
         else if (kind === 'dev') engine.startDevMode();
         else if (kind === 'new') engine.startNewGame();
         else engine.startOrContinueGame();
@@ -476,8 +480,31 @@ export default function App() {
             onStartDevMode={handleStartDevMode}
             onOpenPractice={()=>setPracticeSetupOpen(true)}
             onOpenTower={()=>setTowerSetupOpen(true)}
+            onOpenBossRush={()=>setBossRushOpen(true)}
           />
         </div>
+      )}
+
+      {!loadingEntry&&gameState==='TITLE_MENU'&&bossRushOpen&&(
+        <Suspense fallback={null}>
+          <BossRushModal
+            mode="setup"
+            onStart={(champ, pack: BossRushPack) => beginEntry('bossrush', undefined, { champion: champ, pack })}
+            onClose={() => setBossRushOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {!loadingEntry&&gameState!=='TITLE_MENU'&&hud.bossRush&&(hud.bossRush.phase==='victory'||hud.bossRush.phase==='defeat')&&(
+        <Suspense fallback={null}>
+          <BossRushModal
+            mode="summary"
+            summary={hud.bossRush}
+            onStart={(champ, pack: BossRushPack) => engineRef.current?.startBossRush(champ, pack)}
+            onClose={() => engineRef.current?.exitBossRush()}
+            onExitRun={() => engineRef.current?.exitBossRush()}
+          />
+        </Suspense>
       )}
 
       {!loadingEntry&&gameState==='TITLE_MENU'&&practiceSetupOpen&&<Suspense fallback={null}><PracticeSetup onStart={handleStartPractice} onClose={closePracticeSetup}/></Suspense>}

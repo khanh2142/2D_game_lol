@@ -146,6 +146,8 @@ export interface GameEngineCallbacks {
 
 export interface GameEngineContext {
   hextechTower?: import('./hextechTowerTypes').HextechTowerState;
+  bossRush?: import('./bossRush').BossRushState;
+  setChampion?: (champion: ChampionKind) => void;
   brushRevealUntil?:number;
   time: number;
   bootProc?: {id:'bootsGlutton'|'bootsImmortal';bonus:number;until:number};

@@ -1,5 +1,6 @@
 import { applyTowerOnHitAugments, applyTowerOnKillAugments, towerDamageTakenAdjust } from './hextechTower';
 import { addBossStagger } from './bossPhases';
+import { recordBossRushHit } from './bossRush';
 import {armAdaptiveShell,playerBonusDefense} from './adaptiveShell';
 import {armDespair,tickDespair,despairDamage,despairHeal,isDespairChampion} from './unendingDespair';
 import {armImmolate,tickImmolate,immolateDamage,inImmolateRange} from './immolate';
@@ -908,6 +909,7 @@ export function damagePlayer(
 
   if (remaining > 0) {
     p.hp -= remaining;
+    recordBossRushHit(ctx);
     if(ctx.shadowEncounter?.phase==="fight"&&p.hp<=p.maxHp*.15){beginShadowRescue(ctx);return remaining;}
     if(p.hp>0&&!aura)recordHelmetHit(ctx,remaining);
     ctx.hudVitalDirty = true;
