@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.4.4
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Viền cường hóa bình HP/MP | Cấp **+1–3 bạc, +4–6 xanh lá, +7–9 xanh lam, +10–12 vàng kim**; ánh sáng chạy quanh viền icon trong ba lô, shop và phím dùng bình PC/mobile. Bình gốc +0 giữ viền thường. Không thay đổi lượng hồi, giá, số lượng hoặc cooldown. |
+
 ## 25/12/2026 · v0.4.3
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

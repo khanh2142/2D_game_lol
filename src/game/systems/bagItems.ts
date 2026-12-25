@@ -31,11 +31,13 @@ export function getNextManaPotionUpgrade(percent:number){
 export const POTION_PRICE_PER_TIER = 10;
 export const POTION_MAX_TIER = MANA_POTION_MAX_HEAL_PERCENT - MANA_POTION_BASE_HEAL_PERCENT;
 export type PotionId='hp'|'mp';
-export function potionBuyPrice(id:PotionId,healPercent:unknown):number {
+export function potionUpgradeTier(id:PotionId,healPercent:unknown):number {
   const base=id==='hp'?PORO_POTION_BASE_HEAL_PERCENT:MANA_POTION_BASE_HEAL_PERCENT;
   const max=id==='hp'?PORO_POTION_MAX_HEAL_PERCENT:MANA_POTION_MAX_HEAL_PERCENT;
-  const tier=typeof healPercent==='number'&&Number.isFinite(healPercent)?Math.max(0,Math.min(max-base,Math.floor(healPercent)-base)):0;
-  return (id==='hp'?HP_POTION_COST:MANA_POTION_COST)+POTION_PRICE_PER_TIER*tier;
+  return typeof healPercent==='number'&&Number.isFinite(healPercent)?Math.max(0,Math.min(max-base,Math.floor(healPercent)-base)):0;
+}
+export function potionBuyPrice(id:PotionId,healPercent:unknown):number {
+  return (id==='hp'?HP_POTION_COST:MANA_POTION_COST)+POTION_PRICE_PER_TIER*potionUpgradeTier(id,healPercent);
 }
 export function validPotionPaidPrice(id:PotionId,value:unknown):value is number {
   const base=id==='hp'?HP_POTION_COST:MANA_POTION_COST;

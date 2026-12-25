@@ -1,3 +1,4 @@
+import { itemPotionTier, PotionTierFrame } from './PotionTierFrame';
 import {itemRarity,itemBorderClass} from '../game/systems/bagItems';
 import { ZED_ICONS } from '../game/champions/zedAssets';
 import {buildQuestJournal} from '../game/systems/questJournal';
@@ -457,8 +458,9 @@ export const GameHud: React.FC<GameHudProps> = ({
           const wHighlight = mantraActive || (hud.champion === 'shen' && (hud.allyChampion?.shenDomeTimer ?? 0) > 0);
           const eHighlight = mantraActive || (isYone && spiritActive) || (hud.champion === 'irelia' && (hud.allyChampion?.ireliaERecastRemaining ?? 0) > 0);
           const rHighlight = hud.rReadyAirborne;
+          const hpTier = itemPotionTier('hp',hud), mpTier = itemPotionTier('mp',hud);
           const hpTitle = potionUnlocked
-            ? `Bình máu Poro · Hồi tổng ${hud.hpPotionHealPercent}% HP trong 6 giây · ${hud.hpPotions} bình`
+            ? `Bình máu Poro +${hpTier} · Hồi tổng ${hud.hpPotionHealPercent}% HP trong 6 giây · ${hud.hpPotions} bình`
             : 'Ô vật phẩm trống · Gặp Karma ở Làng Cổ Ionia';
 
           const canUseMp = !hud.isPracticeMode&&hud.resource?.kind === 'mana';
@@ -553,6 +555,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                     ...(!hud.isPracticeMode?[{
                       hotkey: '1',
                       label: 'Bình máu',
+                      potionTier: potionUnlocked?hpTier:0,
                       cd: potionUnlocked ? hud.hpPotionCooldown : 0,
                       maxCd: hud.maxPotionCooldown,
                       quantity: potionUnlocked ? hud.hpPotions : undefined,
@@ -565,7 +568,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                       onClick: () => onTriggerSkill('HP'),
                     }]:[]),
                     ...(canUseMp ? [{
-                      hotkey:'2',label:'Bình hồi năng lượng',cd:hud.manaPotionCooldown??0,maxCd:hud.maxPotionCooldown,
+                      hotkey:'2',label:'Bình hồi năng lượng',potionTier:mpTier,titleText:`Bình hồi năng lượng +${mpTier}`,cd:hud.manaPotionCooldown??0,maxCd:hud.maxPotionCooldown,
                       quantity:hud.manaPotions??0,disabled:mpDisabled,iconSrc:MANA_POTION_ICON_SRC,
                       size:40,right:151,bottom:75,onClick:()=>onTriggerSkill('MP'),
                     }] : []),
@@ -638,6 +641,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 <div className="h-8 w-px bg-slate-700 sm:mx-1 sm:h-10" />
                 <SkillSlot
                   hotkey="1"
+                  potionTier={potionUnlocked?hpTier:0}
                   label=""
                   cd={potionUnlocked ? hud.hpPotionCooldown : 0}
                   maxCd={hud.maxPotionCooldown}
@@ -647,7 +651,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                   onClick={() => onTriggerSkill('HP')}
                   iconSrc={potionUnlocked ? PORO_POTION_ICON_SRC : undefined}
                 /></>}
-                {canUseMp && <SkillSlot hotkey="2" label="" titleText="Bình hồi năng lượng"
+                {canUseMp && <SkillSlot hotkey="2" label="" potionTier={mpTier} titleText={`Bình hồi năng lượng +${mpTier}`}
                   cd={hud.manaPotionCooldown??0} maxCd={hud.maxPotionCooldown} quantity={hud.manaPotions??0}
                   disabled={mpDisabled} iconSrc={MANA_POTION_ICON_SRC} onClick={()=>onTriggerSkill('MP')} />}
               </div>
@@ -895,6 +899,7 @@ interface SkillSlotProps {
   stacks?: number;
   maxStacks?: number;
   quantity?: number;
+  potionTier?: number;
   resourceCost?: SkillResourceCostValue;
   iconFallback?: string;
   titleText?: string;
@@ -915,6 +920,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
   stacks,
   maxStacks,
   quantity,
+  potionTier,
   resourceCost,
   iconFallback,
   titleText,
@@ -956,7 +962,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
       className={`relative flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 touch-manipulation select-none flex-col items-center justify-end overflow-hidden border transition-all duration-100 cursor-pointer active:scale-95 disabled:cursor-default disabled:active:scale-100 ${
         highlight
           ? 'border-teal-300 shadow-[0_0_12px_rgba(94,234,212,0.45)]'
-          : 'border-slate-700 hover:border-teal-500/70'
+          : potionTier ? 'border-transparent' : 'border-slate-700 hover:border-teal-500/70'
       }`}
     >
       {iconSrc ? (
@@ -991,6 +997,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
 
       <SkillResourceCost cost={resourceCost} />
       <CooldownClock cd={cd} maxCd={maxCd} />
+      <PotionTierFrame tier={potionTier}/>
       {lockReason && (
         <span aria-hidden="true" className="absolute inset-0 z-30 grid place-items-center bg-slate-950/70 text-xl font-black text-rose-300">×</span>
       )}

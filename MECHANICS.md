@@ -177,11 +177,13 @@ Sát thương vật lý (đòn đánh hoặc kỹ năng, bù nhìn chỉ tính t
 
 | Bậc | Màu | Mã HEX | Quy tắc |
 | --- | --- | --- | --- |
-| Thường | Xám thép | #64748B | Bình, đồ cơ bản và đồ dưới 2.400 vàng |
+| Thường | Xám thép | #64748B | Bình +0, đồ cơ bản và đồ dưới 2.400 vàng |
 | Giá cao | Vàng | #EAB308 | Giá gốc từ 2.400 vàng, ví dụ Sách Quỷ, Giáp Lưới, Áo Choàng Bạc |
 | VIP | Tím | #A855F7 | Thẻ Biến Đổi Champion, Mejai, Lời Thề Hiệp Sĩ, Nguyệt Đao; ưu tiên hơn giá |
 
-Cùng một màu tại shop, ba lô, công thức, HUD và tooltip. Khi chọn, viền rarity giữ nguyên, vòng chọn màu teal.
+Cùng một màu tại shop, ba lô, công thức, HUD và tooltip đối với trang bị. Khi chọn, viền rarity giữ nguyên, vòng chọn màu teal.
+
+Riêng bình HP/MP: bậc nâng cấp +0 giữ viền thường; +1–3 bạc (#CBD5E1), +4–6 xanh lá (#4ADE80), +7–9 xanh lam (#38BDF8), +10–12 vàng kim (#FBBF24). Vệt sáng chạy theo chu vi ô bình ở ba lô, shop mua/bán và phím dùng bình PC/mobile; tắt chuyển động nếu bật giảm chuyển động. Không thay đổi chỉ số.
 
 ### Kho trang bị Dev
 Khi vào Dev, ba lô có sẵn tất cả trang bị; không tự trang bị. Vật phẩm độc nhất có 1 bản, vật phẩm cộng dồn có 6 bản. Reset/đấu lại cấp bù số lượng thiếu, giữ nguyên món đang đeo và giới hạn ô; bình HP/MP theo quy tắc Dev hiện tại. Không cấp thẻ biến đổi Campaign và không ghi vào save Campaign.

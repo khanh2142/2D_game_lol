@@ -1,3 +1,4 @@
+import { itemPotionTier, PotionTierFrame } from './PotionTierFrame';
 import {ItemTooltip,ItemDescription,describeItem,itemPriceLabel,itemLevelLabel} from './ItemTooltip';
 import {listShopSales} from '../game/systems/shopResale';
 import { TRIAL_ITEM_ICON, TRIAL_CHAMPIONS, type TrialChampion } from '../game/systems/championTrial';
@@ -41,8 +42,8 @@ export function equipmentDropAction(hud:Pick<HudSnapshot,'ioniaGear'|'ioniaGearS
  if(slot==='boots')return;
  if(slot===undefined||(!isStackableGear(id)&&slot===group))return 'equip';
 }
-function ItemSlot({id,count,selected,onSelect,onQuickAction,equipped=false,description,price,onDragStart,onDragEnd,onTouchDrag}:{
-  id:BagItemId;count:number;selected:boolean;onSelect:()=>void;onQuickAction?:()=>void;equipped?:boolean;description:string;price?:string;onDragStart?:(event:DragEvent<HTMLButtonElement>,id:BagItemId)=>void;onDragEnd?:()=>void;onTouchDrag?:TouchDragHandlers;
+function ItemSlot({id,count,selected,onSelect,onQuickAction,equipped=false,description,price,onDragStart,onDragEnd,onTouchDrag,potionTier=0}:{
+  id:BagItemId;potionTier?:number;count:number;selected:boolean;onSelect:()=>void;onQuickAction?:()=>void;equipped?:boolean;description:string;price?:string;onDragStart?:(event:DragEvent<HTMLButtonElement>,id:BagItemId)=>void;onDragEnd?:()=>void;onTouchDrag?:TouchDragHandlers;
 }) {
   const pointer=useRef(''),lastTap=useRef(-Infinity),lastTouchAction=useRef(-Infinity);
   const quickAction=quickEquipmentAction(id,equipped);
@@ -67,9 +68,10 @@ function ItemSlot({id,count,selected,onSelect,onQuickAction,equipped=false,descr
     onDoubleClick={()=>{if(pointer.current!=='touch'&&onQuickAction&&performance.now()-lastTouchAction.current>400)onQuickAction();}}
     aria-pressed={selected}
     aria-label={BAG_ITEM_LABELS[id]+(equipped?', đang trang bị':'')}
-    className={`relative ${equipped?EQUIP_SLOT_SIZE:SLOT_SIZE} touch-none select-none [-webkit-touch-callout:none] cursor-pointer rounded border p-0.5 focus-visible:ring-2 focus-visible:ring-teal-300 ${itemBorderClass(id)} ${selected?'ring-1 ring-teal-300 bg-amber-900/35':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
+    className={`relative ${equipped?EQUIP_SLOT_SIZE:SLOT_SIZE} touch-none select-none [-webkit-touch-callout:none] cursor-pointer rounded border p-0.5 focus-visible:ring-2 focus-visible:ring-teal-300 ${potionTier?'border-transparent':itemBorderClass(id)} ${selected?'ring-1 ring-teal-300 bg-amber-900/35':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
     <img src={icons[id]} alt="" draggable={false} className="h-full w-full rounded-sm object-contain" />
-    {count>1 && <span className="absolute bottom-0 right-0 rounded bg-black/85 px-[2px] text-[9px] leading-none font-bold text-amber-100">{count}</span>}
+    <PotionTierFrame tier={potionTier}/>
+    {count>1 && <span className="absolute bottom-0 right-0 z-10 rounded bg-black/85 px-[2px] text-[9px] leading-none font-bold text-amber-100">{count}</span>}
     {equipped && <span aria-hidden="true" className="absolute left-0.5 top-0.5 size-1.5 rounded-full bg-teal-300" />}
   </button></ItemTooltip>;
 }
@@ -198,7 +200,7 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
       <div ref={bagScrollRef} data-mobile-bag-scroll="" className="w-full max-h-[min(50vw,220px)] overflow-y-auto overscroll-contain md:max-h-none md:overflow-visible" key={bagPage}>
         <div data-bag-grid data-gear-drop-target="bag" onDragOver={event=>dragOver(event,'bag')} onDrop={event=>dropGear(event,'bag')} className={`grid w-full grid-cols-8 gap-1 ${dragged&&equipmentDropAction(hud,dragged,'bag')?'ring-2 ring-teal-400':''}`}>
           {pageItems.map((id,i)=><div data-bag-slot={activePage*BAG_PAGE_SIZE+i+1} key={id??i} className={`min-w-0 aspect-square [&>span]:flex [&>span]:w-full ${i>=mobileSlotCount?'hidden md:block':''}`}>
-            {id ? <ItemSlot id={id} description={description(id)} price={sellPrice(id)} count={present(id)} selected={selected===id&&selection?.source==='bag'} onSelect={()=>choose(id)} onTouchDrag={touchDrag} onQuickAction={isGear(id)?()=>perform(id,'equip'):undefined} onDragStart={(event,gear)=>beginDrag(event,gear,'bag')} onDragEnd={endDrag} />
+            {id ? <ItemSlot id={id} potionTier={itemPotionTier(id,hud)} description={description(id)} price={sellPrice(id)} count={present(id)} selected={selected===id&&selection?.source==='bag'} onSelect={()=>choose(id)} onTouchDrag={touchDrag} onQuickAction={isGear(id)?()=>perform(id,'equip'):undefined} onDragStart={(event,gear)=>beginDrag(event,gear,'bag')} onDragEnd={endDrag} />
               : <div aria-hidden="true" className={`${SLOT_SIZE} rounded border border-amber-800/35 bg-slate-950/60`}/>}
           </div>)}
         </div>

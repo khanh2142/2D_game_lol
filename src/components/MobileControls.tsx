@@ -1,3 +1,4 @@
+import { PotionTierFrame } from './PotionTierFrame';
 import { SkillResourceCost, type SkillResourceCostValue } from './SkillResourceCost';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crosshair, Swords } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -383,6 +384,7 @@ export interface RadialSkillConfig {
   stacks?: number;
   maxStacks?: number;
   quantity?: number;
+  potionTier?: number;
   resourceCost?: SkillResourceCostValue;
   titleText?: string;
   iconSrc?: string;
@@ -449,7 +451,7 @@ const RadialSkillButton: React.FC<{ skill: RadialSkillConfig }> = ({ skill }) =>
         } ${
           skill.highlight
             ? 'border-teal-300 shadow-[0_0_16px_rgba(94,234,212,0.5)]'
-            : 'border-slate-500/80 shadow-[0_4px_12px_rgba(2,6,23,0.45)]'
+            : skill.potionTier ? 'border-transparent shadow-[0_4px_12px_rgba(2,6,23,0.45)]' : 'border-slate-500/80 shadow-[0_4px_12px_rgba(2,6,23,0.45)]'
         }`}
       >
         {skill.iconSrc ? (
@@ -481,6 +483,7 @@ const RadialSkillButton: React.FC<{ skill: RadialSkillConfig }> = ({ skill }) =>
             </span>
           </>
         )}
+        <PotionTierFrame tier={skill.potionTier} round/>
       </button>
 
       {/* Keep the 5-clock cost badge outside the rounded, clipped icon button. */}

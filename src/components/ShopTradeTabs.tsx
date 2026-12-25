@@ -1,3 +1,4 @@
+import { itemPotionTier, PotionTierFrame } from './PotionTierFrame';
 import {ItemDescription} from './ItemTooltip';
 import { ItemTooltip, describeItem, itemPriceLabel, getItemRecipe, ItemRecipeDetails } from './ItemTooltip';
 import { useEffect, useState } from 'react';
@@ -45,15 +46,16 @@ function PurchaseClock({at}:{at:number}) {
   return <span data-purchase-sweep="" aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded"
     style={{background:`conic-gradient(from 0deg, transparent 0deg ${360-angle}deg, rgba(2,6,23,0.86) ${360-angle}deg 360deg)`}}/>;
 }
-function ShopSlot({id,price,maxPrice=price,count,selected,onSelect,mode,description,detail,unavailable,receipt}:{id:BagItemId;price:number;maxPrice?:number;count:number;selected:boolean;onSelect:()=>void;mode:'buy'|'sell';description:string;detail?:string;unavailable?:boolean;receipt?:PurchaseReceipt}){
+function ShopSlot({id,price,maxPrice=price,count,selected,onSelect,mode,description,detail,unavailable,receipt,potionTier=0}:{id:BagItemId;potionTier?:number;price:number;maxPrice?:number;count:number;selected:boolean;onSelect:()=>void;mode:'buy'|'sell';description:string;detail?:string;unavailable?:boolean;receipt?:PurchaseReceipt}){
  const recipe=mode==='buy'?getItemRecipe(id):undefined;
  const directPrice=!recipe?.only;
  return <ItemTooltip id={id} description={description} price={directPrice?itemPriceLabel(mode,price,maxPrice):undefined} recipe={recipe} detail={detail}><button type="button" data-shop-item={id} data-shop-mode={mode} aria-label={BAG_ITEM_LABELS[id]+' · '+(directPrice?(price+(maxPrice>price?'–'+maxPrice:'')+' vàng'):'Nâng cấp bằng nguyên liệu')} aria-pressed={selected}
    onClick={onSelect} data-unavailable={unavailable||undefined} className={`flex min-w-0 flex-col items-center gap-0.5 text-[11px] leading-tight ${unavailable?'opacity-45 grayscale-[35%]':''}`}>
-   <span data-item-rarity={itemRarity(id)} className={`relative size-[42px] shrink-0 rounded border p-0.5 sm:size-[40px] ${itemBorderClass(id)} ${selected?'bg-amber-900/35 ring-1 ring-teal-300':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
+   <span data-item-rarity={itemRarity(id)} className={`relative size-[42px] shrink-0 rounded border p-0.5 sm:size-[40px] ${potionTier?'border-transparent':itemBorderClass(id)} ${selected?'bg-amber-900/35 ring-1 ring-teal-300':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
     <img src={itemIcon(id)} alt="" className="h-full w-full rounded-sm object-contain"/>
     {receipt&&<PurchaseClock key={receipt.serial} at={receipt.at}/>}
-    {count>0&&<span className="absolute bottom-0 right-0 rounded bg-black/85 px-0.5 text-[9px] leading-none font-bold text-amber-100">{count}</span>}
+    <PotionTierFrame tier={potionTier}/>
+    {count>0&&<span className="absolute bottom-0 right-0 z-10 rounded bg-black/85 px-0.5 text-[9px] leading-none font-bold text-amber-100">{count}</span>}
    </span>{directPrice?<Price value={price} max={maxPrice}/>:<span aria-hidden="true" className="h-[14px]"/>}
  </button></ItemTooltip>;
 }
@@ -92,11 +94,11 @@ export function ShopTradeTabs({hud,onSell,offers}:{hud:HudSnapshot;onSell?:ShopS
     </div>
     {tab==='buy'?<section aria-label="Vật phẩm có thể mua">
       {offers.length===0&&<p className="border border-slate-800 p-3 text-center text-xs text-slate-400">Hiện không có vật phẩm đang bán.</p>}
-      <div data-shop-grid="buy" className={grid}>{offers.map(o=><ShopSlot key={o.id} id={o.id} mode="buy" description={o.description} detail={o.disabledReason} unavailable={!!o.disabledReason} receipt={receipts[o.id]} price={shopBuyPrice(o.id,hud)} count={o.count} selected={o.id===selected} onSelect={()=>select(o.id)}/>)}</div>
+      <div data-shop-grid="buy" className={grid}>{offers.map(o=><ShopSlot key={o.id} id={o.id} potionTier={itemPotionTier(o.id,hud)} mode="buy" description={o.description} detail={o.disabledReason} unavailable={!!o.disabledReason} receipt={receipts[o.id]} price={shopBuyPrice(o.id,hud)} count={o.count} selected={o.id===selected} onSelect={()=>select(o.id)}/>)}</div>
       {offer&&<section className="mt-2 space-y-1.5 rounded border border-slate-700 bg-slate-950/55 p-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
           <h3 className="text-xs font-bold text-amber-200">{BAG_ITEM_LABELS[offer.id]}</h3>
-          <span className="text-[10px] text-slate-400">Có: {offer.count}{offer.level&&offer.level>1?` · Cấp ${offer.level}`:''}</span>
+          <span className="text-[10px] text-slate-400">Có: {offer.count}{itemPotionTier(offer.id,hud)>0?` · +${itemPotionTier(offer.id,hud)}`:null}{offer.level&&offer.level>1?` · Cấp ${offer.level}`:''}</span>
         </div>
         <p className="text-[11px] leading-snug text-slate-300"><ItemDescription description={offer.description}/></p>
         {selectedRecipe&&<ItemRecipeDetails recipe={selectedRecipe}/>}
@@ -108,7 +110,7 @@ export function ShopTradeTabs({hud,onSell,offers}:{hud:HudSnapshot;onSell?:ShopS
     </section>:<section aria-label="Vật phẩm có thể bán">
       <p className="mb-1.5 text-[10px] leading-snug text-slate-400">Giá bán lại bằng 1/3 giá mua gốc. Chỉ bán đồ đã mua từ cửa hàng.</p>
       {sales.length===0?<p className="border border-slate-800 p-3 text-center text-xs text-slate-400">Không có vật phẩm nào có thể bán.</p>:<div data-shop-grid="sell" className={grid}>
-        {sales.map(entry=><ShopSlot key={entry.id} id={entry.id} mode="sell" description={describeItem(entry.id,hud)} detail={entry.equipped?"Đang trang bị":undefined} price={entry.price} maxPrice={entry.maxPrice} count={entry.count} selected={entry.id===selected} onSelect={()=>select(entry.id)}/>)}
+        {sales.map(entry=><ShopSlot key={entry.id} id={entry.id} potionTier={itemPotionTier(entry.id,hud)} mode="sell" description={describeItem(entry.id,hud)} detail={entry.equipped?"Đang trang bị":undefined} price={entry.price} maxPrice={entry.maxPrice} count={entry.count} selected={entry.id===selected} onSelect={()=>select(entry.id)}/>)}
       </div>}
       {sale&&<section className="mt-2 space-y-1.5 rounded border border-slate-700 bg-slate-950/55 p-2">
         <h3 className="text-xs font-bold text-amber-200">{sale.label}</h3>

@@ -212,3 +212,17 @@
 @media (orientation: portrait) and (max-width: 767px) {
   [data-mobile-combat-cluster] button[aria-label="Đánh thường (A)"] > span { display: none; }
 }
+
+/* Upgrade frame only: animate the stroke along the slot outline, never over the icon. */
+.potion-tier-sweep {
+  animation: potion-tier-travel 2.6s linear infinite;
+}
+[data-potion-frame="gold"] .potion-tier-sweep {
+  animation-duration: 1.8s;
+}
+@keyframes potion-tier-travel {
+  to { stroke-dashoffset: -100; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .potion-tier-sweep { animation: none; opacity: 0; }
+}
