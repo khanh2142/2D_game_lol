@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.10
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Tàn Tích Bami | Shen, Lv15, 1.300 vàng (Hồng Ngọc + Bụi Lấp Lánh +400 vàng), +150 HP, +5 AH. Hiến Tế gây 10 + 1% HP cộng thêm sát thương phép mỗi giây trong bán kính 160px, kéo dài 3 giây khi gây hoặc nhận sát thương. |
+| Cơ chế | 🔵 **Cập nhật** | Khiên Thái Dương | Shen, Lv20, 5.000 vàng (Bami + Giáp Lưới + Hồng Ngọc +1.800 vàng), +350 HP, +50 giáp, +10 AH. Hiến Tế mạnh hơn: 20 + 2% HP cộng thêm mỗi tick; không cộng dồn với Bami, không tự làm mới hoặc chí mạng/hút máu. |
+
 ## 25/12/2026 · v0.5.9
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

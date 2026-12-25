@@ -216,3 +216,7 @@ Nhóm danh sách theo loại (Starter, công kích/tốc đánh, phép/hồi k�
 ### Nhịp Độ Đáy Sâu (Giáp Liệt Sĩ)
 - Đi/chạy có chủ đích theo phương ngang trên sàn: 1 điểm/6px, tối đa 100. Không tích từ dash, hồi vị trí, dịch chuyển, bị ép đi, gió hoặc băng chuyền. Người chơi và bot có cùng luật. Đòn thường trúng khi đủ 100 gây thêm 40 + 10% giáp cộng thêm sát thương vật lý không chí mạng trước giáp, tiêu hết tích tụ; kỹ năng hoặc đòn bị chặn không tiêu. Chết/tháo món xóa tích tụ.
 - Giảm cường độ làm chậm 15% (90% chậm thành 76,5% chậm, thời lượng giữ nguyên), áp dụng với từng hệ số làm chậm hiện có; không giảm choáng/hất tung hoặc lực đẩy địa hình.
+
+### Hiến Tế (Tàn Tích Bami / Khiên Thái Dương)
+- Đòn đánh/kỹ năng gây hoặc nhận sát thương hợp lệ kích hoạt aura trong 3 giây; trúng tiếp làm mới thời lượng nhưng không dời tick. Tick đầu sau 1 giây mô phỏng, từng giây khi đang giao tranh, không chạy offline. Bán kính tính giữa tâm thân 160px.
+- Bami: 10 + 1% HP cộng thêm sát thương phép mỗi tick; Khiên Thái Dương: 20 + 2% HP cộng thêm. Chỉ một aura mạnh nhất nếu đeo cả hai; người chơi và bot cùng luật. Không chí mạng, hút máu, cộng dấu, kích hoạt đòn đánh/nội tại khác hoặc tự làm mới. Chết/tháo món xóa aura.

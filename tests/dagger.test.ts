@@ -1,3 +1,5 @@
+import {armImmolate,immolateDamage} from '../src/game/systems/immolate';
+import {tickPlayerImmolate,tickEnemyImmolate} from '../src/game/systems/combat';
 import {baseHealthRegen,tickBaseHealthRegen} from '../src/game/systems/healthRegen';
 import {healingScale,grievousRemaining,thornReflection} from '../src/game/systems/grievousWounds';
 import {healIreliaQKill} from '../src/game/champions/ireliaQ';
@@ -471,10 +473,46 @@ test('Dead Mans Plate player and bot consume only successful basic hit; HUD repo
 test('Dead Mans Plate bot intentional walk charges, stunned bot cannot charge',()=>withEngine((eng,s)=>{
  eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
  s.dev.panelOpen=false;s.dev.enemyAiActive=true;s.dev.godMode=false;bot.bot.devGear.gear={deadMansPlate:true};bot.deadMansCharge=0;
- const region=REGIONS[s.save.currentRegion],floor=region.platforms.find((p:any)=>!p.oneWay&&p.w>550)!;assert.ok(floor);
+ const region=REGIONS[s.save.currentRegion as keyof typeof REGIONS],floor=region.platforms.find((p:any)=>!p.oneWay&&p.w>550)!;assert.ok(floor);
  Object.assign(bot,{x:floor.x+130,y:floor.y-bot.h,onGround:true,vx:0,vy:0});
  Object.assign(s.player,{x:floor.x+450,y:floor.y-s.player.h,onGround:true,vx:0,vy:0});
  Object.assign(bot.bot.cooldowns,{q:10,w:10,e:10,r:10,basic:10});bot.bot.action=null;bot.bot.jumpCooldown=10;bot.bot.thinkDelay=0;
  const start=bot.x;updateEnemies(s,1/60);assert.ok(bot.x>start);close(bot.deadMansCharge,(bot.x-start)/6);
  const before=bot.deadMansCharge;bot.stunTimer=1;updateEnemies(s,1/60);close(bot.deadMansCharge,before);
+}));
+
+test('Bami and Sunfire recipes use owned unique Bami and stronger shared aura',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=10000;s.save.ioniaGear={rubyCrystal:2};s.save.ioniaGearStored={glowingDust:1,chainVest:1};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('bamisCinder',s.save)?.gold,400);assert.equal(eng.buyIoniaGear('bamisCinder').ok,true);assert.equal(s.save.gold,9600);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,300);
+ assert.equal(eng.buyIoniaGear('bamisCinder').ok,false);
+ assert.equal(getGearCraftPlan('sunfireAegis',s.save)?.gold,1800);assert.equal(eng.buyIoniaGear('sunfireAegis').ok,true);assert.equal(s.save.gold,7800);
+ assert.equal(gearCount(s.save.ioniaGear,'bamisCinder'),0);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,350);assert.equal(ioniaGearBonus(s.save.ioniaGear).armor,50);assert.equal(buildHudSnapshot(s).skillHaste,10);
+ assert.equal(eng.buyIoniaGear('sunfireAegis').ok,false);
+ assert.equal(eng.buyIoniaGear('bamisCinder').ok,true);assert.equal(s.save.gold,6500);assert.equal(immolateDamage(s.save.ioniaGear),30);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,500);
+}));
+
+test('Immolate actual outgoing aura ticks at 1s cadence, refresh keeps cadence, no cascade, range and Dead Mans hit',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={sunfireAegis:true,bamisCinder:true,deadMansPlate:true,doranBlade:true,doranRing:true};s.player.deadMansCharge=100;bot.bot.devGear.gear={bamisCinder:true,thornmail:true};bot.bot.shield=0;bot.magicResist=0;
+ s.player.hp=500;s.player.x=bot.x;s.player.y=bot.y;s.time=10;
+ damageEnemy(s,bot,100,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.deadMansCharge,0);assert.equal(s.player.immolate.item,'sunfireAegis');assert.equal(s.player.immolate.remaining,3);assert.equal(bot.immolate.item,'bamisCinder');
+ const initial=bot.hp,pHP=s.player.hp;s.time+=.5;tickPlayerImmolate(s,.5);assert.equal(bot.hp,initial);
+ armImmolate(s.player,s.save.ioniaGear,s.time);s.time+=.5;tickPlayerImmolate(s,.5);const first=initial-bot.hp;assert.ok(first>0);close(s.player.immolate.remaining,2.5);assert.equal(bot.immolate.remaining,3);assert.equal(s.player.hp,pHP);
+ // Only the owned Sunfire burns, not the equipped Bami. Tick outside the radius does nothing.
+ assert.equal(s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hiến Tế')).length,1);
+ bot.x=s.player.x+300;s.time+=1;tickPlayerImmolate(s,1);assert.equal(bot.hp,initial-first);
+ bot.x=s.player.x;s.time+=1;tickPlayerImmolate(s,1);assert.equal(bot.hp,initial-2*first);
+ s.time+=.5;tickPlayerImmolate(s,.5);assert.equal(s.player.immolate,undefined);
+}));
+
+test('Immolate incoming bot aura and blocked hit, no refresh or item procs; unequip clears',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={bamisCinder:true,thornmail:true};bot.bot.devGear.gear={sunfireAegis:true};bot.bot.shield=0;s.player.x=bot.x;s.player.y=bot.y;s.time=10;
+ s.player.invulnTimer=1;damagePlayer(s,50,'basic','test','normal','physical',false,false,undefined,false,bot);assert.equal(bot.immolate,undefined);assert.equal(s.player.immolate,undefined);
+ s.player.invulnTimer=0;damagePlayer(s,50,'basic','test','normal','physical',false,false,undefined,false,bot);assert.equal(bot.immolate.remaining,3);assert.equal(s.player.immolate.remaining,3);
+ const pHP=s.player.hp,eHP=bot.hp;s.time+=1;tickEnemyImmolate(s,bot,1);assert.ok(s.player.hp<pHP);assert.equal(bot.hp,eHP);assert.equal(bot.immolate.remaining,2);assert.equal(s.player.immolate.remaining,3);
+ eng.actOnBag('bamisCinder','unequip');assert.equal(s.player.immolate,undefined);
+ s.time+=2;tickEnemyImmolate(s,bot,2);assert.equal(bot.immolate,undefined);
 }));

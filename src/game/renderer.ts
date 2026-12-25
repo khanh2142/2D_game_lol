@@ -1,3 +1,4 @@
+import {drawImmolateAura} from './systems/immolateVisual';
 import {drawBilgewaterMechanics} from './campaign/bilgewaterRenderer';
 import {drawShadowIslesMechanics} from './campaign/shadowIslesRenderer';
 import {drawVoidMechanics} from './campaign/voidRenderer';
@@ -396,6 +397,7 @@ export function renderGameWorld(
     if (enemy.x + enemy.w < world.cameraX - 120 || enemy.x - enemy.w > world.cameraX + viewW + 120) continue;
     const offset = world.windBridge ? windBridgeBodyOffset(world.windBridge, enemy) : 0;
     if (offset) { ctx.save(); ctx.translate(0, offset); }
+    drawImmolateAura(ctx,enemy,time);
     if (enemy.bot?.champion === 'yasuo' && enemy.bot.shield > 0) drawYasuoReadyShield(ctx, enemy);
     if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape"){ctx.save();ctx.globalAlpha=Math.max(0,1-world.shadowEncounter.elapsed/.8);}
@@ -460,6 +462,7 @@ export function renderGameWorld(
   if(world.shadowEncounter)drawShadowRescue(ctx,world.shadowEncounter,world.player,time);
   const playerDeckOffset = world.windBridge ? windBridgeBodyOffset(world.windBridge, world.player) : 0;
   if (playerDeckOffset) { ctx.save(); ctx.translate(0, playerDeckOffset); }
+  drawImmolateAura(ctx,world.player,time);
   if (world.player.hpPotionRegenTimer > 0) {
     drawHealingEffect(
       ctx,
