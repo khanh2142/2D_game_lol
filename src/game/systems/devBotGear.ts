@@ -1,4 +1,5 @@
 import {healingScale} from './grievousWounds';
+import {adaptiveBonusDefense} from './adaptiveShell';
 import {twilightDefense} from './twilightBow';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import {procEclipse,type EclipseState} from './eclipse';
@@ -60,8 +61,8 @@ export const botSkillCooldownScale=(e:EnemyEntity)=>skillCooldownScale(botGear(e
 export const botCrowdControlScale=(e:EnemyEntity)=>crowdControlScale(botGear(e));
 export const botJumpSpeedScale=(e:EnemyEntity)=>jumpSpeedScale(botGear(e));
 export function botGearDefense(e:EnemyEntity,time:number,kind:'physical'|'magic'|'true'='physical'):number{
- const s=e.bot?.devGear;if(!s)return 0;
- return ioniaGearResistance(s.gear,kind)+(kind==='true'?0:twilightDefense(s.gear,s.twilightBow,time))+helmetDefense({save:{ioniaGear:s.gear},time,doranHelmet:s.helmet});
+ const s=e.bot?.devGear;if(!s||kind==='true')return 0;
+ return adaptiveBonusDefense(s.gear,e.adaptiveShell,ioniaGearResistance(s.gear,kind)+twilightDefense(s.gear,s.twilightBow,time)+helmetDefense({save:{ioniaGear:s.gear},time,doranHelmet:s.helmet}));
 }
 export function botGearShield(e:EnemyEntity):boolean{return isIoniaGearEquipped(botGear(e),'doran');}
 export function botHelmetHit(e:EnemyEntity,time:number,damage:number):void{

@@ -207,7 +207,7 @@ export function startDevDuel(ctx: GameEngineContext, kind: EnemyKind): void {
 function applyDevEnemyEquipment(ctx:GameEngineContext,enemy:EnemyEntity):void{
  const bot=enemy.bot;if(!bot)return;
  const level=ctx.save.level;
- bot.level=level;enemy.level=level;enemy.deadMansCharge=0;enemy.immolate=undefined;enemy.despair=undefined;bot.devGear=createDevBotGear(bot.champion,level,ctx.dev.practice?'none':ctx.dev.botGearPreset);
+ bot.level=level;enemy.level=level;enemy.deadMansCharge=0;enemy.immolate=undefined;enemy.despair=undefined;enemy.adaptiveShell=undefined;bot.devGear=createDevBotGear(bot.champion,level,ctx.dev.practice?'none':ctx.dev.botGearPreset);
  if(ctx.dev.practice)bot.devGear.gear={...ctx.dev.practice.opponent.gear};
  const base=computeChampionStats(level,bot.champion),gear=ioniaGearBonus(bot.devGear.gear,ctx.dev.practice?60:0,ctx.dev.practice?25:0);
  enemy.hp=enemy.maxHp=base.maxHp+gear.maxHp;

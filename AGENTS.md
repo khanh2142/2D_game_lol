@@ -22,7 +22,7 @@
 
 ## Tài liệu cơ chế
 
-- Khi thay đổi cơ chế gameplay, chỉ số, trang bị hoặc cửa hàng, cập nhật MECHANICS.md và ITEMS.md theo dạng bảng, song song CHANGELOG.md.
+- Khi thay đổi cơ chế gameplay, chỉ số, trang bị hoặc cửa hàng, cập nhật MECHANICS.md và ITEMS.md theo dạng bảng, song song CHANGELOG.md. Sau khi thêm/sửa dòng vật phẩm, chạy `npm run docs:items` để chuẩn hóa tier, tổng giá, công thức ghép và thứ tự; xác nhận `npm run docs:items:check` trước commit.
 
 ## Đồng bộ tài liệu gameplay
 

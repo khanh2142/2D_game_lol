@@ -1,7 +1,7 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "0.5.11",
+  "version": "0.5.12",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "clean": "node -e \"const fs=require('node:fs'); for (const p of ['dist','server.js']) fs.rmSync(p,{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
+    "docs:items": "node --import ./scripts/test-preload.mjs ./scripts/normalize-items-doc.mjs",
+    "docs:items:check": "node --import ./scripts/test-preload.mjs ./scripts/normalize-items-doc.mjs --check",
     "test": "node --import ./scripts/test-preload.mjs --test tests/*.test.ts"
   },
   "dependencies": {

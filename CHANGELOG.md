@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.12
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Tối ưu & kiểm thử | 🔵 **Cập nhật** | ITEMS.md | Chuyển đúng trang bị vào tier cơ bản/nâng cao/cao cấp, tách đồ tạm khóa; sort tổng giá tăng dần từng bảng. Lấy giá, công thức, cấp, NPC trực tiếp từ code và thêm kiểm tra tài liệu. |
+| Cơ chế | 🔵 **Cập nhật** | Đai Khổng Lồ | Shen, Lv15, 1.300 vàng (2 Hồng Ngọc +300 vàng), +300 HP mỗi món; ô thường, không nội tại. |
+| Cơ chế | 🔵 **Cập nhật** | Vỏ Bọc Thích Nghi | Shen, Lv20, 5.000 vàng (Đai Khổng Lồ + Giáp Lưới + Áo Choàng Bạc +900 vàng), +350 HP, +45 giáp, +45 kháng phép. Vỏ Bọc Hư Không: sau 4 giây giao tranh, tăng 30% giáp và kháng phép cộng thêm đến khi hết giao tranh; không tăng thủ cơ bản. Duy nhất một món. |
+
 ## 25/12/2026 · v0.5.11
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

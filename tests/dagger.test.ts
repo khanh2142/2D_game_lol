@@ -1,3 +1,4 @@
+import {armAdaptiveShell,tickAdaptiveShell,adaptiveShellActive,playerBonusDefense} from '../src/game/systems/adaptiveShell';
 import {armDespair,despairDamage} from '../src/game/systems/unendingDespair';
 import {tickPlayerDespair,tickEnemyDespair} from '../src/game/systems/combat';
 import {armImmolate,immolateDamage} from '../src/game/systems/immolate';
@@ -549,4 +550,37 @@ test('Unending Despair bot heals real damage only and cannot self refresh; unequ
  const hp=s.player.hp,enemyHP=bot.hp;s.time+=4;tickEnemyDespair(s,bot,4);const lost=hp-s.player.hp;assert.ok(lost>0);close(bot.hp,enemyHP+lost*2.5);assert.equal(bot.despair.remaining,1);assert.equal(s.player.despair.remaining,5);
  eng.actOnBag('unendingDespair','unequip');assert.equal(s.player.despair,undefined);
  s.time+=1;tickEnemyDespair(s,bot,1);assert.equal(bot.despair,undefined);
+}));
+
+test('Adaptive Shell and Giants Belt recipes, normal stack and unique Jaksho',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=10000;s.save.ioniaGear={rubyCrystal:2,chainVest:1};s.save.ioniaGearStored={silverCloak:1};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('giantsBelt',s.save)?.gold,300);assert.equal(eng.buyIoniaGear('giantsBelt').ok,true);assert.equal(s.save.gold,9700);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,300);
+ assert.equal(getGearCraftPlan('jaksho',s.save)?.gold,900);assert.equal(eng.buyIoniaGear('jaksho').ok,true);assert.equal(s.save.gold,8800);assert.equal(eng.buyIoniaGear('jaksho').ok,false);
+ assert.equal(gearCount(s.save.ioniaGear,'giantsBelt'),0);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,350);assert.equal(ioniaGearBonus(s.save.ioniaGear).armor,45);assert.equal(ioniaGearBonus(s.save.ioniaGear).magicResist,45);
+ assert.equal(eng.buyIoniaGear('giantsBelt').ok,true);assert.equal(eng.buyIoniaGear('giantsBelt').ok,true);assert.equal(s.save.gold,6200);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,950);
+}));
+
+test('Adaptive Shell actual player bonus stats/mitigation after 4s, refresh/expiry/unequip',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;
+ s.save.ioniaGear={jaksho:true,chainVest:1,twilightBow:true,doranHelmet:true};bot.bot.devGear.gear={};bot.bot.shield=0;s.time=10;s.twilightBow={next:'dark',lightUntil:99};
+ s.doranHelmet={stacks:20,lastHitAt:10,lastStackAt:10};
+ const neutral=buildHudSnapshot(s).armor,base=computeChampionStats(s.save.level,s.getChampion(),{}).armor,bonus=45+40+15+10+10;
+ close(neutral,base+bonus);
+ const hp=s.player.hp;s.player.invulnTimer=0;const first=damagePlayer(s,300,'skill','test','normal','physical',false,false,undefined,false,bot)!;assert.equal(s.player.adaptiveShell.elapsed,0);
+ s.time+=3;tickAdaptiveShell(s.player,s.save.ioniaGear,3,s.time);assert.equal(adaptiveShellActive(s.save.ioniaGear,s.player.adaptiveShell),false);armAdaptiveShell(s.player,s.save.ioniaGear,s.time);
+ s.time+=1;tickAdaptiveShell(s.player,s.save.ioniaGear,1,s.time);assert.equal(adaptiveShellActive(s.save.ioniaGear,s.player.adaptiveShell),true);assert.equal(buildHudSnapshot(s).adaptiveShellActive,true);close(buildHudSnapshot(s).armor,base+bonus*1.3);
+ s.player.invulnTimer=0;const second=damagePlayer(s,300,'skill','test','normal','physical',false,false,undefined,false,bot)!;assert.ok(second<first);assert.equal(s.player.adaptiveShell.remaining,5);
+ s.time+=5;tickAdaptiveShell(s.player,s.save.ioniaGear,5,s.time);assert.equal(s.player.adaptiveShell,undefined);assert.ok(s.player.hp<hp);
+ armAdaptiveShell(s.player,s.save.ioniaGear,s.time);eng.actOnBag('jaksho','unequip');assert.equal(s.player.adaptiveShell,undefined);
+}));
+
+test('Adaptive Shell bot defense uses dynamic bonus and real hit, not dummy or aura',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;
+ bot.bot.devGear.gear={jaksho:true,silverCloak:1};s.save.ioniaGear={jaksho:true};bot.bot.shield=0;s.time=10;
+ damageEnemy(s,bot,200,false,false,'aura','skill','magic',undefined,false,{allowRandomCrit:false,aura:true});assert.equal(bot.adaptiveShell,undefined);assert.equal(s.player.adaptiveShell,undefined);
+ const before=damageEnemy(s,bot,200,false,false,'skill','skill','magic',undefined,false,{allowRandomCrit:false});assert.equal(bot.adaptiveShell.elapsed,0);assert.equal(botGearDefense(bot,s.time,'magic'),85);
+ s.time+=4;tickAdaptiveShell(bot,bot.bot.devGear.gear,4,s.time);assert.equal(adaptiveShellActive(bot.bot.devGear.gear,bot.adaptiveShell),true);close(botGearDefense(bot,s.time,'magic'),85*1.3);
+ const after=damageEnemy(s,bot,200,false,false,'skill','skill','magic',undefined,false,{allowRandomCrit:false});assert.ok(after<before);assert.equal(bot.adaptiveShell.remaining,5);
+ s.time+=5;tickAdaptiveShell(bot,bot.bot.devGear.gear,5,s.time);assert.equal(bot.adaptiveShell,undefined);
 }));

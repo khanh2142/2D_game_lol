@@ -1,3 +1,4 @@
+import {tickAdaptiveShell} from './adaptiveShell';
 import {tickEnemyVowDebt,tickEnemyImmolate,tickEnemyDespair} from './combat';
 import {limitSolidHorizontalTravel} from './skillTerrain';
 import {ixtalBrushHidesFrom,revealIxtalBrush} from '../campaign/ixtalBrush';
@@ -110,6 +111,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
   const py = ctx.player.y + ctx.player.h / 2;
 
   for (const e of ctx.enemies) {
+    if(tickAdaptiveShell(e,e.bot?.devGear?.gear,dt,ctx.time))ctx.hudVitalDirty=true;
     tickEnemyVowDebt(ctx,e,dt);
     tickEnemyImmolate(ctx,e,dt);
     tickEnemyDespair(ctx,e,dt);

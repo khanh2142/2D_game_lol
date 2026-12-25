@@ -1,17 +1,18 @@
+import {adaptiveShellActive,adaptiveShellCharge,playerBonusDefense} from './adaptiveShell';
 import {vowDebtRemaining} from './knightsVow';
 import {baseHealthRegen} from './healthRegen';
 import {healingScale} from './grievousWounds';
 import {grievousRemaining} from './grievousWounds';
 import {buildOpponentInspection} from './opponentInspection';
 import {guinsooAttackSpeed,guinsooActive} from './guinsoo';
-import {twilightDefense,twilightRemaining,twilightPhase} from './twilightBow';
+import {twilightRemaining,twilightPhase} from './twilightBow';
 import {slingshotCooldown} from './slingshot';
 import {eclipseShield,eclipseCooldown} from './eclipse';
 import { equippedGearIds } from './ioniaGear';
 import { getQuestAcceptedIds, getQuestCompletionOrder } from './questJournal';
 import {bootOmnivamp,bootProc,skillCooldownScale,skillHaste} from './bootEffects';
 import {isIoniaGearEquipped} from './ioniaGear';
-import {helmetStacks,helmetDefense,HELMET_HOLD_SECONDS,HELMET_DECAY_SECONDS} from './doranHelmet';
+import {helmetStacks,HELMET_HOLD_SECONDS,HELMET_DECAY_SECONDS} from './doranHelmet';
 import { MANA_POTION_BASE_HEAL_PERCENT } from './bagItems';
 import { BORDER_REGION, BORDER_FINISHED, BORDER_PATROL_COUNT, cleanBorderWaveKills } from './borderSkirmish';
 import { metTrialChampions } from './championTrial';
@@ -24,7 +25,7 @@ import { bridgeCleared, bridgeWaveRemaining } from './bridgeWave';
 import { canCastR, getLastBreathTargets } from '../champions/yasuo';
 import type { HudSnapshot } from '../types';
 import { getChampionMoveSpeed, REGIONS, REGION_MIN_LEVEL, getChampionBasicAttackTime } from '../worldData';
-import { computeChampionStats } from './combat';
+import { computeChampionStats,computePlayerDefense } from './combat';
 import { YONE_EXECUTE_HP_RATIO, YONE_SPIRIT_DURATION, isYoneExecuteReady } from '../yone';
 import type { GameEngineContext } from './context';
 import { ATAKHAN_TRACE_HINT, ATAKHAN_TRACE_RECOVERY_HINT, hasPendingAtakhanTrace, isAtakhanOutroPlaying } from './atakhanStory';
@@ -113,8 +114,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     attackDamage: computedStats.attack + ireliaPassiveAttackBonus(ireliaStacks),
     omnivamp:computedStats.omnivamp+bootOmnivamp(ctx),
     magicPower: computedStats.magicPower,
-    armor: computedStats.armor+helmetDefense(ctx)+twilightDefense(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
-    magicResist: computedStats.magicResist+helmetDefense(ctx)+twilightDefense(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
+    armor: computePlayerDefense(ctx.save.level,'physical',champion)+playerBonusDefense(ctx,'physical'),
+    magicResist: computePlayerDefense(ctx.save.level,'magic',champion)+playerBonusDefense(ctx,'magic'),
     attackSpeed: 1/getChampionBasicAttackTime(champion,ctx.save.level,champion==='shen'?shenQSpeed(ctx.allyChampion):ireliaPassiveAttackSpeedMultiplier(ireliaStacks),ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time)),
     moveSpeed: getChampionMoveSpeed(champion,ctx.save.ioniaGear),
     exp: ctx.save.exp,
@@ -207,6 +208,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           shield: activeBossEntity.bot?.shield ?? 0,
           eclipseShield:eclipseShield(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
           guinsoo:guinsooActive(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.guinsoo,ctx.time),
+          adaptiveShellActive:adaptiveShellActive(activeBossEntity.bot?.devGear?.gear,activeBossEntity.adaptiveShell),
+          adaptiveShellRemaining:adaptiveShellCharge(activeBossEntity.bot?.devGear?.gear,activeBossEntity.adaptiveShell),
           despairNext:activeBossEntity.despair?.next??0,
           immolateRemaining:activeBossEntity.immolate?.remaining??0,
           deadMansCharge:Math.floor(activeBossEntity.deadMansCharge??0),
@@ -256,6 +259,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     yoneShield: ctx.yone.shield,
     eclipseShield:eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
     guinsoo:guinsooActive(ctx.save.ioniaGear,ctx.guinsoo,ctx.time),
+    adaptiveShellActive:adaptiveShellActive(ctx.save.ioniaGear,ctx.player.adaptiveShell),
+    adaptiveShellRemaining:adaptiveShellCharge(ctx.save.ioniaGear,ctx.player.adaptiveShell),
     despairNext:ctx.player.despair?.next??0,
     immolateRemaining:ctx.player.immolate?.remaining??0,
     deadMansCharge:Math.floor(ctx.player.deadMansCharge??0),
