@@ -4,6 +4,8 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Cuốc Chim** | Lv15, giá 1.000 vàng, +25 AD mỗi món, một ô thường, không nội tại. |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Đao Tím** | Lv20, 5.000 vàng, +50% tốc đánh/+45 kháng phép/+20% kháng hiệu ứng; Xé Toạc mỗi đòn thường trúng thêm 30 + 10% SMPT sát thương phép không chí mạng. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Móc Diệt Thủy Quái** | Lv20, tổng 5.000 vàng, +45 AD/+40% tốc đánh/+4% tốc chạy; Bắn Hạ đòn thường trúng thứ ba thêm vật lý 25 + 5% HP thiếu của tướng (quái/boss 25 + 2%, trần 100). |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Lông Đuôi** | Lv15, tổng 1.000 vàng, ghép Kiếm Dài +400 vàng, +15 AD và +4% tốc chạy mỗi món, không nội tại. |
 | 25/12/2026 | v0.5.0 | 🔵 Cập nhật | NPC Irelia | Thêm 5 món tốc đánh/chí mạng: Dao Găm, Cung Gỗ, Áo Choàng Tím, Song Kiếm, Rìu Nhanh Nhẹn. Các món dành cho mọi tướng đủ điều kiện, không đổi bộ chiêu riêng Irelia. Xem ITEMS.md. |

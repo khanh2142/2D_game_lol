@@ -12,7 +12,7 @@ export function cooldownScaleFromStats(haste:number,percentReduction=0):number {
  return 100/(100+points)*(1-direct);
 }
 export const skillCooldownScale=(gear:Gear)=>cooldownScaleFromStats(skillHaste(gear));
-export const crowdControlScale=(gear:Gear)=>isIoniaGearEquipped(gear,'bootsAgility')?.775:1;
+export const crowdControlScale=(gear:Gear)=>(isIoniaGearEquipped(gear,'bootsAgility')?.775:1)*(isIoniaGearEquipped(gear,'witsEnd')?1-IONIA_GEAR.witsEnd.tenacity:1);
 export const jumpSpeedScale=(gear:Gear)=>isIoniaGearEquipped(gear,'bootsSilver')?Math.sqrt(1.08):1;
 export const deathGoldScale=(gear:Gear)=>isIoniaGearEquipped(gear,'bootsInsight')?.95:1;
 export function bootProc(ctx:GameEngineContext):number {

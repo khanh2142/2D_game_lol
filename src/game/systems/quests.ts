@@ -193,7 +193,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     || getNearbyInteraction(ctx).npcId !== item.merchant) return { ok: false, message: 'Đứng cạnh đúng cửa hàng để mua.' };
   if (item.merchant==='merchant_arelia'&&!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng gần Karma và hoàn thành trò chuyện đầu tiên.'};
   if (ctx.save.level < item.minLevel) return { ok: false, message: `Cần cấp ${item.minLevel} để mua trang bị.` };
-  if(key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||isStackableGear(key)){
+  if(key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||key==='witsEnd'||isStackableGear(key)){
     const s=ctx.save;
     if(!isStackableGear(key)&&ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
     if(isStackableGear(key)&&ownedGearCount(s,key)>=Number.MAX_SAFE_INTEGER-6)return {ok:false,message:'Số lượng vượt phạm vi lưu trữ.'};
@@ -226,6 +226,8 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
       ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;
     }else if(key==='eclipse'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,eclipse:true};ctx.eclipse=undefined;
+    }else if(key==='witsEnd'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,witsEnd:true};
     }else if(key==='krakenSlayer'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,krakenSlayer:true};ctx.krakenHits=0;
     }else if(key==='nashorsTooth'){
@@ -458,7 +460,7 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
     if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'knightsVow'))ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;
     if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;
     if(IONIA_GEAR[item].slot==='advanced'){ctx.doranHelmet=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
-    if(isStackableGear(item)||item==='mejai'||item==='knightsVow'||item==='guardianSword'||item==='eclipse'||item==='twilightBow'||item==='nashorsTooth'||item==='krakenSlayer')ctx.recalcPlayerStats();
+    if(isStackableGear(item)||item==='mejai'||item==='knightsVow'||item==='guardianSword'||item==='eclipse'||item==='twilightBow'||item==='nashorsTooth'||item==='krakenSlayer'||item==='witsEnd')ctx.recalcPlayerStats();
     ctx.persistSave();ctx.emitHud();
     return {ok:true,message:equip?(previous?`Đã đổi trang bị; ${IONIA_GEAR[previous].title} về ba lô.`:'Đã trang bị.'):'Đã gỡ vào ba lô.'};
   }

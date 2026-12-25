@@ -1,3 +1,4 @@
+import {crowdControlScale} from '../src/game/systems/bootEffects';
 import {krakenHitDamage} from '../src/game/systems/krakenSlayer';
 import {twilightDefense,twilightPhase} from '../src/game/systems/twilightBow';
 import {botGearDefense} from '../src/game/systems/devBotGear';
@@ -247,4 +248,40 @@ test('Kraken bot third accepted hit procs and rejected invulnerable hit does not
  s.player.invulnTimer=0;hit('skill');assert.equal(bot.bot.devGear.krakenHits,1);
  s.player.invulnTimer=0;assert.equal(hit('basic'),first);assert.equal(bot.bot.devGear.krakenHits,2);
  s.player.invulnTimer=0;assert.ok(hit('basic')!>first!);assert.equal(bot.bot.devGear.krakenHits,0);
+}));
+
+test('Wits End recipe accounts for two unique Cung Gỗ, buys absent second without duplication; +45 MR +50 AS and tenacity',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=10000;s.save.ioniaGear={recurveBow:true};s.save.ioniaGearStored={silverCloak:1};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ const plan=getGearCraftPlan('witsEnd',s.save)!;assert.equal(plan.gold,2350);assert.deepEqual(plan.consume,{recurveBow:1,silverCloak:1});
+ assert.equal(eng.buyIoniaGear('recurveBow').ok,false,'Cung Gỗ remains unique');
+ assert.equal(eng.buyIoniaGear('witsEnd').ok,true);assert.equal(s.save.gold,7650);
+ assert.equal(gearCount(s.save.ioniaGear,'recurveBow'),0);assert.equal(gearCount(s.save.ioniaGearStored,'silverCloak'),0);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).magicResist,45);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.5);
+ close(crowdControlScale(s.save.ioniaGear),.8);close(crowdControlScale({witsEnd:true,bootsAgility:true}),.62);
+ assert.equal(eng.buyIoniaGear('witsEnd').ok,false);assert.equal(getGearCraftPlan('witsEnd',{ioniaGear:{},ioniaGearStored:{}})?.gold,5000);
+}));
+test('Wits End Xé Toạc every landed basic as a separate noncrit magic on-hit, player and bot',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.ioniaGear={witsEnd:true};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ spawnEnemyFromTemplate(s,-1,'dummy',300,REGIONS.ionia_village.groundY,200,400);const e=s.enemies.at(-1);e.armor=e.magicResist=0;
+ const ap=computeChampionStats(20,'yasuo',s.save.ioniaGear).magicPower;const bonus=Math.round(30+.1*ap);
+ const hit=(type:'basic'|'skill',kind:'magic'|'physical'='physical',crit=false)=>damageEnemy(s,e,100,crit,false,'test',type,kind,undefined,false,{allowRandomCrit:false,hitAudio:false});
+ assert.equal(hit('skill'),100);assert.equal(hit('basic'),100+bonus);assert.equal(hit('basic'),100+bonus);assert.equal(hit('basic','physical',true),130+bonus);assert.equal(hit('basic','magic'),100+bonus);
+ s.save.ioniaGear={};eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ bot.bot.devGear.gear={witsEnd:true};bot.magicPower=100;assert.equal(botGearDefense(bot,s.time,'magic'),45);
+ const incoming=(kind:'basic'|'skill')=>{s.player.invulnTimer=0;return damagePlayer(s,100,kind,'bot test','normal','physical',false,false,undefined,false,bot);};
+ const first=incoming('basic');assert.ok(first!>incoming('skill')!);assert.equal(incoming('basic'),first);
+}));
+
+test('Pickaxe costs 1000g at Irelia Lv15, +25 AD, stackable, no recipe',()=>withEngine((eng,s)=>{
+ s.save.level=14;s.save.gold=8000;s.save.ioniaGear={};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(eng.buyIoniaGear('pickaxe').ok,false);s.save.level=15;
+ assert.equal(getGearCraftPlan('pickaxe',s.save),undefined);
+ for(let i=0;i<6;i++)assert.equal(eng.buyIoniaGear('pickaxe').ok,true);
+ assert.equal(s.save.gold,2000);assert.equal(gearCount(s.save.ioniaGear,'pickaxe'),5);assert.equal(gearCount(s.save.ioniaGearStored,'pickaxe'),1);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,125);assert.equal(shopSellPrice('pickaxe'),333);
+ assert.equal(eng.actOnBag('pickaxe','unequip').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,100);
 }));

@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.3
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Cuốc Chim | Irelia, Lv15, 1.000 vàng, +25 AD; ô thường, không nội tại. |
+| Cơ chế | 🔵 **Cập nhật** | Đao Tím | Irelia, Lv20, 5.000 vàng (2 Cung Gỗ + Áo Choàng Bạc + 1.100 vàng); +50% tốc đánh, +45 kháng phép, +20% kháng hiệu ứng. Xé Toạc: đòn thường trúng thêm 30 + 10% SMPT sát thương phép không chí mạng. Duy nhất một món. |
+
 ## 25/12/2026 · v0.5.2
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
