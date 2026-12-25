@@ -1,3 +1,4 @@
+import {vowDebtRemaining} from '../src/game/systems/knightsVow';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getCampaignEnemyStats, getCampaignEnemyBaseLevel, getEnemyOffense, CAMPAIGN_BOSS_MAX_EXTRA_LEVEL } from '../src/game/systems/encounterBalance';
@@ -138,9 +139,10 @@ test('actual campaign spawns and melee / projectile hits threaten equipped playe
    }
    const lost=p.maxHp-p.hp;
    const actual=damageAfterResistance(getEnemyOffense(stats,row.magic?'magic':'physical'),defense);
-   assert.equal(lost,actual,row.kind);
-   assert.ok(lost>=prev,row.kind);
-   if(row.region!=='wasteland_prologue')assert.ok(lost>=p.maxHp*.07,row.kind);
+   const owed=vowDebtRemaining(p);
+   assert.ok(Math.abs(lost+owed-actual)<1e-7,row.kind);
+   assert.ok(lost+owed>=prev-1e-7,row.kind);
+   if(row.region!=='wasteland_prologue')assert.ok(lost+owed>=p.maxHp*.07,row.kind);
   }
  }finally{eng.destroy();soundFX.setMuted(muted);Object.assign(globalThis,old);}
 });

@@ -195,3 +195,12 @@ test('Darius and Galio inspection uses actual boss kit, current cooldown and exi
  assert.ok(hud.activeBoss?.inspection?.skills.some(x=>x.name==='Xuất Huyết'));assert.ok(existsSync('public'+hud.activeBoss?.inspection?.portrait.src));
  eng.selectDevUnit('boss_demacia_galio');hud=buildHudSnapshot(s);assert.equal(hud.activeBoss?.inspection?.skills.length,1);assert.match(hud.activeBoss?.inspection?.skills[0].detail??'',/3 đạn phép/);
 }));
+test('Vow status appears only with pending debt, including unequipped player and bot',()=>withEngine((eng,s)=>{
+ const e=spawn(eng,s,'karma');e.bot.devGear.gear={knightsVow:true};s.save.ioniaGear={knightsVow:true};
+ let html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
+ assert.doesNotMatch(html,/data-vow-debt-status|data-equipped-status-item="knightsVow"/);
+ s.save.ioniaGear={};s.player.vowDebt=[{amount:30,nextIn:1,ticks:3,source:{name:'Karma'}}];
+ e.bot.devGear.gear={};e.vowDebt=[{amount:45,nextIn:1,ticks:3,source:{name:'Yasuo'}}];
+ html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
+ assert.match(html,/data-vow-debt-status/);assert.match(html,/Còn 30 sát thương/);assert.match(html,/Còn 45 sát thương/);
+}));

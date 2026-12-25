@@ -1,3 +1,4 @@
+import {vowDebtRemaining} from './knightsVow';
 import {baseHealthRegen} from './healthRegen';
 import {healingScale} from './grievousWounds';
 import {grievousRemaining} from './grievousWounds';
@@ -136,7 +137,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     darkSealStacks:ctx.save.darkSealStacks,
     mejaiStacks:ctx.save.mejaiStacks,
     bootBuff:bootProc(ctx)>0&&ctx.bootProc?{id:ctx.bootProc.id,bonus:ctx.bootProc.bonus,remaining:ctx.bootProc.until-ctx.time}:undefined,
-    knightsVowRemaining:Math.min(ctx.knightsVowRemaining??0,ctx.knightsVowAttackRemaining??0),
+    vowDebtRemaining:vowDebtRemaining(p),
     doranHelmetStacks:helmetStacks(ctx),
     doranHelmetRemaining:helmetStacks(ctx)>0&&ctx.doranHelmet?Math.max(0,ctx.doranHelmet.lastHitAt+HELMET_HOLD_SECONDS+HELMET_DECAY_SECONDS-ctx.time):undefined,
     scytheProcRemaining:ctx.scytheProc&&ctx.player.hp>0&&ctx.time<ctx.scytheProc.until&&isIoniaGearEquipped(ctx.save.ioniaGear,'scythe')?ctx.scytheProc.until-ctx.time:undefined,
@@ -195,6 +196,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     activeBoss: activeBossEntity
       ? {
           uid: activeBossEntity.uid,
+          vowDebtRemaining:vowDebtRemaining(activeBossEntity),
           grievousRemaining:grievousRemaining(activeBossEntity,ctx.time),
           inspection:buildOpponentInspection(activeBossEntity,ctx.time),
           resource: snapshotResource(activeBossEntity.resource),

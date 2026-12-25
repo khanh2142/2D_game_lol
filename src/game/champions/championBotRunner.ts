@@ -2,7 +2,7 @@ import {tickBaseHealthRegen} from '../systems/healthRegen';
 import {healingScale} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
-import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear,tickBotKnightsVow} from '../systems/devBotGear';
+import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear} from '../systems/devBotGear';
 import { eclipseShield } from '../systems/eclipse';
 import { isIoniaGearEquipped } from '../systems/ioniaGear';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
@@ -97,7 +97,6 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
   }
 
   if(!e.dead&&!e.isBoss&&ctx.gameState==='PLAYING'&&!ctx.dev.practiceEnding&&tickBaseHealthRegen(e,bot.devGear?.gear,dt,ctx.time)>0)ctx.hudVitalDirty=true;
-  if(tickBotKnightsVow(e,dt,ctx.time)>0)ctx.hudVitalDirty=true;
   const mana=tickBotManaGear(e,dt,ctx.dev.isDevMode&&ctx.dev.enemyAiActive&&!ctx.dev.panelOpen);
   if(mana.used){soundFX.playPotion();spawnFloatingText(ctx,e.x+e.w/2,e.y-24,'BÌNH MP · 6s','#38bdf8',.78);}
   if(mana.restored>0){ctx.hudVitalDirty=true;spawnFloatingText(ctx,e.x+e.w/2,e.y-12,`+${Math.round(mana.restored)} MP`,'#38bdf8',.78);}

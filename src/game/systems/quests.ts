@@ -226,7 +226,6 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
       s.mejaiStacks=0;
     }else if(key==='knightsVow'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,knightsVow:true};
-      ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;
     }else if(key==='eclipse'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,eclipse:true};ctx.eclipse=undefined;
     }else if(key==='thornmail'){
@@ -284,7 +283,7 @@ export function sellShopItem(ctx:GameEngineContext,item:BagItemId,quantity:numbe
   if(!isBagItem(item))return {ok:false,message:'Vật phẩm không hợp lệ.'};
   const gold=removeShopSale(ctx.save,item,quantity);
   if(gold===undefined)return {ok:false,message:'Không có đủ vật phẩm mua từ cửa hàng để bán.'};
-  if(isGear(item)){if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'knightsVow')){ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;ctx.player.knightsVowTickTimer=0;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranHelmet'))ctx.doranHelmet=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'scythe'))ctx.scytheProc=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
+  if(isGear(item)){if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranHelmet'))ctx.doranHelmet=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'scythe'))ctx.scytheProc=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
   soundFX.playCoin();ctx.persistSave();ctx.emitHud();
   return {ok:true,message:`Đã bán ${quantity} × ${BAG_ITEM_LABELS[item]} · +${gold} vàng.`};
 }
@@ -467,7 +466,7 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
       ctx.save.ioniaGear={...ctx.save.ioniaGear,[item]:false};
       ctx.save.ioniaGearStored={...ctx.save.ioniaGearStored,[item]:true};
     }
-    if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'knightsVow')){ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;ctx.player.knightsVowTickTimer=0;}
+    if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;
     if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;
     if(IONIA_GEAR[item].slot==='advanced'){ctx.doranHelmet=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
     if(isStackableGear(item)||item==='mejai'||item==='knightsVow'||item==='guardianSword'||item==='eclipse'||item==='twilightBow'||item==='nashorsTooth'||item==='krakenSlayer'||item==='witsEnd'||item==='guinsoo'||item==='brambleVest'||item==='thornmail')ctx.recalcPlayerStats();
@@ -862,7 +861,7 @@ export function completeRecordedCampaignQuest(ctx:GameEngineContext):boolean{
 
 export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   if (e.dead) return;
-  e.dead = true;e.grievousUntil=undefined;e.hpRegenTickTimer=0;e.knightsVowTickTimer=0;
+  e.dead = true;e.grievousUntil=undefined;e.hpRegenTickTimer=0;e.vowDebt=undefined;
   if(!ctx.dev.isDevMode&&!ctx.dev.practice&&isRecordedCampaignDefeat(ctx.save,ctx.save.currentRegion,e.spawnIndex,e.kind)){
     // A stale duplicate cannot grant a second boss kill or item proc.
     completeRecordedCampaignQuest(ctx);

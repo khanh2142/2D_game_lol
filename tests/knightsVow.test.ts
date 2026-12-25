@@ -1,24 +1,19 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {armKnightsVow,tickKnightsVow} from '../src/game/systems/knightsVow';
+import {deferVowDamage,tickVowDebt,vowDebtRemaining,type VowDebtHolder} from '../src/game/systems/knightsVow';
 import {getGearCraftPlan} from '../src/game/systems/ioniaGear';
-test('Knight vow refresh and expire with high/low rates and no stacking',()=>{
- const gear={knightsVow:true},v={hp:500,maxHp:1000};
- let remaining=armKnightsVow(gear,30,v.hp);
- assert.equal(remaining,5);
- let t=tickKnightsVow(v,gear,remaining,2,3);
- assert.equal(t.healed,6);assert.equal(t.remaining,3);
- remaining=armKnightsVow(gear,20,v.hp,t.remaining);assert.equal(remaining,5);
- t=tickKnightsVow(v,gear,remaining,10,3);assert.equal(t.healed,9);assert.equal(t.remaining,undefined);
- v.hp=200;t=tickKnightsVow(v,gear,5,5,3);assert.equal(t.healed,24);
- assert.equal(tickKnightsVow(v,gear,5,1).healed,0,'no recent attack means no regen');
- t=tickKnightsVow(v,gear,5,2,3);assert.equal(t.healed,16);assert.equal(t.attackRemaining,1);
- t=tickKnightsVow(v,gear,t.remaining,2,t.attackRemaining);assert.equal(t.healed,8);assert.equal(t.attackRemaining,undefined);
- assert.equal(armKnightsVow(gear,0,v.hp),undefined);assert.equal(armKnightsVow({},20,v.hp),undefined);
- assert.equal(tickKnightsVow(v,{},5,1).healed,0);
- v.hp=0;assert.equal(tickKnightsVow(v,gear,5,1).healed,0);
+test('Knight vow independent debts tick and preserve total after unequip and rounding',()=>{
+ const gear={knightsVow:true},v:VowDebtHolder={},source={name:'X'};
+ assert.deepEqual(deferVowDamage(v,gear,101,source),{immediate:71,deferred:30});
+ assert.equal(vowDebtRemaining(v),30);assert.deepEqual(tickVowDebt(v,.5),[]);
+ assert.deepEqual(deferVowDamage(v,gear,100,source),{immediate:70,deferred:30});
+ assert.equal(tickVowDebt(v,.5)[0].amount,10);assert.equal(vowDebtRemaining(v),50);
+ assert.equal(deferVowDamage(v,{},100,source).deferred,0);
+ const remaining=tickVowDebt(v,3);assert.equal(remaining.reduce((n,t)=>n+t.amount,0),50);assert.equal(vowDebtRemaining(v),0);
+ assert.deepEqual(deferVowDamage(v,gear,99,source,false),{immediate:99,deferred:0});
+ deferVowDamage(v,gear,103,source);assert.equal(tickVowDebt(v,3).reduce((n,t)=>n+t.amount,0),31);
 });
-test('Knight vow quote uses missing gold only and nested recipe',()=>{
- assert.equal(getGearCraftPlan('knightsVow',{})?.gold,6950);
- assert.equal(getGearCraftPlan('knightsVow',{ioniaGear:{doranHelmet:true,silkArmor:2},ioniaGearStored:{silverCloak:1}})?.gold,4300);
+test('Knight vow quote uses new ingredients and direct 5000 gold',()=>{
+ assert.equal(getGearCraftPlan('knightsVow',{})?.gold,5000);
+ assert.equal(getGearCraftPlan('knightsVow',{ioniaGear:{kindlegem:1,chainVest:1},ioniaGearStored:{rejuvenationBead:1}})?.gold,1800);
 });

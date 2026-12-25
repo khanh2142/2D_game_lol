@@ -1,3 +1,4 @@
+import {tickEnemyVowDebt} from './combat';
 import {limitSolidHorizontalTravel} from './skillTerrain';
 import {ixtalBrushHidesFrom,revealIxtalBrush} from '../campaign/ixtalBrush';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
@@ -108,6 +109,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
   const py = ctx.player.y + ctx.player.h / 2;
 
   for (const e of ctx.enemies) {
+    tickEnemyVowDebt(ctx,e,dt);
     if (e.dead || (e.bridgeSkirmish && (!ctx.bridgeAssist?.opened || ctx.bridgeAssist.phaseScene || ctx.bridgeAssist.collapse))) continue;
     const tmpl = ENEMY_TEMPLATES[e.kind];
 

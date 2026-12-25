@@ -29,7 +29,7 @@ import type { ZedState } from '../champions/zedCombat';
 export interface PlayerCombatState {
   grievousUntil?:number;
   hpRegenTickTimer?:number;
-  knightsVowTickTimer?:number;
+  vowDebt?:import('./knightsVow').VowDamageDebt[];
   resource?: CombatResource;
   x: number;
   y: number;
@@ -149,8 +149,6 @@ export interface GameEngineContext {
   guinsoo?:import('./guinsoo').GuinsooState;
   twilightBow?:import('./twilightBow').TwilightBowState;
   slingshotSlowUntil?:number;
-  knightsVowRemaining?: number;
-  knightsVowAttackRemaining?: number;
   doranHelmet?: import('./doranHelmet').DoranHelmetState;
   scytheProc?: {gold:number;until:number};
   doranRingRecovery?: {remaining:number;kind:'mana'};

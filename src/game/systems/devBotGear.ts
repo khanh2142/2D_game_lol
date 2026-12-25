@@ -2,7 +2,6 @@ import {healingScale} from './grievousWounds';
 import {twilightDefense} from './twilightBow';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import {procEclipse,type EclipseState} from './eclipse';
-import { armKnightsVow,tickKnightsVow,KNIGHTS_VOW_ATTACK_SECONDS } from './knightsVow';
 import type {ChampionKind,EnemyEntity,PlayerSaveData} from '../types';
 import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,canEquipIoniaGear,equippedGearInSlot,isStackableGear,gearCount,type IoniaGear} from './ioniaGear';
 import {helmetDefense,recordHelmetHit,type DoranHelmetState} from './doranHelmet';
@@ -36,8 +35,6 @@ export interface DevBotGearState {
  krakenHits?:number;
  guinsoo?:import('./guinsoo').GuinsooState;
  twilightBow?:import('./twilightBow').TwilightBowState;
- knightsVowRemaining?:number;
- knightsVowAttackRemaining?:number;
  ringRemaining?:number;
  mpPotions:number;
  mpCooldown:number;
@@ -70,15 +67,10 @@ export function botGearShield(e:EnemyEntity):boolean{return isIoniaGearEquipped(
 export function botHelmetHit(e:EnemyEntity,time:number,damage:number):void{
  const s=e.bot?.devGear;if(!s||e.hp<=0)return;
  const holder={save:{ioniaGear:s.gear},time,doranHelmet:s.helmet};recordHelmetHit(holder,damage);s.helmet=holder.doranHelmet;
- s.knightsVowRemaining=armKnightsVow(s.gear,damage,e.hp,s.knightsVowRemaining);
-}
-export function tickBotKnightsVow(e:EnemyEntity,dt:number,time=0):number{
- const s=e.bot?.devGear;if(!s)return 0;const result=tickKnightsVow(e,s.gear,s.knightsVowRemaining,dt,s.knightsVowAttackRemaining,healingScale(e,time));s.knightsVowRemaining=result.remaining;s.knightsVowAttackRemaining=result.attackRemaining;return result.healed;
 }
 export function botResolvedHit(source:EnemyEntity|undefined,damage:number,execute=false,time=0,physical=false):void{
  const s=source?.bot?.devGear;if(!s||!source||source.dead||source.hp<=0||execute||damage<=0)return;
  if(physical)s.eclipse=procEclipse(s.gear,s.eclipse,time,source.maxHp,damage);
- if(isIoniaGearEquipped(s.gear,'knightsVow'))s.knightsVowAttackRemaining=KNIGHTS_VOW_ATTACK_SECONDS;
  const heal=getOmnivampHeal(damage,source.hp,source.maxHp,ioniaGearBonus(s.gear).omnivamp*healingScale(source,time));
  source.hp=Math.min(source.maxHp,source.hp+heal);
  if(isIoniaGearEquipped(s.gear,'doranRing')&&source.resource?.kind==='mana'&&s.ringRemaining===undefined)s.ringRemaining=DORAN_RING_INTERVAL;

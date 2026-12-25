@@ -213,21 +213,19 @@ test('Shen upgrades one silk armor or one cloth plus fee to freely stackable 40 
  assert.equal(shopSellPrice('chainVest'),466);assert.equal(shopSellPrice('silverCloak'),466);
 },true));
 
-test('Knight vow crafts at Shen, consumes materials atomically, unique, correct combat stats',()=>withEngine((eng,s)=>{
+test('Knight vow crafts at Shen, consumes new materials atomically, unique, correct combat stats',()=>withEngine((eng,s)=>{
  eng.loadRegion('ionia_village');const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;
  s.player.x=npc.x-s.player.w/2;s.player.y=npc.y-s.player.h;s.save.level=19;s.save.gold=10000;
  assert.equal(eng.buyIoniaGear('knightsVow').ok,false);
- s.save.level=20;s.save.ioniaGear={doranHelmet:true,chainVest:1};s.save.ioniaGearStored={silverCloak:1};
- s.save.gold=3499;assert.equal(eng.buyIoniaGear('knightsVow').ok,false);assert.equal(s.save.ioniaGear.doranHelmet,true);
- s.save.gold=3500;assert.equal(eng.buyIoniaGear('knightsVow').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.knightsVow,true);
- assert.equal(s.save.ioniaGear.doranHelmet,false);assert.equal(s.save.ioniaGear.chainVest,0);assert.equal(s.save.ioniaGearStored.silverCloak,0);
+ s.save.level=20;s.save.ioniaGear={kindlegem:1,chainVest:1};s.save.ioniaGearStored={rejuvenationBead:1};
+ s.save.gold=1799;assert.equal(eng.buyIoniaGear('knightsVow').ok,false);assert.equal(s.save.ioniaGear.kindlegem,1);
+ s.save.gold=1800;assert.equal(eng.buyIoniaGear('knightsVow').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.knightsVow,true);
+ assert.equal(s.save.ioniaGear.kindlegem,0);assert.equal(s.save.ioniaGear.chainVest,0);assert.equal(s.save.ioniaGearStored.rejuvenationBead,0);
  const base=computeChampionStats(20,s.getChampion()),stats=computeChampionStats(20,s.getChampion(),s.save.ioniaGear);
- assert.equal(stats.armor,base.armor+60);assert.equal(stats.magicResist,base.magicResist+60);assert.equal(stats.maxHp,base.maxHp+300);
+ assert.equal(stats.armor,base.armor+40);assert.equal(stats.magicResist,base.magicResist);assert.equal(stats.maxHp,base.maxHp+200);assert.equal(buildHudSnapshot(s).skillHaste,10);assert.equal(buildHudSnapshot(s).healthRegen,2);
  s.save.gold=10000;assert.equal(eng.buyIoniaGear('knightsVow').ok,false);
- s.player.hp=700;s.player.invulnTimer=0;damagePlayer(s,100,'skill','Enemy','normal','true');assert.equal(s.knightsVowRemaining,5);
- assert.equal(eng.actOnBag('knightsVow','unequip').ok,true);assert.equal(s.knightsVowRemaining,undefined);
- s.save.ioniaGear={};s.save.ioniaGearStored={};s.save.gold=6950;assert.equal(eng.buyIoniaGear('knightsVow').ok,true);assert.equal(s.save.gold,0);
- assert.equal(shopSellPrice('knightsVow'),2316);
+ s.save.ioniaGear={};s.save.ioniaGearStored={};s.save.gold=5000;assert.equal(eng.buyIoniaGear('knightsVow').ok,true);assert.equal(s.save.gold,0);
+ assert.equal(shopSellPrice('knightsVow'),1666);
 },true));
 
 test('Guardian sword unlocks at 15, costs 1500, grants 35 AD,100 HP,10 haste once',()=>withEngine((eng,s)=>{

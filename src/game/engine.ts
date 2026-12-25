@@ -72,7 +72,7 @@ import { renderGameWorld, RenderWorldState } from './renderer';
 import { castZedSkill, createZedState, tryBasicAttackZed, updateZed } from './champions/zedCombat';
 import { createInitialSave, loadSaveData, writeSaveData } from './save';
 import { yasuoSprites } from './sprites';
-import { computeChampionStats, resetPlayerCombatState, spawnBurst, spawnFloatingText, tickChampionShield, tickDoranRing, tickPlayerKnightsVow } from './systems/combat';
+import { computeChampionStats, resetPlayerCombatState, spawnBurst, spawnFloatingText, tickChampionShield, tickDoranRing, tickPlayerVowDebt } from './systems/combat';
 import { createInitialPlayerState, GameEngineCallbacks, GameEngineContext } from './systems/context';
 import {
   clearDevEnemies,
@@ -399,7 +399,7 @@ export class YasuoGameEngine {
     const motion = {vx:p.vx, cdQ:p.cdQ, cdW:p.cdW, cdE:p.cdE, cdR:p.cdR,
       basicAttackCooldown:p.basicAttackCooldown, passiveCd:p.passiveCd, manaPotionCooldown:p.manaPotionCooldown, hpPotionCooldown:p.hpPotionCooldown,
       hpPotionRegenTimer:p.hpPotionRegenTimer,hpPotionRegenMaxDuration:p.hpPotionRegenMaxDuration,
-      hpPotionRegenTickTimer:p.hpPotionRegenTickTimer,invulnTimer:p.invulnTimer,dropThroughTimer:p.dropThroughTimer};
+      hpPotionRegenTickTimer:p.hpPotionRegenTickTimer,invulnTimer:p.invulnTimer,dropThroughTimer:p.dropThroughTimer,vowDebt:p.vowDebt};
     const cc = {duelKnockup:s.duelKnockup,duelStunTimer:s.duelStunTimer,duelStunnedUntilLanding:s.duelStunnedUntilLanding};
     const guard = s.bridgeAssist && {guardHp:s.bridgeAssist.guardHp,guardUntil:s.bridgeAssist.guardUntil};
     resetPlayerCombatState(s,{keepVy:true,keepDefeatTimer:true});
@@ -590,7 +590,7 @@ export class YasuoGameEngine {
   public setGameState(state: GameScreenState): void {
     if(state==='PAUSED'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
-    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.knightsVowTickTimer=0;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
+    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
@@ -743,7 +743,7 @@ export class YasuoGameEngine {
     if(champion!=='shen'||restoreFull||p.cdR<=0)p.maxCdR=cds.R;
     if (restoreFull) {
       this.trialResourceFractions={};
-      this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.knightsVowTickTimer=0;this.state.slingshotSlowUntil=undefined;
+      this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.slingshotSlowUntil=undefined;
       this.state.scytheProc=undefined;
       this.state.bootProc=undefined;
       p.hp = p.maxHp;
@@ -1035,6 +1035,7 @@ export class YasuoGameEngine {
       return;
     }
     if(tickShadowEncounter(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();return;}
+    tickPlayerVowDebt(this.state,dt);
     if (p.hp <= 0) {
       if (p.defeatTimer === 0) {
         recordDeathGold(this.state, this.lastDeathGoldFooting);
@@ -1071,7 +1072,6 @@ export class YasuoGameEngine {
     }
     tickManaPotion(this.state,dt);
     tickDoranRing(this.state,dt);
-    tickPlayerKnightsVow(this.state,dt);
     if (!this.state.fallsClimb) this.handleInputs(dt);
     else this.cancelMeleeOrder();
     if (bridgeCinematicLocked(this.state.bridgeAssist)) this.cancelMeleeOrder();

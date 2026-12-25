@@ -1,25 +1,34 @@
-import type { PlayerSaveData } from '../types';
+import type { ChampionKind,PlayerSaveData } from '../types';
 import { isIoniaGearEquipped } from './ioniaGear';
-
-export const KNIGHTS_VOW_SECONDS=5;
-export const KNIGHTS_VOW_ATTACK_SECONDS=3;
-export const KNIGHTS_VOW_NORMAL_REGEN=3;
-export const KNIGHTS_VOW_LOW_REGEN=8;
+export const KNIGHTS_VOW_DELAY_RATIO=.30;
+export const KNIGHTS_VOW_TICKS=3;
+export interface VowDamageSource {name:string;champion?:ChampionKind}
+export interface VowDamageDebt {amount:number;nextIn:number;ticks:number;source:VowDamageSource}
+export interface VowDebtHolder {vowDebt?:VowDamageDebt[]}
 type Gear=PlayerSaveData['ioniaGear'];
-type Vital={hp:number;maxHp:number;knightsVowTickTimer?:number};
-/** Only an actual HP loss (after shields) refreshes the five-second window. */
-export function armKnightsVow(gear:Gear,damage:number,hp:number,remaining?:number):number|undefined {
-  if(!isIoniaGearEquipped(gear,'knightsVow')||hp<=0)return undefined;
-  return damage>0?KNIGHTS_VOW_SECONDS:remaining;
+export function vowDebtRemaining(holder:VowDebtHolder):number{
+ return (holder.vowDebt??[]).reduce((sum,e)=>sum+e.amount,0);
 }
-export function tickKnightsVow(vital:Vital,gear:Gear,remaining:number|undefined,dt:number,attackRemaining?:number,healScale=1):{remaining:number|undefined;attackRemaining:number|undefined;healed:number}{
-  if(!isIoniaGearEquipped(gear,'knightsVow')||vital.hp<=0){vital.knightsVowTickTimer=0;return {remaining:undefined,attackRemaining:undefined,healed:0};}
-  const attackLeft=Math.max(0,(attackRemaining??0)-dt)||undefined;
-  if(!remaining||remaining<=0){vital.knightsVowTickTimer=0;return {remaining:undefined,attackRemaining:attackLeft,healed:0};}
-  const slice=Math.max(0,Math.min(dt,remaining,attackRemaining??0)),before=vital.hp;
-  const elapsed=(vital.knightsVowTickTimer??0)+slice,ticks=Math.floor(elapsed+1e-9);
-  for(let i=0;i<ticks;i++){const amount=vital.hp<=vital.maxHp*.3?KNIGHTS_VOW_LOW_REGEN:KNIGHTS_VOW_NORMAL_REGEN;vital.hp=Math.min(vital.maxHp,vital.hp+amount*healScale);}
-  const left=remaining-dt>1e-8?remaining-dt:undefined;
-  vital.knightsVowTickTimer=left&&attackLeft?Math.max(0,elapsed-ticks):0;
-  return {remaining:left,attackRemaining:attackLeft,healed:vital.hp-before};
+/** Convert only actual post-shield HP damage; never an execute or previously deferred tick. */
+export function deferVowDamage(holder:VowDebtHolder,gear:Gear,hpDamage:number,source:VowDamageSource,eligible=true):{immediate:number;deferred:number}{
+ if(!eligible||hpDamage<=0||!Number.isFinite(hpDamage)||!isIoniaGearEquipped(gear,'knightsVow'))return {immediate:hpDamage,deferred:0};
+ const deferred=Math.min(hpDamage,Math.round(hpDamage*KNIGHTS_VOW_DELAY_RATIO));
+ if(deferred<=0)return {immediate:hpDamage,deferred:0};
+ (holder.vowDebt??=[]).push({amount:deferred,nextIn:1,ticks:KNIGHTS_VOW_TICKS,source});
+ return {immediate:hpDamage-deferred,deferred};
+}
+/** Use active simulation dt, preserve independent cadence for each incoming strike. */
+export function tickVowDebt(holder:VowDebtHolder,dt:number):{amount:number;source:VowDamageSource}[]{
+ if(!Number.isFinite(dt)||dt<=0||!holder.vowDebt?.length)return [];
+ const due:{amount:number;source:VowDamageSource;at:number}[]=[];
+ for(const debt of holder.vowDebt){
+   debt.nextIn-=dt;
+   while(debt.ticks>0&&debt.nextIn<=1e-9){
+    const amount=debt.ticks===1?debt.amount:Math.floor(debt.amount/debt.ticks);
+    if(amount>0)due.push({amount,source:debt.source,at:debt.nextIn+dt});debt.amount-=amount;debt.nextIn+=1;debt.ticks--;
+   }
+ }
+ holder.vowDebt=holder.vowDebt.filter(debt=>debt.ticks>0);
+ if(!holder.vowDebt.length)holder.vowDebt=undefined;
+ return due.sort((a,b)=>a.at-b.at).map(({amount,source})=>({amount,source}));
 }

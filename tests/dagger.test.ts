@@ -2,7 +2,8 @@ import {baseHealthRegen,tickBaseHealthRegen} from '../src/game/systems/healthReg
 import {healingScale,grievousRemaining,thornReflection} from '../src/game/systems/grievousWounds';
 import {healIreliaQKill} from '../src/game/champions/ireliaQ';
 import {healFromKarmaE} from '../src/game/champions/karmaShield';
-import {tickKnightsVow} from '../src/game/systems/knightsVow';
+import {deferVowDamage,vowDebtRemaining} from '../src/game/systems/knightsVow';
+import {tickPlayerVowDebt,tickEnemyVowDebt} from '../src/game/systems/combat';
 import {guinsooAttackSpeed,guinsooActive} from '../src/game/systems/guinsoo';
 import {crowdControlScale} from '../src/game/systems/bootEffects';
 import {krakenHitDamage} from '../src/game/systems/krakenSlayer';
@@ -353,7 +354,7 @@ test('Bramble applies to actual source, refresh/no stack, 3s champion/1.5s monst
 test('Wounds reduce actual healing including capped Irelia Q, Karma heal, Knight Vow and potion, expire cleanly',()=>withEngine((eng,s)=>{
  const vital={hp:500,maxHp:1000,grievousUntil:13};const scale=healingScale(vital,10);assert.equal(scale,.6);
  assert.equal(healIreliaQKill(vital,500,scale),21);assert.equal(healFromKarmaE(vital,.06,scale),36);
- const start=vital.hp;const vow=tickKnightsVow(vital,{knightsVow:true},5,1,3,scale);close(vow.healed,1.8);close(vital.hp,start+1.8);
+
  assert.equal(healingScale(vital,13),1);
  s.time=10;s.player.hp=100;s.player.grievousUntil=13;s.player.hpPotionRegenTimer=6;s.save.hpPotionHealPercent=10;const max=s.player.maxHp;
  eng.updateCooldowns(1);close(s.player.hp,100+max*.10/6*.6+.6);
@@ -411,9 +412,34 @@ test('Base HP regen bots and player ticks only in active gameplay; no boss regen
  bot.isBoss=true;updateChampionBot(s,bot,bot.bot,1,false);close(bot.hp,104.8);
  const hp=s.player.hp=100;s.save.ioniaGear={};s.player.hpRegenTickTimer=0;eng.updateCooldowns(.5);assert.equal(s.player.hp,hp);eng.updateCooldowns(.5);assert.equal(s.player.hp,hp+1);
 }));
-test('Knight Vow periodic recovery occurs on whole second ticks only, wound reduces tick and gates still expire',()=>{
- const v={hp:500,maxHp:1000};const g={knightsVow:true};let t=tickKnightsVow(v,g,5,.4,3,.6);assert.equal(t.healed,0);
- t=tickKnightsVow(v,g,t.remaining,.6,t.attackRemaining,.6);close(t.healed,1.8);
- t=tickKnightsVow(v,g,t.remaining,2,t.attackRemaining,.6);close(t.healed,3.6);assert.equal(t.attackRemaining,undefined);
- t=tickKnightsVow(v,g,t.remaining,1,t.attackRemaining,.6);assert.equal(t.healed,0);
-});
+
+test('Vow actual player HP debt, shield, item unequip/map transition, execute bypass',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.ioniaGear={knightsVow:true};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.player.hp=500;s.yone.shield=20;s.yone.shieldTimer=2;s.player.invulnTimer=0;
+ const d=damagePlayer(s,120,'skill','attacker','normal','true',false);
+ assert.equal(d,70);assert.equal(s.player.hp,430);assert.equal(s.yone.shield,0);assert.equal(vowDebtRemaining(s.player),30);
+ assert.equal(buildHudSnapshot(s).vowDebtRemaining,30);
+ eng.actOnBag('knightsVow','unequip');assert.equal(vowDebtRemaining(s.player),30);
+ eng.loadRegion('ionia_village');assert.equal(vowDebtRemaining(s.player),30);
+ tickPlayerVowDebt(s,.9);assert.equal(s.player.hp,430);tickPlayerVowDebt(s,.1);assert.equal(s.player.hp,420);
+ s.yone.shield=200;tickPlayerVowDebt(s,2);assert.equal(s.player.hp,400);assert.equal(s.yone.shield,200);assert.equal(vowDebtRemaining(s.player),0);
+ assert.equal(s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hy Sinh Xứng Đáng')).reduce((n:number,l:any)=>n+l.rawDamage,0),0);
+ s.save.ioniaGear={knightsVow:true};s.yone.shield=0;s.player.invulnTimer=0;assert.equal(damagePlayer(s,100,'skill','execute','execute','true'),100);assert.equal(vowDebtRemaining(s.player),0);
+}));
+test('Vow bot debt lethal resolves once and bypasses shield, actual log does not double raw',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((e:any)=>e.bot);assert.ok(bot);s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={};
+ bot.bot.devGear.gear={knightsVow:true};bot.hp=80;bot.bot.shield=0;
+ const d=damageEnemy(s,bot,100,false,false,'test','skill','true',undefined,false,{allowRandomCrit:false});assert.equal(d,70);assert.equal(bot.hp,10);assert.equal(vowDebtRemaining(bot),30);
+ bot.bot.shield=500;tickEnemyVowDebt(s,bot,1);assert.equal(bot.dead,true);assert.equal(bot.hp,0);assert.equal(bot.bot.shield,500);
+ const logs=s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hy Sinh Xứng Đáng'));assert.equal(logs.length,1);assert.equal(logs[0].hpDamage,10);assert.equal(logs[0].rawDamage,0);tickEnemyVowDebt(s,bot,5);assert.equal(s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hy Sinh Xứng Đáng')).length,1);
+}));
+test('Vow player lethal debt bypasses new shield, no second damage effects',()=>withEngine((eng,s)=>{
+ s.dev.godMode=false;s.save.ioniaGear={knightsVow:true};s.player.hp=75;s.player.invulnTimer=0;s.yone.shield=0;damagePlayer(s,100,'skill','test','normal','true');assert.equal(s.player.hp,5);s.yone.shield=100;
+ tickPlayerVowDebt(s,1);assert.equal(s.player.hp,0);assert.equal(s.yone.shield,100);assert.equal(vowDebtRemaining(s.player),0);
+}));
+test('Swift Belt Shen craft Ruby +500g; stacked HP and 4% movement',()=>withEngine((eng,s)=>{
+ s.save.level=15;s.save.gold=5000;s.save.ioniaGear={rubyCrystal:1};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('swiftBelt',s.save)?.gold,500);assert.equal(eng.buyIoniaGear('swiftBelt').ok,true);assert.equal(s.save.gold,4500);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,200);
+ assert.equal(eng.buyIoniaGear('swiftBelt').ok,true);assert.equal(s.save.gold,3500);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,400);close(getChampionMoveSpeed('yasuo',s.save.ioniaGear),getChampionMoveSpeed('yasuo',{})*1.08);
+}));

@@ -212,7 +212,7 @@ export interface AtakhanAction {
 export interface EnemyEntity {
   grievousUntil?:number;
   hpRegenTickTimer?:number;
-  knightsVowTickTimer?:number;
+  vowDebt?:import('./systems/knightsVow').VowDamageDebt[];
   /** Transient practice-only death pose timestamp. */
   practiceDefeatedAt?:number;
   darius?:import('./champions/dariusKit').DariusKitState;
@@ -470,7 +470,7 @@ export interface HudSnapshot {
   scytheProcGold?: number;
   scytheProcRemaining?: number;
   doranHelmetRemaining?: number;
-  knightsVowRemaining?: number;
+  vowDebtRemaining?:number;
   eclipseShield?:number;
   eclipseCooldown?:number;
   slingshotCooldown?:number;
@@ -534,6 +534,7 @@ export interface HudSnapshot {
   dariusBleedStacks?:number;
   dariusBleedRemaining?:number;
   activeBoss: {
+    vowDebtRemaining?:number;
     grievousRemaining?:number;
     inspection?:import('./systems/opponentInspection').OpponentInspection;
     resource?: ResourceMeter;

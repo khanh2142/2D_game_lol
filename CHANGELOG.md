@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.8
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Đai Thanh Thoát | Shen, Lv15, 1.000 vàng (Hồng Ngọc + 500 vàng), +200 HP và +4% tốc chạy mỗi món; ô thường, không nội tại. |
+| Cân bằng | 🔵 **Cập nhật** | Lời Thề Hiệp Sĩ | Rework Lv20 Shen: Hoả Ngọc + Giáp Lưới + Ngọc Lục Bảo +1.800 vàng, tổng **6.950 → 5.000 vàng**. **300 → 200 HP, 60 → 40 giáp, 60 → 0 kháng phép**, thêm +10 AH và +100% hồi HP cơ bản. Hy Sinh Xứng Đáng: sau giảm trừ/khiên, 70% HP damage chịu ngay, 30% trả qua 3 tick trong 3 giây; icon hiện số nợ còn lại. Bỏ nội tại hồi máu cũ; tháo đồ không xóa nợ. |
+
 ## 25/12/2026 · v0.5.7
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

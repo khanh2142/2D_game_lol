@@ -28,7 +28,7 @@ import { YONE_W_SHIELD_DURATION } from '../game/champions/yoneWShield';
 import { KARMA_MANTRA_MAX_STACKS } from '../game/champions/karmaPassive';
 import { MobileMovePad, useShowTouchControls, WildRiftCombatCluster } from './MobileControls';
 
-const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['brambleVest','thornmail','doran','doranRing','doranHelmet','scythe','darkSeal','mejai','knightsVow','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
+const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['brambleVest','thornmail','doran','doranRing','doranHelmet','scythe','darkSeal','mejai','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
 export const hasStatusEffect=(id:IoniaGear)=>STATUS_EFFECT_ITEMS.has(id);
 const NPC_PROMPT_BUTTON = "pointer-events-auto min-h-11 border border-amber-400/80 bg-[#090f1c]/95 px-4 py-2 text-center text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20 cursor-pointer";
 const YASUO_Q3_ICON = '/assets/aistudio/image_748dc827.png';
@@ -94,9 +94,10 @@ export const GameHud: React.FC<GameHudProps> = ({
               <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} itemShield={activeBoss.eclipseShield??0} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
               {activeBoss.resource && <CombatResourceBar boss champion={activeBoss.champion} resource={activeBoss.resource} />}
               <div data-status-layout="enemy" className="mt-1 flex items-start justify-between gap-1">
-              {((activeBoss.grievousRemaining??0)>0 || activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
+              {((activeBoss.vowDebtRemaining??0)>0 || (activeBoss.grievousRemaining??0)>0 || activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
                 activeBoss.dariusBloodrage || activeBoss.yoneSpiritTimer !== null || activeBoss.markedByETimer > 0 || (activeBoss.tauntRemaining??0)>0 || activeBoss.crowdControl) && (
                 <div data-status-effects="enemy" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái kẻ địch">
+                  {(activeBoss.vowDebtRemaining??0)>0&&<VowDebtStatus debt={activeBoss.vowDebtRemaining!}/>}
                   {(activeBoss.grievousRemaining??0)>0&&<TimedStatusIcon src="/assets/items/bramble-vest.png" remaining={activeBoss.grievousRemaining!} maxDuration={3} title="Vết Thương Sâu" description="Giảm 40% hồi máu" borderClass="border-red-500" precision={1}/>}
                   {activeBoss.dariusBloodrage&&<StatusTooltip label="Huyết Nộ" detail="Darius đủ 5 cộng dồn, tăng 25% công vật lý."><span className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/></span></StatusTooltip>}
                   {activeBoss.isDummy && (
@@ -266,6 +267,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           </div>
           <div data-status-layout="player" className="col-span-2 flex items-start justify-between gap-1">
             <div data-status-effects="player" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái">
+              {(hud.vowDebtRemaining??0)>0&&<VowDebtStatus debt={hud.vowDebtRemaining!}/>}
               {(hud.grievousRemaining??0)>0&&<TimedStatusIcon src="/assets/items/bramble-vest.png" remaining={hud.grievousRemaining!} maxDuration={3} title="Vết Thương Sâu" description="Giảm 40% hồi máu" borderClass="border-red-500" precision={1}/>}
               {(hud.dariusBleedStacks??0)>0&&<StatusTooltip label="Xuất Huyết" detail={`${hud.dariusBleedStacks}/5 cộng dồn · sát thương vật lý mỗi giây.`}><span data-darius-bleed-stacks={hud.dariusBleedStacks} className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/><span className="absolute bottom-0 right-0 bg-black text-[10px] text-white">{hud.dariusBleedStacks}</span></span></StatusTooltip>}
               <PassiveStatus karmaStacks={mantraStacks} champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
@@ -340,7 +342,6 @@ export const GameHud: React.FC<GameHudProps> = ({
                 if (id==='twilightBow'&&(hud.twilightRemaining??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='scoutSlingshot'&&(hud.slingshotCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='eclipse'&&(hud.eclipseCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
-                if (id==='knightsVow' && (hud.knightsVowRemaining??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.knightsVowRemaining!} maxDuration={5} title={IONIA_GEAR[id].title} description={'Hồi 3/8 HP/s theo ngưỡng 30% HP; cần gây sát thương trong 3s gần nhất'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='doranHelmet') return <DoranHelmetStatus key={id} stacks={hud.doranHelmetStacks} remaining={hud.doranHelmetRemaining??0}/>;
                 if (id==='scythe' && (hud.scytheProcGold??0)>0) return <ScytheStatus key={id} gold={hud.scytheProcGold!} remaining={hud.scytheProcRemaining??0}/>;
                 if (hud.bootBuff?.id===id) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.bootBuff.remaining} maxDuration={BOOT_PROC_SECONDS}
@@ -838,6 +839,9 @@ function GuinsooStatus({stacks,fullHits}:{stacks:number;fullHits:number}) {
       <span className="absolute bottom-0 right-0 bg-slate-950/90 px-0.5 text-[8px] font-bold text-amber-200">{stacks}/4</span>
     </span>
   </StatusTooltip>;
+}
+function VowDebtStatus({debt}:{debt:number}){
+ return <StatusTooltip label="Hy Sinh Xứng Đáng" detail={`Còn ${Math.ceil(debt)} sát thương đang được chuyển hoá thành các tick sát thương chuẩn.`}><span data-vow-debt-status="" className="relative grid size-6 place-items-center border border-rose-400 bg-slate-950"><img src={IONIA_GEAR.knightsVow.icon} alt="" className="absolute inset-0 size-full opacity-60"/><b className="relative bg-black/70 px-0.5 text-[9px] font-bold text-white">{Math.ceil(debt)}</b></span></StatusTooltip>;
 }
 function KrakenStatus({hits}:{hits:number}) {
   return <StatusTooltip label="Móc Diệt Thủy Quái" detail={`Bắn Hạ: ${hits}/3 đòn thường đã trúng.`}>

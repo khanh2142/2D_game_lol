@@ -8,7 +8,7 @@ import {getEnemyOffense} from './encounterBalance';
 import {revealIxtalBrush} from '../campaign/ixtalBrush';
 import {beginShadowRescue,shadowSceneLocked} from './shadowQuest';
 import { eclipseShield,procEclipse,absorbEclipse } from './eclipse';
-import { armKnightsVow, tickKnightsVow, KNIGHTS_VOW_ATTACK_SECONDS } from './knightsVow';
+import {deferVowDamage,tickVowDebt} from './knightsVow';
 import {botGearDefense,botGearShield,botHelmetHit,botResolvedHit,botSkillDamageScale} from './devBotGear';
 import { helmetDefense, recordHelmetHit } from './doranHelmet';
 import {isYoneBotUntargetable,isYonePlayerUntargetable} from '../yone';
@@ -523,8 +523,10 @@ export function damageEnemy(
     e.bot.shield -= champAbsorbed;
   }
   const hpFloor = e.bridgeSkirmish && ctx.bridgeAssist?.enemy === e ? bridgePhaseHpFloor(ctx.bridgeAssist) : 0;
-  const dmg = hpFloor > 0 ? Math.min(result.finalDamage, Math.max(0,e.hp-hpFloor)) : result.finalDamage;
-  if((mixedBasicMagic||slingshotMagic||twilightMagic||nashorMagic||witsMagic||guinsooMagic||bonusPhysicalDamage)&&result.damageSplit&&dmg!==result.finalDamage){
+  const postShieldDamage = hpFloor > 0 ? Math.min(result.finalDamage, Math.max(0,e.hp-hpFloor)) : result.finalDamage;
+  const vow=deferVowDamage(e,e.bot?.devGear?.gear,postShieldDamage,{name:CHAMPION_NAMES[ctx.getChampion()]+' ('+skillLabel+')',champion:ctx.getChampion()},!(hitType==='echo'&&bypassShield)&&!e.isDummy);
+  const dmg=vow.immediate;
+  if((vow.deferred>0||mixedBasicMagic||slingshotMagic||twilightMagic||nashorMagic||witsMagic||guinsooMagic||bonusPhysicalDamage)&&result.damageSplit&&dmg!==result.finalDamage){
     result.damageSplit=splitMixedBasicDamage(dmg,result.finalDamage>0?result.damageSplit.physical/result.finalDamage:1);
   }
   if (dmg > 0 && ireliaPassive && ctx.getChampion() === 'irelia' && ctx.allyChampion) {
@@ -558,10 +560,10 @@ export function damageEnemy(
       rawDamage: Math.round(rawDamage+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)+slingshotMagic+twilightMagic+nashorMagic+witsMagic+guinsooMagic),
       finalDamage: dmg,
       ...(result.damageSplit ? { damageSplit: result.damageSplit } : {}),
-      note: result.damageSplit
+      note: (result.damageSplit
         ? `${result.isCrit ? 'Chí mạng' : 'Thường'} · ${result.damageSplit.physical} vật lý + ${result.damageSplit.magic} phép` +
           (result.shieldAbsorbed > 0 ? ` · ${result.note}` : '')
-        : result.note,
+        : result.note)+(vow.deferred>0?' · Hoãn '+vow.deferred+' HP qua Lời Thề Hiệp Sĩ':''),
     });
   }
 
@@ -596,9 +598,8 @@ export function damageEnemy(
         ctx.eclipse=procEclipse(ctx.save.ioniaGear,ctx.eclipse,ctx.time,ctx.player.maxHp,result.finalDamage+result.shieldAbsorbed);ctx.hudVitalDirty=true;
       }
       armDoranRing(ctx);
-      if(!e.isDummy&&isIoniaGearEquipped(ctx.save.ioniaGear,'knightsVow'))ctx.knightsVowAttackRemaining=KNIGHTS_VOW_ATTACK_SECONDS;
     }
-    const heal=getOmnivampHeal(result.finalDamage+result.shieldAbsorbed,ctx.player.hp,ctx.player.maxHp,(ioniaGearBonus(ctx.save.ioniaGear).omnivamp+bootOmnivamp(ctx))*healingScale(ctx.player,ctx.time));
+    const heal=getOmnivampHeal(dmg+result.shieldAbsorbed,ctx.player.hp,ctx.player.maxHp,(ioniaGearBonus(ctx.save.ioniaGear).omnivamp+bootOmnivamp(ctx))*healingScale(ctx.player,ctx.time));
     if (heal>0) {ctx.player.hp=Math.min(ctx.player.maxHp,ctx.player.hp+heal);ctx.hudVitalDirty=true;}
   }
   const reflectAfterHit=()=>{if(reflected||e.dead||e.hp<=0||ctx.player.hp<=0||dmg+result.shieldAbsorbed<=0)return;const raw=thornReflection(e.bot?.devGear?.gear,botGearDefense(e,ctx.time,'physical'));if(raw>0)damagePlayer(ctx,raw,'skill',e.name+' · Giáp Gai','normal','magic',false,true,undefined,true,e,undefined,true);};
@@ -659,19 +660,40 @@ export function tickDoranRing(ctx:GameEngineContext,dt:number):void {
   if(resource.current>before)ctx.hudVitalDirty=true;
 }
 
-export function tickPlayerKnightsVow(ctx:GameEngineContext,dt:number):void {
-  const result=tickKnightsVow(ctx.player,ctx.save.ioniaGear,ctx.knightsVowRemaining,dt,ctx.knightsVowAttackRemaining,healingScale(ctx.player,ctx.time));
-  ctx.knightsVowRemaining=result.remaining;ctx.knightsVowAttackRemaining=result.attackRemaining;if(result.healed>0)ctx.hudVitalDirty=true;
+// Debt ticks directly subtract true HP loss without rerunning damage or item procs.
+export function tickPlayerVowDebt(ctx:GameEngineContext,dt:number):void{
+ const p=ctx.player;if(ctx.gameState!=='PLAYING'||ctx.dev.practiceEnding||p.hp<=0)return;
+ for(const tick of tickVowDebt(p,dt)){
+   const lost=Math.min(tick.amount,Math.max(0,p.hp-(ctx.dev.isDevMode&&ctx.dev.godMode?1:0)));
+   if(lost<=0)continue;
+   p.hp-=lost;ctx.hudVitalDirty=true;
+   spawnDamageText(ctx,p.x+p.w/2,p.y-14,lost,'true',true,false);
+   if(ctx.dev.isDevMode){ctx.dev.lastDamageTaken=lost;ctx.dev.totalDamageTaken+=lost;}
+   pushDevLog(ctx,{sourceName:tick.source.name+' · Hy Sinh Xứng Đáng',targetName:CHAMPION_NAMES[ctx.getChampion()],sourceChampion:tick.source.champion,targetChampion:ctx.getChampion(),direction:'incoming',hitType:'skill',damageKind:'true',hpDamage:lost,shieldAbsorbed:0,rawDamage:0,finalDamage:lost,note:'Sát thương đã hoãn · Lời Thề Hiệp Sĩ'});
+   if(ctx.shadowEncounter?.phase==='fight'&&p.hp<=p.maxHp*.15){beginShadowRescue(ctx);break;}
+   if(p.hp<=0){p.hp=0;p.vowDebt=undefined;break;}
+ }
 }
-
+export function tickEnemyVowDebt(ctx:GameEngineContext,e:EnemyEntity,dt:number):void{
+ if(ctx.gameState!=='PLAYING'||ctx.dev.practiceEnding||e.dead||e.hp<=0)return;
+ for(const tick of tickVowDebt(e,dt)){
+  const lost=Math.min(tick.amount,Math.max(0,e.hp-(ctx.dev.isDevMode&&ctx.dev.godMode&&e.bot?1:0)));
+  if(lost<=0)continue;
+  e.hp-=lost;ctx.hudVitalDirty=true;
+  spawnDamageText(ctx,e.x+e.w/2,e.y-14,lost,'true',false,false);
+  if(ctx.dev.isDevMode){ctx.dev.lastDamageDealt=lost;ctx.dev.totalDamageDealt+=lost;}
+  pushDevLog(ctx,{sourceName:tick.source.name+' · Hy Sinh Xứng Đáng',targetName:e.name,sourceChampion:tick.source.champion,targetChampion:e.bot?.champion,direction:'outgoing',hitType:'skill',damageKind:'true',hpDamage:lost,shieldAbsorbed:0,rawDamage:0,finalDamage:lost,note:'Sát thương đã hoãn · Lời Thề Hiệp Sĩ'});
+  if(e.hp<=0){e.hp=0;e.vowDebt=undefined;handleEnemyDeath(ctx,e);break;}
+ }
+}
 export function resetPlayerCombatState(
   ctx: GameEngineContext,
   { keepVy = false, keepDefeatTimer = false }: { keepVy?: boolean; keepDefeatTimer?: boolean } = {}
 ): void {
   const p = ctx.player;
   ctx.doranRingRecovery=undefined;
-  ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;
-  ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.krakenHits=0;ctx.guinsoo=undefined;ctx.player.grievousUntil=undefined;ctx.player.hpRegenTickTimer=0;ctx.player.knightsVowTickTimer=0;ctx.slingshotSlowUntil=undefined;
+
+  ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.krakenHits=0;ctx.guinsoo=undefined;ctx.player.grievousUntil=undefined;ctx.player.hpRegenTickTimer=0;ctx.player.vowDebt=undefined;ctx.slingshotSlowUntil=undefined;
   ctx.bootProc=undefined;
   p.vx = 0;
   if (!keepVy) p.vy = 0;
@@ -835,7 +857,9 @@ export function damagePlayer(
     ctx.hudVitalDirty = true;
   }
 
-  const remaining = result.finalDamage;
+  const vow=deferVowDamage(p,ctx.save.ioniaGear,result.finalDamage,{name:sourceName,champion:source?.bot?.champion??ionianAudio?.champion},mode!=='execute');
+  const remaining=vow.immediate;
+  if(vow.deferred>0&&result.damageSplit)result.damageSplit=splitMixedBasicDamage(remaining,result.finalDamage>0?result.damageSplit.physical/result.finalDamage:1);
   if(remaining+result.shieldAbsorbed+(result.bridgeShieldAbsorbed??0)>0){if(!reflected&&source&&!source.dead&&source.hp>0&&remaining+result.shieldAbsorbed>0){if(applyGrievousWounds(ctx.save.ioniaGear,source,ctx.time,source.isBoss||Boolean(source.bot)))ctx.hudVitalDirty=true;}mixedBasicMagic?.onResolved?.();if(guinsooAttack&&slingshotState){slingshotState.guinsoo=guinsooLanded(slingshotState.gear,slingshotState.guinsoo,ctx.time);ctx.hudVitalDirty=true;}if(krakenAttack&&slingshotState){slingshotState.krakenHits=krakenNextCount(slingshotState.krakenHits);ctx.hudVitalDirty=true;}if(twilightAttack&&slingshotState){slingshotState.twilightBow=twilightHit(slingshotState.gear,slingshotState.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic&&slingshotState){slingshotState.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;ctx.slingshotSlowUntil=Math.max(ctx.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear));ctx.hudVitalDirty=true;}}
   // Death Mark records actual HP damage dealt by this Zed, not shield absorption or overkill.
   if(!reflected&&source?.bot?.champion==='zed'&&source.bot.zed?.mark&&remaining>0&&mode!=='execute')source.bot.zed.mark.recordedDamage+=Math.min(remaining,p.hp);
@@ -853,7 +877,7 @@ export function damagePlayer(
       rawDamage: Math.round(rawAtk+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)+slingshotMagic+twilightMagic+nashorMagic+witsMagic+guinsooMagic),
       finalDamage: remaining,
       ...(result.damageSplit?{damageSplit:result.damageSplit}:{}),
-      note: `${critical && kind === 'magic' ? 'Chí mạng phép · ' : ''}${result.note} (Sau ${kind === 'magic' ? 'kháng phép' : 'giáp'}: ${result.mitigated})`,
+      note: `${critical && kind === 'magic' ? 'Chí mạng phép · ' : ''}${result.note} (Sau ${kind === 'magic' ? 'kháng phép' : 'giáp'}: ${result.mitigated})${vow.deferred>0?' · Hoãn '+vow.deferred+' HP qua Lời Thề Hiệp Sĩ':''}`,
     });
   }
 
@@ -861,7 +885,6 @@ export function damagePlayer(
     p.hp -= remaining;
     if(ctx.shadowEncounter?.phase==="fight"&&p.hp<=p.maxHp*.15){beginShadowRescue(ctx);return remaining;}
     if(p.hp>0)recordHelmetHit(ctx,remaining);
-    ctx.knightsVowRemaining=armKnightsVow(ctx.save.ioniaGear,remaining,p.hp,ctx.knightsVowRemaining);
     ctx.hudVitalDirty = true;
     p.hitFlashTimer = 0.16;
     if (champ === 'karma') ctx.allyChampion.hurtAnimTimer = 0.48;
