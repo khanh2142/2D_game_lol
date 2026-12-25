@@ -150,6 +150,7 @@ export default function App() {
   };
   const [bgmVolume, setBgmVolume] = useState(() => dynamicBgm.getVolume());
   const handleBgmVolume = (value: number) => {
+    dynamicBgm.unlock();
     dynamicBgm.setVolume(value);
     const normalized = dynamicBgm.getVolume();
     setBgmVolume(normalized);
@@ -187,7 +188,7 @@ export default function App() {
   useEffect(() => {
     // Safari/iOS only allows audio playback after a real user gesture. Unlock it
     // before the game loop tries to emit combat sounds from its animation frame.
-    const unlockAudio = () => soundFX.unlockFromUserGesture();
+    const unlockAudio = () => { soundFX.unlockFromUserGesture(); dynamicBgm.unlock(); };
     window.addEventListener('pointerdown', unlockAudio, { capture: true, once: true });
     window.addEventListener('touchstart', unlockAudio, { capture: true, once: true, passive: true });
     window.addEventListener('keydown', unlockAudio, { capture: true, once: true });
@@ -287,6 +288,7 @@ export default function App() {
     setEntryError(false);
     // Safari requires this call inside the Start/Dev click, not after a Promise.
     soundFX.unlockFromUserGesture();
+    dynamicBgm.unlock();
     const controller = new AbortController();
     entryRequest.current = controller;
     const mode=kind==='practice'?'practice':kind==='dev'?'dev':'story';
