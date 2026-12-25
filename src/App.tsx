@@ -1,4 +1,5 @@
 import type { BossRushPack } from './game/systems/bossRush';
+import { loadKeystoneRune, saveKeystoneRune, type KeystoneRuneId } from './game/systems/runeLoadoutTypes';
 import {GameRecovery} from './components/GameRecovery';
 import { getExpToNext } from './game/systems/experienceCurve';
 import { canKeepShopOpen, guardedShopTrade, isShopModal, modalBlocksGameplay, nearbyShopModal } from './game/systems/liveShopModal';
@@ -23,6 +24,7 @@ const PracticeSetup=lazy(()=>import('./components/PracticeSetup').then(mod=>({de
 const HextechTowerSetup = lazy(() => import('./components/HextechTowerModal').then((mod) => ({ default: mod.HextechTowerSetup })));
 const HextechTowerOverlay = lazy(() => import('./components/HextechTowerModal').then((mod) => ({ default: mod.HextechTowerOverlay })));
 const BossRushModal = lazy(() => import('./components/BossRushModal').then((mod) => ({ default: mod.BossRushModal })));
+const RuneLoadoutModal = lazy(() => import('./components/RuneLoadoutModal').then((mod) => ({ default: mod.RuneLoadoutModal })));
 const DevPanel = lazy(() => import('./components/DevPanel').then(mod => ({default: mod.DevPanel})));
 const GameModals = lazy(() => import('./components/GameModals').then(mod => ({default: mod.GameModals})));
 
@@ -167,6 +169,13 @@ export default function App() {
   const [existingSave, setExistingSave] = useState<PlayerSaveData | null>(() => loadSaveData());
   const [loadingEntry, setLoadingEntry] = useState<(EntryProgress & { mode: 'story' | 'dev' | 'practice' }) | null>(null);
   const [bossRushOpen, setBossRushOpen] = useState(false);
+  const [runeModalOpen, setRuneModalOpen] = useState(false);
+  const [selectedRune, setSelectedRune] = useState<KeystoneRuneId>(() => loadKeystoneRune());
+  const handleSelectRune = useCallback((id: KeystoneRuneId) => {
+    setSelectedRune(id);
+    saveKeystoneRune(id);
+    engineRef.current?.setKeystoneRune(id);
+  }, []);
   const entryRequest = useRef<AbortController | null>(null);
   const [entryError, setEntryError] = useState(false);
   const [runtimeError,setRuntimeError]=useState(false);
@@ -481,6 +490,7 @@ export default function App() {
             onOpenPractice={()=>setPracticeSetupOpen(true)}
             onOpenTower={()=>setTowerSetupOpen(true)}
             onOpenBossRush={()=>setBossRushOpen(true)}
+            onOpenRunes={()=>setRuneModalOpen(true)}
           />
         </div>
       )}
@@ -504,6 +514,12 @@ export default function App() {
             onClose={() => engineRef.current?.exitBossRush()}
             onExitRun={() => engineRef.current?.exitBossRush()}
           />
+        </Suspense>
+      )}
+
+      {!loadingEntry&&runeModalOpen&&(
+        <Suspense fallback={null}>
+          <RuneLoadoutModal selected={selectedRune} onSelect={handleSelectRune} onClose={()=>setRuneModalOpen(false)} />
         </Suspense>
       )}
 

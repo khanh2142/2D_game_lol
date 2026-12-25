@@ -12,6 +12,7 @@ import {
 import type { HextechAugmentId } from './systems/hextechTowerTypes';
 import type { ChampionKind } from './types';
 import { exitBossRushRun, startBossRushRun, tickBossRush, type BossRushPack } from './systems/bossRush';
+import { createRuneState, getRuneAttackSpeedMultiplier, getRuneMoveSpeedMultiplier, saveKeystoneRune, tickRuneState, type KeystoneRuneId } from './systems/runeLoadout';
 import {tickBaseHealthRegen} from './systems/healthRegen';
 import {healingScale} from './systems/grievousWounds';
 import {tickBilgewaterSurges} from './campaign/bilgewaterHazards';
@@ -876,6 +877,7 @@ export class YasuoGameEngine {
     this.emitHud();
   }
 
+<<<<<<< HEAD
   public startHextechTower(champion: ChampionKind): void {
     this.stashCurrentRespawns();
     startHextechTowerRun(this.state, champion);
@@ -898,6 +900,11 @@ export class YasuoGameEngine {
   }
   public exitBossRush(): void {
     exitBossRushRun(this.state);
+  }
+  public setKeystoneRune(id: KeystoneRuneId): void {
+    saveKeystoneRune(id);
+    this.state.runeState = createRuneState(id);
+    this.emitHud();
   }
 
   public setMeleeTargetingEnabled(enabled: boolean): void {
@@ -1094,6 +1101,10 @@ export class YasuoGameEngine {
     if(tickShadowEncounter(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();return;}
     if(tickHextechTower(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();this.emitHud();return;}
     if(tickBossRush(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();this.emitHud();return;}
+    if(!this.state.runeState)this.state.runeState=createRuneState();
+    tickRuneState(this.state, dt);
+    const asMult=getRuneAttackSpeedMultiplier(this.state);
+    if(asMult>1&&p.basicAttackCooldown>0)p.basicAttackCooldown=Math.max(0,p.basicAttackCooldown-dt*(asMult-1));
     if(tickAdaptiveShell(p,this.state.save.ioniaGear,dt,this.state.time))this.state.hudVitalDirty=true;
     tickPlayerVowDebt(this.state,dt);
     tickPlayerImmolate(this.state,dt);
@@ -1449,7 +1460,7 @@ export class YasuoGameEngine {
         this.state.tutorialFlags.moved = true;
         p.facing = moveDir as 1 | -1;
         const speedBoost = this.state.allyChampion.moveBoostTimer > 0 ? 1.28 : 1;
-        p.vx = moveDir * getChampionMoveSpeed(this.state.getChampion(),this.state.save.ioniaGear) * speedBoost;
+        p.vx = moveDir * getChampionMoveSpeed(this.state.getChampion(),this.state.save.ioniaGear) * speedBoost * getRuneMoveSpeedMultiplier(this.state);
       } else {
         p.vx *= Math.pow(0.001, dt);
         if (Math.abs(p.vx) < 8) p.vx = 0;

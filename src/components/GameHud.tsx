@@ -434,6 +434,25 @@ export const GameHud: React.FC<GameHudProps> = ({
             </div>}
           </div>
         </div>
+          {hud.keystoneRune && (
+            <div
+              data-keystone-badge={hud.keystoneRune.id}
+              className="flex self-start items-center gap-1.5 rounded-md border bg-[#091120]/90 px-2 py-0.5 text-[10px] font-bold text-slate-100 backdrop-blur-sm"
+              style={{ borderColor: hud.keystoneRune.accent }}
+            >
+              <span className="inline-block size-2 rounded-full" style={{ backgroundColor: hud.keystoneRune.accent }} />
+              <span>{hud.keystoneRune.name}</span>
+              {hud.keystoneRune.stacks !== undefined && (
+                <span className="font-mono text-amber-200">{hud.keystoneRune.stacks}</span>
+              )}
+              {hud.keystoneRune.ready && (
+                <span className="text-[9px] text-emerald-300">Sẵn</span>
+              )}
+              {hud.keystoneRune.cooldown !== undefined && hud.keystoneRune.cooldown > 0 && (
+                <span className="font-mono text-[9px] text-slate-400">{hud.keystoneRune.cooldown}s</span>
+              )}
+            </div>
+          )}
 
           <div className="sm:hidden portrait:max-md:block" aria-label="Máu và trạng thái kẻ địch trên điện thoại">
             {encounterCards(true)}

@@ -1,6 +1,7 @@
 import { applyTowerOnHitAugments, applyTowerOnKillAugments, towerDamageTakenAdjust } from './hextechTower';
 import { addBossStagger } from './bossPhases';
 import { recordBossRushHit } from './bossRush';
+import { applyRuneOutgoingDamage, onRuneHitLanded, onRuneTakedown } from './runeLoadout';
 import {armAdaptiveShell,playerBonusDefense} from './adaptiveShell';
 import {armDespair,tickDespair,despairDamage,despairHeal,isDespairChampion} from './unendingDespair';
 import {armImmolate,tickImmolate,immolateDamage,inImmolateRange} from './immolate';
@@ -479,6 +480,7 @@ export function damageEnemy(
   if (shadowSceneLocked(ctx)) return 0;
   if (e.bossPhase && e.bossPhase.transitionTimer > 0) return 0;
   if (e.bossPhase && e.bossPhase.staggeredTimer > 0) rawDamage *= 1.3;
+  rawDamage = applyRuneOutgoingDamage(ctx, rawDamage);
   let bonusPhysicalDamage=hitType==='basic'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(ctx.save.ioniaGear):0;
   revealIxtalBrush(ctx);
   if (e.bridgeSkirmish && (!ctx.bridgeAssist?.opened || bridgeCinematicLocked(ctx.bridgeAssist))) return 0;
@@ -645,6 +647,9 @@ export function damageEnemy(
   if (e.bossPhase && !reflected && !aura && dmg > 0) {
     addBossStagger(ctx, e, heavyImpact || Boolean(result.isCrit) ? 18 : 6);
   }
+  if (!reflected && !aura && dmg > 0 && (hitType === 'basic' || hitType === 'skill')) {
+    onRuneHitLanded(ctx, e, hitType, dmg);
+  }
   if (heavyImpact) {
     ctx.hitstopTimer = Math.max(ctx.hitstopTimer, 0.042);
     addShake(ctx, 5.5, 0.15);
@@ -652,6 +657,7 @@ export function damageEnemy(
 
   if ((e.hp <= 0 || (e.bridgeSkirmish && e.hp <= 100)) && onDeath) {
     if (ctx.hextechTower) applyTowerOnKillAugments(ctx, e);
+    onRuneTakedown(ctx);
     onDeath(e);
   } else if (e.hp <= 0 && !e.dead && ctx.hextechTower) {
     e.dead = true;

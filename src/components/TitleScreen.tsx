@@ -101,10 +101,11 @@ interface TitleScreenProps {
   onOpenPractice?: () => void;
   onOpenTower?: () => void;
   onOpenBossRush?: () => void;
+  onOpenRunes?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
-  existingSave, muted, onOpenAudio, onStartContinue, onNewGame, onStartDevMode, onOpenPractice, onOpenTower, onOpenBossRush,
+  existingSave, muted, onOpenAudio, onStartContinue, onNewGame, onStartDevMode, onOpenPractice, onOpenTower, onOpenBossRush, onOpenRunes,
 }) => {
   const hasProgress = existingSave !== null;
   const regionName = existingSave ? (REGIONS[existingSave.currentRegion]?.name || 'Đèo Gió Hoang Vắng') : 'Đèo Gió Hoang Vắng';
@@ -193,6 +194,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button type="button" onClick={onOpenBossRush} aria-haspopup="dialog" className={`${ACTION} border-amber-300/60 bg-amber-950/60 text-amber-100 hover:border-amber-200 hover:bg-amber-900/60`}>
               <Trophy aria-hidden="true" className="h-4 w-4 shrink-0" />
               Boss Rush
+            </button>
+          )}
+          {onOpenRunes && (
+            <button type="button" onClick={onOpenRunes} aria-haspopup="dialog" className={`${ACTION} border-cyan-300/60 bg-cyan-950/55 text-cyan-100 hover:border-cyan-200 hover:bg-cyan-900/55`}>
+              <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0" />
+              Bảng Ngọc
             </button>
           )}
           <button type="button" onClick={onOpenAudio} aria-haspopup="dialog"
