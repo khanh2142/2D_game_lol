@@ -151,7 +151,7 @@ export function getBossTravelLockReason(ctx: GameEngineContext): string | undefi
 /** A selected live Dev champion duel starts when enemy AI is enabled. The
  * Dev panel only pauses the duel; NPCs stay hidden until it really ends. */
 export function hideDevCombatNpcs(ctx: GameEngineContext): boolean {
-  return Boolean(ctx.dev.practice) || ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
+  return Boolean(ctx.dev.practice) || Boolean(ctx.hextechTower) || ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
     ctx.enemies.some(e => !!e.bot && !e.isDummy && !e.dead && e.hp > 0);
 }
 
@@ -717,7 +717,7 @@ export function tryInteract(ctx: GameEngineContext): void {
 export function getNearbyInteraction(
   ctx: GameEngineContext
 ): { prompt: string | null; npcId: NpcId | null } {
-  if(ctx.dev.practice)return {prompt:null,npcId:null};
+  if (ctx.dev.practice || ctx.hextechTower) return { prompt: null, npcId: null };
   if(inRace(ctx))return {prompt:racePrompt(ctx)??null,npcId:null};
   const region = REGIONS[ctx.save.currentRegion];
   const px = ctx.player.x + ctx.player.w / 2;

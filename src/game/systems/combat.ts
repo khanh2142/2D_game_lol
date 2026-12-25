@@ -1,3 +1,4 @@
+import { applyTowerOnHitAugments, applyTowerOnKillAugments, towerDamageTakenAdjust } from './hextechTower';
 import {armAdaptiveShell,playerBonusDefense} from './adaptiveShell';
 import {armDespair,tickDespair,despairDamage,despairHeal,isDespairChampion} from './unendingDespair';
 import {armImmolate,tickImmolate,immolateDamage,inImmolateRange} from './immolate';
@@ -633,14 +634,22 @@ export function damageEnemy(
   }
   e.hp -= dmg;
   if(!aura)botHelmetHit(e,ctx.time,dmg);
+  if (ctx.hextechTower && !reflected && !aura && dmg > 0 && (hitType === 'basic' || hitType === 'skill')) {
+    applyTowerOnHitAugments(ctx, e, hitType, Boolean(result.isCrit), dmg);
+  }
   if (heavyImpact) {
     ctx.hitstopTimer = Math.max(ctx.hitstopTimer, 0.042);
     addShake(ctx, 5.5, 0.15);
   }
 
   if ((e.hp <= 0 || (e.bridgeSkirmish && e.hp <= 100)) && onDeath) {
+    if (ctx.hextechTower) applyTowerOnKillAugments(ctx, e);
     onDeath(e);
-  }else reflectAfterHit();
+  } else if (e.hp <= 0 && !e.dead && ctx.hextechTower) {
+    e.dead = true;
+    applyTowerOnKillAugments(ctx, e);
+    onDeath?.(e);
+  } else reflectAfterHit();
   return dmg;
 }
 
@@ -867,7 +876,7 @@ export function damagePlayer(
   }
 
   const vow=deferVowDamage(p,ctx.save.ioniaGear,result.finalDamage,{name:sourceName,champion:source?.bot?.champion??ionianAudio?.champion},mode!=='execute');
-  const remaining=vow.immediate;
+  const remaining = ctx.hextechTower && !aura && mode !== 'execute' ? towerDamageTakenAdjust(ctx, vow.immediate) : vow.immediate;
   if(vow.deferred>0&&result.damageSplit)result.damageSplit=splitMixedBasicDamage(remaining,result.finalDamage>0?result.damageSplit.physical/result.finalDamage:1);
   if(remaining+result.shieldAbsorbed+(result.bridgeShieldAbsorbed??0)>0){if(!reflected&&!aura){const playerArmed=armImmolate(p,ctx.save.ioniaGear,ctx.time),botArmed=source?armImmolate(source,source.bot?.devGear?.gear,ctx.time):false;if(playerArmed||botArmed)ctx.hudVitalDirty=true;if(source&&!source.isDummy&&!source.dead&&source.hp>0){const shellP=armAdaptiveShell(p,ctx.save.ioniaGear,ctx.time),shellE=armAdaptiveShell(source,source.bot?.devGear?.gear,ctx.time);if(shellP||shellE)ctx.hudVitalDirty=true;}if(isDespairChampion(source)){const pDespair=armDespair(p,ctx.save.ioniaGear,ctx.time),eDespair=armDespair(source,source.bot?.devGear?.gear,ctx.time);if(pDespair||eDespair)ctx.hudVitalDirty=true;}}if(!reflected&&!aura&&source&&!source.dead&&source.hp>0&&remaining+result.shieldAbsorbed>0){if(applyGrievousWounds(ctx.save.ioniaGear,source,ctx.time,source.isBoss||Boolean(source.bot)))ctx.hudVitalDirty=true;}mixedBasicMagic?.onResolved?.();if(deadMansBonus&&source){consumeDeadMansPlate(source,ctx.time);ctx.hudVitalDirty=true;}if(guinsooAttack&&slingshotState){slingshotState.guinsoo=guinsooLanded(slingshotState.gear,slingshotState.guinsoo,ctx.time);ctx.hudVitalDirty=true;}if(krakenAttack&&slingshotState){slingshotState.krakenHits=krakenNextCount(slingshotState.krakenHits);ctx.hudVitalDirty=true;}if(twilightAttack&&slingshotState){slingshotState.twilightBow=twilightHit(slingshotState.gear,slingshotState.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic&&slingshotState){slingshotState.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;ctx.slingshotSlowUntil=Math.max(ctx.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear));ctx.hudVitalDirty=true;}}
   // Death Mark records actual HP damage dealt by this Zed, not shield absorption or overkill.
