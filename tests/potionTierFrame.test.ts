@@ -40,3 +40,14 @@ test('mobile quick slots keep count and cooldown above a non-interactive circula
   assert.match(html,/data-mobile-skill-cooldown/);
   assert.match(html,/>37</);
 });
+
+
+test('each upgraded tier has two opposite moving highlights in the matching color family',()=>{
+  for(const [tier,shine] of [[1,'#f1f5f9'],[4,'#a3ffb2'],[7,'#8be9ff'],[10,'#ffeb7a']] as const){
+    const html=renderToStaticMarkup(createElement(PotionTierFrame,{tier}));
+    assert.match(html,/stroke-dasharray="12 38 12 38"/);
+    assert.match(html,new RegExp('stroke="'+shine+'"'));
+    assert.match(html,/pathLength="100"/);
+    assert.match(html,/pointer-events-none/);
+  }
+});

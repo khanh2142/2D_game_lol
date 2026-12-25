@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.4.5
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Viền bình cường hóa | **1 → 2 vệt sáng** chạy đối xứng quanh khung, cùng tông bạc, xanh lá, xanh lam hoặc vàng kim theo bậc. Giữ nguyên kích thước ô, số lượng, hồi chiêu và sức mạnh bình. |
+
 ## 25/12/2026 · v0.4.4
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -15,7 +15,7 @@ Các mục trong mỗi tier được sắp xếp theo giá mua tăng dần.
 | <img src="public/assets/icon/poro_health_potion.png" width="40" alt="Bình máu Poro"> | Bình máu Poro | Hồi phục HP | 35&#8288;–&#8288;155&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 11&#8288;–&#8288;51&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Không | Karma | Hồi 8% HP tối đa trong 6 giây; nâng cấp tối đa 20%. Karma tặng 2 bình lần đầu. |
 | <img src="public/assets/items/mana-potion.png" width="40" alt="Bình hồi năng lượng"> | Bình hồi năng lượng | Hồi phục MP | 40&#8288;–&#8288;160&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 13&#8288;–&#8288;53&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Không | Karma | Hồi 10% MP tối đa trong 6 giây; tối đa 22% khi nâng cấp. Chỉ dùng khi tướng có mana. |
 
-**Viền cường hóa HP/MP:** +0 viền thường; +1–3 bạc, +4–6 xanh lá, +7–9 xanh lam, +10–12 vàng kim. Vệt sáng chạy quanh khung icon ở ba lô, shop mua/bán và phím dùng bình; chỉ là hiển thị, không đổi sức mạnh.
+**Viền cường hóa HP/MP:** +0 viền thường; +1–3 bạc, +4–6 xanh lá, +7–9 xanh lam, +10–12 vàng kim. Hai vệt sáng cùng tông chạy đối xứng quanh khung icon ở ba lô, shop mua/bán và phím dùng bình; chỉ là hiển thị, không đổi sức mạnh.
 
 ### T1 – Cơ bản
 
