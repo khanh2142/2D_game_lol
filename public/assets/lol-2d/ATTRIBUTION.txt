@@ -10,3 +10,5 @@ Official champion portraits © Riot Games, Inc. (Data Dragon 16.24.1):
 
 Stylized 2D painted sprites under public/assets/monsters/lol_* and public/assets/lol-2d/bosses/*.webp
 are original fan-game 2D painted interpretations matching the repo's boss_darius.webp style.
+Regional 2D monster variants under public/assets/lol-2d/monsters/*.webp are dual-hue recolored
+derivatives based on the 6 painted LoL base unit sprites above.

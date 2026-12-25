@@ -1,5 +1,5 @@
 import { REGIONS,REGION_ORDER } from '../game/worldData';
-import { LOL_2D_BOSS_UPGRADES, monsterModelSrc } from '../game/systems/monsterModels';
+import { LOL_2D_BOSS_UPGRADES, LOL_2D_MONSTER_SKIN_MAP, monsterModelSrc } from '../game/systems/monsterModels';
 import { getChampionPortraitSrc } from '../game/systems/lolPortraits';
 import { ChevronDown, ChevronUp, Crosshair, Flame, LogOut, RotateCcw, Shield, Swords, Trash2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -63,7 +63,7 @@ export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'
  if(template.botChampion)return {src:CHAMPION_PORTRAITS[template.botChampion],category:template.isBoss?'boss':'champion'};
  if(template.isDummy)return {src:'/assets/dummy/dummy_chibi_transparent.webp',category:'dummy'};
  if(kind==='boss_azakana')return {src:'/assets/bosses/atakhan/idle.webp',category:'boss',strip:true};
- const src=LOL_2D_BOSS_UPGRADES[kind]??monsterModelSrc(kind);
+ const src=LOL_2D_BOSS_UPGRADES[kind]??LOL_2D_MONSTER_SKIN_MAP[kind]??monsterModelSrc(kind);
  if(!src)throw Error('Missing Dev opponent avatar '+kind);
  return {src,category:template.isBoss?'boss':'monster'};
 }

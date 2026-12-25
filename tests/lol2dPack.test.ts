@@ -101,7 +101,7 @@ test('6 official Riot Data Dragon champion portraits exist and lolPortraits defa
   }
 });
 
-test('LoL 2D monster skin map defaults to true, covers Map 1, and resolves all sprites on disk', () => {
+test('LoL 2D monster skin map defaults to true, covers all 48 campaign monsters with dedicated regional sprites', () => {
   const prevStorage = (globalThis as any).localStorage;
   const mem = new Map<string, string>();
   (globalThis as any).localStorage = {
@@ -115,13 +115,17 @@ test('LoL 2D monster skin map defaults to true, covers Map 1, and resolves all s
     assert.equal(loadLolMonsterModels(), false);
     assert.ok(LOL_2D_MONSTER_SKIN_MAP.wasteland_stalker, 'missing Map 1 stalker skin');
     assert.ok(LOL_2D_MONSTER_SKIN_MAP.wasteland_scout, 'missing Map 1 scout skin');
-    const uniqueTargets = new Set(Object.values(LOL_2D_MONSTER_SKIN_MAP));
-    assert.ok(uniqueTargets.size >= 6, `expected 6 unique unit sprites, got ${uniqueTargets.size}`);
-    for (const src of uniqueTargets) {
+    const entries = Object.entries(LOL_2D_MONSTER_SKIN_MAP);
+    assert.equal(entries.length, 48, `expected 48 mapped regular campaign monsters, got ${entries.length}`);
+    const uniqueTargets = new Set<string>();
+    for (const [kind, src] of entries) {
+      assert.equal(src, `/assets/lol-2d/monsters/${kind}.webp`, `expected dedicated regional sprite for ${kind}`);
+      uniqueTargets.add(src!);
       const file = 'public' + src;
       assert.ok(existsSync(file), `missing mapped monster sprite ${file}`);
       assert.ok(statSync(file).size > 2048, `mapped monster sprite too small: ${file}`);
     }
+    assert.equal(uniqueTargets.size, 48);
   } finally {
     (globalThis as any).localStorage = prevStorage;
   }
