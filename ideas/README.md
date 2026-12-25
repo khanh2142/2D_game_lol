@@ -35,12 +35,6 @@
 | [`feat/choi-2-nguoi`](https://github.com/khanh2142/2D_game_lol/tree/feat/choi-2-nguoi) | `993a2b1` | Chế độ PvP 2 người (1 máy, LAN WebSocket, Online WebRTC P2P) |
 | [`feat/goi-lmht-2d`](https://github.com/khanh2142/2D_game_lol/tree/feat/goi-lmht-2d) | `e7e39a1` | Gói tài nguyên LMHT 2D: 6 trang bị & 6 chân dung Data Dragon 16.24.1 (mặc định bật), 6 unit lính/bùa rừng 2D gốc + **48 biến thể 2D theo 13 vùng Runeterra** tạo từ gốc quái LMHT (mặc định bật ngoài map & Bảng Dev 0 SVG thừa), 4/6 boss nâng cấp `.webp` (Qiyana, Aurelion Sol, Galio, Lissandra) |
 
-## Bản demo gộp thử cả 6 tính năng (Idea 01–06)
-
-| Nhánh | Commit | Mô tả ngắn |
-| :--- | :---: | :--- |
-| [`feat/tong-hop-6-tinh-nang`](https://github.com/khanh2142/2D_game_lol/tree/feat/tong-hop-6-tinh-nang) | `9849067` | Bản gộp thử nghiệm cả 6 nhánh Idea 01–06 (chạy chung mượt, 878/882 test pass, `lint` 0, `index` `439.34 kB`) — chỉ để chạy thử tổng hợp; khi merge vào `main` vẫn nên chọn từng nhánh riêng phía trên |
-
 ## Cách duyệt & sử dụng nhanh
 
 ```bash
