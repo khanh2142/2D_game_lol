@@ -1,3 +1,5 @@
+import {baseHealthRegen} from './healthRegen';
+import {healingScale} from './grievousWounds';
 import type {EnemyEntity,EnemyKind} from '../types';
 import {CHAMPION_PORTRAITS,CHAMPION_PASSIVES,CHAMPION_STAT_ICONS,CRITICAL_HIT_ICON_SRC, LAST_BREATH_ICON_SRC, getChampionBasicAttackTime} from '../worldData';
 import {monsterModelSrc} from './monsterModels';
@@ -76,6 +78,7 @@ export function buildOpponentInspection(e:EnemyEntity,time:number):OpponentInspe
   if(b){
    const m=b.champion==='irelia'?ireliaPassiveAttackSpeedMultiplier(v?.ireliaPassiveStacks??0):b.champion==='shen'&&v?shenQSpeed(v):1;
    add('Tốc đánh',1/getChampionBasicAttackTime(b.champion,b.level,m,g,guinsooAttackSpeed(g,b.devGear?.guinsoo,time)),I.attackSpeed,'decimal');
+   if(!e.isBoss)add('Hồi HP/giây',baseHealthRegen(g)*healingScale(e,time),I.health,'decimal');
    add('Điểm hồi kỹ năng',skillHaste(g),I.skillHaste);
    add('Kháng hiệu ứng',1-crowdControlScale(g),I.magicResist,'percent');
    add('Hút máu toàn phần',ioniaGearBonus(g).omnivamp,I.omnivamp,'percent');

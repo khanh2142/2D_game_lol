@@ -211,6 +211,8 @@ export interface AtakhanAction {
 
 export interface EnemyEntity {
   grievousUntil?:number;
+  hpRegenTickTimer?:number;
+  knightsVowTickTimer?:number;
   /** Transient practice-only death pose timestamp. */
   practiceDefeatedAt?:number;
   darius?:import('./champions/dariusKit').DariusKitState;
@@ -435,6 +437,7 @@ export interface HudSnapshot {
   yasuoShieldWindow?: number;
   level: number;
   attackDamage: number;
+  healthRegen?:number;
   omnivamp?: number;
   skillHaste?: number;
   yoneEchoPreview?:number;

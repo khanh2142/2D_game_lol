@@ -1,3 +1,5 @@
+import {baseHealthRegen} from './healthRegen';
+import {healingScale} from './grievousWounds';
 import {grievousRemaining} from './grievousWounds';
 import {buildOpponentInspection} from './opponentInspection';
 import {guinsooAttackSpeed,guinsooActive} from './guinsoo';
@@ -99,6 +101,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     tauntRemaining,
     tauntMaxDuration:playerTaunt?.maxDuration??SHEN_E_TAUNT_SECONDS,
     hp: Math.ceil(p.hp),
+    healthRegen:baseHealthRegen(ctx.save.ioniaGear)*healingScale(p,ctx.time),
     grievousRemaining:grievousRemaining(p,ctx.time),
     resource: snapshotResource(p.resource),
     maxHp: p.maxHp,

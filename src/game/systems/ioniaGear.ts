@@ -18,6 +18,7 @@ export const IONIA_GEAR = {
   demonBook: { skillHaste: 10, title: 'Sách Quỷ', cost: 1400, slot: 'demonBook', attack: 0, defense: 0, magicPower: 25, merchant: 'merchant_arelia', icon: '/assets/items/demon-book.png', minLevel: 10 },
   silkArmor: { title: 'Giáp Lụa', cost: 600, slot: 'silkArmor', attack: 0, defense: 0, armor: 15, merchant: 'merchant_shen', icon: '/assets/items/silk-armor.png', minLevel: 10 },
   clothRobe: { title: 'Áo Vải', cost: 600, slot: 'clothRobe', attack: 0, defense: 0, magicResist: 15, merchant: 'merchant_shen', icon: '/assets/items/cloth-robe.png', minLevel: 10 },
+  rejuvenationBead: { title: 'Ngọc Lục Bảo', cost: 500, slot: 'rejuvenationBead', attack: 0, defense: 0, baseHealthRegenBonus: 1, merchant: 'merchant_shen', icon: '/assets/items/rejuvenation-bead.png', minLevel: 10 },
   kindlegem: { title: 'Hoả Ngọc', cost: 1300, slot: 'kindlegem', attack: 0, defense: 0, maxHp: 200, skillHaste: 10, merchant: 'merchant_shen', icon: '/assets/items/kindlegem.png', minLevel: 15 },
   rubyCrystal: { title: 'Hồng Ngọc', cost: 500, slot: 'rubyCrystal', attack: 0, defense: 0, maxHp: 150, merchant: 'merchant_shen', icon: '/assets/items/ruby-crystal.png', minLevel: 10 },
   thornmail: { title: 'Giáp Gai', cost: 5000, slot: 'thornmail', attack: 0, defense: 0, armor: 85, maxHp: 200, merchant: 'merchant_shen', icon: '/assets/items/thornmail.png', minLevel: 20 },
@@ -55,11 +56,11 @@ export const IONIA_GEAR_IDS = Object.keys(IONIA_GEAR) as IoniaGear[];
 /** Retain inactive item IDs and assets for old saves and future reactivation. */
 export const isIoniaGearActive=(id:IoniaGear):boolean=>id!=='eclipse';
 export type IoniaGearSlot = typeof IONIA_GEAR[IoniaGear]['slot'];
-export const IONIA_GEAR_SLOT_LABELS:Record<IoniaGearSlot,string>={starter:'Starter',boots:'Giày',advanced:'T2',oldBook:'Ô thường',blastingWand:'Ô thường',glowingDust:'Ô thường',demonBook:'Ô thường',silkArmor:'Ô thường',clothRobe:'Ô thường',chainVest:'Ô thường',brambleVest:'Áo Choàng Gai',rubyCrystal:'Ô thường',kindlegem:'Ô thường',thornmail:'Giáp Gai',silverCloak:'Ô thường',mejai:'Mejai',knightsVow:'Lời Thề Hiệp Sĩ',guardianSword:'Kiếm Vệ Quân',longSword:'Ô thường',dagger:'Ô thường',critCloak:'Ô thường',songSwords:'Ô thường',tailFeather:'Ô thường',pickaxe:'Ô thường',agileAxe:'Ô thường',recurveBow:'Cung Gỗ',scoutSlingshot:'Ná Cao Su Trinh Sát',twilightBow:'Cung Chạng Vạng',nashorsTooth:'Nanh Nashor',krakenSlayer:'Móc Diệt Thủy Quái',witsEnd:'Đao Tím',guinsoo:'Cuồng Đao Guinsoo',eclipse:'Nguyệt Đao'};
+export const IONIA_GEAR_SLOT_LABELS:Record<IoniaGearSlot,string>={starter:'Starter',boots:'Giày',advanced:'T2',oldBook:'Ô thường',blastingWand:'Ô thường',glowingDust:'Ô thường',demonBook:'Ô thường',silkArmor:'Ô thường',clothRobe:'Ô thường',chainVest:'Ô thường',brambleVest:'Áo Choàng Gai',rubyCrystal:'Ô thường',kindlegem:'Ô thường',rejuvenationBead:'Ô thường',thornmail:'Giáp Gai',silverCloak:'Ô thường',mejai:'Mejai',knightsVow:'Lời Thề Hiệp Sĩ',guardianSword:'Kiếm Vệ Quân',longSword:'Ô thường',dagger:'Ô thường',critCloak:'Ô thường',songSwords:'Ô thường',tailFeather:'Ô thường',pickaxe:'Ô thường',agileAxe:'Ô thường',recurveBow:'Cung Gỗ',scoutSlingshot:'Ná Cao Su Trinh Sát',twilightBow:'Cung Chạng Vạng',nashorsTooth:'Nanh Nashor',krakenSlayer:'Móc Diệt Thủy Quái',witsEnd:'Đao Tím',guinsoo:'Cuồng Đao Guinsoo',eclipse:'Nguyệt Đao'};
 export const IONIA_EQUIPMENT_CAPACITY=6;
 export const IONIA_GEAR_SLOTS=[...new Set(IONIA_GEAR_IDS.map(id=>IONIA_GEAR[id].slot))];
 type GearLoadout=Pick<PlayerSaveData,'ioniaGear'|'ioniaGearStored'|'darkSealStacks'|'mejaiStacks'>;
-export type StackableGear='kindlegem'|'rubyCrystal'|'pickaxe'|'tailFeather'|'glowingDust'|'blastingWand'|'agileAxe'|'songSwords'|'critCloak'|'dagger'|'longSword'|'oldBook'|'demonBook'|'silkArmor'|'clothRobe'|'chainVest'|'silverCloak';
+export type StackableGear='rejuvenationBead'|'kindlegem'|'rubyCrystal'|'pickaxe'|'tailFeather'|'glowingDust'|'blastingWand'|'agileAxe'|'songSwords'|'critCloak'|'dagger'|'longSword'|'oldBook'|'demonBook'|'silkArmor'|'clothRobe'|'chainVest'|'silverCloak';
 export const DEMON_BOOK_RECIPE=1;
 export const MEJAI_UPGRADE_COST=3950;
 export const MEJAI_MAX_STACKS=25;
@@ -67,7 +68,7 @@ export function sanitizeMejaiStacks(value:unknown):number{return typeof value===
 export const MEJAI_MAX_LEVEL_GAP = 5;
 export function grantMejaiKill(s:GearLoadout & Pick<PlayerSaveData,'level'>,enemyLevel:number):number{if(!isIoniaGearEquipped(s.ioniaGear,'mejai')||!Number.isFinite(enemyLevel)||s.level-enemyLevel>MEJAI_MAX_LEVEL_GAP)return 0;const before=sanitizeMejaiStacks(s.mejaiStacks);s.mejaiStacks=Math.min(MEJAI_MAX_STACKS,before+1);return (s.mejaiStacks-before)*3;}
 export function halveMejaiStacks(s:GearLoadout):boolean{const before=sanitizeMejaiStacks(s.mejaiStacks);if(!before)return false;s.mejaiStacks=Math.floor(before/2);return true;}
-export function isStackableGear(id:IoniaGear):id is StackableGear{return id==='kindlegem'||id==='rubyCrystal'||id==='pickaxe'||id==='tailFeather'||id==='glowingDust'||id==='blastingWand'||id==='agileAxe'||id==='songSwords'||id==='critCloak'||id==='dagger'||id==='longSword'||id==='oldBook'||id==='demonBook'||id==='silkArmor'||id==='clothRobe'||id==='chainVest'||id==='silverCloak';}
+export function isStackableGear(id:IoniaGear):id is StackableGear{return id==='rejuvenationBead'||id==='kindlegem'||id==='rubyCrystal'||id==='pickaxe'||id==='tailFeather'||id==='glowingDust'||id==='blastingWand'||id==='agileAxe'||id==='songSwords'||id==='critCloak'||id==='dagger'||id==='longSword'||id==='oldBook'||id==='demonBook'||id==='silkArmor'||id==='clothRobe'||id==='chainVest'||id==='silverCloak';}
 export function gearCount(owned:GearLoadout['ioniaGear'],id:IoniaGear):number{
   const raw=owned?.[id];
   if(raw===true)return 1;
@@ -156,7 +157,7 @@ export function normalizeIoniaGearLoadout(s:GearLoadout):void {
     if(!isIoniaGearActive(id)||used.has(slot)||(slot!=='boots'&&general>=5)){equipped[id]=false;stored[id]=true;}
     else{used.add(slot);stored[id]=false;if(slot!=='boots')general++;}
   }
-  for(const id of ['oldBook','blastingWand','glowingDust','demonBook','silkArmor','clothRobe','chainVest','silverCloak','longSword','dagger','critCloak','songSwords','agileAxe','tailFeather','pickaxe','rubyCrystal','kindlegem'] as const){
+  for(const id of ['oldBook','blastingWand','glowingDust','demonBook','silkArmor','clothRobe','chainVest','silverCloak','longSword','dagger','critCloak','songSwords','agileAxe','tailFeather','pickaxe','rubyCrystal','kindlegem','rejuvenationBead'] as const){
     if(equipped[id]===undefined&&stored[id]===undefined)continue;
     const count=gearCount(equipped,id),bag=gearCount(stored,id),keep=Math.min(count,Math.max(0,5-general));
     equipped[id]=keep;stored[id]=Math.min(Number.MAX_SAFE_INTEGER-6,bag+count-keep);general+=keep;
@@ -240,6 +241,7 @@ export function getGearDescription(id:IoniaGear):string {
     case 'doranHelmet':return DORAN_HELMET_DESCRIPTION;
     case 'silkArmor':return '+15 Giáp mỗi món. Chiếm 1 ô thường, được trang bị nhiều bản. Không nội tại.';
     case 'clothRobe':return '+15 Kháng phép mỗi món. Chiếm 1 ô thường, được trang bị nhiều bản. Không nội tại.';
+    case 'rejuvenationBead':return '+100% hồi máu cơ bản mỗi món (+1 HP/giây). Không tăng bình máu, hút máu hay hồi kỹ năng. Chiếm 1 ô thường, không nội tại.';
     case 'kindlegem':return '+200 HP tối đa, +10 điểm hồi kỹ năng mỗi món; ghép Hồng Ngọc + Bụi Lấp Lánh + 400 vàng. Một ô thường, không nội tại.';
     case 'rubyCrystal':return '+150 HP tối đa mỗi món; chiếm một ô thường, không nội tại.';
     case 'thornmail':return '+200 HP tối đa, +85 giáp. Khi bị địch gây sát thương, phản lại 20 + 10% giáp cộng thêm sát thương phép (không chí mạng, không hút máu, không phản lại sát thương phản). Áp Vết Thương Sâu 40% trong 3s với tướng/boss, 1,5s quái, không cộng dồn. Ghép Áo Choàng Gai + Giáp Lưới + Hồng Ngọc + 1.500 vàng. Một món.';

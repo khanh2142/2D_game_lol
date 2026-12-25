@@ -1,3 +1,4 @@
+import {baseHealthRegen,tickBaseHealthRegen} from '../src/game/systems/healthRegen';
 import {healingScale,grievousRemaining,thornReflection} from '../src/game/systems/grievousWounds';
 import {healIreliaQKill} from '../src/game/champions/ireliaQ';
 import {healFromKarmaE} from '../src/game/champions/karmaShield';
@@ -355,7 +356,7 @@ test('Wounds reduce actual healing including capped Irelia Q, Karma heal, Knight
  const start=vital.hp;const vow=tickKnightsVow(vital,{knightsVow:true},5,1,3,scale);close(vow.healed,1.8);close(vital.hp,start+1.8);
  assert.equal(healingScale(vital,13),1);
  s.time=10;s.player.hp=100;s.player.grievousUntil=13;s.player.hpPotionRegenTimer=6;s.save.hpPotionHealPercent=10;const max=s.player.maxHp;
- eng.updateCooldowns(1);close(s.player.hp,100+max*.10/6*.6);
+ eng.updateCooldowns(1);close(s.player.hp,100+max*.10/6*.6+.6);
 }));
 test('Thornmail actual retaliation mitigated by magic resistance, no reflection chain or lifesteal',()=>withEngine((eng,s)=>{
  s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.time=10;eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
@@ -388,3 +389,31 @@ test('Kindlegem crafted Ruby Crystal and Glowing Dust +400g, stackable HP and AH
  assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,200);assert.equal(buildHudSnapshot(s).skillHaste,10);
  assert.equal(eng.buyIoniaGear('kindlegem').ok,true);assert.equal(s.save.gold,3300);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,400);assert.equal(buildHudSnapshot(s).skillHaste,20);
 }));
+
+test('Rejuvenation Bead stackable at Shen Lv10, +100% base HP regen each, player 1s ticks with wound',()=>withEngine((eng,s)=>{
+ s.save.level=9;s.save.gold=5000;s.save.ioniaGear={};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(eng.buyIoniaGear('rejuvenationBead').ok,false);s.save.level=10;
+ assert.equal(eng.buyIoniaGear('rejuvenationBead').ok,true);assert.equal(eng.buyIoniaGear('rejuvenationBead').ok,true);assert.equal(s.save.gold,4000);
+ assert.equal(baseHealthRegen(s.save.ioniaGear),3);assert.equal(shopSellPrice('rejuvenationBead'),166);assert.equal(buildHudSnapshot(s).healthRegen,3);
+ s.player.hp=100;s.player.hpRegenTickTimer=0;
+ eng.updateCooldowns(.4);assert.equal(s.player.hp,100);eng.updateCooldowns(.6);assert.equal(s.player.hp,103);
+ s.time=10;s.player.grievousUntil=13;eng.updateCooldowns(.5);assert.equal(s.player.hp,103);eng.updateCooldowns(.5);close(s.player.hp,104.8);
+ s.time=13;eng.updateCooldowns(1);close(s.player.hp,107.8);
+ eng.setGameState('PAUSED');eng.updateCooldowns(1);close(s.player.hp,107.8);
+}));
+test('Base HP regen bots and player ticks only in active gameplay; no boss regeneration, no base MP',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('karma_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);s.dev.panelOpen=true;s.dev.enemyAiActive=false;
+ bot.bot.devGear.gear={rejuvenationBead:2};bot.hp=100;bot.hpRegenTickTimer=0;bot.resource.current=100;const mana=bot.resource.current;
+ updateChampionBot(s,bot,bot.bot,.25,false);assert.equal(bot.hp,100);updateChampionBot(s,bot,bot.bot,.75,false);assert.equal(bot.hp,103);assert.equal(bot.resource.current,mana);
+ bot.grievousUntil=s.time+3;updateChampionBot(s,bot,bot.bot,1,false);close(bot.hp,104.8);
+ bot.isBoss=true;updateChampionBot(s,bot,bot.bot,1,false);close(bot.hp,104.8);
+ const hp=s.player.hp=100;s.save.ioniaGear={};s.player.hpRegenTickTimer=0;eng.updateCooldowns(.5);assert.equal(s.player.hp,hp);eng.updateCooldowns(.5);assert.equal(s.player.hp,hp+1);
+}));
+test('Knight Vow periodic recovery occurs on whole second ticks only, wound reduces tick and gates still expire',()=>{
+ const v={hp:500,maxHp:1000};const g={knightsVow:true};let t=tickKnightsVow(v,g,5,.4,3,.6);assert.equal(t.healed,0);
+ t=tickKnightsVow(v,g,t.remaining,.6,t.attackRemaining,.6);close(t.healed,1.8);
+ t=tickKnightsVow(v,g,t.remaining,2,t.attackRemaining,.6);close(t.healed,3.6);assert.equal(t.attackRemaining,undefined);
+ t=tickKnightsVow(v,g,t.remaining,1,t.attackRemaining,.6);assert.equal(t.healed,0);
+});

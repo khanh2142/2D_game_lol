@@ -1,3 +1,4 @@
+import {tickBaseHealthRegen} from '../systems/healthRegen';
 import {healingScale} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
@@ -95,6 +96,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
     spawnBurst(ctx, e.x + e.w / 2, e.y + e.h / 2, '#4ade80', 10, 100);
   }
 
+  if(!e.dead&&!e.isBoss&&ctx.gameState==='PLAYING'&&!ctx.dev.practiceEnding&&tickBaseHealthRegen(e,bot.devGear?.gear,dt,ctx.time)>0)ctx.hudVitalDirty=true;
   if(tickBotKnightsVow(e,dt,ctx.time)>0)ctx.hudVitalDirty=true;
   const mana=tickBotManaGear(e,dt,ctx.dev.isDevMode&&ctx.dev.enemyAiActive&&!ctx.dev.panelOpen);
   if(mana.used){soundFX.playPotion();spawnFloatingText(ctx,e.x+e.w/2,e.y-24,'BÌNH MP · 6s','#38bdf8',.78);}

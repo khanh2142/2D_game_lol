@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.7
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Ngọc Lục Bảo | Shen, Lv10, 500 vàng, +100% hồi máu cơ bản mỗi món; ô thường, không nội tại. |
+| Cân bằng | 🔵 **Cập nhật** | Hồi máu cơ bản | Hồi HP tự động 1 HP mỗi tick 1 giây game cho người chơi và bot tướng, mỗi Ngọc Lục Bảo cộng 1 HP/tick; Vết Thương Sâu giảm 40%, mana cơ bản vẫn 0. Hồi theo nhịp game, không hồi offline; bỏ hồi tự động 18 HP/s cũ ở vùng an toàn ngoài làng. Lời Thề Hiệp Sĩ cũng hồi theo tick 1 giây, bình HP/MP và Nhẫn Doran giữ tick riêng; hồi trực tiếp từ kỹ năng giữ nguyên. |
+
 ## 25/12/2026 · v0.5.6
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Ngọc Lục Bảo** | Lv10, 500 vàng, +100% hồi HP cơ bản mỗi món (+1 HP/s). Hồi cơ bản người chơi/bot tướng thường 1 HP/s, không tăng bình và các nguồn hồi khác. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Hoả Ngọc** | Lv15, ghép Hồng Ngọc + Bụi Lấp Lánh +400 vàng, tổng 1.300 vàng. +200 HP/+10 AH mỗi món. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Hồng Ngọc, Áo Choàng Gai, Giáp Gai** | Hồng Ngọc Lv10 500 vàng +150 HP; Áo Choàng Gai Lv15 1.600 vàng +30 giáp, Vết Thương Sâu 40%; Giáp Gai Lv20 5.000 vàng +200 HP/+85 giáp, phản 20 + 10% giáp thêm sát thương phép. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Giáp Lưới** | Ghép 1 Giáp Lụa +800 vàng, tổng giá 1.400 vàng; giữ +40 giáp. Lời Thề Hiệp Sĩ giữ tổng 6.950 vàng, phí ghép 3.500 vàng. |

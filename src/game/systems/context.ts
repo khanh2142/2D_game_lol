@@ -28,6 +28,8 @@ import type { ZedState } from '../champions/zedCombat';
 
 export interface PlayerCombatState {
   grievousUntil?:number;
+  hpRegenTickTimer?:number;
+  knightsVowTickTimer?:number;
   resource?: CombatResource;
   x: number;
   y: number;

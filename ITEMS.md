@@ -1,6 +1,6 @@
 # ITEMS – Danh sách vật phẩm Runeterra
 
-> Bản v0.5.6 · ngày 25/12/2026. Danh mục hiện tại; giày nâng cấp tại Hayun. Giá tính bằng vàng.
+> Bản v0.5.7 · ngày 25/12/2026. Danh mục hiện tại; giày nâng cấp tại Hayun. Giá tính bằng vàng.
 
 ## 1. Danh sách vật phẩm
 
@@ -40,6 +40,7 @@ Tối đa **6 ô trang bị** trên người: 5 ô linh hoạt và 1 ô Giày ri
 | :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |
 | <img src="public/assets/items/glowing-dust.png" width="40" alt="Bụi Lấp Lánh"> | Bụi Lấp Lánh | Hồi kỹ năng | 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 133&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Karma | +5 điểm hồi kỹ năng mỗi món, đeo nhiều món, không nội tại. |
 | <img src="public/assets/items/dagger.png" width="40" alt="Dao Găm"> | Dao Găm | Tốc độ đánh | 500&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 166&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Irelia | +10% tốc độ đánh mỗi món; không nội tại, mỗi món chiếm một ô thường. Giữ trần 2,5 đòn/giây. |
+| <img src="public/assets/items/rejuvenation-bead.png" width="40" alt="Ngọc Lục Bảo"> | Ngọc Lục Bảo | Hồi HP cơ bản | 500&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 166&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Shen | +100% hồi HP cơ bản mỗi món (+1 HP/s), cộng dồn nhiều món ở ô thường; không tăng các nguồn hồi HP khác, không nội tại. |
 | <img src="public/assets/items/ruby-crystal.png" width="40" alt="Hồng Ngọc"> | Hồng Ngọc | HP | 500&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 166&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Shen | +150 HP tối đa mỗi món, cộng dồn, không nội tại. |
 | <img src="public/assets/items/silk-armor.png" width="40" alt="Giáp Lụa"> | Giáp Lụa | Phòng thủ / chỉ số | 600&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 200&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Shen | +15 Giáp, không tăng kháng phép. Mỗi món chiếm 1 ô thường; mua/đeo nhiều bản. |
 | <img src="public/assets/items/cloth-robe.png" width="40" alt="Áo Vải"> | Áo Vải | Phòng thủ / chỉ số | 600&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 200&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Shen | +15 Kháng phép, không tăng giáp. Mỗi món chiếm 1 ô thường; mua/đeo nhiều bản. |
