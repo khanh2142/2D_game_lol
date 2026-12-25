@@ -34,6 +34,12 @@
 | [`feat/skill-leveling`](https://github.com/khanh2142/2D_game_lol/tree/feat/skill-leveling) | `8600cf7` | Hệ thống cộng điểm nâng cấp kỹ năng 2 tầng (Lv.1–100, 18+18 điểm) |
 | [`feat/multiplayer-2p`](https://github.com/khanh2142/2D_game_lol/tree/feat/multiplayer-2p) | `993a2b1` | Chế độ PvP 2 người (1 máy, LAN WebSocket, Online WebRTC P2P) |
 
+## Bản demo gộp thử cả 6 tính năng (Idea 01–06)
+
+| Nhánh | Commit | Mô tả ngắn |
+| :--- | :---: | :--- |
+| [`feat/fun-overhaul`](https://github.com/khanh2142/2D_game_lol/tree/feat/fun-overhaul) | `9849067` | Bản gộp thử nghiệm cả 6 nhánh Idea 01–06 (chạy chung mượt, 878/882 test pass, `lint` 0, `index` `439.34 kB`) — chỉ để chạy thử tổng hợp; khi merge vào `main` vẫn nên chọn từng nhánh riêng phía trên |
+
 ## Cách duyệt & sử dụng nhanh
 
 ```bash
