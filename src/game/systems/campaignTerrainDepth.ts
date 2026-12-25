@@ -29,6 +29,10 @@ const THEMES = {
   targon_solari:{material:'stone-tiles-02.webp',cap:'#af9069',capLight:'#ffe4b0',joint:'#866d5b',rimLight:'#f3d08f',rim:'#c59a5a',rimShade:'#805434',front:'#987c63',bottom:'#493948',arch:'#6b4f41',accent:'#ffe3a0'},
   targon_lunari:{material:'stone-tiles-02.webp',cap:'#485b85',capLight:'#a4b8df',joint:'#30416c',rimLight:'#b0d5f6',rim:'#5275a4',rimShade:'#273458',front:'#405074',bottom:'#1c2946',arch:'#1d2a47',accent:'#b9dcff'},
   targon_summit:{material:'stone-tiles-02.webp',cap:'#777099',capLight:'#dad1ef',joint:'#51436f',rimLight:'#d8c5ff',rim:'#8c74b4',rimShade:'#493867',front:'#60557f',bottom:'#271f44',arch:'#392c5e',accent:'#ddc7ff'},
+  ixtal_mistwood:{material:'mossy-sandstone.webp',cap:'#63805a',capLight:'#b2c98f',joint:'#16382c',rimLight:'#d6efa5',rim:'#798c50',rimShade:'#294d3d',front:'#294d3d',bottom:'#16382c',arch:'#16382c',accent:'#d6efa5',growth:'#63805a'},
+  ixtal_elemental_valley:{material:'stone-tiles-02.webp',cap:'#8a967b',capLight:'#d4e2b0',joint:'#213f46',rimLight:'#81efe1',rim:'#9dae74',rimShade:'#42716a',front:'#42716a',bottom:'#213f46',arch:'#213f46',accent:'#81efe1',growth:'#8a967b'},
+  ixtal_axiom_ruins:{material:'stone-tiles-02.webp',cap:'#847a57',capLight:'#d2c68e',joint:'#27352f',rimLight:'#f7d480',rim:'#aa9b58',rimShade:'#485748',front:'#485748',bottom:'#27352f',arch:'#27352f',accent:'#f7d480',growth:'#847a57'},
+  ixtal_ixaocan:{material:'stone-tiles-02.webp',cap:'#8b9671',capLight:'#d8dcb8',joint:'#213a3a',rimLight:'#a0ffdb',rim:'#b6ab67',rimShade:'#44695d',front:'#44695d',bottom:'#213a3a',arch:'#213a3a',accent:'#a0ffdb',growth:'#8b9671'},
 } as const satisfies Partial<Record<RegionId, Theme>>;
 
 type DepthRegion = keyof typeof THEMES;

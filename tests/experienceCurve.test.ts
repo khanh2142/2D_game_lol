@@ -37,7 +37,8 @@ test('new EXP budget reaches every next gate with one normal clear for Yasuo and
   ['ionia_spirit_falls',[4],'ionia_border_gate'],['ionia_border_gate',[5],'noxus_bastion'],
   ['noxus_bastion',[6,7],'shurima_ruins'],['shurima_ruins',[8],'targon_rakkor'],
   ['targon_rakkor',[9],'targon_solari'],['targon_solari',[10],'targon_lunari'],
-  ['targon_lunari',[11],'targon_summit'],['targon_summit',[12],null],
+  ['targon_lunari',[11],'targon_summit'],['targon_summit',[12],'ixtal_mistwood'],
+  ['ixtal_mistwood',[13],'ixtal_elemental_valley'],['ixtal_elemental_valley',[14],'ixtal_axiom_ruins'],['ixtal_axiom_ruins',[15],'ixtal_ixaocan'],['ixtal_ixaocan',[16],null],
  ] as const;
  for(const transformed of [false,true]){
   let level=3,exp=0;
@@ -47,7 +48,7 @@ test('new EXP budget reaches every next gate with one normal clear for Yasuo and
    while(exp>=getExpToNext(level,transformed)){exp-=getExpToNext(level,transformed);level++;}
    if(next)assert.ok(level>=REGION_MIN_LEVEL[next],region+' full clear Lv'+level+' below '+REGION_MIN_LEVEL[next]);
   }
-  assert.ok(level>=65&&level<=75);
+  assert.ok(level>=95&&level<=105);
  }
 });
 

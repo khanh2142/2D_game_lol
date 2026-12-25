@@ -1,3 +1,4 @@
+import {IXTAL_REGIONS,IXTAL_AXIOM_QUEST,IXTAL_START_QUEST_INDEX,normalizeIxtalAxiomStep} from './campaign/ixtal';
 import {restoreCompletedCampaignDefeats} from './systems/campaignDefeats';
 import {sanitizeKennenRace} from './systems/kennenRaceData';
 import {sanitizeShadowQuest} from './systems/shadowQuestData';
@@ -130,6 +131,15 @@ export function loadSaveData(): PlayerSaveData | null {
     if(save.bridgeAtakhanCleared||!Number.isFinite(save.bridgeAtakhanPendingRewardLevel)||save.bridgeAtakhanPendingRewardLevel!<1)delete save.bridgeAtakhanPendingRewardLevel;
     restoreCompletedCampaignDefeats(save);
     if(save.questIndex>=TARGON_START_QUEST_INDEX && save.bossesDefeated.includes('boss_azir')&&!save.unlockedRegions.includes('targon_rakkor'))save.unlockedRegions.push('targon_rakkor');
+    if(save.questIndex>=IXTAL_START_QUEST_INDEX&&save.bossesDefeated.includes('boss_targon_guardian')){
+      for(let i=0;i<IXTAL_REGIONS.length&&save.questIndex>=IXTAL_START_QUEST_INDEX+i;i++){
+        if(!save.unlockedRegions.includes(IXTAL_REGIONS[i]))save.unlockedRegions.push(IXTAL_REGIONS[i]);
+      }
+    }
+    if(save.ixtalAxiomStep!==undefined||QUESTS[save.questIndex]?.id===IXTAL_AXIOM_QUEST){
+      save.ixtalAxiomStep=save.questIndex>IXTAL_START_QUEST_INDEX+2?3:normalizeIxtalAxiomStep(save.ixtalAxiomStep);
+      if(QUESTS[save.questIndex]?.id===IXTAL_AXIOM_QUEST)save.questKills=save.ixtalAxiomStep;
+    }
     if(save.targonSigils!==undefined || QUESTS[save.questIndex]?.id===TARGON_SIGIL_QUEST){
       save.targonSigils=cleanTargonSigils(save.targonSigils);
       if(QUESTS[save.questIndex]?.id===TARGON_SIGIL_QUEST)save.questKills=save.targonSigils.length;

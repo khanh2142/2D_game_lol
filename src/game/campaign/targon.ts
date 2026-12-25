@@ -61,7 +61,7 @@ export const TARGON_MAPS:Record<TargonRegion,RegionDef>={
  targon_summit:{
   ...base('targon_summit','Đỉnh Targon','Targon · Cấp 25+',2920,720,'#090e2a','#4d4274','#d7bdff'),
   platforms:[solid(0,720,570),solid(570,650,500),solid(1070,570,540),solid(1610,650,1310),ledge(780,500,220),ledge(1240,430,240),ledge(1880,505,210)],
-  portals:[portal('summit_back',65,720,'targon_lunari',2380,675,'Hẻm Trăng Lunari')],
+  portals:[portal('summit_back',65,720,'targon_lunari',2380,675,'Hẻm Trăng Lunari'),portal('summit_ixtal',2805,650,'ixtal_mistwood',125,700,'Rừng Màn Sương',13)],
   spawns:[enemy('targon_star_construct',400,720,260,510),enemy('targon_moon_wisp',880,650,650,1010),enemy('targon_star_construct',1320,570,1160,1530),enemy('targon_moon_wisp',1980,505,1900,2060),enemy('boss_targon_guardian',2500,650,2140,2800,180)],
  },
 };
@@ -70,5 +70,5 @@ export const TARGON_QUESTS:QuestDef[]=[
  {id:'q_targon_rakkor_path',title:'Con Đường Hành Hương',description:'Manh mối từ Đĩa Mặt Trời dẫn lên Targon. Hạ 4 Chim Săn Vách Đá để mở lối qua núi Rakkor.',regionHint:'Chân Núi Rakkor',targetRegion:'targon_rakkor',targetEnemyKind:'targon_bolor',targetCount:4,rewardGold:850,rewardExp:400,unlocksRegion:'targon_solari'},
  {id:'q_targon_solari_trial',title:'Thử Thách Nhật Luân',description:'Vượt qua 4 Vệ Binh Nhật Luân bị một luồng thiên lực làm mất kiểm soát. Tìm dấu vết dẫn tới hẻm Lunari.',regionHint:'Thánh Điện Solari',targetRegion:'targon_solari',targetEnemyKind:'targon_solar_guard',targetCount:4,rewardGold:1000,rewardExp:500,unlocksRegion:'targon_lunari'},
  {id:TARGON_SIGIL_QUEST,title:'Ba Ấn Nguyệt Linh',description:'Tìm và đánh thức 3 ấn ánh trăng ở các độ cao khác nhau. Thứ tự tùy ý, mỗi ấn chỉ tính một lần.',regionHint:'Hẻm Trăng Lunari',targetRegion:'targon_lunari',targetCount:3,rewardGold:1200,rewardExp:850,unlocksRegion:'targon_summit'},
- {id:'q_targon_astral_guardian',title:'Dưới Vòm Sao Thiên Giới',description:'Hạ Vệ Thần Ngân Hà đang canh giữ thiên môn. Hoàn tất chương Targon.',regionHint:'Đỉnh Targon',targetRegion:'targon_summit',targetEnemyKind:TARGON_FINAL_BOSS,targetCount:1,rewardGold:1800,rewardExp:1400},
+ {id:'q_targon_astral_guardian',title:'Dưới Vòm Sao Thiên Giới',description:'Hạ Vệ Thần Ngân Hà đang canh giữ thiên môn. Hoàn tất chương Targon, mở đường tới Ixtal.',regionHint:'Đỉnh Targon',targetRegion:'targon_summit',targetEnemyKind:TARGON_FINAL_BOSS,targetCount:1,rewardGold:1800,rewardExp:1600,unlocksRegion:'ixtal_mistwood'},
 ];

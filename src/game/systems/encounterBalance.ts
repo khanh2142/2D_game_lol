@@ -15,6 +15,7 @@ const REFERENCE_LEVELS: Record<RegionId, readonly [number,number,number]> = {
   noxus_bastion:[12,14,16],
   shurima_ruins:[20,22,24],
   targon_rakkor:[22,23,24],targon_solari:[23,24,25],targon_lunari:[24,25,26],targon_summit:[25,26,27],
+  ixtal_mistwood:[30,32,34],ixtal_elemental_valley:[34,36,38],ixtal_axiom_ruins:[38,40,42],ixtal_ixaocan:[42,44,46],
 };
 /** Mainline: +4 between combat maps in the same land, +12 between lands.
  * Opening tutorial / bridge / village and optional areas retain their levels. */
@@ -23,14 +24,16 @@ export const CAMPAIGN_LEVELS: Record<RegionId, readonly [number,number,number]> 
   ionia_forest:[5,6,9],ionia_wind_temple:[9,10,12],ionia_spirit_falls:[13,14,16],
   ionia_border_gate:[17,18,20],noxus_bastion:[29,31,33],shurima_ruins:[41,43,45],
   targon_rakkor:[53,55,57],targon_solari:[57,59,61],targon_lunari:[61,63,65],targon_summit:[65,67,69],
+  ixtal_mistwood:[77,79,81],ixtal_elemental_valley:[81,83,85],ixtal_axiom_ruins:[85,87,89],ixtal_ixaocan:[89,91,93],
 };
 const REFERENCE_GATES: Record<RegionId,number> = {
   shadow_order_ruins:10,ionia_kennen_race:10,wasteland_prologue:1,ionia_bridge:2,
   ionia_village:3,ionia_forest:3,ionia_wind_temple:8,ionia_spirit_falls:9,ionia_border_gate:10,
   noxus_bastion:10,shurima_ruins:20,targon_rakkor:22,targon_solari:23,targon_lunari:24,targon_summit:25,
+  ixtal_mistwood:30,ixtal_elemental_valley:34,ixtal_axiom_ruins:38,ixtal_ixaocan:42,
 };
 export const CAMPAIGN_BOSS_MAX_EXTRA_LEVEL = 4;
-const ELITES: ReadonlySet<EnemyKind> = new Set(['noxus_cannoneer', 'sun_mage']);
+const ELITES: ReadonlySet<EnemyKind> = new Set(['noxus_cannoneer', 'sun_mage','ixtal_axiom_sentinel']);
 
 /** Fixed regional combat pressure for ordinary campaign spawns. Keep early
  * teaching encounters unchanged; offensive growth is intentionally much
@@ -48,6 +51,7 @@ export const CAMPAIGN_MONSTER_POWER: Partial<Record<RegionId,{hp:number;offense:
   targon_solari:{hp:1.14,offense:2.10},
   targon_lunari:{hp:1.14,offense:2.15},
   targon_summit:{hp:1.15,offense:2.20},
+  ixtal_mistwood:{hp:1.17,offense:2.25},ixtal_elemental_valley:{hp:1.18,offense:2.30},ixtal_axiom_ruins:{hp:1.19,offense:2.35},ixtal_ixaocan:{hp:1.20,offense:2.40},
 };
 
 
@@ -121,6 +125,7 @@ export const CAMPAIGN_BOSS_ROLES = {
   boss_darius:{health:3.5,armor:1.30,magicResist:1.20,ad:1.20,ap:0,adHp:.09,apHp:0,speed:1.05},
   boss_azir:{health:3.5,armor:1.20,magicResist:1.30,ad:1.05,ap:1.25,adHp:.06,apHp:.10,speed:1.08},
   boss_targon_guardian:{health:4,armor:1.30,magicResist:1.30,ad:1.18,ap:1.18,adHp:.085,apHp:.085,speed:1.05},
+  boss_ixtal_axiarch:{health:4,armor:1.25,magicResist:1.30,ad:1.15,ap:1.25,adHp:.08,apHp:.09,speed:1.07},
 } as const;
 type CampaignBossKind=keyof typeof CAMPAIGN_BOSS_ROLES;
 export function getCampaignBossSpawnStats(region:RegionId,kind:CampaignBossKind,playerLevel:number,playerMaxHp:number){

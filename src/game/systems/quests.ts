@@ -1,3 +1,4 @@
+import {IXTAL_REGIONS,IXTAL_START_QUEST_INDEX,IXTAL_AXIOM_QUEST,IXTAL_AXIOMS,IXTAL_AXIOM_HINT,isIxtalRegion,nearbyIxtalAxiom,normalizeIxtalAxiomStep} from '../campaign/ixtal';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import {acceptKennenRace,racePrompt,tryRaceInteract,inRace,RACE_REGION} from './kennenRace';
 import {acknowledgeShadowQuest,shadowPrompt,tryShadowInteract,shadowEncounterActive,SHADOW_REGION} from './shadowQuest';
@@ -311,6 +312,8 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
     return 'Gặp Irelia và hoàn thành phòng tuyến Cổng Biên Ionia';
   if (!ctx.dev.isDevMode && isTargonRegion(portal.targetRegion) &&
       (ctx.save.questIndex<TARGON_START_QUEST_INDEX+TARGON_REGIONS.indexOf(portal.targetRegion)||!ctx.save.bossesDefeated.includes('boss_azir'))) return 'Hoàn thành chương trước để mở đường tới Targon';
+  if(!ctx.dev.isDevMode&&isIxtalRegion(portal.targetRegion)&&
+     (ctx.save.questIndex<IXTAL_START_QUEST_INDEX+IXTAL_REGIONS.indexOf(portal.targetRegion)||!ctx.save.bossesDefeated.includes('boss_targon_guardian')))return 'Hạ Vệ Thần Ngân Hà và hoàn thành chương trước để tới Ixtal';
   if (portal.requiredQuestIndex !== undefined && ctx.save.questIndex < portal.requiredQuestIndex) {
     return 'Chưa hoàn thành nhiệm vụ';
   }
@@ -330,6 +333,8 @@ export function travelToRegion(ctx: GameEngineContext, regionId: RegionId): bool
   if (blockYoneSpiritTravel(ctx) || !ctx.save.unlockedRegions.includes(regionId)) return false;
   if(!ctx.dev.isDevMode && isTargonRegion(regionId) &&
      (ctx.save.questIndex<TARGON_START_QUEST_INDEX+TARGON_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_azir'))) return false;
+  if(!ctx.dev.isDevMode&&isIxtalRegion(regionId)&&
+     (ctx.save.questIndex<IXTAL_START_QUEST_INDEX+IXTAL_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_targon_guardian')))return false;
   const current = ctx.save.currentRegion;
   const bossLock = getBossTravelLockReason(ctx);
   if (bossLock) {
@@ -517,6 +522,22 @@ export function tryInteract(ctx: GameEngineContext): void {
   if (ctx.fallsClimb) return;
   if (recoverDeathGold(ctx) || pickUpBagDrop(ctx)) return;
   if (!getNpcCombatLockReason(ctx) && (tryRaceInteract(ctx)||tryShadowInteract(ctx))) return;
+  const axiom=nearbyIxtalAxiom(region.id,px,py);
+  if(axiom){
+    if(ctx.dev.isDevMode){ctx.showBanner('Trụ '+axiom.label+' · '+IXTAL_AXIOM_HINT);return;}
+    if(QUESTS[ctx.save.questIndex]?.id!==IXTAL_AXIOM_QUEST)return;
+    const step=normalizeIxtalAxiomStep(ctx.save.ixtalAxiomStep);
+    if(IXTAL_AXIOMS.slice(0,step).some(a=>a.id===axiom.id)){
+      ctx.showBanner('Trụ '+axiom.label+' đã sáng.');return;
+    }
+    const correct=IXTAL_AXIOMS[step]?.id===axiom.id;
+    ctx.save.ixtalAxiomStep=correct?step+1:0;
+    ctx.save.questKills=ctx.save.ixtalAxiomStep;
+    soundFX.playUiClick();
+    if(ctx.save.questKills===3)completeCurrentQuest(ctx);
+    else ctx.showBanner(correct?'Trụ '+axiom.label+' · '+ctx.save.questKills+'/3':'Sai thứ tự! '+IXTAL_AXIOM_HINT);
+    ctx.persistSave();ctx.emitHud();return;
+  }
   const sigil=nearbyTargonSigil(region.id,px,py);
   if(sigil){
     if(ctx.dev.isDevMode){ctx.showBanner(sigil.label+' · Thử nghiệm Dev');return;}
@@ -649,6 +670,9 @@ export function getNearbyInteraction(
   if (ctx.fallsClimb) return {prompt:null,npcId:null};
   const secretPrompt=racePrompt(ctx)??shadowPrompt(ctx);
   if(secretPrompt&&!getNpcCombatLockReason(ctx))return {prompt:secretPrompt,npcId:null};
+  const axiom=nearbyIxtalAxiom(region.id,px,py);
+  if(axiom&&(ctx.dev.isDevMode||QUESTS[ctx.save.questIndex]?.id===IXTAL_AXIOM_QUEST))
+    return {prompt:'[F] Trụ '+axiom.label+' · '+IXTAL_AXIOM_HINT,npcId:null};
   const sigil=nearbyTargonSigil(region.id,px,py);
   if(sigil&&(ctx.dev.isDevMode||QUESTS[ctx.save.questIndex]?.id===TARGON_SIGIL_QUEST)&&!cleanTargonSigils(ctx.save.targonSigils).includes(sigil.id))return {prompt:'[F] Đánh thức '+sigil.label,npcId:null};
   const rope=nearFallsRope(ctx);

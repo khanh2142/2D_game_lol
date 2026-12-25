@@ -1,21 +1,21 @@
 # Campaign — Hành Trình Runeterra
 
-> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 24/12/2026 với bản v0.2.6 và gói cân bằng tiến độ (chưa push). Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
+> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 25/12/2026 với bản v0.3.0. Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
 
 ## 1. Tổng quan
 
 | Thông số | Hiện trạng |
 | :--- | :--- |
 | Nhân vật chính | Yasuo (Campaign); thắng Atakhan nhận một Thẻ Biến Đổi Champion dùng vô hạn tại Làng Ionia để đổi giữa Yasuo, Karma, Shen, Irelia, Yone hoặc Zed; giữ form tới lần đổi tiếp. |
-| Khu vực | Ionia → Noxus → Shurima → Targon |
-| Tổng số bản đồ | **13 chính tuyến + 2 khu tùy chọn** |
-| Nhiệm vụ chính có ID trong `QUESTS` | **13** |
+| Khu vực | Ionia → Noxus → Shurima → Targon → Ixtal |
+| Tổng số bản đồ | **17 chính tuyến + 2 khu tùy chọn** |
+| Nhiệm vụ chính có ID trong `QUESTS` | **17** |
 | Mốc bắt buộc ngoài danh sách chính | Dọn cầu, đẩy lùi Atakhan, nhận bình Poro của Karma |
 | Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **2** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện; **1** nhiệm vụ ẩn Shen–Zed; **1** thử thách đua Kennen của Hayun |
-| Boss Campaign | Atakhan, Yone, Darius, Azir, Vệ Thần Ngân Hà (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
+| Boss Campaign | Atakhan, Yone, Darius, Azir, Vệ Thần Ngân Hà, Vệ Thần Axiom (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
 | Hồi sinh boss/tướng | Các boss/tướng đã bị hạ vĩnh viễn không spawn lại, không lặp thưởng. Atakhan cầu giữ cảnh rút lui; nếu thoát giữa cảnh vẫn nhận thưởng một lần khi tải lại, không đấu lại. Zed nhiệm vụ phụ giữ luật kết thúc kịch bản riêng; quái thường vẫn respawn. |
-| Độ khó boss | Atakhan/Yone HP ≥3× player, Darius/Azir ≥3,5×, Vệ Thần Ngân Hà ≥4×; giữ sàn gốc nếu cao hơn. Snapshot lúc spawn. Giáp/KP +20–30%; AD/AP theo vai trò, tốc chạy +5–8%. Đoạn Zed kịch bản không đổi. |
-| Kết thúc hiện tại | Hạ Vệ Thần Ngân Hà và hoàn thành nhiệm vụ cuối → màn hình Chiến thắng; có thể tiếp tục khám phá. |
+| Độ khó boss | Atakhan/Yone HP ≥3× player, Darius/Azir ≥3,5×, Vệ Thần Ngân Hà/Vệ Thần Axiom ≥4×; giữ sàn gốc nếu cao hơn. Snapshot lúc spawn. Giáp/KP +20–30%; AD/AP theo vai trò, tốc chạy +5–8%. Đoạn Zed kịch bản không đổi. |
+| Kết thúc hiện tại | Hạ Vệ Thần Axiom và hoàn thành nhiệm vụ cuối → màn hình Chiến thắng; có thể tiếp tục khám phá. |
 | Sau Yone | **3 bản đồ Ionia**: Đền Ba Chuông Gió → Thác Linh Thủy → Cổng Biên Ionia. Không thêm boss ở ba map này. |
 
 ## 2. Tuyến bản đồ và kịch bản theo chương
@@ -34,9 +34,13 @@
 | 10 | **Chân Núi Rakkor** · 44 | Theo dấu Đĩa Mặt Trời lên núi. | Đường núi cao thấp; 4 Chim Săn Vách Đá và 2 hộ vệ. | Q10; cấp 50. |
 | 11 | **Thánh Điện Solari** · 50 | Vượt qua các vệ binh nhiễm thiên lực. | Sân đền bậc thang, 4 Vệ Binh Nhật Luân và 2 tinh thể. | Q11; cấp 55. |
 | 12 | **Hẻm Trăng Lunari** · 55 | Đánh thức ba ấn ánh trăng. | Các ấn ở ba cao độ, 3 Nguyệt Linh và 2 tinh thể. | Q12; cấp 60. |
-| 13 | **Đỉnh Targon** · 60 | Mở thiên môn, đối đầu Vệ Thần Ngân Hà. | Đường sống núi, đấu trường và boss tầm xa. | Q13 → Chiến thắng chương hiện tại. |
+| 13 | **Đỉnh Targon** · 60 | Mở thiên môn, đối đầu Vệ Thần Ngân Hà. | Đường sống núi, đấu trường và boss tầm xa. | Q13, cấp 70 → Ixtal. |
+| 14 | **Rừng Màn Sương** · 70 | Vệt nguyên tố từ Targon dẫn tới rừng Ixtal. | Hạ 4 Thú Săn Màn Sương; rễ cây cao, thung lũng thấp, bậc trên tùy chọn. | Hạ đủ 4 thú; cấp 74. |
+| 15 | **Thung Lũng Nguyên Tố** · 74 | Linh thể bảo vệ dòng nguyên tố mất kiểm soát. | Hạ 4 Vệ Linh Thạch Mộc; sân đá, lòng sông và đảo đá phụ, Thủy Linh Axiom. | Hạ đủ 4 vệ linh; cấp 78. |
+| 16 | **Tàn Tích Axiom** · 78 | Khôi phục mạch nguyên tố bằng ba trụ ở các cao độ khác nhau. | Theo thứ tự **Đất → Nước → Gió**; sai thì reset, không mất vật phẩm. Lưu tiến độ. | Hoàn thành mạch, cấp 82. |
+| 17 | **Ixaocan** · 82 | Vệ thần cản đường ở quảng trường nguyên tố. | Hộ vệ và Vệ Thần Axiom (từ LV93, ít nhất 4× HP player; đạn hình quạt 3→5 dưới 50%). | Thắng boss, kết thúc chương Ixtal. |
 
-### Cân bằng cấp quái và EXP (v0.2.6)
+### Cân bằng cấp quái và EXP (v0.3.0)
 Map chiến đấu trong một vùng cách 4 cấp, chuyển sang vùng đất lớn tiếp theo cách 12 cấp. Đèo/Cầu/Làng là phần tân thủ và không áp dụng khoảng cách này.
 
 | Map | Cấp vào | Quái thường (cận chiến / tầm xa) | Boss (gốc → tối đa) | EXP quái/quest × |
@@ -54,12 +58,18 @@ Map chiến đấu trong một vùng cách 4 cấp, chuyển sang vùng đất l
 | Solari | 50 | 57 / 59 | — | 290 |
 | Lunari | 55 | 61 / 63 | — | 310 |
 | Đỉnh Targon | 60 | 65 / 67 | Vệ Thần Ngân Hà 69 → 73 | 330 |
+| Rừng Màn Sương | 70 | 77 / 79 | — | 410 |
+| Thung Lũng Nguyên Tố | 74 | 81 / 83 | — | 435 |
+| Tàn Tích Axiom | 78 | 85 / 87 | — | 460 |
+| Ixaocan | 82 | 89 / 91 | Vệ Thần Axiom 93 → 97 | 490 |
 
-Quái thường cố định cấp và chỉ số kể cả hồi sinh, không scale theo người chơi. Giữ nguyên sức ép vùng đã buff (HP 103–115%, AD/AP 120–220% so với chỉ số gốc); với mỗi cấp tăng so với mốc cũ, thêm 48 HP (quái tinh anh 45 HP) và 5 AD/AP trước hệ số vùng. Đèo hướng dẫn giữ nguyên. Boss vẫn có cấp gốc mới theo vùng, tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4 khi spawn. Vàng không đổi.
+Quái thường cố định cấp và chỉ số kể cả hồi sinh, không scale theo người chơi. Giữ nguyên sức ép vùng đã buff (HP 103–120%, AD/AP 120–240% so với chỉ số gốc); với mỗi cấp tăng so với mốc cũ, thêm 48 HP (quái tinh anh 45 HP) và 5 AD/AP trước hệ số vùng. Đèo hướng dẫn giữ nguyên. Boss vẫn có cấp gốc mới theo vùng, tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4 khi spawn. Vàng không đổi.
 
 Ví dụ chỉ số gốc quái tại cấp cố định (chưa qua phòng thủ): Pháo Thủ Noxus cấp 31 có 1.721 HP/367 AD; Pháp Sư Shurima cấp 43 có 2.219 HP/482 AP; Nguyệt Linh Lunari cấp 63 có 3.472 HP/744 AP. Quái cuối vùng đánh đau hơn chứ không chỉ dài trận.
 
 EXP cấp 1–10 giữ nguyên; trên Lv10 dùng ngưỡng bậc hai theo cấp thay cho hàm mũ. Yasuo dùng 90% ngưỡng gốc, tướng biến đổi dùng 100%; Lv10 3.262, Lv20 13.046, Lv40 52.186, Lv100 326.160 EXP với Yasuo. Đủ một lượt dọn quái và hoàn thành nhiệm vụ mỗi map sẽ đạt cổng tiếp theo; bỏ qua quái có thể phải quay lại farm. Save cũ được giữ cấp hoặc nâng đến cổng vùng đã mở (một lần), giữ tỷ lệ EXP đang tích lũy và toàn bộ đồ/vàng/tiến độ.
+
+
 
 ## 3. Danh sách nhiệm vụ chính (đúng thứ tự trong code)
 
@@ -79,7 +89,11 @@ EXP cấp 1–10 giữ nguyên; trên Lv10 dùng ngưỡng bậc hai theo cấp 
 | Q10 | `q_targon_rakkor_path` | Con Đường Hành Hương | Xong Q09, tới Rakkor | Hạ 4 Chim Săn Vách Đá | 850 | 400 → 108.000 | Solari |
 | Q11 | `q_targon_solari_trial` | Thử Thách Nhật Luân | Xong Q10 | Hạ 4 Vệ Binh Nhật Luân | 1.000 | 500 → 145.000 | Lunari |
 | Q12 | `q_targon_moon_seals` | Ba Ấn Nguyệt Linh | Xong Q11 | Tương tác 3 ấn khác nhau, thứ tự tùy ý | 1.200 | 850 → 263.500 | Đỉnh Targon |
-| Q13 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Xong Q12 | Hạ Vệ Thần Ngân Hà | 1.800 | 1.400 → 462.000 | Chiến thắng |
+| Q13 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Xong Q12 | Hạ Vệ Thần Ngân Hà | 1.800 | 1.600 → 528.000 | Rừng Màn Sương |
+| Q14 | `q_ixtal_mistwood` | Dấu Vết Trong Màn Sương | Xong Q13 | Hạ 4 Thú Săn Màn Sương | 1.400 | 950 → 389.500 | Thung Lũng Nguyên Tố |
+| Q15 | `q_ixtal_valley` | Nhịp Đập Của Đất | Xong Q14 | Hạ 4 Vệ Linh Thạch Mộc | 1.700 | 1.050 → 456.750 | Tàn Tích Axiom |
+| Q16 | `q_ixtal_axiom` | Mạch Axiom | Xong Q15 | Kích hoạt Đất → Nước → Gió | 2.000 | 1.400 → 644.000 | Ixaocan |
+| Q17 | `q_ixtal_axiarch` | Trái Tim Thành Ixaocan | Xong Q16 | Hạ Vệ Thần Axiom | 3.300 | 2.000 → 980.000 | Chiến thắng |
 
 ## 4. Mốc bắt buộc ngoài danh sách QUESTS
 
@@ -135,7 +149,7 @@ Các mốc này điều khiển luồng Campaign, dù chưa có thẻ quest riê
 | Chết / rơi vực | Đèo và cầu là map có nguy cơ rơi chết. Chơi lại đoạn đèo không reset cấp/EXP và không phát lại thưởng Q01. Nếu thua Atakhan, thử lại tại cầu. Các vùng bình thường hồi sinh tại làng nếu đã mở. |
 | Vàng khi chết | Rơi túi vàng theo cấp (20% ở cấp thấp, tối đa 30%); chỉ giữ túi mới nhất, có thể quay lại nhặt một lần. |
 | Nhật ký v0.2.1 | Hai tab Chưa hoàn thành/Đã hoàn thành. Chỉ hiện quest đã nhận; không lộ tên, thưởng, boss và số đếm quest tương lai. Quest có NPC giao chỉ hiện sau tương tác; quest tự nhận mở khi tới vùng tương ứng. Lịch sử mới nhất lên đầu, save cũ suy theo thứ tự tiến trình nếu không có lịch sử chính xác. |
-| Kết thúc | Chiến thắng sau Q13, mở lựa chọn tiếp tục khám phá hoặc chơi lại; bản vá v0.2.1 đã bàn giao yêu cầu xác nhận trước khi ghi đè save cũ. |
+| Kết thúc | Chiến thắng sau Q17, mở lựa chọn tiếp tục khám phá hoặc chơi lại; bản vá v0.2.1 đã bàn giao yêu cầu xác nhận trước khi ghi đè save cũ. |
 
 ## 7. Checklist tác giả cần duyệt trước khi mở rộng
 

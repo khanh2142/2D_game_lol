@@ -46,6 +46,7 @@ export const WORLD_MAP_POINTS: Record<Exclude<RegionId,"shadow_order_ruins"|"ion
   targon_solari: { x: 32.8, y: 79.2 },
   targon_lunari: { x: 34.5, y: 83.2 },
   targon_summit: { x: 36.1, y: 87.1 },
+  ixtal_mistwood:{x:54.8,y:65.7},ixtal_elemental_valley:{x:57.5,y:69.5},ixtal_axiom_ruins:{x:55.7,y:73.8},ixtal_ixaocan:{x:58.0,y:78.1},
 };
 
 export type ActiveModalType =

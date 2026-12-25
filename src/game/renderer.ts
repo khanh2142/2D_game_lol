@@ -1,3 +1,4 @@
+import {drawIxtalAxioms} from './campaign/ixtalRenderer';
 import {drawKennenRacer,drawRaceGate,drawRaceTrack} from './systems/kennenRaceRenderer';
 import {RACE_REGION,type KennenRace} from './systems/kennenRace';
 import {drawShadowQuestWorld,drawShadowRescue} from './systems/shadowQuestRenderer';
@@ -148,6 +149,7 @@ export interface RenderWorldState {
   bridgeAssist?: BridgeAssist;
   templeBellStep?: number;
   targonSigils?: readonly string[];
+  ixtalAxiomStep?: number;
   shadowQuest?:{shadowClues?:string[];shadowQuestGuided?:boolean;shadowQuestCompleted?:boolean};
   shadowEncounter?:ShadowEncounter;
   kennenRace?:KennenRace;
@@ -276,6 +278,7 @@ export function renderGameWorld(
   if (region.id==='ionia_wind_temple') drawWindTemple(ctx,region.groundY,world.templeBellStep??0,time,world.templeBellRings??{},world.cameraX,viewW);
   if (region.id==='ionia_spirit_falls') drawSpiritFalls(ctx,world.cameraX,viewW,time);
   if(region.id==='targon_lunari')drawTargonSigils(ctx,world.targonSigils??[],time);
+  if(region.id==='ixtal_axiom_ruins')drawIxtalAxioms(ctx,world.ixtalAxiomStep??0,time);
   if(region.id==="ionia_village"&&world.raceGate)drawRaceGate(ctx,time);
   if(region.id===RACE_REGION)drawRaceTrack(ctx);
   if(world.shadowQuest)drawShadowQuestWorld(ctx,region.id,world.shadowQuest,time,world.shadowEncounter);

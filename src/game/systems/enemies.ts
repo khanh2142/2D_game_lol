@@ -344,11 +344,12 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
   const ey = e.y + e.h / 2;
 
   if (e.attackType === 'ranged' || e.attackType === 'summon') {
-    const count = e.isBoss ? 3 : 1;
-    const isSkillProj = e.isBoss || e.kind === 'noxus_cannoneer' || e.kind === 'sun_mage' || e.kind==='falls_channeler' || e.kind==='targon_moon_wisp';
+    const axiom=e.kind==='boss_ixtal_axiarch';
+    const count = axiom && e.hp<e.maxHp*.5 ? 5 : e.isBoss ? 3 : 1;
+    const isSkillProj = e.isBoss || e.kind === 'noxus_cannoneer' || e.kind === 'sun_mage' || e.kind==='falls_channeler' || e.kind==='targon_moon_wisp'||e.kind==='ixtal_water_weaver';
     for (let i = 0; i < count; i++) {
       const angleBase = Math.atan2(py - ey, px - ex);
-      const angle = angleBase + (i - (count - 1) / 2) * 0.22;
+      const angle = angleBase + (i - (count - 1) / 2) * (axiom ? .33 : .22);
       const speed = e.kind === 'noxus_cannoneer' ? 390 : 440;
       const style = e.kind === 'shadow_archer'
         ? 'arrow'
@@ -369,7 +370,7 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
         glowColor: ENEMY_TEMPLATES[e.kind].accentColor,
         fromPlayer: false,
         life: 2.6,
-        homing: e.isBoss || (e.kind === 'shadow_archer' && !ctx.dev.isDevMode && ctx.save.currentRegion === 'wasteland_prologue')
+        homing: (e.isBoss&&!axiom) || (e.kind === 'shadow_archer' && !ctx.dev.isDevMode && ctx.save.currentRegion === 'wasteland_prologue')
           ? { target: { kind: 'player' }, turnRate: RANGED_BASIC_TURN_RATE } : undefined,
         style,
         isSkill: isSkillProj,

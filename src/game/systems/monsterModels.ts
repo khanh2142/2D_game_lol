@@ -22,6 +22,7 @@ export const MONSTER_MODEL_SPECS = {
 const TARGON_MODEL_SPECS={
   targon_bolor:{anchor:.5,scale:1.30},targon_solar_guard:{anchor:.50,scale:1.18},targon_moon_wisp:{anchor:.50,scale:1.20},
   targon_star_construct:{anchor:.50,scale:1.18},boss_targon_guardian:{anchor:.50,scale:1.22},
+  ixtal_mist_stalker:{anchor:.50,scale:1.25},ixtal_earth_guard:{anchor:.50,scale:1.22},ixtal_water_weaver:{anchor:.5,scale:1.20},ixtal_axiom_sentinel:{anchor:.50,scale:1.18},boss_ixtal_axiarch:{anchor:.50,scale:1.25},
 } as const;
 export type MonsterModelKind=keyof typeof MONSTER_MODEL_SPECS;
 export function monsterModelSrc(kind:EnemyKind):string|undefined {

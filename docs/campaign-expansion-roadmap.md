@@ -1,11 +1,11 @@
 # Runeterra — Roadmap mở rộng theo vùng (24/12/2026)
 
-Tuyến tự sáng tác cho game, không phải cốt truyện chính thức của Riot. Targon là chương đã triển khai trong gói này; các vùng khác là thiết kế, không xuất hiện như map giả. Mỗi vùng có ít nhất 4 map, Piltover và Zaun tách riêng. Không thêm hệ thống cấp kỹ năng.
+Tuyến tự sáng tác cho game, không phải cốt truyện chính thức của Riot. Targon và Ixtal đã triển khai; các vùng khác là thiết kế, không xuất hiện như map giả. Mỗi vùng có ít nhất 4 map, Piltover và Zaun tách riêng. Không thêm hệ thống cấp kỹ năng.
 
 | Vùng | Map 1 · mở đường | Map 2 · cơ chế riêng | Map 3 · khám phá | Map 4 · cao trào |
 |---|---|---|---|---|
 | **Targon (đã triển khai)** | Chân Núi Rakkor · đường núi, chim săn | Thánh Điện Solari · vệ binh trên sân thềm | Hẻm Trăng Lunari · 3 ấn ở nhiều cao độ | Đỉnh Targon · Vệ Thần Ngân Hà |
-| **Ixtal** | Rừng Màn Sương · rễ cây và thú rừng | Thung Lũng Nguyên Tố · bệ đất/nước | Tàn Tích Axiom · mở đường bằng nguyên tố | Ixaocan · thử thách phù thủy nguyên tố |
+| **Ixtal (đã triển khai)** | Rừng Màn Sương · rễ cây và thú rừng | Thung Lũng Nguyên Tố · tầng đá và lòng sông | Tàn Tích Axiom · ba trụ theo thứ tự Đất/Nước/Gió | Ixaocan · Vệ Thần Axiom |
 | **Piltover** | Cảng Nhật Tiến · cầu tàu, thùng hàng | Đại Lộ Học Viện · thang nâng và mái nhà | Xưởng Hextech · chuyển mạch nguồn năng lượng | Tháp Hội Đồng · máy hộ vệ Hextech |
 | **Zaun** | Hầm Cống Sương Độc · luồng khí theo nhịp | Rãnh Thải Công Nghiệp · băng chuyền và đường vòng | Chợ Đen Chìm · tìm van thông gió | Lò Luyện Hóa Kỹ · quái thể hóa kỹ |
 | **Bilgewater** | Cảng Thợ Săn · cầu cảng, bến thuyền | Hẻm Rượu Rum · hẻm gỗ nhiều lối | Mộ Tàu Đắm · thân tàu nghiêng và khoang ngập | Eo Biển Thủy Quái · thủy quái trồi lên từng đợt |

@@ -6,6 +6,15 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md).
 
+## 25/12/2026 · v0.3.0
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Ixtal (4 map) | Rừng Màn Sương → Thung Lũng Nguyên Tố → Tàn Tích Axiom → Ixaocan; địa hình nhiều cao độ và lối bậc tùy chọn, nền riêng, chất liệu 2.5D, 4 mốc chính tuyến, bản đồ thế giới và Dev. Cấp vào **70/74/78/82**, quái cố định **77/81/85/89** (+2 cấp cho tầm xa/elite), boss từ 93. Targon hoàn thành mở Ixtal; save cũ tiếp tục, không đánh lại boss. |
+| Cơ chế | 🔵 **Cập nhật** | Mạch Axiom | 3 trụ Đất → Nước → Gió ở các cao độ khác nhau; sai thứ tự reset, trụ đã sáng không tính lại; giữ tiến độ qua save. |
+| Cân bằng | 🟢 **Buff** | Vệ Thần Axiom | Boss Ixaocan có ít nhất **4× HP tối đa player**; AD/AP theo vai trò, 3 đạn thẳng hình quạt → **5** khi dưới 50% HP; không tự đuổi mục tiêu. Hạ một lần, không hồi sinh/thưởng lặp. |
+| Cân bằng | 🔵 **Cập nhật** | EXP nối chương | Thưởng EXP nhiệm vụ Vệ Thần Ngân Hà **1.400 → 1.600** trước hệ số vùng; đủ mốc vào Ixtal sau một lượt dọn chính tuyến (kể cả form biến đổi). |
+
 ## 25/12/2026 · v0.2.7
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

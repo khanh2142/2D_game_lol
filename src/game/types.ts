@@ -13,7 +13,7 @@ export type CombatSkill = 'Q' | 'W' | 'E' | 'R';
 export type AttackAnimKind = 'basic' | 'q1' | 'q2' | 'q3' | 'eq' | 'w' | 'e' | 'r';
 export type DevUnitKind = ChampionKind | EnemyKind;
 
-export type RegionId = 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'noxus_bastion' | 'shurima_ruins' | 'targon_rakkor' | 'targon_solari' | 'targon_lunari' | 'targon_summit' | 'shadow_order_ruins' | 'ionia_kennen_race';
+export type RegionId = 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'noxus_bastion' | 'shurima_ruins' | 'targon_rakkor' | 'targon_solari' | 'targon_lunari' | 'targon_summit' | 'ixtal_mistwood' | 'ixtal_elemental_valley' | 'ixtal_axiom_ruins' | 'ixtal_ixaocan' | 'shadow_order_ruins' | 'ionia_kennen_race';
 
 export type EnemyKind =
   | 'yasuo_bot'
@@ -43,7 +43,8 @@ export type EnemyKind =
   | 'targon_solar_guard'
   | 'targon_moon_wisp'
   | 'targon_star_construct'
-  | 'boss_targon_guardian';
+  | 'boss_targon_guardian'
+  | 'ixtal_mist_stalker' | 'ixtal_earth_guard' | 'ixtal_water_weaver' | 'ixtal_axiom_sentinel' | 'boss_ixtal_axiarch';
 
 export interface Platform {
   x: number;
@@ -151,6 +152,7 @@ export interface PlayerSaveData {
   borderWaveKills?: number[];
   campaignRouteVersion?: 2 | 3;
   targonSigils?: string[];
+  ixtalAxiomStep?: number;
   metChampions?: TrialChampion[];
   bagDrops?: BagGroundDrop[];
   ioniaGearStored?: Partial<Record<IoniaGear, boolean | number>>;

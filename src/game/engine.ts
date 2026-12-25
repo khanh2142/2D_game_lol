@@ -1515,6 +1515,7 @@ export class YasuoGameEngine {
       templeBellStep: this.state.templeBellStep,
       templeBellRings: this.state.templeBellRings,
       targonSigils:this.state.save.targonSigils,
+      ixtalAxiomStep:this.state.save.ixtalAxiomStep,
       shadowQuest: this.state.dev.isDevMode?undefined:{shadowClues:this.state.save.shadowClues,shadowQuestGuided:this.state.save.shadowQuestGuided,shadowQuestCompleted:this.state.save.shadowQuestCompleted},
       shadowEncounter:this.state.shadowEncounter,
       kennenRace:this.state.kennenRace,raceGate:this.state.dev.isDevMode?false:raceGateVisible(this.state.save),

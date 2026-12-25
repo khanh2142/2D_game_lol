@@ -8,7 +8,7 @@ import {REGIONS,QUESTS} from '../src/game/worldData';
 import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
 import {getExpToNext} from '../src/game/systems/experienceCurve';
 
-test('Targon campaign continues after Azir, locks forward portals, saves distinct seals and ends after the guardian',()=>{
+test('Targon campaign continues after Azir, locks forward portals, saves distinct seals and opens Ixtal after the guardian',()=>{
  const w=globalThis.window,img=globalThis.Image,muted=soundFX.isMuted(),noop=()=>{};
  Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop},Image:class{}});
  soundFX.setMuted(true);
@@ -42,7 +42,7 @@ test('Targon campaign continues after Azir, locks forward portals, saves distinc
   activate(2);activate(0);assert.equal(s.save.questIndex,12);assert.equal(s.save.targonSigils.length,3);
   enter('targon_summit');assert.equal(s.save.currentRegion,'targon_summit');
   const boss=s.enemies.find((e:any)=>e.kind==='boss_targon_guardian');
-  handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,QUESTS.length);assert.equal(s.gameState,'VICTORY');
+  handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,13);assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes('ixtal_mistwood'));
   const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
   engine.loadRegion('targon_summit');assert.ok(!s.enemies.some((e:any)=>e.kind==='boss_targon_guardian'));
  } finally {soundFX.setMuted(muted);Object.assign(globalThis,{window:w,Image:img});}
