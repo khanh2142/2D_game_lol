@@ -1,6 +1,7 @@
 import {drawMonsterAnimation} from './monsterAnimation';
 import type { EnemyEntity, EnemyKind } from '../types';
 import { getCachedImage } from './imageCache';
+import { loadLolMonsterModels } from '../settings';
 
 /** Original painted monster art. Existing champion, Atakhan and dummy atlases stay independent. */
 export const MONSTER_MODEL_SPECS = {
@@ -80,12 +81,77 @@ export const LOL_2D_BOSS_UPGRADES: Partial<Record<EnemyKind, string>> = {
   boss_demacia_galio: '/assets/lol-2d/bosses/boss_demacia_galio.webp',
   boss_freljord_lissandra: '/assets/lol-2d/bosses/boss_freljord_lissandra.webp',
 };
+let lolMonsterModelsEnabled = loadLolMonsterModels();
+export function isLolMonsterModelsEnabled(): boolean {
+  return lolMonsterModelsEnabled;
+}
+export function setLolMonsterModelsEnabled(enabled: boolean): void {
+  lolMonsterModelsEnabled = enabled;
+}
+/** Maps all regular campaign monsters to the 6 painted 2D LoL unit sprites when enabled. */
+export const LOL_2D_MONSTER_SKIN_MAP: Partial<Record<EnemyKind, string>> = {
+  // Melee infantry -> Red Melee Minion
+  wasteland_stalker: '/assets/monsters/lol_minion_melee.webp',
+  spirit_wisp: '/assets/monsters/lol_minion_melee.webp',
+  noxus_trooper: '/assets/monsters/lol_minion_melee.webp',
+  targon_bolor: '/assets/monsters/lol_minion_melee.webp',
+  ixtal_mist_stalker: '/assets/monsters/lol_minion_melee.webp',
+  piltover_patrol_warden: '/assets/monsters/lol_minion_melee.webp',
+  zaun_sumpworker: '/assets/monsters/lol_minion_melee.webp',
+  bilgewater_jagged_butcher: '/assets/monsters/lol_minion_melee.webp',
+  isles_mistwraith: '/assets/monsters/lol_minion_melee.webp',
+  void_voidling: '/assets/monsters/lol_minion_melee.webp',
+  demacia_vanguard: '/assets/monsters/lol_minion_melee.webp',
+  freljord_rimefang_wolf: '/assets/monsters/lol_minion_melee.webp',
+  // Ranged / mage -> Red Caster Minion
+  wasteland_scout: '/assets/monsters/lol_minion_caster.webp',
+  shadow_archer: '/assets/monsters/lol_minion_caster.webp',
+  falls_channeler: '/assets/monsters/lol_minion_caster.webp',
+  sun_mage: '/assets/monsters/lol_minion_caster.webp',
+  targon_moon_wisp: '/assets/monsters/lol_minion_caster.webp',
+  ixtal_water_weaver: '/assets/monsters/lol_minion_caster.webp',
+  piltover_assembly_bot: '/assets/monsters/lol_minion_caster.webp',
+  zaun_chempunk: '/assets/monsters/lol_minion_caster.webp',
+  bilgewater_powder_monkey: '/assets/monsters/lol_minion_caster.webp',
+  isles_wraithcaller: '/assets/monsters/lol_minion_caster.webp',
+  void_blaster: '/assets/monsters/lol_minion_caster.webp',
+  demacia_mageseeker: '/assets/monsters/lol_minion_caster.webp',
+  freljord_icevale_archer: '/assets/monsters/lol_minion_caster.webp',
+  // Artillery / heavy ranged -> Red Cannon Minion
+  noxus_cannoneer: '/assets/monsters/lol_minion_cannon.webp',
+  piltover_evolution_turret: '/assets/monsters/lol_minion_cannon.webp',
+  zaun_experimenter: '/assets/monsters/lol_minion_cannon.webp',
+  bilgewater_fortune_croaker: '/assets/monsters/lol_minion_cannon.webp',
+  targon_star_construct: '/assets/monsters/lol_minion_cannon.webp',
+  ixtal_axiom_sentinel: '/assets/monsters/lol_minion_cannon.webp',
+  // Heavy guardian / elite melee -> Red Super Minion
+  temple_sentinel: '/assets/monsters/lol_minion_super.webp',
+  sand_sentinel: '/assets/monsters/lol_minion_super.webp',
+  targon_solar_guard: '/assets/monsters/lol_minion_super.webp',
+  ixtal_earth_guard: '/assets/monsters/lol_minion_super.webp',
+  piltover_plaza_guardian: '/assets/monsters/lol_minion_super.webp',
+  demacia_laurent: '/assets/monsters/lol_minion_super.webp',
+  freljord_draklorn_inquisitor: '/assets/monsters/lol_minion_super.webp',
+  // Bruiser / fierce jungle-like -> Red Brambleback
+  falls_skimmer: '/assets/monsters/lol_red_brambleback.webp',
+  zaun_sump_dredger: '/assets/monsters/lol_red_brambleback.webp',
+  bilgewater_jaull_hunter: '/assets/monsters/lol_red_brambleback.webp',
+  void_dunebreaker: '/assets/monsters/lol_red_brambleback.webp',
+  void_xersai_hatchling: '/assets/monsters/lol_red_brambleback.webp',
+  freljord_frostguard_thrall: '/assets/monsters/lol_red_brambleback.webp',
+  // Arcane / spectral -> Blue Sentinel
+  temple_echo: '/assets/monsters/lol_blue_sentinel.webp',
+  isles_phantom_prankster: '/assets/monsters/lol_blue_sentinel.webp',
+  isles_undying: '/assets/monsters/lol_blue_sentinel.webp',
+  demacia_silverwing: '/assets/monsters/lol_blue_sentinel.webp',
+};
 export function drawMonsterModel(ctx:CanvasRenderingContext2D,e:EnemyEntity,time:number,image?:CanvasImageSource|null):boolean {
   const src=monsterModelSrc(e.kind);
   if(!src)return false;
   const spec=MONSTER_MODEL_SPECS[e.kind as MonsterModelKind]??LOL_2D_MODEL_SPECS[e.kind as keyof typeof LOL_2D_MODEL_SPECS]??TARGON_MODEL_SPECS[e.kind as keyof typeof TARGON_MODEL_SPECS];
-  if(image===undefined&&drawMonsterAnimation(ctx,e,time,spec.scale))return true;
-  const upgradeSrc=image===undefined?LOL_2D_BOSS_UPGRADES[e.kind]:undefined;
+  const lolMonsterSrc=image===undefined&&lolMonsterModelsEnabled?LOL_2D_MONSTER_SKIN_MAP[e.kind]:undefined;
+  const upgradeSrc=image===undefined?(LOL_2D_BOSS_UPGRADES[e.kind]??lolMonsterSrc):undefined;
+  if(image===undefined&&!upgradeSrc&&drawMonsterAnimation(ctx,e,time,spec.scale))return true;
   const model=image===undefined?(upgradeSrc?getCachedImage(upgradeSrc)??getCachedImage(src):getCachedImage(src)):image;
   if(!model)return false;
   const img=model as HTMLImageElement;

@@ -39,6 +39,7 @@ const CHAMPION_ROSTER = Object.keys(CHAMPION_NAMES) as ChampionKind[];
 export const ENEMY_UNIT_ORDER: EnemyKind[] = [
   ...CHAMPION_ROSTER.map(champion => `${champion}_bot` as const),
   'dummy',
+  'lol_minion_melee','lol_minion_caster','lol_minion_cannon','lol_minion_super','lol_red_brambleback','lol_blue_sentinel',
   'wasteland_stalker',
   'wasteland_scout',
   'spirit_wisp',
@@ -55,7 +56,6 @@ export const ENEMY_UNIT_ORDER: EnemyKind[] = [
   'sun_mage',
   'boss_azir',
   'targon_bolor','targon_solar_guard','targon_moon_wisp','targon_star_construct','boss_targon_guardian','ixtal_mist_stalker','ixtal_earth_guard','ixtal_water_weaver','ixtal_axiom_sentinel','boss_ixtal_axiarch','piltover_patrol_warden','piltover_assembly_bot','piltover_evolution_turret','piltover_plaza_guardian','boss_hextech_drake','zaun_sumpworker','zaun_sump_dredger','zaun_chempunk','zaun_experimenter','boss_chemtech_drake','bilgewater_jagged_butcher','bilgewater_powder_monkey','bilgewater_fortune_croaker','bilgewater_jaull_hunter','boss_bilgewater_nautilus','isles_mistwraith','isles_wraithcaller','isles_phantom_prankster','isles_undying','boss_isles_hecarim','void_voidling','void_xersai_hatchling','void_blaster','void_dunebreaker','boss_void_belveth','demacia_vanguard','demacia_mageseeker','demacia_silverwing','demacia_laurent','boss_demacia_galio','freljord_rimefang_wolf','freljord_icevale_archer','freljord_frostguard_thrall','freljord_draklorn_inquisitor','boss_freljord_lissandra',
-  'lol_minion_melee','lol_minion_caster','lol_minion_cannon','lol_minion_super','lol_red_brambleback','lol_blue_sentinel',
 ];
 
 export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'boss'|'monster'|'dummy';strip?:boolean}{

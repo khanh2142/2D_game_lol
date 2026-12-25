@@ -6,9 +6,9 @@ import { IONIA_GEAR, ioniaGearBonus, getEquippedAttackSpeedBonus, getEquippedCri
 import { getPracticeGearGroups } from '../src/game/systems/practiceGearGroups';
 import { skillHaste } from '../src/game/systems/bootEffects';
 import { ENEMY_TEMPLATES, getGearMoveSpeedMultiplier } from '../src/game/worldData';
-import { LOL_2D_BOSS_UPGRADES, monsterModelSrc } from '../src/game/systems/monsterModels';
+import { LOL_2D_BOSS_UPGRADES, LOL_2D_MONSTER_SKIN_MAP, monsterModelSrc } from '../src/game/systems/monsterModels';
 import { LOL_OFFICIAL_PORTRAITS, getChampionPortraitSrc } from '../src/game/systems/lolPortraits';
-import { loadLolPortraits, saveLolPortraits } from '../src/game/settings';
+import { loadLolMonsterModels, loadLolPortraits, saveLolMonsterModels, saveLolPortraits } from '../src/game/settings';
 import type { ChampionKind, EnemyKind } from '../src/game/types';
 
 const LOL_ITEMS = ['infinityEdge', 'rabadon', 'zhonya', 'bork', 'trinityForce', 'guardianAngel'] as const;
@@ -73,7 +73,7 @@ test('6 painted 2D LoL minions/jungle buffs and 4 upgraded boss models exist wit
   }
 });
 
-test('6 official Riot Data Dragon champion portraits exist and lolPortraits defaults to false', () => {
+test('6 official Riot Data Dragon champion portraits exist and lolPortraits defaults to true', () => {
   const prevStorage = (globalThis as any).localStorage;
   const mem = new Map<string, string>();
   (globalThis as any).localStorage = {
@@ -82,6 +82,8 @@ test('6 official Riot Data Dragon champion portraits exist and lolPortraits defa
     removeItem: (k: string) => mem.delete(k),
   };
   try {
+    assert.equal(loadLolPortraits(), true);
+    saveLolPortraits(false);
     assert.equal(loadLolPortraits(), false);
     saveLolPortraits(true);
     assert.equal(loadLolPortraits(), true);
@@ -93,6 +95,32 @@ test('6 official Riot Data Dragon champion portraits exist and lolPortraits defa
       const file = 'public' + src;
       assert.ok(existsSync(file), `missing portrait file ${file}`);
       assert.ok(statSync(file).size > 2048, `portrait file too small: ${file}`);
+    }
+  } finally {
+    (globalThis as any).localStorage = prevStorage;
+  }
+});
+
+test('LoL 2D monster skin map defaults to true, covers Map 1, and resolves all sprites on disk', () => {
+  const prevStorage = (globalThis as any).localStorage;
+  const mem = new Map<string, string>();
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => mem.get(k) ?? null,
+    setItem: (k: string, v: string) => mem.set(k, v),
+    removeItem: (k: string) => mem.delete(k),
+  };
+  try {
+    assert.equal(loadLolMonsterModels(), true);
+    saveLolMonsterModels(false);
+    assert.equal(loadLolMonsterModels(), false);
+    assert.ok(LOL_2D_MONSTER_SKIN_MAP.wasteland_stalker, 'missing Map 1 stalker skin');
+    assert.ok(LOL_2D_MONSTER_SKIN_MAP.wasteland_scout, 'missing Map 1 scout skin');
+    const uniqueTargets = new Set(Object.values(LOL_2D_MONSTER_SKIN_MAP));
+    assert.ok(uniqueTargets.size >= 6, `expected 6 unique unit sprites, got ${uniqueTargets.size}`);
+    for (const src of uniqueTargets) {
+      const file = 'public' + src;
+      assert.ok(existsSync(file), `missing mapped monster sprite ${file}`);
+      assert.ok(statSync(file).size > 2048, `mapped monster sprite too small: ${file}`);
     }
   } finally {
     (globalThis as any).localStorage = prevStorage;

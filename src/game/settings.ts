@@ -20,11 +20,21 @@ export function saveAutoAttackOnFocus(on: boolean): void {
 
 const LOL_PORTRAITS_KEY = 'yasuo-game:lol-portraits';
 export function loadLolPortraits(): boolean {
-  try { return globalThis.localStorage?.getItem(LOL_PORTRAITS_KEY) === 'on'; }
-  catch { return false; }
+  try { return globalThis.localStorage?.getItem(LOL_PORTRAITS_KEY) !== 'off'; }
+  catch { return true; }
 }
 export function saveLolPortraits(on: boolean): void {
   try { globalThis.localStorage?.setItem(LOL_PORTRAITS_KEY, on ? 'on' : 'off'); }
+  catch { /* Keep working when storage is unavailable. */ }
+}
+
+const LOL_MONSTER_MODELS_KEY = 'yasuo-game:lol-monster-models';
+export function loadLolMonsterModels(): boolean {
+  try { return globalThis.localStorage?.getItem(LOL_MONSTER_MODELS_KEY) !== 'off'; }
+  catch { return true; }
+}
+export function saveLolMonsterModels(on: boolean): void {
+  try { globalThis.localStorage?.setItem(LOL_MONSTER_MODELS_KEY, on ? 'on' : 'off'); }
   catch { /* Keep working when storage is unavailable. */ }
 }
 

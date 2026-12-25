@@ -12,7 +12,8 @@ import { TitleScreen } from './components/TitleScreen';
 import type {PracticeConfig} from './game/systems/practiceMode';
 import { soundFX } from './game/audio';
 import type { YasuoGameEngine } from './game/engine';
-import { loadAutoAttackOnFocus, loadLolPortraits, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveLolPortraits, saveMeleeTargeting, type AudioChannel } from './game/settings';
+import { loadAutoAttackOnFocus, loadLolMonsterModels, loadLolPortraits, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveLolMonsterModels, saveLolPortraits, saveMeleeTargeting, type AudioChannel } from './game/settings';
+import { setLolMonsterModelsEnabled } from './game/systems/monsterModels';
 import { loadSaveData } from './game/save';
 import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId } from './game/types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/worldData';
@@ -140,6 +141,16 @@ export default function App() {
   const handleLolPortraits = (enabled: boolean) => {
     setLolPortraits(enabled);
     saveLolPortraits(enabled);
+  };
+  const [lolMonsterModels, setLolMonsterModels] = useState(() => {
+    const initial = loadLolMonsterModels();
+    setLolMonsterModelsEnabled(initial);
+    return initial;
+  });
+  const handleLolMonsterModels = (enabled: boolean) => {
+    setLolMonsterModels(enabled);
+    saveLolMonsterModels(enabled);
+    setLolMonsterModelsEnabled(enabled);
   };
   const handleOpenNearbyShop = useCallback(() => {
     const shop = nearbyShopModal(engineRef.current);
@@ -499,6 +510,8 @@ export default function App() {
         onAutoAttackOnFocus={handleAutoAttackOnFocus}
         lolPortraits={lolPortraits}
         onLolPortraits={handleLolPortraits}
+        lolMonsterModels={lolMonsterModels}
+        onLolMonsterModels={handleLolMonsterModels}
         onOpenSettings={handleOpenAudio}
         onCloseModal={() => setActiveModal(null)}
         onResume={handleResume}
