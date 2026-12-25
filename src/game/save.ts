@@ -1,10 +1,12 @@
+import {migrateWorldRoute,isMainQuestDone,refreshLegacyUnlocks} from './systems/worldRouteMigration';
+import {ZAUN_REGIONS,ZAUN_START_QUEST_INDEX,ZAUN_VENT_QUEST,ZAUN_VALVES,cleanZaunValves} from './campaign/zaun';
 import {migrateVisitedRegions} from './systems/visitedRegions';
 import {PILTOVER_REGIONS,PILTOVER_START_QUEST_INDEX,PILTOVER_POWER_QUEST,cleanPiltoverNodes,PILTOVER_NODES} from './campaign/piltover';
 import {IXTAL_REGIONS,IXTAL_AXIOM_QUEST,IXTAL_START_QUEST_INDEX,normalizeIxtalAxiomStep} from './campaign/ixtal';
 import {restoreCompletedCampaignDefeats} from './systems/campaignDefeats';
 import {sanitizeKennenRace} from './systems/kennenRaceData';
 import {sanitizeShadowQuest} from './systems/shadowQuestData';
-import { cleanTargonSigils,TARGON_SIGIL_QUEST,TARGON_START_QUEST_INDEX } from './campaign/targon';
+import { cleanTargonSigils,TARGON_SIGIL_QUEST,TARGON_START_QUEST_INDEX,TARGON_SIGILS } from './campaign/targon';
 import { getExpToNext, EXP_CURVE_VERSION, migrateExperience } from './systems/experienceCurve';
 import { cleanStarterQuestIds } from './systems/starterQuests';
 import { getQuestCompletionOrder, POTION_QUEST_ID, recordQuestCompletion, recordQuestAcceptance } from './systems/questJournal';
@@ -43,6 +45,7 @@ export function createInitialSave(): PlayerSaveData {
     shadowClues:[],shadowQuestAccepted:false,shadowQuestGuided:false,shadowQuestCompleted:false,
     kennenRaceAccepted:false,kennenRaceCompleted:false,kennenRaceWon:false,kennenRaceBestMs:undefined,
     campaignRouteVersion: 3,
+    worldRouteVersion:1,
     templeBellsSolved:false, spiritFallsCleared:false,
     borderQuestAccepted:false, borderSkirmishCleared:false, borderWaveKills:[],
     questKills: 0,
@@ -67,6 +70,7 @@ export function loadSaveData(): PlayerSaveData | null {
     if (typeof parsed.level !== 'number' || typeof parsed.gold !== 'number') {
       return null;
     }
+    if(parsed.worldRouteVersion!==1){try{const key=SAVE_KEY+'_pre_world_route_v1';if(!localStorage.getItem(key))localStorage.setItem(key,raw);}catch{/* Storage unavailable: migration remains in memory until normal save. */}}
     const base = createInitialSave();
     // legacyBladeMigrationV021: refund retired shop gear once, no free upgrade.
     const legacyEquipped = parsed.ioniaGear as Record<string,unknown>|undefined;
@@ -95,7 +99,15 @@ export function loadSaveData(): PlayerSaveData | null {
     const save: PlayerSaveData = {
       ...base,
       ...stored,
-      ...migrateCampaignRoute(parsed,base),
+      ...(parsed.worldRouteVersion===1&&parsed.legacyRouteAccess?{
+        // Legacy active quest can be out of sequence. Never infer Ionia flags
+        // from a relocated numeric index on subsequent reloads.
+        campaignRouteVersion:3 as const,
+        questIndex:parsed.questIndex??0,questKills:parsed.questKills??0,
+        unlockedRegions:Array.isArray(parsed.unlockedRegions)?parsed.unlockedRegions:base.unlockedRegions,
+        templeBellsSolved:parsed.templeBellsSolved===true,spiritFallsCleared:parsed.spiritFallsCleared===true,
+        borderQuestAccepted:parsed.borderQuestAccepted===true,borderSkirmishCleared:parsed.borderSkirmishCleared===true,
+      }:migrateCampaignRoute(parsed,base)),
       ...(safePouch ? { deathGoldPouch: safePouch } : {}),
       firstPotionGranted: typeof parsed.firstPotionGranted === 'boolean'
         ? parsed.firstPotionGranted
@@ -132,46 +144,30 @@ export function loadSaveData(): PlayerSaveData | null {
       } : {}),
     };
     if(save.bridgeAtakhanCleared||!Number.isFinite(save.bridgeAtakhanPendingRewardLevel)||save.bridgeAtakhanPendingRewardLevel!<1)delete save.bridgeAtakhanPendingRewardLevel;
+    migrateWorldRoute(save,parsed);
     restoreCompletedCampaignDefeats(save);
-    if(save.questIndex>=TARGON_START_QUEST_INDEX && save.bossesDefeated.includes('boss_azir')&&!save.unlockedRegions.includes('targon_rakkor'))save.unlockedRegions.push('targon_rakkor');
-    if(save.questIndex>=IXTAL_START_QUEST_INDEX&&save.bossesDefeated.includes('boss_targon_guardian')){
-      for(let i=0;i<IXTAL_REGIONS.length&&save.questIndex>=IXTAL_START_QUEST_INDEX+i;i++){
-        if(!save.unlockedRegions.includes(IXTAL_REGIONS[i]))save.unlockedRegions.push(IXTAL_REGIONS[i]);
-      }
+    if(save.zaunValves!==undefined||QUESTS[save.questIndex]?.id===ZAUN_VENT_QUEST||isMainQuestDone(save,ZAUN_START_QUEST_INDEX+2)){
+      save.zaunValves=isMainQuestDone(save,ZAUN_START_QUEST_INDEX+2)?ZAUN_VALVES.map(v=>v.id):cleanZaunValves(save.zaunValves);
+      if(QUESTS[save.questIndex]?.id===ZAUN_VENT_QUEST)save.questKills=save.zaunValves.length;
     }
-    if(save.questIndex>=PILTOVER_START_QUEST_INDEX&&save.bossesDefeated.includes('boss_ixtal_axiarch')){
-      for(let i=0;i<PILTOVER_REGIONS.length&&save.questIndex>=PILTOVER_START_QUEST_INDEX+i;i++){
-        if(!save.unlockedRegions.includes(PILTOVER_REGIONS[i]))save.unlockedRegions.push(PILTOVER_REGIONS[i]);
-      }
-    }
-    if(save.piltoverPowerNodes!==undefined||QUESTS[save.questIndex]?.id===PILTOVER_POWER_QUEST||save.questIndex>PILTOVER_START_QUEST_INDEX+2){
-      save.piltoverPowerNodes=save.questIndex>PILTOVER_START_QUEST_INDEX+2?PILTOVER_NODES.map(n=>n.id):cleanPiltoverNodes(save.piltoverPowerNodes);
+    if(save.piltoverPowerNodes!==undefined||QUESTS[save.questIndex]?.id===PILTOVER_POWER_QUEST||isMainQuestDone(save,PILTOVER_START_QUEST_INDEX+2)){
+      save.piltoverPowerNodes=isMainQuestDone(save,PILTOVER_START_QUEST_INDEX+2)?PILTOVER_NODES.map(n=>n.id):cleanPiltoverNodes(save.piltoverPowerNodes);
       if(QUESTS[save.questIndex]?.id===PILTOVER_POWER_QUEST)save.questKills=save.piltoverPowerNodes.length;
     }
-    if(save.ixtalAxiomStep!==undefined||QUESTS[save.questIndex]?.id===IXTAL_AXIOM_QUEST){
-      save.ixtalAxiomStep=save.questIndex>IXTAL_START_QUEST_INDEX+2?3:normalizeIxtalAxiomStep(save.ixtalAxiomStep);
+    if(save.ixtalAxiomStep!==undefined||QUESTS[save.questIndex]?.id===IXTAL_AXIOM_QUEST||isMainQuestDone(save,IXTAL_START_QUEST_INDEX+2)){
+      save.ixtalAxiomStep=isMainQuestDone(save,IXTAL_START_QUEST_INDEX+2)?3:normalizeIxtalAxiomStep(save.ixtalAxiomStep);
       if(QUESTS[save.questIndex]?.id===IXTAL_AXIOM_QUEST)save.questKills=save.ixtalAxiomStep;
     }
-    if(save.targonSigils!==undefined || QUESTS[save.questIndex]?.id===TARGON_SIGIL_QUEST){
-      save.targonSigils=cleanTargonSigils(save.targonSigils);
+    if(save.targonSigils!==undefined || QUESTS[save.questIndex]?.id===TARGON_SIGIL_QUEST||isMainQuestDone(save,TARGON_START_QUEST_INDEX+2)){
+      save.targonSigils=isMainQuestDone(save,TARGON_START_QUEST_INDEX+2)?TARGON_SIGILS.map(s=>s.id):cleanTargonSigils(save.targonSigils);
       if(QUESTS[save.questIndex]?.id===TARGON_SIGIL_QUEST)save.questKills=save.targonSigils.length;
     }
     migrateChampionTransform(save);
     migrateExperience(save,parsed.expCurveVersion);
-    // Do not lock established saves out of chapters they already unlocked.
-    // Once only on the EXP-curve migration; keep level and in-level progress.
-    if(parsed.expCurveVersion!==EXP_CURVE_VERSION){
-      const floor=Math.max(1,...REGION_ORDER.filter(id=>save.unlockedRegions.includes(id)).map(id=>REGION_MIN_LEVEL[id]));
-      if(save.level<floor){
-        const fraction=save.exp/save.expToNext;
-        save.level=floor;
-        save.expToNext=getExpToNext(floor,Boolean(save.campaignChampion));
-        save.exp=Math.floor(Math.min(fraction,1-1e-9)*save.expToNext);
-      }
-    }
+    refreshLegacyUnlocks(save);
     sanitizeShadowQuest(save);
     sanitizeKennenRace(save);
-    save.visitedRegions=migrateVisitedRegions(save,parsed.visitedRegions);
+    if(!save.legacyRouteAccess)save.visitedRegions=migrateVisitedRegions(save,parsed.visitedRegions);
     save.starterQuestCompletedIds = cleanStarterQuestIds(save.starterQuestCompletedIds);
     save.questCompletionOrder = getQuestCompletionOrder(save);
     recordQuestAcceptance(save);

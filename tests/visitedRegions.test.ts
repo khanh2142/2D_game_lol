@@ -11,22 +11,22 @@ test('newly unlocked map cannot teleport until the player uses its actual forwar
  Object.assign(globalThis,{window:{innerWidth:390,innerHeight:844,addEventListener:noop,removeEventListener:noop},Image:class{}});soundFX.setMuted(true);
  const e:any=new YasuoGameEngine({clientWidth:390,clientHeight:844,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
  try{
-  e.startNewGame();const s=e.state;s.save.questIndex=16;s.save.level=100;s.save.expToNext=1e9;s.save.bossesDefeated=['boss_targon_guardian'];
+  e.startNewGame();const s=e.state;s.save.questIndex=27;s.save.level=180;s.save.expToNext=1e9;s.save.bossesDefeated=['boss_targon_guardian'];
   e.loadRegion('ixtal_ixaocan');const boss=s.enemies.find((x:any)=>x.kind==='boss_ixtal_axiarch');handleEnemyDeath(s,boss);
-  assert.ok(s.save.unlockedRegions.includes('piltover_harbor'));
-  assert.ok(!buildHudSnapshot(s).visitedRegions?.includes('piltover_harbor'));
-  assert.equal(e.travelToRegion('piltover_harbor'),false);assert.equal(s.save.currentRegion,'ixtal_ixaocan');
-  const p=REGIONS.ixtal_ixaocan.portals.find(p=>p.targetRegion==='piltover_harbor')!;
+  assert.ok(s.save.unlockedRegions.includes('void_icathia'));
+  assert.ok(!buildHudSnapshot(s).visitedRegions?.includes('void_icathia'));
+  assert.equal(e.travelToRegion('void_icathia'),false);assert.equal(s.save.currentRegion,'ixtal_ixaocan');
+  const p=REGIONS.ixtal_ixaocan.portals.find(p=>p.targetRegion==='void_icathia')!;
   Object.assign(s.player,{x:p.x-s.player.w/2,y:p.y-s.player.h});e.triggerSkillFromUi('INTERACT');
-  assert.equal(s.save.currentRegion,'piltover_harbor');assert.ok(s.save.visitedRegions.includes('piltover_harbor'));
-  e.loadRegion('ixtal_ixaocan');assert.equal(e.travelToRegion('piltover_harbor'),true);
+  assert.equal(s.save.currentRegion,'void_icathia');assert.ok(s.save.visitedRegions.includes('void_icathia'));
+  e.loadRegion('ixtal_ixaocan');assert.equal(e.travelToRegion('void_icathia'),true);
  }finally{e.destroy();soundFX.setMuted(m);Object.assign(globalThis,{window:w,Image:img});}
 });
 test('legacy completed Ixtal preserves visited Ixaocan but not freshly unlocked Piltover, explicit visits survive',()=>{
  const old=globalThis.localStorage,d=new Map<string,string>();
  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>d.get(k)??null,setItem:(k:string,v:string)=>d.set(k,v),removeItem:(k:string)=>d.delete(k)}});
  try{
-  const s=createInitialSave();delete s.visitedRegions;
+  const s=createInitialSave();delete s.visitedRegions;delete s.worldRouteVersion;
   Object.assign(s,{level:100,questIndex:17,currentRegion:'ionia_village',unlockedRegions:['ionia_village','ixtal_ixaocan','piltover_harbor'],bossesDefeated:['boss_ixtal_axiarch'],gold:42,expCurveVersion:2});
   writeSaveData(s);const oldSave=loadSaveData()!;assert.ok(oldSave.visitedRegions?.includes('ixtal_ixaocan'));assert.ok(!oldSave.visitedRegions?.includes('piltover_harbor'));assert.equal(oldSave.gold,42);
   oldSave.visitedRegions!.push('piltover_harbor');writeSaveData(oldSave);assert.ok(loadSaveData()!.visitedRegions!.includes('piltover_harbor'));

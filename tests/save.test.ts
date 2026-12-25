@@ -109,7 +109,7 @@ test('loadSaveData normalizes legacy saves missing firstPotionGranted and valida
   assert.equal(normalized.firstPotionGranted, true);
   assert.equal(normalized.hpPotionHealPercent, PORO_POTION_MAX_HEAL_PERCENT);
   assert.equal(normalized.hpPotions, 99);
-  assert.deepEqual(normalized.unlockedRegions, ['wasteland_prologue']);
+  assert.deepEqual(normalized.unlockedRegions, ['wasteland_prologue','ionia_bridge','ionia_village','ionia_forest']);
   assert.deepEqual(normalized.bossesDefeated, []);
 
   // Legacy save at questIndex 0 with 0 potions keeps firstPotionGranted = false and clamps below minimum

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="280" viewBox="0 0 288 280"><title>Frostguard Thrall — fan sprite</title><defs><linearGradient id="fur" x1="0%" y1="0%" x2="85%" y2="100%"><stop stop-color="#e3f3fa"/><stop offset=".45" stop-color="#9bb7cd"/><stop offset="1" stop-color="#4c6c8c"/></linearGradient><linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#b7d9ea"/><stop offset=".4" stop-color="#597da3"/><stop offset="1" stop-color="#273756"/></linearGradient><linearGradient id="ice" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#e4fcff"/><stop offset=".45" stop-color="#70c9eb"/><stop offset="1" stop-color="#3254a0"/></linearGradient><linearGradient id="dark" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#6072a0"/><stop offset=".45" stop-color="#333e6d"/><stop offset="1" stop-color="#14203c"/></linearGradient><radialGradient id="glow"><stop stop-color="#eafeff"/><stop offset=".26" stop-color="#a0ebff"/><stop offset="1" stop-color="#63bbfb" stop-opacity="0"/></radialGradient></defs><g stroke="#1a304a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<!-- jagged frozen back and shoulders -->
+<path d="M67 110l-12-68 31 29 18-56 27 42 38-44 22 49 30-14 0 81Z" fill="url(#ice)"/>
+<!-- enormous legs -->
+<path d="M95 177l-22 37 4 51-10 8 45 2 21-47 2-45Z" fill="url(#dark)"/>
+<path d="M148 185l-2 55 10 34 49 0-16-31 1-54Z" fill="url(#dark)"/>
+<path d="M79 232l31-12 12 17-12 29-38-6Z M153 237l32-16 15 36-38 6Z" fill="url(#ice)"/>
+<path d="M86 253l14-18 7 16m60 7 11-23 6 16" stroke="#cbf7ff" stroke-width="3" fill="none"/>
+<!-- broad armored torso -->
+<path d="M83 88l-25 34 22 65 48 22 64-18 22-53-23-53-46-15Z" fill="url(#dark)"/>
+<path d="M91 90l23-19 28 19 30-17 22 36-14 53-28 25-26-20-35-5-13-32Z" fill="url(#ice)"/>
+<path d="M107 110l18 18 19-13 28 16-15 34-25 13-10-14-22-9Z" fill="#476596"/>
+<path d="M121 125l15-19 18 21-15 39-16-27Z" fill="#b4f4ff"/>
+<!-- massive arms with frozen spikes -->
+<path d="M66 110l-30 14-18 49 7 49 38 9 18-38 15-52Z" fill="url(#metal)"/>
+<path d="M36 120l-21-20 4 46 18 7-25 14 5 41 36 11 22-37-12-29Z" fill="url(#ice)"/>
+<path d="M20 181l-9 15 17 31 15 5 24-14-3-27Z" fill="#426e99"/>
+<path d="M41 189l-4 27m15-20-4 23" stroke="#b4e4fa" stroke-width="2"/>
+<path d="M190 110l32-19 26 29 8 50 19 23-21 36-31-15-18-43-26-30Z" fill="url(#metal)"/>
+<path d="M220 91l22-30 8 35-12 20 26 0 12 44-27 31-27-31Z" fill="url(#ice)"/>
+<path d="M249 178l23 14 3 19-23 22-22-12-3-28Z" fill="#4c749d"/>
+<path d="M251 201l-9 20m18-18-10 20" stroke="#addcf5" stroke-width="2"/>
+<!-- head crown tusks -->
+<path d="M105 73l-10-39 25 8 14-26 18 25 24-14 8 44-13 30-41 7Z" fill="url(#ice)"/>
+<path d="M114 54l19-6 22 5 14 20-8 24-27 9-24-15Z" fill="#466488"/>
+<path d="M115 74l17-5 8 8-20 5m31-5 14-7 4 7-15 5" fill="#baf5ff" stroke="#8ed2fa" stroke-width="1"/>
+<path d="M128 96l-14-13 7 26 18-5 17 3 11-25-18 15Z" fill="#c3e8f3"/>
+<path d="M109 36l14 19m36-13-7 13" fill="none" stroke="#e8fcff" stroke-width="3"/>
+</g></svg>

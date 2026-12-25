@@ -2,19 +2,19 @@ import {RACE_QUEST,FIRST_FINISH_GOLD,FIRST_FINISH_EXP} from './kennenRaceData';
 import {SHADOW_QUEST_ID,cleanShadowClues} from './shadowQuestData';
 import { canonicalStarterQuestId, cleanStarterQuestIds, STARTER_QUESTS, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestInstruction } from './starterQuests';
 import type { HudSnapshot, PlayerSaveData, RegionId } from '../types';
-import { QUESTS, REGION_EXP_MULTIPLIER } from '../worldData';
+import { QUESTS, getCampaignQuestExperience } from '../worldData';
 
 export const POTION_QUEST_ID = 'q_karma_first_potions';
 export const TRACE_QUEST_ID = 'q_atakhan_trace';
-type CompletionState = Pick<PlayerSaveData, 'questIndex' | 'firstPotionGranted' | 'unlockedRegions' | 'bossesDefeated' | 'questCompletionOrder' | 'starterQuestCompletedIds' | 'shadowQuestCompleted' | 'kennenRaceCompleted'>;
+type CompletionState = Pick<PlayerSaveData, 'questIndex' | 'firstPotionGranted' | 'unlockedRegions' | 'bossesDefeated' | 'questCompletionOrder' | 'legacyRouteAccess' | 'legacyMainQuestDone' | 'starterQuestCompletedIds' | 'shadowQuestCompleted' | 'kennenRaceCompleted'>;
 
 /** Reconstruct a route-ordered history for saves which predate the journal.
  * Keep the exact historical order from recorded completions whenever available.
  * The progression flags remain the authority; the journal cannot complete a quest. */
 export function getQuestCompletionOrder(save: CompletionState): string[] {
-  const completed = QUESTS.slice(0, Math.max(0, save.questIndex)).map(q => q.id);
+  const completed = save.legacyRouteAccess?QUESTS.filter(q=>save.legacyMainQuestDone?.includes(q.id)).map(q=>q.id):QUESTS.slice(0, Math.max(0, save.questIndex)).map(q => q.id);
   if (save.firstPotionGranted) completed.splice(Math.min(1, completed.length), 0, POTION_QUEST_ID);
-  if (save.questIndex > 2 && save.bossesDefeated.includes('boss_azakana') &&
+  if ((save.legacyRouteAccess?save.legacyMainQuestDone?.includes('q_ionia_boss'):save.questIndex > 2) && save.bossesDefeated.includes('boss_azakana') &&
       (save.unlockedRegions.includes('ionia_wind_temple') || save.unlockedRegions.includes('noxus_bastion'))) {
     const afterYone = completed.indexOf('q_ionia_boss') + 1;
     completed.splice(afterYone, 0, TRACE_QUEST_ID);
@@ -31,6 +31,7 @@ export function getQuestCompletionOrder(save: CompletionState): string[] {
 
 /** Call just before changing the associated progression flag. */
 export function recordQuestCompletion(save: PlayerSaveData, id: string): void {
+  if(save.legacyRouteAccess&&QUESTS.some(q=>q.id===id)&&!save.legacyMainQuestDone?.includes(id))(save.legacyMainQuestDone??=[]).push(id);
   const history = getQuestCompletionOrder(save);
   save.questCompletionOrder = history.includes(id) ? history : [...history, id];
 }
@@ -49,6 +50,7 @@ export const autoQuestRegion:Record<string,RegionId>={
   q_targon_rakkor_path:'targon_rakkor',q_targon_solari_trial:'targon_solari',q_targon_moon_seals:'targon_lunari',q_targon_astral_guardian:'targon_summit',
   q_ixtal_mistwood:'ixtal_mistwood',q_ixtal_valley:'ixtal_elemental_valley',q_ixtal_axiom:'ixtal_axiom_ruins',q_ixtal_axiarch:'ixtal_ixaocan',
   q_piltover_harbor:'piltover_harbor',q_piltover_academy:'piltover_academy',q_piltover_power:'piltover_hextech',q_piltover_drake:'piltover_council',
+  q_zaun_sump:'zaun_sump',q_zaun_industrial:'zaun_industrial',q_zaun_vents:'zaun_market',q_zaun_drake:'zaun_chemtech',
 };
 type AcceptanceState=Pick<PlayerSaveData,'questIndex'|'questKills'|'firstPotionGranted'|'questAcceptedIds'|'templeQuestAccepted'|'borderQuestAccepted'|'starterQuestCompletedIds'|'shadowQuestAccepted'|'shadowQuestCompleted'|'shadowQuestGuided'|'shadowClues'|'kennenRaceAccepted'|'kennenRaceCompleted'|'kennenRaceWon'|'kennenRaceBestMs'> & {
   currentRegion?:RegionId;regionId?:RegionId;
@@ -62,7 +64,7 @@ export function getQuestAcceptedIds(s:AcceptanceState):string[]{
     const explicit=current==='q_ionia_wind_temple'?s.templeQuestAccepted
       :current==='q_ionia_border_gate'?s.borderQuestAccepted:undefined;
     const isNpc=current==='q_ionia_wind_temple'||current==='q_ionia_border_gate';
-    if(isNpc?explicit:stored.includes(current)||autoQuestRegion[current]===region||s.questKills>0)accepted.push(current);
+    if(isNpc?explicit:stored.includes(current)||(QUESTS[s.questIndex]?.targetRegion??autoQuestRegion[current])===region||s.questKills>0)accepted.push(current);
   }
   // The village arrival banner automatically assigns the Poro objective.
   if(!s.firstPotionGranted&&(region==='ionia_village'||stored.includes(POTION_QUEST_ID)))accepted.push(POTION_QUEST_ID);
@@ -76,7 +78,7 @@ export function recordQuestAcceptance(save:PlayerSaveData):void {
   save.questAcceptedIds=getQuestAcceptedIds(save);
 }
 
-type JournalState = Pick<HudSnapshot, 'questIndex' | 'questKills' | 'firstPotionGranted' | 'unlockedRegions' | 'bossesDefeated' | 'questCompletionOrder' | 'atakhanTracePending'> & AcceptanceState;
+type JournalState = Pick<HudSnapshot, 'questIndex' | 'questKills' | 'firstPotionGranted' | 'unlockedRegions' | 'bossesDefeated' | 'questCompletionOrder' | 'legacyRouteAccess' | 'legacyMainQuestDone' | 'atakhanTracePending'> & AcceptanceState;
 export interface QuestJournalEntry {
   id: string;
   title: string;
@@ -95,8 +97,8 @@ export function buildQuestJournal(hud: JournalState): { pending: QuestJournalEnt
   const history = getQuestCompletionOrder(hud);
   const accepted=new Set(getQuestAcceptedIds(hud));
   const entries: QuestJournalEntry[] = QUESTS.map((q, idx) => ({
-    ...q, rewardExp:q.rewardExp*(REGION_EXP_MULTIPLIER[autoQuestRegion[q.id]]??1), title: `${idx + 1}. ${q.title}`, routeOrder: idx * 10,
-    status: idx < hud.questIndex ? 'done' : idx === hud.questIndex ? 'active' : 'locked',
+    ...q, rewardExp:getCampaignQuestExperience(q,q.targetRegion??autoQuestRegion[q.id]), title: `${idx + 1}. ${q.title}`, routeOrder: idx * 10,
+    status: (hud.legacyRouteAccess?hud.legacyMainQuestDone?.includes(q.id):idx<hud.questIndex) ? 'done' : idx === hud.questIndex ? 'active' : 'locked',
     progress: idx === hud.questIndex ? `${Math.min(hud.questKills, q.targetCount)}/${q.targetCount}` : undefined,
   })).filter(q=>q.status==='done'||accepted.has(q.id)) as QuestJournalEntry[];
   if(hud.firstPotionGranted||accepted.has(POTION_QUEST_ID)) entries.push({

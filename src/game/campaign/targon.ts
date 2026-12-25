@@ -6,7 +6,7 @@ import type { EnemyTemplate } from '../worldData';
 export const TARGON_REGIONS = ['targon_rakkor','targon_solari','targon_lunari','targon_summit'] as const;
 export type TargonRegion=typeof TARGON_REGIONS[number];
 export const isTargonRegion=(id:RegionId):id is TargonRegion=>(TARGON_REGIONS as readonly string[]).includes(id);
-export const TARGON_START_QUEST_INDEX=9;
+export const TARGON_START_QUEST_INDEX=41;
 export const TARGON_SIGIL_QUEST='q_targon_moon_seals';
 export const TARGON_FINAL_BOSS='boss_targon_guardian' as const;
 export const TARGON_SIGILS=[
@@ -69,8 +69,8 @@ export const TARGON_MAPS:Record<TargonRegion,RegionDef>={
 };
 
 export const TARGON_QUESTS:QuestDef[]=[
- {id:'q_targon_rakkor_path',title:'Con Đường Hành Hương',description:'Manh mối từ Đĩa Mặt Trời dẫn lên Targon. Hạ 4 Dê Núi Targon để mở lối qua núi Rakkor.',regionHint:'Chân Núi Rakkor',targetRegion:'targon_rakkor',targetEnemyKind:'targon_bolor',targetCount:4,rewardGold:850,rewardExp:400,unlocksRegion:'targon_solari'},
+ {id:'q_targon_rakkor_path',title:'Con Đường Hành Hương',description:'Rời Freljord, lên hành trình tới Targon. Hạ 4 Dê Núi Targon để mở lối qua núi Rakkor.',regionHint:'Chân Núi Rakkor',targetRegion:'targon_rakkor',targetEnemyKind:'targon_bolor',targetCount:4,rewardGold:850,rewardExp:400,unlocksRegion:'targon_solari'},
  {id:'q_targon_solari_trial',title:'Thử Thách Nhật Luân',description:'Vượt qua 4 Lính Solari đang chặn đường. Tìm dấu vết dẫn tới hẻm Lunari.',regionHint:'Thánh Điện Solari',targetRegion:'targon_solari',targetEnemyKind:'targon_solar_guard',targetCount:4,rewardGold:1000,rewardExp:500,unlocksRegion:'targon_lunari'},
  {id:TARGON_SIGIL_QUEST,title:'Ba Ấn Lunari',description:'Tìm và đánh thức 3 ấn ánh trăng ở các độ cao khác nhau. Thứ tự tùy ý, mỗi ấn chỉ tính một lần.',regionHint:'Hẻm Trăng Lunari',targetRegion:'targon_lunari',targetCount:3,rewardGold:1200,rewardExp:850,unlocksRegion:'targon_summit'},
- {id:'q_targon_astral_guardian',title:'Dưới Vòm Sao Thiên Giới',description:'Vượt qua thử thách của Aurelion Sol ở đỉnh Targon: né các đợt sao và hạ Ác Long trong lần chạm trán. Hoàn tất chương Targon, mở đường tới Ixtal.',regionHint:'Đỉnh Targon',targetRegion:'targon_summit',targetEnemyKind:TARGON_FINAL_BOSS,targetCount:1,rewardGold:1800,rewardExp:1600,unlocksRegion:'ixtal_mistwood'},
+ {id:'q_targon_astral_guardian',title:'Dưới Vòm Sao Thiên Giới',description:'Vượt qua thử thách của Aurelion Sol ở đỉnh Targon: né các đợt sao và hạ Ác Long trong lần chạm trán. Hoàn tất hành trình Runeterra.',regionHint:'Đỉnh Targon',targetRegion:'targon_summit',targetEnemyKind:TARGON_FINAL_BOSS,targetCount:1,rewardGold:1800,rewardExp:1600},
 ];

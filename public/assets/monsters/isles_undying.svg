@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="245" height="275" viewBox="0 0 245 275"><defs><linearGradient id="ghost" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#77dec3"/><stop offset=".37" stop-color="#2f8b79"/><stop offset=".78" stop-color="#203e47"/><stop offset="1" stop-color="#172e3d"/></linearGradient><linearGradient id="dark" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#4f8990"/><stop offset=".38" stop-color="#315965"/><stop offset="1" stop-color="#101e30"/></linearGradient><linearGradient id="plate" x2="1" y2=".85"><stop stop-color="#b4cfbb"/><stop offset=".2" stop-color="#789d96"/><stop offset=".6" stop-color="#31585a"/><stop offset="1" stop-color="#142333"/></linearGradient><linearGradient id="veil" x2="0" y2="1"><stop stop-color="#416d78"/><stop offset=".6" stop-color="#277362"/><stop offset="1" stop-color="#73efba" stop-opacity=".27"/></linearGradient><radialGradient id="light"><stop stop-color="#e8fff3"/><stop offset=".4" stop-color="#8dffd0"/><stop offset="1" stop-color="#26dcb1" stop-opacity="0"/></radialGradient></defs><g stroke-linejoin="round" stroke-linecap="round" stroke="#152c37" stroke-width="2.8">
+<path d="M75 145L51 229 70 264 89 246 96 202 112 188 135 210 139 248 168 269 185 251 169 175 145 146Z" fill="url(#ghost)"/>
+<path d="M68 217L59 249 64 270 94 270 101 250 88 217M137 220L128 265 161 270 185 261 175 225" fill="url(#plate)"/>
+<path d="M68 84L37 105 42 141 71 152 92 128M147 83L184 91 201 124 179 145 143 140" fill="url(#plate)"/>
+<path d="M76 80L103 63 141 78 155 107 148 163 106 188 76 160 62 124Z" fill="url(#dark)"/>
+<path d="M83 99Q109 87 138 100L130 158 109 172 87 153Z" fill="url(#plate)"/>
+<path d="M100 108L121 111 129 127 117 145 98 136Z" fill="#1f4d4b" stroke="#7ed7ac"/>
+<ellipse cx="112" cy="128" rx="32" ry="31" fill="url(#light)" opacity=".55" stroke="none"/>
+<path d="M85 28Q111 6 139 27L148 55 136 85 104 91 78 65Z" fill="#bccbc1"/>
+<path d="M84 45L104 42 113 54 102 64 87 59M119 52l18-8 2 16-16 6Z" fill="#193c40"/>
+<path d="M104 73L128 72 122 87 108 87Z" fill="#253e42"/>
+<path d="M87 30L74 8 96 16 112 1 127 14 149 10 138 31 122 28 109 40Z" fill="url(#dark)"/>
+<path d="M45 142L26 171 34 202 56 213 64 185 59 155M182 138L196 150 207 132 221 137 212 167 180 182 156 154" fill="url(#ghost)"/>
+<path d="M196 154L212 55 224 35 238 75 221 161Z" fill="url(#plate)"/>
+<path d="M209 139L234 139 238 150 207 150Z" fill="#72938c"/>
+<path d="M73 187L57 204 63 221M149 176l-12 32m-33-118 8-10" fill="none" stroke="#62c59e" opacity=".7" stroke-width="3"/>
+</g></svg>

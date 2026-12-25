@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="315" height="240" viewBox="0 0 315 240"><title>Void Blaster (original fan-game vector sprite)</title><defs>
+    <linearGradient id="shell" x2=".5" y2="1"><stop stop-color="#d5a2eb"/><stop offset=".22" stop-color="#8d5dad"/><stop offset=".63" stop-color="#4b386c"/><stop offset="1" stop-color="#211c38"/></linearGradient>
+    <linearGradient id="armor" x2=".9" y2="1"><stop stop-color="#bca7dc"/><stop offset=".3" stop-color="#6b5795"/><stop offset="1" stop-color="#2b264d"/></linearGradient>
+    <linearGradient id="chitin" x2="1" y2=".8"><stop stop-color="#f4c4e9"/><stop offset=".22" stop-color="#b083ba"/><stop offset=".7" stop-color="#5a375d"/><stop offset="1" stop-color="#301f46"/></linearGradient>
+    <linearGradient id="blade" x2=".35" y2="1"><stop stop-color="#f9e4fd"/><stop offset=".3" stop-color="#dfa3f9"/><stop offset=".56" stop-color="#9768d0"/><stop offset="1" stop-color="#42335e"/></linearGradient>
+    <radialGradient id="eye"><stop stop-color="#fff8ff"/><stop offset=".32" stop-color="#f8bcff"/><stop offset=".62" stop-color="#c87cff"/><stop offset="1" stop-color="#7751ba"/></radialGradient>
+    <radialGradient id="glow"><stop stop-color="#ffaaff" stop-opacity=".8"/><stop offset="1" stop-color="#aa75ef" stop-opacity="0"/></radialGradient>
+    </defs><g stroke="#241b35" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M121 126L75 152L51 203L22 223L53 221L81 190L106 161L145 149Z" fill="url(#armor)"/>
+<path d="M153 147L144 193L126 229L95 234L112 216L121 180L112 150Z" fill="url(#shell)"/>
+<path d="M217 142L240 183L266 222L233 229L219 213L191 166Z" fill="url(#armor)"/>
+<path d="M91 156Q42 103 77 59L124 28L135 68L158 26L191 56L212 75L235 134L197 174L141 190Z" fill="url(#shell)"/>
+<path d="M99 95Q88 61 113 48L130 76L148 64L164 94L161 128L136 144Z" fill="url(#blade)"/>
+<path d="M153 129L150 73L176 39L190 84L217 111L187 153Z" fill="url(#armor)"/>
+<ellipse cx="185" cy="121" rx="32" ry="34" fill="url(#glow)" stroke="none"/>
+<ellipse cx="184" cy="122" rx="18" ry="23" fill="url(#eye)" stroke="#e7b6ff"/>
+<path d="M169 98L157 117L165 143M196 101L212 120L204 144" stroke="#f3c8ff" stroke-width="3" fill="none"/>
+<path d="M222 102L252 94L286 117L294 139L275 159L245 155L226 134Z" fill="url(#chitin)"/>
+<path d="M264 116Q292 113 304 128L298 143L276 148L259 134Z" fill="#201433" stroke="#b389cc" stroke-width="3"/>
+<ellipse cx="286" cy="133" rx="10" ry="7" fill="url(#eye)" stroke="#e4bbfb"/>
+<ellipse cx="244" cy="117" rx="8" ry="5" fill="url(#eye)" stroke="#ffceff"/>
+<path d="M120 164L117 199L149 228L114 234L91 203L97 159Z" fill="url(#blade)"/>
+<path d="M235 143L247 180L278 194L302 220L267 230L236 206L212 157Z" fill="url(#blade)"/>
+<path d="M72 123Q99 143 130 145M99 157Q125 174 148 168M200 144L198 167" stroke="#c7a0ef" fill="none" stroke-width="2" opacity=".8"/>
+</g></svg>

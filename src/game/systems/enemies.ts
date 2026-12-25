@@ -361,15 +361,21 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
   if (e.attackType === 'ranged' || e.attackType === 'summon') {
     const axiom=e.kind==='boss_ixtal_axiarch';
     const hextech=e.kind==='boss_hextech_drake';
+    const chemtech=e.kind==='boss_chemtech_drake';
+    const experimenter=e.kind==='zaun_experimenter';
+    const newBoss=e.kind==='boss_bilgewater_nautilus'||e.kind==='boss_isles_hecarim'||e.kind==='boss_void_belveth'||e.kind==='boss_demacia_galio'||e.kind==='boss_freljord_lissandra';
+    const frenzy=e.hp<e.maxHp*.5;
+    const pattern=e.kind==='boss_bilgewater_nautilus'?[2,4,.46,300]:e.kind==='boss_isles_hecarim'?[3,5,.27,490]:e.kind==='boss_void_belveth'?[3,7,.30,430]:e.kind==='boss_demacia_galio'?[3,5,.38,330]:[3,5,.20,480];
+    const newSkill=e.kind.startsWith('bilgewater_')||e.kind.startsWith('isles_')||e.kind.startsWith('void_')||e.kind.startsWith('demacia_')||e.kind.startsWith('freljord_');
     const element=axiom?(e.elementalAttackIndex??0)%3:0;
     if(axiom)e.elementalAttackIndex=(element+1)%3;
-    const count = hextech ? (e.hp<e.maxHp*.5?5:1) : axiom && e.hp<e.maxHp*.5 ? 5 : e.isBoss ? 3 : 1;
-    const isSkillProj = e.isBoss || e.kind === 'noxus_cannoneer' || e.kind === 'sun_mage' || e.kind==='falls_channeler' || e.kind==='targon_moon_wisp'||e.kind==='ixtal_water_weaver'||e.kind==='piltover_evolution_turret';
+    const count = newBoss ? pattern[frenzy?1:0] : chemtech ? (e.hp<e.maxHp*.5?5:3) : experimenter ? 2 : hextech ? (e.hp<e.maxHp*.5?5:1) : axiom && e.hp<e.maxHp*.5 ? 5 : e.isBoss ? 3 : 1;
+    const isSkillProj = e.isBoss || e.kind === 'noxus_cannoneer' || e.kind === 'sun_mage' || e.kind==='falls_channeler' || e.kind==='targon_moon_wisp'||e.kind==='ixtal_water_weaver'||e.kind==='piltover_evolution_turret'||e.kind==='zaun_chempunk'||experimenter||newSkill;
     for (let i = 0; i < count; i++) {
       const angleBase = Math.atan2(py - ey, px - ex);
-      const angle = angleBase + (i - (count - 1) / 2) * (hextech ? .24 : axiom ? [.25,.42,.32][element] : .22);
-      const speed = hextech ? (e.hp<e.maxHp*.5?550:520) : axiom ? [400,500,460][element] : e.kind === 'noxus_cannoneer' ? 390 : 440;
-      const style = e.kind === 'shadow_archer'
+      const angle = angleBase + (i - (count - 1) / 2) * (newBoss?pattern[2]:chemtech ? .34 : experimenter ? .18 : hextech ? .24 : axiom ? [.25,.42,.32][element] : .22);
+      const speed = newBoss ? pattern[3]*(frenzy?1.15:1) : chemtech ? (e.hp<e.maxHp*.5?520:385) : experimenter ? 365 : hextech ? (e.hp<e.maxHp*.5?550:520) : axiom ? [400,500,460][element] : e.kind === 'noxus_cannoneer' ? 390 : 440;
+      const style = e.kind === 'shadow_archer'||e.kind==='freljord_icevale_archer'
         ? 'arrow'
         : e.kind === 'noxus_cannoneer'
         ? 'cannon'
@@ -382,14 +388,14 @@ export function executeEnemyAttack(ctx: GameEngineContext, e: EnemyEntity): void
         y: ey - 6,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        radius: style === 'cannon' ? 9 : 7,
+        radius: e.kind==='boss_bilgewater_nautilus'||e.kind==='boss_demacia_galio'?15:chemtech?12: style === 'cannon' ? 9 : 7,
         damage: getEnemyOffense(e, axiom&&element===0?'physical':style === 'orb' || style === 'sunbolt' ? 'magic' : 'physical'),
         ...(axiom?{damageKind:element===0?'physical' as const:'magic' as const}:{}),
         color: axiom?['#ffc373','#6edbff','#8ee8a2'][element]:ENEMY_TEMPLATES[e.kind].accentColor,
         glowColor: axiom?['#ffc373','#6edbff','#8ee8a2'][element]:ENEMY_TEMPLATES[e.kind].accentColor,
         fromPlayer: false,
         life: 2.6,
-        homing: (e.isBoss&&!axiom&&!hextech) || (e.kind === 'shadow_archer' && !ctx.dev.isDevMode && ctx.save.currentRegion === 'wasteland_prologue')
+        homing: (e.isBoss&&!axiom&&!hextech&&!chemtech&&!newBoss) || (e.kind === 'shadow_archer' && !ctx.dev.isDevMode && ctx.save.currentRegion === 'wasteland_prologue')
           ? { target: { kind: 'player' }, turnRate: RANGED_BASIC_TURN_RATE } : undefined,
         style,
         isSkill: isSkillProj,

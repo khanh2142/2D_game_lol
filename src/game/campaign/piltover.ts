@@ -4,7 +4,7 @@ import type {EnemyTemplate} from '../worldData';
 export const PILTOVER_REGIONS=['piltover_harbor','piltover_academy','piltover_hextech','piltover_council'] as const;
 export type PiltoverRegion=typeof PILTOVER_REGIONS[number];
 export const isPiltoverRegion=(id:RegionId):id is PiltoverRegion=>(PILTOVER_REGIONS as readonly string[]).includes(id);
-export const PILTOVER_START_QUEST_INDEX=17;
+export const PILTOVER_START_QUEST_INDEX=8;
 export const PILTOVER_POWER_QUEST='q_piltover_power';
 export const PILTOVER_LIFT={x:1240,lowY:750,topY:445};
 export const PILTOVER_NODES=[
@@ -50,13 +50,13 @@ export const PILTOVER_MAPS:Record<PiltoverRegion,RegionDef>={
  piltover_council:{
   ...base('piltover_council','Tháp Hội Đồng','Piltover · Sân thượng Rồng Công Nghệ',3500,720,'#213d64','#a8c8d7','#a2edff'),
   platforms:[solid(0,720,580),solid(580,640,520),solid(1100,560,520),solid(1620,650,500),solid(2120,720,1380),ledge(220,545,250),ledge(870,485,150),ledge(1770,485,250),ledge(2280,540,240),ledge(3140,530,240)],
-  portals:[portal('council_back',65,720,'piltover_hextech',3000,740,'Xưởng Hextech')],
+  portals:[portal('council_back',65,720,'piltover_hextech',3000,740,'Xưởng Hextech'),portal('council_zaun',3390,720,'zaun_sump',125,730,'Hầm Cống Sương Độc',21)],
   spawns:[enemy('piltover_patrol_warden',350,720,180,550),enemy('piltover_plaza_guardian',850,640,610,1070),enemy('piltover_evolution_turret',1340,560,1340,1340),enemy('piltover_plaza_guardian',1820,650,1650,2080),enemy('piltover_evolution_turret',2350,540,2350,2350),enemy('boss_hextech_drake',2930,720,2480,3290,200)],
  },
 };
 export const PILTOVER_QUESTS:QuestDef[]=[
- {id:'q_piltover_harbor',title:'Cửa Ngõ Thành Tiến Bộ',description:'Theo con đường thương mại từ Ixtal tới bến cảng, dẹp 4 Cảnh Binh Tuần Tra đang chắn đường.',regionHint:'Cảng Nhật Tiến',targetRegion:'piltover_harbor',targetEnemyKind:'piltover_patrol_warden',targetCount:4,rewardGold:1900,rewardExp:1250,unlocksRegion:'piltover_academy'},
+ {id:'q_piltover_harbor',title:'Cửa Ngõ Thành Tiến Bộ',description:'Theo con đường thương mại từ Noxus tới bến cảng, dẹp 4 Cảnh Binh Tuần Tra đang chắn đường.',regionHint:'Cảng Nhật Tiến',targetRegion:'piltover_harbor',targetEnemyKind:'piltover_patrol_warden',targetCount:4,rewardGold:1900,rewardExp:1250,unlocksRegion:'piltover_academy'},
  {id:'q_piltover_academy',title:'Đại Lộ Bất Ổn',description:'Các Robot Lắp Ráp bị quá tải; hạ 4 robot. Dùng thang nâng để lên mái học viện hoặc đi vòng bên dưới.',regionHint:'Đại Lộ Học Viện',targetRegion:'piltover_academy',targetEnemyKind:'piltover_assembly_bot',targetCount:4,rewardGold:2300,rewardExp:1450,unlocksRegion:'piltover_hextech'},
  {id:PILTOVER_POWER_QUEST,title:'Khôi Phục Lưới Điện',description:'Bật ba bộ phận của hệ thống Hextech tại các tầng khác nhau, theo bất kỳ thứ tự nào. Mỗi bộ phận chỉ tính một lần.',regionHint:'Xưởng Hextech',targetRegion:'piltover_hextech',targetCount:3,rewardGold:2600,rewardExp:1900,unlocksRegion:'piltover_council'},
- {id:'q_piltover_drake',title:'Sấm Sét Trên Thành Phố',description:'Đối đầu Rồng Công Nghệ trên sân thượng: né nhịp phóng điện, chú ý khi rồng xuống nửa máu.',regionHint:'Tháp Hội Đồng',targetRegion:'piltover_council',targetEnemyKind:'boss_hextech_drake',targetCount:1,rewardGold:4200,rewardExp:2700},
+ {id:'q_piltover_drake',title:'Sấm Sét Trên Thành Phố',description:'Đối đầu Rồng Công Nghệ trên sân thượng: né nhịp phóng điện, chú ý khi rồng xuống nửa máu.',regionHint:'Tháp Hội Đồng',targetRegion:'piltover_council',targetEnemyKind:'boss_hextech_drake',targetCount:1,rewardGold:4200,rewardExp:2700,unlocksRegion:'zaun_sump'},
 ];

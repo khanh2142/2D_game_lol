@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="330" viewBox="0 0 420 330"><defs><linearGradient id="ghost" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#77dec3"/><stop offset=".37" stop-color="#2f8b79"/><stop offset=".78" stop-color="#203e47"/><stop offset="1" stop-color="#172e3d"/></linearGradient><linearGradient id="dark" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#4f8990"/><stop offset=".38" stop-color="#315965"/><stop offset="1" stop-color="#101e30"/></linearGradient><linearGradient id="plate" x2="1" y2=".85"><stop stop-color="#b4cfbb"/><stop offset=".2" stop-color="#789d96"/><stop offset=".6" stop-color="#31585a"/><stop offset="1" stop-color="#142333"/></linearGradient><linearGradient id="veil" x2="0" y2="1"><stop stop-color="#416d78"/><stop offset=".6" stop-color="#277362"/><stop offset="1" stop-color="#73efba" stop-opacity=".27"/></linearGradient><radialGradient id="light"><stop stop-color="#e8fff3"/><stop offset=".4" stop-color="#8dffd0"/><stop offset="1" stop-color="#26dcb1" stop-opacity="0"/></radialGradient></defs><g stroke-linejoin="round" stroke-linecap="round" stroke="#152c37" stroke-width="2.8">
+<!-- spectral horse body, hind legs and mane -->
+<path d="M35 219Q81 174 151 181L230 201 251 241 238 286 206 301 179 276 114 278 90 301 55 283Z" fill="url(#ghost)"/>
+<path d="M51 209Q27 214 19 249L5 277 41 263 31 288 67 271 92 240" fill="url(#veil)"/>
+<path d="M82 252L64 290 32 313 58 323 93 308 119 271M151 263L139 301 159 324 186 324 178 302 198 272" fill="url(#dark)"/>
+<path d="M184 246L198 285 190 319 218 326 230 312 218 281 245 247M221 239L250 274 238 307 253 322 277 322 283 307 272 276 267 235" fill="url(#plate)"/>
+<path d="M63 192L97 174 149 177 187 194 166 248 96 249 56 224Z" fill="url(#plate)"/>
+<path d="M77 202L106 192 148 195 163 210 148 235 100 236Z" fill="url(#dark)"/>
+<path d="M90 224L124 211 146 227 115 239Z" fill="#75c6ab" opacity=".65"/>
+<path d="M156 188L204 165 238 181 268 227 244 263 198 252 178 226Z" fill="url(#plate)"/>
+<path d="M166 212L205 187 244 213 228 246 198 240Z" fill="url(#dark)"/>
+<!-- torso, armored pauldrons and helmet -->
+<path d="M217 178Q199 136 212 107L225 70 268 61 303 95 300 138 276 205 244 224Z" fill="url(#dark)"/>
+<path d="M222 101L182 94 170 121 196 151 223 138 249 119Z" fill="url(#plate)"/>
+<path d="M272 98L305 78 342 96 348 126 307 147 278 130Z" fill="url(#plate)"/>
+<path d="M230 109L258 95 285 116 280 154 258 182 234 167 220 137Z" fill="url(#plate)"/>
+<path d="M253 120L271 128 263 155 252 166 241 151 237 130Z" fill="#28584f"/>
+<ellipse cx="253" cy="140" rx="45" ry="42" fill="url(#light)" opacity=".43" stroke="none"/>
+<path d="M234 61L230 27 246 12 267 14 288 30 290 58 277 82 251 91 237 78Z" fill="url(#dark)"/>
+<path d="M229 32L216 5 239 12 250 2 266 8 280 2 286 15 307 10 291 35 267 29Z" fill="url(#plate)"/>
+<path d="M242 42L264 35 279 44 272 62 256 70 241 56Z" fill="#142f37"/>
+<path d="M248 47L264 42 274 46 266 55 252 55Z" fill="#b9ffe1" stroke="#6ed2b7" stroke-width="1.4"/>
+<path d="M213 91Q170 87 165 50L146 35 155 15 179 30 187 12 203 51 218 69 231 76Z" fill="url(#veil)"/>
+<!-- far arm, near arm and halberd -->
+<path d="M187 136L173 155 191 190 211 183 222 159 210 137" fill="url(#dark)"/>
+<path d="M309 132L325 151 349 142 366 149 357 175 318 182 292 155Z" fill="url(#plate)"/>
+<path d="M331 283L359 15 368 18 344 285Z" fill="url(#plate)"/>
+<path d="M356 36L339 14 361 3 382 30 406 22 413 48 385 71 365 69 350 86 349 61 369 45Z" fill="url(#ghost)"/>
+<path d="M379 30L404 30 397 45 375 54 365 51Z" fill="#a1dfc7"/>
+<path d="M350 146l17-11 11 7-6 17-16 7Z" fill="url(#ghost)"/>
+<g fill="none" stroke="#a1dfc4" stroke-width="3" opacity=".65"><path d="M182 109l18 8 18-7M300 97l23 4 8 12M82 196l37-5 34 8M190 206l14 7 20-8M231 160l25 19 18-16M247 26l12-7 18 9"/></g>
+<g stroke="none" opacity=".6"><ellipse cx="44" cy="269" rx="35" ry="20" fill="url(#light)"/><ellipse cx="115" cy="218" rx="30" ry="21" fill="url(#light)"/></g>
+</g></svg>

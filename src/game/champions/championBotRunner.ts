@@ -363,7 +363,7 @@ export function canSpendYoneEForThreat(ctx:GameEngineContext,e:EnemyEntity,facin
 function startBotMove(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotState, move: BotMoveId): void {
   let spec = BOT_MOVES[bot.champion][move];
   if (!spec) return;
-  if (move === 'basic') spec = { ...spec, cooldown: getChampionBasicAttackTime(bot.champion, bot.level) };
+  if (move === 'basic') spec = { ...spec, cooldown: getChampionBasicAttackTime(bot.champion, bot.level, 1, bot.devGear?.gear) };
   if (move === 'q1' || move === 'q2' || move === 'q3' || isBotEQ(move)) {
     const qSpeedScale = getChampionAttackSpeedScale(bot.champion, bot.level);
     spec = {
@@ -605,7 +605,7 @@ function resolveBotMove(
   }
   if (!hit) return;
 
-  const critical = move === 'eq3' || (yasuo && move === 'r') || Math.random() < getChampionCritChance(bot.level);
+  const critical = move === 'eq3' || (yasuo && move === 'r') || Math.random() < getChampionCritChance(bot.level,bot.devGear?.gear);
   const kind = (yasuo && move === 'e') || (!yasuo && (move === 'w' || move === 'r' || (move === 'basic' && !bot.nextRight))) ? 'magic' : 'physical';
   const dealt = damageDevBotPlayer(
     ctx,e,

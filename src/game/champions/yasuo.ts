@@ -33,7 +33,7 @@ export function tryBasicAttackYasuo(ctx: GameEngineContext, directional = false)
   const lockedUid = aimMeleeBasicAttack(ctx, directional);
   p.attackAnimKind = 'basic';
   p.basicAttackVariant = Math.random() < 0.5 ? 1 : 2;
-  p.basicAttackCooldown = getChampionBasicAttackTime(ctx.getChampion(), ctx.save.level);
+  p.basicAttackCooldown = getChampionBasicAttackTime(ctx.getChampion(), ctx.save.level, 1, ctx.save.ioniaGear);
   p.attackAnimTimer = 0.30;
   if (!soundFX.playYasuoSfx('basicCast')) soundFX.playSlash(false);
   if (!soundFX.playYasuoVoice('attackVoice')) soundFX.playYasuoVoice('attackGrunt');

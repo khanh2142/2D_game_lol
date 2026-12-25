@@ -6,6 +6,17 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.0
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | 5 trang bị Irelia | **Dao Găm** Lv10 500g, +10% tốc đánh; **Cung Gỗ** Lv15 1.250g (1 Dao Găm +750g), +15% tốc đánh, Nhói Đau +15 sát thương vật lý đòn thường; **Áo Choàng Tím** Lv10 800g +15 điểm % chí mạng; **Song Kiếm** Lv15 1.800g (Dao Găm + Áo Choàng Tím +500g), +15% tốc đánh, +15 điểm % chí mạng, +4% tốc chạy; **Rìu Nhanh Nhẹn** Lv15 2.000g (2 Kiếm Dài + Dao Găm +300g), +20 AD, +20% tốc đánh. Dao Găm, áo, song kiếm và rìu dùng ô thường, cho đeo nhiều; cung một món. Giữ trần 2,5 đòn/giây. |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Tuyến 12 vùng | **Ionia → Noxus → Piltover → Zaun → Bilgewater → Quần Đảo Bóng Đêm → Ixtal → Hư Không → Shurima → Demacia → Freljord → Targon**. 24 map mới, tổng **45 map chính + 2 map phụ**, 45 nhiệm vụ chính; 6 boss mới Rồng Hóa Kỹ, Nautilus, Hecarim, Bel’Veth, Galio, Lissandra. Aurelion Sol kết thúc tuyến. |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Save cũ và người mới | Người mới đi đúng thứ tự qua cổng, hoàn thành nhiệm vụ và cấp yêu cầu. Save cũ giữ level/EXP, form, vàng, đồ, nhiệm vụ đã làm và các boss đã hạ dựa trên ID, không đánh lại/nhận thưởng lặp; mở map theo level, tele vẫn cần ghé trước. Bản save cũ được sao lưu khi chuyển tuyến. |
+| Cân bằng | 🔵 **Cập nhật** | Cấp và EXP theo tuyến | Quái giữ cấp theo map, vùng mới +12 cấp so vùng trước, trong vùng +4; Piltover cổng 31–43, Zaun 57–69, cuối Targon 237–249. Từ Piltover, kill quái thường khoảng **10–16%** ngưỡng EXP cố định cấp cổng; boss và quest trả thưởng một lần cao hơn, không núp ở quái cấp thấp để tăng cấp nhanh. |
+| Cơ chế | 🔵 **Cập nhật** | Địa hình theo vùng | Zaun khí độc báo trước, băng chuyền và 3 van; Bilgewater sóng dữ; Quần Đảo Bóng Đêm sương làm chậm và khe linh hồn; Hư Không xung khe nứt; Freljord gió thốc/khe băng. Có đường né, không cần kỹ năng lướt riêng. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Asset 2.5D | 24 nền nhiều lớp và 30 sprite SVG fan-made của unit Runeterra; dùng map và tướng boss thích nghi với cơ chế 2.5D, không thêm champion playable. |
+
 ## 25/12/2026 · v0.4.6
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

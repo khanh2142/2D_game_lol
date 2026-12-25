@@ -75,7 +75,7 @@ function launchQ(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedB
  const hitIds=new Set<number>();
  // Preserve the old bot Q power (1.08 × bot AD) and crit chance, while using
  // Zed's actual projectile speed/lifetime and one projectile per active shadow.
- const raw=e.atk*(BOT_MOVES.zed.q1?.power??1.08)*(Math.random()<getChampionCritChance(bot.level)?crit():1);
+ const raw=e.atk*(BOT_MOVES.zed.q1?.power??1.08)*(Math.random()<getChampionCritChance(bot.level,bot.devGear?.gear)?crit():1);
  for(const [i,origin] of [center(e),...z.shadows].entries()){
   const dx=aim.x-origin.x,dy=aim.y-(origin.y-8),len=Math.hypot(dx,dy)||1;
   ctx.projectiles.push({owner:e,x:origin.x,y:origin.y-8,vx:dx/len*760,vy:dy/len*760,radius:9,damage:raw,color:'#7f1d1d',glowColor:'#991b1b',fromPlayer:false,life:.95,style:'arrow',isSkill:true,sourceName:e.name+(i?' (Q Bóng)':' (Q Phi Tiêu)'),damageKind:'physical',hitIds});
@@ -94,7 +94,7 @@ function castW(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBot
 function castE(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBotState){
  const p=ctx.player,point=center(p),sources=[center(e),...z.shadows];
  if(sources.some(s=>gap(s,point)<=112)){
-  const critical=!ctx.dev.isDevMode||Math.random()<getChampionCritChance(bot.level);
+  const critical=!ctx.dev.isDevMode||Math.random()<getChampionCritChance(bot.level,bot.devGear?.gear);
   damageDevBotPlayer(ctx,e,attackBase(bot)*.95*(critical?crit():1),'skill',e.name+' (E Đường Kiếm Bóng Tối)','normal',critical?'crit':'physical',critical);
   if(sources.length>1)p.vx*=.45;
  }
@@ -112,7 +112,7 @@ function castBasic(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:Ze
  if(Math.abs(point.x-origin.x)>=100||Math.abs(point.y-origin.y)>=70)return false;
  const passive=p.hp<p.maxHp*.5&&ctx.time>=z.passiveUntil;
  const raw=e.atk*(ctx.dev.isDevMode?ZED_BASIC_AD_RATIO:(BOT_MOVES.zed.basic?.power??.78));
- const critical=Math.random()<getChampionCritChance(bot.level);
+ const critical=Math.random()<getChampionCritChance(bot.level,bot.devGear?.gear);
  if(!ctx.dev.isDevMode){
   // The scripted story duel retains its original full-strike formula.
   const hit=damageDevBotPlayer(ctx,e,(raw+(passive?p.maxHp*.06:0))*(critical?crit():1),'basic',e.name+' (Đánh thường)','normal',passive?'magic':critical?'crit':'physical',critical);
@@ -121,7 +121,7 @@ function castBasic(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:Ze
   damageDevBotPlayer(ctx,e,raw*(critical?crit():1),'basic',e.name+' (Đánh thường)','normal',critical?'crit':'physical',critical,false,undefined,false,
    passive?{damage:p.maxHp*.06,onResolved:()=>{z.passiveUntil=ctx.time+10;}}:undefined);
  }
- bot.cooldowns.basic=getChampionBasicAttackTime('zed',bot.level);animate(ctx,e,z,'basic','A');return true;
+ bot.cooldowns.basic=getChampionBasicAttackTime('zed',bot.level,1,bot.devGear?.gear);animate(ctx,e,z,'basic','A');return true;
 }
 /** Actual Dev Zed bot: observe current target and cooldowns, use real shadow
  * geometry, reposition once per shadow, and retreat only to a safer anchor. */

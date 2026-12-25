@@ -30,7 +30,7 @@ test('Darius actual lethal hit records once, never respawns after timer, revisit
  const beforeKills=s.save.totalKills;
  damageEnemy(s,boss,1e10,false,false,'test','skill','true',dead=>handleEnemyDeath(s,dead));
  assert.equal(boss.dead,true);assert.ok(!liveBoss(s));
- assert.equal(s.save.totalKills,beforeKills+1);assert.equal(s.save.questIndex,bossQuest+1);assert.ok(s.save.unlockedRegions.includes('shurima_ruins'));assert.equal(s.save.bossesDefeated.filter((x:string)=>x==='boss_darius').length,1);
+ assert.equal(s.save.totalKills,beforeKills+1);assert.equal(s.save.questIndex,bossQuest+1);assert.ok(s.save.unlockedRegions.includes('piltover_harbor'));assert.equal(s.save.bossesDefeated.filter((x:string)=>x==='boss_darius').length,1);
  assert.ok(!s.respawnTimers.some((t:any)=>t.spawnIndex===bossSlot));
  handleEnemyDeath(s,trooper);
  assert.ok(s.respawnTimers.some((t:any)=>t.spawnIndex===trooper.spawnIndex));
@@ -55,7 +55,7 @@ test('Darius killed before troop mission is credited once when the troop objecti
  assert.equal(s.save.questIndex,bossQuest+1);
  assert.equal(s.save.gold,gold+QUESTS[troopsQuest].rewardGold+QUESTS[bossQuest].rewardGold);
  assert.equal(s.save.exp,exp+getCampaignEnemyExperience(region,trooper.kind,trooper.expReward)+(QUESTS[troopsQuest].rewardExp+QUESTS[bossQuest].rewardExp)*(REGION_EXP_MULTIPLIER[region]??1));
- assert.ok(s.save.unlockedRegions.includes('shurima_ruins'));
+ assert.ok(s.save.unlockedRegions.includes('piltover_harbor'));
  e.loadRegion(region);assert.ok(!liveBoss(s));
 }));
 

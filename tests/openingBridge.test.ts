@@ -345,7 +345,7 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     const firstTrooper = state.enemies.find((e: typeof target) => e.kind === 'noxus_trooper');
     assert.equal(firstTrooper.level, 29);
     const darius = state.enemies.find((e: typeof target) => e.kind === 'boss_darius');
-    atPortal('noxus_bastion', 'shurima_ruins');
+    atPortal('noxus_bastion', 'piltover_harbor');
     assert.equal(buildHudSnapshot(state).activeBoss?.level,33+Math.min(4,Math.max(0,Math.floor((startingNoxusLevel-33)/2))));
     assert.match(getNearbyInteraction(state).prompt!, /Cần cấp 31/);
     engine.triggerSkillFromUi('INTERACT');
@@ -376,12 +376,12 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     assert.equal(state.save.currentRegion, 'noxus_bastion', 'level 31 alone does not open Shurima');
     state.save.questIndex = 8;
     engine.triggerSkillFromUi('INTERACT');
-    assert.equal(state.save.currentRegion, 'shurima_ruins');
+    assert.equal(state.save.currentRegion, 'piltover_harbor');
 
     // Old saves in the village below Lv.3 can go back to farm instead of getting stuck.
     state.loadRegion('ionia_village');
     state.save.level = 2;
-    assert.equal(engine.travelToRegion('shurima_ruins'), false, 'fast travel does not bypass a forward level gate');
+    assert.equal(engine.travelToRegion('piltover_harbor'), false, 'fast travel does not bypass a forward level gate');
     atPortal('ionia_village', 'ionia_bridge');
     engine.triggerSkillFromUi('INTERACT');
     assert.equal(state.save.currentRegion, 'ionia_bridge');

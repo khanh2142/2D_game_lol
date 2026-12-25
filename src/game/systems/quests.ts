@@ -1,3 +1,5 @@
+import {refreshLegacyUnlocks,selectLegacyQuestForRegion,isMainQuestDone} from './worldRouteMigration';
+import {ZAUN_REGIONS,ZAUN_START_QUEST_INDEX,ZAUN_VENT_QUEST,ZAUN_VALVES,isZaunRegion,nearbyZaunValve,cleanZaunValves} from '../campaign/zaun';
 import {hasVisitedRegion} from './visitedRegions';
 import {nearbyIxtalVine,startIxtalVine} from '../campaign/ixtalVines';
 import {PILTOVER_REGIONS,PILTOVER_START_QUEST_INDEX,PILTOVER_POWER_QUEST,PILTOVER_NODES,isPiltoverRegion,nearbyPiltoverNode,cleanPiltoverNodes} from '../campaign/piltover';
@@ -27,8 +29,8 @@ import {
   PORO_POTION_BASE_HEAL_PERCENT,
   QUESTS,
   REGIONS,
-  REGION_EXP_MULTIPLIER,
-  getCampaignEnemyExperience,
+  REGION_EXP_MULTIPLIER, REGION_MIN_LEVEL,
+  getCampaignEnemyExperience,getCampaignQuestExperience,
   getForwardLevelRequirement,
   getNextPoroPotionUpgrade,
   getStoryRespawnRegion,
@@ -191,7 +193,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     || getNearbyInteraction(ctx).npcId !== item.merchant) return { ok: false, message: 'Đứng cạnh đúng cửa hàng để mua.' };
   if (item.merchant==='merchant_arelia'&&!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng gần Karma và hoàn thành trò chuyện đầu tiên.'};
   if (ctx.save.level < item.minLevel) return { ok: false, message: `Cần cấp ${item.minLevel} để mua trang bị.` };
-  if(key==='mejai'||key==='knightsVow'||key==='eclipse'||isStackableGear(key)){
+  if(key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||isStackableGear(key)){
     const s=ctx.save;
     if(!isStackableGear(key)&&ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
     if(isStackableGear(key)&&ownedGearCount(s,key)>=Number.MAX_SAFE_INTEGER-6)return {ok:false,message:'Số lượng vượt phạm vi lưu trữ.'};
@@ -222,7 +224,9 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
       ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;
     }else if(key==='eclipse'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,eclipse:true};ctx.eclipse=undefined;
-    }else addStackableCopy(s,key,true);
+    }else if(key==='recurveBow'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,recurveBow:true};
+    }else if(isStackableGear(key))addStackableCopy(s,key,true);
     ctx.recalcPlayerStats();soundFX.playCoin();ctx.persistSave();ctx.emitHud();
     return {ok:true,message:'Đã '+(plan?'ghép ':'mua ')+item.title+' · '+cost.toLocaleString('vi-VN')+' vàng.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
   }
@@ -302,6 +306,11 @@ export function finishAreliaIntro(ctx: GameEngineContext): boolean {
 export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): string | undefined {
   const bossLock = getBossTravelLockReason(ctx);
   if (bossLock) return bossLock;
+  if(!ctx.dev.isDevMode&&ctx.save.legacyRouteAccess){
+    const level=REGION_MIN_LEVEL[portal.targetRegion];
+    if(ctx.save.level<level)return `Cần cấp ${level} (hiện cấp ${ctx.save.level})`;
+    return undefined;
+  }
   const minimum = ctx.dev.isDevMode ? undefined
     : getForwardLevelRequirement(ctx.save.currentRegion, portal.targetRegion, ctx.save.level);
   if (minimum !== undefined) return `Cần cấp ${minimum} (hiện cấp ${ctx.save.level})`;
@@ -314,12 +323,6 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
     return 'Tìm mốc đường ở Thác Linh Thủy trước';
   if (!ctx.dev.isDevMode && (portal.targetRegion==='noxus_bastion'||portal.targetRegion==='shurima_ruins') && !ctx.save.borderSkirmishCleared)
     return 'Gặp Irelia và hoàn thành phòng tuyến Cổng Biên Ionia';
-  if (!ctx.dev.isDevMode && isTargonRegion(portal.targetRegion) &&
-      (ctx.save.questIndex<TARGON_START_QUEST_INDEX+TARGON_REGIONS.indexOf(portal.targetRegion)||!ctx.save.bossesDefeated.includes('boss_azir'))) return 'Hoàn thành chương trước để mở đường tới Targon';
-  if(!ctx.dev.isDevMode&&isIxtalRegion(portal.targetRegion)&&
-     (ctx.save.questIndex<IXTAL_START_QUEST_INDEX+IXTAL_REGIONS.indexOf(portal.targetRegion)||!ctx.save.bossesDefeated.includes('boss_targon_guardian')))return 'Thắng Aurelion Sol và hoàn thành chương trước để tới Ixtal';
-  if(!ctx.dev.isDevMode&&isPiltoverRegion(portal.targetRegion)&&
-     (ctx.save.questIndex<PILTOVER_START_QUEST_INDEX+PILTOVER_REGIONS.indexOf(portal.targetRegion)||!ctx.save.bossesDefeated.includes('boss_ixtal_axiarch')))return 'Hoàn thành Ixtal để mở Piltover';
   if (portal.requiredQuestIndex !== undefined && ctx.save.questIndex < portal.requiredQuestIndex) {
     return 'Chưa hoàn thành nhiệm vụ';
   }
@@ -338,40 +341,34 @@ export function travelToRegion(ctx: GameEngineContext, regionId: RegionId): bool
   if(ctx.dev.practice||regionId===SHADOW_REGION||ctx.save.currentRegion===SHADOW_REGION||regionId===RACE_REGION||inRace(ctx))return false;
   if (blockYoneSpiritTravel(ctx) || !ctx.save.unlockedRegions.includes(regionId)) return false;
   if(!ctx.dev.isDevMode&&!hasVisitedRegion(ctx.save,regionId)){ctx.showBanner('Đi qua cổng lần đầu để mở dịch chuyển tới '+REGIONS[regionId].name+'.');return false;}
-  if(!ctx.dev.isDevMode && isTargonRegion(regionId) &&
-     (ctx.save.questIndex<TARGON_START_QUEST_INDEX+TARGON_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_azir'))) return false;
-  if(!ctx.dev.isDevMode&&isIxtalRegion(regionId)&&
-     (ctx.save.questIndex<IXTAL_START_QUEST_INDEX+IXTAL_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_targon_guardian')))return false;
-  if(!ctx.dev.isDevMode&&isPiltoverRegion(regionId)&&
-     (ctx.save.questIndex<PILTOVER_START_QUEST_INDEX+PILTOVER_REGIONS.indexOf(regionId)||!ctx.save.bossesDefeated.includes('boss_ixtal_axiarch')))return false;
   const current = ctx.save.currentRegion;
   const bossLock = getBossTravelLockReason(ctx);
   if (bossLock) {
     ctx.showBanner(bossLock);
     return false;
   }
-  if (!ctx.dev.isDevMode && (current === 'wasteland_prologue' || current === 'ionia_bridge') && current !== regionId) {
+  if (!ctx.dev.isDevMode && !ctx.save.legacyRouteAccess && (current === 'wasteland_prologue' || current === 'ionia_bridge') && current !== regionId) {
     ctx.showBanner('Đi theo lối ra và qua Cầu Gió để tới Làng Ionia.');
     return false;
   }
-  const minimum = ctx.dev.isDevMode ? undefined : getForwardLevelRequirement(current, regionId, ctx.save.level);
+  const minimum = ctx.dev.isDevMode ? undefined : ctx.save.legacyRouteAccess ? (REGION_MIN_LEVEL[regionId]>ctx.save.level?REGION_MIN_LEVEL[regionId]:undefined) : getForwardLevelRequirement(current, regionId, ctx.save.level);
   if (minimum !== undefined) {
     ctx.showBanner(`Cần cấp ${minimum} để tới ${REGIONS[regionId].name}.`);
     return false;
   }
-  if (!ctx.dev.isDevMode && regionId==='ionia_spirit_falls' && !ctx.save.templeBellsSolved) {
+  if (!ctx.dev.isDevMode && !ctx.save.legacyRouteAccess && regionId==='ionia_spirit_falls' && !ctx.save.templeBellsSolved) {
     ctx.showBanner('Giải phong ấn ba chuông trước.');
     return false;
   }
-  if (!ctx.dev.isDevMode && regionId===BORDER_REGION && !ctx.save.spiritFallsCleared) {
+  if (!ctx.dev.isDevMode && !ctx.save.legacyRouteAccess && regionId===BORDER_REGION && !ctx.save.spiritFallsCleared) {
     ctx.showBanner('Tìm mốc đường ở Thác Linh Thủy trước.');
     return false;
   }
-  if (!ctx.dev.isDevMode && (regionId==='noxus_bastion'||regionId==='shurima_ruins') && !ctx.save.borderSkirmishCleared) {
+  if (!ctx.dev.isDevMode && !ctx.save.legacyRouteAccess && (regionId==='noxus_bastion'||regionId==='shurima_ruins') && !ctx.save.borderSkirmishCleared) {
     ctx.showBanner('Gặp Irelia và hoàn thành phòng tuyến Cổng Biên Ionia.');
     return false;
   }
-  if (!ctx.dev.isDevMode && regionId === 'ionia_forest' && !ctx.save.firstPotionGranted) {
+  if (!ctx.dev.isDevMode && !ctx.save.legacyRouteAccess && regionId === 'ionia_forest' && !ctx.save.firstPotionGranted) {
     ctx.showBanner('Hãy gặp Karma ở Làng Cổ Ionia trước khi vào Rừng Linh Hồn.');
     return false;
   }
@@ -531,6 +528,18 @@ export function tryInteract(ctx: GameEngineContext): void {
   if (ctx.fallsClimb) return;
   if (recoverDeathGold(ctx) || pickUpBagDrop(ctx)) return;
   if (!getNpcCombatLockReason(ctx) && (tryRaceInteract(ctx)||tryShadowInteract(ctx))) return;
+  const valve=nearbyZaunValve(region.id,px,py);
+  if(valve){
+    if(ctx.dev.isDevMode){ctx.showBanner(valve.label+' · Chợ Đen Chìm');return;}
+    if(QUESTS[ctx.save.questIndex]?.id!==ZAUN_VENT_QUEST)return;
+    const active=cleanZaunValves(ctx.save.zaunValves);
+    if(active.includes(valve.id)){ctx.showBanner(valve.label+' đã đóng.');return;}
+    ctx.save.zaunValves=[...active,valve.id];ctx.save.questKills=ctx.save.zaunValves.length;
+    soundFX.playUiClick();
+    if(ctx.save.questKills===ZAUN_VALVES.length)completeCurrentQuest(ctx);
+    else ctx.showBanner(valve.label+' · '+ctx.save.questKills+'/3');
+    ctx.persistSave();ctx.emitHud();return;
+  }
   const node=nearbyPiltoverNode(region.id,px,py);
   if(node){
     if(ctx.dev.isDevMode){ctx.showBanner(node.label+' · Xưởng Hextech');return;}
@@ -693,6 +702,9 @@ export function getNearbyInteraction(
   if (ctx.fallsClimb) return {prompt:null,npcId:null};
   const secretPrompt=racePrompt(ctx)??shadowPrompt(ctx);
   if(secretPrompt&&!getNpcCombatLockReason(ctx))return {prompt:secretPrompt,npcId:null};
+  const valve=nearbyZaunValve(region.id,px,py);
+  if(valve&&(ctx.dev.isDevMode||QUESTS[ctx.save.questIndex]?.id===ZAUN_VENT_QUEST))
+    return {prompt:'[F] '+valve.label+(cleanZaunValves(ctx.save.zaunValves).includes(valve.id)?' · Đã đóng':' · Đóng van'),npcId:null};
   const node=nearbyPiltoverNode(region.id,px,py);
   if(node&&(ctx.dev.isDevMode||QUESTS[ctx.save.questIndex]?.id===PILTOVER_POWER_QUEST))
     return {prompt:'[F] '+node.label+(cleanPiltoverNodes(ctx.save.piltoverPowerNodes).includes(node.id)?' · Đã bật':' · Khởi động'),npcId:null};
@@ -745,6 +757,7 @@ export function grantExp(ctx: GameEngineContext, amount: number): void {
   while (ctx.save.exp >= ctx.save.expToNext) {
     ctx.save.exp -= ctx.save.expToNext;
     ctx.save.level += 1;
+    refreshLegacyUnlocks(ctx.save);
     ctx.save.expToNext = getExpToNext(ctx.save.level,Boolean(ctx.save.campaignChampion));
     ctx.recalcPlayerStats();
     soundFX.playLevelUp();
@@ -755,12 +768,12 @@ export function grantExp(ctx: GameEngineContext, amount: number): void {
 
 export function completeCurrentQuest(ctx: GameEngineContext): void {
   const q = QUESTS[ctx.save.questIndex];
-  if (!q) return;
+  if (!q || isMainQuestDone(ctx.save,ctx.save.questIndex)) return;
 
   const isRavineQuest = q.id === 'q_tutorial_wasteland';
   if (!isRavineQuest || !ctx.save.ravineQuestRewardClaimed) {
     ctx.save.gold += q.rewardGold;
-    grantExp(ctx, q.rewardExp * (REGION_EXP_MULTIPLIER[ctx.save.currentRegion] ?? 1));
+    grantExp(ctx,getCampaignQuestExperience(q,ctx.save.currentRegion));
     if (isRavineQuest) ctx.save.ravineQuestRewardClaimed = true;
   }
 
@@ -773,8 +786,8 @@ export function completeCurrentQuest(ctx: GameEngineContext): void {
     ctx.save.borderQuestAccepted=true;
   }
   recordQuestCompletion(ctx.save, q.id);
-  ctx.save.questIndex += 1;
-  ctx.save.questKills = 0;
+  if(ctx.save.legacyRouteAccess){delete ctx.save.legacyQuestProgress?.[q.id];refreshLegacyUnlocks(ctx.save);selectLegacyQuestForRegion(ctx.save,ctx.save.currentRegion,false);}
+  else {ctx.save.questIndex += 1;ctx.save.questKills = 0;}
   recordQuestAcceptance(ctx.save);
   soundFX.playLevelUp();
 

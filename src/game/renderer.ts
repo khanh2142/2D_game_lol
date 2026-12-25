@@ -1,3 +1,8 @@
+import {drawBilgewaterMechanics} from './campaign/bilgewaterRenderer';
+import {drawShadowIslesMechanics} from './campaign/shadowIslesRenderer';
+import {drawVoidMechanics} from './campaign/voidRenderer';
+import {drawFreljordMechanics} from './campaign/freljordRenderer';
+import {drawZaunMechanics} from './campaign/zaunRenderer';
 import {drawIxtalBrushes} from './campaign/ixtalBrush';
 import {drawIxtalVines} from './campaign/ixtalVines';
 import {drawPiltoverLift,drawPiltoverPower} from './campaign/piltoverRenderer';
@@ -156,6 +161,7 @@ export interface RenderWorldState {
   ixtalVineId?:string;
   ixtalBrushHidden?:boolean;
   piltoverPowerNodes?:string[];
+  zaunValves?:string[];
   piltoverLiftY?:number;
   shadowQuest?:{shadowClues?:string[];shadowQuestGuided?:boolean;shadowQuestCompleted?:boolean};
   shadowEncounter?:ShadowEncounter;
@@ -290,6 +296,11 @@ export function renderGameWorld(
   if(region.id.startsWith('ixtal_'))drawIxtalVines(ctx,region.id,world.player,world.ixtalVineId,time);
   if(region.id==='piltover_academy')drawPiltoverLift(ctx,world.piltoverLiftY,time);
   if(region.id==='piltover_hextech')drawPiltoverPower(ctx,world.piltoverPowerNodes,time);
+  if(region.id.startsWith('zaun_'))drawZaunMechanics(ctx,region.id,time,world.zaunValves);
+  if(region.id.startsWith('bilgewater_'))drawBilgewaterMechanics(ctx,region.id,time);
+  if(region.id.startsWith('isles_'))drawShadowIslesMechanics(ctx,region.id,time);
+  if(region.id.startsWith('void_'))drawVoidMechanics(ctx,region.id,time);
+  if(region.id.startsWith('freljord_'))drawFreljordMechanics(ctx,region.id,time);
   if(region.id==="ionia_village"&&world.raceGate)drawRaceGate(ctx,time);
   if(region.id===RACE_REGION)drawRaceTrack(ctx);
   if(world.shadowQuest)drawShadowQuestWorld(ctx,region.id,world.shadowQuest,time,world.shadowEncounter);

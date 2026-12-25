@@ -13,7 +13,7 @@ export type CombatSkill = 'Q' | 'W' | 'E' | 'R';
 export type AttackAnimKind = 'basic' | 'q1' | 'q2' | 'q3' | 'eq' | 'w' | 'e' | 'r';
 export type DevUnitKind = ChampionKind | EnemyKind;
 
-export type RegionId = 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'noxus_bastion' | 'shurima_ruins' | 'targon_rakkor' | 'targon_solari' | 'targon_lunari' | 'targon_summit' | 'ixtal_mistwood' | 'ixtal_elemental_valley' | 'ixtal_axiom_ruins' | 'ixtal_ixaocan' | 'piltover_harbor' | 'piltover_academy' | 'piltover_hextech' | 'piltover_council' | 'shadow_order_ruins' | 'ionia_kennen_race';
+export type RegionId = 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'noxus_bastion' | 'shurima_ruins' | 'targon_rakkor' | 'targon_solari' | 'targon_lunari' | 'targon_summit' | 'ixtal_mistwood' | 'ixtal_elemental_valley' | 'ixtal_axiom_ruins' | 'ixtal_ixaocan' | 'piltover_harbor' | 'piltover_academy' | 'piltover_hextech' | 'piltover_council' | 'zaun_sump' | 'zaun_industrial' | 'zaun_market' | 'zaun_chemtech' | 'bilgewater_harbor' | 'bilgewater_alley' | 'bilgewater_wreck' | 'bilgewater_strait' | 'isles_shore' | 'isles_forest' | 'isles_helia' | 'isles_sanctum' | 'void_icathia' | 'void_chitin' | 'void_abyss' | 'void_rift' | 'demacia_fields' | 'demacia_petricite' | 'demacia_silver' | 'demacia_capital' | 'freljord_tundra' | 'freljord_pass' | 'freljord_ice' | 'freljord_fortress' | 'shadow_order_ruins' | 'ionia_kennen_race';
 
 export type EnemyKind =
   | 'yasuo_bot'
@@ -44,7 +44,7 @@ export type EnemyKind =
   | 'targon_moon_wisp'
   | 'targon_star_construct'
   | 'boss_targon_guardian'
-  | 'ixtal_mist_stalker' | 'ixtal_earth_guard' | 'ixtal_water_weaver' | 'ixtal_axiom_sentinel' | 'boss_ixtal_axiarch' | 'piltover_patrol_warden' | 'piltover_assembly_bot' | 'piltover_evolution_turret' | 'piltover_plaza_guardian' | 'boss_hextech_drake';
+  | 'ixtal_mist_stalker' | 'ixtal_earth_guard' | 'ixtal_water_weaver' | 'ixtal_axiom_sentinel' | 'boss_ixtal_axiarch' | 'piltover_patrol_warden' | 'piltover_assembly_bot' | 'piltover_evolution_turret' | 'piltover_plaza_guardian' | 'boss_hextech_drake' | 'zaun_sumpworker' | 'zaun_sump_dredger' | 'zaun_chempunk' | 'zaun_experimenter' | 'boss_chemtech_drake' | 'bilgewater_jagged_butcher' | 'bilgewater_powder_monkey' | 'bilgewater_fortune_croaker' | 'bilgewater_jaull_hunter' | 'boss_bilgewater_nautilus' | 'isles_mistwraith' | 'isles_wraithcaller' | 'isles_phantom_prankster' | 'isles_undying' | 'boss_isles_hecarim' | 'void_voidling' | 'void_xersai_hatchling' | 'void_blaster' | 'void_dunebreaker' | 'boss_void_belveth' | 'demacia_vanguard' | 'demacia_mageseeker' | 'demacia_silverwing' | 'demacia_laurent' | 'boss_demacia_galio' | 'freljord_rimefang_wolf' | 'freljord_icevale_archer' | 'freljord_frostguard_thrall' | 'freljord_draklorn_inquisitor' | 'boss_freljord_lissandra';
 
 export interface Platform {
   x: number;
@@ -151,9 +151,14 @@ export interface PlayerSaveData {
   borderSkirmishCleared?: boolean;
   borderWaveKills?: number[];
   campaignRouteVersion?: 2 | 3;
+  worldRouteVersion?: 1;
+  legacyRouteAccess?: boolean;
+  legacyMainQuestDone?: string[];
+  legacyQuestProgress?: Record<string,number>;
   targonSigils?: string[];
   ixtalAxiomStep?: number;
   piltoverPowerNodes?: string[];
+  zaunValves?: string[];
   metChampions?: TrialChampion[];
   bagDrops?: BagGroundDrop[];
   ioniaGearStored?: Partial<Record<IoniaGear, boolean | number>>;
@@ -485,6 +490,8 @@ export interface HudSnapshot {
   questIndex: number;
   /** IDs in chronological completion order (oldest first). */
   questCompletionOrder?: string[];
+  legacyRouteAccess?: boolean;
+  legacyMainQuestDone?: string[];
   questAcceptedIds?: string[];
   starterQuestCompletedIds?: string[];
   shadowClues?: string[];

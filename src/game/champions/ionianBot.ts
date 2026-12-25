@@ -1,3 +1,4 @@
+import {getEquippedCritChanceBonus} from '../systems/ioniaGear';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import { karmaHandOrigin, karmaProjectileFlight } from '../systems/karmaProjectileOrigin';
 import {botMoveSpeed} from '../systems/devBotGear';
@@ -23,7 +24,7 @@ import type { ChampionBotState } from '../championBot';
 import { REGIONS, ENEMY_TEMPLATES, IRELIA_BOT_BASIC_CAST_REACH, IRELIA_BOT_BASIC_HIT_REACH, getChampionBasicAttackTime } from '../worldData';
 import type { EnemyEntity } from '../types';
 import type { GameEngineContext } from '../systems/context';
-import { damageDevBotPlayer, pushDevLog, spawnBurst, spawnFloatingText } from '../systems/combat';
+import { CRITICAL_DAMAGE_MULTIPLIER, damageDevBotPlayer, pushDevLog, spawnBurst, spawnFloatingText } from '../systems/combat';
 import { getWalkableSpanAt, canStepInDirection } from '../systems/terrainAwareness';
 import { getEnemyOffense } from '../systems/encounterBalance';
 import { RANGED_BASIC_TURN_RATE,KARMA_BOT_BASIC_BOLT_SPEED,KARMA_BOT_BASIC_BOLT_LIFETIME } from '../systems/rangedBasicTarget';
@@ -312,7 +313,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         : champ === 'shen' ? move === 'q' || move === 'e' : true)) e.botEngaged = true;
       const cooldowns = getAllyChampionCooldowns(champ, bot.level);
       const mantra = champ === 'karma' && v.karmaMantra && (move === 'q' || move === 'w' || move === 'e');
-      if (move === 'basic') cd.basic = getChampionBasicAttackTime(champ,bot.level,champ==='irelia'?ireliaPassiveAttackSpeedMultiplier(v.ireliaPassiveStacks):champ==='shen'?shenQSpeed(v):1);
+      if (move === 'basic') cd.basic = getChampionBasicAttackTime(champ,bot.level,champ==='irelia'?ireliaPassiveAttackSpeedMultiplier(v.ireliaPassiveStacks):champ==='shen'?shenQSpeed(v):1,bot.devGear?.gear);
       else if (!(champ === 'irelia' && (move === 'w' || move === 'e'))) cd[move] =
         champ==='shen'&&move==='r'?shenRCooldown(shenAllies.length===0):cooldowns[move.toUpperCase() as 'Q' | 'W' | 'E' | 'R'];
       brain.cast = { move, spent: false, facing, mantra };
@@ -377,12 +378,14 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
   }
 
   function resolve(move: Move, dir: 1 | -1, mantra: boolean) {
+    const extraCrit=getEquippedCritChanceBonus(bot.devGear?.gear);
     const ap = getEnemyOffense(e, 'magic');
     const attack = e.atk + (champ === 'irelia' ? ireliaPassiveAttackBonus(v.ireliaPassiveStacks) : 0);
     const castToken = champ === 'irelia' ? newIreliaPassiveCast() : undefined;
     const hit = (power: number, magic = false, range = 105, height = 65, omnidirectional = false) => {
+      const critical=move==='basic'&&extraCrit>0&&Math.random()<extraCrit;
       const dealt = y <= height && x <= range && (omnidirectional || dx * dir >= -p.w / 2)
-        ? damageDevBotPlayer(ctx,e, (magic ? ap : attack) * power, move === 'basic' ? 'basic' : 'skill', e.name + ' · ' + move.toUpperCase(), 'normal', magic ? 'magic' : 'physical', false, false,
+        ? damageDevBotPlayer(ctx,e, (magic ? ap : attack) * power * (critical?CRITICAL_DAMAGE_MULTIPLIER:1), move === 'basic' ? 'basic' : 'skill', e.name + ' · ' + move.toUpperCase(), 'normal', magic ? 'magic' : critical?'crit':'physical', critical, false,
           { champion: champ, impact: move === 'basic'
             ? (champ === 'shen' && v.shenEmpowerStacks > 0 ? 'empoweredBasicHit' : 'basicHit')
             : ionianImpactCue(move.toUpperCase(), false) as IonianImpactCue }) : null;

@@ -140,5 +140,5 @@ export function tryBasicAttackZed(ctx: GameEngineContext, directional = false): 
     damageEnemy(ctx, target, attack*ZED_BASIC_AD_RATIO, false, false, 'Đòn đánh Zed', 'basic', 'physical', dead=>handleEnemyDeath(ctx,dead),false,
       bonus>0?{mixedBasicMagic:{damage:bonus,onResolved:()=>zed.passiveCooldowns.set(target.uid,10)}}:undefined);
   }
-  p.basicAttackCooldown=getChampionBasicAttackTime('zed',ctx.save.level);p.attackAnimTimer=.26;p.attackAnimKind='basic';
+  p.basicAttackCooldown=getChampionBasicAttackTime('zed',ctx.save.level,1,ctx.save.ioniaGear);p.attackAnimTimer=.26;p.attackAnimKind='basic';
 }

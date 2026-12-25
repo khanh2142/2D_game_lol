@@ -9,7 +9,7 @@ import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
 import {updateRespawns} from '../src/game/systems/enemies';
 import {getExpToNext} from '../src/game/systems/experienceCurve';
 
-test('Targon campaign continues after Azir, locks forward portals, saves distinct seals and opens Ixtal after the guardian',()=>{
+test('Targon campaign continues after Lissandra, locks forward portals, saves distinct seals and concludes at Aurelion Sol',()=>{
  const w=globalThis.window,img=globalThis.Image,muted=soundFX.isMuted(),noop=()=>{};
  Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop},Image:class{}});
  soundFX.setMuted(true);
@@ -17,9 +17,9 @@ test('Targon campaign continues after Azir, locks forward portals, saves distinc
   const engine:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,
    {onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
   engine.startNewGame();const s=engine.state;
-  s.save.level=31;s.save.expToNext=getExpToNext(31);s.save.questIndex=8;s.save.questKills=0;s.save.borderSkirmishCleared=true;
-  engine.loadRegion('shurima_ruins');
-  const azir=s.enemies.find((e:any)=>e.kind==='boss_azir');
+  s.save.level=249;s.save.expToNext=getExpToNext(249);s.save.questIndex=40;s.save.questKills=0;s.save.borderSkirmishCleared=true;
+  engine.loadRegion('freljord_fortress');
+  const azir=s.enemies.find((e:any)=>e.kind==='boss_freljord_lissandra');
   const enter=(region:string)=>{const portal=REGIONS[s.save.currentRegion as keyof typeof REGIONS].portals.find(p=>p.targetRegion===region)!;
     s.player.x=portal.x-s.player.w/2;s.player.y=portal.y-s.player.h;
     engine.triggerSkillFromUi('INTERACT');};
@@ -30,9 +30,9 @@ test('Targon campaign continues after Azir, locks forward portals, saves distinc
     }
     assert.ok(s.save.level>=REGION_MIN_LEVEL[next],next);
   };
-  enter('targon_rakkor');assert.equal(s.save.currentRegion,'shurima_ruins');
+  enter('targon_rakkor');assert.equal(s.save.currentRegion,'freljord_fortress');
   for(const e of s.enemies.filter((e:any)=>!e.dead&&!e.isBoss))handleEnemyDeath(s,e);
-  handleEnemyDeath(s,azir);assert.equal(s.save.questIndex,9);assert.equal(s.gameState,'PLAYING');
+  handleEnemyDeath(s,azir);assert.equal(s.save.questIndex,41);assert.equal(s.gameState,'PLAYING');
   assert.ok(s.save.unlockedRegions.includes('targon_rakkor'));
   farmTo('targon_rakkor');enter('targon_rakkor');assert.equal(s.save.currentRegion,'targon_rakkor');
   for(const [region,next,kind] of [['targon_rakkor','targon_solari','targon_bolor'],['targon_solari','targon_lunari','targon_solar_guard']] as const){
@@ -41,16 +41,16 @@ test('Targon campaign continues after Azir, locks forward portals, saves distinc
    for(const e of s.enemies.filter((e:any)=>!e.dead))handleEnemyDeath(s,e);
    farmTo(next);assert.equal(getPortalLockReason(s,portal),undefined);enter(next);assert.equal(s.save.currentRegion,next);
   }
-  assert.equal(s.save.questIndex,11);
+  assert.equal(s.save.questIndex,43);
   const activate=(i:number)=>{const seal=TARGON_SIGILS[i];s.player.x=seal.x-s.player.w/2;s.player.y=seal.y-s.player.h;engine.triggerSkillFromUi('INTERACT');};
   s.dev.isDevMode=true;activate(1);assert.equal(s.save.questKills,0);s.dev.isDevMode=false;
   activate(1);activate(1);assert.equal(s.save.questKills,1);
   engine.loadRegion('targon_solari');engine.loadRegion('targon_lunari');assert.equal(s.save.questKills,1);
   for(const e of s.enemies.filter((e:any)=>!e.dead))handleEnemyDeath(s,e);
-  activate(2);activate(0);assert.equal(s.save.questIndex,12);assert.equal(s.save.targonSigils.length,3);
+  activate(2);activate(0);assert.equal(s.save.questIndex,44);assert.equal(s.save.targonSigils.length,3);
   farmTo('targon_summit');enter('targon_summit');assert.equal(s.save.currentRegion,'targon_summit');
   const boss=s.enemies.find((e:any)=>e.kind==='boss_targon_guardian');
-  handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,13);assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes('ixtal_mistwood'));
+  handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,QUESTS.length);assert.equal(s.gameState,'VICTORY');
   const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
   engine.loadRegion('targon_summit');assert.ok(!s.enemies.some((e:any)=>e.kind==='boss_targon_guardian'));
  } finally {soundFX.setMuted(muted);Object.assign(globalThis,{window:w,Image:img});}
@@ -67,10 +67,10 @@ test('Targon gates, platform supports and legacy Azir save migration',()=>{
  const storage=globalThis.localStorage, data=new Map<string,string>();
  Object.assign(globalThis,{localStorage:{getItem:(key:string)=>data.get(key)??null,setItem:(key:string,val:string)=>data.set(key,val),removeItem:(key:string)=>data.delete(key)}});
  try{
-  const base=createInitialSave();base.level=22;base.expToNext=getExpToNext(22);
+  const base=createInitialSave();delete base.worldRouteVersion;base.level=22;base.expToNext=getExpToNext(22);
   base.questIndex=9;base.bossesDefeated=['boss_azir'];base.unlockedRegions=['ionia_village','shurima_ruins'];base.currentRegion='shurima_ruins';base.borderSkirmishCleared=true;
   writeSaveData(base);const saved=loadSaveData()!;
-  assert.equal(saved.questIndex,9);assert.ok(saved.unlockedRegions.includes('targon_rakkor'));
+  assert.equal(saved.level,22);assert.ok(saved.bossesDefeated.includes('boss_azir'));assert.ok(!saved.unlockedRegions.includes('targon_rakkor'));
   assert.equal(saved.gold,base.gold);
   base.questIndex=8;base.bossesDefeated=[];writeSaveData(base);assert.ok(!loadSaveData()!.unlockedRegions.includes('targon_rakkor'));
  }finally{Object.assign(globalThis,{localStorage:storage});}

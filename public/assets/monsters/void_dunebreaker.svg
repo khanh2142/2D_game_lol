@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="385" height="250" viewBox="0 0 385 250"><title>Xer'Sai Dunebreaker (original fan-game vector sprite)</title><defs>
+    <linearGradient id="shell" x2=".5" y2="1"><stop stop-color="#d5a2eb"/><stop offset=".22" stop-color="#8d5dad"/><stop offset=".63" stop-color="#4b386c"/><stop offset="1" stop-color="#211c38"/></linearGradient>
+    <linearGradient id="armor" x2=".9" y2="1"><stop stop-color="#bca7dc"/><stop offset=".3" stop-color="#6b5795"/><stop offset="1" stop-color="#2b264d"/></linearGradient>
+    <linearGradient id="chitin" x2="1" y2=".8"><stop stop-color="#f4c4e9"/><stop offset=".22" stop-color="#b083ba"/><stop offset=".7" stop-color="#5a375d"/><stop offset="1" stop-color="#301f46"/></linearGradient>
+    <linearGradient id="blade" x2=".35" y2="1"><stop stop-color="#f9e4fd"/><stop offset=".3" stop-color="#dfa3f9"/><stop offset=".56" stop-color="#9768d0"/><stop offset="1" stop-color="#42335e"/></linearGradient>
+    <radialGradient id="eye"><stop stop-color="#fff8ff"/><stop offset=".32" stop-color="#f8bcff"/><stop offset=".62" stop-color="#c87cff"/><stop offset="1" stop-color="#7751ba"/></radialGradient>
+    <radialGradient id="glow"><stop stop-color="#ffaaff" stop-opacity=".8"/><stop offset="1" stop-color="#aa75ef" stop-opacity="0"/></radialGradient>
+    </defs><g stroke="#241b35" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M147 161L91 176L49 224L18 230L29 204L76 153L127 127Z" fill="url(#armor)"/>
+<path d="M220 150L267 184L295 225L257 234L236 218L206 191L188 171Z" fill="url(#shell)"/>
+<path d="M102 163Q56 172 19 141L1 95L60 115L103 90L128 109Z" fill="url(#shell)"/>
+<path d="M19 95L0 55L56 88L72 118L41 114Z" fill="url(#blade)"/>
+<path d="M76 155Q60 101 114 68L196 49L246 82L280 124L263 183L204 204L125 195Z" fill="url(#chitin)"/>
+<path d="M95 100L123 25L152 76L177 9L205 72L237 28L239 96L183 114L127 116Z" fill="url(#armor)"/>
+<path d="M124 27L131 79L147 92M177 11L184 77L205 95M238 30L227 83L236 103" fill="none" stroke="#e6b8ef" stroke-width="4"/>
+<path d="M255 115L298 89L339 107L359 145L339 164L380 182L349 199L313 186L266 175Z" fill="url(#armor)"/>
+<path d="M313 167L342 163L328 175L364 183L346 189L316 181Z" fill="#140f23"/>
+<path d="M325 167L329 179L336 165M340 179L350 188L350 180M318 176L320 189L326 178" fill="#f9daed"/>
+<path d="M281 120L308 104L329 117L310 135L286 133Z" fill="url(#eye)" stroke="#ffd4ff" stroke-width="2"/>
+<path d="M263 110L292 91L324 100L340 114" fill="none" stroke="#e8b3ed" stroke-width="4"/>
+<path d="M131 182L111 218L129 239L88 244L67 215L100 161Z" fill="url(#shell)"/>
+<path d="M263 171L270 205L333 216L351 239L315 245L258 227L229 185Z" fill="url(#blade)"/>
+<path d="M261 200L304 209L321 225L274 220Z" fill="#7653a0"/>
+<path d="M120 126L140 147L163 123M159 148L179 169L205 143M205 168L224 182L242 165" stroke="#e9a9fb" stroke-width="3" fill="none" opacity=".75"/>
+<path d="M156 85L151 116M192 81L185 139M223 101L214 128" stroke="#c97beb" stroke-width="2" opacity=".8"/>
+</g></svg>

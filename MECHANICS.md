@@ -17,7 +17,7 @@
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Sát thương chí mạng"> | Hệ số chí mạng | 130% | — | Đòn hợp lệ gây 1,3 lần sát thương gốc. |
 | <img src="public/assets/stat-icons/lifesteal.png" width="28" alt="Hút máu toàn phần"> | Hút máu toàn phần | 0% | — | Tăng từ trang bị; quy tắc ở mục 3. |
 | <img src="public/assets/stat-icons/level.svg" width="28" alt="Cấp độ"> | EXP cần lên cấp đầu | 90 | Theo công thức | Cấp 1–10 giữ đường cong gốc (100, ngưỡng sau = làm tròn(ngưỡng gốc trước × 1,38 + 40)); từ cấp 11 ngưỡng gốc = 3.624 × (cấp/10)². Yasuo ban đầu dùng 90%, sau lần dùng thẻ đầu tiên luôn dùng 100% kể cả đổi lại Yasuo, làm tròn một lần. |
-| EXP quái thường | Nhân EXP gốc theo vùng, sau đó giảm thêm | — | Tân thủ và phòng tuyến một lần giữ nguyên; quái farm Rừng/Đền/Thác Ionia ×0,50, Noxus/Shurima/Targon ×0,35, Ixtal/Piltover ×0,20 so với hệ số cũ. Không giảm EXP boss/nhiệm vụ. |
+| EXP quái thường | Nhân EXP gốc theo vùng, sau đó giảm thêm | — | Tân thủ và phòng tuyến một lần giữ nguyên; Rừng/Đền/Thác Ionia ×0,50, Noxus ×0,35. Từ Piltover, quái thường nhận 10–16% ngưỡng EXP cấp cổng cố định (không scale theo player). Boss và quest trả thưởng một lần theo ngưỡng riêng; xem campaign.md. |
 
 Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nhân vật, nội tại, hiệu ứng trong trận hoặc trang bị. Giá trị tăng theo cấp tính từ cấp 1: `giá trị cấp 1 + (cấp − 1) × tăng trưởng`.
 
@@ -67,7 +67,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Giá bình theo bậc | HP: 35 + 10 × bậc HP; MP: 40 + 10 × bậc MP. Bậc gốc 0, tối đa 12; giá mua tối đa HP 155&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">, MP 160&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. |
 | Mua vật phẩm | Đủ vàng, cấp yêu cầu và đứng cạnh cửa hàng hợp lệ; điều kiện cụ thể theo danh mục. |
 | Bán vật phẩm | Giá bằng `floor(giá thực trả lúc mua / 3)`, tính theo từng đơn vị; chỉ bán vật phẩm đã mua và còn sở hữu. |
-| Trang bị | Tối đa 6 ô mang trên người: 5 ô linh hoạt cho mọi loại trang bị không phải Giày, 1 ô Giày riêng. Giới hạn nhóm vẫn áp dụng. Chỉ cộng chỉ số/hiệu ứng khi đang đeo; tháo thì mất hiệu quả. Trang bị chỉ số thuần không kích hoạt nội tại hoặc bộ đếm hồi chiêu. Nhóm Starter dùng chung 1 ô. Ô Giày riêng chỉ đeo 1 đôi; đổi món cùng ô tự trả món cũ vào ba lô. Tốc chạy cộng từ giày không tăng tốc lướt; riêng giày có hiệu ứng nhảy tăng độ cao theo chỉ số. Nhóm T2 hiệu ứng dùng chung 1 ô, độc lập với Starter và Giày. Sách Cũ, Sách Quỷ, Giáp Lụa, Áo Vải, Giáp Lưới và Áo Choàng Bạc là trang bị chỉ số tự do: mỗi bản chiếm 1 ô thường, mỗi bản cộng chỉ số riêng. Mua/ghép khi hết ô sẽ lưu vào ba lô. |
+| Trang bị | Tối đa 6 ô mang trên người: 5 ô linh hoạt cho mọi loại trang bị không phải Giày, 1 ô Giày riêng. Giới hạn nhóm vẫn áp dụng. Chỉ cộng chỉ số/hiệu ứng khi đang đeo; tháo thì mất hiệu quả. Trang bị chỉ số thuần không kích hoạt nội tại hoặc bộ đếm hồi chiêu. Nhóm Starter dùng chung 1 ô. Ô Giày riêng chỉ đeo 1 đôi; đổi món cùng ô tự trả món cũ vào ba lô. Tốc chạy cộng từ giày không tăng tốc lướt; riêng giày có hiệu ứng nhảy tăng độ cao theo chỉ số. Nhóm T2 hiệu ứng dùng chung 1 ô, độc lập với Starter và Giày. Sách Cũ, Sách Quỷ, Giáp Lụa, Áo Vải, Giáp Lưới, Áo Choàng Bạc, Kiếm Dài, Dao Găm, Áo Choàng Tím, Song Kiếm và Rìu Nhanh Nhẹn là trang bị chỉ số tự do: mỗi bản chiếm 1 ô thường, mỗi bản cộng chỉ số riêng. Mua/ghép khi hết ô sẽ lưu vào ba lô. Rìu Nhanh Nhẹn cộng +20 Công kích và +20% tốc đánh mỗi món. Song Kiếm cộng +15% tốc đánh, +15 điểm phần trăm chí mạng và +4% tốc chạy mỗi món. Áo Choàng Tím cộng 15 điểm phần trăm chí mạng mỗi món, giới hạn 100%. Dao Găm cộng +10% tốc độ đánh mỗi món; Cung Gỗ cộng +15% tốc độ đánh và nội tại Nhói Đau (+15 sát thương vật lý trước giáp cho mỗi đòn đánh thường, không chí mạng và không áp dụng cho kỹ năng). % tốc đánh từ trang bị cộng tính, nhân với hệ số tốc đánh nội tại và giới hạn 2,5 đòn/giây; không sửa hồi chiêu kỹ năng. |
 | Nâng cấp giày | Dùng Giày thường đang đeo hoặc trong ba lô và 1.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> tại Hayun; mua thẳng 1.400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> nếu chưa có Giày thường. Lv10; giá bán 466&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. Chỉ một đôi có hiệu lực. |
 | Điểm hồi kỹ năng và kháng hiệu ứng | Điểm hồi kỹ năng áp dụng Q/W/E/R, không áp dụng đòn đánh/bình/nội tại. Kháng hiệu ứng rút ngắn thời gian choáng, trói, làm chậm và khiêu khích, không giảm hất tung hoặc cường độ làm chậm. |
 | Hiệu ứng giày khi hạ địch | Buff tạm thời không cộng dồn, làm mới thời gian; loại mạnh hơn giữ ưu tiên trong thời gian buff. Không kích hoạt từ bù nhìn; gỡ, đổi hoặc chết xóa buff. Sát thương kỹ năng tăng trước giảm thiểu, không nhân thêm sát thương lặp lại từ sát thương đã ghi. |
@@ -90,7 +90,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Sàn một chiều | Nhảy xuyên từ dưới lên; có thể chủ động rơi xuống. |
 | Tương tác trụ theo thứ tự | Trụ có trạng thái chưa sáng/đã sáng. Đúng thứ tự cộng 1; sai reset chuỗi; trụ đã sáng không đếm lại. Tiến độ lưu giữa các lần vào map. |
 | Địa hình rắn | Lướt thường không xuyên. Kỹ năng lướt có mục tiêu được phép xuyên nếu thiết kế kỹ năng cho phép và có điểm đáp hợp lệ; cổng nhiệm vụ khóa và biên map vẫn chặn. Đi bộ và tự áp sát chặn tại cạnh bậc rắn trước khi xuyên hitbox. Chỉ rơi xuyên qua bệ một chiều; có cơ chế cứu khỏi địa hình nếu tọa độ bất hợp lệ. |
-| Dịch chuyển Campaign | Cổng mở khi đủ nhiệm vụ/cấp; bản đồ chỉ cho tele đến map đã ghé lần đầu. Dev không bị khóa này; save cũ giữ các map đã có dấu vết khám phá. |
+| Dịch chuyển Campaign | Người mới mở cổng khi đủ nhiệm vụ/cấp theo tuyến 12 vùng. Người chơi trước v0.5.0 mở map theo level, giữ thành tích; bản đồ chỉ tele đến map đã ghé lần đầu. Dev mở tự do. |
 | Dây leo và thang nâng | Nhấn tương tác khi đứng ở đầu tuyến; di chuyển có hoạt ảnh **1,35s / 1,75s**, hai chiều, không tiêu kỹ năng hoặc tài nguyên. Không miễn sát thương; khống chế có thể làm gián đoạn. |
 | Bụi rậm | Đứng trong vùng bụi: ẩn khỏi quái thường ở ngoài; quái cùng bụi/boss vẫn thấy. Đánh hay trúng mục tiêu làm lộ **1,5s**, không vô hiệu đạn đã tung hoặc sát thương. Chưa có mắt/ward. |
 | Khiêu khích | Mục tiêu còn khả năng di chuyển sẽ tìm đường tới người gây hiệu ứng và đánh thường khi vào tầm. Có thể nhảy bậc, không xuyên sàn; khống chế cứng vẫn vô hiệu hóa di chuyển. Quái bất động không thể tự di chuyển. |
@@ -104,9 +104,9 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 
 | Cơ chế | Quy tắc |
 | :--- | :--- |
-| EXP | Tích EXP để tăng cấp; ngưỡng bậc hai sau Lv10 theo mục 1; EXP thưởng quái và quest chính tăng theo vùng để đạt cổng bằng lượt dọn map. Quest phụ giữ thưởng cố định. Save cũ giữ tỷ lệ EXP cấp hiện tại, nếu thiếu cấp vào vùng đã mở thì bù đúng cổng một lần. |
+| EXP | Tích EXP để tăng cấp; ngưỡng bậc hai sau Lv10 theo mục 1; EXP thưởng quái và quest chính tăng theo vùng để đạt cổng bằng lượt dọn map. Quest phụ giữ thưởng cố định. Save cũ giữ level, EXP và đồ, không bù level tự động; mở các map đủ cấp và giữ ID nhiệm vụ, boss đã hạ. |
 | Cấp quái | Quái thường cố định theo từng map, map chiến đấu trong cùng vùng +4 cấp, sang vùng đất khác +12 (mốc tân thủ ngoại lệ), không scale theo cấp player; boss có cấp gốc và tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4, chốt khi spawn. |
-| Áp lực quái thường | Đèo hướng dẫn giữ nguyên. Từ Cầu Gió đến Đỉnh Targon, HP tăng 3–15%, AD/AP tăng 20–120% theo vùng (Noxus +90%, Shurima +100%, Targon +105–120%). Đòn đánh/quả đạn gây sát thương đáng kể ngay cả có trang bị phòng thủ; cộng cố định 48 HP/cấp mở rộng (tinh anh 45 HP) và 5 AD/AP/cấp trước hệ số vùng. Không tăng giáp/kháng phép hoặc tốc đánh quái. |
+| Áp lực quái thường | Đèo hướng dẫn giữ nguyên. Cầu Gió đến Noxus giữ nguyên; từ Piltover tăng dần HP và hệ số công theo cấp vùng, tới Targon hệ số HP khoảng 1,35 và AD/AP 3,70–3,82. Đòn đánh/quả đạn gây sát thương đáng kể ngay cả có trang bị phòng thủ; cộng cố định 48 HP/cấp mở rộng (tinh anh 45 HP) và 5 AD/AP/cấp trước hệ số vùng. Không tăng giáp/kháng phép hoặc tốc đánh quái. |
 | Biến đổi champion | Sau thắng Atakhan nhận tối đa 1 thẻ duy nhất, đổi vĩnh viễn sang champion khác đang chơi được. Không mua, bán, thả, không hoàn lại thẻ; giữ tiến độ sau hồi sinh, đổi map và tải save. |
 | Tiến độ nhiệm vụ | Chỉ hiển thị nhiệm vụ đã nhận; chia Chưa hoàn thành / Đã hoàn thành. Nhiệm vụ đang cần làm ở trên; nhiệm vụ đã xong mới nhất ở trên. |
 | Nhiệm vụ phụ Starter | Chỉ nhận qua NPC; mua một món đủ điều kiện hoặc đã sở hữu khi gặp NPC; nhiệm vụ Doran chỉ cần 1 trong 3 món, giày riêng; thưởng vàng và EXP cố định đúng một lần; không bắt buộc tuyến chính, không tính Dev. |
@@ -153,7 +153,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Cơ chế | Quy tắc |
 | :--- | :--- |
 | Ấn Lunari | 3 ấn, tương tác F trong bán kính 90 px, thứ tự tùy ý. Mỗi ấn ghi nhận một lần; lưu khi đổi map/thoát game. Dev không tính tiến độ. |
-| Cổng Targon | Yêu cầu lượt nhiệm vụ chính trước và cấp tối thiểu 44/50/55/60; trở về map cũ không mất tiến độ. |
+| Cổng Targon | Người mới hoàn thành Freljord, cấp tối thiểu 237/241/245/249; trở về map cũ không mất tiến độ. |
 
 ### Vinh quang
 

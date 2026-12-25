@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="490" height="350" viewBox="0 0 490 350"><title>Bel'Veth (original fan-game vector sprite)</title><defs>
+    <linearGradient id="shell" x2=".5" y2="1"><stop stop-color="#d5a2eb"/><stop offset=".22" stop-color="#8d5dad"/><stop offset=".63" stop-color="#4b386c"/><stop offset="1" stop-color="#211c38"/></linearGradient>
+    <linearGradient id="armor" x2=".9" y2="1"><stop stop-color="#bca7dc"/><stop offset=".3" stop-color="#6b5795"/><stop offset="1" stop-color="#2b264d"/></linearGradient>
+    <linearGradient id="chitin" x2="1" y2=".8"><stop stop-color="#f4c4e9"/><stop offset=".22" stop-color="#b083ba"/><stop offset=".7" stop-color="#5a375d"/><stop offset="1" stop-color="#301f46"/></linearGradient>
+    <linearGradient id="blade" x2=".35" y2="1"><stop stop-color="#f9e4fd"/><stop offset=".3" stop-color="#dfa3f9"/><stop offset=".56" stop-color="#9768d0"/><stop offset="1" stop-color="#42335e"/></linearGradient>
+    <radialGradient id="eye"><stop stop-color="#fff8ff"/><stop offset=".32" stop-color="#f8bcff"/><stop offset=".62" stop-color="#c87cff"/><stop offset="1" stop-color="#7751ba"/></radialGradient>
+    <radialGradient id="glow"><stop stop-color="#ffaaff" stop-opacity=".8"/><stop offset="1" stop-color="#aa75ef" stop-opacity="0"/></radialGradient>
+    </defs><g stroke="#241b35" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<!-- broad manta fins with folded depth -->
+<path d="M192 162Q162 114 78 63L10 17L17 111L59 152L27 169L115 206L181 221Z" fill="url(#armor)" stroke-width="4"/>
+<path d="M279 162Q321 101 410 60L479 14L469 102L429 145L465 163L379 199L285 223Z" fill="url(#shell)" stroke-width="4"/>
+<path d="M187 161Q121 125 77 80L20 33L38 98L100 151L59 167L124 191Z" fill="url(#blade)" opacity=".78"/>
+<path d="M282 166Q353 129 410 80L467 28L448 94L385 151L433 163L369 191Z" fill="url(#blade)" opacity=".78"/>
+<path d="M199 175L119 167L72 114L31 43M123 185L55 167L137 176M283 176L369 166L413 114L456 42M371 183L435 164L350 176" fill="none" stroke="#fad1ec" stroke-width="4" opacity=".76"/>
+<!-- posterior tendrils -->
+<path d="M196 217Q162 252 160 300L126 335L174 321L209 276L225 219Z" fill="url(#chitin)"/>
+<path d="M278 217Q315 252 309 304L343 334L295 323L263 279L248 218Z" fill="url(#chitin)"/>
+<path d="M227 223L236 278L215 335L233 346L256 280L257 226Z" fill="url(#blade)"/>
+<!-- body/pectoral armor -->
+<path d="M174 151Q180 110 219 91L249 88L287 109Q318 141 314 185L283 225Q246 258 207 229L178 196Z" fill="url(#shell)"/>
+<path d="M196 134L219 153L205 177L220 208L238 219L258 206L272 177L259 152L282 133L295 181L278 212L237 241L198 212L183 175Z" fill="url(#armor)"/>
+<ellipse cx="239" cy="183" rx="47" ry="48" fill="url(#glow)" stroke="none"/>
+<path d="M226 152Q239 141 255 151L265 182L251 212L238 220L219 203L213 180Z" fill="#211331" stroke="#bc81de" stroke-width="4"/>
+<path d="M221 167L231 182L239 163L249 182L257 168L259 192L249 184L240 203L231 186L220 197Z" fill="#eca8f9" stroke="#f9d5ff" stroke-width="1"/>
+<!-- disguise silhouette and crown -->
+<path d="M211 105L209 76L220 57L248 52L263 67L269 105L250 124L232 126Z" fill="url(#chitin)"/>
+<path d="M213 78L197 32L216 51L224 20L237 47L252 8L266 43L284 26L270 70L261 78Z" fill="url(#blade)"/>
+<path d="M213 78Q220 58 245 62Q265 63 265 81L253 111L234 117L220 103Z" fill="#d6b2cf" stroke="#865384"/>
+<path d="M218 88L230 81L237 88L230 94ZM243 88L254 81L262 87L252 94Z" fill="url(#eye)" stroke="#634b86" stroke-width="1.5"/>
+<path d="M232 103L242 106L252 101" fill="none" stroke="#634567" stroke-width="2"/>
+<!-- razor wing tips and joint accents -->
+<path d="M171 183L128 219L94 234L124 230L150 217L173 221L200 204Z" fill="url(#blade)"/>
+<path d="M301 181L353 218L393 233L356 230L326 216L304 221L281 203Z" fill="url(#blade)"/>
+<path d="M197 154Q189 167 201 180M281 155Q292 169 277 182M183 204L199 218M296 203L281 218" stroke="#f1b3ed" fill="none" stroke-width="3" opacity=".85"/>
+</g></svg>

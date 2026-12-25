@@ -41,13 +41,16 @@ export const WORLD_MAP_POINTS: Record<Exclude<RegionId,"shadow_order_ruins"|"ion
   ionia_spirit_falls: { x: 66.4, y: 14.4 },
   ionia_border_gate: { x: 68.4, y: 31.3 },
   noxus_bastion: { x: 37.6, y: 28.8 },
-  shurima_ruins: { x: 45.6, y: 71.4 },
-  targon_rakkor: { x: 31.9, y: 74.1 },
-  targon_solari: { x: 32.8, y: 79.2 },
-  targon_lunari: { x: 34.5, y: 83.2 },
-  targon_summit: { x: 36.1, y: 87.1 },
-  ixtal_mistwood:{x:54.8,y:65.7},ixtal_elemental_valley:{x:57.5,y:69.5},ixtal_axiom_ruins:{x:55.7,y:73.8},ixtal_ixaocan:{x:58.0,y:78.1},
   piltover_harbor:{x:54.5,y:47.0},piltover_academy:{x:52.5,y:44.8},piltover_hextech:{x:50.5,y:42.5},piltover_council:{x:48.5,y:39.8},
+  zaun_sump:{x:48.3,y:46.5},zaun_industrial:{x:50.3,y:50.0},zaun_market:{x:49.0,y:53.5},zaun_chemtech:{x:48.0,y:57.0},
+  bilgewater_harbor:{x:63.1,y:58.0},bilgewater_alley:{x:64.6,y:60.2},bilgewater_wreck:{x:66.1,y:61.4},bilgewater_strait:{x:66.5,y:65.5},
+  isles_shore:{x:73.9,y:76.0},isles_forest:{x:75.0,y:79.0},isles_helia:{x:73.9,y:82.1},isles_sanctum:{x:71.8,y:82.7},
+  ixtal_mistwood:{x:54.8,y:65.7},ixtal_elemental_valley:{x:57.5,y:69.5},ixtal_axiom_ruins:{x:55.7,y:73.8},ixtal_ixaocan:{x:58.0,y:78.1},
+  void_icathia:{x:52.7,y:83.9},void_chitin:{x:53.7,y:87.2},void_abyss:{x:52.5,y:90.5},void_rift:{x:50.7,y:93.5},
+  shurima_ruins:{x:45.6,y:71.4},
+  demacia_fields:{x:20.5,y:34.5},demacia_petricite:{x:22.6,y:36.2},demacia_silver:{x:24.4,y:39.4},demacia_capital:{x:23.3,y:43.5},
+  freljord_tundra:{x:17.5,y:16.0},freljord_pass:{x:20.3,y:13.3},freljord_ice:{x:23.4,y:10.8},freljord_fortress:{x:27.0,y:9.4},
+  targon_rakkor: { x: 31.9, y: 74.1 },targon_solari: { x: 32.8, y: 79.2 },targon_lunari: { x: 34.5, y: 83.2 },targon_summit: { x: 36.1, y: 87.1 },
 };
 
 export type ActiveModalType =
@@ -345,7 +348,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
     return (
       <ModalShell title="Chinh Phục Runeterra">
         <p className="mb-4 text-sm leading-relaxed text-slate-200">
-          {CHAMPION_NAMES[hud.champion]} đã vượt qua Ionia, Noxus, Shurima, Targon, Ixtal và Rồng Công Nghệ tại Piltover. Chương Piltover hoàn tất!
+          {CHAMPION_NAMES[hud.champion]} đã vượt qua Ionia, Noxus, Piltover, Zaun, Bilgewater, Quần Đảo Bóng Đêm, Ixtal, Hư Không, Shurima, Demacia, Freljord và Targon. Hành trình Runeterra hoàn tất!
         </p>
         <div className="mb-6 grid grid-cols-3 gap-3 border border-slate-800 bg-slate-950/70 p-3 text-center font-mono-num">
           <div>
@@ -405,7 +408,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       { label: 'Tốc độ di chuyển', value: num(Math.round(hud.moveSpeed)), icon: CHAMPION_STAT_ICONS.moveSpeed, detail: 'Tốc độ di chuyển tính theo đơn vị mỗi giây.' },
       { label: 'Hút máu toàn phần', value: percent(hud.omnivamp ?? 0), icon: CHAMPION_STAT_ICONS.omnivamp, color: '#34d399', detail: 'Hồi máu theo sát thương đòn đánh và kỹ năng sau giảm thiểu, tính cả khiên, bù nhìn và sát thương dư. Không tính kết liễu tức thì.' },
       { label: 'Điểm hồi kỹ năng', value: num(hud.skillHaste??0), icon: CHAMPION_STAT_ICONS.skillHaste, detail: '' },
-      { label: 'Tỉ lệ chí mạng', value: percent(getChampionCritChance(hud.level)), icon: CRITICAL_HIT_ICON_SRC, detail: `Sát thương chí mạng: ${percent(CRITICAL_DAMAGE_MULTIPLIER)} sát thương gốc, trước giáp hoặc kháng phép.` },
+      { label: 'Tỉ lệ chí mạng', value: percent(getChampionCritChance(hud.level,hud.ioniaGear)), icon: CRITICAL_HIT_ICON_SRC, detail: `Sát thương chí mạng: ${percent(CRITICAL_DAMAGE_MULTIPLIER)} sát thương gốc, trước giáp hoặc kháng phép.` },
     ];
     return (
       <ModalShell
@@ -464,6 +467,9 @@ export const GameModals: React.FC<GameModalsProps> = ({
     const unavailable = () => ({ok:false,message:'Cửa hàng chưa sẵn sàng.'});
     const gearOffer = (id:IoniaGear):ShopOffer => {
       const gear=IONIA_GEAR[id], upgrading=isUpgradedBoots(id)&&ownsBasicBoots(hud), price=gearPurchasePrice(id,hud), equipped=isIoniaGearEquipped(hud.ioniaGear,id), stored=!!hud.ioniaGearStored?.[id];
+      if(id==='recurveBow'){
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?'Cần cấp 15':equipped||stored?'Đã sở hữu Cung Gỗ':hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
+      }
       if(id==='eclipse'){
         return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?'Cần cấp 20':equipped||stored?'Đã sở hữu Nguyệt Đao':hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
       }
@@ -478,7 +484,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       }
       if(isStackableGear(id)){
         const material=ownedGearCount(hud,'oldBook');
-        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:id==='demonBook'?'Ghép':undefined,
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:id==='demonBook'||id==='songSwords'||id==='agileAxe'?'Ghép':undefined,
           description:getGearDescription(id)+(id==='demonBook'?` · Nguyên liệu: ${material}/6.`:''),
           disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:hud.gold<price?'Không đủ vàng':undefined,
           buy:()=>onBuyIoniaGear?.(id)??unavailable()};
@@ -502,7 +508,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       buy:()=>onBuyPotion?.('mp')??unavailable(),
       upgrade:mpUpgrade?{label:`Nâng lên ${mpUpgrade.healPercent}% · ${mpUpgrade.cost.toLocaleString('vi-VN')} vàng`,disabled:!mayBuyMana||hud.gold<mpUpgrade.cost||!onUpgradeManaPotion,run:()=>onUpgradeManaPotion?.()??unavailable()}
         :{label:`Đã tối đa: ${MANA_POTION_MAX_HEAL_PERCENT}% MP`,disabled:true,run:unavailable}};
-    const offers=activeModal==='NPC_SHEN'?[gearOffer('doran'),gearOffer('doranHelmet'),gearOffer('silkArmor'),gearOffer('clothRobe'),gearOffer('chainVest'),gearOffer('silverCloak'),gearOffer('knightsVow')]:activeModal==='NPC_IRELIA'?[gearOffer('doranBlade'),gearOffer('scythe'),gearOffer('longSword'),gearOffer('guardianSword'),gearOffer('eclipse')]:activeModal==='NPC_HAYUN'?[gearOffer('boots'),...UPGRADED_BOOTS.map(gearOffer)]:[hpOffer,mpOffer,gearOffer('doranRing'),gearOffer('darkSeal'),gearOffer('oldBook'),gearOffer('demonBook'),gearOffer('mejai')];
+    const offers=activeModal==='NPC_SHEN'?[gearOffer('doran'),gearOffer('doranHelmet'),gearOffer('silkArmor'),gearOffer('clothRobe'),gearOffer('chainVest'),gearOffer('silverCloak'),gearOffer('knightsVow')]:activeModal==='NPC_IRELIA'?[gearOffer('doranBlade'),gearOffer('scythe'),gearOffer('dagger'),gearOffer('critCloak'),gearOffer('recurveBow'),gearOffer('songSwords'),gearOffer('agileAxe'),gearOffer('longSword'),gearOffer('guardianSword'),gearOffer('eclipse')]:activeModal==='NPC_HAYUN'?[gearOffer('boots'),...UPGRADED_BOOTS.map(gearOffer)]:[hpOffer,mpOffer,gearOffer('doranRing'),gearOffer('darkSeal'),gearOffer('oldBook'),gearOffer('demonBook'),gearOffer('mejai')];
     const title=activeModal==='NPC_SHEN'?'Shen · Vũ khí phòng thủ':activeModal==='NPC_IRELIA'?'Irelia · Vũ khí tấn công':activeModal==='NPC_HAYUN'?'Hayun · Người Buôn Cổ Vật':'Karma · Cửa hàng bình hồi phục';
     return <ModalShell title={title} onClose={onCloseModal} merchant>
       <ShopTradeTabs key={activeModal} hud={hud} onSell={onSellShopItem} offers={offers}/>
@@ -516,9 +522,9 @@ export const GameModals: React.FC<GameModalsProps> = ({
       const current = hud.regionId === id;
       const unlocked = hud.unlockedRegions.includes(id);
       const visited = hud.isDevMode||current||Boolean(hud.visitedRegions?.includes(id));
-      const onOpeningRoute = !hud.isDevMode && (hud.regionId === 'wasteland_prologue' || hud.regionId === 'ionia_bridge');
-      const needsPotion = !hud.isDevMode && id === 'ionia_forest' && !hud.firstPotionGranted;
-      const minimum = hud.isDevMode ? undefined : getForwardLevelRequirement(hud.regionId, id, hud.level);
+      const onOpeningRoute = !hud.isDevMode && !hud.legacyRouteAccess && (hud.regionId === 'wasteland_prologue' || hud.regionId === 'ionia_bridge');
+      const needsPotion = !hud.isDevMode && !hud.legacyRouteAccess && id === 'ionia_forest' && !hud.firstPotionGranted;
+      const minimum = hud.isDevMode ? undefined : hud.legacyRouteAccess ? (hud.level<REGION_MIN_LEVEL[id]?REGION_MIN_LEVEL[id]:undefined) : getForwardLevelRequirement(hud.regionId, id, hud.level);
       const blocked = !visited || onOpeningRoute || needsPotion || minimum !== undefined;
       const region = REGIONS[id];
       const status = current

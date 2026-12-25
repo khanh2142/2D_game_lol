@@ -1,3 +1,4 @@
+import {REGION_ORDER} from '../worldData';
 import {createDevBotGear,DEV_POTION_STOCK,type DevBotGearPreset} from './devBotGear';
 import {ioniaGearBonus,IONIA_GEAR_IDS,isStackableGear,gearCount} from './ioniaGear';
 import { DEV_MANA_POTION_STARTING_STOCK } from './bagItems';
@@ -94,7 +95,7 @@ export function startDevMode(ctx: GameEngineContext): void {
     manaPotions: 0,
     firstPotionGranted: true,
     currentRegion: 'ionia_village',
-    unlockedRegions: ['wasteland_prologue', 'ionia_bridge', 'ionia_village', 'ionia_forest', 'ionia_wind_temple', 'ionia_spirit_falls', 'ionia_border_gate', 'noxus_bastion', 'shurima_ruins','targon_rakkor','targon_solari','targon_lunari','targon_summit','ixtal_mistwood','ixtal_elemental_valley','ixtal_axiom_ruins','ixtal_ixaocan','piltover_harbor','piltover_academy','piltover_hextech','piltover_council'],
+    unlockedRegions: [...REGION_ORDER],
   };
   refillDevInventory(ctx);
   ctx.recalcPlayerStats(true);

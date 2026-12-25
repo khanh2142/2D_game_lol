@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="326" height="314" viewBox="0 0 326 314"><title>Lissandra, the Ice Witch — fan sprite</title><defs><linearGradient id="fur" x1="0%" y1="0%" x2="85%" y2="100%"><stop stop-color="#e3f3fa"/><stop offset=".45" stop-color="#9bb7cd"/><stop offset="1" stop-color="#4c6c8c"/></linearGradient><linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#b7d9ea"/><stop offset=".4" stop-color="#597da3"/><stop offset="1" stop-color="#273756"/></linearGradient><linearGradient id="ice" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#e4fcff"/><stop offset=".45" stop-color="#70c9eb"/><stop offset="1" stop-color="#3254a0"/></linearGradient><linearGradient id="dark" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#6072a0"/><stop offset=".45" stop-color="#333e6d"/><stop offset="1" stop-color="#14203c"/></linearGradient><radialGradient id="glow"><stop stop-color="#eafeff"/><stop offset=".26" stop-color="#a0ebff"/><stop offset="1" stop-color="#63bbfb" stop-opacity="0"/></radialGradient></defs><g stroke="#1a304a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<!-- Floating ice crown and the trailing black ice dress -->
+<path d="M153 108Q102 132 91 194L55 246 92 235 70 282 136 271 158 307 198 263 262 282 242 237 286 247 235 184 222 132Z" fill="url(#dark)"/>
+<path d="M114 160l-21 69 21-16-13 57 39-34 18 66 29-67 44 32-13-55 33 21-24-75Z" fill="#192c52"/>
+<path d="M114 172l21 29-20 49 43 49 25-72 39 37-25-72 24-32-57 47Z" fill="url(#ice)" opacity=".88"/>
+<path d="M130 198l28 38 12-38 15 35-26 59-13-50Z" fill="#557daf"/>
+<!-- Lissandra's pale face and blue headdress -->
+<path d="M111 54L76 6 108 28 137 56 161 8 187 51 242 10 213 62 221 96 197 121 164 131 132 116 107 95Z" fill="url(#dark)"/>
+<path d="M76 6 108 28 146 65 132 52 161 8 160 79 182 60 242 10 213 62 211 83 181 65 163 96 139 64 110 76Z" fill="url(#ice)"/>
+<path d="M123 79l24-23 36 2 23 25-10 28-28 19-24-8-19-24Z" fill="#bfd8e4"/>
+<path d="M122 69l25-7 17 13 18-13 26 7-8 14-35 8-33-9Z" fill="#213d70"/>
+<path d="M138 79l10 3 7-2m21 0 9 2 11-4" stroke="#94efff" stroke-width="3.5"/>
+<path d="M163 94l-3 10 5 3m-9 9 17-2" fill="none" stroke="#536b9e" stroke-width="2"/>
+<!-- armor, blue facets and arms outstretched -->
+<path d="M132 120l-22-12-37 28 22 39 42-21 29 19 27-19 40 21 23-39-35-28-24 12Z" fill="url(#ice)"/>
+<path d="M92 129l22-8 19 17-17 16-23 8Z M239 129l-22-8-19 17 17 16 23 8Z" fill="#3b5688"/>
+<path d="M134 150l31 15 29-15-3 43-26 26-28-26Z" fill="url(#dark)"/>
+<path d="M164 165l14 15-13 26-13-24Z" fill="#a1e7fa"/>
+<path d="M87 135l-31 15-31-13-10 18 44 29 42-21Z" fill="url(#metal)"/>
+<path d="M234 135l31 15 31-13 10 18-44 29-42-21Z" fill="url(#metal)"/>
+<path d="M26 139l-8-17-8-4 1 14-10-4 5 18 9 12 13-4Z" fill="#c7dfef"/>
+<path d="M296 139l8-17 8-4-1 14 10-4-5 18-9 12-13-4Z" fill="#c7dfef"/>
+<!-- Ice shards orbiting her hands -->
+<g stroke="#7db7ef" stroke-width="2.5"><path d="M14 92l5-33 15 24-7 35Z M46 110l18-24 2 26-17 16Z M300 92l-5-33-15 24 7 35Z M272 110l-18-24-2 26 17 16Z" fill="url(#ice)"/>
+<path d="M35 193l13-27 12 21-9 28Z M286 193l-13-27-12 21 9 28Z" fill="url(#ice)" opacity=".8"/></g>
+<circle cx="18" cy="128" r="38" stroke="none" fill="url(#glow)" opacity=".5"/><circle cx="298" cy="128" r="38" stroke="none" fill="url(#glow)" opacity=".5"/>
+<!-- facet accents -->
+<path d="M111 54 89 16m93 47 52-44m-82 110 13 20 14-18" fill="none" stroke="#c2f3ff" stroke-width="2.3"/>
+</g></svg>

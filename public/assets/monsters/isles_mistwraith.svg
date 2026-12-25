@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="250" viewBox="0 0 240 250"><defs><linearGradient id="ghost" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#77dec3"/><stop offset=".37" stop-color="#2f8b79"/><stop offset=".78" stop-color="#203e47"/><stop offset="1" stop-color="#172e3d"/></linearGradient><linearGradient id="dark" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#4f8990"/><stop offset=".38" stop-color="#315965"/><stop offset="1" stop-color="#101e30"/></linearGradient><linearGradient id="plate" x2="1" y2=".85"><stop stop-color="#b4cfbb"/><stop offset=".2" stop-color="#789d96"/><stop offset=".6" stop-color="#31585a"/><stop offset="1" stop-color="#142333"/></linearGradient><linearGradient id="veil" x2="0" y2="1"><stop stop-color="#416d78"/><stop offset=".6" stop-color="#277362"/><stop offset="1" stop-color="#73efba" stop-opacity=".27"/></linearGradient><radialGradient id="light"><stop stop-color="#e8fff3"/><stop offset=".4" stop-color="#8dffd0"/><stop offset="1" stop-color="#26dcb1" stop-opacity="0"/></radialGradient></defs><g stroke-linejoin="round" stroke-linecap="round" stroke="#152c37" stroke-width="2.8">
+<path d="M103 143Q63 160 46 204L9 225Q39 230 75 213L49 245 104 233 142 217 162 243Q171 207 151 181L139 132Z" fill="url(#veil)" stroke="none"/>
+<path d="M92 24Q55 39 61 83L41 118 77 104 63 153 89 142 95 178 155 187 171 142 194 150 183 119 207 109 173 79Q158 26 126 18Z" fill="url(#ghost)"/>
+<path d="M90 37Q95 68 118 68L149 55 165 74 167 109Q153 132 132 145L113 123 102 91 77 80Z" fill="#142b37"/>
+<path d="M113 80L132 87 148 78 143 97 122 99Z" fill="#a1ffdc" stroke="none"/>
+<path d="M87 117Q49 113 28 147L18 167 30 162 19 189 40 178 58 154 94 144" fill="url(#ghost)"/>
+<path d="M155 114L191 124 220 146 229 171 213 158 204 178 199 155 175 147 141 159" fill="url(#ghost)"/>
+<path d="M92 143q22 20 39 21L159 146 149 184 122 201 101 186Z" fill="url(#dark)"/>
+<g stroke="#82d9c0" fill="none" opacity=".6"><path d="M70 56Q48 98 44 112M76 128L38 151M166 131L193 142M104 175L89 207M140 183L148 216" stroke-width="3"/><path d="M100 27l19 26 26-14" stroke-width="4"/></g>
+<ellipse cx="132" cy="92" rx="39" ry="30" fill="url(#light)" opacity=".27" stroke="none"/>
+</g></svg>

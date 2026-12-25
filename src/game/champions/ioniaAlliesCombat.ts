@@ -334,7 +334,7 @@ export function tryBasicAttackAllyChampion(ctx: GameEngineContext, directional =
 
   const stats = computeChampionStats(ctx.save.level, champ, ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
   const attackSpeed = champ === 'irelia' ? ireliaPassiveAttackSpeedMultiplier(state.ireliaPassiveStacks) : champ === 'shen' ? shenQSpeed(state) : 1;
-  p.basicAttackCooldown = getChampionBasicAttackTime(champ,ctx.save.level,attackSpeed);
+  p.basicAttackCooldown = getChampionBasicAttackTime(champ,ctx.save.level,attackSpeed,ctx.save.ioniaGear);
   const effectiveSpeed=getChampionBasicAttackTime(champ,ctx.save.level)/p.basicAttackCooldown;
   const basicDur = Math.min(p.basicAttackCooldown,(champ === 'karma' ? 0.5 : 0.3) / effectiveSpeed);
   p.attackAnimTimer = basicDur;
@@ -525,7 +525,7 @@ export function tryCastAllyChampionSkill(ctx: GameEngineContext, skill: CombatSk
         consumeMantra();
         state.karmaMantraTether = {
           uids, remaining: KARMA_W_LINK_SECONDS, ticks: 0, magicPower: stats.magicPower,
-          critical: Math.random() < getChampionCritChance(ctx.save.level),
+          critical: Math.random() < getChampionCritChance(ctx.save.level,ctx.save.ioniaGear),
         };
         state.beamEffect = null;
         state.actionTimer = state.actionDuration = 0.6;
@@ -559,7 +559,7 @@ export function tryCastAllyChampionSkill(ctx: GameEngineContext, skill: CombatSk
       state.karmaWTether = !target.dead && (!target.bridgeSkirmish || ctx.bridgeAssist?.opened)
         ? {
             uid: target.uid, remaining: KARMA_W_LINK_SECONDS, ticks: 0, magicPower: stats.magicPower,
-            critical: Math.random() < getChampionCritChance(ctx.save.level),
+            critical: Math.random() < getChampionCritChance(ctx.save.level,ctx.save.ioniaGear),
           } : null;
       if (!state.karmaWTether) state.beamEffect = null;
       spawnBurst(ctx, endX, endY, '#4ade80', 9, 140);

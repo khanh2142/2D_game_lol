@@ -35,6 +35,30 @@ export const CAMPAIGN_SCENES: Partial<Record<RegionId, Scene>> = {
   piltover_academy:{alpha:.98,framing:.24,rate:.24,fallback:'/assets/terrain/piltover/piltover_academy.svg',cap:'#b39c78',light:'#f7e5b8',layer:'#7f8a91',face:'#686e76',shadow:'#354459',trim:'#bf9b59',accent:'#9bdfff',mist:'151,176,188'},
   piltover_hextech:{alpha:.98,framing:.24,rate:.24,fallback:'/assets/terrain/piltover/piltover_hextech.svg',cap:'#736f6e',light:'#b4c6c7',layer:'#3d5964',face:'#394550',shadow:'#172c40',trim:'#b48552',accent:'#7bf0ff',mist:'84,137,161'},
   piltover_council:{alpha:.98,framing:.24,rate:.24,fallback:'/assets/terrain/piltover/piltover_council.svg',cap:'#b7b3a4',light:'#e7e8d9',layer:'#6e8296',face:'#4e6377',shadow:'#263f58',trim:'#c1a06b',accent:'#9cebff',mist:'113,159,192'},
+  zaun_sump:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/zaun/zaun_sump.svg',cap:'#637c67',light:'#aeca9e',layer:'#455e54',face:'#314b43',shadow:'#223431',trim:'#6a8a61',accent:'#a0c96a',mist:'102,146,97'},
+  zaun_industrial:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/zaun/zaun_industrial.svg',cap:'#656f6b',light:'#a9b6a5',layer:'#455e54',face:'#35413d',shadow:'#223431',trim:'#85986d',accent:'#badb79',mist:'102,146,97'},
+  zaun_market:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/zaun/zaun_market.svg',cap:'#685b68',light:'#c2abaa',layer:'#455e54',face:'#453948',shadow:'#223431',trim:'#916c68',accent:'#b8e27a',mist:'102,146,97'},
+  zaun_chemtech:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/zaun/zaun_chemtech.svg',cap:'#586e57',light:'#98c687',layer:'#455e54',face:'#2e4239',shadow:'#223431',trim:'#5f885b',accent:'#c1f455',mist:'102,146,97'},
+  bilgewater_harbor:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/bilgewater/bilgewater_harbor.svg',cap:'#8d7956',light:'#d8c8a0',layer:'#53473a',face:'#53473a',shadow:'#1c2630',trim:'#d3aa70',accent:'#86e8d8',mist:'116,135,145'},
+  bilgewater_alley:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/bilgewater/bilgewater_alley.svg',cap:'#8d7956',light:'#d8c8a0',layer:'#53473a',face:'#53473a',shadow:'#1c2630',trim:'#d3aa70',accent:'#86e8d8',mist:'116,135,145'},
+  bilgewater_wreck:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/bilgewater/bilgewater_wreck.svg',cap:'#8d7956',light:'#d8c8a0',layer:'#53473a',face:'#53473a',shadow:'#1c2630',trim:'#d3aa70',accent:'#86e8d8',mist:'116,135,145'},
+  bilgewater_strait:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/bilgewater/bilgewater_strait.svg',cap:'#8d7956',light:'#d8c8a0',layer:'#53473a',face:'#53473a',shadow:'#1c2630',trim:'#d3aa70',accent:'#86e8d8',mist:'116,135,145'},
+  isles_shore:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/shadow-isles/isles_shore.svg',cap:'#3e6159',light:'#a1cfc3',layer:'#213934',face:'#213934',shadow:'#1c2630',trim:'#507871',accent:'#88ecca',mist:'116,135,145'},
+  isles_forest:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/shadow-isles/isles_forest.svg',cap:'#3e6159',light:'#a1cfc3',layer:'#213934',face:'#213934',shadow:'#1c2630',trim:'#507871',accent:'#88ecca',mist:'116,135,145'},
+  isles_helia:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/shadow-isles/isles_helia.svg',cap:'#3e6159',light:'#a1cfc3',layer:'#213934',face:'#213934',shadow:'#1c2630',trim:'#507871',accent:'#88ecca',mist:'116,135,145'},
+  isles_sanctum:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/shadow-isles/isles_sanctum.svg',cap:'#3e6159',light:'#a1cfc3',layer:'#213934',face:'#213934',shadow:'#1c2630',trim:'#507871',accent:'#88ecca',mist:'116,135,145'},
+  void_icathia:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/void/void_icathia.svg',cap:'#725881',light:'#c9a2e7',layer:'#362b4a',face:'#362b4a',shadow:'#1c2630',trim:'#946cc3',accent:'#db93ef',mist:'116,135,145'},
+  void_chitin:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/void/void_chitin.svg',cap:'#725881',light:'#c9a2e7',layer:'#362b4a',face:'#362b4a',shadow:'#1c2630',trim:'#946cc3',accent:'#db93ef',mist:'116,135,145'},
+  void_abyss:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/void/void_abyss.svg',cap:'#725881',light:'#c9a2e7',layer:'#362b4a',face:'#362b4a',shadow:'#1c2630',trim:'#946cc3',accent:'#db93ef',mist:'116,135,145'},
+  void_rift:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/void/void_rift.svg',cap:'#725881',light:'#c9a2e7',layer:'#362b4a',face:'#362b4a',shadow:'#1c2630',trim:'#946cc3',accent:'#db93ef',mist:'116,135,145'},
+  demacia_fields:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/demacia/demacia_fields.svg',cap:'#b8baa5',light:'#f2edcd',layer:'#6d7b7b',face:'#6d7b7b',shadow:'#1c2630',trim:'#c5b485',accent:'#f8df93',mist:'116,135,145'},
+  demacia_petricite:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/demacia/demacia_petricite.svg',cap:'#b8baa5',light:'#f2edcd',layer:'#6d7b7b',face:'#6d7b7b',shadow:'#1c2630',trim:'#c5b485',accent:'#f8df93',mist:'116,135,145'},
+  demacia_silver:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/demacia/demacia_silver.svg',cap:'#b8baa5',light:'#f2edcd',layer:'#6d7b7b',face:'#6d7b7b',shadow:'#1c2630',trim:'#c5b485',accent:'#f8df93',mist:'116,135,145'},
+  demacia_capital:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/demacia/demacia_capital.svg',cap:'#b8baa5',light:'#f2edcd',layer:'#6d7b7b',face:'#6d7b7b',shadow:'#1c2630',trim:'#c5b485',accent:'#f8df93',mist:'116,135,145'},
+  freljord_tundra:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/freljord/freljord_tundra.svg',cap:'#6c99b2',light:'#d8f1f4',layer:'#3b5a78',face:'#3b5a78',shadow:'#1c2630',trim:'#9bc5de',accent:'#9cf4ff',mist:'116,135,145'},
+  freljord_pass:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/freljord/freljord_pass.svg',cap:'#6c99b2',light:'#d8f1f4',layer:'#3b5a78',face:'#3b5a78',shadow:'#1c2630',trim:'#9bc5de',accent:'#9cf4ff',mist:'116,135,145'},
+  freljord_ice:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/freljord/freljord_ice.svg',cap:'#6c99b2',light:'#d8f1f4',layer:'#3b5a78',face:'#3b5a78',shadow:'#1c2630',trim:'#9bc5de',accent:'#9cf4ff',mist:'116,135,145'},
+  freljord_fortress:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/freljord/freljord_fortress.svg',cap:'#6c99b2',light:'#d8f1f4',layer:'#3b5a78',face:'#3b5a78',shadow:'#1c2630',trim:'#9bc5de',accent:'#9cf4ff',mist:'116,135,145'},
 };
 
 function inView(x: number, cameraX: number, width: number) {
@@ -67,7 +91,7 @@ export function drawCampaignSetDressing(
   if (!p) return;
   for (let index = 1; index <= 5; index++) {
     const x = region.width * (index / 6) - 24;
-    const y = (region.id==='ionia_wind_temple'||region.id==='ionia_spirit_falls'||region.id==='ionia_border_gate'||region.id.startsWith('targon_')||region.id.startsWith('ixtal_')||region.id.startsWith('piltover_')) ? (region.platforms.find(p=>!p.oneWay && x>=p.x && x<p.x+p.w)?.y??region.groundY) : region.groundY;
+    const y = (region.id==='ionia_wind_temple'||region.id==='ionia_spirit_falls'||region.id==='ionia_border_gate'||region.id.startsWith('targon_')||region.id.startsWith('ixtal_')||region.id.startsWith('piltover_')||region.id.startsWith('zaun_')||['bilgewater_','isles_','void_','demacia_','freljord_'].some(p=>region.id.startsWith(p))) ? (region.platforms.find(p=>!p.oneWay && x>=p.x && x<p.x+p.w)?.y??region.groundY) : region.groundY;
     if (!inView(x, cameraX, vw) || region.portals.some((portal) => Math.abs(x - portal.x) < 115)
       || region.npcs.some((npc) => Math.abs(x - npc.x) < 105)) continue;
     ctx.save();

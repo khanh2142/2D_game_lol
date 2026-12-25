@@ -1,3 +1,4 @@
+import {getEquippedCritChanceBonus} from './ioniaGear';
 import { onBridgeAllyProjectileHit } from './bridgeAllyCombat';
 import { bridgeCinematicLocked } from './bridgeBossPhases';
 import {isYoneBotUntargetable,isYonePlayerUntargetable} from '../yone';
@@ -39,7 +40,7 @@ export function updateTornadoes(ctx: GameEngineContext, dt: number): void {
     if (tor.owner) {
       const p = ctx.player;
       if (tornadoTouchesBody(p, previousX, tor.x, tor.y, tor.radius)) {
-        const critical = Math.random() < getChampionCritChance(tor.owner.bot?.level ?? ctx.save.level);
+        const critical = Math.random() < getChampionCritChance(tor.owner.bot?.level ?? ctx.save.level,tor.owner.bot?.devGear?.gear);
         const dealt = damagePlayer(
           ctx, tor.damage * (critical ? CRITICAL_DAMAGE_MULTIPLIER : 1),
           'skill', `${tor.owner.name} (Q3 Lốc)`, 'normal', critical ? 'crit' : 'physical',undefined,false,undefined,false,tor.owner
@@ -279,8 +280,10 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         // Multiple shuriken from Zed's single cast share a hit set. Once the first
         // is accepted, the remaining shadows may land as part of that same strike.
         const zedSameStrike=ownerChampion==='zed'&&Boolean(proj.isSkill&&proj.hitIds?.has(-1));
-        const hit = damagePlayer(ctx, proj.damage * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', kind,
-          undefined, zedSameStrike, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner);
+        const extraCrit=ownerChampion==='karma'&&!proj.isSkill?getEquippedCritChanceBonus(proj.owner?.bot?.devGear?.gear):0;
+        const critical=extraCrit>0&&Math.random()<extraCrit;
+        const hit = damagePlayer(ctx, proj.damage * (critical?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&kind==='physical'?'crit':kind,
+          critical||undefined, zedSameStrike, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner);
         if(hit!==null&&ownerChampion==='zed'&&proj.isSkill)proj.hitIds?.add(-1);
         const bot = proj.owner?.bot;
         if (hit !== null && hit > 0 && proj.ireliaPassiveCast && bot?.champion === 'irelia' && bot.ionian) {

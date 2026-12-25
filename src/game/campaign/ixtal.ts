@@ -5,7 +5,7 @@ import type { EnemyTemplate } from '../worldData';
 export const IXTAL_REGIONS=['ixtal_mistwood','ixtal_elemental_valley','ixtal_axiom_ruins','ixtal_ixaocan'] as const;
 export type IxtalRegion=typeof IXTAL_REGIONS[number];
 export const isIxtalRegion=(id:RegionId):id is IxtalRegion=>(IXTAL_REGIONS as readonly string[]).includes(id);
-export const IXTAL_START_QUEST_INDEX=13;
+export const IXTAL_START_QUEST_INDEX=24;
 export const IXTAL_AXIOM_QUEST='q_ixtal_axiom';
 export const IXTAL_AXIOMS=[
  {id:'earth',label:'Đất',x:1400,y:660,color:'#f9bb64'},
@@ -61,8 +61,8 @@ export const IXTAL_MAPS:Record<IxtalRegion,RegionDef>={
  },
 };
 export const IXTAL_QUESTS:QuestDef[]=[
- {id:'q_ixtal_mistwood',title:'Dấu Vết Trong Màn Sương',description:'Vệt năng lượng trên đỉnh Targon dẫn xuống miền rừng Ixtal. Hạ 4 Sói Hắc Ám mở đường vào thung lũng.',regionHint:'Rừng Màn Sương',targetRegion:'ixtal_mistwood',targetEnemyKind:'ixtal_mist_stalker',targetCount:4,rewardGold:1400,rewardExp:950,unlocksRegion:'ixtal_elemental_valley'},
+ {id:'q_ixtal_mistwood',title:'Dấu Vết Trong Màn Sương',description:'Sau Màn Sương Đen, tìm đường vào miền rừng Ixtal. Hạ 4 Sói Hắc Ám mở đường vào thung lũng.',regionHint:'Rừng Màn Sương',targetRegion:'ixtal_mistwood',targetEnemyKind:'ixtal_mist_stalker',targetCount:4,rewardGold:1400,rewardExp:950,unlocksRegion:'ixtal_elemental_valley'},
  {id:'q_ixtal_valley',title:'Nhịp Đập Của Đất',description:'Quái Đá (Krug) đang chặn các lối dọc thung lũng. Hạ 4 Quái Đá để tới di tích Axiom.',regionHint:'Thung Lũng Nguyên Tố',targetRegion:'ixtal_elemental_valley',targetEnemyKind:'ixtal_earth_guard',targetCount:4,rewardGold:1700,rewardExp:1050,unlocksRegion:'ixtal_axiom_ruins'},
  {id:IXTAL_AXIOM_QUEST,title:'Mạch Axiom',description:'Kích hoạt đúng thứ tự Đất → Nước → Gió. Nếu sai, mạch tắt và phải làm lại từ Đất. Ba trụ nằm ở các độ cao khác nhau.',regionHint:'Tàn Tích Axiom',targetRegion:'ixtal_axiom_ruins',targetCount:3,rewardGold:2000,rewardExp:1400,unlocksRegion:'ixtal_ixaocan'},
- {id:'q_ixtal_axiarch',title:'Trái Tim Thành Ixaocan',description:'Mạch nguyên tố dẫn đến quảng trường của Ixaocan, nơi Nữ Hoàng Nguyên Tố Qiyana thách đấu người lạ. Né những loạt phép nguyên tố và thắng cuộc thử thách.',regionHint:'Ixaocan',targetRegion:'ixtal_ixaocan',targetEnemyKind:'boss_ixtal_axiarch',targetCount:1,rewardGold:3300,rewardExp:2000,unlocksRegion:'piltover_harbor'},
+ {id:'q_ixtal_axiarch',title:'Trái Tim Thành Ixaocan',description:'Mạch nguyên tố dẫn đến quảng trường của Ixaocan, nơi Nữ Hoàng Nguyên Tố Qiyana thách đấu người lạ. Né những loạt phép nguyên tố và thắng cuộc thử thách.',regionHint:'Ixaocan',targetRegion:'ixtal_ixaocan',targetEnemyKind:'boss_ixtal_axiarch',targetCount:1,rewardGold:3300,rewardExp:2000,unlocksRegion:'void_icathia'},
 ];

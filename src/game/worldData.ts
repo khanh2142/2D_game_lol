@@ -1,9 +1,16 @@
+import {getExpToNext} from './systems/experienceCurve';
+import {FRELJORD_MAPS,FRELJORD_ENEMIES,FRELJORD_QUESTS,FRELJORD_REGIONS} from './campaign/freljord';
+import {DEMACIA_MAPS,DEMACIA_ENEMIES,DEMACIA_QUESTS,DEMACIA_REGIONS} from './campaign/demacia';
+import {VOID_MAPS,VOID_ENEMIES,VOID_QUESTS,VOID_REGIONS} from './campaign/voidRegion';
+import {ISLES_MAPS,ISLES_ENEMIES,ISLES_QUESTS,ISLES_REGIONS} from './campaign/shadowIsles';
+import {BILGEWATER_MAPS,BILGEWATER_ENEMIES,BILGEWATER_QUESTS,BILGEWATER_REGIONS} from './campaign/bilgewater';
+import {ZAUN_MAPS,ZAUN_ENEMIES,ZAUN_QUESTS,ZAUN_REGIONS} from './campaign/zaun';
 import {PILTOVER_MAPS,PILTOVER_ENEMIES,PILTOVER_QUESTS,PILTOVER_REGIONS} from './campaign/piltover';
 import {IXTAL_MAPS,IXTAL_ENEMIES,IXTAL_QUESTS,IXTAL_REGIONS} from './campaign/ixtal';
 import { ZED_AVATAR_SRC, ZED_ICONS } from './champions/zedAssets';
 import type { PlayerSaveData } from './types';
 import { TARGON_MAPS,TARGON_ENEMIES,TARGON_QUESTS,TARGON_REGIONS } from './campaign/targon';
-import { getEquippedMoveSpeedBonus } from './systems/ioniaGear';
+import { getEquippedMoveSpeedBonus, getEquippedAttackSpeedBonus,gearCount,IONIA_GEAR } from './systems/ioniaGear';
 import type { CombatResourceConfig } from './systems/combatResource';
 import { ChampionKind, EnemyKind, EnemySpawn, Platform, QuestDef, RegionDef, RegionId } from './types';
 
@@ -112,13 +119,13 @@ function getBaseChampionMoveSpeed(champion: ChampionKind): number {
   return champion === 'karma' ? 295 : CHAMPION_BASE_STATS.moveSpeed;
 }
 
-export function getChampionBasicAttackTime(champion: ChampionKind, level: number, attackSpeedMultiplier = 1): number {
+export function getChampionBasicAttackTime(champion: ChampionKind, level: number, attackSpeedMultiplier = 1, gear?: PlayerSaveData['ioniaGear']): number {
   const intervalMs = Math.max(
     CHAMPION_BASE_STATS.minAttackIntervalMs,
     CHAMPION_BASE_STATS.attackIntervalMs - (Math.max(1, level) - 1) * CHAMPION_BASE_STATS.attackIntervalPerLevelMs
   );
   const multiplier=Number.isFinite(attackSpeedMultiplier)&&attackSpeedMultiplier>0?attackSpeedMultiplier:1;
-  return Math.max(1/CHAMPION_BASE_STATS.maxAttacksPerSecond,(intervalMs+(champion==='karma'?150:0))/1000/multiplier);
+  return Math.max(1/CHAMPION_BASE_STATS.maxAttacksPerSecond,(intervalMs+(champion==='karma'?150:0))/1000/(multiplier*(1+getEquippedAttackSpeedBonus(gear))));
 }
 
 export function getChampionAttackSpeedScale(champion: ChampionKind, level: number): number {
@@ -225,28 +232,34 @@ export const QUESTS: QuestDef[] = [
   {
     id: 'q_noxus_boss',
     title: 'Quyết Đấu Tướng Quân Darius',
-    description: 'Hạ gục Darius Bóng Tối tại đỉnh Pháo Đài Noxus để mở đường tới Shurima.',
+    description: 'Hạ gục Darius Bóng Tối tại đỉnh Pháo Đài Noxus để mở đường tới Piltover.',
     regionHint: 'Pháo Đài Noxus',
     targetEnemyKind: 'boss_darius',
     targetCount: 1,
     rewardGold: 680,
     rewardExp: 650,
-    unlocksRegion: 'shurima_ruins',
+    unlocksRegion: 'piltover_harbor',
   },
+  ...PILTOVER_QUESTS,
+  ...ZAUN_QUESTS,
+  ...BILGEWATER_QUESTS,
+  ...ISLES_QUESTS,
+  ...IXTAL_QUESTS,
+  ...VOID_QUESTS,
   {
     id: 'q_shurima_final',
     title: 'Chinh Phục Đĩa Mặt Trời',
-    description: 'Khám phá Phế Tích Shurima và đánh bại Hoàng Đế Cát Azir Huyễn Ảnh.',
+    description: 'Từ Icathia băng qua sa mạc, đánh bại Hoàng Đế Cát Azir Huyễn Ảnh để tới Demacia.',
     regionHint: 'Phế Tích Shurima',
     targetEnemyKind: 'boss_azir',
     targetCount: 1,
     rewardGold: 1200,
     rewardExp: 1200,
-    unlocksRegion: 'targon_rakkor',
+    unlocksRegion: 'demacia_fields',
   },
+  ...DEMACIA_QUESTS,
+  ...FRELJORD_QUESTS,
   ...TARGON_QUESTS,
-  ...IXTAL_QUESTS,
-  ...PILTOVER_QUESTS,
 ];
 
 export interface EnemyTemplate {
@@ -286,6 +299,12 @@ export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
   ...TARGON_ENEMIES,
   ...IXTAL_ENEMIES,
   ...PILTOVER_ENEMIES,
+  ...ZAUN_ENEMIES,
+  ...BILGEWATER_ENEMIES,
+  ...ISLES_ENEMIES,
+  ...VOID_ENEMIES,
+  ...DEMACIA_ENEMIES,
+  ...FRELJORD_ENEMIES,
   yasuo_bot: { ...DUEL_BOT, name: 'Bot Yasuo', botChampion: 'yasuo', accentColor: '#67e8f9' },
   yone_bot: { ...DUEL_BOT, name: 'Bot Yone', botChampion: 'yone', accentColor: '#fb7185' },
   zed_bot: { ...DUEL_BOT, name: 'Bot Zed', botChampion: 'zed', accentColor: '#991b1b' },
@@ -553,6 +572,12 @@ const BASE_REGIONS: Record<RegionId, RegionDef> = {
   ...TARGON_MAPS,
   ...IXTAL_MAPS,
   ...PILTOVER_MAPS,
+  ...ZAUN_MAPS,
+  ...BILGEWATER_MAPS,
+  ...ISLES_MAPS,
+  ...VOID_MAPS,
+  ...DEMACIA_MAPS,
+  ...FRELJORD_MAPS,
   wasteland_prologue: {
     id: 'wasteland_prologue',
     name: 'Đèo Gió Hoang Vắng',
@@ -1022,6 +1047,33 @@ export const REGIONS = Object.fromEntries(
   Object.values(BASE_REGIONS).map((region) => [region.id, extendRegionRoute(region)])
 ) as Record<RegionId, RegionDef>;
 
+// Author cross-chapter exits once using actual extended-region ground at each end.
+// Internal authored portals retain their labels; obsolete cross-chapter links are removed.
+const CROSSED_CHAPTERS:readonly (readonly RegionId[])[]=[
+ ['noxus_bastion'],PILTOVER_REGIONS,ZAUN_REGIONS,BILGEWATER_REGIONS,ISLES_REGIONS,IXTAL_REGIONS,VOID_REGIONS,
+ ['shurima_ruins'],DEMACIA_REGIONS,FRELJORD_REGIONS,TARGON_REGIONS,
+];
+for(const chapter of CROSSED_CHAPTERS){
+ for(const id of chapter){
+  const map=REGIONS[id];
+  map.portals=map.portals.filter(p=>chapter.includes(p.targetRegion)||(id==='noxus_bastion'&&p.targetRegion==='ionia_border_gate'));
+  for(const p of map.portals){
+   const targetIndex=chapter.indexOf(p.targetRegion),sourceIndex=chapter.indexOf(id);
+   if(targetIndex>sourceIndex)p.requiredQuestIndex=QUESTS.findIndex(q=>q.targetRegion===p.targetRegion);
+  }
+ }
+}
+const groundAt=(map:RegionDef,x:number)=>map.platforms.find(p=>!p.oneWay&&x>=p.x&&x<p.x+p.w)?.y??map.groundY;
+for(let i=0;i<CROSSED_CHAPTERS.length-1;i++){
+ const a=REGIONS[CROSSED_CHAPTERS[i].at(-1)!],b=REGIONS[CROSSED_CHAPTERS[i+1][0]];
+ const ax=a.width-110,ay=groundAt(a,ax),bx=65,by=groundAt(b,bx);
+ const targetIndex=QUESTS.findIndex(q=>q.targetRegion===b.id||(b.id==='shurima_ruins'&&q.id==='q_shurima_final'));
+ a.portals.push({id:'route_to_'+b.id,x:ax,y:ay,targetRegion:b.id,targetX:b.spawnX,targetY:groundAt(b,b.spawnX),label:b.name,requiredQuestIndex:targetIndex});
+ b.portals.push({id:'route_back_'+a.id,x:bx,y:by,targetRegion:a.id,targetX:ax-105,targetY:groundAt(a,ax-105),label:a.name});
+ // Final objective unlocks the next chapter even when the previous boss existed in an old save.
+ const q=QUESTS[targetIndex-1];if(q)q.unlocksRegion=b.id;
+}
+
 export function getStoryRespawnRegion(unlockedRegions: readonly RegionId[]): RegionId {
   return unlockedRegions.includes('ionia_village') ? 'ionia_village' : 'wasteland_prologue';
 }
@@ -1035,10 +1087,16 @@ export const REGION_ORDER: Exclude<RegionId,"shadow_order_ruins"|"ionia_kennen_r
   'ionia_spirit_falls',
   'ionia_border_gate',
   'noxus_bastion',
-  'shurima_ruins',
-  ...TARGON_REGIONS,
-  ...IXTAL_REGIONS,
   ...PILTOVER_REGIONS,
+  ...ZAUN_REGIONS,
+  ...BILGEWATER_REGIONS,
+  ...ISLES_REGIONS,
+  ...IXTAL_REGIONS,
+  ...VOID_REGIONS,
+  'shurima_ruins',
+  ...DEMACIA_REGIONS,
+  ...FRELJORD_REGIONS,
+  ...TARGON_REGIONS,
 ];
 
 export const REGION_MIN_LEVEL: Record<RegionId, number> = {
@@ -1051,11 +1109,19 @@ export const REGION_MIN_LEVEL: Record<RegionId, number> = {
   ionia_spirit_falls: 12,
   ionia_border_gate: 16,
   noxus_bastion: 21,
-  shurima_ruins: 31,
-  targon_rakkor:44,targon_solari:50,targon_lunari:55,targon_summit:60,
-  ixtal_mistwood:70,ixtal_elemental_valley:74,ixtal_axiom_ruins:78,ixtal_ixaocan:82,
-  piltover_harbor:92,piltover_academy:96,piltover_hextech:100,piltover_council:104,
+  piltover_harbor:31,piltover_academy:35,piltover_hextech:39,piltover_council:43,
+  zaun_sump:57,zaun_industrial:61,zaun_market:65,zaun_chemtech:69,
+  bilgewater_harbor:81,bilgewater_alley:85,bilgewater_wreck:89,bilgewater_strait:93,
+  isles_shore:105,isles_forest:109,isles_helia:113,isles_sanctum:117,
+  ixtal_mistwood:129,ixtal_elemental_valley:133,ixtal_axiom_ruins:137,ixtal_ixaocan:141,
+  void_icathia:153,void_chitin:157,void_abyss:161,void_rift:165,
+  shurima_ruins:177,
+  demacia_fields:189,demacia_petricite:193,demacia_silver:197,demacia_capital:201,
+  freljord_tundra:213,freljord_pass:217,freljord_ice:221,freljord_fortress:225,
+  targon_rakkor:237,targon_solari:241,targon_lunari:245,targon_summit:249,
 };
+for(const id of REGION_ORDER){const r=REGIONS[id];r.subtitle=r.subtitle.replace(/Cấp\s*\d+\+/g,'Cấp '+REGION_MIN_LEVEL[id]+'+');}
+
 
 // Only forward progression is gated. Returning to an earlier map is always allowed by level.
 export function getForwardLevelRequirement(current: RegionId, target: RegionId, level: number): number | undefined {
@@ -1070,10 +1136,16 @@ export const REGION_EXP_MULTIPLIER: Partial<Record<RegionId, number>> = {
   ionia_spirit_falls: 45,
   ionia_border_gate: 67,
   noxus_bastion: 110,
-  shurima_ruins: 185,
-  targon_rakkor:270,targon_solari:290,targon_lunari:310,targon_summit:330,
-  ixtal_mistwood:410,ixtal_elemental_valley:435,ixtal_axiom_ruins:460,ixtal_ixaocan:490,
-  piltover_harbor:550,piltover_academy:580,piltover_hextech:610,piltover_council:640,
+  piltover_harbor:185,piltover_academy:215,piltover_hextech:245,piltover_council:275,
+  zaun_sump:270,zaun_industrial:300,zaun_market:330,zaun_chemtech:360,
+  bilgewater_harbor:410,bilgewater_alley:440,bilgewater_wreck:470,bilgewater_strait:500,
+  isles_shore:550,isles_forest:580,isles_helia:610,isles_sanctum:640,
+  ixtal_mistwood:680,ixtal_elemental_valley:710,ixtal_axiom_ruins:740,ixtal_ixaocan:770,
+  void_icathia:890,void_chitin:920,void_abyss:950,void_rift:980,
+  shurima_ruins:1160,
+  demacia_fields:1260,demacia_petricite:1290,demacia_silver:1320,demacia_capital:1350,
+  freljord_tundra:1480,freljord_pass:1510,freljord_ice:1540,freljord_fortress:1570,
+  targon_rakkor:1730,targon_solari:1760,targon_lunari:1790,targon_summit:1820,
 };
 
 /** Ordinary monster farming is deliberately slower than first-clear progression.
@@ -1081,15 +1153,34 @@ export const REGION_EXP_MULTIPLIER: Partial<Record<RegionId, number>> = {
  * The tutorial keeps its small fixed rewards. */
 export function campaignMonsterExpScale(region:RegionId):number {
   if(region==='ionia_forest'||region==='ionia_wind_temple'||region==='ionia_spirit_falls')return .5;
-  if(region==='noxus_bastion'||region==='shurima_ruins'||region.startsWith('targon_'))return .35;
-  if(region.startsWith('ixtal_')||region.startsWith('piltover_'))return .2;
+  if(region==='noxus_bastion'||region.startsWith('piltover_'))return .35;
+  if(REGION_ORDER.indexOf(region as typeof REGION_ORDER[number])>=REGION_ORDER.indexOf('zaun_sump'))return .2;
   return 1;
 }
+// Later route rewards are based on the authored gate, never the player's level.
+// A farm kill pays about 10–16% of a level at its intended gate. Quest/boss
+// first-clear rewards fund the wider inter-region jumps without repeatable XP spikes.
+const usesNewRewardCurve=(region:RegionId)=>REGION_ORDER.indexOf(region as typeof REGION_ORDER[number])>=REGION_ORDER.indexOf('piltover_harbor');
 export function getCampaignEnemyExperience(region:RegionId,kind:EnemyKind,baseExp=ENEMY_TEMPLATES[kind].expReward):number{
-  const enemy=ENEMY_TEMPLATES[kind];
-  return Math.max(0,Math.round(baseExp*(REGION_EXP_MULTIPLIER[region]??1)*(enemy.isBoss||enemy.botChampion?1:campaignMonsterExpScale(region))));
+ const enemy=ENEMY_TEMPLATES[kind];
+ if(usesNewRewardCurve(region)){
+  const xp=getExpToNext(REGION_MIN_LEVEL[region],true);
+  if(enemy.isBoss||enemy.botChampion)return Math.round(xp*3.6);
+  const normal=REGIONS[region].spawns.map(s=>ENEMY_TEMPLATES[s.kind]).filter(e=>!e.isBoss&&!e.botChampion&&!e.isDummy);
+  const reference=normal.length?normal.reduce((sum,e)=>sum+e.expReward,0)/normal.length:baseExp;
+  return Math.max(0,Math.round(xp*Math.max(.10,Math.min(.16,.13*baseExp/Math.max(1,reference)))));
+ }
+ return Math.max(0,Math.round(baseExp*(REGION_EXP_MULTIPLIER[region]??1)*(enemy.isBoss||enemy.botChampion?1:campaignMonsterExpScale(region))));
+}
+export function getCampaignQuestExperience(q:QuestDef,region:RegionId):number {
+ if(!usesNewRewardCurve(region))return q.rewardExp*(REGION_EXP_MULTIPLIER[region]??1);
+ const xp=getExpToNext(REGION_MIN_LEVEL[region],true),boss=!!q.targetEnemyKind&&ENEMY_TEMPLATES[q.targetEnemyKind].isBoss;
+ return Math.round(xp*(boss?(region==='piltover_council'?10.7:8.5):2.7));
 }
 
+export function getGearMoveSpeedMultiplier(gear?:PlayerSaveData['ioniaGear']):number {
+  return 1+Math.min(5,gearCount(gear,'songSwords'))*IONIA_GEAR.songSwords.moveSpeedPercent;
+}
 export function getChampionMoveSpeed(champion: ChampionKind, gear?: PlayerSaveData['ioniaGear']): number {
-  return getBaseChampionMoveSpeed(champion) + getEquippedMoveSpeedBonus(gear);
+  return (getBaseChampionMoveSpeed(champion) + getEquippedMoveSpeedBonus(gear))*getGearMoveSpeedMultiplier(gear);
 }

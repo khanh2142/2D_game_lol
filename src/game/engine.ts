@@ -1,3 +1,9 @@
+import {tickBilgewaterSurges} from './campaign/bilgewaterHazards';
+import {applyIslesMist,tickIslesRifts} from './campaign/shadowIslesHazards';
+import {tickVoidHazards} from './campaign/voidHazards';
+import {applyFreljordWind,tickFreljordFissures} from './campaign/freljordHazards';
+import {selectLegacyQuestForRegion} from './systems/worldRouteMigration';
+import {applyZaunConveyor,tickZaunVents} from './campaign/zaunHazards';
 import {trimRegionImages} from './systems/regionImageCache';
 import {recordVisitedRegion} from './systems/visitedRegions';
 import {canDropThroughPlayerFloor} from './systems/physics';
@@ -782,6 +788,7 @@ export class YasuoGameEngine {
     const deck = regionId === 'ionia_bridge' ? region.platforms.find((p) => p.style === 'bridge') : undefined;
     this.windBridge = deck ? createWindBridge(deck, 52) : undefined;
     this.state.save.currentRegion = regionId;
+    if(!this.state.dev.isDevMode&&!this.state.dev.practice&&regionId!==SHADOW_REGION&&regionId!==RACE_REGION)selectLegacyQuestForRegion(this.state.save,regionId);
     if(!this.state.dev.isDevMode&&!this.state.dev.practice)recordVisitedRegion(this.state.save,regionId);
     if(!this.state.dev.isDevMode)recordQuestAcceptance(this.state.save);
     if (regionId!==SHADOW_REGION&&regionId!==RACE_REGION&&!this.state.save.unlockedRegions.includes(regionId)) {
@@ -1075,8 +1082,10 @@ export class YasuoGameEngine {
     const approachSpeed = this.windBridge && !wasGrounded ? Math.max(0, p.vy) : 0;
     if ((this.state.shenQSlowUntil ?? 0) > this.state.time && p.dashingTimer <= 0) p.vx *= SHEN_Q_SLOW_MOVE_SCALE;
     if ((this.state.dariusSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=DARIUS.w.slowScale;
+    applyZaunConveyor(this.state);applyIslesMist(this.state);applyFreljordWind(this.state);
     const climbed=advanceFallsClimb(this.state,dt);
     if (!climbed && !this.state.bridgeAssist?.phaseScene && !this.state.bridgeAssist?.collapse) updatePlayerPhysics(this.state, dt);
+    tickZaunVents(this.state,dt);tickBilgewaterSurges(this.state,dt);tickIslesRifts(this.state,dt);tickVoidHazards(this.state,dt);tickFreljordFissures(this.state,dt);
     if (this.state.getChampion() === 'yone') {
       const cue = advanceYoneMoveAudio(this.yoneMoveAudio, dt,
         p.onGround && Math.abs(p.x - beforeWalkX) > 8 * dt, !!this.state.yone.action || !!this.state.yone.spirit);
@@ -1527,6 +1536,7 @@ export class YasuoGameEngine {
       ixtalVineId:this.state.fallsClimb?.swing?.id,
       ixtalBrushHidden:ixtalBrushHidden(this.state),
       piltoverPowerNodes:this.state.save.piltoverPowerNodes,
+      zaunValves:this.state.save.zaunValves,
       piltoverLiftY:this.state.fallsClimb?.liftX!==undefined?p.y+p.h:region.id==='piltover_academy'&&Math.abs(p.x+p.w/2-1240)<95&&Math.abs(p.y+p.h-445)<8?445:undefined,
       shadowQuest: this.state.dev.isDevMode?undefined:{shadowClues:this.state.save.shadowClues,shadowQuestGuided:this.state.save.shadowQuestGuided,shadowQuestCompleted:this.state.save.shadowQuestCompleted},
       shadowEncounter:this.state.shadowEncounter,

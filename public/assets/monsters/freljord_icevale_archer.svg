@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="263" height="280" viewBox="0 0 263 280"><title>Icevale Archer — fan sprite</title><defs><linearGradient id="fur" x1="0%" y1="0%" x2="85%" y2="100%"><stop stop-color="#e3f3fa"/><stop offset=".45" stop-color="#9bb7cd"/><stop offset="1" stop-color="#4c6c8c"/></linearGradient><linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#b7d9ea"/><stop offset=".4" stop-color="#597da3"/><stop offset="1" stop-color="#273756"/></linearGradient><linearGradient id="ice" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#e4fcff"/><stop offset=".45" stop-color="#70c9eb"/><stop offset="1" stop-color="#3254a0"/></linearGradient><linearGradient id="dark" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#6072a0"/><stop offset=".45" stop-color="#333e6d"/><stop offset="1" stop-color="#14203c"/></linearGradient><radialGradient id="glow"><stop stop-color="#eafeff"/><stop offset=".26" stop-color="#a0ebff"/><stop offset="1" stop-color="#63bbfb" stop-opacity="0"/></radialGradient></defs><g stroke="#1a304a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<!-- winter cape and rear quiver -->
+<path d="M95 72Q67 102 73 173L39 233 105 249 154 216 148 98Z" fill="url(#dark)"/>
+<path d="M76 119l-22-82 14-4 17 53Z" fill="#6a615b"/><path d="M55 57 49 16 64 10 67 43" fill="#deeaf2"/><path d="M64 45 67 9l10 1-1 38" fill="#80c6de"/>
+<!-- feet and woven leggings -->
+<path d="M101 178l-15 67 3 22 35 1 6-71 7-18Z" fill="#526c81"/><path d="M135 186l4 76 40 3-21-29 10-54Z" fill="url(#metal)"/>
+<path d="M88 255l31 1 4 17H73l3-10Z M139 255l27-2 23 13-3 7h-46Z" fill="#35465c"/>
+<path d="M91 251h30 M143 252h24" stroke="#d6e7ec" stroke-width="6"/>
+<!-- fur-lined torso -->
+<path d="M96 86l-18 32 14 59 38 20 42-25-11-60-25-26Z" fill="#54799c"/>
+<path d="M82 111l23-25 39 0 17 26-14 16-8-14-19 18-16-17-14 11Z" fill="url(#fur)"/>
+<path d="M107 130l28 53 13-39" fill="none" stroke="#bfcbce" stroke-width="4"/>
+<path d="M94 165l73-3 2 16-74 5Z" fill="#655a51"/>
+<path d="M125 165h19v17h-19Z" fill="#e6c78b"/>
+<!-- hood and face -->
+<path d="M86 83Q70 43 101 22 130 4 157 38L173 75 157 94 112 100Z" fill="url(#dark)"/>
+<path d="M108 37q29-8 43 17l5 25-19 12-20-8-16-23Z" fill="#ba927f"/>
+<path d="M91 73l5-27 15-22 34 7 24 29-8 17-14-24-18-7-17 10-5 24Z" fill="url(#fur)"/>
+<path d="M128 59l16-3m-4 12 9 3" fill="none" stroke="#33485e" stroke-width="2"/>
+<path d="M137 58h8" stroke="#dcf9ff" stroke-width="2.6"/>
+<!-- extended bow arm and bracer -->
+<path d="M153 108l24 23 28-18 10 17-29 29-31-16Z" fill="#698eac"/>
+<path d="M205 113l13-5 7 9-6 16-10-3Z" fill="#b8937d"/>
+<path d="M177 123l16-8 15 21-15 12Z" fill="url(#metal)"/>
+<!-- draw hand and string -->
+<path d="M99 117l31 8 24-16 10 14-28 30-36-10Z" fill="#7e9cb5"/>
+<path d="M149 111l16-7 10 5-4 11-11 7Z" fill="#bf9e8b"/>
+<path d="M217 48Q245 93 219 119 253 146 217 204L227 207Q265 153 230 120 267 88 229 47Z" fill="url(#ice)"/>
+<path d="M222 48L165 112 222 205" fill="none" stroke="#d4ecfc" stroke-width="1.6"/>
+<path d="M170 112l65 5 11-3-9 6-68-4Z" fill="#c5f6ff" stroke="#6ba9be" stroke-width="1"/>
+<path d="M233 111l13 3-12 7 3-4Z" fill="#e2f9ff"/>
+</g></svg>

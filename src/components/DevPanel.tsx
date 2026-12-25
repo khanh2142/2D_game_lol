@@ -1,3 +1,4 @@
+import { REGIONS,REGION_ORDER } from '../game/worldData';
 import {monsterModelSrc} from '../game/systems/monsterModels';
 import { ChevronDown, ChevronUp, Crosshair, Flame, LogOut, RotateCcw, Shield, Swords, Trash2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -50,7 +51,7 @@ export const ENEMY_UNIT_ORDER: EnemyKind[] = [
   'sand_sentinel',
   'sun_mage',
   'boss_azir',
-  'targon_bolor','targon_solar_guard','targon_moon_wisp','targon_star_construct','boss_targon_guardian','ixtal_mist_stalker','ixtal_earth_guard','ixtal_water_weaver','ixtal_axiom_sentinel','boss_ixtal_axiarch','piltover_patrol_warden','piltover_assembly_bot','piltover_evolution_turret','piltover_plaza_guardian','boss_hextech_drake',
+  'targon_bolor','targon_solar_guard','targon_moon_wisp','targon_star_construct','boss_targon_guardian','ixtal_mist_stalker','ixtal_earth_guard','ixtal_water_weaver','ixtal_axiom_sentinel','boss_ixtal_axiarch','piltover_patrol_warden','piltover_assembly_bot','piltover_evolution_turret','piltover_plaza_guardian','boss_hextech_drake','zaun_sumpworker','zaun_sump_dredger','zaun_chempunk','zaun_experimenter','boss_chemtech_drake','bilgewater_jagged_butcher','bilgewater_powder_monkey','bilgewater_fortune_croaker','bilgewater_jaull_hunter','boss_bilgewater_nautilus','isles_mistwraith','isles_wraithcaller','isles_phantom_prankster','isles_undying','boss_isles_hecarim','void_voidling','void_xersai_hatchling','void_blaster','void_dunebreaker','boss_void_belveth','demacia_vanguard','demacia_mageseeker','demacia_silverwing','demacia_laurent','boss_demacia_galio','freljord_rimefang_wolf','freljord_icevale_archer','freljord_frostguard_thrall','freljord_draklorn_inquisitor','boss_freljord_lissandra',
 ];
 
 export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'boss'|'monster'|'dummy';strip?:boolean}{
@@ -64,20 +65,7 @@ export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'
 }
 const OPPONENT_GROUPS=[{id:'champion',label:'Champion'},{id:'boss',label:'Boss'},{id:'monster',label:'Quái'},{id:'dummy',label:'Bù nhìn'}] as const;
 const CATEGORY_BORDER={champion:'border-teal-500',boss:'border-rose-500',monster:'border-slate-500',dummy:'border-slate-300'} as const;
-const REGION_OPTIONS: Array<{ id: RegionId; label: string }> = [
-  { id: 'ionia_village', label: 'Làng Ionia' },
-  { id: 'wasteland_prologue', label: 'Đèo Hoang' },
-  { id: 'ionia_bridge', label: 'Cầu Gió' },
-  { id: 'ionia_forest', label: 'Rừng Ionia' },
-  { id: 'ionia_wind_temple', label: 'Đền Ba Chuông Gió' },
-  { id: 'ionia_spirit_falls',label: 'Thác Linh Thủy' },
-  { id: 'ionia_border_gate',label: 'Cổng Biên Ionia' },
-  { id: 'noxus_bastion', label: 'Noxus' },
-  { id: 'shurima_ruins', label: 'Shurima' },
-  {id:'targon_rakkor',label:'Chân Núi Rakkor'},{id:'targon_solari',label:'Thánh Điện Solari'},{id:'targon_lunari',label:'Hẻm Trăng Lunari'},{id:'targon_summit',label:'Đỉnh Targon'},
-  {id:'ixtal_mistwood',label:'Rừng Màn Sương'},{id:'ixtal_elemental_valley',label:'Thung Lũng Nguyên Tố'},{id:'ixtal_axiom_ruins',label:'Tàn Tích Axiom'},{id:'ixtal_ixaocan',label:'Ixaocan'},
-  {id:'piltover_harbor',label:'Cảng Nhật Tiến'},{id:'piltover_academy',label:'Đại Lộ Học Viện'},{id:'piltover_hextech',label:'Xưởng Hextech'},{id:'piltover_council',label:'Tháp Hội Đồng'},
-];
+const REGION_OPTIONS: Array<{ id: RegionId; label: string }> = REGION_ORDER.map(id=>({id,label:REGIONS[id].name}));
 
 export const DevPanel: React.FC<DevPanelProps> = ({
   hud,

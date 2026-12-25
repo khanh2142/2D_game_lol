@@ -19,8 +19,8 @@ test('each campaign route is one third longer with solid ground and valid spawn 
     else if (id==='ionia_border_gate') assert.equal(r.width,2920);
     else if(id in beforeWidths){const old=beforeWidths[id as keyof typeof beforeWidths];assert.equal(r.width,old+Math.round(old/3));}
     else assert.ok(r.width>=2400);
-    if (id !== 'wasteland_prologue' && id !== 'ionia_wind_temple' && id !== 'ionia_spirit_falls' && id !== 'ionia_border_gate'&&!id.startsWith('targon_')&&!id.startsWith('ixtal_')&&!id.startsWith('piltover_')) assert.ok(r.platforms.some((p) => p.x === 0 && p.y === r.groundY && p.w === r.width && !p.oneWay));
-    if(id.startsWith('targon_')||id.startsWith('ixtal_')||id.startsWith('piltover_')){
+    if (id !== 'wasteland_prologue' && id !== 'ionia_wind_temple' && id !== 'ionia_spirit_falls' && id !== 'ionia_border_gate'&&!id.startsWith('targon_')&&!id.startsWith('ixtal_')&&!id.startsWith('piltover_')&&!['zaun_','bilgewater_','isles_','void_','demacia_','freljord_'].some(x=>id.startsWith(x))) assert.ok(r.platforms.some((p) => p.x === 0 && p.y === r.groundY && p.w === r.width && !p.oneWay));
+    if(id.startsWith('targon_')||id.startsWith('ixtal_')||id.startsWith('piltover_')||['zaun_','bilgewater_','isles_','void_','demacia_','freljord_'].some(x=>id.startsWith(x))){
       // These chapters deliberately use stepped solid ground, not one flat strip.
       const floors=r.platforms.filter(p=>!p.oneWay).sort((a,b)=>a.x-b.x);
       assert.equal(floors[0].x,0);assert.equal(floors.at(-1)!.x+floors.at(-1)!.w,r.width);
@@ -52,7 +52,7 @@ test('forward and return portals are moved with their routes and retain progress
   const cases: Array<[RegionId, RegionId, number, number]> = [
     ['ionia_forest', 'ionia_village', 2273, 120],
     ['ionia_wind_temple', 'ionia_forest', 3780, 110],
-    ['shurima_ruins', 'noxus_bastion', 3853, 160],
+    ['piltover_harbor', 'noxus_bastion', REGIONS.noxus_bastion.width-215, 105],
   ];
   for (const [from, to, targetX, distanceFromExit] of cases) {
     const back = REGIONS[from].portals.find((p) => p.targetRegion === to)!;

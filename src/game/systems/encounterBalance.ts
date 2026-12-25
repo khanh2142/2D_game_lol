@@ -17,16 +17,44 @@ const REFERENCE_LEVELS: Record<RegionId, readonly [number,number,number]> = {
   targon_rakkor:[22,23,24],targon_solari:[23,24,25],targon_lunari:[24,25,26],targon_summit:[25,26,27],
   ixtal_mistwood:[30,32,34],ixtal_elemental_valley:[34,36,38],ixtal_axiom_ruins:[38,40,42],ixtal_ixaocan:[42,44,46],
   piltover_harbor:[48,50,52],piltover_academy:[52,54,56],piltover_hextech:[56,58,60],piltover_council:[60,62,64],
+  zaun_sump:[68,70,72],zaun_industrial:[72,74,76],zaun_market:[76,78,80],zaun_chemtech:[80,82,84],
+  bilgewater_harbor:[36,38,40],
+  bilgewater_alley:[38,40,42],
+  bilgewater_wreck:[40,42,44],
+  bilgewater_strait:[42,44,46],
+  isles_shore:[47,49,51],
+  isles_forest:[49,51,53],
+  isles_helia:[51,53,55],
+  isles_sanctum:[53,55,57],
+  void_icathia:[69,71,73],
+  void_chitin:[71,73,75],
+  void_abyss:[72,74,76],
+  void_rift:[74,76,78],
+  demacia_fields:[85,87,89],
+  demacia_petricite:[87,89,91],
+  demacia_silver:[89,91,93],
+  demacia_capital:[90,92,94],
+  freljord_tundra:[96,98,100],
+  freljord_pass:[98,100,102],
+  freljord_ice:[99,101,103],
+  freljord_fortress:[101,103,105],
 };
 /** Mainline: +4 between combat maps in the same land, +12 between lands.
  * Opening tutorial / bridge / village and optional areas retain their levels. */
 export const CAMPAIGN_LEVELS: Record<RegionId, readonly [number,number,number]> = {
   ...REFERENCE_LEVELS,
   ionia_forest:[5,6,9],ionia_wind_temple:[9,10,12],ionia_spirit_falls:[13,14,16],
-  ionia_border_gate:[17,18,20],noxus_bastion:[29,31,33],shurima_ruins:[41,43,45],
-  targon_rakkor:[53,55,57],targon_solari:[57,59,61],targon_lunari:[61,63,65],targon_summit:[65,67,69],
-  ixtal_mistwood:[77,79,81],ixtal_elemental_valley:[81,83,85],ixtal_axiom_ruins:[85,87,89],ixtal_ixaocan:[89,91,93],
-  piltover_harbor:[101,103,105],piltover_academy:[105,107,109],piltover_hextech:[109,111,113],piltover_council:[113,115,117],
+  ionia_border_gate:[17,18,20],noxus_bastion:[29,31,33],
+  piltover_harbor:[41,43,45],piltover_academy:[45,47,49],piltover_hextech:[49,51,53],piltover_council:[53,55,57],
+  zaun_sump:[65,67,69],zaun_industrial:[69,71,73],zaun_market:[73,75,77],zaun_chemtech:[77,79,81],
+  bilgewater_harbor:[89,91,93],bilgewater_alley:[93,95,97],bilgewater_wreck:[97,99,101],bilgewater_strait:[101,103,105],
+  isles_shore:[113,115,117],isles_forest:[117,119,121],isles_helia:[121,123,125],isles_sanctum:[125,127,129],
+  ixtal_mistwood:[137,139,141],ixtal_elemental_valley:[141,143,145],ixtal_axiom_ruins:[145,147,149],ixtal_ixaocan:[149,151,153],
+  void_icathia:[161,163,165],void_chitin:[165,167,169],void_abyss:[169,171,173],void_rift:[173,175,177],
+  shurima_ruins:[185,187,189],
+  demacia_fields:[197,199,201],demacia_petricite:[201,203,205],demacia_silver:[205,207,209],demacia_capital:[209,211,213],
+  freljord_tundra:[221,223,225],freljord_pass:[225,227,229],freljord_ice:[229,231,233],freljord_fortress:[233,235,237],
+  targon_rakkor:[245,247,249],targon_solari:[249,251,253],targon_lunari:[253,255,257],targon_summit:[257,259,261],
 };
 const REFERENCE_GATES: Record<RegionId,number> = {
   shadow_order_ruins:10,ionia_kennen_race:10,wasteland_prologue:1,ionia_bridge:2,
@@ -34,9 +62,30 @@ const REFERENCE_GATES: Record<RegionId,number> = {
   noxus_bastion:10,shurima_ruins:20,targon_rakkor:22,targon_solari:23,targon_lunari:24,targon_summit:25,
   ixtal_mistwood:30,ixtal_elemental_valley:34,ixtal_axiom_ruins:38,ixtal_ixaocan:42,
   piltover_harbor:48,piltover_academy:52,piltover_hextech:56,piltover_council:60,
+  zaun_sump:68,zaun_industrial:72,zaun_market:76,zaun_chemtech:80,
+  bilgewater_harbor:36,
+  bilgewater_alley:38,
+  bilgewater_wreck:40,
+  bilgewater_strait:42,
+  isles_shore:47,
+  isles_forest:49,
+  isles_helia:51,
+  isles_sanctum:53,
+  void_icathia:69,
+  void_chitin:71,
+  void_abyss:72,
+  void_rift:74,
+  demacia_fields:85,
+  demacia_petricite:87,
+  demacia_silver:89,
+  demacia_capital:90,
+  freljord_tundra:96,
+  freljord_pass:98,
+  freljord_ice:99,
+  freljord_fortress:101,
 };
 export const CAMPAIGN_BOSS_MAX_EXTRA_LEVEL = 4;
-const ELITES: ReadonlySet<EnemyKind> = new Set(['noxus_cannoneer', 'sun_mage','ixtal_axiom_sentinel','piltover_plaza_guardian']);
+const ELITES: ReadonlySet<EnemyKind> = new Set(['noxus_cannoneer', 'sun_mage','ixtal_axiom_sentinel','piltover_plaza_guardian','zaun_experimenter','bilgewater_jaull_hunter','isles_undying','void_dunebreaker','demacia_laurent','freljord_frostguard_thrall']);
 
 /** Fixed regional combat pressure for ordinary campaign spawns. Keep early
  * teaching encounters unchanged; offensive growth is intentionally much
@@ -49,13 +98,16 @@ export const CAMPAIGN_MONSTER_POWER: Partial<Record<RegionId,{hp:number;offense:
   ionia_spirit_falls:{hp:1.08,offense:1.55},
   ionia_border_gate:{hp:1.10,offense:1.65},
   noxus_bastion:{hp:1.12,offense:1.90},
-  shurima_ruins:{hp:1.12,offense:2.00},
-  targon_rakkor:{hp:1.12,offense:2.05},
-  targon_solari:{hp:1.14,offense:2.10},
-  targon_lunari:{hp:1.14,offense:2.15},
-  targon_summit:{hp:1.15,offense:2.20},
-  ixtal_mistwood:{hp:1.17,offense:2.25},ixtal_elemental_valley:{hp:1.18,offense:2.30},ixtal_axiom_ruins:{hp:1.19,offense:2.35},ixtal_ixaocan:{hp:1.20,offense:2.40},
-  piltover_harbor:{hp:1.22,offense:2.50},piltover_academy:{hp:1.24,offense:2.55},piltover_hextech:{hp:1.26,offense:2.60},piltover_council:{hp:1.28,offense:2.70},
+  piltover_harbor:{hp:1.120,offense:2.00},piltover_academy:{hp:1.125,offense:2.04},piltover_hextech:{hp:1.130,offense:2.08},piltover_council:{hp:1.135,offense:2.12},
+  zaun_sump:{hp:1.145,offense:2.20},zaun_industrial:{hp:1.150,offense:2.24},zaun_market:{hp:1.155,offense:2.28},zaun_chemtech:{hp:1.160,offense:2.32},
+  bilgewater_harbor:{hp:1.170,offense:2.40},bilgewater_alley:{hp:1.175,offense:2.44},bilgewater_wreck:{hp:1.180,offense:2.48},bilgewater_strait:{hp:1.185,offense:2.52},
+  isles_shore:{hp:1.195,offense:2.60},isles_forest:{hp:1.200,offense:2.64},isles_helia:{hp:1.205,offense:2.68},isles_sanctum:{hp:1.210,offense:2.72},
+  ixtal_mistwood:{hp:1.220,offense:2.80},ixtal_elemental_valley:{hp:1.225,offense:2.84},ixtal_axiom_ruins:{hp:1.230,offense:2.88},ixtal_ixaocan:{hp:1.235,offense:2.92},
+  void_icathia:{hp:1.245,offense:3.00},void_chitin:{hp:1.250,offense:3.04},void_abyss:{hp:1.255,offense:3.08},void_rift:{hp:1.260,offense:3.12},
+  shurima_ruins:{hp:1.270,offense:3.20},
+  demacia_fields:{hp:1.295,offense:3.30},demacia_petricite:{hp:1.300,offense:3.34},demacia_silver:{hp:1.305,offense:3.38},demacia_capital:{hp:1.310,offense:3.42},
+  freljord_tundra:{hp:1.320,offense:3.50},freljord_pass:{hp:1.325,offense:3.54},freljord_ice:{hp:1.330,offense:3.58},freljord_fortress:{hp:1.335,offense:3.62},
+  targon_rakkor:{hp:1.345,offense:3.70},targon_solari:{hp:1.350,offense:3.74},targon_lunari:{hp:1.355,offense:3.78},targon_summit:{hp:1.360,offense:3.82},
 };
 
 
@@ -131,6 +183,12 @@ export const CAMPAIGN_BOSS_ROLES = {
   boss_targon_guardian:{health:4,armor:1.30,magicResist:1.30,ad:1.18,ap:1.18,adHp:.085,apHp:.085,speed:1.05},
   boss_ixtal_axiarch:{health:4,armor:1.25,magicResist:1.30,ad:1.15,ap:1.25,adHp:.08,apHp:.09,speed:1.07},
   boss_hextech_drake:{health:4,armor:1.30,magicResist:1.30,ad:1.17,ap:1.30,adHp:.085,apHp:.105,speed:1.08},
+  boss_chemtech_drake:{health:4,armor:1.35,magicResist:1.35,ad:1.18,ap:1.32,adHp:.09,apHp:.11,speed:1.08},
+  boss_bilgewater_nautilus:{health:4,armor:1.4,magicResist:1.3,ad:1.2,ap:1.25,adHp:.09,apHp:.11,speed:1.07},
+  boss_isles_hecarim:{health:4,armor:1.3,magicResist:1.3,ad:1.2,ap:1.28,adHp:.09,apHp:.11,speed:1.07},
+  boss_void_belveth:{health:4,armor:1.25,magicResist:1.3,ad:1.2,ap:1.3,adHp:.09,apHp:.11,speed:1.07},
+  boss_demacia_galio:{health:4,armor:1.4,magicResist:1.45,ad:1.2,ap:1.25,adHp:.09,apHp:.11,speed:1.07},
+  boss_freljord_lissandra:{health:4,armor:1.2,magicResist:1.35,ad:1.2,ap:1.4,adHp:.09,apHp:.11,speed:1.07},
 } as const;
 type CampaignBossKind=keyof typeof CAMPAIGN_BOSS_ROLES;
 export function getCampaignBossSpawnStats(region:RegionId,kind:CampaignBossKind,playerLevel:number,playerMaxHp:number){

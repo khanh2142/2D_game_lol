@@ -15,7 +15,7 @@ export function isRecordedCampaignDefeat(save:PlayerSaveData,region:RegionId,spa
   // Legacy forest Atakhan occupied Yone's main quest slot. Do not force
   // that completed chapter to fight a replacement boss on revisit.
   return kind==='boss_yone'&&save.bossesDefeated.includes('boss_azakana')
-    && save.questIndex>QUESTS.findIndex(q=>q.targetEnemyKind==='boss_yone');
+    && (save.legacyRouteAccess?save.legacyMainQuestDone?.includes('q_ionia_boss')===true:save.questIndex>QUESTS.findIndex(q=>q.targetEnemyKind==='boss_yone'));
 }
 
 /** Older saves may record quest completion without a corresponding kill flag.
@@ -23,7 +23,8 @@ export function isRecordedCampaignDefeat(save:PlayerSaveData,region:RegionId,spa
  * occupied Yone's place but still keeps its own trace and encounter semantics. */
 export function restoreCompletedCampaignDefeats(save:PlayerSaveData):void {
   const defeated=new Set(save.bossesDefeated);
-  for(const q of QUESTS.slice(0,Math.max(0,save.questIndex))){
+  const completed=save.legacyRouteAccess?QUESTS.filter(q=>save.legacyMainQuestDone?.includes(q.id)):QUESTS.slice(0,Math.max(0,save.questIndex));
+  for(const q of completed){
     const kind=q.targetEnemyKind;
     if(kind && ENEMY_TEMPLATES[kind] && (ENEMY_TEMPLATES[kind].isBoss||ENEMY_TEMPLATES[kind].botChampion)) {
       if(kind==='boss_yone'&&defeated.has('boss_azakana'))continue;

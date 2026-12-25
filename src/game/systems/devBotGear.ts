@@ -6,7 +6,7 @@ import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEqu
 import {helmetDefense,recordHelmetHit,type DoranHelmetState} from './doranHelmet';
 import {skillCooldownScale,crowdControlScale,jumpSpeedScale} from './bootEffects';
 import {changeResource} from './combatResource';
-import {ENEMY_TEMPLATES} from '../worldData';
+import {ENEMY_TEMPLATES,getGearMoveSpeedMultiplier} from '../worldData';
 export const DEV_POTION_STOCK=99;
 const BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
  yasuo:['doranBlade','scythe','bootsImmortal'],
@@ -52,7 +52,7 @@ export function createDevBotGear(champion:ChampionKind,level:number,preset:DevBo
  return {gear,mpPotions:preset!=='none'&&(champion==='karma'||champion==='irelia')?DEV_POTION_STOCK:0,mpCooldown:0,mpRegen:0,mpTick:0};
 }
 export const botGear=(e:EnemyEntity)=>e.bot?.devGear?.gear;
-export const botMoveSpeed=(e:EnemyEntity)=>getEnemyMoveSpeed(e)+getEquippedMoveSpeedBonus(botGear(e));
+export const botMoveSpeed=(e:EnemyEntity)=>(getEnemyMoveSpeed(e)+getEquippedMoveSpeedBonus(botGear(e)))*getGearMoveSpeedMultiplier(botGear(e));
 export const botSkillCooldownScale=(e:EnemyEntity)=>skillCooldownScale(botGear(e));
 export const botCrowdControlScale=(e:EnemyEntity)=>crowdControlScale(botGear(e));
 export const botJumpSpeedScale=(e:EnemyEntity)=>jumpSpeedScale(botGear(e));

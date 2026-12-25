@@ -24,15 +24,13 @@ function withGame(fn:(engine:any,s:any)=>void){
  try{e.startNewGame();fn(e,e.state);}finally{e.destroy();soundFX.setMuted(mute);Object.assign(globalThis,{window:w,Image:img});}
 }
 const position=(s:any,x:number,y:number)=>Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});
-test('Piltover opens after Qiyana, four missions, node circuit, Rồng Công Nghệ and one-time victory',()=>withGame((e,s)=>{
- s.save.level=116;s.save.expToNext=getExpToNext(116);s.save.questIndex=16;s.save.questKills=0;
+test('Piltover opens after Darius, four missions, node circuit, Rồng Công Nghệ and Zaun unlock',()=>withGame((e,s)=>{
+ s.save.level=61;s.save.expToNext=getExpToNext(61);s.save.questIndex=7;s.save.questKills=0;
  s.save.bossesDefeated=['boss_azir','boss_targon_guardian'];s.save.borderSkirmishCleared=true;
- e.loadRegion('ixtal_ixaocan');
+ e.loadRegion('noxus_bastion');
  const enter=(region:string)=>{const portal=REGIONS[s.save.currentRegion as keyof typeof REGIONS].portals.find(p=>p.targetRegion===region)!;position(s,portal.x,portal.y);e.triggerSkillFromUi('INTERACT');};
- enter('piltover_harbor');assert.equal(s.save.currentRegion,'ixtal_ixaocan');
- const q=s.enemies.find((u:any)=>u.kind==='boss_ixtal_axiarch');
- s.projectiles=[];executeEnemyAttack(s,q);const earth=s.projectiles[0];s.projectiles=[];executeEnemyAttack(s,q);const water=s.projectiles[0];assert.notEqual(earth.color,water.color);assert.equal(earth.damageKind,'physical');assert.equal(water.damageKind,'magic');
- handleEnemyDeath(s,q);assert.equal(s.save.questIndex,17);assert.equal(s.gameState,'PLAYING');
+ enter('piltover_harbor');assert.equal(s.save.currentRegion,'noxus_bastion');
+ const q=s.enemies.find((u:any)=>u.kind==='boss_darius');handleEnemyDeath(s,q);assert.equal(s.save.questIndex,8);assert.equal(s.gameState,'PLAYING');
  enter('piltover_harbor');assert.equal(s.save.currentRegion,'piltover_harbor');
  for(const [region,next,kind] of [['piltover_harbor','piltover_academy','piltover_patrol_warden'],['piltover_academy','piltover_hextech','piltover_assembly_bot']] as const){
    assert.ok(getPortalLockReason(s,REGIONS[region].portals.find(p=>p.targetRegion===next)!));assert.equal(e.travelToRegion(next),false);
@@ -42,16 +40,16 @@ test('Piltover opens after Qiyana, four missions, node circuit, Rồng Công Ngh
  const activate=(i:number)=>{const n=PILTOVER_NODES[i];position(s,n.x,n.y);e.triggerSkillFromUi('INTERACT');};
  activate(2);activate(2);assert.equal(s.save.questKills,1);
  e.loadRegion('piltover_academy');e.loadRegion('piltover_hextech');activate(0);assert.equal(s.save.questKills,2);
- activate(1);assert.equal(s.save.questIndex,20);
+ activate(1);assert.equal(s.save.questIndex,11);
  enter('piltover_council');assert.equal(s.save.currentRegion,'piltover_council');
  const boss=s.enemies.find((u:any)=>u.kind==='boss_hextech_drake');assert.equal(boss.name,'Rồng Công Nghệ');assert.ok(boss.maxHp>=s.player.maxHp*4);
  s.projectiles=[];executeEnemyAttack(s,boss);assert.equal(s.projectiles.length,1);assert.equal(s.projectiles[0].homing,undefined);
  boss.hp=boss.maxHp*.49;s.projectiles=[];executeEnemyAttack(s,boss);assert.equal(s.projectiles.length,5);assert.ok(s.projectiles.every((p:any)=>p.isSkill&&!p.homing));
- handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,QUESTS.length);assert.equal(s.gameState,'VICTORY');const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
+ handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,12);assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes('zaun_sump'));const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
  e.loadRegion('piltover_council');assert.ok(!s.enemies.some((u:any)=>u.kind==='boss_hextech_drake'));
 }));
 test('Piltover terrain, fixed progression and canon boss assets are present',()=>{
- assert.deepEqual(PILTOVER_REGIONS.map(r=>REGION_MIN_LEVEL[r]),[92,96,100,104]);let level=89;
+ assert.deepEqual(PILTOVER_REGIONS.map(r=>REGION_MIN_LEVEL[r]),[31,35,39,43]);let level=29;
  for(const [i,id] of PILTOVER_REGIONS.entries()){
   const r=REGIONS[id],support=(x:number,y:number)=>r.platforms.some(p=>x>=p.x&&x<=p.x+p.w&&p.y===y);
   assert.ok(support(r.spawnX,r.spawnY)&&CAMPAIGN_SCENES[id]&&getCampaignTerrainMaterial(id));assert.match(readFileSync('public'+r.bgImage,'utf8'),/^<svg/);
@@ -84,13 +82,13 @@ test('Ixtal brush hides from outside monsters, not shared brush, and reveals on 
  damageEnemy(s,enemy,1,false,false,'Test', 'basic');assert.equal(ixtalBrushHidden(s),false);s.time+=1.6;assert.ok(ixtalBrushHidden(s));
  position(s,b.right+30,b.y);assert.equal(ixtalBrushHidden(s),false);
 }));
-test('completed v0.3.0 game automatically unlocks only first Piltover region and retains save',()=>{
+test('legacy completed Ixtal unlocks by level without replaying old boss and preserves gold',()=>{
  const old=globalThis.localStorage,data=new Map<string,string>();
  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>data.set(k,v),removeItem:(k:string)=>data.delete(k)}});
  try{
-  const save=createInitialSave();Object.assign(save,{level:100,expToNext:getExpToNext(100),questIndex:17,bossesDefeated:[],unlockedRegions:['ixtal_ixaocan'],currentRegion:'ixtal_ixaocan',gold:913,expCurveVersion:2});
-  writeSaveData(save);const current=loadSaveData()!;assert.ok(current.bossesDefeated.includes('boss_ixtal_axiarch'));assert.ok(current.unlockedRegions.includes('piltover_harbor'));assert.ok(!current.unlockedRegions.includes('piltover_academy'));assert.equal(current.gold,913);assert.equal(current.questIndex,17);
-  Object.assign(current,{questIndex:19,questKills:99,piltoverPowerNodes:['coil','coil','bogus']});writeSaveData(current);const again=loadSaveData()!;assert.deepEqual(again.piltoverPowerNodes,['coil']);assert.equal(again.questKills,1);
+  const save=createInitialSave();delete save.worldRouteVersion;Object.assign(save,{level:100,expToNext:getExpToNext(100),questIndex:17,bossesDefeated:[],unlockedRegions:['ixtal_ixaocan'],currentRegion:'ixtal_ixaocan',gold:913,expCurveVersion:2});
+  writeSaveData(save);const current=loadSaveData()!;assert.ok(current.bossesDefeated.includes('boss_ixtal_axiarch'));assert.ok(current.unlockedRegions.includes('piltover_harbor'));assert.ok(current.unlockedRegions.includes('piltover_academy'));assert.equal(current.gold,913);assert.equal(current.level,100);assert.equal(current.questIndex,8);
+  Object.assign(current,{questIndex:10,questKills:99,piltoverPowerNodes:['coil','coil','bogus']});writeSaveData(current);const again=loadSaveData()!;assert.deepEqual(again.piltoverPowerNodes,['coil']);assert.equal(again.questKills,1);
  } finally {Object.assign(globalThis,{localStorage:old});}
 });
 test('all four Piltover routes have a normal walking/jumping path',()=>withGame((e,s)=>{

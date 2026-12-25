@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="255" viewBox="0 0 310 255"><title>Rimefang Wolf — fan sprite</title><defs><linearGradient id="fur" x1="0%" y1="0%" x2="85%" y2="100%"><stop stop-color="#e3f3fa"/><stop offset=".45" stop-color="#9bb7cd"/><stop offset="1" stop-color="#4c6c8c"/></linearGradient><linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#b7d9ea"/><stop offset=".4" stop-color="#597da3"/><stop offset="1" stop-color="#273756"/></linearGradient><linearGradient id="ice" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#e4fcff"/><stop offset=".45" stop-color="#70c9eb"/><stop offset="1" stop-color="#3254a0"/></linearGradient><linearGradient id="dark" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#6072a0"/><stop offset=".45" stop-color="#333e6d"/><stop offset="1" stop-color="#14203c"/></linearGradient><radialGradient id="glow"><stop stop-color="#eafeff"/><stop offset=".26" stop-color="#a0ebff"/><stop offset="1" stop-color="#63bbfb" stop-opacity="0"/></radialGradient></defs><g stroke="#1a304a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<!-- icy mane and tail -->
+<path d="M92 126Q48 119 17 72L8 123Q22 159 78 171L108 169Z" fill="url(#fur)"/>
+<path d="M25 101L7 69 42 80 55 106 40 118Z" fill="url(#ice)"/>
+<!-- far legs -->
+<path d="M100 167l-6 43-13 31 32 1 21-39 3-34Z M207 165l-13 35 10 41 32 1-15-40 14-31Z" fill="#6587a7"/>
+<!-- torso -->
+<path d="M65 133Q98 98 145 100L190 85 230 104 230 158Q211 185 190 184L137 190 93 175Q66 166 65 133Z" fill="url(#fur)"/>
+<path d="M74 135Q100 107 139 116L171 104 163 155 132 169 107 164Z" fill="#dfedf3" opacity=".85" stroke="none"/>
+<path d="M123 101l12-36 23 34 16-42 24 24 12-19 16 30-13 20Z" fill="url(#ice)"/>
+<!-- near legs and claws -->
+<path d="M103 164l14 38-21 35 30 8 15-42-1-27Z" fill="url(#fur)"/>
+<path d="M202 161l20 31-5 43 29 9 3-49-18-38Z" fill="url(#fur)"/>
+<path d="M97 238l-5 9 13 1 1-8m10 2-2 7 11 0 1-7m98-3-5 9 11 1 2-7m9 1-2 7 11 0-1-8" fill="#c2e3ed" stroke-width="1.4"/>
+<!-- right-facing head -->
+<path d="M195 111l-15-46 30 13 12-41 30 47 25 8 19 27-18 17-23 25-38 9-20-29Z" fill="url(#fur)"/>
+<path d="M199 113l12-25 11 12 15-22 16 17-16 31-14 26-16-8Z" fill="#eef8fb"/>
+<path d="M244 121l14-5 20 5 12 9-25 13-22-2Z" fill="#a2becd"/>
+<path d="M280 121l16 4-5 9-10 1Z" fill="#273b54"/>
+<path d="M251 141l13 5 15-9-12 15-20-5Z" fill="#273b54"/>
+<path d="M255 146l3 8 6-6m4-3 5 4 3-8" fill="#f6ffff" stroke-width="1"/>
+<path d="M239 104l12-7 12 7-13 5Z" fill="#8ceeff" stroke="#5388bb" stroke-width="1"/>
+<circle cx="248" cy="104" r="16" stroke="none" fill="url(#glow)" opacity=".7"/>
+<path d="M210 82l12-45 12 28-14 21Z" fill="#8faec7" stroke-width="2"/>
+<path d="M72 128l19-17 5 11m57-5 17-17 4 12m39 31 9 5-16 9" stroke="#edf9fd" stroke-width="2" fill="none"/>
+</g></svg>
