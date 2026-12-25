@@ -877,7 +877,6 @@ export class YasuoGameEngine {
     this.emitHud();
   }
 
-<<<<<<< HEAD
   public startHextechTower(champion: ChampionKind): void {
     this.stashCurrentRespawns();
     startHextechTowerRun(this.state, champion);
