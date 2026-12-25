@@ -1,71 +1,73 @@
-# QA Review — `2D_game_lol` (`main` @ `fe4ac20` · `v0.2.6`)
+# QA Review — `2D_game_lol` (`main` @ `73ab3d4` · `v0.5.15`)
 
-> **Phạm vi kiểm thử:** Pull `main` mới nhất (`fe4ac20`, **+16 commit** sau `9f326bc` · `v0.2.4 → v0.2.6`: thêm tướng **Zed**, **remodel/nerf Shen**, làm lại **Karma R (`Linh Trận`)** và **Darius**, **Chế độ Luyện tập 1v1**, **chương Targon**, **2 nhiệm vụ phụ Ionia** (`Đường Đua Lôi Ảnh`, `Dấu Vết Hội Bóng Tối`), **Combat Log Dev**, trang bị mới (`Nguyệt Đao`, `Lời Thề Hiệp Sĩ`, `Mejai`, `Giáp Lụa/Lưới`, `Áo Vải/Choàng Bạc`, `Kiếm Dài/Vệ Quân`), làm lại công thức giáp/kháng phép, **Thẻ Biến Đổi Champion**, tối ưu **mobile HUD/ba lô**), chạy `npm test`, `npm run lint`, `npm run build`, audit `public/` + quét tham chiếu chết trong `src/`, và **kiểm thử live đầy đủ trên trình duyệt (`http://localhost:3000/`)**.  
-> **Kết quả tổng thể:** **Cả 3 lỗi đợt trước (`BUG-27`, `BUG-29`, `BUG-30`) đã được sửa sạch!** Bộ test lên **`688/688` pass** (`+138` test mới), `tsc --noEmit` exit `0`, dead-path scan **`0/130`**, **live browser QA `0` lỗi console / `0` pageerror / `0` HTTP `>= 400`**. Tuy nhiên, phát hiện **2 hồi quy kỹ thuật cần xử lý sớm**: **`BUG-31`** (`public/` phình từ `52,54 MB` lên **`101,54 MB`** do giữ ~`45 MB` file PNG thô/nguồn chưa dùng của Zed + dùng ảnh `1,88 MB` làm icon nội tại) và **`BUG-28`** (tái phát: chunk `index` tăng ngược lên **`593,60 kB`**, quay lại cảnh báo `>500 kB` của Vite).
+> **Phạm vi kiểm thử:** Pull `main` mới nhất (`73ab3d4`, **+30 commit** sau `fe4ac20` · `v0.2.6 → v0.5.15`: mở rộng **tuyến 12 vùng Campaign** — thêm `Ixtal`, `Piltover`, `Zaun`, `Bilgewater`, `Quần Đảo Bóng Đêm`, `Hư Không`, `Demacia`, `Freljord` cùng 6 boss mới; thêm **~27 trang bị tấn công/phòng thủ mới**, tạm khóa `Nguyệt Đao`, rework `Lời Thề Hiệp Sĩ` + hồi máu cơ bản `1 HP/tick` + `Vết Thương Sâu`; **bảng thông tin đối thủ chỉ đọc** & rút gọn status bar; **nhóm đồ tự chọn Luyện tập + tooltip**; **đồng bộ Target HUD ngay khi khóa mục tiêu**; **sửa asset Zed (`BUG-31`) & bundle `index` (`BUG-28`)**; **hồi sinh / cache ảnh vùng**), chạy **full** `npm test`, `npm run lint`, `npm run build`, audit `public/` + `dist/` + quét tham chiếu chết `src/`, và **kiểm thử live trên trình duyệt (`http://localhost:3000/`)** cả desktop và mobile dọc `390×844`.  
+> **Kết quả tổng thể:** **Toàn bộ 4 lỗi đợt trước (`BUG-28`, `BUG-31`, `BUG-32`, `BUG-33`) đã được sửa sạch hoặc gần sạch!** `public/` giảm mạnh **`101,54 → 55,89 MB`** (`Zed` chỉ còn `0,96 MB`), bundle `index` giảm **`593,60 → 426,98 kB`** (`0` warning Vite), `tsc --noEmit` exit `0`, dead-path scan **`0/194`**, live browser QA **`0` lỗi console / `0` pageerror / `0` HTTP `>= 400`**. Tuy nhiên, chạy **full `npm test`** (`864` bài) phát hiện **`4` test FAIL** (`BUG-34`, `BUG-35`) do từ `v0.5.5` quy trình chỉ chạy test chọn lọc, chưa đồng bộ theo cơ chế hồi `1 HP/tick` (`v0.5.7`) và lệch xuống dòng CRLF/LF trên `ITEMS.md`.
 
 ## Tổng quan kiểm thử
 
 | Hạng mục | Kết quả | Chi tiết |
 | :--- | :--- | :--- |
-| **Repository / Commit** | `main` @ `fe4ac20` | `release: v0.2.6 - combat rework, practice and Ionia side quests` (24/12/2026, +16 commit sau `9f326bc`) |
-| **Unit test (`npm test`)** | **Đạt (688/688 pass)** | `16,72 s` (`TEST_EXIT=0`, `+138` test mới so với `v0.2.4`; **`BUG-30` đã sửa sạch**) |
+| **Repository / Commit** | `main` @ `73ab3d4` | `fix: sync enemy HUD with current target (v0.5.15)` (25/12/2026, **+30 commit** sau `fe4ac20`) |
+| **Unit test (`npm test`)** | **Chưa đạt hoàn toàn (860/864 pass · 4 fail)** | `24,54 s` (`TEST_EXIT=1`, `+176` test mới so với `v0.2.6`; 3 fail do hồi `1 HP/tick` mới ở `v0.5.7`, 1 fail do CRLF/LF ở `ITEMS.md`) |
 | **Typecheck (`npm run lint`)** | **Đạt** | `tsc --noEmit` exit `0` |
-| **Build (`npm run build`)** | **Đạt có cảnh báo (2,10 s)** | **Tái phát `BUG-28`:** `index`: **`593,60 kB`** (`196,76 kB` gzip, warning `>500 kB`); `engine`: `198,98 kB`, `GameModals`: `79,61 kB`, `GameHud`: `51,35 kB`, CSS: `88,42 kB` |
-| **Asset (`public/`)** | **`990` file / `101,54 MB`** | **Tăng `+49,00 MB` (+93%)** so với `v0.2.4` (`52,54 MB`), chủ yếu do **Zed** (`84` file / `48,83 MB`, trong đó `72` file / `36,62 MB` không tham chiếu) |
-| **Quét đường dẫn chết (`src/`)** | **`0/130` đường dẫn chết** | Toàn bộ literal `/assets/...` trong `src/` đều tồn tại dưới `public/` |
-| **Browser QA (`http://localhost:3000/`)** | **Đạt (0 lỗi Console / 0 lỗi 404)** | Đã test Title `v0.2.6`, **Luyện tập 1v1**, **Zed & Bot Zed**, **remodel Shen**, **Karma `Linh Trận`**, **Darius `Xuất Huyết`**, **Ba lô 6 ô / 4 trang**, **Combat Log**, **re-test `BUG-29` (đã fix)** và **mobile dọc `390×844`** |
+| **Build (`npm run build`)** | **Đạt — 0 cảnh báo (4,17 s)** | **`BUG-28` đã sửa sạch:** `index`: **`426,98 kB`** (`133,33 kB` gzip, `< 500 kB`); `combat`: `265,90 kB`, `engine`: `231,90 kB`, `GameModals`: `84,67 kB`, `GameHud`: `59,24 kB`, CSS: `90,18 kB` |
+| **Asset (`public/` & `dist/`)** | **`1.012` file / `55,89 MB`** (`dist`: `57,57 MB`) | **`BUG-31` đã sửa sạch:** giảm **`-45,65 MB` (-45%)** so với `v0.2.6` (`101,54 MB`) dù thêm 24 nền map + 30+ SVG quái + 27 icon đồ mới! |
+| **Quét đường dẫn chết (`src/`)** | **`0/194` đường dẫn chết** | Toàn bộ 194 literal `/assets/...` trong `src/` đều tồn tại; `45/45` SVG quái hợp lệ (`0` malformed) |
+| **Browser QA (`http://localhost:3000/`)** | **Đạt (0 lỗi Console / 0 lỗi 404)** | Đã test Title `v0.5.15`, **Luyện tập (`Tự chọn`, nhóm đồ, tooltip, ẩn `Nguyệt Đao`)**, **Bảng thông tin đối thủ**, **ẩn `Áo Choàng Gai` khi có `Giáp Gai`**, **tích/tiêu `Giáp Liệt Sĩ`**, **Bản đồ 12 vùng**, **Piltover / Bilgewater / Freljord**, **Target HUD sync tức thì**, và **mobile dọc `390×844` (gồm phím `B`)** |
 
 ---
 
-## Bảng 1: Danh sách lỗi cần xử lý trên `fe4ac20` (`v0.2.6`)
+## Bảng 1: Danh sách lỗi cần xử lý trên `73ab3d4` (`v0.5.15`)
 
 | ID | Mức độ | Trạng thái | Nhóm | Mô tả lỗi & bằng chứng | Vị trí | Gợi ý xử lý |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-31** | **Cao** | Mới | Dung lượng / Asset thừa (`public/`) | **`public/` phình từ `52,54 MB` → `101,54 MB` (`+49,00 MB`)** sau khi gộp Zed. Trong **`84` file / `48,83 MB`** của Zed:<br>1. **`72` file (`36,62 MB`) không hề được tham chiếu** trong `src/`: riêng `assets/zed-animation/frames/` có **48 PNG thô (`33,71 MB`)**, cộng `zed-idle.png` (`1,54 MB`), `zed-idle-run-preview.png` (`0,26 MB`), `zed-idle-sprite-sheet.png` (`0,12 MB`), các frame lẻ `attack/` & `movement/`, và 4 file `zed-icons/*-source.png` (`0,10 MB`).<br>2. **`zedAssets.ts` export nhưng không render:** `zed-body.png` (**`5,20 MB`**), `zed-key-art.png` (**`1,88 MB`**), `movement-sheet.png` (`0,10 MB`), `attack-sheet.png` (`0,08 MB`). Thực tế `zedRenderer.ts:2` chỉ dùng `zed-sprite-sheet-packed.png` (`0,73 MB`).<br>3. **Icon nội tại tải ảnh quá nặng:** `worldData.ts:78` dùng `/assets/zed-portrait.png` (**`1,88 MB`**) cho ô nội tại nhỏ `24×24px` thay vì `/assets/zed-avatar.png` (`0,14 MB`). | `public/assets/zed-animation/`<br>`public/assets/zed-body.png`<br>`public/assets/zed-key-art.png`<br>`src/game/champions/zedAssets.ts`<br>`src/game/worldData.ts:78` | 1. Xóa các frame/file nguồn không dùng khỏi `public/` (chuyển sang thư mục ngoài `public/` nếu cần giữ source vẽ).<br>2. Đổi `worldData.ts:78` sang `/assets/zed-avatar.png` (hoặc nén WebP icon riêng `≤ 50 KB`).<br>3. Có thể cắt ngay **`~45 MB`** khỏi repo và `dist/`. |
-| **BUG-28** | **Trung bình** | **Hồi quy** | Build / Code-splitting | Ở `v0.2.4` đã tách gọn `index` xuống `315,46 kB` (`0` cảnh báo). Sang `v0.2.6`, chunk `ioniaAlliesCombat` riêng (`186,15 kB`) biến mất và **bị gom ngược vào `index`**, đẩy **`index` lên `593,60 kB` (`196,76 kB` gzip)** và bật lại cảnh báo Vite `>500 kB`. | `dist/assets/index-D5kP0kVC.js`<br>`vite.config.ts`<br>`src/App.tsx` | Kiểm tra import tĩnh kéo `ioniaAlliesCombat`/`worldData` vào entry bundle hoặc cấu hình `manualChunks` / `output.codeSplitting` trong Vite để đưa `index` về dưới `350 kB`. |
-| **BUG-32** | **Thấp** | Mới | UI / Bố cục HUD (`1280×800`) | Một số nhãn/banner đè nhẹ lên nhau:<br>1. **Luyện Tập 1v1:** banner `Luyện tập · 1 đấu 1` đè nhẹ góc dưới-trái thanh máu đối thủ.<br>2. **Chế Độ Dev:** bảng Dev mở (`w-[356px]`) che nửa phải banner `Chế Độ Dev · Chọn Unit...`.<br>3. Nhãn cổng sát rìa phải màn hình có thể bị cắt ngắn (thấy `Hạ bo...` khi camera ở Làng). | `src/components/GameHud.tsx`<br>`src/components/DevPanel.tsx` | Hạ vị trí banner tạm xuống một nhịp khi có thẻ boss/bot ở giữa trên; canh lại `max-width`/vị trí banner khi bảng Dev mở. |
-| **BUG-33** | **Thấp** | Mới | UI / Mobile viewport (`390×844`) | Chạm portrait ở viewport dọc `390×844` mở đúng **Ba lô** gọn `8×3` (`374,4 px` vừa khít màn). Tuy nhiên nếu bấm phím vật lý `B` tại `390×844`, HUD tự chuyển về thanh PC và mở Ba lô rộng kiểu desktop. *(Chỉ xảy ra khi dùng bàn phím thật ở viewport hẹp.)* | `src/components/GameHud.tsx`<br>`src/components/MobileControls.tsx` | Kiểm tra thêm kích thước viewport thay vì chỉ dựa vào sự kiện phím gần nhất khi quyết định layout modal Ba lô. |
+| **BUG-34** | **Trung bình** | Mới | Unit test hồi quy (`v0.5.7`) | **3 test fail do cơ chế hồi máu cơ bản `1 HP/tick` (`v0.5.7`) mới bật cả ở Story & cutscene:**<br>1. `tests/combatResource.test.ts:203` — `1121 !== 1120` (chờ 60 frame ở Làng Ionia tự hồi `+1 HP`).<br>2. `tests/combatResource.test.ts:228` — `41 !== 40` (tương tự ở Làng Ionia).<br>3. `tests/openingBridge.test.ts:139` — `514 !== 506` (trong **cutscene intro Atakhan**, HP người chơi vẫn tự hồi `+8 HP`).<br>*(Nguyên nhân bỏ sót: `v0.5.5` đổi sang chỉ chạy test chọn lọc nên không bắt được 3 bài này.)* | `tests/combatResource.test.ts:203,228`<br>`tests/openingBridge.test.ts:139`<br>`src/game/systems/healthRegen.ts` | Quyết định rõ: hoặc **tạm dừng hồi HP cơ bản trong cutscene intro** (sửa `healthRegen`) và cập nhật 2 test Làng Ionia kỳ vọng `+1 HP/s` đúng với `v0.5.7`, hoặc giữ nguyên luật và cập nhật cả 3 assertion. |
+| **BUG-35** | **Thấp** | Mới | Test tài liệu (`CRLF/LF`) | `tests/itemsDocumentation.test.ts` fail khi checkout trên Windows do `ITEMS.md` có xuống dòng **`\r\n` (CRLF)** trong khi script sinh lại chuỗi chuẩn dùng **`\n` (LF)** (`assert.strictEqual` so sánh thô không chuẩn hóa line ending). | `tests/itemsDocumentation.test.ts`<br>`scripts/normalize-items-doc.mjs` | Chuẩn hóa `.replace(/\r\n/g, '\n')` khi so sánh trong test, hoặc thêm `.gitattributes` ép `*.md text eol=lf`. |
+| **BUG-36** | **Thấp** | Mới | UI / Bố cục HUD | Hai lỗi nhỏ về thẩm mỹ quan sát trực tiếp khi test:<br>1. **Chế Độ Dev ở viewport hẹp (`862×722`):** góc trên-trái bảng Dev đang mở (`x=490, y=64, w=356`) chạm nhẹ góc dưới-phải thẻ Target HUD ở giữa trên (`x=393, y=15`).<br>2. **Target HUD:** tên quái dài kiểu `Rimefang Wolf · Sói Nanh Băng` bị rớt 1 chữ lẻ (`Băng`) xuống dòng 2 trông hơi mất cân đối. | `src/components/GameHud.tsx`<br>`src/components/DevPanel.tsx` | Nới nhẹ `max-width` / thêm `whitespace-nowrap` (hoặc giảm cỡ chữ tên phụ) cho Target HUD, và dời bảng Dev xuống dưới đáy thẻ Target HUD khi viewport `< 1024 px`. |
 
 ---
 
 ## Bảng 2: Các lỗi đợt trước đã được sửa & xác nhận đạt
 
-| ID | Commit / Bản sửa | Bằng chứng xác nhận trên `fe4ac20` (`v0.2.6`) |
+| ID | Bản sửa | Bằng chứng xác nhận trên `73ab3d4` (`v0.5.15`) |
 | :--- | :--- | :--- |
-| **BUG-30** | `v0.2.4` (sau `9f326bc`) | Đã đồng bộ cả 3 testcase cũ (`Khiên Doran`, 5 giày nâng cấp tại Hayun, ngừng bán Thẻ Thử Tướng). **`npm test` xanh toàn bộ `688/688` (`TEST_EXIT=0`).** |
-| **BUG-29** | `v0.2.4` (sau `9f326bc`) | **Đã re-test live trên Yasuo:** bật **Khóa mục tiêu cận chiến**, khóa bù nhìn 2 ở xa bằng `` ` ``, giữ **`ArrowRight` + bấm `A`** cạnh bù nhìn 1 → Yasuo vẫn vung kiếm gây **`227 DMG`** lên bù nhìn 1 (kích hoạt `Nguyệt Đao`) và giữ nguyên khóa ở bù nhìn 2. |
-| **BUG-27** | `v0.2.4` (sau `9f326bc`) | Quét toàn bộ `src/`, `public/manifest.webmanifest`, `vite.config.ts`, `index.html`: **`Runetera = 0` / `Runeterra = 13`** — đã thống nhất hoàn toàn. |
-| **BUG-25** | `v0.2.0–v0.2.6` | Tiếp tục giữ sạch: **`0/130`** đường dẫn literal `/assets/...` chết trong `src/`. |
+| **BUG-31** | `v0.2.7` | **Đã sửa sạch!** Toàn bộ frame PNG thô, `zed-body.png`, `zed-key-art.png`, `zed-portrait.png`, `*-source.png` đã dọn khỏi `public/` (2 file nguồn chuyển ra `scripts/assets/zed/`, `3,66 MB`). **`public/assets/zed*` giảm từ `84` file / `48,83 MB` → `7` file / `0,96 MB`**; icon nội tại dùng `zed-passive.png` (`~10 KB`), `0` tham chiếu cũ trong `src/`. |
+| **BUG-28** | `v0.2.7` | **Đã sửa sạch!** Entry chunk **`dist/assets/index-*.js`** giảm từ `593,60 kB` (warning!) xuống **`426,98 kB` (`133,33 kB` gzip)**, **`0` cảnh báo Vite `>500 kB`**. |
+| **BUG-32** | `v0.2.7` | **Sửa gần hết:** banner `Luyện tập · 1 đấu 1` nằm gọn dưới thẻ máu đối thủ (không còn đè), banner Dev hết bị bảng Dev che, nhãn cổng `Đại Thành Demacia` hiển thị trọn vẹn. *(Còn góc nhỏ Target HUD chạm Dev panel ở `862×722`, tách thành `BUG-36`.)* |
+| **BUG-33** | `v0.2.7` | **Đã sửa sạch!** Tại viewport dọc `390×844`, bấm phím vật lý `KeyB` vẫn mở đúng **Ba lô mobile** gọn trong màn (`x=21,6 px`, rộng `347,2 px ≤ 390 px`, `0` tràn ngang). |
+| **BUG-25** | `v0.2.0–v0.5.15` | Tiếp tục giữ sạch: **`0/194`** đường dẫn literal `/assets/...` chết trong `src/`; `45/45` SVG quái hợp lệ. |
 
 ---
 
-## Bảng 3: Kiểm thử chi tiết các tính năng mới (`v0.2.4` → `v0.2.6`)
+## Bảng 3: Kiểm thử chi tiết các tính năng mới (`v0.2.7` → `v0.5.15`)
 
-| Hạng mục | Nội dung kiểm tra | Trạng thái | Ghi chú kiểm chứng live (`http://localhost:3000/`) |
+| Hạng mục | Phiên bản | Trạng thái | Ghi chú kiểm chứng live (`http://localhost:3000/`) |
 | :--- | :--- | :--- | :--- |
-| **Title Screen `v0.2.6`** | Nhãn `v0.2.6`, nút `Luyện Tập`, icon con bọ `Chế Độ Dev` góc dưới phải. | **Đạt** | `50` request ban đầu, `0` lỗi console / `0` 404; video/ảnh nền tải sạch. |
-| **Chế độ `Luyện Tập` (1v1)** | Setup chọn đủ 6 tướng (`Yasuo`, `Yone`, `Karma`, `Shen`, `Irelia`, `Zed`) hai bên, cấp độ, preset đồ (`Không đồ / Đồ cao / Tự chọn`), 6 ô trang bị. | **Đạt** *(nhẹ)* | Vào trận, di chuyển & đánh thường/Q mượt; Pause → Về menu sạch. Ghi nhận nhẹ banner `Luyện tập · 1 đấu 1` hơi chạm thẻ máu bot (`BUG-32`). |
-| **Tướng mới `Zed` & `Bot Zed`** | Avatar, sprite, bóng `W`, `A` (`195 DMG`), `Q` (`123` + bóng `123`), `E`, `R` (`Dấu Ấn Tử Thần` nổ `176 DMG`), và AI `Bot Zed` (`663 DMG`). | **Đạt** *(lưu ý tài nguyên)* | Hoạt động mượt, không treo/lỗi. `Zed` không có thanh Nội năng là **chủ đích hiện tại** (`combatResource.ts:35`: `zed: { kind: 'none' }`), không phải lỗi ẩn UI. **Tuy nhiên dính `BUG-31` asset nặng.** |
-| **`Shen` remodel & nerf** | Model chibi mới (`shen/remodel/*.webp`, `22` file / `3,02 MB`), Linh Kiếm thẳng đứng, vòm `W` 2.5D, `E` khiêu khích, `R` vận sức, thanh `Nội năng`. | **Đạt** | Sprite sắc nét, không giật hay lỗi khung hình; `Nội năng 100/100 → 43/100` chuẩn, đánh thường hồi nội năng hoạt động. |
-| **`Karma` R rework (`Linh Trận`)** | Mantra chuyển sang nội tại (3 lần `Q/W/E` cường hóa); `R` độc lập tạo vòng xanh `Linh Trận` kéo/choáng. | **Đạt** | `Tụ Hỏa` lên `3/3` sáng `Q/W/E` (`E` cấp khiên `+224`); `R` vẽ vòng xanh rõ, gây `94 DMG` + `CHOÁNG` trên bù nhìn. |
-| **`Darius` boss rework** | `Xuất Huyết` 5 stack, `Q` vùng lưỡi/cán, `W`/`E`/`R`. | **Đạt** | Đánh player gây `-26 DMG` và tích `Xuất Huyết (3/5)` hiển thị rõ trên HUD. |
-| **Ba lô, Trang bị mới & `Combat Log`** | 6 ô trang bị trên đầu, 4 trang Dev (`64` ô/trang), sẵn đồ (`Nguyệt Đao`, `Lời Thề Hiệp Sĩ`, `Mejai`, `Giày Bất Tử`), double-click lắp/gỡ, chọn đối thủ dạng avatar phân viền, log sát thương. | **Đạt** | Toàn bộ thao tác mượt, số liệu cập nhật chuẩn, không lỗi. |
-| **Mobile dọc (`390×844`)** | Joystick, vòng `Q/W/E/R` hạ thấp, nút Đổi mục tiêu trên `R`, cột bình `1/2/3`, Ba lô gọn `8×3`. | **Đạt** *(nhẹ)* | Không chồng chéo nút bấm; chạm portrait mở Ba lô `374,4 px` gọn đẹp. Quirk nhỏ khi gõ phím vật lý `B` (`BUG-33`). |
+| **Title Screen `v0.5.15`** | `v0.5.15` | **Đạt** | Nhãn `v0.5.15` rõ nét; `50` request đầu đều `200`, `0` lỗi console / `0` 404. |
+| **Tuyến 12 vùng Campaign** | `v0.3.0–v0.5.0` | **Đạt** | Bản đồ `M` đủ **12 vùng** (`Ionia`, `Noxus`, `Piltover`, `Zaun`, `Bilgewater`, `Quần Đảo Bóng Đêm`, `Ixtal`, `Hư Không`, `Shurima`, `Demacia`, `Freljord`, `Targon`), `45` điểm tele. Đã đi trực tiếp **Piltover**, **Bilgewater**, **Freljord** — nền & SVG quái tải sạch, `0` HTTP `>= 400`. |
+| **Đồng bộ Target HUD tức thì** | `v0.5.15` | **Đạt** *(nhẹ)* | Bấm `` ` `` đổi mục tiêu **không cần đánh trước** cập nhật ngay trên HUD (`Cảnh Binh Tuần Tra 3100/3100`, `Rimefang Wolf 3500/3500` → `Icevale Archer 3150/3150`). Ghi nhận nhẹ rớt chữ `Băng` xuống dòng 2 (`BUG-36`). |
+| **Tự chọn đồ Luyện tập + Tooltip** | `v0.5.9`, `v0.5.14` | **Đạt** | Bấm `Tự chọn` xóa gọn `6` ô riêng của bên đang chọn (`Bạn 0/6`, `Bot` giữ `6/6`). Đủ 3 kiểu nhóm (`Loại`, `Bậc màu`, `Giá`), giá tăng dần; tooltip hiện đủ chỉ số/nội tại/công thức/cấp/giá trên cả PC & mobile `390×844`. |
+| **Ẩn `Nguyệt Đao` (Eclipse)** | `v0.5.4` | **Đạt** | Xác nhận không xuất hiện trong shop / tự chọn Luyện tập (`count = 0`). |
+| **Bảng thông tin đối thủ** | `v0.5.5` | **Đạt** | Bấm avatar Bot trên HUD mở modal `Thông tin đối thủ` (`Chỉ xem`), xem đủ chỉ số, đồ thật và tab `Kỹ năng`. |
+| **Ẩn `Áo Choàng Gai` khi có `Giáp Gai`** | `v0.5.13` | **Đạt** | Đeo cả 2 trên Shen → status bar chỉ hiện `Giáp Gai` (tổng 5 icon nội tại/giày, giữ hiệu ứng Vết Thương Sâu). |
+| **Tích tụ `Giáp Liệt Sĩ`** | `v0.5.14` | **Đạt** | Chạy `←/→` tích `0 → 84 → 100/100`; đánh thường (`A`) trúng mục tiêu hạ ngay `100 → 0`. |
+| **Tối ưu `ITEMS.md` & item mới** | `v0.5.0–v0.5.12` | **Đạt** *(lỗi CRLF)* | Toàn bộ `53` file icon đồ (`363,5 KB`) tồn tại sạch; riêng test `itemsDocumentation.test.ts` fail CRLF trên Windows (`BUG-35`). |
+| **Mobile dọc (`390×844`)** | `v0.2.7–v0.5.15` | **Đạt** | Title `2×2`, tooltip tự chọn đồ sát mép phải vẫn gọn (`right = 382 px ≤ 390 px`), phím vật lý `B` mở đúng Ba lô gọn (`BUG-33` đã fix). |
 
 ---
 
-## Bảng 4: Phân tích dung lượng Asset & Bundle (`9f326bc` → `fe4ac20`)
+## Bảng 4: Phân tích dung lượng Asset & Bundle (`fe4ac20` → `73ab3d4`)
 
-| Hạng mục | `9f326bc` (`v0.2.4`) | `fe4ac20` (`v0.2.6`) | Thay đổi | Ghi chú |
+| Hạng mục | `fe4ac20` (`v0.2.6`) | `73ab3d4` (`v0.5.15`) | Thay đổi | Ghi chú |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tổng `public/`** | `876` file / `52,54 MB` | **`990` file / `101,54 MB`** | **`+49,00 MB`** | Tăng đột biến do ảnh/frame thô Zed (`BUG-31`) |
-| **`assets/zed*` (mới)** | Chưa có | **`84` file / `48,83 MB`** | **`+48,83 MB`** | `72` file / `36,62 MB` không tham chiếu; `zed-animation/frames/` = `33,71 MB`, `zed-body.png` = `5,20 MB`, `zed-portrait.png` = `1,88 MB`, `zed-key-art.png` = `1,88 MB` |
-| **`assets/audio/`** | `660` file / `16,57 MB` | `660` file / `16,57 MB` | `0` | Đủ cặp `327` `.ogg` (`7,84 MB`) + `327` `.m4a` (`8,70 MB`) |
-| **`assets/monsters/`** | `28` file / `7,10 MB` | `28` file / `7,10 MB` (atlas `5,70 MB`) | `0` | Ổn định |
-| **`assets/ionia-allies/shen/`** | `15` file / `3,00 MB` | `22` file / **`3,02 MB`** | `+0,02 MB` | Remodel WebP rất gọn dù thêm nhiều pose mới! |
-| **`assets/items/`** | — | `26` file / `0,17 MB` | — | Rất nhẹ |
-| **`assets/terrain/campaign/`** | — | `13` file / `1,21 MB` | — | Map Targon mới |
-| **Chunk JS lớn nhất (`dist/`)** | `index`: `315,46 kB` (`0` warning) | **`index`: `593,60 kB` (warning!)** | **`+278,14 kB`** | Tái phát `BUG-28` do mất chunk `ioniaAlliesCombat` riêng |
+| **Tổng `public/`** | `990` file / `101,54 MB` | **`1.012` file / `55,89 MB`** | **`-45,65 MB` (-45%)** | Đã sạch hoàn toàn phình repo từ `BUG-31` |
+| **Tổng `dist/`** | — | `1.043` file / `57,57 MB` | — | Rất gọn cho quy mô 12 vùng |
+| **`assets/zed*`** | `84` file / `48,83 MB` | **`7` file / `0,96 MB`** | **`-47,87 MB`** | Đã chuyển nguồn ra `scripts/assets/zed/` (`3,66 MB`) |
+| **`assets/audio/`** | `660` file / `16,57 MB` | `660` file / `16,57 MB` | `0` | Đủ cặp `.ogg` + `.m4a` |
+| **`assets/monsters/`** | `28` file / `7,10 MB` | `73` file / `7,20 MB` | `+0,10 MB` | Thêm **45 SVG** mới rất nhẹ, `0` malformed |
+| **`assets/items/`** | `26` file / `0,17 MB` | `53` file / `0,36 MB` | `+0,19 MB` | Thêm 27 icon đồ mới, `1` file `ATTRIBUTION.txt` |
+| **`assets/terrain/`** | — | `64` file / `3,75 MB` | — | Đủ nền cho 12 vùng Campaign |
+| **Chunk JS lớn nhất (`dist/`)** | `index`: `593,60 kB` (warning!) | **`index`: `426,98 kB` (`0` warning)** | **`-166,62 kB`** | Đã tách `combat` (`265,90 kB`), `engine` (`231,90 kB`) |
 
 ---
 
@@ -73,9 +75,8 @@
 
 | Ưu tiên | Nhóm | Vấn đề | Vị trí | Đề xuất |
 | :--- | :--- | :--- | :--- | :--- |
-| **Cao** | **Dọn asset Zed (`BUG-31`)** | Repo/build bị đội thêm `~45 MB` chỉ vì frame PNG thô, file `-source.png`, và ảnh `1,88 MB` làm icon nội tại. | `public/assets/zed*`<br>`src/game/worldData.ts:78` | Xóa frame nguồn khỏi `public/`, đổi `worldData.ts:78` sang `/assets/zed-avatar.png`, chuyển `zed-sprite-sheet-packed.png` sang WebP. |
-| **Trung bình** | **Tách lại chunk `index` (`BUG-28`)** | `index` vượt `500 kB` (`593,60 kB`), tăng thời gian tải đầu vào game. | `vite.config.ts`<br>`src/App.tsx` | Tách lại `ioniaAlliesCombat` / `worldData` ra khỏi entry chunk để đưa `index` về `< 350 kB`, sạch warning Vite. |
-| **Thấp** | **Tài nguyên `Zed`** | `Zed` đang chạy `kind: 'none'` (không tốn Nội năng), khác với `Shen` và chuẩn LMHT. | `src/game/systems/combatResource.ts:35` | Cân nhắc chuyển sang `energy` (`100` / hồi `5/s` + cơ chế hoàn khi trúng cả bóng) ở bản cân bằng sau nếu muốn đồng bộ với Shen. |
-| **Thấp** | **Sửa lệch nhẹ HUD (`BUG-32`, `BUG-33`)** | Banner Luyện tập / Dev hơi đè thanh máu bot & tiêu đề; phím `B` ở `390×844` bật Ba lô desktop. | `src/components/GameHud.tsx` | Tinh chỉnh khoảng cách dọc banner và đồng bộ check viewport cho modal Ba lô. |
-| **Thấp** | **Dung lượng WebP cũ** | `yone/sprites.webp` (`2,63 MB`), `title/kham-pha-runeterra.webm` (`1,02 MB`), `irelia-aa-whirl.webp` (`0,99 MB`) vẫn khá lớn. | `public/assets/yone/`<br>`public/assets/title/`<br>`public/assets/irelia/model/` | Hạ nhẹ chất lượng lossy / độ phân giải khi rảnh. |
-| **Thấp** | **Kiểm thử iOS thật** | Chưa test `.m4a` fallback & joystick đa chạm trên Safari iOS thật. | Thiết bị iOS | Mở bản deploy trên Safari iPhone để xác nhận âm thanh và cảm ứng mới của `v0.2.5/v0.2.6`. |
+| **Trung bình** | **Sửa 4 test fail (`BUG-34`, `BUG-35`)** | 3 test hồi `1 HP/tick` và 1 test CRLF/LF đang làm `npm test` exit `1`. | `tests/combatResource.test.ts`<br>`tests/openingBridge.test.ts`<br>`tests/itemsDocumentation.test.ts` | Chặn regen cơ bản trong cutscene intro Atakhan (nếu không mong muốn), cập nhật kỳ vọng hồi `+1 HP/s`, và chuẩn hóa `\r\n → \n` khi so sánh Markdown. |
+| **Thấp** | **Chỉnh gọn Target HUD (`BUG-36`)** | Tên quái dài bị rớt chữ đơn; góc Dev panel chạm Target HUD ở `862×722`. | `src/components/GameHud.tsx`<br>`src/components/DevPanel.tsx` | Tăng `max-width` / thêm ellipsis hoặc 1 dòng gọn hơn cho Target HUD; đẩy Dev panel xuống khi viewport hẹp. |
+| **Thấp** | **Dung lượng ảnh cũ** | `yone/sprites.webp` (`2,63 MB`), `title/kham-pha-runeterra.webm` (`1,02 MB`), `irelia-aa-whirl.webp` (`0,99 MB`) chiếm top dung lượng. | `public/assets/yone/`<br>`public/assets/title/`<br>`public/assets/irelia/model/` | Nén nhẹ lossy WebP / WebM nếu muốn tải lần đầu nhanh hơn. |
+| **Thấp** | **Audit tham chiếu động quái** | Quét basename báo `assets/monsters/*` không khớp literal (do build đường dẫn động từ ID). | `src/game/worldData.ts` | Đã xác nhận SVG vẫn tải `200` trên browser (`0` dead literal `/assets/`). Có thể dọn dần khi refactor. |
+| **Thấp** | **Cân nhắc chạy full suite theo mốc** | Quy trình `v0.5.5` chỉ chạy test nhỏ nên lọt `BUG-34`. | CI / trước mỗi minor release | Vẫn chạy test chọn lọc lúc dev, nhưng chạy full `npm test` (`~24 s`) trước khi chốt release hoặc push `main`. |
