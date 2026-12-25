@@ -6,12 +6,12 @@
 
 | STT | Tên ý tưởng | File chi tiết | Trạng thái | Nhánh code | Ưu tiên | Độ khó ghép |
 | :---: | :--- | :--- | :---: | :--- | :---: | :---: |
-| 01 | Leo Tháp Hextech (Roguelite 10 tầng) | [idea-01-hextech-tower.md](./idea-01-hextech-tower.md) | Đã có nhánh | [`feat/thap-hextech`](https://github.com/khanh2142/2D_game_lol/tree/feat/thap-hextech) (`1795723`) | Cao (#1) | Trung bình |
+| 01 | Leo Tháp Hextech (Roguelite 10 tầng) | [idea-01-hextech-tower.md](./idea-01-hextech-tower.md) | Đã có nhánh | [`idea`](https://github.com/khanh2142/2D_game_lol/tree/idea) (`c6bf6ca`) | Cao (#1) | Trung bình |
 | 02 | Cảm Giác Đánh (Game Feel, Đỡ/Né Chuẩn, Combo D→S+) | [idea-02-combat-feel.md](./idea-02-combat-feel.md) | Đã có nhánh | [`feat/cam-giac-danh`](https://github.com/khanh2142/2D_game_lol/tree/feat/cam-giac-danh) (`24131de`) | Cao (#2) | Thấp |
-| 03 | Rework 3 Boss (Darius, Qiyana, Aurelion Sol — 2 Pha & Phá Giáp) | [idea-03-boss-phases.md](./idea-03-boss-phases.md) | Đã có nhánh | [`feat/boss-nhieu-pha`](https://github.com/khanh2142/2D_game_lol/tree/feat/boss-nhieu-pha) (`c444d4f`) | Cao (#3) | Thấp |
+| 03 | Rework 3 Boss (Darius, Qiyana, Aurelion Sol — 2 Pha & Phá Giáp) | [idea-03-boss-phases.md](./idea-03-boss-phases.md) | Đã có nhánh | [`idea`](https://github.com/khanh2142/2D_game_lol/tree/idea) (`c6bf6ca`) | Cao (#3) | Thấp |
 | 04 | Thế Giới Sống Động (13 Nhạc Nền Vùng + Ambient + Boss P1/P2 & Sự Kiện Ngẫu Nhiên) | [idea-04-world-alive.md](./idea-04-world-alive.md) | Đã có nhánh | [`feat/the-gioi-song-dong`](https://github.com/khanh2142/2D_game_lol/tree/feat/the-gioi-song-dong) (`f8f71db`) | Trung bình (#4) | Thấp |
-| 05 | Boss Rush · Xếp Hạng Thách Đấu | [idea-05-boss-rush.md](./idea-05-boss-rush.md) | Đã có nhánh | [`feat/dau-truong-boss`](https://github.com/khanh2142/2D_game_lol/tree/feat/dau-truong-boss) (`c151ed4`) | Cao (#5) | Thấp |
-| 06 | Bảng Ngọc Siêu Cấp Runeterra (6 Keystone) | [idea-06-rune-loadout.md](./idea-06-rune-loadout.md) | Đã có nhánh | [`feat/bang-ngoc`](https://github.com/khanh2142/2D_game_lol/tree/feat/bang-ngoc) (`f65d16f`) | Trung bình (#6) | Thấp |
+| 05 | Boss Rush · Xếp Hạng Thách Đấu | [idea-05-boss-rush.md](./idea-05-boss-rush.md) | Đã có nhánh | [`idea`](https://github.com/khanh2142/2D_game_lol/tree/idea) (`c6bf6ca`) | Cao (#5) | Thấp |
+| 06 | Bảng Ngọc Siêu Cấp Runeterra (6 Keystone) | [idea-06-rune-loadout.md](./idea-06-rune-loadout.md) | Đã có nhánh | [`idea`](https://github.com/khanh2142/2D_game_lol/tree/idea) (`c6bf6ca`) | Trung bình (#6) | Thấp |
 | 07 | Thử Thách Combo 6 Tướng | [idea-07-combo-trials.md](./idea-07-combo-trials.md) | Đề xuất | `feat/thu-thach-combo` (dự kiến) | Cao | Thấp |
 | 08 | Biến Số Thử Thách (Chaos Mutators) | [idea-08-daily-mutators.md](./idea-08-daily-mutators.md) | Đề xuất | `feat/bien-so-thu-thach` (dự kiến) | Cao | Thấp |
 | 09 | Sổ Tay Quái & Boss Runeterra (Bestiary Codex) | [idea-09-bestiary-codex.md](./idea-09-bestiary-codex.md) | Đề xuất | `feat/so-tay-quai-boss` (dự kiến) | Trung bình | Thấp (0 rủi ro combat) |
@@ -31,7 +31,9 @@
 
 | Nhánh | Commit | Mô tả ngắn |
 | :--- | :---: | :--- |
-| [`feat/nang-cap-ky-nang`](https://github.com/khanh2142/2D_game_lol/tree/feat/nang-cap-ky-nang) | `8600cf7` | Hệ thống cộng điểm nâng cấp kỹ năng 2 tầng (Lv.1–100, 18+18 điểm) |
+| [`feat/the-gioi-song-dong`](https://github.com/khanh2142/2D_game_lol/tree/feat/the-gioi-song-dong) | `f8f71db` | 15 nhạc nền động (13 vùng + Boss P1/P2) & sự kiện ngẫu nhiên |
+| [`feat/cam-giac-danh`](https://github.com/khanh2142/2D_game_lol/tree/feat/cam-giac-danh) | `24131de` | Cảm giác đánh (combo D→S+, đỡ/né chuẩn, rung camera & hitstop) |
+| [`idea`](https://github.com/khanh2142/2D_game_lol/tree/idea) | `c6bf6ca` | Tổng hợp 4 idea đã code trên v0.5.15 (Tháp Hextech, Boss Nhiều Pha, Boss Rush, Bảng Ngọc) + tài liệu lưu trữ nâng cấp kỹ năng 2 tầng (`docs/idea-nang-cap-ky-nang.md`) |
 | [`feat/choi-2-nguoi`](https://github.com/khanh2142/2D_game_lol/tree/feat/choi-2-nguoi) | `993a2b1` | Chế độ PvP 2 người (1 máy, LAN WebSocket, Online WebRTC P2P) |
 | [`feat/goi-lmht-2d`](https://github.com/khanh2142/2D_game_lol/tree/feat/goi-lmht-2d) | `e7e39a1` | Gói tài nguyên LMHT 2D: 6 trang bị & 6 chân dung Data Dragon 16.24.1 (mặc định bật), 6 unit lính/bùa rừng 2D gốc + **48 biến thể 2D theo 13 vùng Runeterra** tạo từ gốc quái LMHT (mặc định bật ngoài map & Bảng Dev 0 SVG thừa), 4/6 boss nâng cấp `.webp` (Qiyana, Aurelion Sol, Galio, Lissandra) |
 
