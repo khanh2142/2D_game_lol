@@ -1,3 +1,4 @@
+import { useBossRushPotion } from './bossRush';
 import {immolateItem} from './immolate';
 import {refreshLegacyUnlocks,selectLegacyQuestForRegion,isMainQuestDone} from './worldRouteMigration';
 import {ZAUN_REGIONS,ZAUN_START_QUEST_INDEX,ZAUN_VENT_QUEST,ZAUN_VALVES,isZaunRegion,nearbyZaunValve,cleanZaunValves} from '../campaign/zaun';
@@ -52,6 +53,7 @@ export function blockYoneSpiritTravel(ctx: GameEngineContext): boolean {
 }
 
 export function useHpPotion(ctx: GameEngineContext): void {
+  if (ctx.bossRush) { useBossRushPotion(ctx); return; }
   const p = ctx.player;
   if (ctx.save.hpPotions <= 0 || p.hp >= p.maxHp || p.hpPotionCooldown > 0) return;
   spendShopStock(ctx.save,'hp');
@@ -151,7 +153,7 @@ export function getBossTravelLockReason(ctx: GameEngineContext): string | undefi
 /** A selected live Dev champion duel starts when enemy AI is enabled. The
  * Dev panel only pauses the duel; NPCs stay hidden until it really ends. */
 export function hideDevCombatNpcs(ctx: GameEngineContext): boolean {
-  return Boolean(ctx.dev.practice) || ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
+  return Boolean(ctx.dev.practice || ctx.bossRush) || ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
     ctx.enemies.some(e => !!e.bot && !e.isDummy && !e.dead && e.hp > 0);
 }
 
@@ -547,7 +549,7 @@ export function pickUpBagDrop(ctx:GameEngineContext):boolean {
 }
 
 export function tryInteract(ctx: GameEngineContext): void {
-  if(ctx.dev.practice)return;
+  if(ctx.dev.practice||ctx.bossRush)return;
   if(inRace(ctx)){tryRaceInteract(ctx);return;}
   const region = REGIONS[ctx.save.currentRegion];
   const px = ctx.player.x + ctx.player.w / 2;
@@ -717,7 +719,7 @@ export function tryInteract(ctx: GameEngineContext): void {
 export function getNearbyInteraction(
   ctx: GameEngineContext
 ): { prompt: string | null; npcId: NpcId | null } {
-  if(ctx.dev.practice)return {prompt:null,npcId:null};
+  if(ctx.dev.practice||ctx.bossRush)return {prompt:null,npcId:null};
   if(inRace(ctx))return {prompt:racePrompt(ctx)??null,npcId:null};
   const region = REGIONS[ctx.save.currentRegion];
   const px = ctx.player.x + ctx.player.w / 2;

@@ -1,3 +1,4 @@
+import { exitBossRushRun, startBossRushRun, tickBossRush, type BossRushPack } from './systems/bossRush';
 import {tickBaseHealthRegen} from './systems/healthRegen';
 import {healingScale} from './systems/grievousWounds';
 import {tickBilgewaterSurges} from './campaign/bilgewaterHazards';
@@ -143,6 +144,7 @@ import {
   GameScreenState,
   PlayerSaveData,
   RegionId,
+  type ChampionKind,
 } from './types';
 import { QUESTS, REGIONS, getChampionMoveSpeed, DUELIST_R_COOLDOWN, SWEEPING_BLADE, getChampionQCooldown } from './worldData';
 
@@ -248,7 +250,8 @@ export class YasuoGameEngine {
         ult: false,
       },
       callbacks,
-      getChampion: () => (this.state.dev.isDevMode ? this.state.dev.champion : this.state.save.campaignChampion ?? 'yasuo'),
+      getChampion: () => (this.state.bossRush ? this.state.bossRush.champion : this.state.dev.isDevMode ? this.state.dev.champion : this.state.save.campaignChampion ?? 'yasuo'),
+      setChampion: (champion) => { this.state.save.campaignChampion = champion; },
       getViewportSize: () => ({
         viewW: this.canvas.clientWidth || window.innerWidth,
         viewH: this.canvas.clientHeight || window.innerHeight,
@@ -261,7 +264,7 @@ export class YasuoGameEngine {
         return body?windBridgeBodyOffset(bridge,body):windBridgeEffectOffset(bridge,x,y);
       },
       persistSave: () => {
-        if (!this.state.dev.isDevMode) {
+        if (!this.state.dev.isDevMode && !this.state.bossRush) {
           writeSaveData(this.state.save);
         }
       },
@@ -857,6 +860,14 @@ export class YasuoGameEngine {
     this.emitHud();
   }
 
+  public startBossRush(champion: ChampionKind, pack: BossRushPack): void {
+    this.stashCurrentRespawns();
+    startBossRushRun(this.state, champion, pack);
+  }
+  public exitBossRush(): void {
+    exitBossRushRun(this.state);
+  }
+
   public setMeleeTargetingEnabled(enabled: boolean): void {
     this.state.meleeTargetingEnabled = enabled;
     if (!enabled && this.state.getChampion() !== 'karma') {
@@ -1040,6 +1051,7 @@ export class YasuoGameEngine {
       return;
     }
     if(tickShadowEncounter(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();return;}
+    if(tickBossRush(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();this.emitHud();return;}
     if(tickAdaptiveShell(p,this.state.save.ioniaGear,dt,this.state.time))this.state.hudVitalDirty=true;
     tickPlayerVowDebt(this.state,dt);
     tickPlayerImmolate(this.state,dt);

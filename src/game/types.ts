@@ -604,6 +604,7 @@ export interface HudSnapshot {
   isDevMode: boolean;
   isPracticeMode?: boolean;
   practiceOpponent?: ChampionKind;
+  bossRush?: import('./systems/bossRush').BossRushHudState;
   devDuel: boolean;
   duelPlayerExecuteReady: boolean;
   champion: ChampionKind;

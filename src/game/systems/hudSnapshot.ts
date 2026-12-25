@@ -1,3 +1,4 @@
+import { buildBossRushHud } from './bossRush';
 import {deadMansDisplayCharge} from './deadMansPlate';
 import {adaptiveShellActive,adaptiveShellCharge,playerBonusDefense} from './adaptiveShell';
 import {vowDebtRemaining} from './knightsVow';
@@ -293,6 +294,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     isDevMode: ctx.dev.isDevMode,
     isPracticeMode: Boolean(ctx.dev.practice),
     practiceOpponent: ctx.dev.practice?.opponent.champion,
+    bossRush: buildBossRushHud(ctx),
     devDuel: ctx.dev.isDevMode && ctx.enemies.some((enemy) => enemy.bot),
     duelPlayerExecuteReady: p.hp <= p.maxHp * YONE_EXECUTE_HP_RATIO &&
       ctx.enemies.some((enemy) => !enemy.dead && (enemy.bot?.spirit?.damage ?? 0) > 0),

@@ -1,5 +1,5 @@
 import { GameVersionLabel } from './GameVersionLabel';
-import { Bug,Settings } from 'lucide-react';
+import { Bug, Settings, Trophy } from 'lucide-react';
 import React, { useEffect, useId, useState } from 'react';
 import type { PlayerSaveData } from '../game/types';
 import { REGIONS } from '../game/worldData';
@@ -99,10 +99,11 @@ interface TitleScreenProps {
   onNewGame: () => void;
   onStartDevMode: () => void;
   onOpenPractice?: () => void;
+  onOpenBossRush?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
-  existingSave, muted, onOpenAudio, onStartContinue, onNewGame, onStartDevMode,onOpenPractice,
+  existingSave, muted, onOpenAudio, onStartContinue, onNewGame, onStartDevMode, onOpenPractice, onOpenBossRush,
 }) => {
   const hasProgress = existingSave !== null;
   const regionName = existingSave ? (REGIONS[existingSave.currentRegion]?.name || 'Đèo Gió Hoang Vắng') : 'Đèo Gió Hoang Vắng';
@@ -183,6 +184,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button type="button" onClick={onNewGame} aria-haspopup="dialog" className={`${ACTION} ${SECONDARY}`}>Chơi Mới</button>
           )}
           <button type="button" onClick={onOpenPractice} className={`${ACTION} ${SECONDARY}`}>Luyện Tập</button>
+          {onOpenBossRush && (
+            <button type="button" onClick={onOpenBossRush} aria-haspopup="dialog" className={`${ACTION} border-amber-300/60 bg-amber-950/60 text-amber-100 hover:border-amber-200 hover:bg-amber-900/60`}>
+              <Trophy aria-hidden="true" className="h-4 w-4 shrink-0" />
+              Boss Rush
+            </button>
+          )}
           <button type="button" onClick={onOpenAudio} aria-haspopup="dialog"
             title={muted ? 'Cài Đặt (đang tắt tiếng)' : 'Cài Đặt'} className={`${ACTION} ${SECONDARY}`}>
             <Settings aria-hidden="true" className="h-4 w-4 shrink-0" />
