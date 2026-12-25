@@ -6,6 +6,18 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.1
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Nanh Nashor | Karma, Lv20, 5.000 vàng (Cung Gỗ + Gậy Bùng Nổ + Sách Quỷ + 950 vàng), +80 SMPT, +50% tốc đánh, +15 điểm hồi kỹ năng. Vết Cắt Icathia: đòn thường trúng thêm 15 + 15% SMPT sát thương phép, không chí mạng; nội tại duy nhất. |
+| Cơ chế | 🔵 **Cập nhật** | Bụi Lấp Lánh | Karma, Lv10, 400 vàng, +5 điểm hồi kỹ năng mỗi món; ô thường, không nội tại. |
+| Cân bằng | 🔵 **Cập nhật** | Sách Quỷ | +60 → **+25 SMPT**, +5 → **+10 điểm hồi kỹ năng**. Công thức 6 Sách Cũ → **1 Sách Cũ + 1 Bụi Lấp Lánh + 400 vàng**, tổng 1.400 vàng. Giữ giá Mejai 6.000 vàng. |
+| Cơ chế | 🔵 **Cập nhật** | Gậy Bùng Nổ | Karma, Lv15, 1.400 vàng, +45 SMPT; đồ chỉ số thuần, có thể trang bị nhiều cây nếu còn ô. |
+| Cơ chế | 🔵 **Cập nhật** | Ná Cao Su Trinh Sát | Irelia, Lv15, 1.500 vàng (2 Dao Găm + 500 vàng), +20% tốc đánh. Hồng Tâm: đòn thường trúng thêm 15 + 10% AP sát thương phép và làm chậm 90% trong 0,5 giây, hồi 6 giây. Nội tại duy nhất; đòn kỹ năng không kích hoạt. |
+| Cơ chế | 🔵 **Cập nhật** | Cung Chạng Vạng | Irelia, Lv20, 4.000 vàng (Rìu Nhanh Nhẹn + Cung Gỗ + 750 vàng), +30 AD, +35% tốc đánh. Song Hành Sáng Tối: đòn thường luân phiên Bóng Tối (+30 sát thương phép) và Ánh Sáng (+15 giáp, +15 kháng phép trong 3,5 giây); không cộng dồn. Một món; cả player và bot dùng hiệu ứng thật. |
+| Giao diện | 🔵 **Cập nhật** | Số lượng cửa hàng | Không hiện số lượng sở hữu trên ô và chi tiết tab Mua; tab Bán vẫn hiển thị số lượng có thể bán. Không giới hạn mua đồ tự do ngoài quy tắc vàng và ô trang bị. |
+
 ## 25/12/2026 · v0.5.0
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

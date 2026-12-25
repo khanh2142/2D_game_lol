@@ -588,7 +588,7 @@ export class YasuoGameEngine {
   public setGameState(state: GameScreenState): void {
     if(state==='PAUSED'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
-    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
+    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
@@ -741,7 +741,7 @@ export class YasuoGameEngine {
     if(champion!=='shen'||restoreFull||p.cdR<=0)p.maxCdR=cds.R;
     if (restoreFull) {
       this.trialResourceFractions={};
-      this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;
+      this.state.doranHelmet=undefined;this.state.knightsVowRemaining=this.state.knightsVowAttackRemaining=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.slingshotSlowUntil=undefined;
       this.state.scytheProc=undefined;
       this.state.bootProc=undefined;
       p.hp = p.maxHp;
@@ -805,7 +805,7 @@ export class YasuoGameEngine {
     this.state.duelKnockup = 0;
     this.state.duelRoot = 0;
     this.state.dariusSlowUntil=0;
-    this.state.shenQSlowUntil = undefined;
+    this.state.shenQSlowUntil = undefined;this.state.slingshotSlowUntil=undefined;
     this.state.shenTaunt = undefined;
     this.state.duelStunTimer = 0;
     this.state.duelStunnedUntilLanding = false;
@@ -1081,6 +1081,7 @@ export class YasuoGameEngine {
     const flowSpeed = p.dashingTimer>0 ? Math.abs(p.dashVx) : getChampionMoveSpeed('yasuo',this.state.save.ioniaGear);
     const approachSpeed = this.windBridge && !wasGrounded ? Math.max(0, p.vy) : 0;
     if ((this.state.shenQSlowUntil ?? 0) > this.state.time && p.dashingTimer <= 0) p.vx *= SHEN_Q_SLOW_MOVE_SCALE;
+    if ((this.state.slingshotSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=.1;
     if ((this.state.dariusSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=DARIUS.w.slowScale;
     applyZaunConveyor(this.state);applyIslesMist(this.state);applyFreljordWind(this.state);
     const climbed=advanceFallsClimb(this.state,dt);

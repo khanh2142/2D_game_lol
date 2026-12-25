@@ -55,7 +55,7 @@ function ShopSlot({id,price,maxPrice=price,count,selected,onSelect,mode,descript
     <img src={itemIcon(id)} alt="" className="h-full w-full rounded-sm object-contain"/>
     {receipt&&<PurchaseClock key={receipt.serial} at={receipt.at}/>}
     <PotionTierFrame tier={potionTier}/>
-    {count>0&&<span className="absolute bottom-0 right-0 z-10 rounded bg-black/85 px-0.5 text-[9px] leading-none font-bold text-amber-100">{count}</span>}
+    {mode==='sell'&&count>0&&<span data-shop-quantity="" className="absolute bottom-0 right-0 z-10 rounded bg-black/85 px-0.5 text-[9px] leading-none font-bold text-amber-100">{count}</span>}
    </span>{directPrice?<Price value={price} max={maxPrice}/>:<span aria-hidden="true" className="h-[14px]"/>}
  </button></ItemTooltip>;
 }
@@ -98,7 +98,7 @@ export function ShopTradeTabs({hud,onSell,offers}:{hud:HudSnapshot;onSell?:ShopS
       {offer&&<section className="mt-2 space-y-1.5 rounded border border-slate-700 bg-slate-950/55 p-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
           <h3 className="text-xs font-bold text-amber-200">{BAG_ITEM_LABELS[offer.id]}</h3>
-          <span className="text-[10px] text-slate-400">Có: {offer.count}{itemPotionTier(offer.id,hud)>0?` · +${itemPotionTier(offer.id,hud)}`:null}{offer.level&&offer.level>1?` · Cấp ${offer.level}`:''}</span>
+          <span className="text-[10px] text-slate-400">{itemPotionTier(offer.id,hud)>0?`+${itemPotionTier(offer.id,hud)}`:null}{offer.level&&offer.level>1?`Cấp ${offer.level}`:''}</span>
         </div>
         <p className="text-[11px] leading-snug text-slate-300"><ItemDescription description={offer.description}/></p>
         {selectedRecipe&&<ItemRecipeDetails recipe={selectedRecipe}/>}

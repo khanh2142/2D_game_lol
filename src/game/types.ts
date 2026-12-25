@@ -267,6 +267,7 @@ export interface EnemyEntity {
   stunTimer?: number;
   stunMaxDuration?: number;
   shenQSlowUntil?: number;
+  slingshotSlowUntil?:number;
   shenTauntedUntil?: number;
   shenTauntMaxDuration?: number;
   hitFlashTimer: number;
@@ -467,6 +468,9 @@ export interface HudSnapshot {
   knightsVowRemaining?: number;
   eclipseShield?:number;
   eclipseCooldown?:number;
+  slingshotCooldown?:number;
+  twilightRemaining?:number;
+  twilightNext?:'dark'|'light';
   firstPotionGranted: boolean;
   hpPotionHealPercent: number;
   hpPotionCooldown: number;
@@ -532,6 +536,9 @@ export interface HudSnapshot {
     shield: number;
     eclipseShield?:number;
     eclipseCooldown?:number;
+  slingshotCooldown?:number;
+  twilightRemaining?:number;
+  twilightNext?:'dark'|'light';
     yoneExecuteReady: boolean;
     champion?: ChampionKind;
     level?: number;

@@ -180,7 +180,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 </div>
               )}
                 {!!activeBoss.devGear?.length && <div data-dev-bot-gear="" data-status-items="enemy" aria-label="Trang bị kẻ địch" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(activeBoss.devGear.length)}`}>
-                  {activeBoss.devGear.map((id,i)=>id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
+                  {activeBoss.devGear.map((id,i)=>id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
                 </div>}
               </div>
             </div>
@@ -326,6 +326,8 @@ export const GameHud: React.FC<GameHudProps> = ({
               {playerGear.map((id,i)=>{
                 if (id==='mejai') return <MejaiStatus key={id} stacks={hud.mejaiStacks}/>;
                 if (id==='darkSeal') return <DarkSealStatus key={id} stacks={hud.darkSealStacks}/>;
+                if (id==='twilightBow'&&(hud.twilightRemaining??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+                if (id==='scoutSlingshot'&&(hud.slingshotCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='eclipse'&&(hud.eclipseCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='knightsVow' && (hud.knightsVowRemaining??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.knightsVowRemaining!} maxDuration={5} title={IONIA_GEAR[id].title} description={'Hồi 3/8 HP/s theo ngưỡng 30% HP; cần gây sát thương trong 3s gần nhất'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='doranHelmet') return <DoranHelmetStatus key={id} stacks={hud.doranHelmetStacks} remaining={hud.doranHelmetRemaining??0}/>;

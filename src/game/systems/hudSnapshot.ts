@@ -1,3 +1,5 @@
+import {twilightDefense,twilightRemaining,twilightPhase} from './twilightBow';
+import {slingshotCooldown} from './slingshot';
 import {eclipseShield,eclipseCooldown} from './eclipse';
 import { equippedGearIds } from './ioniaGear';
 import { getQuestAcceptedIds, getQuestCompletionOrder } from './questJournal';
@@ -103,8 +105,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     attackDamage: computedStats.attack + ireliaPassiveAttackBonus(ireliaStacks),
     omnivamp:computedStats.omnivamp+bootOmnivamp(ctx),
     magicPower: computedStats.magicPower,
-    armor: computedStats.armor+helmetDefense(ctx),
-    magicResist: computedStats.magicResist+helmetDefense(ctx),
+    armor: computedStats.armor+helmetDefense(ctx)+twilightDefense(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
+    magicResist: computedStats.magicResist+helmetDefense(ctx)+twilightDefense(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
     attackSpeed: 1/getChampionBasicAttackTime(champion,ctx.save.level,champion==='shen'?shenQSpeed(ctx.allyChampion):ireliaPassiveAttackSpeedMultiplier(ireliaStacks),ctx.save.ioniaGear),
     moveSpeed: getChampionMoveSpeed(champion,ctx.save.ioniaGear),
     exp: ctx.save.exp,
@@ -193,6 +195,9 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           maxHp: activeBossEntity.dummyHealth?.maxHp ?? activeBossEntity.maxHp,
           shield: activeBossEntity.bot?.shield ?? 0,
           eclipseShield:eclipseShield(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
+          twilightRemaining:twilightRemaining(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow,ctx.time),
+          twilightNext:twilightPhase(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow),
+          slingshotCooldown:slingshotCooldown(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.slingshotReadyAt,ctx.time),
           eclipseCooldown:eclipseCooldown(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
           champion: activeBossEntity.bot?.champion,
           level: activeBossEntity.bot?.level ?? activeBossEntity.level,
@@ -234,6 +239,9 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     champion,
     yoneShield: ctx.yone.shield,
     eclipseShield:eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
+    twilightRemaining:twilightRemaining(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
+    twilightNext:twilightPhase(ctx.save.ioniaGear,ctx.twilightBow),
+    slingshotCooldown:slingshotCooldown(ctx.save.ioniaGear,ctx.slingshotReadyAt,ctx.time),
     eclipseCooldown:eclipseCooldown(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
     yoneWShieldTimer: ctx.getChampion() === 'yone' && ctx.yone.shield > 0 ? ctx.yone.shieldTimer : 0,
     yoneSpiritTimer: ctx.yone.spirit?.remaining ?? null,

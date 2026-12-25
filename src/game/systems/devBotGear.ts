@@ -1,3 +1,4 @@
+import {twilightDefense} from './twilightBow';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import {procEclipse,type EclipseState} from './eclipse';
 import { armKnightsVow,tickKnightsVow,KNIGHTS_VOW_ATTACK_SECONDS } from './knightsVow';
@@ -30,6 +31,8 @@ export interface DevBotGearState {
  gear:NonNullable<PlayerSaveData['ioniaGear']>;
  helmet?:DoranHelmetState;
  eclipse?:EclipseState;
+ slingshotReadyAt?:number;
+ twilightBow?:import('./twilightBow').TwilightBowState;
  knightsVowRemaining?:number;
  knightsVowAttackRemaining?:number;
  ringRemaining?:number;
@@ -58,7 +61,7 @@ export const botCrowdControlScale=(e:EnemyEntity)=>crowdControlScale(botGear(e))
 export const botJumpSpeedScale=(e:EnemyEntity)=>jumpSpeedScale(botGear(e));
 export function botGearDefense(e:EnemyEntity,time:number,kind:'physical'|'magic'|'true'='physical'):number{
  const s=e.bot?.devGear;if(!s)return 0;
- return ioniaGearResistance(s.gear,kind)+helmetDefense({save:{ioniaGear:s.gear},time,doranHelmet:s.helmet});
+ return ioniaGearResistance(s.gear,kind)+(kind==='true'?0:twilightDefense(s.gear,s.twilightBow,time))+helmetDefense({save:{ioniaGear:s.gear},time,doranHelmet:s.helmet});
 }
 export function botGearShield(e:EnemyEntity):boolean{return isIoniaGearEquipped(botGear(e),'doran');}
 export function botHelmetHit(e:EnemyEntity,time:number,damage:number):void{

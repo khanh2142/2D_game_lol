@@ -4,6 +4,9 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Nanh Nashor** | Lv20, tổng 5.000 vàng, +80 SMPT/+50% tốc đánh/+15 AH; Vết Cắt Icathia: đòn thường thêm 15 + 15% SMPT sát thương phép không chí mạng. |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Bụi Lấp Lánh, Sách Quỷ** | Bụi Lấp Lánh Lv10 400 vàng, +5 AH; Sách Quỷ +25 SMPT/+10 AH, ghép 1 Sách Cũ + 1 Bụi Lấp Lánh + 400 vàng (tổng 1.400). Mejai giữ tổng 6.000 vàng. |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Gậy Bùng Nổ** | Lv15, giá 1.400 vàng, +45 SMPT, mỗi món chiếm ô thường, không nội tại. |
 | 25/12/2026 | Bản vá | 🔴 **Nerf** | **R Linh Trận** | Hồi chiêu **14 → 15 giây**, độc lập Mantra. Giữ sát thương, hiệu ứng và mana; áp dụng player, bot và đồng minh. |
 | 24/12/2026 | Bản vá | 🔴 **Nerf** | **Mana** | Hồi MP tự nhiên **12 → 0 MP/s** cho Karma player/bot ở mọi chế độ. Giữ MP tối đa, chi phí kỹ năng, bình và hiệu ứng trang bị. |
 | 24/12/2026 | Bản vá | 🔵 **Cập nhật** | **Nội tại Mantra** | Dùng thành công Q/W/E 3 lần, không cần trúng; HUD 1/3, 2/3 rồi icon Mantra sẵn. Lần Q/W/E tiếp theo cường hóa rồi reset; không tự hết hạn. R không cộng hay tiêu stack. |

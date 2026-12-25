@@ -141,6 +141,9 @@ export interface GameEngineContext {
   time: number;
   bootProc?: {id:'bootsGlutton'|'bootsImmortal';bonus:number;until:number};
   eclipse?: import('./eclipse').EclipseState;
+  slingshotReadyAt?:number;
+  twilightBow?:import('./twilightBow').TwilightBowState;
+  slingshotSlowUntil?:number;
   knightsVowRemaining?: number;
   knightsVowAttackRemaining?: number;
   doranHelmet?: import('./doranHelmet').DoranHelmetState;

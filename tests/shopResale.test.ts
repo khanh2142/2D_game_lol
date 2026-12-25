@@ -78,7 +78,7 @@ test('all merchants expose a sale tab; Doran appears for purchase only in Shen s
     assert.match(html,/data-merchant-layout="responsive"/);
     assert.match(html,/data-shop-grid="buy"/);
     assert.match(html,/grid-cols-4/);
-    const expected=activeModal==='NPC_SHEN'?['doran','doranHelmet','silkArmor','clothRobe','chainVest','silverCloak','knightsVow']:activeModal==='NPC_IRELIA'?['doranBlade','scythe','dagger','critCloak','recurveBow','songSwords','agileAxe','longSword','guardianSword','eclipse']:activeModal==='NPC_HAYUN'?['boots','bootsGlutton','bootsInsight','bootsAgility','bootsImmortal','bootsSilver']:['hp','mp','doranRing','darkSeal','oldBook','demonBook','mejai'];
+    const expected=activeModal==='NPC_SHEN'?['doran','doranHelmet','silkArmor','clothRobe','chainVest','silverCloak','knightsVow']:activeModal==='NPC_IRELIA'?['doranBlade','scythe','dagger','critCloak','recurveBow','scoutSlingshot','twilightBow','songSwords','agileAxe','longSword','guardianSword','eclipse']:activeModal==='NPC_HAYUN'?['boots','bootsGlutton','bootsInsight','bootsAgility','bootsImmortal','bootsSilver']:['hp','mp','doranRing','darkSeal','oldBook','glowingDust','blastingWand','demonBook','nashorsTooth','mejai'];
     assert.deepEqual([...html.matchAll(/data-shop-item="([^"]+)"/g)].map(m=>m[1]),expected);
     if(activeModal==='NPC_SHEN')assert.match(html,/Khiên Doran/);
     else assert.doesNotMatch(html,/Khiên Doran/);
@@ -120,4 +120,13 @@ test('upgraded potion purchase charges quoted price and drop/reload keeps exact 
    writeSaveData(s.save);assert.equal(listShopSales(loadSaveData()!)[0].price,51);
   }finally{eng.destroy();}
  }finally{Object.assign(globalThis,{window:oldWindow,Image:oldImage});soundFX.setMuted(muted);if(oldStorage)Object.defineProperty(globalThis,'localStorage',oldStorage);else delete (globalThis as any).localStorage;}
+});
+
+
+test('buy slots never show owned stock counts; buying still uses price and actual inventory rules',async()=>{
+ const {createElement}=await import('react');const {renderToStaticMarkup}=await import('react-dom/server');
+ const {ShopTradeTabs}=await import('../src/components/ShopTradeTabs');
+ const hud={gold:3000,level:20,ioniaGear:{dagger:2},ioniaGearStored:{dagger:6},hpPotions:3,firstPotionGranted:true} as unknown as import('../src/game/types').HudSnapshot;
+ const html=renderToStaticMarkup(createElement(ShopTradeTabs,{hud,offers:[{id:'dagger',description:'Tốc đánh',count:8,level:10,buy:()=>({ok:true,message:''})}]}));
+ assert.match(html,/data-shop-item="dagger"/);assert.doesNotMatch(html,/data-shop-quantity=/);assert.doesNotMatch(html,/Có: 8/);assert.match(html,/500 vàng/);
 });

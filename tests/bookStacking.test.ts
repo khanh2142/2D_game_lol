@@ -9,20 +9,20 @@ import {skillCooldownScale} from '../src/game/systems/bootEffects';
 import {listShopSales,removeShopSale} from '../src/game/systems/shopResale';
 import {createInitialSave} from '../src/game/save';
 import type {HudSnapshot} from '../src/game/types';
-test('five demon books stack 300 AP and 25 haste, boots independently add 5 haste',()=>{
+test('five demon books stack 125 AP and 50 haste, boots independently add 5 haste',()=>{
  const s=createInitialSave();s.ioniaGear={demonBook:5,bootsInsight:true};s.ioniaGearStored={oldBook:6,demonBook:2};
  normalizeIoniaGearLoadout(s);
  assert.equal(equippedGearCount(s.ioniaGear),6);assert.equal(ownedGearCount(s,'demonBook'),7);
- assert.equal(computeChampionStats(10,'karma',s.ioniaGear).magicPower,computeChampionStats(10,'karma').magicPower+300);
- assert.equal(skillCooldownScale(s.ioniaGear),100/130);
- assert.equal(skillCooldownScale({demonBook:5}),100/125);
+ assert.equal(computeChampionStats(10,'karma',s.ioniaGear).magicPower,computeChampionStats(10,'karma').magicPower+125);
+ assert.equal(skillCooldownScale(s.ioniaGear),100/155);
+ assert.equal(skillCooldownScale({demonBook:5}),100/150);
  assert.equal(canEquipIoniaGear(s.ioniaGear,'oldBook'),false);
  const html=renderToStaticMarkup(createElement(PlayerInventory,{hud:{...s,champion:'karma'} as unknown as HudSnapshot,left:null}));
  assert.equal((html.match(/Sách Quỷ, đang trang bị/g)||[]).length,5);
  assert.equal(listShopSales(s).find(x=>x.id==='demonBook')?.count,7);
- assert.equal(removeShopSale(s,'demonBook',2),2400);
+ assert.equal(removeShopSale(s,'demonBook',2),932);
  assert.equal(gearCount(s.ioniaGear,'demonBook'),5);
- assert.equal(removeShopSale(s,'demonBook',1),1200);assert.equal(gearCount(s.ioniaGear,'demonBook'),4);
+ assert.equal(removeShopSale(s,'demonBook',1),466);assert.equal(gearCount(s.ioniaGear,'demonBook'),4);
  equipIoniaGear(s,'oldBook');assert.equal(gearCount(s.ioniaGear,'oldBook'),1);
  assert.equal(gearCount(s.ioniaGearStored,'oldBook'),5);
 });

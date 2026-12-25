@@ -1,3 +1,7 @@
+import {twilightDefense,twilightPhase} from '../src/game/systems/twilightBow';
+import {botGearDefense} from '../src/game/systems/devBotGear';
+import {spawnEnemyFromTemplate} from '../src/game/systems/enemies';
+import {slingshotHitDamage} from '../src/game/systems/slingshot';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {YasuoGameEngine} from '../src/game/engine';
@@ -7,7 +11,7 @@ import {IONIA_GEAR,gearCount,equippedGearCount,normalizeIoniaGearLoadout,getEqui
 import {shopSellPrice} from '../src/game/systems/shopResale';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 import {tryBasicAttackYasuo} from '../src/game/champions/yasuo';
-import {computeOutgoingDamage,computeIncomingDamage,getChampionCritChance} from '../src/game/systems/combat';
+import {computeOutgoingDamage,computeIncomingDamage,getChampionCritChance,computeChampionStats,damageEnemy,damagePlayer} from '../src/game/systems/combat';
 import {updateChampionBot} from '../src/game/champions/championBotRunner';
 function withEngine(run:(e:any,s:any)=>void){
  const before={window:globalThis.window,Image:globalThis.Image},muted=soundFX.isMuted(),noop=()=>{};
@@ -98,4 +102,106 @@ test('Agile Axe: craft two long swords and one dagger +300g; stackable +20 AD/+2
  assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,20);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.2);
  assert.equal(eng.buyIoniaGear('agileAxe').ok,true);assert.equal(s.save.gold,2700);
  assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,40);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.4);assert.equal(shopSellPrice('agileAxe'),666);
+}));
+
+test('Scout Slingshot: 2 daggers +500g, one item, +20% attack speed, proc noncritical magic on hit',()=>withEngine((eng,s)=>{
+ s.save.level=15;s.save.gold=5000;s.save.ioniaGear={dagger:2};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('scoutSlingshot',s.save)?.gold,500);assert.equal(eng.buyIoniaGear('scoutSlingshot').ok,true);assert.equal(s.save.gold,4500);
+ assert.equal(gearCount(s.save.ioniaGear,'dagger'),0);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.2);assert.equal(eng.buyIoniaGear('scoutSlingshot').ok,false);
+ assert.equal(getGearCraftPlan('scoutSlingshot',{ioniaGear:{},ioniaGearStored:{}})?.gold,1500);
+ spawnEnemyFromTemplate(s,-1,'dummy',300,REGIONS.ionia_village.groundY,200,400);const e=s.enemies.at(-1);e.armor=e.magicResist=0;s.time=10;
+ const hit=(type:'basic'|'skill',kind:'magic'|'physical'='physical')=>damageEnemy(s,e,100,false,false,'test',type,kind,undefined,false,{allowRandomCrit:false,hitAudio:false});
+ assert.equal(hit('skill'),100);assert.equal(s.slingshotReadyAt,undefined);
+ const bonus=Math.round(15+.1*computeChampionStats(15,'yasuo',s.save.ioniaGear).magicPower);
+ assert.equal(hit('basic'),100+bonus);assert.equal(s.slingshotReadyAt,16);assert.equal(e.slingshotSlowUntil,10.5);
+ assert.equal(buildHudSnapshot(s).slingshotCooldown,6);assert.equal(hit('basic'),100);
+ s.time=15.99;assert.equal(hit('basic'),100);s.time=16;assert.equal(hit('basic','magic'),100+bonus);
+ assert.equal(slingshotHitDamage({},s.slingshotReadyAt,s.time,100),0);
+}));
+test('Scout Slingshot bot actual damage applies bonus and slow, does not reproc during cooldown',()=>withEngine((eng,s)=>{
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.ioniaGear={};s.time=10;
+ eng.selectDevUnit('yasuo_bot');const e=s.enemies.find((v:any)=>v.bot);assert.ok(e?.bot?.devGear);
+ e.bot.devGear.gear={scoutSlingshot:true};e.magicPower=100;
+ const hit=(kind:'basic'|'skill')=>{s.player.invulnTimer=0;return damagePlayer(s,100,kind,'bot test','normal','physical',false,false,undefined,false,e);};
+ assert.ok(hit('basic')!>0);assert.equal(e.bot.devGear.slingshotReadyAt,16);assert.equal(s.slingshotSlowUntil,10.5);
+ const cdHit=hit('basic');assert.ok(cdHit!>0);assert.equal(e.bot.devGear.slingshotReadyAt,16);
+ s.time=16;hit('skill');assert.equal(e.bot.devGear.slingshotReadyAt,16);
+ const procHit=hit('basic');assert.ok(procHit!>cdHit!);
+}));
+
+test('Twilight Bow recipe consumes equipped/stored bow and axe; missing components price 4000 and only one owned',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=5000;s.save.ioniaGear={agileAxe:1};s.save.ioniaGearStored={recurveBow:true};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('twilightBow',s.save)?.gold,750);assert.equal(eng.buyIoniaGear('twilightBow').ok,true);assert.equal(s.save.gold,4250);
+ assert.equal(gearCount(s.save.ioniaGear,'agileAxe'),0);assert.equal(gearCount(s.save.ioniaGearStored,'recurveBow'),0);assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,30);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.35);
+ assert.equal(eng.buyIoniaGear('twilightBow').ok,false);assert.equal(getGearCraftPlan('twilightBow',{ioniaGear:{},ioniaGearStored:{}})?.gold,4000);
+ s.save.ioniaGear={};s.save.ioniaGearStored={};assert.equal(eng.buyIoniaGear('twilightBow').ok,true);assert.equal(s.save.gold,250);
+}));
+test('Twilight Bow actual player hit sequence advances only on basic; HUD defense expires and re-equipping resets',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.ioniaGear={twilightBow:true};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ spawnEnemyFromTemplate(s,-1,'dummy',300,REGIONS.ionia_village.groundY,200,400);const e=s.enemies.at(-1);e.armor=e.magicResist=0;s.time=10;
+ const hit=(type:'basic'|'skill')=>damageEnemy(s,e,100,false,false,'test',type,'physical',undefined,false,{allowRandomCrit:false,hitAudio:false});
+ const armor=buildHudSnapshot(s).armor;assert.equal(hit('skill'),100);assert.equal(twilightPhase(s.save.ioniaGear,s.twilightBow),'dark');
+ assert.equal(hit('basic'),130);assert.equal(twilightPhase(s.save.ioniaGear,s.twilightBow),'light');assert.equal(twilightDefense(s.save.ioniaGear,s.twilightBow,s.time),0);
+ assert.equal(hit('basic'),100);assert.equal(buildHudSnapshot(s).armor,armor+15);assert.equal(buildHudSnapshot(s).twilightRemaining,3.5);
+ s.time=11;assert.equal(hit('basic'),130);assert.equal(hit('basic'),100);assert.equal(buildHudSnapshot(s).armor,armor+15);
+ s.time=14.5;assert.equal(buildHudSnapshot(s).armor,armor);
+ assert.equal(eng.actOnBag('twilightBow','unequip').ok,true);assert.equal(s.twilightBow,undefined);assert.equal(eng.actOnBag('twilightBow','equip').ok,true);assert.equal(twilightPhase(s.save.ioniaGear,s.twilightBow),'dark');
+}));
+test('Twilight Bow bot real hits alternate damage and defense for 3.5 seconds',()=>withEngine((eng,s)=>{
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.ioniaGear={};s.time=10;
+ eng.selectDevUnit('yasuo_bot');const e=s.enemies.find((v:any)=>v.bot);assert.ok(e?.bot?.devGear);
+ e.bot.devGear.gear={twilightBow:true};const baseDefense=botGearDefense(e,s.time);
+ const hit=(kind:'basic'|'skill')=>{s.player.invulnTimer=0;return damagePlayer(s,100,kind,'bot test','normal','physical',false,false,undefined,false,e);};
+ const dark=hit('basic');assert.equal(e.bot.devGear.twilightBow.next,'light');assert.equal(botGearDefense(e,s.time),baseDefense);
+ const light=hit('basic');assert.ok(dark!>light!);assert.equal(e.bot.devGear.twilightBow.next,'dark');assert.equal(botGearDefense(e,s.time),baseDefense+15);
+ s.time=13.5;assert.equal(botGearDefense(e,s.time),baseDefense);hit('skill');assert.equal(e.bot.devGear.twilightBow.next,'dark');
+}));
+test('Blasting Wand at Karma Lv15: 1400g/45 AP, no passive/recipe, normal free equipment slots',()=>withEngine((eng,s)=>{
+ s.save.level=14;s.save.gold=9000;s.save.ioniaGear={};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(eng.buyIoniaGear('blastingWand').ok,false);s.save.level=15;
+ assert.equal(getGearCraftPlan('blastingWand',s.save),undefined);
+ for(let i=0;i<6;i++)assert.equal(eng.buyIoniaGear('blastingWand').ok,true);
+ assert.equal(s.save.gold,600);assert.equal(gearCount(s.save.ioniaGear,'blastingWand'),5);assert.equal(gearCount(s.save.ioniaGearStored,'blastingWand'),1);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).magicPower,225);assert.equal(shopSellPrice('blastingWand'),466);
+ assert.equal(eng.actOnBag('blastingWand','unequip').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).magicPower,180);
+}));
+
+test('Glowing Dust costs 400g and stacks +5 haste; Demon Book mixed recipe and Mejai total unchanged',()=>withEngine((eng,s)=>{
+ s.save.level=10;s.save.gold=5000;s.save.ioniaGear={};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(eng.buyIoniaGear('glowingDust').ok,true);assert.equal(eng.buyIoniaGear('glowingDust').ok,true);
+ assert.equal(s.save.gold,4200);assert.equal(buildHudSnapshot(s).skillHaste,10);assert.equal(shopSellPrice('glowingDust'),133);
+ assert.equal(getGearCraftPlan('demonBook',s.save)?.gold,1000);
+ assert.equal(eng.buyIoniaGear('demonBook').ok,true);assert.equal(s.save.gold,3200);assert.equal(gearCount(s.save.ioniaGear,'glowingDust'),1);assert.equal(buildHudSnapshot(s).skillHaste,15);
+ assert.equal(getGearCraftPlan('mejai',{ioniaGear:{},ioniaGearStored:{}})?.gold,6000);
+}));
+test('Nashor recipe consumes mixed stored/equipped components for 950g, direct price 5000g, unique +80 AP/+50 ATS/+15 AH',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=10000;s.save.ioniaGear={recurveBow:true,blastingWand:1};s.save.ioniaGearStored={demonBook:1};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('nashorsTooth',s.save)?.gold,950);assert.equal(eng.buyIoniaGear('nashorsTooth').ok,true);assert.equal(s.save.gold,9050);
+ assert.equal(gearCount(s.save.ioniaGear,'recurveBow'),0);assert.equal(gearCount(s.save.ioniaGear,'blastingWand'),0);assert.equal(gearCount(s.save.ioniaGearStored,'demonBook'),0);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).magicPower,80);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.5);assert.equal(buildHudSnapshot(s).skillHaste,15);
+ assert.equal(eng.buyIoniaGear('nashorsTooth').ok,false);assert.equal(getGearCraftPlan('nashorsTooth',{ioniaGear:{},ioniaGearStored:{}})?.gold,5000);
+ assert.equal(eng.actOnBag('nashorsTooth','unequip').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).magicPower,0);assert.equal(eng.actOnBag('nashorsTooth','equip').ok,true);
+ s.save.ioniaGear={};s.save.ioniaGearStored={};assert.equal(eng.buyIoniaGear('nashorsTooth').ok,true);assert.equal(s.save.gold,4050);
+}));
+test('Nashor every landed player basic adds independent noncritical AP magic, not skill; bot on hit likewise',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.ioniaGear={nashorsTooth:true};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ spawnEnemyFromTemplate(s,-1,'dummy',300,REGIONS.ionia_village.groundY,200,400);const e=s.enemies.at(-1);e.armor=e.magicResist=0;
+ const ap=computeChampionStats(20,'yasuo',s.save.ioniaGear).magicPower;
+ const bonus=Math.round(15+.15*ap);
+ const hit=(type:'basic'|'skill',kind:'magic'|'physical'='physical',crit=false)=>damageEnemy(s,e,100,crit,false,'test',type,kind,undefined,false,{allowRandomCrit:false,hitAudio:false});
+ assert.equal(hit('skill'),100);assert.equal(hit('basic'),100+bonus);assert.equal(hit('basic'),100+bonus);assert.equal(hit('basic','physical',true),130+bonus);assert.equal(hit('basic','magic'),100+bonus);
+ s.save.ioniaGear={};eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ bot.bot.devGear.gear={nashorsTooth:true};bot.magicPower=100;
+ const incoming=(kind:'basic'|'skill')=>{s.player.invulnTimer=0;return damagePlayer(s,100,kind,'bot test','normal','physical',false,false,undefined,false,bot);};
+ const first=incoming('basic');assert.ok(first!>incoming('skill')!);assert.equal(incoming('basic'),first);
 }));

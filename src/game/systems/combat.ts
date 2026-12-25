@@ -1,3 +1,7 @@
+import {twilightPhase,twilightHit,twilightDefense,TWILIGHT_DARK_DAMAGE} from './twilightBow';
+import {slingshotHitDamage,SLINGSHOT_COOLDOWN,SLINGSHOT_SLOW_SECONDS} from './slingshot';
+import {crowdControlScale} from './bootEffects';
+import {getEnemyOffense} from './encounterBalance';
 import {revealIxtalBrush} from '../campaign/ixtalBrush';
 import {beginShadowRescue,shadowSceneLocked} from './shadowQuest';
 import { eclipseShield,procEclipse,absorbEclipse } from './eclipse';
@@ -24,7 +28,7 @@ import {
   getChampionQCooldown,
 } from '../worldData';
 import {bootOmnivamp,bootSkillDamageScale} from './bootEffects';
-import { ioniaGearBonus, ioniaGearResistance, getDoranShieldReduction, getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVAL, isIoniaGearEquipped, loseDarkSealStacks, getEquippedBasicHitPhysicalBonus, getEquippedCritChanceBonus, type IoniaGear } from './ioniaGear';
+import { ioniaGearBonus, ioniaGearResistance, getDoranShieldReduction, getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVAL, isIoniaGearEquipped, loseDarkSealStacks, getEquippedBasicHitPhysicalBonus, getNashorHitDamage, getEquippedCritChanceBonus, type IoniaGear } from './ioniaGear';
 import { changeResource } from './combatResource';
 import {combatLogChampion,combatLogAction,combatLogHpDamage,DEV_COMBAT_LOG_LIMIT} from './devCombatLog';
 import { resetAllyChampionState } from '../champions/ioniaAlliesCombat';
@@ -178,11 +182,12 @@ export function computeOutgoingDamage(input: OutgoingDamageInput): OutgoingDamag
     if(kind==='magic')mixedPhysicalShare=physicalBonus/(incoming+physicalBonus);
     incoming+=physicalBonus;
   }
-  if(hitType==='basic'&&kind==='physical'&&(input.bonusMagicDamage??0)>0){
+  if(hitType==='basic'&&kind!=='true'&&(input.bonusMagicDamage??0)>0){
     const magic=bot||input.bonusMagicResistance!==undefined
       ? damageAfterResistance(input.bonusMagicDamage!,input.bonusMagicResistance??(bot?computePlayerDefense(bot.level,'magic',bot.champion):0))
       : Math.round(input.bonusMagicDamage!);
-    mixedPhysicalShare=incoming+magic>0?incoming/(incoming+magic):1;
+    if(kind==='physical'||kind==='crit')mixedPhysicalShare=incoming+magic>0?incoming/(incoming+magic):1;
+    else if(mixedPhysicalShare!==undefined)mixedPhysicalShare=incoming*mixedPhysicalShare/(incoming+magic);
     incoming+=magic;
   }
 
@@ -241,7 +246,7 @@ export interface IncomingDamageResult {
 
 function hitTypeIsMixedBasic(input:IncomingDamageInput):boolean{
   return input.hitType==='basic'&&(input.mode??'normal')==='normal'&&
-    (input.kind===undefined||input.kind==='physical'||input.kind==='crit')&&(input.bonusMagicDamage??0)>0;
+    input.kind!=='true'&&(input.bonusMagicDamage??0)>0;
 }
 
 export function computeIncomingDamage(input: IncomingDamageInput): IncomingDamageResult {
@@ -267,7 +272,8 @@ export function computeIncomingDamage(input: IncomingDamageInput): IncomingDamag
   }
   if(hitTypeIsMixedBasic(input)){
     const magic=damageAfterResistance(input.bonusMagicDamage!,input.bonusMagicDefense??0);
-    mixedPhysicalShare=mitigated+magic>0?mitigated/(mitigated+magic):1;
+    if(kind==='physical'||kind==='crit')mixedPhysicalShare=mitigated+magic>0?mitigated/(mitigated+magic):1;
+    else if(mixedPhysicalShare!==undefined)mixedPhysicalShare=mitigated*mixedPhysicalShare/(mitigated+magic);
     mitigated+=magic;
   }
   if (champion === 'irelia' && ireliaWHolding && mode !== 'execute') {
@@ -469,6 +475,10 @@ export function damageEnemy(
     pushDevLog(ctx,{sourceName:CHAMPION_NAMES[ctx.getChampion()]+' ('+skillLabel+')',targetName:e.name,sourceChampion:ctx.getChampion(),targetChampion:e.bot?.champion,direction:'outgoing',hitType:'basic',damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawDamage+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)),finalDamage:0,note:e.bot?.champion==='shen'&&e.bot.ionian&&shenSoloRefugeRemaining(e.bot.ionian.visual,ctx.time)>0?'Chặn hoàn toàn bởi Nhất Thống (R solo)':'Chặn hoàn toàn bởi Bảo Hộ (W)'});
     return 0;
   }
+  const twilightAttack=hitType==='basic'&&kind!=='true'&&rawDamage>0?twilightPhase(ctx.save.ioniaGear,ctx.twilightBow):undefined;
+  const twilightMagic=twilightAttack==='dark'?TWILIGHT_DARK_DAMAGE:0;
+  const nashorMagic=hitType==='basic'&&kind!=='true'&&rawDamage>0?getNashorHitDamage(ctx.save.ioniaGear,computeChampionStats(ctx.save.level,ctx.getChampion(),ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).magicPower):0;
+  const slingshotMagic=hitType==='basic'&&kind!=='true'&&rawDamage>0?slingshotHitDamage(ctx.save.ioniaGear,ctx.slingshotReadyAt,ctx.time,computeChampionStats(ctx.save.level,ctx.getChampion(),ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).magicPower):0;
   const itemShield=eclipseShield(e.bot?.devGear?.gear,e.bot?.devGear?.eclipse,ctx.time);
   const result = computeOutgoingDamage({
     rawDamage:hitType==='skill'?rawDamage*bootSkillDamageScale(ctx,e.isBoss):rawDamage,
@@ -483,8 +493,8 @@ export function damageEnemy(
     targetResistance:splitPhysicalMagic||kind==='magic'?e.magicResist:e.armor,
     bonusPhysicalDamage,
     bonusPhysicalResistance:e.bot?(e.armor??computePlayerDefense(e.bot.level,'physical',e.bot.champion))+botGearDefense(e,ctx.time,'physical'):e.armor,
-    bonusMagicDamage:mixedBasicMagic?.damage,
-    bonusMagicResistance:mixedBasicMagic&&e.bot
+    bonusMagicDamage:(mixedBasicMagic?.damage??0)+slingshotMagic+twilightMagic+nashorMagic,
+    bonusMagicResistance:(mixedBasicMagic||slingshotMagic||twilightMagic||nashorMagic)&&e.bot
       ? (e.magicResist??computePlayerDefense(e.bot.level,'magic',e.bot.champion))+botGearDefense(e,ctx.time,'magic')
       : e.magicResist,
     bot: e.bot ? { ...e.bot, shield:e.bot.shield+itemShield,maxHp: e.maxHp,currentHp:e.hp,gearDefense:botGearDefense(e,ctx.time,splitPhysicalMagic?'magic':kind==='crit'?'physical':kind),doranShield:botGearShield(e), ireliaWHolding: e.bot.ionian?.visual.ireliaWHold !== undefined &&
@@ -493,7 +503,7 @@ export function damageEnemy(
   });
 
   if (!Number.isFinite(result.finalDamage) || !Number.isFinite(result.shieldAbsorbed)) return 0;
-  if(result.finalDamage+result.shieldAbsorbed>0)mixedBasicMagic?.onResolved?.();
+  if(result.finalDamage+result.shieldAbsorbed>0){mixedBasicMagic?.onResolved?.();if(twilightAttack){ctx.twilightBow=twilightHit(ctx.save.ioniaGear,ctx.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic){ctx.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;e.slingshotSlowUntil=Math.max(e.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(e.bot?.devGear?.gear));ctx.hudVitalDirty=true;}}
   if (e.bot) {
     const champAbsorbed=absorbEclipse(e.bot.devGear?.eclipse,itemShield,result.shieldAbsorbed);
     if (e.bot.champion === 'yasuo' && champAbsorbed > 0) {
@@ -504,7 +514,7 @@ export function damageEnemy(
   }
   const hpFloor = e.bridgeSkirmish && ctx.bridgeAssist?.enemy === e ? bridgePhaseHpFloor(ctx.bridgeAssist) : 0;
   const dmg = hpFloor > 0 ? Math.min(result.finalDamage, Math.max(0,e.hp-hpFloor)) : result.finalDamage;
-  if((mixedBasicMagic||bonusPhysicalDamage)&&result.damageSplit&&dmg!==result.finalDamage){
+  if((mixedBasicMagic||slingshotMagic||twilightMagic||nashorMagic||bonusPhysicalDamage)&&result.damageSplit&&dmg!==result.finalDamage){
     result.damageSplit=splitMixedBasicDamage(dmg,result.finalDamage>0?result.damageSplit.physical/result.finalDamage:1);
   }
   if (dmg > 0 && ireliaPassive && ctx.getChampion() === 'irelia' && ctx.allyChampion) {
@@ -535,7 +545,7 @@ export function damageEnemy(
       sourceChampion:ctx.getChampion(),targetChampion:e.bot?.champion, direction:'outgoing',damageKind:kind,
       hpDamage:combatLogHpDamage(dmg,e.isDummy?(e.dummyHealth?.hp??Infinity):e.hp,ctx.dev.godMode&&e.bot&&!e.isDummy?1:0),shieldAbsorbed:result.shieldAbsorbed,
       hitType: hitType === 'basic' ? 'basic' : 'skill',
-      rawDamage: Math.round(rawDamage+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)),
+      rawDamage: Math.round(rawDamage+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)+slingshotMagic+twilightMagic+nashorMagic),
       finalDamage: dmg,
       ...(result.damageSplit ? { damageSplit: result.damageSplit } : {}),
       note: result.damageSplit
@@ -560,8 +570,8 @@ export function damageEnemy(
     const x = e.x + e.w / 2 + (Math.random() - 0.5) * 20;
     if (result.damageSplit) {
       const { physical, magic } = result.damageSplit;
-      if(physical>0)spawnDamageText(ctx, magic > 0 ? x - 22 : x, e.y - 6, physical, mixedBasicMagic&&result.isCrit?'crit':'physical', false, result.isCrit);
-      if (magic > 0) spawnDamageText(ctx, x + 22, e.y - 16, magic, 'magic', false, mixedBasicMagic?false:result.isCrit);
+      if(physical>0)spawnDamageText(ctx, magic > 0 ? x - 22 : x, e.y - 6, physical, hitType==='basic'&&kind!=='magic'&&result.isCrit?'crit':'physical', false, (hitType!=='basic'||kind!=='magic')&&result.isCrit);
+      if (magic > 0) spawnDamageText(ctx, x + 22, e.y - 16, magic, 'magic', false, (hitType!=='basic'||kind==='magic')&&result.isCrit);
     } else {
       spawnDamageText(ctx, x, e.y - 6, dmg, result.isCrit && kind !== 'magic' ? 'crit' : kind, false, result.isCrit);
     }
@@ -649,7 +659,7 @@ export function resetPlayerCombatState(
   const p = ctx.player;
   ctx.doranRingRecovery=undefined;
   ctx.knightsVowRemaining=ctx.knightsVowAttackRemaining=undefined;
-  ctx.eclipse=undefined;
+  ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.slingshotSlowUntil=undefined;
   ctx.bootProc=undefined;
   p.vx = 0;
   if (!keepVy) p.vy = 0;
@@ -767,13 +777,18 @@ export function damagePlayer(
   const resistanceKind = kind === 'crit' ? 'physical' : kind;
   const guardingIrelia=champ === 'irelia' && ctx.allyChampion?.ireliaWHold !== undefined &&
     !(ctx.duelKnockup > 0 || ctx.duelStunnedUntilLanding || (ctx.duelStunTimer ?? 0) > 0 || (ctx.duelRoot ?? 0) > 0);
+  const slingshotState=source?.bot?.devGear;
+  const twilightAttack=hitType==='basic'&&mode==='normal'&&kind!=='true'&&rawAtk>0?twilightPhase(slingshotState?.gear,slingshotState?.twilightBow):undefined;
+  const twilightMagic=twilightAttack==='dark'?TWILIGHT_DARK_DAMAGE:0;
+  const nashorMagic=hitType==='basic'&&mode==='normal'&&kind!=='true'&&rawAtk>0&&source?getNashorHitDamage(slingshotState?.gear,getEnemyOffense(source,'magic')):0;
+  const slingshotMagic=hitType==='basic'&&mode==='normal'&&kind!=='true'&&rawAtk>0&&source?slingshotHitDamage(slingshotState?.gear,slingshotState?.slingshotReadyAt,ctx.time,getEnemyOffense(source,'magic')):0;
   const playerItemShield=eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time);
   const result = computeIncomingDamage({
     rawAtk,
     hitType,
     mode,
     kind,
-    defense: computePlayerDefense(ctx.save.level, resistanceKind, champ) + ioniaGearResistance(ctx.save.ioniaGear,resistanceKind) + helmetDefense(ctx),
+    defense: computePlayerDefense(ctx.save.level, resistanceKind, champ) + ioniaGearResistance(ctx.save.ioniaGear,resistanceKind) + helmetDefense(ctx)+(resistanceKind==='true'?0:twilightDefense(ctx.save.ioniaGear,ctx.twilightBow,ctx.time)),
     champion: champ,
     passiveCd: p.passiveCd,
     yoneShield: ctx.yone.shield+playerItemShield,
@@ -783,9 +798,9 @@ export function damagePlayer(
     doranShield,currentHp:p.hp,
     bridgeShield: guarded && doranShield && mode !== 'execute' ? assist.guardHp : undefined,
     bonusPhysicalDamage,
-    bonusPhysicalDefense:computePlayerDefense(ctx.save.level,'physical',champ)+ioniaGearResistance(ctx.save.ioniaGear,'physical')+helmetDefense(ctx),
-    bonusMagicDamage:mixedBasicMagic?.damage,
-    bonusMagicDefense:computePlayerDefense(ctx.save.level,'magic',champ)+ioniaGearResistance(ctx.save.ioniaGear,'magic')+helmetDefense(ctx),
+    bonusPhysicalDefense:computePlayerDefense(ctx.save.level,'physical',champ)+ioniaGearResistance(ctx.save.ioniaGear,'physical')+helmetDefense(ctx)+twilightDefense(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
+    bonusMagicDamage:(mixedBasicMagic?.damage??0)+slingshotMagic+twilightMagic+nashorMagic,
+    bonusMagicDefense:computePlayerDefense(ctx.save.level,'magic',champ)+ioniaGearResistance(ctx.save.ioniaGear,'magic')+helmetDefense(ctx)+twilightDefense(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
   });
   if (assist && (result.bridgeShieldAbsorbed ?? 0)>0) {
     assist.guardHp -= result.bridgeShieldAbsorbed!;
@@ -803,7 +818,7 @@ export function damagePlayer(
   }
 
   const remaining = result.finalDamage;
-  if(remaining+result.shieldAbsorbed+(result.bridgeShieldAbsorbed??0)>0)mixedBasicMagic?.onResolved?.();
+  if(remaining+result.shieldAbsorbed+(result.bridgeShieldAbsorbed??0)>0){mixedBasicMagic?.onResolved?.();if(twilightAttack&&slingshotState){slingshotState.twilightBow=twilightHit(slingshotState.gear,slingshotState.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic&&slingshotState){slingshotState.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;ctx.slingshotSlowUntil=Math.max(ctx.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear));ctx.hudVitalDirty=true;}}
   // Death Mark records actual HP damage dealt by this Zed, not shield absorption or overkill.
   if(source?.bot?.champion==='zed'&&source.bot.zed?.mark&&remaining>0&&mode!=='execute')source.bot.zed.mark.recordedDamage+=Math.min(remaining,p.hp);
   botResolvedHit(source,remaining+result.shieldAbsorbed,mode==='execute',ctx.time,mode==='normal'&&(kind==='physical'||kind==='crit'||bonusPhysicalDamage>0));
@@ -817,7 +832,7 @@ export function damagePlayer(
       sourceChampion: source?.bot?.champion??ionianAudio?.champion,targetChampion:champ,direction:'incoming',damageKind:mode==='echo'||mode==='execute'?'true':kind,
       hpDamage:combatLogHpDamage(remaining,p.hp,ctx.dev.godMode?1:0),shieldAbsorbed:result.shieldAbsorbed,
       hitType,
-      rawDamage: Math.round(rawAtk+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)),
+      rawDamage: Math.round(rawAtk+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)+slingshotMagic+twilightMagic+nashorMagic),
       finalDamage: remaining,
       ...(result.damageSplit?{damageSplit:result.damageSplit}:{}),
       note: `${critical && kind === 'magic' ? 'Chí mạng phép · ' : ''}${result.note} (Sau ${kind === 'magic' ? 'kháng phép' : 'giáp'}: ${result.mitigated})`,
@@ -840,8 +855,8 @@ export function damagePlayer(
     }
     if(result.damageSplit){
       const {physical,magic}=result.damageSplit;
-      if(physical>0)spawnDamageText(ctx,p.x+p.w/2-10,p.y-10,physical,critical?'crit':'physical',true,critical);
-      if(magic>0)spawnDamageText(ctx,p.x+p.w/2+14,p.y-22,magic,'magic',true,false);
+      if(physical>0)spawnDamageText(ctx,p.x+p.w/2-10,p.y-10,physical,critical&&(hitType!=='basic'||kind!=='magic')?'crit':'physical',true,critical&&(hitType!=='basic'||kind!=='magic'));
+      if(magic>0)spawnDamageText(ctx,p.x+p.w/2+14,p.y-22,magic,'magic',true,hitType==='basic'&&critical&&kind==='magic');
     }else spawnDamageText(ctx, p.x + p.w / 2, p.y - 10, remaining, kind, true, critical);
     spawnBurst(ctx, p.x + p.w / 2, p.y + p.h / 2, guardingIrelia?'#a5b4fc':'#ef4444', guardingIrelia?3:8,130);
   }

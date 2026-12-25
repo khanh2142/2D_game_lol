@@ -11,7 +11,7 @@ const hud={gold:1300,level:10,champion:'yasuo',hpPotions:3,manaPotions:2,trialCa
 
 test('Every shop buy icon has full tooltip text with current price and actual requirements',()=>{
  const html=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'NPC_MERCHANT'} as any));
- for(const id of ['hp','mp','doranRing','darkSeal','oldBook','demonBook','mejai'])assert.match(html,new RegExp('data-item-tooltip="'+id+'"'));
+ for(const id of ['hp','mp','doranRing','darkSeal','oldBook','glowingDust','blastingWand','demonBook','nashorsTooth','mejai'])assert.match(html,new RegExp('data-item-tooltip="'+id+'"'));
  assert.match(html,/Hồi 13% HP tối đa/);assert.match(html,/Giá mua: 85 vàng/);
  assert.match(html,/Hồi 14% MP tối đa/);assert.match(html,/Giá mua: 80 vàng/);
  assert.match(html,/Yêu cầu Lv10/);assert.match(html,/Giá mua: 650 vàng/);
@@ -39,9 +39,9 @@ test('shop shows direct-buy gold for available materials and recipes show names,
  const {createElement}=await import('react');
  const demon=getItemRecipe('demonBook')!,mejai=getItemRecipe('mejai')!,boots=getItemRecipe('bootsInsight')!;
  assert.equal(demon.only,false);assert.equal(mejai.only,false);assert.equal(boots.only,false);
- assert.deepEqual(demon.materials,[{id:'oldBook',count:6}]);assert.equal(mejai.gold,1750);
+ assert.deepEqual(demon.materials,[{id:'oldBook',count:1},{id:'glowingDust',count:1}]);assert.equal(mejai.gold,3950);
  const recipe=renderToStaticMarkup(createElement(ItemRecipeDetails,{recipe:mejai}));
- assert.match(recipe,/demon-book.png/);assert.match(recipe,/dark-seal.png/);assert.match(recipe,/1.750/);
+ assert.match(recipe,/demon-book.png/);assert.match(recipe,/dark-seal.png/);assert.match(recipe,/3.950/);
  assert.match(recipe,/data-recipe-item="demonBook"/);assert.match(recipe,/data-recipe-item="darkSeal"/);
  const {GameModals}=await import('../src/components/GameModals');
  const html=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'NPC_MERCHANT'} as any));

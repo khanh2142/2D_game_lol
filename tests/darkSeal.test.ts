@@ -89,46 +89,34 @@ test('Save migration preserves stored stacks, clamps invalid values and removes 
  }finally{if(old)Object.defineProperty(globalThis,'localStorage',old);else delete(globalThis as any).localStorage;}
 });
 
-test('Karma sells Old Book at Lv10; six copies craft Demon Book with no additional gold',()=>withEngine((eng,s)=>{
+test('Karma sells Old Book and Glowing Dust at Lv10; each Demon Book consumes one of each and 400 gold',()=>withEngine((eng,s)=>{
  s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.gold=10000;s.save.level=9;
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
- assert.equal(eng.buyIoniaGear('oldBook').ok,false);
- s.save.level=10;s.recalcPlayerStats(true);
- const base=computeChampionStats(10,s.getChampion());
+ assert.equal(eng.buyIoniaGear('oldBook').ok,false);assert.equal(eng.buyIoniaGear('glowingDust').ok,false);
+ s.save.level=10;s.recalcPlayerStats(true);const base=computeChampionStats(10,s.getChampion());
  const shen=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;
- Object.assign(s.player,{x:shen.x-s.player.w/2,y:shen.y-s.player.h});
- assert.equal(eng.buyIoniaGear('oldBook').ok,false);
+ Object.assign(s.player,{x:shen.x-s.player.w/2,y:shen.y-s.player.h});assert.equal(eng.buyIoniaGear('oldBook').ok,false);assert.equal(eng.buyIoniaGear('glowingDust').ok,false);
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h});
- const gold=s.save.gold;
- s.save.gold=3599;assert.equal(eng.buyIoniaGear('demonBook').ok,false);s.save.gold=gold;
- for(let i=0;i<5;i++)assert.equal(eng.buyIoniaGear('oldBook').ok,true);
- assert.equal(s.save.ioniaGear.oldBook,5);assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+100);
- const afterFive=s.save.gold;s.save.gold=599;assert.equal(eng.buyIoniaGear('demonBook').ok,false);s.save.gold=afterFive;assert.equal(s.save.gold,gold-3000);
- assert.equal(eng.buyIoniaGear('oldBook').ok,true);assert.equal(s.save.ioniaGearStored.oldBook,1);
- assert.equal(eng.actOnBag('oldBook','equip').ok,false);
- assert.equal(eng.buyIoniaGear('demonBook').ok,true);assert.equal(s.save.gold,gold-3600);
- assert.equal(s.save.ioniaGear.oldBook,0);assert.equal(s.save.ioniaGearStored.oldBook,0);
- assert.equal(s.save.ioniaGear.demonBook,1);assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+60);
- assert.equal(shopSellPrice('oldBook'),200);assert.equal(shopSellPrice('demonBook'),1200);
- const afterCraft=s.save.gold;s.save.gold=3599;assert.equal(eng.buyIoniaGear('demonBook').ok,false);s.save.gold=afterCraft;
- for(let i=0;i<6;i++)assert.equal(eng.buyIoniaGear('oldBook').ok,true);
- assert.equal(s.save.ioniaGear.oldBook,4);assert.equal(s.save.ioniaGearStored.oldBook,2);
- assert.equal(eng.buyIoniaGear('demonBook').ok,true);assert.equal(s.save.ioniaGear.demonBook,2);
- assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+120);
+ const gold=s.save.gold;s.save.gold=1399;assert.equal(eng.buyIoniaGear('demonBook').ok,false);s.save.gold=gold;
+ assert.equal(eng.buyIoniaGear('oldBook').ok,true);assert.equal(eng.buyIoniaGear('glowingDust').ok,true);
+ assert.equal(s.save.ioniaGear.oldBook,1);assert.equal(s.save.ioniaGear.glowingDust,1);assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+20);assert.equal(buildHudSnapshot(s).skillHaste,5);
+ assert.equal(eng.buyIoniaGear('demonBook').ok,true);assert.equal(s.save.gold,gold-1400);
+ assert.equal(s.save.ioniaGear.oldBook,0);assert.equal(s.save.ioniaGear.glowingDust,0);
+ assert.equal(s.save.ioniaGear.demonBook,1);assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+25);
+ assert.equal(shopSellPrice('oldBook'),200);assert.equal(shopSellPrice('demonBook'),466);
+ assert.equal(eng.buyIoniaGear('demonBook').ok,true);assert.equal(s.save.gold,gold-2800);assert.equal(s.save.ioniaGear.demonBook,2);
+ assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+50);
  s.player.cdQ=10;s.player.maxCdQ=10;s.player.hpPotionCooldown=10;
- assert.equal(buildHudSnapshot(s).cdQ,10*(100/110));eng.updateCooldowns(100/110);assert.equal(s.player.cdQ,9);assert.equal(s.player.hpPotionCooldown,10-100/110);
+ assert.equal(buildHudSnapshot(s).cdQ,10*(100/120));eng.updateCooldowns(100/120);assert.equal(s.player.cdQ,9);assert.equal(s.player.hpPotionCooldown,10-100/120);
  assert.equal(eng.actOnBag('demonBook','unequip').ok,true);
  assert.equal(s.save.ioniaGear.demonBook,1);assert.equal(s.save.ioniaGearStored.demonBook,1);
  assert.equal(eng.actOnBag('demonBook','drop').ok,true);assert.equal(s.save.ioniaGear.demonBook,1);assert.equal(s.save.ioniaGearStored.demonBook,0);
  const drop=s.save.bagDrops.at(-1);Object.assign(s.player,{x:drop.x-s.player.w/2,y:drop.y-s.player.h});eng.triggerSkillFromUi('INTERACT');
  assert.equal(s.save.ioniaGearStored.demonBook,1);
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h});
- assert.equal(eng.sellShopItem('demonBook',1).ok,true);
- assert.equal(s.save.ioniaGear.demonBook,1);assert.equal(s.save.ioniaGearStored.demonBook,0);
- assert.equal(eng.actOnBag('demonBook','unequip').ok,true);
- assert.equal(eng.actOnBag('demonBook','equip').ok,true);
- assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+60);
+ assert.equal(eng.sellShopItem('demonBook',1).ok,true);assert.equal(s.save.ioniaGear.demonBook,1);assert.equal(s.save.ioniaGearStored.demonBook,0);
+ assert.equal(eng.actOnBag('demonBook','unequip').ok,true);assert.equal(eng.actOnBag('demonBook','equip').ok,true);assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+25);
 },true));
 
 test('Old Book ownership and equipped AP survive a save/reload',()=>{
@@ -142,24 +130,24 @@ test('Old Book ownership and equipped AP survive a save/reload',()=>{
  }finally{if(old)Object.defineProperty(globalThis,'localStorage',old);else delete(globalThis as any).localStorage;}
 });
 
-test('Mejai consumes both materials and 1750 gold only at Lv20; stats and glory are applied once',()=>withEngine((eng,s)=>{
- s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.gold=2000;s.save.level=19;
+test('Mejai consumes both materials and 3950 gold only at Lv20; stats and glory are applied once',()=>withEngine((eng,s)=>{
+ s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.gold=4200;s.save.level=19;
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
  s.save.ioniaGear={demonBook:2,darkSeal:true};s.save.ioniaGearStored={demonBook:1};s.save.darkSealStacks=12;
- assert.equal(eng.buyIoniaGear('mejai').ok,false);assert.equal(s.save.gold,2000);
+ assert.equal(eng.buyIoniaGear('mejai').ok,false);assert.equal(s.save.gold,4200);
  s.save.level=20;s.recalcPlayerStats(true);
- s.save.gold=1749;assert.equal(eng.buyIoniaGear('mejai').ok,false);
+ s.save.gold=3949;assert.equal(eng.buyIoniaGear('mejai').ok,false);
  assert.equal(s.save.ioniaGearStored.demonBook,1);assert.equal(s.save.ioniaGear.darkSeal,true);
- s.save.gold=2000;
+ s.save.gold=4200;
  assert.equal(eng.buyIoniaGear('mejai').ok,true);assert.equal(s.save.gold,250);
  assert.equal(s.save.ioniaGear.mejai,true);assert.equal(s.save.ioniaGear.demonBook,2);
  assert.equal(s.save.ioniaGearStored.demonBook,0);assert.equal(s.save.ioniaGear.darkSeal,false);
  assert.equal(s.save.darkSealStacks??0,0);assert.equal(shopSellPrice('mejai'),2000);
  assert.equal(eng.buyIoniaGear('mejai').ok,false);
  const base=computeChampionStats(20,s.getChampion());
- assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+220);assert.equal(buildHudSnapshot(s).maxHp,base.maxHp+200);
- s.player.cdQ=10;s.player.maxCdQ=10;assert.equal(buildHudSnapshot(s).cdQ,10*(100/120));
+ assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+150);assert.equal(buildHudSnapshot(s).maxHp,base.maxHp+200);
+ s.player.cdQ=10;s.player.maxCdQ=10;assert.equal(buildHudSnapshot(s).cdQ,10*(100/130));
  s.dev.isDevMode=false;s.save.questIndex=0;s.save.exp=0;s.save.expToNext=100000000;eng.loadRegion('ionia_forest');
  const kill=(kind:EnemyKind)=>{spawnEnemyFromTemplate(s,-1,kind,300,REGIONS.ionia_forest.groundY,200,400);handleEnemyDeath(s,s.enemies.at(-1)!);};
  kill('spirit_wisp');kill('boss_yone');kill('dummy');kill('yasuo_bot');
@@ -168,7 +156,7 @@ test('Mejai consumes both materials and 1750 gold only at Lv20; stats and glory 
  kill('spirit_wisp');kill('boss_yone');
  assert.equal(s.save.mejaiStacks,2);
  for(let i=0;i<30;i++)kill('spirit_wisp');
- assert.equal(s.save.mejaiStacks,25);assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+295);
+ assert.equal(s.save.mejaiStacks,25);assert.equal(buildHudSnapshot(s).magicPower,base.magicPower+225);
  eng.setGameState('GAME_OVER');assert.equal(s.save.mejaiStacks,12);
  eng.setGameState('GAME_OVER');assert.equal(s.save.mejaiStacks,12);
  eng.setGameState('PLAYING');eng.loadRegion('ionia_village');s.dev.isDevMode=true;
@@ -179,16 +167,16 @@ test('Mejai consumes both materials and 1750 gold only at Lv20; stats and glory 
 },true));
 
 test('one-click crafting quotes and buys missing shop ingredients, consumes existing copies atomically',()=>withEngine((eng,s)=>{
- s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.level=20;s.save.gold=2399;
+ s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.level=20;s.save.gold=799;
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
  s.save.ioniaGear={oldBook:1};s.save.ioniaGearStored={oldBook:1};
  assert.equal(eng.buyIoniaGear('demonBook').ok,false);assert.equal(s.save.ioniaGear.oldBook,1);assert.equal(s.save.ioniaGearStored.oldBook,1);
- s.save.gold=2400;assert.equal(eng.buyIoniaGear('demonBook').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.demonBook,1);assert.equal(s.save.ioniaGear.oldBook,0);
- s.save.gold=2399;assert.equal(eng.buyIoniaGear('mejai').ok,false);assert.equal(s.save.ioniaGear.demonBook,1);
- s.save.gold=2400;assert.equal(eng.buyIoniaGear('mejai').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.mejai,true);assert.equal(s.save.ioniaGear.demonBook,0);
+ s.save.gold=800;assert.equal(eng.buyIoniaGear('demonBook').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.demonBook,1);assert.equal(s.save.ioniaGear.oldBook,1);
+ s.save.gold=4599;assert.equal(eng.buyIoniaGear('mejai').ok,false);assert.equal(s.save.ioniaGear.demonBook,1);
+ s.save.gold=4600;assert.equal(eng.buyIoniaGear('mejai').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.mejai,true);assert.equal(s.save.ioniaGear.demonBook,0);
  assert.equal(eng.sellShopItem('mejai',1).ok,true);
- s.save.gold=6000;assert.equal(eng.buyIoniaGear('mejai').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.mejai,true);
+ s.save.gold=5400;assert.equal(eng.buyIoniaGear('mejai').ok,true);assert.equal(s.save.gold,0);assert.equal(s.save.ioniaGear.mejai,true);
 },true));
 
 test('Shen sells unlimited silk armor/cloth robe; each uses one slot and mitigates only its own damage kind',()=>withEngine((eng,s)=>{
@@ -255,8 +243,8 @@ test('Guardian sword unlocks at 15, costs 1500, grants 35 AD,100 HP,10 haste onc
  assert.equal(eng.sellShopItem('guardianSword',1).ok,true);assert.equal(s.player.maxHp,base.maxHp);
 },true));
 test('AH uses diminishing cooldown reduction, no direct percentage or inactive bag bonuses',()=>{
- assert.equal(skillHaste({bootsInsight:true,demonBook:3,mejai:true,guardianSword:true}),40);
- assert.equal(skillCooldownScale({bootsInsight:true,demonBook:3,mejai:true,guardianSword:true}),100/140);
+ assert.equal(skillHaste({bootsInsight:true,demonBook:3,mejai:true,guardianSword:true}),55);
+ assert.equal(skillCooldownScale({bootsInsight:true,demonBook:3,mejai:true,guardianSword:true}),100/155);
  assert.equal(cooldownScaleFromStats(100,.75),.5);assert.equal(cooldownScaleFromStats(0,.75),1);
  assert.equal(cooldownScaleFromStats(50),100/150);assert.equal(cooldownScaleFromStats(0),1);
 });

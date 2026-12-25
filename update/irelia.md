@@ -116,3 +116,6 @@
 ## 23/12/2026 · v0.2.4 — Đối sách Yone
 
 - Trong Dev, Irelia gặp Yone sử dụng nhịp quyết định nhanh hơn, đoán E và áp sát. Tập kiểm tra riêng 24 trận: 3/24 lên 8/24. Giữ chiến thuật cũ với các tướng khác.
+
+
+25/12/2026 · v0.5.1: NPC Irelia bán thêm Ná Cao Su Trinh Sát và Cung Chạng Vạng; giữ nguyên bộ kỹ năng tướng.
