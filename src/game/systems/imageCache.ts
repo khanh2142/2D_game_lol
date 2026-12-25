@@ -6,6 +6,9 @@ function getOrCreateImage(src: string): HTMLImageElement {
     img = new Image();
     img.src = src;
     imageCache.set(src, img);
+  } else {
+    // Keep recently rendered art at the end for transition-time LRU trimming.
+    imageCache.delete(src);imageCache.set(src,img);
   }
   return img;
 }
@@ -37,4 +40,21 @@ export async function prepareImage(src: string, signal: AbortSignal): Promise<vo
   if (signal.aborted) return;
   if (img.naturalWidth === 0) throw new Error(`Image unavailable: ${src}`);
   await img.decode?.();
+}
+
+/** Drop old region references; do not alter src on an image another renderer still owns. */
+export function releaseCachedImages(sources:Iterable<string>):void {
+  for(const src of sources)imageCache.delete(src);
+}
+export function cachedImageBytes():number {
+  return [...imageCache.values()].reduce((sum,img)=>sum+(img.complete&&img.naturalWidth>0?(img.naturalWidth||0)*(img.naturalHeight||0)*4:0),0);
+}
+/** Memory safeguard, invoked between regions rather than every animation frame. */
+export function trimCachedImages(limitBytes:number,retain:ReadonlySet<string>=new Set()):void {
+  let bytes=cachedImageBytes();
+  for(const [src,img] of imageCache){
+    if(bytes<=limitBytes)break;
+    if(retain.has(src)||!img.complete)continue;
+    bytes-=(img.naturalWidth||0)*(img.naturalHeight||0)*4;imageCache.delete(src);
+  }
 }

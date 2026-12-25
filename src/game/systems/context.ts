@@ -127,6 +127,7 @@ export interface YoneCombatState {
 }
 
 export interface GameEngineCallbacks {
+  onFatalError?: (error:unknown)=>void;
   onHudUpdate: (hud: import('../types').HudSnapshot) => void;
   onGameStateChange: (state: GameScreenState) => void;
   onOpenNpc: (npcId: NpcId, needsIntro: boolean) => void;

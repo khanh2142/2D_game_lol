@@ -2,6 +2,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | v0.4.3 | 🟠 **Sửa lỗi** | Hồi sinh/đổi map | Dọn bóng W/R và lịch sử mục tiêu ở map cũ khi tải vùng mới; tránh trở về tọa độ cũ sau hồi sinh. |
 | 25/12/2026 | v0.2.7 | 🔴 **Nerf** | Đánh thường (A) | Người chơi không còn luôn chí mạng; **72% công kích thực**, tốc đánh chuẩn (**0,48 → 0,813s Lv30**). Đòn A vật lý và 6% máu tối đa sát thương phép từ nội tại không chí mạng, chung một hit và hồi nội tại 10s/mục tiêu khi trúng; áp dụng tương tự cho bot Dev/Luyện tập (hệ số A **0,78 → 0,72 AD**, giữ tốc đánh chuẩn). Zed cốt truyện giữ nguyên. |
 | 25/12/2026 | Bản vá | 🟠 **Sửa lỗi** | **Icon nội tại** | Thay avatar bằng icon Khinh Thường Kẻ Yếu chính thức từ Riot Data Dragon 16.24.1 (ZedP.png); giữ nguyên cơ chế. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Asset Zed** | Dọn file nguồn thừa khỏi public, giảm 50,20 MB; giữ sprite runtime nguyên vẹn, đổi icon nội tại sang avatar nhẹ. |

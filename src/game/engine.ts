@@ -1,3 +1,4 @@
+import {trimRegionImages} from './systems/regionImageCache';
 import {recordVisitedRegion} from './systems/visitedRegions';
 import {canDropThroughPlayerFloor} from './systems/physics';
 import {ixtalBrushHidden} from './campaign/ixtalBrush';
@@ -562,11 +563,17 @@ export class YasuoGameEngine {
       this.lastTimestamp = now;
       const dt = Math.max(0, Math.min(rawDt, 0.05));
 
-      this.update(dt);
-      if (this.state.hudVitalDirty) this.emitHud();
-      // The title is opaque and does not display the world canvas.
-      if (this.state.gameState !== 'TITLE_MENU') this.render();
-
+      try{
+        this.update(dt);
+        if (this.state.hudVitalDirty) this.emitHud();
+        // The title is opaque and does not display the world canvas.
+        if (this.state.gameState !== 'TITLE_MENU') this.render();
+      }catch(error){
+        // Stop the failing frame loop; the UI offers reload from the saved checkpoint.
+        console.error('Runeterra frame recovery:',error);
+        this.state.callbacks.onFatalError?.(error);
+        return;
+      }
       this.rafId = requestAnimationFrame(tick);
     };
     this.rafId = requestAnimationFrame(tick);
@@ -691,20 +698,15 @@ export class YasuoGameEngine {
 
   public respawnInVillage(): void {
     if(this.state.dev.practice){startPracticeMode(this.state,this.state.dev.practice);return;}
-    const retryRavine = !this.state.dev.isDevMode && this.state.save.currentRegion === 'wasteland_prologue';
     if (getEngagedForestYone(this.state)) {
       this.state.respawnTimers = [];
       this.offscreenRespawns.delete('ionia_forest');
     }
     this.resetRavineAttempt();
     respawnInVillage(this.state, (kind) => startDevDuel(this.state, kind));
-    if (retryRavine) {
-      const p = this.state.player;
-      p.onGround = true;
-      p.jumpsLeft = 2;
-      p.facing = 1;
-      updateCamera(this.state, 1);
-    }
+    const p=this.state.player;
+    p.onGround=true;p.jumpsLeft=2;p.facing=1;
+    updateCamera(this.state,1);
     if (this.state.getChampion() === 'yone') {
       soundFX.playYoneGameSfx('respawn');
       soundFX.playYoneGameVoice('respawnVoice', true);
@@ -766,6 +768,7 @@ export class YasuoGameEngine {
   public loadRegion(regionId: RegionId, spawnOverride?: { x: number; y: number }): void {
     this.cancelMeleeOrder();
     const region = REGIONS[regionId];
+    if(this.state.save.currentRegion!==regionId)trimRegionImages(this.state.save.currentRegion,regionId,this.state.getViewportSize().viewW);
     this.stashCurrentRespawns();
     this.state.bridgeAssist = undefined;
     this.state.shadowEncounter=undefined;
@@ -789,6 +792,7 @@ export class YasuoGameEngine {
       ? { shield: this.state.yone.shield, shieldTimer: this.state.yone.shieldTimer }
       : undefined;
     clearYoneCombat(this.state);
+    this.state.zed=createZedState();
     resetAllyChampionState(this.state.allyChampion);
     if (yasuoDefense) Object.assign(this.state.yone, yasuoDefense);
     this.state.duelKnockup = 0;

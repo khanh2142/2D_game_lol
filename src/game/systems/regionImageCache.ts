@@ -1,0 +1,24 @@
+import type {RegionId} from '../types';
+import {REGIONS} from '../worldData';
+import {CAMPAIGN_SCENES} from './campaignScenery';
+import {getCampaignTerrainMaterial} from './campaignTerrainDepth';
+import {monsterAnimationSrc} from './monsterAnimation';
+import {monsterModelSrc} from './monsterModels';
+import {releaseCachedImages,trimCachedImages} from './imageCache';
+import {REFERENCE_BRIDGE_ASSETS} from './referenceBridge';
+import {REFERENCE_RAVINE_ASSETS} from './referenceRavine';
+export function regionImageSources(id:RegionId):Set<string>{
+ const r=REGIONS[id],sources=new Set<string>([r.bgImage]);
+ const alternate=CAMPAIGN_SCENES[id]?.fallback,material=getCampaignTerrainMaterial(id);
+ if(alternate)sources.add(alternate);if(material)sources.add(material);
+ for(const spawn of r.spawns){const animation=monsterAnimationSrc(spawn.kind),model=monsterModelSrc(spawn.kind);if(animation)sources.add(animation);if(model)sources.add(model);}
+ if(id==='ionia_bridge')for(const asset of REFERENCE_BRIDGE_ASSETS)sources.add(asset);
+ if(id==='wasteland_prologue')for(const asset of REFERENCE_RAVINE_ASSETS)sources.add(asset);
+ return sources;
+}
+export function trimRegionImages(previous:RegionId,next:RegionId,viewportWidth:number):void {
+ const retain=regionImageSources(next);
+ if(previous!==next)releaseCachedImages([...regionImageSources(previous)].filter(src=>!retain.has(src)));
+ // iPhone and other narrow viewports need a smaller decoded-image working set.
+ trimCachedImages((viewportWidth<=850?64:128)*1024*1024,retain);
+}

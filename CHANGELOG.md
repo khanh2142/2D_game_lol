@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.4.3
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Hồi sinh / màn hình đen | Hồi sinh đặt lại camera, chân đứng và trạng thái bóng Zed từ map cũ. Giải phóng hình ảnh khu vực cũ khi chuyển map, giới hạn cache ảnh đã giải mã ở mốc chuyển vùng. Nếu luồng hiển thị gặp lỗi, hiện nút Tải lại game từ save thay vì để màn đen. Không thay hình phạt tử vong, không reset nhiệm vụ hay trang bị. |
+
 ## 25/12/2026 · v0.4.2
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

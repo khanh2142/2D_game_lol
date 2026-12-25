@@ -1,3 +1,4 @@
+import {GameRecovery} from './components/GameRecovery';
 import { getExpToNext } from './game/systems/experienceCurve';
 import { canKeepShopOpen, guardedShopTrade, isShopModal, modalBlocksGameplay, nearbyShopModal } from './game/systems/liveShopModal';
 import { isTitleStartShortcut } from './game/systems/titleStartShortcut';
@@ -159,6 +160,7 @@ export default function App() {
   const [loadingEntry, setLoadingEntry] = useState<(EntryProgress & { mode: 'story' | 'dev' | 'practice' }) | null>(null);
   const entryRequest = useRef<AbortController | null>(null);
   const [entryError, setEntryError] = useState(false);
+  const [runtimeError,setRuntimeError]=useState(false);
   useEffect(() => {
     // Fast Refresh preserves React state, but the old engine is destroyed by
     // the cleanup below. Never leave a live-looking bag over a dead session.
@@ -193,6 +195,7 @@ export default function App() {
 
     const engine = new Engine(canvas, {
       onHudUpdate: (snapshot) => setHud(snapshot),
+      onFatalError:()=>setRuntimeError(true),
       onGameStateChange: (nextState) => {
         setGameState(nextState);
         if (nextState !== 'PLAYING') closeIntro();
@@ -359,7 +362,8 @@ export default function App() {
 
   const handleRespawn = useCallback(() => {
     setActiveModal(null);
-    engineRef.current?.respawnInVillage();
+    try{engineRef.current?.respawnInVillage();}
+    catch(error){console.error('Runeterra respawn recovery:',error);engineRef.current?.destroy();engineRef.current=null;setRuntimeError(true);}
   }, []);
 
   const handleReturnTitle = useCallback(() => {
@@ -393,6 +397,7 @@ export default function App() {
   const GameHud = gameplayUiRef.current?.GameHud;
   const NpcDialogue = gameplayUiRef.current?.NpcDialogue;
 
+  if(runtimeError)return <GameRecovery/>;
   return (
     <main className="relative h-dvh w-screen overflow-hidden bg-[#070b14]">
       {/* Isolated 60fps Game Viewport */}
