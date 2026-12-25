@@ -224,7 +224,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       {hud.bossRush && (
         <div
           data-boss-rush-strip
-          className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[calc(max(0.5rem,env(safe-area-inset-top))+3.35rem)] z-20 flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-300/50 bg-[#091120]/92 px-2.5 py-1 text-[10px] font-semibold text-amber-100 backdrop-blur-sm sm:left-1/2 sm:right-auto sm:top-20 sm:-translate-x-1/2 sm:gap-2 sm:px-3 sm:text-[11px]"
+          className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[calc(max(0.5rem,env(safe-area-inset-top))+3.35rem)] z-30 flex items-center gap-1 whitespace-nowrap rounded-lg border border-amber-300/50 bg-[#091120]/92 px-2 py-0.5 text-[9px] font-semibold text-amber-100 backdrop-blur-sm sm:left-1/2 sm:right-auto sm:top-[9.6rem] sm:-translate-x-1/2 sm:gap-2 sm:px-3 sm:py-1 sm:text-[11px]"
         >
           <span className="font-bold text-amber-300">Boss {hud.bossRush.bossIndex + 1}/{hud.bossRush.totalBosses}</span>
           <span className="text-slate-500">·</span>
