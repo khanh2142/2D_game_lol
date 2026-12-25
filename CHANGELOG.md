@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.4.2
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| AI & bot | 🟠 **Sửa lỗi** | Shen khiêu khích quái | Quái thường có khả năng di chuyển phải bám mục tiêu khiêu khích, hủy vận chiêu, tìm đường nhảy qua bậc an toàn và đánh thường khi vào tầm; không bị giới hạn tuần tra trong lúc bị khiêu khích. Không xuyên vách, quái bất động vẫn bất động, khống chế cứng vẫn chặn; giữ nguyên E 1,75 giây. |
+
 ## 25/12/2026 · v0.4.1
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -1,6 +1,6 @@
 # MECHANICS – Cơ chế chung của Runeterra
 
-> Bản v0.4.1 · 25/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
+> Bản v0.4.2 · 25/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
 
 ## 1. Chỉ số cơ bản và tăng trưởng
 
@@ -93,6 +93,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Dịch chuyển Campaign | Cổng mở khi đủ nhiệm vụ/cấp; bản đồ chỉ cho tele đến map đã ghé lần đầu. Dev không bị khóa này; save cũ giữ các map đã có dấu vết khám phá. |
 | Dây leo và thang nâng | Nhấn tương tác khi đứng ở đầu tuyến; di chuyển có hoạt ảnh **1,35s / 1,75s**, hai chiều, không tiêu kỹ năng hoặc tài nguyên. Không miễn sát thương; khống chế có thể làm gián đoạn. |
 | Bụi rậm | Đứng trong vùng bụi: ẩn khỏi quái thường ở ngoài; quái cùng bụi/boss vẫn thấy. Đánh hay trúng mục tiêu làm lộ **1,5s**, không vô hiệu đạn đã tung hoặc sát thương. Chưa có mắt/ward. |
+| Khiêu khích | Mục tiêu còn khả năng di chuyển sẽ tìm đường tới người gây hiệu ứng và đánh thường khi vào tầm. Có thể nhảy bậc, không xuyên sàn; khống chế cứng vẫn vô hiệu hóa di chuyển. Quái bất động không thể tự di chuyển. |
 | Vực nguy hiểm | Rơi xuống vực hợp lệ vẫn chết; không tự cứu khỏi mọi vực. |
 | Khóa mục tiêu | Chọn mục tiêu hợp lệ trong vùng nhìn, hiển thị dấu khóa. |
 | Tự đánh | Có thể tự áp sát và đánh liên tục khi bật tùy chọn phù hợp. Di chuyển hoặc dùng chiêu thủ công sẽ hủy lệnh áp sát cũ. |

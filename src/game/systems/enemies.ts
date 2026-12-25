@@ -1,3 +1,4 @@
+import {limitSolidHorizontalTravel} from './skillTerrain';
 import {ixtalBrushHidesFrom,revealIxtalBrush} from '../campaign/ixtalBrush';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss,dariusPullOpportunity } from '../champions/dariusKit';
@@ -147,9 +148,14 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
         e.bossEngaged = true;
       }
     }
-    const obscured=ixtalBrushHidesFrom(ctx,e);
+    const obscured=(e.shenTauntedUntil??0)<=ctx.time&&ixtalBrushHidesFrom(ctx,e);
     if(obscured){e.aggroAlert=false;if(e.aiState==='windup'){e.aiState='patrol';e.aiTimer=0;}if(e.bot)e.bot.action=null;}
     const shenTaunt = !e.isDummy && (e.shenTauntedUntil ?? 0) > ctx.time;
+    if(shenTaunt&&!e.bot&&ctx.player.hp>0&&e.suspendedTimer<=0&&e.airborneTimer<=0&&!e.stunnedUntilLanding&&(e.stunTimer??0)<=0){
+      // An ordinary monster must leave planned skill wind-up and patrol before computing pursuit.
+      cancelAtakhanAttack(e);if(e.kind==='boss_darius')cancelDariusAction(e);
+      if(e.aiState==='windup')e.aiState='chase';
+    }
     const dariusSkillTraversal=e.kind==='boss_darius'&&!shenTaunt&&
       Boolean(e.darius?.action||dariusPullOpportunity(ctx,e));
     // An available, unobstructed directional Irelia Q can itself reach another
@@ -198,10 +204,11 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       e.aiTimer=Math.max(0,e.aiTimer-dt);
       if(e.aiState==='windup')e.aiState='chase';
       e.aggroAlert = true;
-      e.facing = px >= ex ? 1 : -1;
+      if(!followingPlatformRoute)e.facing = px >= ex ? 1 : -1;
       const ranged=e.attackType==='ranged'||e.attackType==='summon';
       const reach = ranged ? tmpl.attackRange : 82;
-      if (distToPlayer <= reach) {
+      if(followingPlatformRoute){e.aiState='chase';}
+      else if (distToPlayer <= reach) {
         e.vx = 0;
         if (e.attackCooldown <= 0) {
           e.attackCooldown = 1.15;
@@ -216,7 +223,10 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       } else {
         e.aiState = 'chase';
         if (ravinePursuer) ravineChasing = updateRavinePursuit(ctx, e, dt);
-        if (!ravineChasing && !followingPlatformRoute) e.vx = groundedSpan && canStepInDirection(region,ex,e.y + e.h,e.w,e.facing,4) ? e.facing * getEnemyMoveSpeed(e) : 0;
+        if (!ravineChasing && !followingPlatformRoute) {
+          const canMove=!e.onGround||!groundedSpan||canStepInDirection(region,ex,e.y+e.h,e.w,e.facing,4);
+          e.vx=canMove?e.facing*getEnemyMoveSpeed(e):0;
+        }
       }
     } else if (ctx.dev.isDevMode && e.devPracticeMinion && !stunned) {
       e.vx = 0;
@@ -281,7 +291,8 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
 
     const slow = e.bridgeSkirmish && (ctx.bridgeAssist?.slowUntil ?? 0) > ctx.time ? .62 : 1;
     const wallSlow = getIreliaRMoveScale(ctx.slashArcs, e, e.x + e.w / 2, e.y + e.h, false);
-    e.x += e.vx * dt * Math.min(slow, wallSlow, (e.shenQSlowUntil ?? 0) > ctx.time ? SHEN_Q_SLOW_MOVE_SCALE : 1);
+    const nextX=e.x+e.vx*dt*Math.min(slow,wallSlow,(e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1);
+    e.x=controlledPlatformRoute||shenTaunt?limitSolidHorizontalTravel(region,e,nextX):nextX;
     e.x = Math.max(20, Math.min(region.width - e.w - 20, e.x));
     if (!stunned && groundedSpan && !controlledPlatformRoute && e.onGround) {
       const clampedX = clampLeftXToSpan(e.x, e.w, groundedSpan);
@@ -290,7 +301,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
         e.vx = 0;
       }
     }
-    if (!stunned && onHomeLedge && !ravineChasing && (!ravinePursuer || e.aiState === 'patrol')) {
+    if (!stunned && !shenTaunt && onHomeLedge && !ravineChasing && (!ravinePursuer || e.aiState === 'patrol')) {
       const center = e.x + e.w / 2;
       const safe = Math.max(e.patrolMinX, Math.min(e.patrolMaxX, center));
       if (center !== safe) {

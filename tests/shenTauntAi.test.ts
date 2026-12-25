@@ -60,3 +60,24 @@ test('taunted ordinary monsters attack even with Dev idle mode; ranged attack is
  engine.update(1/60);
  assert.equal(e.facing,-1);assert.ok(s.projectiles.some((shot:any)=>shot.owner===e&&!shot.isSkill&&shot.homing?.target.kind==='player'));
 }));
+
+test('Shen E ordinary melee monster actually chases across flat ground instead of staring',()=>withDevEngine((engine,s)=>{
+ engine.selectDevUnit('shen');engine.selectDevUnit('spirit_wisp');s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const p=s.player,e=s.enemies[0],floor=REGIONS[s.save.currentRegion as keyof typeof REGIONS].groundY;
+ Object.assign(p,{x:900,y:floor-p.h,onGround:true,facing:1,vx:0,invulnTimer:0,cdE:0});
+ Object.assign(e,{x:935,y:floor-e.h,onGround:true,vx:0,attackCooldown:0,aiState:'windup',aiTimer:1});
+ engine.triggerSkillFromUi('E');updateAllyChampionCombat(s,1/60);assert.ok(e.shenTauntedUntil>s.time);
+ p.dashingTimer=0;p.vx=0;p.x=e.x+135;const start=e.x;
+ for(let i=0;i<90&&e.shenTauntedUntil>s.time;i++)engine.update(1/60);
+ assert.ok(e.x>start+30,'forced chase');
+ assert.ok(s.dev.damageLogs.some((l:any)=>l.hitType==='basic'&&l.sourceName.includes(e.name)),'forced attack after approach');
+}));
+test('taunted ordinary Campaign monster follows Shen over a raised solid Targon step',()=>withDevEngine((engine,s)=>{
+ engine.selectDevUnit('shen');s.dev.isDevMode=false;s.save.campaignChampion='shen';engine.loadRegion('targon_summit');
+ const p=s.player,e=s.enemies.find((x:any)=>x.kind==='targon_star_construct');s.enemies=[e];
+ Object.assign(p,{x:635,y:650-p.h,onGround:true,vx:0,vy:0,invulnTimer:0});
+ Object.assign(e,{x:570-e.w-3,y:720-e.h,onGround:true,vx:0,vy:0,attackCooldown:0,aiState:'windup',aiTimer:1,shenTauntedUntil:s.time+1.75});
+ const start=e.x;let climbed=false;
+ for(let i=0;i<104;i++){engine.update(1/60);if(e.y+e.h<=650.01&&e.x+e.w/2>570)climbed=true;}
+ assert.ok(e.x>start+45,'moves toward Shen');assert.ok(climbed,'ordinary monster climbs the raised step during taunt');
+}));
