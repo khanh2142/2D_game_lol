@@ -3,6 +3,7 @@ import {tickEnemyVowDebt,tickEnemyImmolate,tickEnemyDespair} from './combat';
 import {limitSolidHorizontalTravel} from './skillTerrain';
 import {ixtalBrushHidesFrom,revealIxtalBrush} from '../campaign/ixtalBrush';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
+import { createBossPhaseState, isReworkedBossKind, tickBossPhases } from './bossPhases';
 import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss,dariusPullOpportunity } from '../champions/dariusKit';
 import { recordCampaignChampions } from './championTrial';
 import {chargeDeadMansPlate,reduceSlow} from './deadMansPlate';
@@ -65,6 +66,7 @@ export function spawnEnemyFromTemplate(
     level: stats.level,
     isBoss: tmpl.isBoss,
     isDummy: Boolean(tmpl.isDummy),
+    bossPhase: isReworkedBossKind(kind) ? createBossPhaseState(kind) : undefined,
     darius:kind==='boss_darius'?createDariusKitState():undefined,
     bot: tmpl.botChampion ? createChampionBot(tmpl.botChampion, botLevel) : undefined,
     resource: newCombatResource(tmpl.resource ?? (tmpl.botChampion ? CHAMPION_RESOURCE[tmpl.botChampion] : undefined),
@@ -119,6 +121,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     const tmpl = ENEMY_TEMPLATES[e.kind];
 
     updateResource(e.resource, dt);
+    if (e.bossPhase && tickBossPhases(ctx, e, dt)) continue;
     if(e.kind==='boss_darius')tickDariusKit(ctx,e,dt);
     if (e.onGround && e.bot) e.bot.jumpCount = 0;
 

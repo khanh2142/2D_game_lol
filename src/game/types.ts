@@ -210,6 +210,7 @@ export interface AtakhanAction {
 }
 
 export interface EnemyEntity {
+  bossPhase?: import('./systems/bossPhases').BossPhaseState;
   grievousUntil?:number;
   hpRegenTickTimer?:number;
   adaptiveShell?:import('./systems/adaptiveShell').AdaptiveShellState;
@@ -572,6 +573,11 @@ export interface HudSnapshot {
     passiveCd: number;
     karmaMantraStacks?:number;
     dariusBloodrage?:boolean;
+    bossPhase?: 1 | 2;
+    stagger?: number;
+    staggerMax?: number;
+    staggeredRemaining?: number;
+    qiyanaElement?: 'ice' | 'earth' | 'brush';
     hpPotionRegenTimer: number;
     hpPotionRegenMaxDuration: number;
     devGear?:IoniaGear[];

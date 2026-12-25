@@ -96,6 +96,45 @@ export const GameHud: React.FC<GameHudProps> = ({
                 <div className="min-w-0 flex-1"><VitalCaption boss label={<>{activeBoss.name}{activeBoss.level !== undefined && <span className="ml-1 text-amber-300">Lv.{activeBoss.level}</span>}</>}
                 value={<>{activeBoss.isDummy ? '∞/∞' : `${Math.ceil(activeBoss.hp)}/${Math.ceil(activeBoss.maxHp)}`}{activeBoss.shield+(activeBoss.eclipseShield??0)>0 && <span className="ml-1 text-white">+{Math.ceil(activeBoss.shield+(activeBoss.eclipseShield??0))}</span>}</>} /></div></div>
               <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} itemShield={activeBoss.eclipseShield??0} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
+              {activeBoss.staggerMax !== undefined && (
+                <div className="mt-1 space-y-0.5" data-boss-stagger>
+                  <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wide">
+                    <span className={activeBoss.staggeredRemaining && activeBoss.staggeredRemaining > 0 ? 'text-yellow-300' : 'text-amber-200/90'}>
+                      {activeBoss.staggeredRemaining && activeBoss.staggeredRemaining > 0
+                        ? `VỠ THẾ ${activeBoss.staggeredRemaining.toFixed(1)}s (+30%)`
+                        : `Phá Giáp ${activeBoss.stagger ?? 0}/${activeBoss.staggerMax}`}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {activeBoss.qiyanaElement && (
+                        <span className="rounded bg-slate-800 px-1 text-[8px] text-cyan-200">
+                          {activeBoss.qiyanaElement === 'ice' ? 'BĂNG' : activeBoss.qiyanaElement === 'earth' ? 'ĐẤT' : 'CỎ'}
+                        </span>
+                      )}
+                      {activeBoss.bossPhase === 2 && (
+                        <span data-boss-phase="2" className="rounded bg-orange-500 px-1 text-[8px] font-extrabold text-slate-950">
+                          PHA 2
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded bg-slate-900">
+                    <div
+                      className={`h-full transition-[width] duration-75 ${
+                        activeBoss.staggeredRemaining && activeBoss.staggeredRemaining > 0
+                          ? 'bg-yellow-300 animate-pulse'
+                          : 'bg-amber-400'
+                      }`}
+                      style={{
+                        width: `${
+                          activeBoss.staggeredRemaining && activeBoss.staggeredRemaining > 0
+                            ? Math.min(100, (activeBoss.staggeredRemaining / 2.5) * 100)
+                            : Math.min(100, ((activeBoss.stagger ?? 0) / Math.max(1, activeBoss.staggerMax)) * 100)
+                        }%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
               {activeBoss.resource && <CombatResourceBar boss champion={activeBoss.champion} resource={activeBoss.resource} />}
               <div data-status-layout="enemy" className="mt-1 flex items-start justify-between gap-1">
               {((activeBoss.vowDebtRemaining??0)>0 || (activeBoss.grievousRemaining??0)>0 || activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
