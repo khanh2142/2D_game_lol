@@ -223,7 +223,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       {hud.hextechTower && (
         <div
           data-tower-strip
-          className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[calc(max(0.5rem,env(safe-area-inset-top))+3.35rem)] z-20 flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-cyan-300/45 bg-[#07111f]/90 px-2.5 py-1 text-[10px] font-semibold text-cyan-100 backdrop-blur-sm sm:left-1/2 sm:right-auto sm:top-20 sm:-translate-x-1/2 sm:gap-2 sm:px-3 sm:text-[11px]"
+          className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[calc(max(0.5rem,env(safe-area-inset-top))+3.35rem)] z-20 flex items-center gap-1 whitespace-nowrap rounded-lg border border-cyan-300/45 bg-[#07111f]/90 px-2 py-0.5 text-[9px] font-semibold text-cyan-100 backdrop-blur-sm sm:left-1/2 sm:right-auto sm:top-20 sm:-translate-x-1/2 sm:gap-2 sm:px-3 sm:py-1 sm:text-[11px]"
         >
           <span className="font-mono font-bold text-amber-200">Tầng {hud.hextechTower.floor}/{hud.hextechTower.maxFloors}</span>
           <span className="text-slate-500">·</span>
