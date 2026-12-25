@@ -1,3 +1,4 @@
+import { onPlayerDamagedCombo, recordComboHit, triggerHitFeedback, tryPerfectDeflectOrDodge } from './combatFeel';
 import {armAdaptiveShell,playerBonusDefense} from './adaptiveShell';
 import {armDespair,tickDespair,despairDamage,despairHeal,isDespairChampion} from './unendingDespair';
 import {armImmolate,tickImmolate,immolateDamage,inImmolateRange} from './immolate';
@@ -633,6 +634,13 @@ export function damageEnemy(
   }
   e.hp -= dmg;
   if(!aura)botHelmetHit(e,ctx.time,dmg);
+  if (!reflected && !aura && dmg > 0) {
+    const moveKey = hitType === 'basic' ? 'basic' : (skillLabel?.slice(0, 14) || hitType);
+    recordComboHit(ctx, moveKey, heavyImpact || Boolean(result.isCrit));
+    const dirX = e.x >= ctx.player.x ? 1 : -1;
+    if (e.hp <= 0 && e.isBoss) triggerHitFeedback(ctx, 'finisher', dirX);
+    else if (heavyImpact || Boolean(result.isCrit)) triggerHitFeedback(ctx, 'heavy', dirX);
+  }
   if (heavyImpact) {
     ctx.hitstopTimer = Math.max(ctx.hitstopTimer, 0.042);
     addShake(ctx, 5.5, 0.15);
@@ -891,6 +899,10 @@ export function damagePlayer(
   }
 
   if (remaining > 0) {
+    if (!reflected && !aura && mode === 'normal' && ctx.combatFeel && ctx.time - ctx.combatFeel.lastDefenseAt <= 0.18) {
+      tryPerfectDeflectOrDodge(ctx, ctx.combatFeel.lastDefenseKind, p.x + p.w / 2, p.y + p.h * 0.45);
+    }
+    if (!reflected && !aura && p.hp > 0) onPlayerDamagedCombo(ctx);
     p.hp -= remaining;
     if(ctx.shadowEncounter?.phase==="fight"&&p.hp<=p.maxHp*.15){beginShadowRescue(ctx);return remaining;}
     if(p.hp>0&&!aura)recordHelmetHit(ctx,remaining);

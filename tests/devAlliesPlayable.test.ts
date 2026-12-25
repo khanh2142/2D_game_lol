@@ -1403,7 +1403,7 @@ test('melee lock is off by default, with normal directional attacks and a workin
       hud: buildHudSnapshot(s), gameState: 'PAUSED', activeModal: 'AUDIO',
     } as ComponentProps<typeof GameModals>));
     assert.match(settings, /role="switch" aria-label="Khóa mục tiêu cận chiến"/);
-    assert.doesNotMatch(settings, /role="switch"[^>]*checked/);
+    assert.doesNotMatch(settings, /role="switch" aria-label="Khóa mục tiêu cận chiến"[^>]*checked/);
     engine.setMeleeTargetingEnabled(true);
     s.rangedBasicTargetUid = e.uid;
     engine.setMeleeTargetingEnabled(false);

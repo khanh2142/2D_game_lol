@@ -220,6 +220,42 @@ export const GameHud: React.FC<GameHudProps> = ({
 
   return (
     <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
+      {hud.combatFeel && (
+        <div
+          data-combo-rank={hud.combatFeel.rank}
+          className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[calc(max(0.5rem,env(safe-area-inset-top))+5.5rem)] z-20 flex w-28 flex-col items-end rounded-lg border border-amber-300/45 bg-[#070b14]/88 px-2.5 py-1.5 backdrop-blur-sm sm:top-[6.2rem] sm:w-32"
+        >
+          <div className="flex w-full items-baseline justify-between gap-2">
+            <span
+              className={`font-display text-2xl font-black leading-none ${
+                hud.combatFeel.rank === 'S+'
+                  ? 'text-yellow-300'
+                  : hud.combatFeel.rank === 'S'
+                  ? 'text-cyan-300'
+                  : hud.combatFeel.rank === 'A'
+                  ? 'text-emerald-300'
+                  : hud.combatFeel.rank === 'B'
+                  ? 'text-amber-200'
+                  : 'text-slate-200'
+              }`}
+            >
+              {hud.combatFeel.rank}
+            </span>
+            <span className="font-mono text-xs font-bold text-slate-100">
+              {hud.combatFeel.comboCount} HIT
+            </span>
+          </div>
+          <div className="mt-1 h-1 w-full overflow-hidden rounded bg-slate-800">
+            <div
+              className="h-full bg-gradient-to-r from-cyan-400 to-amber-300 transition-[width] duration-75"
+              style={{ width: `${Math.round(hud.combatFeel.decayRatio * 100)}%` }}
+            />
+          </div>
+          {hud.combatFeel.goldBonusPct > 0 && (
+            <span className="mt-0.5 text-[9px] font-bold text-amber-300">+{hud.combatFeel.goldBonusPct}% vàng</span>
+          )}
+        </div>
+      )}
       {/* Top Row: Player Stats | Boss | Action Icons and Quests (independently anchored so tall quests never push bottom controls off-screen) */}
       <div className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex flex-col gap-2">
         <div data-top-hud-row className="flex items-start justify-between gap-2 sm:gap-3">

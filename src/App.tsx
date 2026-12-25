@@ -12,7 +12,7 @@ import { TitleScreen } from './components/TitleScreen';
 import type {PracticeConfig} from './game/systems/practiceMode';
 import { soundFX } from './game/audio';
 import type { YasuoGameEngine } from './game/engine';
-import { loadAutoAttackOnFocus, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveGameVolume, saveMeleeTargeting, type AudioChannel } from './game/settings';
+import { loadAutoAttackOnFocus, loadCombatFeel, loadMeleeTargeting, saveAutoAttackOnFocus, saveChannelVolume, saveCombatFeel, saveGameVolume, saveMeleeTargeting, type AudioChannel } from './game/settings';
 import { loadSaveData } from './game/save';
 import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId } from './game/types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/worldData';
@@ -135,6 +135,12 @@ export default function App() {
     setAutoAttackOnFocus(enabled);
     saveAutoAttackOnFocus(enabled);
     engineRef.current?.setAutoAttackOnFocus(enabled);
+  };
+  const [combatFeelEnabled, setCombatFeelEnabled] = useState(loadCombatFeel);
+  const handleCombatFeelEnabled = (enabled: boolean) => {
+    setCombatFeelEnabled(enabled);
+    saveCombatFeel(enabled);
+    engineRef.current?.setCombatFeelEnabled(enabled);
   };
   const handleOpenNearbyShop = useCallback(() => {
     const shop = nearbyShopModal(engineRef.current);
@@ -489,6 +495,8 @@ export default function App() {
         onMeleeTargeting={handleMeleeTargeting}
         autoAttackOnFocus={autoAttackOnFocus}
         onAutoAttackOnFocus={handleAutoAttackOnFocus}
+        combatFeelEnabled={combatFeelEnabled}
+        onCombatFeelEnabled={handleCombatFeelEnabled}
         onOpenSettings={handleOpenAudio}
         onCloseModal={() => setActiveModal(null)}
         onResume={handleResume}

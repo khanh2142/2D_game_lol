@@ -8,6 +8,7 @@ import { blockableByBotWindWall } from '../champions/yasuoBotWindWall';
 import { ionianImpactCue, isIonianAudioChampion } from '../ionianGameAudio';
 import { queueKarmaBlast, updateKarmaBlasts } from '../champions/karmaMantraBlast';
 import { resolveHomingTarget, steerHomingProjectile } from './homingProjectile';
+import { tryPerfectDeflectOrDodge } from './combatFeel';
 import { soundFX } from '../audio';
 import { tornadoTouchesBody } from './attackGeometry';
 import { REGIONS } from '../worldData';
@@ -32,6 +33,7 @@ export function updateTornadoes(ctx: GameEngineContext, dt: number): void {
       tor.y >= wall.y - 12 && tor.y <= wall.y + wall.h + 12);
     if (blocked) {
       ctx.tornadoes.splice(i, 1);
+      if (tor.owner) tryPerfectDeflectOrDodge(ctx, 'deflect', tor.x, tor.y, true);
       if (!soundFX.playYasuoSfx('wBlock')) soundFX.playBlockProjectile();
       spawnBurst(ctx, tor.x, tor.y, '#5eead4', 9, 135);
       continue;
@@ -145,6 +147,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
           (proj.fromPlayer ? Math.min(previousY, proj.y) : proj.y) - proj.radius <= wall.y + wall.h
         ) {
           removed = true;
+          if (!proj.fromPlayer) tryPerfectDeflectOrDodge(ctx, 'deflect', proj.x, proj.y, true);
           if (!soundFX.playYasuoSfx('wBlock')) soundFX.playBlockProjectile();
           spawnBurst(ctx, proj.x, proj.y, '#5eead4', 10, 140);
           spawnFloatingText(ctx, proj.x, proj.y - 10, 'CHẶN!', '#5eead4', 0.85);

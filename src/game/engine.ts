@@ -40,7 +40,8 @@ import { advanceYasuoMoveAudio, createYasuoMoveAudio } from './yasuoGameAudio';
 import { findMeleeJumpPlan, getLockedBasicTarget, getMeleeApproachVelocity, canAttackFromApproach, isBasicTargetable, isMeleeBasicInRange, type MeleeJumpPlan } from './systems/meleeTargeting';
 import { advanceShenRunDistance, SHEN_LANDING_DURATION } from './systems/shenSprites';
 import { advanceYoneMoveAudio, createYoneMoveAudioState } from './yoneGameAudio';
-import { loadAutoAttackOnFocus, loadMeleeTargeting } from './settings';
+import { recordDefensiveAction, tickCombatFeel } from './systems/combatFeel';
+import { loadAutoAttackOnFocus, loadCombatFeel, loadMeleeTargeting } from './settings';
 import { cycleRangedBasicTarget, hasBasicTargeting, isTargetInView, selectRangedBasicTarget } from './systems/rangedBasicTarget';
 import { bridgeCleared } from './systems/bridgeWave';
 import { soundFX } from './audio';
@@ -857,6 +858,10 @@ export class YasuoGameEngine {
     this.emitHud();
   }
 
+  public setCombatFeelEnabled(enabled: boolean): void {
+    this.state.combatFeelEnabled = enabled;
+  }
+
   public setMeleeTargetingEnabled(enabled: boolean): void {
     this.state.meleeTargetingEnabled = enabled;
     if (!enabled && this.state.getChampion() !== 'karma') {
@@ -891,17 +896,25 @@ export class YasuoGameEngine {
       if (gap) p.facing = gap > 0 ? 1 : -1;
     }
     if (champ === 'yone' && (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) {
+      if (skill === 'E') recordDefensiveAction(this.state, 'dodge');
+      if (skill === 'W') recordDefensiveAction(this.state, 'deflect');
       tryCastYoneSkill(this.state, skill);
       return;
     }
-    if (champ === 'zed' && (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) { castZedSkill(this.state, skill); return; }
+    if (champ === 'zed' && (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) {
+      if (skill === 'W' || skill === 'R') recordDefensiveAction(this.state, 'dodge');
+      castZedSkill(this.state, skill);
+      return;
+    }
     if (isPlayableIonianAlly(champ) && (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) {
+      if (skill === 'W' && (champ === 'shen' || champ === 'irelia')) recordDefensiveAction(this.state, 'deflect');
+      if (skill === 'E' && champ === 'karma') recordDefensiveAction(this.state, 'deflect');
       tryCastAllyChampionSkill(this.state, skill, holdIreliaW);
       return;
     }
     if (skill === 'Q') tryCastQ(this.state);
-    else if (skill === 'W') tryCastW(this.state);
-    else if (skill === 'E') tryCastE(this.state);
+    else if (skill === 'W') { recordDefensiveAction(this.state, 'deflect'); tryCastW(this.state); }
+    else if (skill === 'E') { recordDefensiveAction(this.state, 'dodge'); tryCastE(this.state); }
     else if (skill === 'R') tryCastR(this.state);
     else if (skill === 'HP') useHpPotion(this.state);
     else if (skill === 'MP') useManaPotion(this.state);
@@ -1040,6 +1053,8 @@ export class YasuoGameEngine {
       return;
     }
     if(tickShadowEncounter(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();return;}
+    tickCombatFeel(this.state, dt);
+    if(this.state.hitstopTimer>0){this.state.hitstopTimer=Math.max(0,this.state.hitstopTimer-dt);updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();return;}
     if(tickAdaptiveShell(p,this.state.save.ioniaGear,dt,this.state.time))this.state.hudVitalDirty=true;
     tickPlayerVowDebt(this.state,dt);
     tickPlayerImmolate(this.state,dt);
@@ -1528,9 +1543,11 @@ export class YasuoGameEngine {
     const region = REGIONS[this.state.save.currentRegion];
     const p = this.state.player;
 
-    const shakeMag = this.state.shakeTimer > 0 ? this.state.shakeIntensity * (this.state.shakeTimer / 0.35) : 0;
-    const shakeX = shakeMag > 0 ? (Math.random() - 0.5) * 2 * shakeMag : 0;
-    const shakeY = shakeMag > 0 ? (Math.random() - 0.5) * 2 * shakeMag : 0;
+    const shakeMag = this.state.combatFeelEnabled !== false && this.state.shakeTimer > 0 ? this.state.shakeIntensity * (this.state.shakeTimer / 0.35) : 0;
+    const kickX = this.state.combatFeelEnabled !== false ? (this.state.combatFeel?.kickX ?? 0) : 0;
+    const kickY = this.state.combatFeelEnabled !== false ? (this.state.combatFeel?.kickY ?? 0) : 0;
+    const shakeX = (shakeMag > 0 ? (Math.random() - 0.5) * 2 * shakeMag : 0) + kickX;
+    const shakeY = (shakeMag > 0 ? (Math.random() - 0.5) * 2 * shakeMag : 0) + kickY;
 
     const worldState: RenderWorldState = {
       time: this.state.time,
@@ -1597,6 +1614,9 @@ export class YasuoGameEngine {
         ? { action: this.state.yone.action, spirit: this.state.yone.spirit, shield: this.state.yone.shield, wShieldRemaining: this.state.yone.shieldTimer }
         : undefined,
       rTargets: this.state.getChampion() === 'yasuo' && canCastR(this.state) ? getLastBreathTargets(this.state) : [],
+      combatFeel: this.state.combatFeel,
+      combatFeelEnabled: this.state.combatFeelEnabled ?? loadCombatFeel(),
+      playerHpRatio: p.maxHp > 0 ? p.hp / p.maxHp : 1,
       projectiles: this.state.projectiles,
       karmaBlasts: this.state.karmaBlasts,
       tornadoes: this.state.tornadoes,

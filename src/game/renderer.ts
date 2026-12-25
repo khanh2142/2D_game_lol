@@ -182,6 +182,9 @@ export interface RenderWorldState {
   rangedBasicTargetUid?: number;
   meleeTargetingEnabled?: boolean;
   rTargets: EnemyEntity[];
+  combatFeel?: import('./systems/combatFeel').CombatFeelState;
+  combatFeelEnabled?: boolean;
+  playerHpRatio?: number;
   projectiles: Projectile[];
   karmaBlasts?: readonly KarmaBlast[];
   tornadoes: TornadoProjectile[];
@@ -550,5 +553,46 @@ export function renderGameWorld(
     drawSkillChannelBadge(ctx, enemy, status, offset, channelIcon);
   }
 
+  // S / S+ foot aura & Perfect Deflect/Dodge expanding ring
+  if (world.combatFeel && world.combatFeelEnabled !== false) {
+    const cf = world.combatFeel;
+    if ((cf.rank === 'S' || cf.rank === 'S+') && world.player.hp > 0) {
+      const fx = world.player.x + world.player.w / 2;
+      const fy = world.player.y + world.player.h - 2 + playerDeckOffset;
+      const pulse = 1 + Math.sin(time * 9) * 0.08;
+      ctx.save();
+      ctx.strokeStyle = cf.rank === 'S+' ? 'rgba(250, 204, 21, 0.85)' : 'rgba(56, 189, 248, 0.78)';
+      ctx.lineWidth = cf.rank === 'S+' ? 3 : 2;
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 28 * pulse, 9 * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (cf.perfectRing) {
+      const ring = cf.perfectRing;
+      const alpha = Math.max(0, ring.life / ring.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.strokeStyle = ring.color;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   ctx.restore();
+
+  // Subtle crimson vignette when player HP < 25% (screen space, after ctx.restore())
+  if (world.combatFeelEnabled !== false && world.playerHpRatio !== undefined && world.playerHpRatio > 0 && world.playerHpRatio < 0.25) {
+    const intensity = Math.min(0.45, ((0.25 - world.playerHpRatio) / 0.25) * 0.36 + (Math.sin(time * 5.5) * 0.05 + 0.05));
+    const grad = ctx.createRadialGradient(viewW * 0.5, viewH * 0.5, Math.min(viewW, viewH) * 0.32, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.72);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, `rgba(185, 28, 28, ${intensity.toFixed(3)})`);
+    ctx.save();
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, viewW, viewH);
+    ctx.restore();
+  }
 }

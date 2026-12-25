@@ -145,6 +145,8 @@ export interface GameEngineCallbacks {
 }
 
 export interface GameEngineContext {
+  combatFeel?: import('./combatFeel').CombatFeelState;
+  combatFeelEnabled?: boolean;
   brushRevealUntil?:number;
   time: number;
   bootProc?: {id:'bootsGlutton'|'bootsImmortal';bonus:number;until:number};

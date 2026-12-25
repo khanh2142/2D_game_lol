@@ -18,6 +18,16 @@ export function saveAutoAttackOnFocus(on: boolean): void {
   catch { /* Keep working when storage is unavailable. */ }
 }
 
+const COMBAT_FEEL_KEY = 'yasuo-game:combat-feel';
+export function loadCombatFeel(): boolean {
+  try { return globalThis.localStorage?.getItem(COMBAT_FEEL_KEY) !== 'off'; }
+  catch { return true; }
+}
+export function saveCombatFeel(on: boolean): void {
+  try { globalThis.localStorage?.setItem(COMBAT_FEEL_KEY, on ? 'on' : 'off'); }
+  catch { /* Keep working when storage is unavailable. */ }
+}
+
 export const DEFAULT_GAME_VOLUME = .55;
 export const DEFAULT_CHANNEL_VOLUME = { sfx: .05, voice: .20 } as const;
 export type AudioChannel = keyof typeof DEFAULT_CHANNEL_VOLUME;

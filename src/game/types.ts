@@ -604,6 +604,7 @@ export interface HudSnapshot {
   isDevMode: boolean;
   isPracticeMode?: boolean;
   practiceOpponent?: ChampionKind;
+  combatFeel?: import('./systems/combatFeel').CombatFeelHudState;
   devDuel: boolean;
   duelPlayerExecuteReady: boolean;
   champion: ChampionKind;

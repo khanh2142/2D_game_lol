@@ -83,6 +83,8 @@ interface GameModalsProps {
   onMeleeTargeting?: (enabled: boolean) => void;
   autoAttackOnFocus?: boolean;
   onAutoAttackOnFocus?: (enabled: boolean) => void;
+  combatFeelEnabled?: boolean;
+  onCombatFeelEnabled?: (enabled: boolean) => void;
   onCloseModal: () => void;
   onOpenSettings?: () => void;
   onResume: () => void;
@@ -130,12 +132,13 @@ function AudioMixer({ muted, onToggleMute, volume = DEFAULT_GAME_VOLUME, onVolum
   );
 }
 
-type CombatSettingsProps = Pick<GameModalsProps, 'meleeTargeting' | 'onMeleeTargeting' | 'autoAttackOnFocus' | 'onAutoAttackOnFocus'>;
+type CombatSettingsProps = Pick<GameModalsProps, 'meleeTargeting' | 'onMeleeTargeting' | 'autoAttackOnFocus' | 'onAutoAttackOnFocus' | 'combatFeelEnabled' | 'onCombatFeelEnabled'>;
 
-function CombatSettings({ meleeTargeting, onMeleeTargeting, autoAttackOnFocus, onAutoAttackOnFocus }: CombatSettingsProps) {
+function CombatSettings({ meleeTargeting, onMeleeTargeting, autoAttackOnFocus, onAutoAttackOnFocus, combatFeelEnabled, onCombatFeelEnabled }: CombatSettingsProps) {
   const options=[
     {title:'Khóa mục tiêu cận chiến',detail:'Máy tính: phím ` chọn địch, A chạy tới tầm đánh; giữ hướng di chuyển + A để đánh theo hướng, không bỏ khóa mục tiêu. Điện thoại: chạm địch hoặc nút Đổi mục tiêu.',enabled:meleeTargeting,change:onMeleeTargeting,reticle:true},
     {title:'Tự đánh khi đổi mục tiêu',detail:'Đổi mục tiêu hoặc bấm Đánh để áp sát và đánh liên tục. Di chuyển hoặc dùng chiêu để hủy.',enabled:autoAttackOnFocus,change:onAutoAttackOnFocus},
+    {title:'Hiệu ứng rung & hitstop',detail:'Bật/tắt rung camera theo hướng chém, khựng hình ngắn khi chí mạng / phản đòn chuẩn và viền đỏ máu thấp.',enabled:combatFeelEnabled,change:onCombatFeelEnabled},
   ];
   return <div className="divide-y divide-slate-800">
     {options.map(item=><label key={item.title} className="flex cursor-pointer items-start gap-3 py-3 first:pt-0">
@@ -234,6 +237,8 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onMeleeTargeting,
   autoAttackOnFocus = false,
   onAutoAttackOnFocus,
+  combatFeelEnabled = true,
+  onCombatFeelEnabled,
   onOpenSettings,
   onCloseModal,
   onResume,
@@ -252,7 +257,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
 }) => {
   const [playerTab, setPlayerTab] = useState<'stats' | 'skills'>('stats');
   const audioMixer = { muted, onToggleMute, volume, onVolume, channelVolumes, onChannelVolume };
-  const combatSettings = { meleeTargeting, onMeleeTargeting, autoAttackOnFocus, onAutoAttackOnFocus };
+  const combatSettings = { meleeTargeting, onMeleeTargeting, autoAttackOnFocus, onAutoAttackOnFocus, combatFeelEnabled, onCombatFeelEnabled };
   if (activeModal === 'CONFIRM_NEW_GAME') return <NewGameConfirmation onCancel={onCloseModal} onConfirm={onConfirmNewGame} />;
   if (activeModal === 'AUDIO') return <SettingsDialog onClose={onCloseModal} {...audioMixer} settings={combatSettings} champion={hud?.champion ?? 'yasuo'} />;
 

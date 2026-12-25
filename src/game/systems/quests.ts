@@ -1,3 +1,4 @@
+import { comboGoldMultiplier } from './combatFeel';
 import {immolateItem} from './immolate';
 import {refreshLegacyUnlocks,selectLegacyQuestForRegion,isMainQuestDone} from './worldRouteMigration';
 import {ZAUN_REGIONS,ZAUN_START_QUEST_INDEX,ZAUN_VENT_QUEST,ZAUN_VALVES,isZaunRegion,nearbyZaunValve,cleanZaunValves} from '../campaign/zaun';
@@ -935,7 +936,8 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   grantExp(ctx,getCampaignEnemyExperience(region.id,e.kind,e.expReward));
 
   const coinCount = e.isBoss ? 8 : 3;
-  const goldPerCoin = Math.max(1, Math.round(e.goldReward / coinCount));
+  const goldScale = !ctx.dev.isDevMode ? comboGoldMultiplier(ctx.combatFeel?.rank) : 1;
+  const goldPerCoin = Math.max(1, Math.round((e.goldReward * goldScale) / coinCount));
   const dropCenterX = e.x + e.w / 2;
   const enemyFootY = e.y + e.h;
   const span = getWalkableSpanAt(region, dropCenterX, enemyFootY, 16);
