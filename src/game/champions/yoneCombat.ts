@@ -1,3 +1,4 @@
+import {guinsooAttackSpeed} from '../systems/guinsoo';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { addYoneWHitEffect, preloadYoneWHitEffect } from './yoneWHitEffect';
 import { ATAKHAN_LEGACY_KIND } from '../systems/atakhanStory';
@@ -79,7 +80,7 @@ export function tryBasicAttackYone(ctx: GameEngineContext, directional = false):
   const p = ctx.player;
   if (p.hp <= 0 || ctx.yone.action || ctx.yone.q3Recovery > 1e-6 || p.basicAttackCooldown > 0) return;
   const lockedUid = aimMeleeBasicAttack(ctx, directional);
-  p.basicAttackCooldown = getChampionBasicAttackTime(ctx.getChampion(), ctx.save.level, 1, ctx.save.ioniaGear);
+  p.basicAttackCooldown = getChampionBasicAttackTime(ctx.getChampion(), ctx.save.level, 1, ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time));
   beginYoneAction(ctx, ctx.yone.nextSlashRight ? 'slashRight' : 'slashLeft');
   if (!soundFX.playYoneGameVoice('attackVoice')) soundFX.playYoneGameVoice('attackGrunt');
   const action = ctx.yone.action as YoneAction | null;

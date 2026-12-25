@@ -1,6 +1,6 @@
 import {REGION_ORDER} from '../worldData';
 import {createDevBotGear,DEV_POTION_STOCK,type DevBotGearPreset} from './devBotGear';
-import {ioniaGearBonus,IONIA_GEAR_IDS,isStackableGear,gearCount} from './ioniaGear';
+import {isIoniaGearActive,ioniaGearBonus,IONIA_GEAR_IDS,isStackableGear,gearCount} from './ioniaGear';
 import { DEV_MANA_POTION_STARTING_STOCK } from './bagItems';
 import { CHAMPION_RESOURCE, newCombatResource } from './combatResource';
 import { createChampionBot, HARD_DEV_YASUO_BOT_POLICY, HARD_DEV_YONE_BOT_POLICY } from '../championBot';
@@ -62,6 +62,7 @@ export function refillDevInventory(ctx:GameEngineContext):void {
  if(!ctx.dev.isDevMode||ctx.dev.practice)return;
  const equipped=ctx.save.ioniaGear,bag={...ctx.save.ioniaGearStored};
  for(const id of IONIA_GEAR_IDS){
+   if(!isIoniaGearActive(id))continue;
    if(isStackableGear(id))bag[id]=Math.max(gearCount(bag,id),DEV_STACKABLE_GEAR_STOCK-gearCount(equipped,id));
    else bag[id]=gearCount(equipped,id)===0;
  }

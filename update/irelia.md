@@ -4,6 +4,8 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | v0.5.4 | 🔴 **Nerf** | **Nguyệt Đao** | Tạm khóa tại shop và Luyện tập. Không trang bị, không chỉ số hay nội tại; save cũ giữ món trong ba lô và vẫn bán được. |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Cuồng Đao Guinsoo** | Lv20, giá 4.500 vàng, +30 AD/+30 SMPT/+25% tốc đánh. Thịnh Nộ: đòn thường trúng thêm 30 phép và +8% tốc đánh mỗi stack trong 3s (max 4); sau max stack mỗi đòn thứ 3 thêm 60 phép riêng. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Cuốc Chim** | Lv15, giá 1.000 vàng, +25 AD mỗi món, một ô thường, không nội tại. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Đao Tím** | Lv20, 5.000 vàng, +50% tốc đánh/+45 kháng phép/+20% kháng hiệu ứng; Xé Toạc mỗi đòn thường trúng thêm 30 + 10% SMPT sát thương phép không chí mạng. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Móc Diệt Thủy Quái** | Lv20, tổng 5.000 vàng, +45 AD/+40% tốc đánh/+4% tốc chạy; Bắn Hạ đòn thường trúng thứ ba thêm vật lý 25 + 5% HP thiếu của tướng (quái/boss 25 + 2%, trần 100). |

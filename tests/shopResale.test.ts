@@ -78,7 +78,7 @@ test('all merchants expose a sale tab; Doran appears for purchase only in Shen s
     assert.match(html,/data-merchant-layout="responsive"/);
     assert.match(html,/data-shop-grid="buy"/);
     assert.match(html,/grid-cols-4/);
-    const expected=activeModal==='NPC_SHEN'?['doran','doranHelmet','silkArmor','clothRobe','chainVest','silverCloak','knightsVow']:activeModal==='NPC_IRELIA'?['doranBlade','scythe','dagger','critCloak','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','witsEnd','songSwords','agileAxe','tailFeather','pickaxe','longSword','guardianSword','eclipse']:activeModal==='NPC_HAYUN'?['boots','bootsGlutton','bootsInsight','bootsAgility','bootsImmortal','bootsSilver']:['hp','mp','doranRing','darkSeal','oldBook','glowingDust','blastingWand','demonBook','nashorsTooth','mejai'];
+    const expected=activeModal==='NPC_SHEN'?['doran','doranHelmet','silkArmor','clothRobe','chainVest','silverCloak','knightsVow']:activeModal==='NPC_IRELIA'?['doranBlade','scythe','dagger','critCloak','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','witsEnd','guinsoo','songSwords','agileAxe','tailFeather','pickaxe','longSword','guardianSword']:activeModal==='NPC_HAYUN'?['boots','bootsGlutton','bootsInsight','bootsAgility','bootsImmortal','bootsSilver']:['hp','mp','doranRing','darkSeal','oldBook','glowingDust','blastingWand','demonBook','nashorsTooth','mejai'];
     assert.deepEqual([...html.matchAll(/data-shop-item="([^"]+)"/g)].map(m=>m[1]),expected);
     if(activeModal==='NPC_SHEN')assert.match(html,/Khiên Doran/);
     else assert.doesNotMatch(html,/Khiên Doran/);

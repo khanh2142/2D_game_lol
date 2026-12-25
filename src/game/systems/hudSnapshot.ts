@@ -1,3 +1,4 @@
+import {guinsooAttackSpeed,guinsooActive} from './guinsoo';
 import {twilightDefense,twilightRemaining,twilightPhase} from './twilightBow';
 import {slingshotCooldown} from './slingshot';
 import {eclipseShield,eclipseCooldown} from './eclipse';
@@ -107,7 +108,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     magicPower: computedStats.magicPower,
     armor: computedStats.armor+helmetDefense(ctx)+twilightDefense(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
     magicResist: computedStats.magicResist+helmetDefense(ctx)+twilightDefense(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
-    attackSpeed: 1/getChampionBasicAttackTime(champion,ctx.save.level,champion==='shen'?shenQSpeed(ctx.allyChampion):ireliaPassiveAttackSpeedMultiplier(ireliaStacks),ctx.save.ioniaGear),
+    attackSpeed: 1/getChampionBasicAttackTime(champion,ctx.save.level,champion==='shen'?shenQSpeed(ctx.allyChampion):ireliaPassiveAttackSpeedMultiplier(ireliaStacks),ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time)),
     moveSpeed: getChampionMoveSpeed(champion,ctx.save.ioniaGear),
     exp: ctx.save.exp,
     expToNext: ctx.save.expToNext,
@@ -195,6 +196,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           maxHp: activeBossEntity.dummyHealth?.maxHp ?? activeBossEntity.maxHp,
           shield: activeBossEntity.bot?.shield ?? 0,
           eclipseShield:eclipseShield(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
+          guinsoo:guinsooActive(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.guinsoo,ctx.time),
           krakenHits:activeBossEntity.bot?.devGear?.krakenHits??0,
           twilightRemaining:twilightRemaining(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow,ctx.time),
           twilightNext:twilightPhase(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow),
@@ -240,6 +242,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     champion,
     yoneShield: ctx.yone.shield,
     eclipseShield:eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
+    guinsoo:guinsooActive(ctx.save.ioniaGear,ctx.guinsoo,ctx.time),
     krakenHits:ctx.krakenHits??0,
     twilightRemaining:twilightRemaining(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
     twilightNext:twilightPhase(ctx.save.ioniaGear,ctx.twilightBow),

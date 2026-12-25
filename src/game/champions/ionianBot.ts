@@ -1,3 +1,4 @@
+import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getEquippedCritChanceBonus} from '../systems/ioniaGear';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import { karmaHandOrigin, karmaProjectileFlight } from '../systems/karmaProjectileOrigin';
@@ -313,7 +314,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         : champ === 'shen' ? move === 'q' || move === 'e' : true)) e.botEngaged = true;
       const cooldowns = getAllyChampionCooldowns(champ, bot.level);
       const mantra = champ === 'karma' && v.karmaMantra && (move === 'q' || move === 'w' || move === 'e');
-      if (move === 'basic') cd.basic = getChampionBasicAttackTime(champ,bot.level,champ==='irelia'?ireliaPassiveAttackSpeedMultiplier(v.ireliaPassiveStacks):champ==='shen'?shenQSpeed(v):1,bot.devGear?.gear);
+      if (move === 'basic') cd.basic = getChampionBasicAttackTime(champ,bot.level,champ==='irelia'?ireliaPassiveAttackSpeedMultiplier(v.ireliaPassiveStacks):champ==='shen'?shenQSpeed(v):1,bot.devGear?.gear,guinsooAttackSpeed(bot.devGear?.gear,bot.devGear?.guinsoo,ctx.time));
       else if (!(champ === 'irelia' && (move === 'w' || move === 'e'))) cd[move] =
         champ==='shen'&&move==='r'?shenRCooldown(shenAllies.length===0):cooldowns[move.toUpperCase() as 'Q' | 'W' | 'E' | 'R'];
       brain.cast = { move, spent: false, facing, mantra };

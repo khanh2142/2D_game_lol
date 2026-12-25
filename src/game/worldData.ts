@@ -119,13 +119,13 @@ function getBaseChampionMoveSpeed(champion: ChampionKind): number {
   return champion === 'karma' ? 295 : CHAMPION_BASE_STATS.moveSpeed;
 }
 
-export function getChampionBasicAttackTime(champion: ChampionKind, level: number, attackSpeedMultiplier = 1, gear?: PlayerSaveData['ioniaGear']): number {
+export function getChampionBasicAttackTime(champion: ChampionKind, level: number, attackSpeedMultiplier = 1, gear?: PlayerSaveData['ioniaGear'], temporaryBonus=0): number {
   const intervalMs = Math.max(
     CHAMPION_BASE_STATS.minAttackIntervalMs,
     CHAMPION_BASE_STATS.attackIntervalMs - (Math.max(1, level) - 1) * CHAMPION_BASE_STATS.attackIntervalPerLevelMs
   );
   const multiplier=Number.isFinite(attackSpeedMultiplier)&&attackSpeedMultiplier>0?attackSpeedMultiplier:1;
-  return Math.max(1/CHAMPION_BASE_STATS.maxAttacksPerSecond,(intervalMs+(champion==='karma'?150:0))/1000/(multiplier*(1+getEquippedAttackSpeedBonus(gear))));
+  return Math.max(1/CHAMPION_BASE_STATS.maxAttacksPerSecond,(intervalMs+(champion==='karma'?150:0))/1000/(multiplier*(1+getEquippedAttackSpeedBonus(gear)+Math.max(0,temporaryBonus))));
 }
 
 export function getChampionAttackSpeedScale(champion: ChampionKind, level: number): number {

@@ -62,7 +62,7 @@ test('legacy route migration retains level, gold, gear and EXP fraction instead 
   writeSaveData(old);
   const save=loadSaveData()!;
   assert.equal(save.level,22);assert.equal(save.exp,Math.floor(getExpToNext(22)/2));
-  assert.equal(save.gold,987);assert.ok(!save.unlockedRegions.includes('shurima_ruins'));assert.equal(save.ioniaGear?.eclipse,true);
+  assert.equal(save.gold,987);assert.ok(!save.unlockedRegions.includes('shurima_ruins'));assert.equal(save.ioniaGear?.eclipse,false);assert.equal(save.ioniaGearStored?.eclipse,true);
   assert.equal(save.expCurveVersion,2);
   writeSaveData(save);
   const again=loadSaveData()!;assert.equal(again.level,save.level);assert.equal(again.exp,save.exp);

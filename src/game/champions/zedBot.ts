@@ -1,3 +1,4 @@
+import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import { BOT_MOVES, HARD_DEV_ZED_BOT_POLICY, type ChampionBotState } from '../championBot';
 import { CRITICAL_DAMAGE_MULTIPLIER, damageDevBotPlayer, getChampionCritChance, spawnBurst, spawnFloatingText } from '../systems/combat';
@@ -121,7 +122,7 @@ function castBasic(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:Ze
   damageDevBotPlayer(ctx,e,raw*(critical?crit():1),'basic',e.name+' (Đánh thường)','normal',critical?'crit':'physical',critical,false,undefined,false,
    passive?{damage:p.maxHp*.06,onResolved:()=>{z.passiveUntil=ctx.time+10;}}:undefined);
  }
- bot.cooldowns.basic=getChampionBasicAttackTime('zed',bot.level,1,bot.devGear?.gear);animate(ctx,e,z,'basic','A');return true;
+ bot.cooldowns.basic=getChampionBasicAttackTime('zed',bot.level,1,bot.devGear?.gear,guinsooAttackSpeed(bot.devGear?.gear,bot.devGear?.guinsoo,ctx.time));animate(ctx,e,z,'basic','A');return true;
 }
 /** Actual Dev Zed bot: observe current target and cooldowns, use real shadow
  * geometry, reposition once per shadow, and retreat only to a safer anchor. */

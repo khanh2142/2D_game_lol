@@ -1,3 +1,4 @@
+import {guinsooAttackSpeed} from '../systems/guinsoo';
 import { karmaHandOrigin, karmaProjectileFlight } from '../systems/karmaProjectileOrigin';
 import {botCrowdControlScale} from '../systems/devBotGear';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
@@ -334,7 +335,7 @@ export function tryBasicAttackAllyChampion(ctx: GameEngineContext, directional =
 
   const stats = computeChampionStats(ctx.save.level, champ, ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
   const attackSpeed = champ === 'irelia' ? ireliaPassiveAttackSpeedMultiplier(state.ireliaPassiveStacks) : champ === 'shen' ? shenQSpeed(state) : 1;
-  p.basicAttackCooldown = getChampionBasicAttackTime(champ,ctx.save.level,attackSpeed,ctx.save.ioniaGear);
+  p.basicAttackCooldown = getChampionBasicAttackTime(champ,ctx.save.level,attackSpeed,ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time));
   const effectiveSpeed=getChampionBasicAttackTime(champ,ctx.save.level)/p.basicAttackCooldown;
   const basicDur = Math.min(p.basicAttackCooldown,(champ === 'karma' ? 0.5 : 0.3) / effectiveSpeed);
   p.attackAnimTimer = basicDur;

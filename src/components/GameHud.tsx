@@ -180,7 +180,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 </div>
               )}
                 {!!activeBoss.devGear?.length && <div data-dev-bot-gear="" data-status-items="enemy" aria-label="Trang bị kẻ địch" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(activeBoss.devGear.length)}`}>
-                  {activeBoss.devGear.map((id,i)=>id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
+                  {activeBoss.devGear.map((id,i)=>id==='guinsoo'?<GuinsooStatus key={id+i} stacks={activeBoss.guinsoo?.stacks??0} fullHits={activeBoss.guinsoo?.fullHits??0}/>:id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
                 </div>}
               </div>
             </div>
@@ -324,6 +324,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             </div>
             {playerGear.length > 0 && <div data-status-items="player" aria-label="Trang bị đang mang" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(playerGear.length)}`}>
               {playerGear.map((id,i)=>{
+                if (id==='guinsoo') return <GuinsooStatus key={id} stacks={hud.guinsoo?.stacks??0} fullHits={hud.guinsoo?.fullHits??0}/>;
                 if (id==='krakenSlayer') return <KrakenStatus key={id} hits={hud.krakenHits??0}/>;
                 if (id==='mejai') return <MejaiStatus key={id} stacks={hud.mejaiStacks}/>;
                 if (id==='darkSeal') return <DarkSealStatus key={id} stacks={hud.darkSealStacks}/>;
@@ -821,6 +822,14 @@ function GearStatusIcon({id}:{id:IoniaGear}) {
   return <img data-equipped-status-item={id} title={IONIA_GEAR[id].title} alt={IONIA_GEAR[id].title} src={IONIA_GEAR[id].icon} data-item-rarity={itemRarity(id)} className={`size-6 border object-contain ${itemBorderClass(id)}`}/>;
 }
 
+function GuinsooStatus({stacks,fullHits}:{stacks:number;fullHits:number}) {
+  return <StatusTooltip label="Cuồng Đao Guinsoo" detail={`Thịnh Nộ: ${stacks}/4 cộng dồn (+${stacks*8}% tốc đánh); ${fullHits}/3 đòn sau khi đủ cộng dồn.`}>
+    <span data-guinsoo-status="" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('guinsoo')}`}>
+      <img src={IONIA_GEAR.guinsoo.icon} alt="" className="h-full w-full object-cover"/>
+      <span className="absolute bottom-0 right-0 bg-slate-950/90 px-0.5 text-[8px] font-bold text-amber-200">{stacks}/4</span>
+    </span>
+  </StatusTooltip>;
+}
 function KrakenStatus({hits}:{hits:number}) {
   return <StatusTooltip label="Móc Diệt Thủy Quái" detail={`Bắn Hạ: ${hits}/3 đòn thường đã trúng.`}>
     <span data-kraken-status="" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('krakenSlayer')}`}>

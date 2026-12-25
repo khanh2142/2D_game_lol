@@ -470,6 +470,7 @@ export interface HudSnapshot {
   eclipseCooldown?:number;
   slingshotCooldown?:number;
   krakenHits?:number;
+  guinsoo?:import('./systems/guinsoo').GuinsooState;
   twilightRemaining?:number;
   twilightNext?:'dark'|'light';
   firstPotionGranted: boolean;
@@ -539,6 +540,7 @@ export interface HudSnapshot {
     eclipseCooldown?:number;
   slingshotCooldown?:number;
   krakenHits?:number;
+  guinsoo?:import('./systems/guinsoo').GuinsooState;
   twilightRemaining?:number;
   twilightNext?:'dark'|'light';
     yoneExecuteReady: boolean;

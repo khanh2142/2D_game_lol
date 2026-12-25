@@ -146,11 +146,11 @@ test('Dev opponent groups are compact, each supplied avatar resolves to an exist
 
 test('Dev starts with every item in the bag unequipped and reset refills only missing stock',()=>withEngine((eng,s)=>{
  assert.equal(equippedGearCount(s.save.ioniaGear),0);
- for(const id of IONIA_GEAR_IDS){assert.equal(gearCount(s.save.ioniaGearStored,id),isStackableGear(id)?6:1);assert.equal(gearCount(s.save.ioniaGear,id),0);}
+ for(const id of IONIA_GEAR_IDS){assert.equal(gearCount(s.save.ioniaGearStored,id),id==='eclipse'?0:isStackableGear(id)?6:1);assert.equal(gearCount(s.save.ioniaGear,id),0);}
  s.enemies=[];s.dev.enemyAiActive=false;
- assert.equal(eng.actOnBag('eclipse','equip').ok,true);assert.equal(eng.actOnBag('longSword','equip').ok,true);
+ assert.equal(eng.actOnBag('eclipse','equip').ok,false);assert.equal(eng.actOnBag('longSword','equip').ok,true);
  s.save.ioniaGearStored.longSword=0;s.save.ioniaGearStored.mejai=false;
- eng.resetDevPlayerState();assert.equal(equippedGearCount(s.save.ioniaGear),2);assert.equal(s.save.ioniaGear.eclipse,true);assert.equal(s.save.ioniaGearStored.eclipse,false);
+ eng.resetDevPlayerState();assert.equal(equippedGearCount(s.save.ioniaGear),1);assert.notEqual(s.save.ioniaGear.eclipse,true);assert.notEqual(s.save.ioniaGearStored.eclipse,true);
  assert.equal(ownedGearCount(s.save,'longSword'),6);assert.equal(s.save.ioniaGearStored.mejai,true);
  eng.startNewGame();assert.equal(ownedGearCount(s.save,'eclipse'),0);assert.equal(ownedGearCount(s.save,'longSword'),0);
 }));
@@ -163,14 +163,10 @@ test('Irelia Dev medium and high favor Immortal Boots, preserving one footwear s
 });
 
 
-test('portrait enemy Eclipse cooldown uses the same 18px gear slot as idle items',()=>withEngine((eng,s)=>{
- eng.setDevConfig({level:30,botGearPreset:'high'});const e=spawn(eng,s,'irelia');
- const hud=buildHudSnapshot(s);assert.ok(hud.activeBoss!.devGear!.includes('eclipse'));
- const render=()=>renderToStaticMarkup(createElement(GameHud,{hud} as any));
- const idle=render();assert.match(idle,/data-dev-bot-gear=""[\s\S]*?data-equipped-status-item="eclipse"/);
- hud.activeBoss!.eclipseCooldown=1.5;
- const timed=render();assert.match(timed,/data-dev-bot-gear=""[\s\S]*?data-boot-buff="eclipse"[\s\S]*?data-status-countdown=""[^>]*>1,5<\/span>/);
- assert.doesNotMatch(timed,/data-equipped-status-item="eclipse"/);
+test('Inactive Eclipse is absent from Dev high gear and portrait HUD',()=>withEngine((eng,s)=>{
+ eng.setDevConfig({level:30,botGearPreset:'high'});spawn(eng,s,'irelia');
+ const hud=buildHudSnapshot(s);assert.ok(!hud.activeBoss!.devGear!.includes('eclipse'));
+ const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));assert.doesNotMatch(html,/data-equipped-status-item="eclipse"|data-boot-buff="eclipse"/);
  const css=readFileSync('src/index.css','utf8');
  assert.match(css,/@media \(orientation: portrait\) and \(max-width: 767px\) \{[\s\S]*?\[data-dev-bot-gear\] > img,\s*\[data-player-hud-stack\] \[data-dev-bot-gear\] \[data-boot-buff\] \{ width: 18px; height: 18px; \}/);
 }));

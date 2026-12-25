@@ -143,6 +143,7 @@ export interface GameEngineContext {
   eclipse?: import('./eclipse').EclipseState;
   slingshotReadyAt?:number;
   krakenHits?:number;
+  guinsoo?:import('./guinsoo').GuinsooState;
   twilightBow?:import('./twilightBow').TwilightBowState;
   slingshotSlowUntil?:number;
   knightsVowRemaining?: number;

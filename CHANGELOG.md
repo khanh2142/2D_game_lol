@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.4
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Cuồng Đao Guinsoo | Irelia, Lv20, 4.500 vàng (Sách Cũ + Cuốc Chim + Cung Gỗ +1.650 vàng), +30 AD, +30 SMPT, +25% tốc đánh. Thịnh Nộ: đòn thường trúng thêm 30 sát thương phép và +8% tốc đánh trong 3 giây, tối đa 4 cộng dồn; khi đầy, mỗi đòn thứ ba nhân đôi riêng sát thương phép Thịnh Nộ. Một món. |
+| Cân bằng | 🟢 **Buff** | Giáp Lưới | **4 Giáp Lụa → 1 Giáp Lụa + 800 vàng**, tổng **2.400 → 1.400 vàng**, Lv15 +40 giáp. Tổng giá Lời Thề Hiệp Sĩ giữ 6.950 vàng (phí ghép 3.500 vàng). |
+| Cân bằng | 🔴 **Nerf** | Nguyệt Đao | Tạm vô hiệu hóa: ẩn khỏi mua và Luyện tập; không trang bị, không cộng chỉ số hay khiên. Save cũ tự chuyển món đang đeo vào ba lô; giữ tài sản và giá bán. |
+
 ## 25/12/2026 · v0.5.3
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

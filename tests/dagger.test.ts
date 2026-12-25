@@ -1,3 +1,4 @@
+import {guinsooAttackSpeed,guinsooActive} from '../src/game/systems/guinsoo';
 import {crowdControlScale} from '../src/game/systems/bootEffects';
 import {krakenHitDamage} from '../src/game/systems/krakenSlayer';
 import {twilightDefense,twilightPhase} from '../src/game/systems/twilightBow';
@@ -284,4 +285,39 @@ test('Pickaxe costs 1000g at Irelia Lv15, +25 AD, stackable, no recipe',()=>with
  assert.equal(s.save.gold,2000);assert.equal(gearCount(s.save.ioniaGear,'pickaxe'),5);assert.equal(gearCount(s.save.ioniaGearStored,'pickaxe'),1);
  assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,125);assert.equal(shopSellPrice('pickaxe'),333);
  assert.equal(eng.actOnBag('pickaxe','unequip').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,100);
+}));
+
+test('Guinsoo recipe consumes Sách Cũ, Cuốc Chim, Cung Gỗ +1650g; +30AD/+30AP/+25AS unique',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=10000;s.save.ioniaGear={oldBook:1,pickaxe:1};s.save.ioniaGearStored={recurveBow:true};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('guinsoo',s.save)?.gold,1650);assert.equal(eng.buyIoniaGear('guinsoo').ok,true);assert.equal(s.save.gold,8350);
+ assert.equal(gearCount(s.save.ioniaGear,'oldBook'),0);assert.equal(gearCount(s.save.ioniaGear,'pickaxe'),0);assert.equal(gearCount(s.save.ioniaGearStored,'recurveBow'),0);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).magicPower,30);assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,30);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.25);
+ assert.equal(eng.buyIoniaGear('guinsoo').ok,false);assert.equal(getGearCraftPlan('guinsoo',{ioniaGear:{},ioniaGearStored:{}})?.gold,4500);
+}));
+test('Guinsoo player on-hit stack/expiry and 3rd after full doubles Guinsoo only, speed affects HUD and true attack interval',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.ioniaGear={guinsoo:true,witsEnd:true};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.time=10;
+ spawnEnemyFromTemplate(s,-1,'dummy',300,REGIONS.ionia_village.groundY,200,400);const e=s.enemies.at(-1);e.armor=e.magicResist=0;
+ const wits=30+.1*computeChampionStats(20,'yasuo',s.save.ioniaGear).magicPower;
+ const hit=(type:'basic'|'skill',crit=false)=>damageEnemy(s,e,100,crit,false,'test',type,'physical',undefined,false,{allowRandomCrit:false,hitAudio:false});
+ assert.equal(hit('skill'),100);assert.equal(s.guinsoo,undefined);
+ for(let i=1;i<=4;i++){assert.equal(hit('basic'),100+Math.round(30+wits));assert.equal(s.guinsoo.stacks,i);s.time+=.2}
+ close(guinsooAttackSpeed(s.save.ioniaGear,s.guinsoo,s.time),.32);
+ assert.equal(hit('basic'),100+Math.round(30+wits));assert.equal(hit('basic'),100+Math.round(30+wits));assert.equal(hit('basic',true),130+Math.round(60+wits));
+ close(buildHudSnapshot(s).attackSpeed,1/getChampionBasicAttackTime('yasuo',20,1,s.save.ioniaGear,.32));
+ s.enemies=[];s.player.basicAttackCooldown=0;s.player.attackAnimTimer=0;tryBasicAttackYasuo(s);close(s.player.basicAttackCooldown,getChampionBasicAttackTime('yasuo',20,1,s.save.ioniaGear,.32));
+ s.time+=3;assert.equal(guinsooActive(s.save.ioniaGear,s.guinsoo,s.time),undefined);
+ assert.equal(hit('basic'),100+Math.round(30+wits));assert.equal(s.guinsoo.stacks,1);
+ assert.equal(eng.actOnBag('guinsoo','unequip').ok,true);assert.equal(s.guinsoo,undefined);
+}));
+test('Guinsoo bot landed hits stack and third at full doubles only own onhit; blocked hit never increments',()=>withEngine((eng,s)=>{
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.save.ioniaGear={};s.time=10;
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ bot.bot.devGear.gear={guinsoo:true};
+ const hit=()=>{s.player.invulnTimer=0;return damagePlayer(s,100,'basic','bot test','normal','physical',false,false,undefined,false,bot);};
+ const first=hit();assert.equal(bot.bot.devGear.guinsoo.stacks,1);assert.equal(damagePlayer(s,100,'basic','bot test','normal','physical',false,false,undefined,false,bot),null);assert.equal(bot.bot.devGear.guinsoo.stacks,1);
+ for(let i=0;i<5;i++)assert.equal(hit(),first);
+ assert.ok(hit()!>first!);assert.equal(bot.bot.devGear.guinsoo.stacks,4);
+ s.time+=3;assert.equal(hit(),first);assert.equal(bot.bot.devGear.guinsoo.stacks,1);
 }));

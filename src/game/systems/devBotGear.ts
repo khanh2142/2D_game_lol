@@ -33,6 +33,7 @@ export interface DevBotGearState {
  eclipse?:EclipseState;
  slingshotReadyAt?:number;
  krakenHits?:number;
+ guinsoo?:import('./guinsoo').GuinsooState;
  twilightBow?:import('./twilightBow').TwilightBowState;
  knightsVowRemaining?:number;
  knightsVowAttackRemaining?:number;

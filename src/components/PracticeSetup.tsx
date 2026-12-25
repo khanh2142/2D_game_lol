@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { Sword, X } from 'lucide-react';
 import type { ChampionKind } from '../game/types';
 import { CHAMPION_NAMES,CHAMPION_PORTRAITS } from '../game/worldData';
-import { IONIA_GEAR,IONIA_GEAR_IDS,equippedGearIds,gearCount,type IoniaGear } from '../game/systems/ioniaGear';
+import { isIoniaGearActive, IONIA_GEAR,IONIA_GEAR_IDS,equippedGearIds,gearCount,type IoniaGear } from '../game/systems/ioniaGear';
 import { PRACTICE_DEFAULT_CONFIG,PRACTICE_MAX_LEVEL,changePracticeGear,practiceLevel,resolvePracticeConfig,type PracticeConfig,type PracticeSide,type PracticePreset } from '../game/systems/practiceMode';
 
 const champions:ChampionKind[]=['yasuo','yone','karma','shen','irelia','zed'];
 const presets:{id:PracticePreset;label:string}[]=[{id:'none',label:'Không đồ'},{id:'high',label:'Đồ cao'},{id:'custom',label:'Tự chọn'}];
 function GearPicker({side,level,onChange}:{side:PracticeSide;level:number;onChange:(side:PracticeSide)=>void}){
- const items=Object.keys(IONIA_GEAR).filter(id=>IONIA_GEAR[id as IoniaGear].minLevel<=level) as IoniaGear[];
+ const items=Object.keys(IONIA_GEAR).filter(id=>isIoniaGearActive(id as IoniaGear)&&IONIA_GEAR[id as IoniaGear].minLevel<=level) as IoniaGear[];
  const ids=equippedGearIds(side.gear);
  return <>
   <div className="grid grid-cols-3 gap-1" aria-label="Chọn trang bị">

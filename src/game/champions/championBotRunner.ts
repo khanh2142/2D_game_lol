@@ -1,3 +1,4 @@
+import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear,tickBotKnightsVow} from '../systems/devBotGear';
 import { eclipseShield } from '../systems/eclipse';
@@ -363,7 +364,7 @@ export function canSpendYoneEForThreat(ctx:GameEngineContext,e:EnemyEntity,facin
 function startBotMove(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotState, move: BotMoveId): void {
   let spec = BOT_MOVES[bot.champion][move];
   if (!spec) return;
-  if (move === 'basic') spec = { ...spec, cooldown: getChampionBasicAttackTime(bot.champion, bot.level, 1, bot.devGear?.gear) };
+  if (move === 'basic') spec = { ...spec, cooldown: getChampionBasicAttackTime(bot.champion, bot.level, 1, bot.devGear?.gear,guinsooAttackSpeed(bot.devGear?.gear,bot.devGear?.guinsoo,ctx.time)) };
   if (move === 'q1' || move === 'q2' || move === 'q3' || isBotEQ(move)) {
     const qSpeedScale = getChampionAttackSpeedScale(bot.champion, bot.level);
     spec = {

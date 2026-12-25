@@ -91,12 +91,12 @@ test('mixed basic pays one combined shield and Irelia guard budget, never crits 
  assert.equal(i.finalDamage,23);assert.equal(i.shieldAbsorbed,15);
 });
 
-test('Zed mixed basic restores omnivamp from one combined damage event and triggers Eclipse once',()=>fixture('zed','yasuo_bot',(s,e)=>{
+test('Zed mixed basic restores omnivamp from one combined damage event and inactive Eclipse does not proc',()=>fixture('zed','yasuo_bot',(s,e)=>{
  s.save.ioniaGear={doranBlade:true,eclipse:true};const p=s.player;
  const atk=computeChampionStats(30,'zed',s.save.ioniaGear).attack;
  const expected=damageAfterResistance(Math.round(atk*.72),100)+60;
  tryBasicAttackZed(s);
  assert.ok(Math.abs(p.hp-(400+expected*.025))<1e-8);
- assert.equal(s.eclipse.shield,60);assert.equal(s.eclipse.readyAt,s.time+7);
+ assert.equal(s.eclipse,undefined);
  assert.equal(s.dev.damageLogs.length,1);
 }));

@@ -78,7 +78,7 @@ test('old Lv100 save retains champion, gold, equipment, flags, quest state, back
   writeSaveData(old);const raw=data.get('yasuo_runeterra_save_v1');const migrated=loadSaveData()!;
   assert.equal(data.get('yasuo_runeterra_save_v1_pre_world_route_v1'),raw);
   assert.equal(migrated.worldRouteVersion,1);assert.equal(migrated.legacyRouteAccess,true);
-  assert.equal(migrated.level,100);assert.equal(migrated.exp,123);assert.equal(migrated.gold,9999);assert.equal(migrated.campaignChampion,'irelia');assert.equal(migrated.hpPotions,37);assert.equal(migrated.hpPotionHealPercent,19);assert.equal(migrated.ioniaGear?.eclipse,true);
+  assert.equal(migrated.level,100);assert.equal(migrated.exp,123);assert.equal(migrated.gold,9999);assert.equal(migrated.campaignChampion,'irelia');assert.equal(migrated.hpPotions,37);assert.equal(migrated.hpPotionHealPercent,19);assert.equal(migrated.ioniaGear?.eclipse,false);assert.equal(migrated.ioniaGearStored?.eclipse,true);
   assert.deepEqual(migrated.unlockedRegions,REGION_ORDER.filter(id=>REGION_MIN_LEVEL[id]<=100));
   assert.ok(migrated.visitedRegions?.includes('ixtal_ixaocan'));assert.ok(!migrated.visitedRegions?.includes('zaun_sump'));assert.equal(migrated.currentRegion,'ionia_village');
   for(const boss of old.bossesDefeated)assert.ok(migrated.bossesDefeated.includes(boss));
