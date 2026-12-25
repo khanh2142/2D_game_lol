@@ -1,4 +1,5 @@
 import { applyTowerOnHitAugments, applyTowerOnKillAugments, towerDamageTakenAdjust } from './hextechTower';
+import { addBossStagger } from './bossPhases';
 import {armAdaptiveShell,playerBonusDefense} from './adaptiveShell';
 import {armDespair,tickDespair,despairDamage,despairHeal,isDespairChampion} from './unendingDespair';
 import {armImmolate,tickImmolate,immolateDamage,inImmolateRange} from './immolate';
@@ -418,6 +419,7 @@ export function spawnDamageText(
 
 export function knockupEnemy(ctx: GameEngineContext, e: EnemyEntity, duration=Q3_STUN_DURATION): void {
   if (e.dead || e.suspendedTimer > 0 || isYoneBotUntargetable(e)) return;
+  if (e.bossPhase) addBossStagger(ctx, e, 28);
 
   e.knockedUpAt = ctx.time;
   e.airborneTimer = Math.max(e.airborneTimer, duration);
@@ -474,6 +476,8 @@ export function damageEnemy(
   // Reject invalid damage rather than contaminating stats, health, or damage text.
   if (!Number.isFinite(rawDamage) || isYoneBotUntargetable(e) || (e.bot?.champion==='zed'&&(e.bot.zed?.invulnerableUntil??0)>ctx.time)) return 0;
   if (shadowSceneLocked(ctx)) return 0;
+  if (e.bossPhase && e.bossPhase.transitionTimer > 0) return 0;
+  if (e.bossPhase && e.bossPhase.staggeredTimer > 0) rawDamage *= 1.3;
   let bonusPhysicalDamage=hitType==='basic'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(ctx.save.ioniaGear):0;
   revealIxtalBrush(ctx);
   if (e.bridgeSkirmish && (!ctx.bridgeAssist?.opened || bridgeCinematicLocked(ctx.bridgeAssist))) return 0;
@@ -636,6 +640,9 @@ export function damageEnemy(
   if(!aura)botHelmetHit(e,ctx.time,dmg);
   if (ctx.hextechTower && !reflected && !aura && dmg > 0 && (hitType === 'basic' || hitType === 'skill')) {
     applyTowerOnHitAugments(ctx, e, hitType, Boolean(result.isCrit), dmg);
+  }
+  if (e.bossPhase && !reflected && !aura && dmg > 0) {
+    addBossStagger(ctx, e, heavyImpact || Boolean(result.isCrit) ? 18 : 6);
   }
   if (heavyImpact) {
     ctx.hitstopTimer = Math.max(ctx.hitstopTimer, 0.042);

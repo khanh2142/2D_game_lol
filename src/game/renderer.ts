@@ -550,5 +550,89 @@ export function renderGameWorld(
     drawSkillChannelBadge(ctx, enemy, status, offset, channelIcon);
   }
 
+  // Draw boss Phase 2 telegraphs, Qiyana element aura, Aurelion Sol orbiting stars & stagger glow.
+  for (const enemy of world.enemies) {
+    const bp = enemy.bossPhase;
+    if (!bp || enemy.dead || enemy.hp <= 0) continue;
+    const ecx = enemy.x + enemy.w / 2;
+    const ecy = enemy.y + enemy.h / 2;
+
+    if (bp.staggeredTimer > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([7, 5]);
+      ctx.strokeRect(enemy.x - 5, enemy.y - 5, enemy.w + 10, enemy.h + 10);
+      ctx.restore();
+    } else if (bp.phase === 2) {
+      ctx.save();
+      const auraColor =
+        bp.kind === 'boss_ixtal_axiarch'
+          ? bp.qiyanaElement === 'ice'
+            ? 'rgba(56,189,248,0.5)'
+            : bp.qiyanaElement === 'earth'
+            ? 'rgba(245,158,11,0.5)'
+            : 'rgba(52,211,153,0.5)'
+          : bp.kind === 'boss_darius'
+          ? 'rgba(239,68,68,0.45)'
+          : 'rgba(251,191,36,0.45)';
+      ctx.strokeStyle = auraColor;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(ecx, ecy, enemy.w * 0.62, enemy.h * 0.56, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (bp.kind === 'boss_targon_guardian' && bp.phase === 2) {
+      for (let s = 0; s < 3; s++) {
+        const ang = bp.orbitAngle + (s * Math.PI * 2) / 3;
+        const sx = ecx + Math.cos(ang) * 76;
+        const sy = ecy + Math.sin(ang) * 28;
+        ctx.save();
+        ctx.fillStyle = '#fde68a';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (const tg of bp.telegraphs) {
+      const pct = Math.max(0, Math.min(1, tg.elapsed / Math.max(0.01, tg.duration)));
+      ctx.save();
+      ctx.fillStyle = tg.color;
+      ctx.globalAlpha = 0.16 + pct * 0.28;
+      if (tg.kind === 'meteor') {
+        ctx.beginPath();
+        ctx.ellipse(tg.x + tg.w / 2, tg.y + tg.h - 10, tg.w / 2, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = tg.color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        // Descending meteor indicator
+        const my = tg.y - 160 * (1 - pct);
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(tg.x + tg.w / 2, my, 18, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(tg.x, tg.y, tg.w, tg.h);
+        ctx.globalAlpha = 0.88;
+        ctx.strokeStyle = tg.color;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(tg.x, tg.y, tg.w, tg.h);
+        // Progress bar inside telegraph
+        ctx.fillStyle = tg.color;
+        ctx.globalAlpha = 0.45;
+        ctx.fillRect(tg.x, tg.y + tg.h - 6, tg.w * pct, 6);
+      }
+      ctx.restore();
+    }
+  }
+
   ctx.restore();
 }
