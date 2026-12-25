@@ -220,6 +220,26 @@ export const GameHud: React.FC<GameHudProps> = ({
 
   return (
     <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
+      {hud.hextechTower && (
+        <div
+          data-tower-strip
+          className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[calc(max(0.5rem,env(safe-area-inset-top))+3.35rem)] z-20 flex items-center gap-1 whitespace-nowrap rounded-lg border border-cyan-300/45 bg-[#07111f]/90 px-2 py-0.5 text-[9px] font-semibold text-cyan-100 backdrop-blur-sm sm:left-1/2 sm:right-auto sm:top-20 sm:-translate-x-1/2 sm:gap-2 sm:px-3 sm:py-1 sm:text-[11px]"
+        >
+          <span className="font-mono font-bold text-amber-200">Tầng {hud.hextechTower.floor}/{hud.hextechTower.maxFloors}</span>
+          <span className="text-slate-500">·</span>
+          <span>Đợt {hud.hextechTower.wave}/{hud.hextechTower.totalWaves}</span>
+          <span className="text-slate-500">·</span>
+          <span className="text-rose-200">Còn {hud.hextechTower.enemiesRemaining}</span>
+          <span className="text-slate-500">·</span>
+          <span className="font-mono text-amber-300">{hud.hextechTower.gold}v</span>
+          {hud.hextechTower.augments.length > 0 && (
+            <>
+              <span className="hidden text-slate-500 sm:inline">·</span>
+              <span className="hidden text-cyan-200 sm:inline">{hud.hextechTower.augments.length} lõi</span>
+            </>
+          )}
+        </div>
+      )}
       {/* Top Row: Player Stats | Boss | Action Icons and Quests (independently anchored so tall quests never push bottom controls off-screen) */}
       <div className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] z-20 flex flex-col gap-2">
         <div data-top-hud-row className="flex items-start justify-between gap-2 sm:gap-3">

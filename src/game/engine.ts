@@ -1,3 +1,16 @@
+import {
+  applyTowerOnDashOrJump,
+  applyTowerOnSkillCast,
+  buyTowerShopItem,
+  clearTowerState,
+  continueTowerAfterShop,
+  pickTowerAugment,
+  rerollTowerAugments,
+  startHextechTower as startHextechTowerRun,
+  tickHextechTower,
+} from './systems/hextechTower';
+import type { HextechAugmentId } from './systems/hextechTowerTypes';
+import type { ChampionKind } from './types';
 import {tickBaseHealthRegen} from './systems/healthRegen';
 import {healingScale} from './systems/grievousWounds';
 import {tickBilgewaterSurges} from './campaign/bilgewaterHazards';
@@ -597,6 +610,7 @@ export class YasuoGameEngine {
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
+      clearTowerState(this.state);
       this.state.dev.practice=undefined;
       this.state.dev.practiceEnding=undefined;
       this.state.dev.isDevMode = false;
@@ -620,6 +634,7 @@ export class YasuoGameEngine {
   public startOrContinueGame(): void {
     soundFX.playUiClick();
     if (this.state.dev.isDevMode) {
+      clearTowerState(this.state);
       switchDevChampion(this.state, 'yasuo');
       this.state.dev.practice=undefined;
       this.state.dev.practiceEnding=undefined;
@@ -647,6 +662,7 @@ export class YasuoGameEngine {
 
   public startNewGame(): void {
     soundFX.playUiClick();
+    clearTowerState(this.state);
     switchDevChampion(this.state, 'yasuo');
     this.state.dev.practice=undefined;
     this.state.dev.practiceEnding=undefined;
@@ -857,6 +873,23 @@ export class YasuoGameEngine {
     this.emitHud();
   }
 
+  public startHextechTower(champion: ChampionKind): void {
+    this.stashCurrentRespawns();
+    startHextechTowerRun(this.state, champion);
+  }
+  public pickTowerAugment(id: HextechAugmentId): boolean {
+    return pickTowerAugment(this.state, id);
+  }
+  public rerollTowerAugments(): boolean {
+    return rerollTowerAugments(this.state);
+  }
+  public buyTowerShopItem(gearId: IoniaGear): boolean {
+    return buyTowerShopItem(this.state, gearId);
+  }
+  public continueTowerAfterShop(): void {
+    continueTowerAfterShop(this.state);
+  }
+
   public setMeleeTargetingEnabled(enabled: boolean): void {
     this.state.meleeTargetingEnabled = enabled;
     if (!enabled && this.state.getChampion() !== 'karma') {
@@ -892,17 +925,26 @@ export class YasuoGameEngine {
     }
     if (champ === 'yone' && (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) {
       tryCastYoneSkill(this.state, skill);
+      applyTowerOnSkillCast(this.state, skill);
+      if (skill === 'E') applyTowerOnDashOrJump(this.state);
       return;
     }
-    if (champ === 'zed' && (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) { castZedSkill(this.state, skill); return; }
+    if (champ === 'zed' && (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) {
+      castZedSkill(this.state, skill);
+      applyTowerOnSkillCast(this.state, skill);
+      if (skill === 'W' || skill === 'R') applyTowerOnDashOrJump(this.state);
+      return;
+    }
     if (isPlayableIonianAlly(champ) && (skill === 'Q' || skill === 'W' || skill === 'E' || skill === 'R')) {
       tryCastAllyChampionSkill(this.state, skill, holdIreliaW);
+      applyTowerOnSkillCast(this.state, skill);
+      if (skill === 'Q' && champ === 'irelia') applyTowerOnDashOrJump(this.state);
       return;
     }
-    if (skill === 'Q') tryCastQ(this.state);
-    else if (skill === 'W') tryCastW(this.state);
-    else if (skill === 'E') tryCastE(this.state);
-    else if (skill === 'R') tryCastR(this.state);
+    if (skill === 'Q') { tryCastQ(this.state); applyTowerOnSkillCast(this.state, 'Q'); }
+    else if (skill === 'W') { tryCastW(this.state); applyTowerOnSkillCast(this.state, 'W'); }
+    else if (skill === 'E') { tryCastE(this.state); applyTowerOnSkillCast(this.state, 'E'); applyTowerOnDashOrJump(this.state); }
+    else if (skill === 'R') { tryCastR(this.state); applyTowerOnSkillCast(this.state, 'R'); applyTowerOnDashOrJump(this.state); }
     else if (skill === 'HP') useHpPotion(this.state);
     else if (skill === 'MP') useManaPotion(this.state);
     else if (skill === 'INTERACT') tryInteract(this.state);
@@ -1040,6 +1082,7 @@ export class YasuoGameEngine {
       return;
     }
     if(tickShadowEncounter(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();return;}
+    if(tickHextechTower(this.state,dt)){this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();this.emitHud();return;}
     if(tickAdaptiveShell(p,this.state.save.ioniaGear,dt,this.state.time))this.state.hudVitalDirty=true;
     tickPlayerVowDebt(this.state,dt);
     tickPlayerImmolate(this.state,dt);

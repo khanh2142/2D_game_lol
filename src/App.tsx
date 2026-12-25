@@ -17,7 +17,10 @@ import { loadSaveData } from './game/save';
 import { DevUnitKind, GameScreenState, HudSnapshot, NpcId, PlayerSaveData, RegionId } from './game/types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, SWEEPING_BLADE } from './game/worldData';
 
+import type { ChampionKind } from './game/types';
 const PracticeSetup=lazy(()=>import('./components/PracticeSetup').then(mod=>({default:mod.PracticeSetup})));
+const HextechTowerSetup = lazy(() => import('./components/HextechTowerModal').then((mod) => ({ default: mod.HextechTowerSetup })));
+const HextechTowerOverlay = lazy(() => import('./components/HextechTowerModal').then((mod) => ({ default: mod.HextechTowerOverlay })));
 const DevPanel = lazy(() => import('./components/DevPanel').then(mod => ({default: mod.DevPanel})));
 const GameModals = lazy(() => import('./components/GameModals').then(mod => ({default: mod.GameModals})));
 
@@ -111,6 +114,8 @@ export default function App() {
   const [inspectedOpponent,setInspectedOpponent]=useState<number|null>(null);
   const [practiceSetupOpen,setPracticeSetupOpen]=useState(false);
   const closePracticeSetup=useCallback(()=>setPracticeSetupOpen(false),[]);
+  const [towerSetupOpen, setTowerSetupOpen] = useState(false);
+  const closeTowerSetup = useCallback(() => setTowerSetupOpen(false), []);
   const introOpen = useRef(false);
   const advanceNpc = useRef<(() => void) | null>(null);
   const [introAnchor, setIntroAnchor] = useState<{ id: NpcId; name: string; line: string; mode: NpcDialogueMode } | null>(null);
@@ -336,8 +341,52 @@ export default function App() {
   const handleStartDevMode = useCallback(() => beginEntry('dev'), [beginEntry]);
   const handleStartPractice=useCallback((config:PracticeConfig)=>beginEntry('practice',config),[beginEntry]);
 
+  const handleStartTower = useCallback((champion: ChampionKind) => {
+    if (entryRequest.current) return;
+    setEntryError(false);
+    soundFX.unlockFromUserGesture();
+    const controller = new AbortController();
+    entryRequest.current = controller;
+    setActiveModal(null);
+    setTowerSetupOpen(false);
+    setPracticeSetupOpen(false);
+    const jobs = [
+      async (signal: AbortSignal) => {
+        const { getEntryVisuals } = await import('./game/systems/entryAssets');
+        if (signal.aborted) return;
+        await Promise.allSettled(getEntryVisuals('ionia_village', true).map((job) => Promise.resolve().then(() => job(signal))));
+      },
+      async () => {
+        if (champion === 'yasuo' || champion === 'yone') await soundFX.prepareChampionAudio(champion);
+        else soundFX.preloadChampionGameAudio(champion);
+      },
+    ];
+    if (!gameplayUiRef.current) jobs.unshift(async (signal) => {
+      const [{ GameHud }, { NpcDialogue }] = await Promise.all([
+        import('./components/GameHud'),
+        import('./components/NpcDialogue'),
+      ]);
+      if (!signal.aborted) gameplayUiRef.current = { GameHud, NpcDialogue };
+    });
+    let Engine: typeof YasuoGameEngine | undefined;
+    if (!engineRef.current) jobs.unshift(async (signal) => {
+      const module = await import('./game/engine');
+      if (!signal.aborted) Engine = module.YasuoGameEngine;
+    });
+    void prepareEntryAssets(jobs, (progress) => setLoadingEntry({ ...progress, mode: 'practice' }), 5500, controller.signal)
+      .finally(() => {
+        if (controller.signal.aborted || entryRequest.current !== controller) return;
+        entryRequest.current = null;
+        setLoadingEntry(null);
+        if (!gameplayUiRef.current) { setEntryError(true); return; }
+        const engine = engineRef.current ?? (Engine ? createEngine(Engine) : null);
+        if (!engine) { setEntryError(true); return; }
+        engine.startHextechTower(champion);
+      });
+  }, [createEngine]);
+
   useEffect(() => {
-    if (gameState !== 'TITLE_MENU' || activeModal !== null || loadingEntry || practiceSetupOpen) return;
+    if (gameState !== 'TITLE_MENU' || activeModal !== null || loadingEntry || practiceSetupOpen || towerSetupOpen) return;
     const onTitleKey = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       const interactive = Boolean(target?.closest(
@@ -349,7 +398,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onTitleKey);
     return () => window.removeEventListener('keydown', onTitleKey);
-  }, [gameState, activeModal, loadingEntry, handleStartContinue,practiceSetupOpen]);
+  }, [gameState, activeModal, loadingEntry, handleStartContinue, practiceSetupOpen, towerSetupOpen]);
 
   const handlePause = useCallback(() => {
     setActiveModal(null);
@@ -426,11 +475,30 @@ export default function App() {
             onNewGame={handleNewGame}
             onStartDevMode={handleStartDevMode}
             onOpenPractice={()=>setPracticeSetupOpen(true)}
+            onOpenTower={()=>setTowerSetupOpen(true)}
           />
         </div>
       )}
 
       {!loadingEntry&&gameState==='TITLE_MENU'&&practiceSetupOpen&&<Suspense fallback={null}><PracticeSetup onStart={handleStartPractice} onClose={closePracticeSetup}/></Suspense>}
+      {!loadingEntry && gameState === 'TITLE_MENU' && towerSetupOpen && (
+        <Suspense fallback={null}>
+          <HextechTowerSetup onStart={handleStartTower} onClose={closeTowerSetup} />
+        </Suspense>
+      )}
+      {!loadingEntry && gameState === 'PLAYING' && hud.hextechTower && (
+        <Suspense fallback={null}>
+          <HextechTowerOverlay
+            tower={hud.hextechTower}
+            onPickAugment={(id) => engineRef.current?.pickTowerAugment(id)}
+            onReroll={() => engineRef.current?.rerollTowerAugments()}
+            onBuyItem={(gearId) => engineRef.current?.buyTowerShopItem(gearId)}
+            onContinueShop={() => engineRef.current?.continueTowerAfterShop()}
+            onRestart={() => engineRef.current?.startHextechTower(hud.hextechTower!.champion)}
+            onExit={handleReturnTitle}
+          />
+        </Suspense>
+      )}
 
       {!loadingEntry && gameState !== 'TITLE_MENU' && GameHud && (
         <GameHud
@@ -448,7 +516,7 @@ export default function App() {
         />
       )}
 
-      {!loadingEntry && gameState === 'PLAYING' && hud.isDevMode && !hud.isPracticeMode && (
+      {!loadingEntry && gameState === 'PLAYING' && hud.isDevMode && !hud.isPracticeMode && !hud.hextechTower && (
         <Suspense fallback={null}>
         <DevPanel
           hud={hud}

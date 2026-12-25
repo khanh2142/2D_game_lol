@@ -145,6 +145,7 @@ export interface GameEngineCallbacks {
 }
 
 export interface GameEngineContext {
+  hextechTower?: import('./hextechTowerTypes').HextechTowerState;
   brushRevealUntil?:number;
   time: number;
   bootProc?: {id:'bootsGlutton'|'bootsImmortal';bonus:number;until:number};
