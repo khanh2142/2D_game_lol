@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.5.9
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Tự chọn đồ Luyện tập | Nhóm theo loại trang bị, bậc màu viền hoặc khoảng giá; sắp xếp giá tăng dần trong mỗi nhóm, hiện giá và giữ giới hạn 6 ô. |
+| Cơ chế | 🔵 **Cập nhật** | Giáp Liệt Sĩ | Shen, Lv20, 4.500 vàng (Đai Thanh Thoát + Hồng Ngọc + Giáp Lưới +1.600 vàng), +350 HP, +55 giáp, +4% tốc chạy. Nhịp Độ Đáy Sâu: chạy 600px tích đủ 100, đòn thường trúng tiêu hết gây thêm 40 + 10% giáp cộng thêm sát thương vật lý. Giảm 15% cường độ làm chậm, ví dụ 90% → 76,5%. Một món. |
+
 ## 25/12/2026 · v0.5.8
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

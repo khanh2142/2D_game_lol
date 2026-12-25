@@ -9,7 +9,7 @@ import {crowdControlScale} from '../src/game/systems/bootEffects';
 import {krakenHitDamage} from '../src/game/systems/krakenSlayer';
 import {twilightDefense,twilightPhase} from '../src/game/systems/twilightBow';
 import {botGearDefense} from '../src/game/systems/devBotGear';
-import {spawnEnemyFromTemplate} from '../src/game/systems/enemies';
+import {spawnEnemyFromTemplate,updateEnemies} from '../src/game/systems/enemies';
 import {slingshotHitDamage} from '../src/game/systems/slingshot';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -442,4 +442,39 @@ test('Swift Belt Shen craft Ruby +500g; stacked HP and 4% movement',()=>withEngi
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
  assert.equal(getGearCraftPlan('swiftBelt',s.save)?.gold,500);assert.equal(eng.buyIoniaGear('swiftBelt').ok,true);assert.equal(s.save.gold,4500);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,200);
  assert.equal(eng.buyIoniaGear('swiftBelt').ok,true);assert.equal(s.save.gold,3500);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,400);close(getChampionMoveSpeed('yasuo',s.save.ioniaGear),getChampionMoveSpeed('yasuo',{})*1.08);
+}));
+
+test('Dead Mans Plate recipe charges actual walk only and applies slow resistance',()=>withEngine((eng,s)=>{
+ s.save.level=20;s.save.gold=5000;s.save.ioniaGear={swiftBelt:1,rubyCrystal:1};s.save.ioniaGearStored={chainVest:1};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(getGearCraftPlan('deadMansPlate',s.save)?.gold,1600);assert.equal(eng.buyIoniaGear('deadMansPlate').ok,true);assert.equal(s.save.gold,3400);assert.equal(eng.buyIoniaGear('deadMansPlate').ok,false);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,350);assert.equal(ioniaGearBonus(s.save.ioniaGear).armor,55);
+ close(getChampionMoveSpeed('yasuo',s.save.ioniaGear),getChampionMoveSpeed('yasuo',{})*1.04);
+ const p=s.player;s.shenQSlowUntil=s.time+1;eng.setTouchKey('ArrowRight',true);const x=p.x;eng.update(1/60);
+ close(p.vx,getChampionMoveSpeed('yasuo',s.save.ioniaGear)*.235);close(p.deadMansCharge,(p.x-x)/6);
+ eng.setTouchKey('ArrowRight',false);const before=p.deadMansCharge;eng.update(1/60);close(p.deadMansCharge,before);
+ p.dashingTimer=.2;p.dashVx=500;eng.setTouchKey('ArrowRight',true);eng.update(1/60);close(p.deadMansCharge,before);eng.setTouchKey('ArrowRight',false);
+ eng.actOnBag('deadMansPlate','unequip');assert.equal(p.deadMansCharge,0);
+}));
+test('Dead Mans Plate player and bot consume only successful basic hit; HUD reports charge',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={deadMansPlate:true};s.player.deadMansCharge=100;bot.bot.devGear.gear={deadMansPlate:true};bot.deadMansCharge=100;bot.bot.shield=0;
+ assert.equal(buildHudSnapshot(s).deadMansCharge,100);
+ damageEnemy(s,bot,50,false,false,'test','skill','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.deadMansCharge,100);
+ const hp=bot.hp;const hit=damageEnemy(s,bot,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(bot.hp,hp-hit);assert.equal(s.player.deadMansCharge,0);
+ const ordinary=damageEnemy(s,bot,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.ok(hit>ordinary);
+ s.player.invulnTimer=1;damagePlayer(s,50,'basic','enemy','normal','physical',false,false,undefined,false,bot);assert.equal(bot.deadMansCharge,100);
+ s.player.invulnTimer=0;damagePlayer(s,50,'basic','enemy','normal','physical',false,false,undefined,false,bot);assert.equal(bot.deadMansCharge,0);
+}));
+
+test('Dead Mans Plate bot intentional walk charges, stunned bot cannot charge',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=true;s.dev.godMode=false;bot.bot.devGear.gear={deadMansPlate:true};bot.deadMansCharge=0;
+ const region=REGIONS[s.save.currentRegion],floor=region.platforms.find((p:any)=>!p.oneWay&&p.w>550)!;assert.ok(floor);
+ Object.assign(bot,{x:floor.x+130,y:floor.y-bot.h,onGround:true,vx:0,vy:0});
+ Object.assign(s.player,{x:floor.x+450,y:floor.y-s.player.h,onGround:true,vx:0,vy:0});
+ Object.assign(bot.bot.cooldowns,{q:10,w:10,e:10,r:10,basic:10});bot.bot.action=null;bot.bot.jumpCooldown=10;bot.bot.thinkDelay=0;
+ const start=bot.x;updateEnemies(s,1/60);assert.ok(bot.x>start);close(bot.deadMansCharge,(bot.x-start)/6);
+ const before=bot.deadMansCharge;bot.stunTimer=1;updateEnemies(s,1/60);close(bot.deadMansCharge,before);
 }));

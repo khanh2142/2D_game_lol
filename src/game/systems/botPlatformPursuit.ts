@@ -5,6 +5,7 @@ import type { GameEngineContext } from './context';
 import { GRAVITY } from './physics';
 import { FALLS_ROPE } from './spiritFalls';
 import type { RegionId } from '../types';
+import {reduceSlow} from './deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from '../champions/shenKit';
 import { getIreliaRMoveScale } from './ireliaRVisual';
 import { findSafePlatformRoute, type MeleeJumpPlan } from './meleeTargeting';
@@ -104,8 +105,8 @@ export function updateBotPlatformPursuit(ctx: GameEngineContext, e: EnemyEntity,
   const region=REGIONS[ctx.save.currentRegion];
   const x=e.x+e.w/2,foot=e.y+e.h;
   const speed=botMoveSpeed(e);
-  const scale=Math.min((e.slingshotSlowUntil??0)>ctx.time?.1:1,getIreliaRMoveScale(ctx.slashArcs,e,x,foot,false),
-    (e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1);
+  const scale=reduceSlow(Math.min((e.slingshotSlowUntil??0)>ctx.time?.1:1,getIreliaRMoveScale(ctx.slashArcs,e,x,foot,false),
+    (e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1),e.bot?.devGear?.gear);
   const steer=(goalX:number)=>{
     const offset=goalX-x;
     e.vx=clamp(offset/Math.max(dt*scale,1e-6),-speed,speed);

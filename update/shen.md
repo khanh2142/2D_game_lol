@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Giáp Liệt Sĩ** | Lv20, 4.500 vàng, +350 HP/+55 giáp/+4% tốc chạy; tích 100 điểm trên 600px đi/chạy, đòn thường kế tiếp thêm 40 + 10% giáp cộng thêm; giảm 15% cường độ làm chậm. |
 | 25/12/2026 | Bản vá | 🔵 **Làm lại** | **Lời Thề Hiệp Sĩ và Đai Thanh Thoát** | Lời Thề Lv20, 5.000 vàng, +200 HP/+40 giáp/+10 AH/+100% hồi HP cơ bản; hoãn 30% sát thương HP thành 3 tick chuẩn. Đai Lv15, 1.000 vàng, +200 HP/+4% tốc chạy, nhiều món. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Ngọc Lục Bảo** | Lv10, 500 vàng, +100% hồi HP cơ bản mỗi món (+1 HP/s). Hồi cơ bản người chơi/bot tướng thường 1 HP/s, không tăng bình và các nguồn hồi khác. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Hoả Ngọc** | Lv15, ghép Hồng Ngọc + Bụi Lấp Lánh +400 vàng, tổng 1.300 vàng. +200 HP/+10 AH mỗi món. |

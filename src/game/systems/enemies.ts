@@ -4,6 +4,7 @@ import {ixtalBrushHidesFrom,revealIxtalBrush} from '../campaign/ixtalBrush';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss,dariusPullOpportunity } from '../champions/dariusKit';
 import { recordCampaignChampions } from './championTrial';
+import {chargeDeadMansPlate,reduceSlow} from './deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from '../champions/shenKit';
 import { planIreliaQDash, ireliaQInRange } from '../champions/ireliaQ';
 import { canSpendResource, championSkillCost, CHAMPION_RESOURCE, newCombatResource, updateResource } from './combatResource';
@@ -293,7 +294,9 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
 
     const slow = e.bridgeSkirmish && (ctx.bridgeAssist?.slowUntil ?? 0) > ctx.time ? .62 : 1;
     const wallSlow = getIreliaRMoveScale(ctx.slashArcs, e, e.x + e.w / 2, e.y + e.h, false);
-    const nextX=e.x+e.vx*dt*Math.min(slow,wallSlow,(e.slingshotSlowUntil??0)>ctx.time?.1:1,(e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1);
+    const walkX=e.x;
+    const intentionalWalk=!!e.bot&&e.onGround&&!controlledDevDescent&&!stunned&&!shenTaunt&&!e.bot.action&&!e.bot.ionian?.cast&&!e.bot.zed?.animation&&e.bot.q3Recovery<=0;
+    const nextX=e.x+e.vx*dt*reduceSlow(Math.min(slow,wallSlow,(e.slingshotSlowUntil??0)>ctx.time?.1:1,(e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1),e.bot?.devGear?.gear);
     e.x=controlledPlatformRoute||shenTaunt?limitSolidHorizontalTravel(region,e,nextX):nextX;
     e.x = Math.max(20, Math.min(region.width - e.w - 20, e.x));
     if (!stunned && groundedSpan && !controlledPlatformRoute && e.onGround) {
@@ -313,6 +316,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       }
     }
 
+    if(intentionalWalk&&chargeDeadMansPlate(e,e.bot?.devGear?.gear,Math.abs(e.x-walkX)))ctx.hudVitalDirty=true;
     const prevFootY = e.y + e.h;
     e.y += e.vy * dt;
     const newFootY = e.y + e.h;

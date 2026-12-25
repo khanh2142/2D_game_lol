@@ -2,6 +2,7 @@ import { limitSkillTravelX } from './skillTerrain';
 import { FALLS_GROTTO } from './spiritFalls';
 import { bridgeArenaBounds } from './bridgeBossPhases';
 import { BRIDGE_BLAST_AT, getBridgeIntroCenter } from './bridgeEncounter';
+import {reduceSlow} from './deadMansPlate';
 import { getIreliaRMoveScale } from './ireliaRVisual';
 import { selectYasuoAnimFrame } from '../champions/yasuoRenderer';
 import { REGIONS, SWEEPING_BLADE } from '../worldData';
@@ -61,7 +62,7 @@ export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
   const prevX = p.x;
   const poolDrag = region.id==='ionia_spirit_falls' && p.x+p.w/2>=FALLS_GROTTO.left && p.x+p.w/2<=FALLS_GROTTO.right &&
     p.y+p.h>=FALLS_GROTTO.floor-24 ? .78 : 1;
-  const walkScale = dashDt > 0 ? 1 : getIreliaRMoveScale(ctx.slashArcs, p, p.x + p.w / 2, p.y + p.h, true);
+  const walkScale = dashDt > 0 ? 1 : reduceSlow(getIreliaRMoveScale(ctx.slashArcs, p, p.x + p.w / 2, p.y + p.h, true),ctx.save.ioniaGear);
   p.x = Math.max(12, Math.min(region.width - p.w - 12, p.x + p.vx * (dashDt || dt) * walkScale * poolDrag));
 
   if (dashDt > 0 || region.id==='ionia_wind_temple' || region.id==='ionia_spirit_falls' || region.id==='ionia_border_gate' || (!region.resetOnFall&&region.platforms.some(f=>!f.oneWay&&f.y!==region.groundY))) {

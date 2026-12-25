@@ -1179,7 +1179,7 @@ export function getCampaignQuestExperience(q:QuestDef,region:RegionId):number {
 }
 
 export function getGearMoveSpeedMultiplier(gear?:PlayerSaveData['ioniaGear']):number {
-  return 1+Math.min(5,gearCount(gear,'swiftBelt'))*IONIA_GEAR.swiftBelt.moveSpeedPercent+(gearCount(gear,'krakenSlayer')>0?IONIA_GEAR.krakenSlayer.moveSpeedPercent:0)+Math.min(5,gearCount(gear,'songSwords'))*IONIA_GEAR.songSwords.moveSpeedPercent+Math.min(5,gearCount(gear,'tailFeather'))*IONIA_GEAR.tailFeather.moveSpeedPercent;
+  return 1+(gearCount(gear,'deadMansPlate')>0?IONIA_GEAR.deadMansPlate.moveSpeedPercent:0)+Math.min(5,gearCount(gear,'swiftBelt'))*IONIA_GEAR.swiftBelt.moveSpeedPercent+(gearCount(gear,'krakenSlayer')>0?IONIA_GEAR.krakenSlayer.moveSpeedPercent:0)+Math.min(5,gearCount(gear,'songSwords'))*IONIA_GEAR.songSwords.moveSpeedPercent+Math.min(5,gearCount(gear,'tailFeather'))*IONIA_GEAR.tailFeather.moveSpeedPercent;
 }
 export function getChampionMoveSpeed(champion: ChampionKind, gear?: PlayerSaveData['ioniaGear']): number {
   return (getBaseChampionMoveSpeed(champion) + getEquippedMoveSpeedBonus(gear))*getGearMoveSpeedMultiplier(gear);

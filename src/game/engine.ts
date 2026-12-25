@@ -29,6 +29,7 @@ import { getEngagedForestYone } from './systems/yoneForestEncounter';
 import type { BagAction,BagItemId } from './systems/bagItems';
 import { bridgeCinematicLocked, clampBridgeCombatant } from './systems/bridgeBossPhases';
 import { DARIUS } from './champions/dariusKit';
+import {chargeDeadMansPlate,reduceSlow} from './systems/deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from './champions/shenKit';
 import { CHAMPION_RESOURCE, newCombatResource, updateResource } from './systems/combatResource';
 import { playerSkillChannel } from './systems/skillChannel';
@@ -590,7 +591,7 @@ export class YasuoGameEngine {
   public setGameState(state: GameScreenState): void {
     if(state==='PAUSED'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
-    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
+    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
@@ -743,7 +744,7 @@ export class YasuoGameEngine {
     if(champion!=='shen'||restoreFull||p.cdR<=0)p.maxCdR=cds.R;
     if (restoreFull) {
       this.trialResourceFractions={};
-      this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.slingshotSlowUntil=undefined;
+      this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.slingshotSlowUntil=undefined;
       this.state.scytheProc=undefined;
       this.state.bootProc=undefined;
       p.hp = p.maxHp;
@@ -1082,10 +1083,13 @@ export class YasuoGameEngine {
     const beforeWalkX = p.x;
     const flowSpeed = p.dashingTimer>0 ? Math.abs(p.dashVx) : getChampionMoveSpeed('yasuo',this.state.save.ioniaGear);
     const approachSpeed = this.windBridge && !wasGrounded ? Math.max(0, p.vy) : 0;
-    if ((this.state.shenQSlowUntil ?? 0) > this.state.time && p.dashingTimer <= 0) p.vx *= SHEN_Q_SLOW_MOVE_SCALE;
-    if ((this.state.slingshotSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=.1;
-    if ((this.state.dariusSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=DARIUS.w.slowScale;
-    applyZaunConveyor(this.state);applyIslesMist(this.state);applyFreljordWind(this.state);
+    if ((this.state.shenQSlowUntil ?? 0) > this.state.time && p.dashingTimer <= 0) p.vx *= reduceSlow(SHEN_Q_SLOW_MOVE_SCALE,this.state.save.ioniaGear);
+    if ((this.state.slingshotSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=reduceSlow(.1,this.state.save.ioniaGear);
+    if ((this.state.dariusSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=reduceSlow(DARIUS.w.slowScale,this.state.save.ioniaGear);
+    const intentionalWalk=wasGrounded&&p.dashingTimer<=0&&p.ultTimer<=0&&!this.state.yone.action&&!this.state.allyChampion.shenR&&!this.state.fallsClimb&&!this.state.shenTaunt&&!this.state.duelStunnedUntilLanding&&this.state.duelKnockup<=0&&(this.state.duelStunTimer??0)<=0&&(this.state.duelRoot??0)<=0&&(this.heldKeys.has('ArrowLeft')!==this.heldKeys.has('ArrowRight')||!!this.meleeAttackOrder);
+    applyIslesMist(this.state);
+    const intentionalVx=intentionalWalk?p.vx:0;
+    applyZaunConveyor(this.state);applyFreljordWind(this.state);
     const climbed=advanceFallsClimb(this.state,dt);
     if (!climbed && !this.state.bridgeAssist?.phaseScene && !this.state.bridgeAssist?.collapse) updatePlayerPhysics(this.state, dt);
     tickZaunVents(this.state,dt);tickBilgewaterSurges(this.state,dt);tickIslesRifts(this.state,dt);tickVoidHazards(this.state,dt);tickFreljordFissures(this.state,dt);
@@ -1181,6 +1185,8 @@ export class YasuoGameEngine {
       this.cancelMeleeOrder();
       for (const point of p.scarfPoints) {point.x=p.x+p.w/2;point.y=p.y+18;}
       this.state.showBanner(retry ? 'Thử lại từ đầu đoạn đường.' : 'Đã đưa nhân vật về vị trí an toàn.');
+    } else if (!climbed && intentionalWalk && Math.sign(p.x-beforeWalkX)===Math.sign(intentionalVx)) {
+      if(chargeDeadMansPlate(p,this.state.save.ioniaGear,Math.min(Math.abs(p.x-beforeWalkX),Math.abs(intentionalVx*dt))))this.state.hudVitalDirty=true;
     }
     updateUltSequence(this.state, dt);
     updateBridgeEncounter(this.state, dt);

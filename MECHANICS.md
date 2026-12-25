@@ -209,3 +209,10 @@ Chạm/click avatar tướng hoặc boss trên HUD để mở bảng chỉ xem g
 
 ### Hồi máu cơ bản
 Người chơi và bot tướng thường sống hồi 1 HP mỗi tick 1 giây khi đang chơi, không hồi cho quái và boss. Ngọc Lục Bảo cộng +100% lượng hồi cơ bản mỗi món (1 viên = 2 HP/s, 2 viên = 3 HP/s, tối đa 5 ô thường); Vết Thương Sâu 40% giảm lượng hồi thực tế. Không tăng bình máu, hút máu, kỹ năng hồi HP hay hồi năng lượng. Hồi HP cơ bản và bình HP/MP sử dụng tick 1 giây theo thời gian mô phỏng đang chơi, không hồi khi tạm dừng hoặc offline. Nhẫn Doran giữ tick 5 giây; hồi ngay từ kỹ năng/hút máu không đổi. Bỏ hồi tự động vùng an toàn cũ 18 HP/s; giữ hồi đầy có chủ đích khi dịch chuyển về làng, hồi sinh hoặc sự kiện.
+
+### Tự chọn đồ Luyện tập
+Nhóm danh sách theo loại (Starter, công kích/tốc đánh, phép/hồi kỹ năng, phòng thủ/sinh lực, giày), bậc viền (thường, vàng, VIP) hoặc khoảng giá. Mỗi nhóm sắp xếp giá gốc tăng dần, hiện giá và viền thật; món tạm khóa hoặc chưa đủ cấp bị ẩn. Không mất vàng khi thử, giữ nguyên điều kiện lắp trang bị.
+
+### Nhịp Độ Đáy Sâu (Giáp Liệt Sĩ)
+- Đi/chạy có chủ đích theo phương ngang trên sàn: 1 điểm/6px, tối đa 100. Không tích từ dash, hồi vị trí, dịch chuyển, bị ép đi, gió hoặc băng chuyền. Người chơi và bot có cùng luật. Đòn thường trúng khi đủ 100 gây thêm 40 + 10% giáp cộng thêm sát thương vật lý không chí mạng trước giáp, tiêu hết tích tụ; kỹ năng hoặc đòn bị chặn không tiêu. Chết/tháo món xóa tích tụ.
+- Giảm cường độ làm chậm 15% (90% chậm thành 76,5% chậm, thời lượng giữ nguyên), áp dụng với từng hệ số làm chậm hiện có; không giảm choáng/hất tung hoặc lực đẩy địa hình.

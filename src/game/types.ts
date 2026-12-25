@@ -212,6 +212,7 @@ export interface AtakhanAction {
 export interface EnemyEntity {
   grievousUntil?:number;
   hpRegenTickTimer?:number;
+  deadMansCharge?:number;
   vowDebt?:import('./systems/knightsVow').VowDamageDebt[];
   /** Transient practice-only death pose timestamp. */
   practiceDefeatedAt?:number;
@@ -474,6 +475,7 @@ export interface HudSnapshot {
   eclipseShield?:number;
   eclipseCooldown?:number;
   slingshotCooldown?:number;
+  deadMansCharge?:number;
   krakenHits?:number;
   guinsoo?:import('./systems/guinsoo').GuinsooState;
   twilightRemaining?:number;
@@ -547,6 +549,7 @@ export interface HudSnapshot {
     eclipseShield?:number;
     eclipseCooldown?:number;
   slingshotCooldown?:number;
+  deadMansCharge?:number;
   krakenHits?:number;
   guinsoo?:import('./systems/guinsoo').GuinsooState;
   twilightRemaining?:number;

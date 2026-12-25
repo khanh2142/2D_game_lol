@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react';
 import { Sword, X } from 'lucide-react';
 import type { ChampionKind } from '../game/types';
 import { CHAMPION_NAMES,CHAMPION_PORTRAITS } from '../game/worldData';
-import { isIoniaGearActive, IONIA_GEAR,IONIA_GEAR_IDS,equippedGearIds,gearCount,type IoniaGear } from '../game/systems/ioniaGear';
+import { IONIA_GEAR,equippedGearIds,gearCount } from '../game/systems/ioniaGear';
+import {getPracticeGearGroups,type PracticeGearGroupMode} from '../game/systems/practiceGearGroups';
+import {itemBorderClass} from '../game/systems/bagItems';
 import { PRACTICE_DEFAULT_CONFIG,PRACTICE_MAX_LEVEL,changePracticeGear,practiceLevel,resolvePracticeConfig,type PracticeConfig,type PracticeSide,type PracticePreset } from '../game/systems/practiceMode';
 
 const champions:ChampionKind[]=['yasuo','yone','karma','shen','irelia','zed'];
 const presets:{id:PracticePreset;label:string}[]=[{id:'none',label:'Không đồ'},{id:'high',label:'Đồ cao'},{id:'custom',label:'Tự chọn'}];
-function GearPicker({side,level,onChange}:{side:PracticeSide;level:number;onChange:(side:PracticeSide)=>void}){
- const items=Object.keys(IONIA_GEAR).filter(id=>isIoniaGearActive(id as IoniaGear)&&IONIA_GEAR[id as IoniaGear].minLevel<=level) as IoniaGear[];
+export function GearPicker({side,level,onChange}:{side:PracticeSide;level:number;onChange:(side:PracticeSide)=>void}){
+ const [groupMode,setGroupMode]=useState<PracticeGearGroupMode>('type');
+ const groups=getPracticeGearGroups(level,groupMode);
  const ids=equippedGearIds(side.gear);
  return <>
   <div className="grid grid-cols-3 gap-1" aria-label="Chọn trang bị">
@@ -25,12 +28,22 @@ function GearPicker({side,level,onChange}:{side:PracticeSide;level:number;onChan
       <div key={i} className="flex aspect-square items-center justify-center rounded border border-dashed border-slate-700 bg-slate-950/50 text-[9px] text-slate-500">{i===5?'Giày':''}</div>;
    })}
   </div>
-  {side.preset==='custom'&&<div className="grid grid-cols-6 gap-1 rounded border border-slate-700 bg-slate-950/50 p-1.5">
-   {items.map(id=><button type="button" key={id} data-practice-item={id} title={IONIA_GEAR[id].title} aria-label={'Thêm '+IONIA_GEAR[id].title}
-    className="relative aspect-square rounded border border-slate-600 p-0.5 hover:border-teal-400" onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level)})}>
-    <img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/>
-    {gearCount(side.gear,id)>0&&<span className="absolute bottom-0 right-0 rounded bg-teal-900 px-1 text-[10px] text-white">{gearCount(side.gear,id)}</span>}
-   </button>)}
+  {side.preset==='custom'&&<div className="space-y-2 rounded border border-slate-700 bg-slate-950/50 p-1.5" data-practice-gear-list={groupMode}>
+   <div className="grid grid-cols-3 gap-1" role="group" aria-label="Nhóm trang bị">
+    {([{id:'type',label:'Loại'},{id:'style',label:'Bậc màu'},{id:'price',label:'Giá'}] as const).map(mode=><button type="button" key={mode.id} aria-pressed={groupMode===mode.id} data-practice-group-mode={mode.id} onClick={()=>setGroupMode(mode.id)} className={`min-h-9 rounded border px-1 text-[11px] font-semibold ${groupMode===mode.id?'border-teal-400 bg-teal-950 text-teal-100':'border-slate-700 text-slate-300'}`}>{mode.label}</button>)}
+   </div>
+   {groups.map(group=><section key={group.id} data-practice-gear-group={group.id} aria-label={group.label}>
+    <div className="mb-1 flex items-center justify-between text-[10px] font-semibold text-slate-300"><span>{group.label}</span><span className="text-slate-500">{group.items.length}</span></div>
+    <div className="grid grid-cols-6 gap-1">{group.items.map(id=><button type="button" key={id} data-practice-item={id} title={`${IONIA_GEAR[id].title} · ${IONIA_GEAR[id].cost.toLocaleString('vi-VN')} vàng`} aria-label={'Thêm '+IONIA_GEAR[id].title}
+     className="min-w-0 rounded focus-visible:ring-2 focus-visible:ring-teal-400" onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level)})}>
+     <span className={`relative block aspect-square overflow-hidden rounded border p-0.5 hover:border-teal-400 ${itemBorderClass(id)}`}>
+      <img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/>
+      {gearCount(side.gear,id)>0&&<span className="absolute bottom-0 right-0 rounded bg-teal-900 px-1 text-[10px] text-white">{gearCount(side.gear,id)}</span>}
+     </span>
+     <span className="flex items-center justify-center gap-0.5 text-[9px] leading-tight text-amber-200">{IONIA_GEAR[id].cost.toLocaleString('vi-VN')}<img className="size-2.5" src="/assets/icons/money_icon.svg" alt="vàng"/></span>
+    </button>)}</div>
+   </section>)}
+   {!groups.length&&<p className="py-2 text-center text-[11px] text-slate-400">Chưa có trang bị ở cấp này.</p>}
   </div>}
  </>;
 }

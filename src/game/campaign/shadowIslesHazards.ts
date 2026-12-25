@@ -1,3 +1,4 @@
+import {reduceSlow} from '../systems/deadMansPlate';
 import type {GameEngineContext} from '../systems/context';
 import {damagePlayer} from '../systems/combat';
 import {ISLES_MIST_ZONES,ISLES_RIFTS,islesMistPhase} from './shadowIsles';
@@ -8,7 +9,7 @@ export function applyIslesMist(ctx:GameEngineContext){
  if(ctx.dev.isDevMode||ctx.save.currentRegion!=='isles_forest'||!p.onGround||p.dashingTimer>0)return;
  const x=p.x+p.w/2,foot=p.y+p.h;
  if(ISLES_MIST_ZONES.some(z=>x>=z.left&&x<=z.right&&Math.abs(foot-z.y)<8&&islesMistPhase(ctx.time,z.phase)>=2))
-  p.vx*=.65;
+  p.vx*=reduceSlow(.65,ctx.save.ioniaGear);
 }
 /** Warning shimmer then a brief spectral eruption; only the lower path is affected. */
 export function tickIslesRifts(ctx:GameEngineContext,dt:number){
