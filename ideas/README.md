@@ -26,6 +26,7 @@
 | 18 | Hệ Thống Danh Hiệu & Thành Tựu Thử Thách | [idea-18-achievement-milestones.md](./idea-18-achievement-milestones.md) | Đề xuất | `feat/achievement-milestones` (dự kiến) | Trung bình | Thấp |
 | 19 | Chế Độ Trợ Năng & Rõ Ràng Giao Tranh | [idea-19-accessibility-clarity.md](./idea-19-accessibility-clarity.md) | Đề xuất | `feat/accessibility-clarity` (dự kiến) | Thấp–Trung bình | Thấp |
 | 20 | Săn Boss Co-op 2 Người Chung Máy | [idea-20-coop-boss-raid.md](./idea-20-coop-boss-raid.md) | Đề xuất | `feat/coop-boss-raid` (dự kiến) | Cao (chơi chung bạn bè) | Cao (có thể tái sử dụng lớp input từ `feat/multiplayer-2p`) |
+| 21 | Gói Tài Nguyên LMHT 2D (Lính, Bùa Rừng, 4 Boss, 6 Trang Bị & Chân Dung) | [idea-21-lol-2d-pack.md](./idea-21-lol-2d-pack.md) | Đã có nhánh | [`feat/lol-2d-pack`](https://github.com/khanh2142/2D_game_lol/tree/feat/lol-2d-pack) (`4f24ca2`) | Cao (tăng nhận diện LMHT) | Thấp (giữ nguyên `.svg` & mặc định chân dung cũ) |
 
 ## Các nhánh độc lập đã có trước đó (ngoài danh sách 20 idea trên)
 
