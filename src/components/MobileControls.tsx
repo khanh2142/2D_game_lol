@@ -1,4 +1,4 @@
-import { PotionTierFrame } from './PotionTierFrame';
+import { PotionTierFrame, hasPotionTierFrame } from './PotionTierFrame';
 import { SkillResourceCost, type SkillResourceCostValue } from './SkillResourceCost';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Crosshair, Swords } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -451,7 +451,7 @@ const RadialSkillButton: React.FC<{ skill: RadialSkillConfig }> = ({ skill }) =>
         } ${
           skill.highlight
             ? 'border-teal-300 shadow-[0_0_16px_rgba(94,234,212,0.5)]'
-            : skill.potionTier ? 'border-transparent shadow-[0_4px_12px_rgba(2,6,23,0.45)]' : 'border-slate-500/80 shadow-[0_4px_12px_rgba(2,6,23,0.45)]'
+            : hasPotionTierFrame(skill.potionTier) ? 'border-transparent shadow-[0_4px_12px_rgba(2,6,23,0.45)]' : 'border-slate-500/80 shadow-[0_4px_12px_rgba(2,6,23,0.45)]'
         }`}
       >
         {skill.iconSrc ? (

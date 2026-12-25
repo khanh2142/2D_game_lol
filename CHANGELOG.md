@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 25/12/2026 · v0.4.6
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Viền bình cường hóa | Tạm tắt màu viền và vệt sáng theo yêu cầu; khôi phục khung thường tại shop, ba lô và HUD. Giữ mã hiệu ứng để bật lại, không đổi cấp, giá hoặc lượng hồi. |
+
 ## 25/12/2026 · v0.4.5
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

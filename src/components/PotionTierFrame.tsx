@@ -5,6 +5,10 @@ export function itemPotionTier(id:BagItemId,hud:Pick<HudSnapshot,'hpPotionHealPe
   return id==='hp'?potionUpgradeTier(id,hud.hpPotionHealPercent):id==='mp'?potionUpgradeTier(id,hud.manaPotionHealPercent):0;
 }
 
+// Tạm khóa hiệu ứng theo yêu cầu Khánh; bật true để khôi phục nguyên bộ viền.
+export const POTION_TIER_FRAMES_ENABLED:boolean=false;
+export function hasPotionTierFrame(tier=0){return POTION_TIER_FRAMES_ENABLED && !!potionFrameStyle(tier);}
+
 const frames=[
   {name:'silver',color:'#cbd5e1',shine:'#f1f5f9'},
   {name:'green',color:'#4ade80',shine:'#a3ffb2'},
@@ -19,6 +23,11 @@ export function potionFrameStyle(tier:number){
 
 /** Two evenly spaced, tone-matched non-interactive SVG sweeps follow the perimeter; no image/cooldown overlay or JS loop. */
 export function PotionTierFrame({tier=0,round=false}:{tier?:number;round?:boolean}){
+  if(!hasPotionTierFrame(tier))return null;
+  return <PotionTierFrameArtwork tier={tier} round={round}/>;
+}
+
+export function PotionTierFrameArtwork({tier=0,round=false}:{tier?:number;round?:boolean}){
   const frame=potionFrameStyle(tier);
   if(!frame)return null;
   const rx=round?48:6;

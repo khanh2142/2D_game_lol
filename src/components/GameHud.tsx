@@ -1,4 +1,4 @@
-import { itemPotionTier, PotionTierFrame } from './PotionTierFrame';
+import { itemPotionTier, PotionTierFrame, hasPotionTierFrame } from './PotionTierFrame';
 import {itemRarity,itemBorderClass} from '../game/systems/bagItems';
 import { ZED_ICONS } from '../game/champions/zedAssets';
 import {buildQuestJournal} from '../game/systems/questJournal';
@@ -962,7 +962,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
       className={`relative flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 touch-manipulation select-none flex-col items-center justify-end overflow-hidden border transition-all duration-100 cursor-pointer active:scale-95 disabled:cursor-default disabled:active:scale-100 ${
         highlight
           ? 'border-teal-300 shadow-[0_0_12px_rgba(94,234,212,0.45)]'
-          : potionTier ? 'border-transparent' : 'border-slate-700 hover:border-teal-500/70'
+          : hasPotionTierFrame(potionTier) ? 'border-transparent' : 'border-slate-700 hover:border-teal-500/70'
       }`}
     >
       {iconSrc ? (

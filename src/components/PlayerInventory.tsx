@@ -1,4 +1,4 @@
-import { itemPotionTier, PotionTierFrame } from './PotionTierFrame';
+import { itemPotionTier, PotionTierFrame, hasPotionTierFrame } from './PotionTierFrame';
 import {ItemTooltip,ItemDescription,describeItem,itemPriceLabel,itemLevelLabel} from './ItemTooltip';
 import {listShopSales} from '../game/systems/shopResale';
 import { TRIAL_ITEM_ICON, TRIAL_CHAMPIONS, type TrialChampion } from '../game/systems/championTrial';
@@ -68,7 +68,7 @@ function ItemSlot({id,count,selected,onSelect,onQuickAction,equipped=false,descr
     onDoubleClick={()=>{if(pointer.current!=='touch'&&onQuickAction&&performance.now()-lastTouchAction.current>400)onQuickAction();}}
     aria-pressed={selected}
     aria-label={BAG_ITEM_LABELS[id]+(equipped?', đang trang bị':'')}
-    className={`relative ${equipped?EQUIP_SLOT_SIZE:SLOT_SIZE} touch-none select-none [-webkit-touch-callout:none] cursor-pointer rounded border p-0.5 focus-visible:ring-2 focus-visible:ring-teal-300 ${potionTier?'border-transparent':itemBorderClass(id)} ${selected?'ring-1 ring-teal-300 bg-amber-900/35':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
+    className={`relative ${equipped?EQUIP_SLOT_SIZE:SLOT_SIZE} touch-none select-none [-webkit-touch-callout:none] cursor-pointer rounded border p-0.5 focus-visible:ring-2 focus-visible:ring-teal-300 ${hasPotionTierFrame(potionTier)?'border-transparent':itemBorderClass(id)} ${selected?'ring-1 ring-teal-300 bg-amber-900/35':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
     <img src={icons[id]} alt="" draggable={false} className="h-full w-full rounded-sm object-contain" />
     <PotionTierFrame tier={potionTier}/>
     {count>1 && <span className="absolute bottom-0 right-0 z-10 rounded bg-black/85 px-[2px] text-[9px] leading-none font-bold text-amber-100">{count}</span>}

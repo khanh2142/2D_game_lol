@@ -1,4 +1,4 @@
-import { itemPotionTier, PotionTierFrame } from './PotionTierFrame';
+import { itemPotionTier, PotionTierFrame, hasPotionTierFrame } from './PotionTierFrame';
 import {ItemDescription} from './ItemTooltip';
 import { ItemTooltip, describeItem, itemPriceLabel, getItemRecipe, ItemRecipeDetails } from './ItemTooltip';
 import { useEffect, useState } from 'react';
@@ -51,7 +51,7 @@ function ShopSlot({id,price,maxPrice=price,count,selected,onSelect,mode,descript
  const directPrice=!recipe?.only;
  return <ItemTooltip id={id} description={description} price={directPrice?itemPriceLabel(mode,price,maxPrice):undefined} recipe={recipe} detail={detail}><button type="button" data-shop-item={id} data-shop-mode={mode} aria-label={BAG_ITEM_LABELS[id]+' · '+(directPrice?(price+(maxPrice>price?'–'+maxPrice:'')+' vàng'):'Nâng cấp bằng nguyên liệu')} aria-pressed={selected}
    onClick={onSelect} data-unavailable={unavailable||undefined} className={`flex min-w-0 flex-col items-center gap-0.5 text-[11px] leading-tight ${unavailable?'opacity-45 grayscale-[35%]':''}`}>
-   <span data-item-rarity={itemRarity(id)} className={`relative size-[42px] shrink-0 rounded border p-0.5 sm:size-[40px] ${potionTier?'border-transparent':itemBorderClass(id)} ${selected?'bg-amber-900/35 ring-1 ring-teal-300':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
+   <span data-item-rarity={itemRarity(id)} className={`relative size-[42px] shrink-0 rounded border p-0.5 sm:size-[40px] ${hasPotionTierFrame(potionTier)?'border-transparent':itemBorderClass(id)} ${selected?'bg-amber-900/35 ring-1 ring-teal-300':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
     <img src={itemIcon(id)} alt="" className="h-full w-full rounded-sm object-contain"/>
     {receipt&&<PurchaseClock key={receipt.serial} at={receipt.at}/>}
     <PotionTierFrame tier={potionTier}/>
