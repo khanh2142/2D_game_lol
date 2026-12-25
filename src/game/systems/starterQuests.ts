@@ -3,20 +3,38 @@ import { IONIA_GEAR, UPGRADED_BOOTS, type IoniaGear } from './ioniaGear';
 
 export const STARTER_QUEST_GOLD = 100;
 export const STARTER_QUEST_EXP = 100;
+export const DORAN_STARTER_QUEST_ID = 'q_starter_doran';
+export const DORAN_STARTER_ITEMS = ['doranBlade','doranRing','doran'] as const satisfies readonly IoniaGear[];
+const LEGACY_DORAN_IDS = new Set(['q_starter_karma','q_starter_shen','q_starter_irelia']);
+
+interface StarterQuestDef {
+  id:string;
+  npcs:readonly NpcId[];
+  giver:string;
+  items:readonly IoniaGear[];
+  title:string;
+  guide:string;
+}
 export const STARTER_QUESTS = [
-  { id: 'q_starter_hayun', npc: 'merchant_hayun', giver: 'Hayun', item: 'boots', title: 'Bước chân tân thủ', guide: 'Giày thường giúp ngươi di chuyển nhanh hơn; chỉ dùng một ô Giày.' },
-  { id: 'q_starter_karma', npc: 'merchant_arelia', giver: 'Karma', item: 'doranRing', title: 'Sức mạnh linh hồn', guide: 'Nhẫn Doran tăng sức mạnh phép thuật và giúp hồi Mana khi gây sát thương.' },
-  { id: 'q_starter_shen', npc: 'merchant_shen', giver: 'Shen', item: 'doran', title: 'Thế thủ đầu tiên', guide: 'Khiên Doran tăng giáp và kháng phép, giảm sát thương khi ngươi thấp máu.' },
-  { id: 'q_starter_irelia', npc: 'merchant_irelia', giver: 'Irelia', item: 'doranBlade', title: 'Lưỡi kiếm khởi hành', guide: 'Kiếm Doran tăng công kích và hút máu toàn phần khi gây sát thương.' },
-] as const satisfies readonly { id: string; npc: NpcId; giver: string; item: IoniaGear; title: string; guide: string }[];
+  { id: 'q_starter_hayun', npcs: ['merchant_hayun'], giver: 'Hayun', items: ['boots'], title: 'Bước chân tân thủ', guide: 'Giày thường giúp ngươi di chuyển nhanh hơn; chỉ dùng một ô Giày.' },
+  { id: DORAN_STARTER_QUEST_ID, npcs: ['merchant_arelia','merchant_shen','merchant_irelia'], giver: 'Karma / Shen / Irelia', items: DORAN_STARTER_ITEMS, title: 'Trang bị khởi hành', guide: 'Chọn một món Starter phù hợp với tướng của ngươi.' },
+] as const satisfies readonly StarterQuestDef[];
 
 export type StarterQuest = typeof STARTER_QUESTS[number];
 export type StarterQuestId = StarterQuest['id'];
-export function cleanStarterQuestIds(value: unknown): StarterQuestId[] {
-  return Array.isArray(value) ? STARTER_QUESTS.map(q=>q.id).filter(id=>value.includes(id)) : [];
+/** Legacy Doran quests were separate; any one previously earned reward completes
+ * the new shared objective. Convert both pending and completed IDs, never repay. */
+export function canonicalStarterQuestId(value:string):string{
+  return LEGACY_DORAN_IDS.has(value)?DORAN_STARTER_QUEST_ID:value;
 }
-export const starterQuestForNpc=(npc: NpcId)=>STARTER_QUESTS.find(q=>q.npc===npc);
-export const starterQuestForItem=(item:IoniaGear)=>STARTER_QUESTS.find(q=>q.item===item);
+export function cleanStarterQuestIds(value: unknown): StarterQuestId[] {
+  if(!Array.isArray(value)) return [];
+  const ids=new Set(value.filter((id):id is string=>typeof id==='string').map(canonicalStarterQuestId));
+  return STARTER_QUESTS.map(q=>q.id).filter(id=>ids.has(id));
+}
+export const starterQuestForNpc=(npc: NpcId)=>STARTER_QUESTS.find(q=>(q.npcs as readonly NpcId[]).includes(npc));
+export const starterQuestForItem=(item:IoniaGear)=>STARTER_QUESTS.find(q=>(q.items as readonly IoniaGear[]).includes(item))
+  ?? (UPGRADED_BOOTS.includes(item as typeof UPGRADED_BOOTS[number])?STARTER_QUESTS[0]:undefined);
 type State=Pick<PlayerSaveData,'questAcceptedIds'|'starterQuestCompletedIds'|'ioniaGear'|'ioniaGearStored'>;
 export function starterQuestDone(s:Pick<State,'starterQuestCompletedIds'>,q:StarterQuest):boolean {
   return cleanStarterQuestIds(s.starterQuestCompletedIds).includes(q.id);
@@ -24,15 +42,16 @@ export function starterQuestDone(s:Pick<State,'starterQuestCompletedIds'>,q:Star
 export function ownsStarterQuestItem(s:State,q:StarterQuest):boolean {
   const owns=(id:IoniaGear)=>s.ioniaGear?.[id]===true||s.ioniaGearStored?.[id]===true;
   // Existing players with upgraded footwear already know how to use the shoe slot.
-  return owns(q.item)||(q.item==='boots'&&UPGRADED_BOOTS.some(owns));
+  return q.items.some(owns)||(q.id==='q_starter_hayun'&&UPGRADED_BOOTS.some(owns));
 }
 export function starterQuestInstruction(q:StarterQuest):string {
-  const gear=IONIA_GEAR[q.item];
-  return `${q.guide} Mở cửa hàng và mua ${gear.title} (${gear.cost} vàng, cấp ${gear.minLevel}+). Thưởng: ${STARTER_QUEST_GOLD} vàng + ${STARTER_QUEST_EXP} EXP. Ba món Doran chỉ dùng chung một ô Starter.`;
+  if(q.id===DORAN_STARTER_QUEST_ID)return `${q.guide} Mở cửa hàng và mua 1 trong 3: Kiếm Doran tại Irelia (công kích/hút máu), Nhẫn Doran tại Karma (sức mạnh phép/hồi Mana), hoặc Khiên Doran tại Shen (phòng thủ). Mỗi món 450 vàng, cấp 3+. Không cần mua hai món còn lại. Thưởng một lần: ${STARTER_QUEST_GOLD} vàng + ${STARTER_QUEST_EXP} EXP.`;
+  const gear=IONIA_GEAR.boots;
+  return `${q.guide} Mở cửa hàng và mua ${gear.title} (${gear.cost} vàng, cấp ${gear.minLevel}+). Thưởng: ${STARTER_QUEST_GOLD} vàng + ${STARTER_QUEST_EXP} EXP.`;
 }
 export function starterQuestDialogue(s:State,npc:NpcId):string|undefined {
   const q=starterQuestForNpc(npc);
   if(!q)return;
   if(starterQuestDone(s,q))return `Ngươi đã hoàn thành nhiệm vụ ${q.title}. Hãy mở cửa hàng nếu cần thêm trang bị.`;
-  if(s.questAcceptedIds?.includes(q.id))return starterQuestInstruction(q);
+  if(cleanStarterQuestIds(s.questAcceptedIds).includes(q.id))return starterQuestInstruction(q);
 }

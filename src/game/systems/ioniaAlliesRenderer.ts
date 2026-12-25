@@ -618,7 +618,7 @@ export function drawPlayableIonianChampion(
   const q = ally === 'irelia' && player.defeatTimer <= 0 &&
     (allyState.actionKind === 'q' || allyState.actionKind === 'none') ? allyState.ireliaQVisual : undefined;
   const dash = q ? sampleIreliaQVisual(q, time) : undefined;
-  const dashOffset = q && dash ? effectDeckProjection?.(dash.x, q.floor) ?? 0 : 0;
+  const dashOffset = q && dash ? effectDeckProjection?.(dash.x, dash.floor) ?? 0 : 0;
   const swing = !dash && ally === 'irelia' && player.defeatTimer <= 0 &&
     (allyState.actionKind === 'basic' || allyState.actionKind === 'none') ? allyState.ireliaBasicVisual : undefined;
   const basic = swing ? sampleIreliaBasicVisual(swing, time) : undefined;
@@ -774,7 +774,9 @@ export function drawPlayableIonianChampion(
     ctx.restore();
   }
   if (swing && basic) drawIreliaBasicArc(ctx, basic, swing.aim.x, swing.aim.y, size);
-  drawIonianModel(ctx, ally, cx + (dash?.offsetX ?? 0), floor + dashOffset, size, dash?.facing ?? basic?.facing ?? (wFinishBody !== undefined ? wFinish?.facing : undefined) ?? player.facing,
+  const dashFoot=floor+dashOffset+(dash?.offsetY??0),dashX=cx+(dash?.offsetX??0);
+  if(dash){ctx.save();const rotation=Math.atan2(Math.sin(dash.angle-(dash.direction===-1?Math.PI:0)),Math.cos(dash.angle-(dash.direction===-1?Math.PI:0)))*dash.lean;ctx.translate(dashX,dashFoot-size*.45);ctx.rotate(rotation);ctx.translate(-dashX,-dashFoot+size*.45);}
+  drawIonianModel(ctx, ally, dashX, dashFoot, size, dash?.facing ?? basic?.facing ?? (wFinishBody !== undefined ? wFinish?.facing : undefined) ?? player.facing,
     active && (ally !== 'irelia' || allyState.actionKind !== 'q'), 0, running, time,
     shenPose ?? karmaAnim, shenAirborneClearance, {
       onGround: player.onGround, vy: player.vy, hit: player.hitFlashTimer > 0 || allyState.hurtAnimTimer > 0,
@@ -785,6 +787,7 @@ export function drawPlayableIonianChampion(
       } : undefined,
     },
     shenWeaponPose(allyState.shenEmpowerStacks, active && allyState.actionKind === 'basic', allyState.shenBasicEmpowered));
+  if(dash)ctx.restore();
   ctx.restore();
   if (wOrbit !== undefined && player.hitFlashTimer > 0) {
     // One localized flash; leaves the cast body pose and blade motion uninterrupted.

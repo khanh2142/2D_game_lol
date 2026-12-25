@@ -1,7 +1,8 @@
 import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss } from '../champions/dariusKit';
 import { recordCampaignChampions } from './championTrial';
 import { SHEN_Q_SLOW_MOVE_SCALE } from '../champions/shenKit';
-import { CHAMPION_RESOURCE, newCombatResource, updateResource } from './combatResource';
+import { planIreliaQDash, ireliaQInRange } from '../champions/ireliaQ';
+import { canSpendResource, championSkillCost, CHAMPION_RESOURCE, newCombatResource, updateResource } from './combatResource';
 import { getIreliaRMoveScale } from './ireliaRVisual';
 import { cancelRavinePursuit, isRavineMeleePursuer, updateRavinePursuit } from './ravinePursuit';
 import { ATAKHAN_LEGACY_KIND } from './atakhanStory';
@@ -139,8 +140,16 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     const shenTaunt = !e.isDummy && (e.shenTauntedUntil ?? 0) > ctx.time;
     const dariusPullOpportunity=e.kind==='boss_darius'&&(e.darius?.cooldowns.e??0)<=0&&
       Math.hypot(px-(e.x+e.w/2),py-(e.y+e.h/2))<=250;
-    const followingPlatformRoute = !dariusPullOpportunity&&updateBotPlatformPursuit(ctx, e, dt);
-    const controlledDevDescent = !dariusPullOpportunity && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
+    // An available, unobstructed directional Irelia Q can itself reach another
+    // platform. Avoid having the generic jump planner cancel its wind-up.
+    const ireliaQTraversal=e.bot?.champion==='irelia'&&ctx.dev.enemyAiActive&&!ctx.dev.panelOpen&&!shenTaunt&&
+      (e.bot.ionian?.cast?.move==='q' || (!e.bot.ionian?.cast&&e.bot.cooldowns.q<=0&&
+        ctx.player.invulnTimer<=.2&&canSpendResource(e.resource,championSkillCost('irelia','Q'))&&
+        Math.abs(py-(e.y+e.h/2))>76&&ireliaQInRange(e,ctx.player)&&
+        planIreliaQDash(ctx,e,ctx.player,e.facing,20,false).contact));
+    if(ireliaQTraversal)cancelBotPlatformRoute(e);
+    const followingPlatformRoute = !ireliaQTraversal&&!dariusPullOpportunity&&updateBotPlatformPursuit(ctx, e, dt);
+    const controlledDevDescent = !ireliaQTraversal&&!dariusPullOpportunity && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
     const controlledPlatformRoute = followingPlatformRoute || controlledDevDescent;
     if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)) continue;
     if (consumeBotClimbFrame(e)) continue;

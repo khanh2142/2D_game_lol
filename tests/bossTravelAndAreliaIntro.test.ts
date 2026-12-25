@@ -137,6 +137,7 @@ test('Irelia and Shen sell different gear, while Karma keeps the first Poro gift
     engine.loadRegion('ionia_village');
     state.save.gold = 1000;
     state.save.level = 3;
+    state.save.expToNext = 1000; // isolate item stats from the one-time Doran quest level-up
     const player = state.player;
     const approach = (id: string) => {
       const npc = REGIONS.ionia_village.npcs.find((n) => n.id === id)!;
@@ -159,7 +160,7 @@ test('Irelia and Shen sell different gear, while Karma keeps the first Poro gift
     assert.equal(engine.buyIoniaGear('doran').ok, true);
     assert.equal(buildHudSnapshot(state).armor, armor + 3);
     assert.equal(buildHudSnapshot(state).magicResist, resistance + 3);
-    assert.equal(state.save.gold, 100);
+    assert.equal(state.save.gold, 200, 'one shared Doran reward only');
   });
 });
 

@@ -90,7 +90,7 @@ test('Karma charges valid UI casts only, no-mana does not consume Mantra, and re
   assert.ok(engine.travelToRegion('ionia_forest'));
   s.enemies = [];
   for (let i = 0; i < 60; i++) engine.update(1/60);
-  assert.ok(Math.abs(pool.current - 12) < 1e-6, `mana after play outside village = ${pool.current}`);
+  assert.equal(pool.current,0,'Karma cannot regenerate mana outside village without items or potions');
   resetDevPlayerState(s);
   assert.equal(p.resource.current, pool.max);
   engine.selectDevUnit('shen');
@@ -551,4 +551,26 @@ test('Shen bot normal basic refunds 3 energy and empowered basic refunds 10 only
   };
   e.resource.current=40;strike(0);assert.equal(e.resource.current,43);
   strike(3);assert.equal(e.resource.current,53);
+}));
+
+
+test('base mana stays depleted in Campaign, Dev player and Dev enemy without items or potions',()=>withEngine((engine,s)=>{
+ for(const champ of ['karma','irelia'] as const){
+   engine.startNewGame();
+   Object.assign(s.save,{campaignChampion:champ,level:10,ioniaGear:{},manaPotions:0});
+   s.recalcPlayerStats(true);engine.loadRegion('ionia_forest');s.enemies=[];
+   const p=s.player;p.resource.current=0;
+   assert.equal(p.resource.perSecond,0);
+   for(let i=0;i<600;i++)engine.update(1/60);
+   assert.equal(p.resource.current,0,champ+' campaign');
+   engine.startDevMode();engine.setDevConfig({level:10,botGearPreset:'none'});
+   engine.selectDevUnit(champ);engine.selectDevUnit(champ+'_bot');
+   s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+   const bot=s.enemies.find((e:any)=>e.bot?.champion===champ);
+   p.resource.current=0;bot.resource.current=0;
+   assert.equal(bot.resource.perSecond,0);
+   for(let i=0;i<600;i++)engine.update(1/60);
+   assert.equal(p.resource.current,0,champ+' Dev player');
+   assert.equal(bot.resource.current,0,champ+' Dev bot');
+ }
 }));

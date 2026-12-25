@@ -3,7 +3,7 @@ import { CHAMPION_BASE_STATS, ENEMY_TEMPLATES, REGION_MIN_LEVEL } from '../world
 
 /** Campaign levels are authored per map, not tied to player progression.
  * Tuple: melee / ranged or elite / boss base. */
-export const CAMPAIGN_LEVELS: Record<RegionId, readonly [number,number,number]> = {
+const REFERENCE_LEVELS: Record<RegionId, readonly [number,number,number]> = {
   shadow_order_ruins:[10,10,22],ionia_kennen_race:[10,10,10],
   wasteland_prologue:[1,2,3],
   ionia_bridge:[2,3,5],
@@ -16,8 +16,40 @@ export const CAMPAIGN_LEVELS: Record<RegionId, readonly [number,number,number]> 
   shurima_ruins:[20,22,24],
   targon_rakkor:[22,23,24],targon_solari:[23,24,25],targon_lunari:[24,25,26],targon_summit:[25,26,27],
 };
+/** Mainline: +4 between combat maps in the same land, +12 between lands.
+ * Opening tutorial / bridge / village and optional areas retain their levels. */
+export const CAMPAIGN_LEVELS: Record<RegionId, readonly [number,number,number]> = {
+  ...REFERENCE_LEVELS,
+  ionia_forest:[5,6,9],ionia_wind_temple:[9,10,12],ionia_spirit_falls:[13,14,16],
+  ionia_border_gate:[17,18,20],noxus_bastion:[29,31,33],shurima_ruins:[41,43,45],
+  targon_rakkor:[53,55,57],targon_solari:[57,59,61],targon_lunari:[61,63,65],targon_summit:[65,67,69],
+};
+const REFERENCE_GATES: Record<RegionId,number> = {
+  shadow_order_ruins:10,ionia_kennen_race:10,wasteland_prologue:1,ionia_bridge:2,
+  ionia_village:3,ionia_forest:3,ionia_wind_temple:8,ionia_spirit_falls:9,ionia_border_gate:10,
+  noxus_bastion:10,shurima_ruins:20,targon_rakkor:22,targon_solari:23,targon_lunari:24,targon_summit:25,
+};
 export const CAMPAIGN_BOSS_MAX_EXTRA_LEVEL = 4;
 const ELITES: ReadonlySet<EnemyKind> = new Set(['noxus_cannoneer', 'sun_mage']);
+
+/** Fixed regional combat pressure for ordinary campaign spawns. Keep early
+ * teaching encounters unchanged; offensive growth is intentionally much
+ * larger than HP growth to reward dodging instead of extending every fight.
+ * These factors use the authored regional stats, never the player's level. */
+export const CAMPAIGN_MONSTER_POWER: Partial<Record<RegionId,{hp:number;offense:number}>> = {
+  ionia_bridge:{hp:1.03,offense:1.20},
+  ionia_forest:{hp:1.05,offense:1.35},
+  ionia_wind_temple:{hp:1.08,offense:1.50},
+  ionia_spirit_falls:{hp:1.08,offense:1.55},
+  ionia_border_gate:{hp:1.10,offense:1.65},
+  noxus_bastion:{hp:1.12,offense:1.90},
+  shurima_ruins:{hp:1.12,offense:2.00},
+  targon_rakkor:{hp:1.12,offense:2.05},
+  targon_solari:{hp:1.14,offense:2.10},
+  targon_lunari:{hp:1.14,offense:2.15},
+  targon_summit:{hp:1.15,offense:2.20},
+};
+
 
 export function getCampaignEnemyBaseLevel(region:RegionId,kind:EnemyKind):number{
   const base=ENEMY_TEMPLATES[kind], levels=CAMPAIGN_LEVELS[region];
@@ -62,13 +94,19 @@ export function getCampaignEnemyStats(region: RegionId, kind: EnemyKind, playerL
     };
   }
 
-  const extra = level - anchorLevel;
+  const tier = base.attackType==='ranged'||isElite?1:0;
+  const referenceLevel=REFERENCE_LEVELS[region][tier];
+  const extra = referenceLevel - (opening?1:REFERENCE_GATES[region]);
+  const progression=Math.max(0,level-referenceLevel);
   const tutorial = region === 'wasteland_prologue';
   const atk = tutorial && kind === 'wasteland_stalker' ? 46 : tutorial && kind === 'shadow_archer' ? 52 : base.atk;
+  const power=CAMPAIGN_MONSTER_POWER[region]??{hp:1,offense:1};
+  const hp=(tutorial && kind === 'shadow_archer' ? 300 : base.hp) + extra * (opening ? 18 : isElite ? 38 : 32) + progression * (isElite?45:48);
+  const offenseGain=extra * (opening ? 1 : isElite ? 3 : 2) + progression * 5;
   return {
     level,
-    hp: (tutorial && kind === 'shadow_archer' ? 300 : base.hp) + extra * (opening ? 18 : isElite ? 38 : 32),
-    atk: atk + extra * (opening ? 1 : isElite ? 3 : 2),
-    ...(base.magicPower !== undefined ? { magicPower: base.magicPower + extra * (opening ? 1 : isElite ? 3 : 2) } : {}),
+    hp: Math.round(hp*power.hp),
+    atk: Math.round((atk+offenseGain)*power.offense),
+    ...(base.magicPower !== undefined ? { magicPower: Math.round((base.magicPower+offenseGain)*power.offense) } : {}),
   };
 }

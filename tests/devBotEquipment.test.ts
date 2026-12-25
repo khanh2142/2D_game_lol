@@ -12,7 +12,7 @@ import {updateChampionBot} from '../src/game/champions/championBotRunner';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 import {GameHud} from '../src/components/GameHud';
 import {DevPanel,devEnemyAvatar,ENEMY_UNIT_ORDER} from '../src/components/DevPanel';
-import {existsSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {IONIA_GEAR,gearCount,equippedGearIds,IONIA_GEAR_IDS,isStackableGear,ownedGearCount} from '../src/game/systems/ioniaGear';
 import {GameModals} from '../src/components/GameModals';
 import {createChampionBot} from '../src/game/championBot';
@@ -161,3 +161,16 @@ test('Irelia Dev medium and high favor Immortal Boots, preserving one footwear s
   assert.equal(gear.bootsImmortal,true);assert.equal(gear.bootsSilver??false,false);
  }
 });
+
+
+test('portrait enemy Eclipse cooldown uses the same 18px gear slot as idle items',()=>withEngine((eng,s)=>{
+ eng.setDevConfig({level:30,botGearPreset:'high'});const e=spawn(eng,s,'irelia');
+ const hud=buildHudSnapshot(s);assert.ok(hud.activeBoss!.devGear!.includes('eclipse'));
+ const render=()=>renderToStaticMarkup(createElement(GameHud,{hud} as any));
+ const idle=render();assert.match(idle,/data-dev-bot-gear=""[\s\S]*?data-equipped-status-item="eclipse"/);
+ hud.activeBoss!.eclipseCooldown=1.5;
+ const timed=render();assert.match(timed,/data-dev-bot-gear=""[\s\S]*?data-boot-buff="eclipse"[\s\S]*?data-status-countdown=""[^>]*>1,5<\/span>/);
+ assert.doesNotMatch(timed,/data-equipped-status-item="eclipse"/);
+ const css=readFileSync('src/index.css','utf8');
+ assert.match(css,/@media \(orientation: portrait\) and \(max-width: 767px\) \{[\s\S]*?\[data-dev-bot-gear\] > img,\s*\[data-player-hud-stack\] \[data-dev-bot-gear\] \[data-boot-buff\] \{ width: 18px; height: 18px; \}/);
+}));

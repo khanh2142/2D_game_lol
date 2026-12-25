@@ -5,6 +5,7 @@ export interface IreliaQVisual {
   fromX: number;
   toX: number;
   floor: number;
+  fromFloor?:number;
   direction: 1 | -1;
   landingFacing?: 1 | -1;
   impact?: { x: number; y: number };
@@ -18,12 +19,12 @@ const rushEase = (t: number) => smooth(clamp(t) ** 1.36);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function beginIreliaQVisual(startedAt: number, fromX: number, toX: number, floor: number,
-  facing: 1 | -1, impact?: IreliaQVisual['impact'], landingFacing?: 1 | -1, chained = false): IreliaQVisual {
-  return { startedAt, fromX, toX, floor, impact, landingFacing, ...(chained ? {chained} : {}), direction: toX === fromX ? facing : toX > fromX ? 1 : -1 };
+  facing: 1 | -1, impact?: IreliaQVisual['impact'], landingFacing?: 1 | -1, chained = false, fromFloor = floor): IreliaQVisual {
+  return { startedAt, fromX, toX, floor, fromFloor, impact, landingFacing, ...(chained ? {chained} : {}), direction: toX === fromX ? facing : toX > fromX ? 1 : -1 };
 }
 
 export function ireliaQTravelTime(q: IreliaQVisual): number {
-  return Math.min(.210, .105 + Math.abs(q.toX - q.fromX) / 2450) * 1.10;
+  return Math.min(.210, .105 + Math.hypot(q.toX - q.fromX,q.floor-(q.fromFloor??q.floor)) / 2450) * 1.10;
 }
 
 export function sampleIreliaQVisual(q: IreliaQVisual, time: number) {
@@ -38,8 +39,13 @@ export function sampleIreliaQVisual(q: IreliaQVisual, time: number) {
   const settle = 1 - smooth(release);
   const lean = (q.chained ? .64 + .36 * smooth(clamp(age / .06)) : smooth(clamp(age / .083))) * settle;
   const bladeLead = (q.chained ? .72 + .28 * smooth(clamp(age / .05)) : smooth(clamp(age / .064))) * settle;
+  const fromFloor=q.fromFloor??q.floor;
+  const angle=Math.atan2(q.floor-fromFloor,q.toX-q.fromX);
   return {
     progress,
+    floor:mix(fromFloor,q.floor,eased),
+    offsetY:eased===1?0:(fromFloor-q.floor)*(1-eased),
+    angle,
     x: mix(q.fromX, q.toX, eased),
     offsetX: eased === 1 ? 0 : (q.fromX - q.toX) * (1 - eased),
     lean,
@@ -47,6 +53,7 @@ export function sampleIreliaQVisual(q: IreliaQVisual, time: number) {
     direction: q.direction,
     facing: progress >= 1 ? q.landingFacing ?? q.direction : q.direction,
     tailX: mix(q.fromX, q.toX, ease((age - .047) / travel)),
+    tailY:mix(fromFloor,q.floor,ease((age-.047)/travel)),
     impactAlpha: age >= travel && q.impact ? (1 - release) ** 2 : 0,
     recovery: release,
   };
@@ -80,8 +87,9 @@ export function sampleIreliaQPetals(q: IreliaQVisual, time: number, size: number
     if (elapsed <= 0 || elapsed >= .43) continue;
     const spawnX = mix(q.fromX, q.toX, rushEase(birth / travel));
     const sway = Math.sin(i * 2.1 + elapsed * 9) - Math.sin(i * 2.1);
-    const y = q.floor - size * (.39 + (i % 4) * .085) + elapsed * (26 + i * 2.4) + elapsed ** 2 * 105;
-    if (y >= q.floor - 1) continue;
+    const originFloor=mix(q.fromFloor??q.floor,q.floor,rushEase(birth/travel));
+    const y = originFloor - size * (.39 + (i % 4) * .085) + elapsed * (26 + i * 2.4) + elapsed ** 2 * 105;
+    if (y >= originFloor - 1) continue;
     petals.push({
       x: spawnX - q.direction * (13 + i % 3 * 6 + elapsed * (38 + i * 3) + sway * 5),
       y, angle: q.direction * (i * .94 + elapsed * (3 + i % 4)),
@@ -115,13 +123,13 @@ export function drawIreliaQPetals(ctx: CanvasRenderingContext2D, q: IreliaQVisua
 export function drawIreliaQVisual(ctx: CanvasRenderingContext2D, q: IreliaQVisual, pose: IreliaQPose, size: number) {
   const wake = smooth(clamp(pose.progress / .34));
   if (pose.lean * wake > .03) {
-    const y = q.floor - size * .47;
-    const length = Math.abs(pose.x - pose.tailX);
+    const y = pose.floor - size * .47;
+    const length = Math.hypot(pose.x - pose.tailX,pose.floor-pose.tailY);
     const lead = size * .99 * pose.lean;
     const tail = -Math.min(size * 1.6, length + size * .22);
     ctx.save();
     ctx.translate(pose.x, y);
-    ctx.scale(pose.direction, 1);
+    ctx.rotate(pose.angle);
     ctx.globalAlpha *= pose.lean * wake * .92;
     const glow = ctx.createLinearGradient(tail, 0, lead, 0);
     glow.addColorStop(0, 'rgba(243,118,158,0)');

@@ -15,6 +15,7 @@ export type ZedBotState = ZedState & {
   mark?: {remaining:number;recordedDamage:number};
   invulnerableUntil:number;
   passiveUntil:number;
+  pendingQ?: {remaining:number;aim:Point};
   animation?: {move:'basic'|'q1'|'w'|'e'|'r';remaining:number};
   wReturned:boolean;
   rReturned:boolean;
@@ -25,6 +26,11 @@ const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const activeW=(z:ZedBotState)=>z.shadows.find(s=>s.kind==='w'&&s.life>0);
 const attackBase=(bot:ChampionBotState)=>bot.level*3+60;
 const crit=()=>CRITICAL_DAMAGE_MULTIPLIER;
+export const DEV_ZED_Q_WINDUP=.20;
+export const DEV_ZED_R_IMMUNITY=.40;
+function zedQInterrupted(ctx:GameEngineContext,e:EnemyEntity):boolean{
+ return e.dead||e.hp<=0||ctx.player.hp<=0||e.airborneTimer>0||e.suspendedTimer>0||e.stunnedUntilLanding||(e.stunTimer??0)>0||(e.shenTauntedUntil??0)>ctx.time||ctx.dev.panelOpen||!ctx.dev.enemyAiActive;
+}
 function animate(ctx:GameEngineContext,e:EnemyEntity,z:ZedBotState,move:NonNullable<ZedBotState['animation']>['move'],label:string){
  z.animation={move,remaining:move==='basic'?.26:.24};
  if(move!=='basic')spawnFloatingText(ctx,e.x+e.w/2,e.y-21,label,'#991b1b',.7);
@@ -41,12 +47,16 @@ function swap(ctx:GameEngineContext,e:EnemyEntity,shadow:ZedShadow){
  * from resolved HP damage in damagePlayer, potentially including shadow projectiles. */
 export function tickZedBot(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,dt:number):void{
  const z=bot.zed??(bot.zed=createZedBotState()),p=ctx.player;
- if(e.dead||e.hp<=0||p.hp<=0){z.mark=undefined;return;}
+ if(e.dead||e.hp<=0||p.hp<=0){z.mark=undefined;z.pendingQ=undefined;return;}
  const history=z.targetHistory.get(0)??[];
  history.push({time:ctx.time,...center(p)});z.targetHistory.set(0,history.filter(s=>s.time>=ctx.time-1.25));
  if(z.animation){z.animation.remaining-=dt;if(z.animation.remaining<=0)z.animation=undefined;}
  z.shadows=z.shadows.filter(shadow=>{shadow.life-=dt;return shadow.life>0;});
  if(z.rShadow&&z.rShadow.life<=0)z.rShadow=null;
+ if(z.pendingQ){
+  if(!ctx.dev.isDevMode||zedQInterrupted(ctx,e)){z.pendingQ=undefined;}
+  else {z.pendingQ.remaining-=dt;if(z.pendingQ.remaining<=1e-8){const aim=z.pendingQ.aim;z.pendingQ=undefined;launchQ(ctx,e,bot,z,aim);}}
+ }
  if(z.mark){
   z.mark.remaining-=dt;
   if(z.mark.remaining<=0){
@@ -61,8 +71,8 @@ function historicalAim(ctx:GameEngineContext,z:ZedBotState):Point{
  const t=ctx.time-.5,history=z.targetHistory.get(0)??[];
  return history.reduce<(typeof history)[number]|undefined>((a,b)=>!a||Math.abs(b.time-t)<Math.abs(a.time-t)?b:a,undefined)??center(ctx.player);
 }
-function castQ(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBotState){
- const aim=historicalAim(ctx,z),hitIds=new Set<number>();
+function launchQ(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBotState,aim:Point){
+ const hitIds=new Set<number>();
  // Preserve the old bot Q power (1.08 × bot AD) and crit chance, while using
  // Zed's actual projectile speed/lifetime and one projectile per active shadow.
  const raw=e.atk*(BOT_MOVES.zed.q1?.power??1.08)*(Math.random()<getChampionCritChance(bot.level)?crit():1);
@@ -70,7 +80,12 @@ function castQ(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBot
   const dx=aim.x-origin.x,dy=aim.y-(origin.y-8),len=Math.hypot(dx,dy)||1;
   ctx.projectiles.push({owner:e,x:origin.x,y:origin.y-8,vx:dx/len*760,vy:dy/len*760,radius:9,damage:raw,color:'#7f1d1d',glowColor:'#991b1b',fromPlayer:false,life:.95,style:'arrow',isSkill:true,sourceName:e.name+(i?' (Q Bóng)':' (Q Phi Tiêu)'),damageKind:'physical',hitIds});
  }
+}
+function castQ(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBotState){
+ const aim=historicalAim(ctx,z);
  bot.cooldowns.q=4.2;animate(ctx,e,z,'q1','Q');
+ if(ctx.dev.isDevMode)z.pendingQ={remaining:DEV_ZED_Q_WINDUP,aim};
+ else launchQ(ctx,e,bot,z,aim);
 }
 function castW(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBotState){
  const origin=center(e),x=limitSkillTravelX(ctx,e,e.x+e.facing*150,12,false)+e.w/2;
@@ -79,7 +94,8 @@ function castW(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBot
 function castE(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBotState){
  const p=ctx.player,point=center(p),sources=[center(e),...z.shadows];
  if(sources.some(s=>gap(s,point)<=112)){
-  damageDevBotPlayer(ctx,e,attackBase(bot)*.95*crit(),'skill',e.name+' (E Đường Kiếm Bóng Tối)','normal','crit',true);
+  const critical=!ctx.dev.isDevMode||Math.random()<getChampionCritChance(bot.level);
+  damageDevBotPlayer(ctx,e,attackBase(bot)*.95*(critical?crit():1),'skill',e.name+' (E Đường Kiếm Bóng Tối)','normal',critical?'crit':'physical',critical);
   if(sources.length>1)p.vx*=.45;
  }
  bot.cooldowns.e=5.5;animate(ctx,e,z,'e','E');spawnBurst(ctx,e.x+e.w/2,e.y+e.h/2,'#991b1b',14,170);
@@ -88,7 +104,7 @@ function castR(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBot
  const p=ctx.player,origin=center(e),point=center(p),facing=point.x>=origin.x?1:-1;
  z.rShadow={...origin,life:3.75,maxLife:3.75,kind:'r'};z.shadows.push(z.rShadow);z.rReturned=false;
  relocate(ctx,e,{x:point.x-facing*(p.w/2+18),y:p.y+p.h-e.h/2},p.onGround);
- z.mark={remaining:3,recordedDamage:0};z.invulnerableUntil=ctx.time+.65;bot.cooldowns.r=16;
+ z.mark={remaining:3,recordedDamage:0};z.invulnerableUntil=ctx.time+(ctx.dev.isDevMode?DEV_ZED_R_IMMUNITY:.65);bot.cooldowns.r=16;
  animate(ctx,e,z,'r','R · DẤU ẤN TỬ THẦN');
 }
 function castBasic(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBotState){
@@ -107,11 +123,11 @@ export function updateZedBot(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBot
  const z=bot.zed??(bot.zed=createZedBotState()),p=ctx.player,policy=bot.zedPolicy??HARD_DEV_ZED_BOT_POLICY;
  const taunted=(e.shenTauntedUntil??0)>ctx.time;
  if(e.dead||p.hp<=0||e.airborneTimer>0||e.suspendedTimer>0||e.stunnedUntilLanding||(e.stunTimer??0)>0||
-    (ctx.dev.isDevMode&&ctx.dev.panelOpen)){z.animation=undefined;e.vx=0;return false;}
+    (ctx.dev.isDevMode&&ctx.dev.panelOpen)){z.pendingQ=undefined;z.animation=undefined;e.vx=0;return false;}
  const origin=center(e),point=center(p),dx=point.x-origin.x,dy=point.y-origin.y,distance=Math.abs(dx),d=gap(origin,point);
  const facing:1|-1=dx>=0?1:-1; e.facing=facing;
  if((ctx.dev.isDevMode&&!ctx.dev.enemyAiActive&&!taunted)||(!ctx.dev.isDevMode&&distance>540)||isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)){e.vx=0;return false;}
- if(z.animation){e.vx=0;return false;}
+ if(z.animation||z.pendingQ){e.vx=0;return false;}
  const region=REGIONS[ctx.save.currentRegion],span=e.onGround?getWalkableSpanAt(region,origin.x,e.y+e.h,e.w):null;
  const canHit=p.invulnTimer<=.15;
  if(bot.thinkDelay<=0){

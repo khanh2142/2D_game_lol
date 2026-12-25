@@ -1037,11 +1037,11 @@ export const REGION_MIN_LEVEL: Record<RegionId, number> = {
   ionia_village: 3,
   ionia_forest: 3,
   ionia_wind_temple: 8,
-  ionia_spirit_falls: 9,
-  ionia_border_gate: 10,
-  noxus_bastion: 10,
-  shurima_ruins: 20,
-  targon_rakkor:22,targon_solari:23,targon_lunari:24,targon_summit:25,
+  ionia_spirit_falls: 12,
+  ionia_border_gate: 16,
+  noxus_bastion: 21,
+  shurima_ruins: 31,
+  targon_rakkor:44,targon_solari:50,targon_lunari:55,targon_summit:60,
 };
 
 // Only forward progression is gated. Returning to an earlier map is always allowed by level.
@@ -1050,15 +1050,15 @@ export function getForwardLevelRequirement(current: RegionId, target: RegionId, 
   return REGION_ORDER.findIndex(id=>id===target) > REGION_ORDER.findIndex(id=>id===current) && level < minimum ? minimum : undefined;
 }
 
-// Rewards scale by campaign area; the saved EXP curve and opening rewards stay intact.
+// Rewards scale by authored campaign area. A full clear at the prior gate should fund the next gate; opening rewards stay intact.
 export const REGION_EXP_MULTIPLIER: Partial<Record<RegionId, number>> = {
   ionia_forest: 8,
-  ionia_wind_temple: 10,
-  ionia_spirit_falls: 12,
-  ionia_border_gate: 14,
-  noxus_bastion: 32,
-  shurima_ruins: 64,
-  targon_rakkor:80,targon_solari:96,targon_lunari:116,targon_summit:140,
+  ionia_wind_temple: 32,
+  ionia_spirit_falls: 45,
+  ionia_border_gate: 67,
+  noxus_bastion: 110,
+  shurima_ruins: 185,
+  targon_rakkor:270,targon_solari:290,targon_lunari:310,targon_summit:330,
 };
 
 export function getChampionMoveSpeed(champion: ChampionKind, gear?: PlayerSaveData['ioniaGear']): number {

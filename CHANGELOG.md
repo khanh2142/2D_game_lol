@@ -4,15 +4,20 @@
 
 **Ký hiệu:** 🟢 **Buff** = mạnh hơn · 🔴 **Nerf** = yếu hơn · 🔵 **Cập nhật** = tính năng/thay đổi · 🟠 **Sửa lỗi** · 🟣 **Thử nghiệm** (chưa phải kết quả chính thức). Con số **cũ → mới** được in đậm.
 
-**Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Darius](update/darius.md).
+**Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md).
 
 ## 24/12/2026 · v0.2.6
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
 | :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Nhiệm vụ mua Starter | Gộp 3 nhiệm vụ Doran thành một: chỉ mua **1 trong 3** Kiếm/Nhẫn/Khiên, thưởng 100 vàng +100 EXP một lần; giày vẫn nhiệm vụ riêng. Save đã làm một nhiệm vụ Doran cũ được ghi nhận hoàn thành, không nhận thưởng lặp. |
 | Campaign & bản đồ | 🔵 **Cập nhật** | Đường Đua Lôi Ảnh | Nhiệm vụ phụ Hayun mở ở cấp 10 khi sở hữu giày nâng cấp: đua với Kennen trên map 2.5D riêng, đường thấp an toàn và mái đền nhanh hơn hai khoảng nhảy, HUD đếm giờ, thưởng/kỷ lục một lần, thử lại miễn phí. Không khóa chính tuyến. |
 | Campaign & bản đồ | 🔵 **Cập nhật** | Dấu Vết Hội Bóng Tối | Nhiệm vụ phụ của Shen: nhặt 10 phi tiêu độc lập dọc Ionia tới đầu Noxus, hỏi Shen để mở ẩn cảnh riêng Phế Tích Hội Bóng Tối (terrain 2.5D). Đấu Zed có cấp cao hơn player, Shen R cứu khi nguy cấp, Zed rút lui bằng bóng; không mất vàng/EXP, không khóa chính tuyến. |
 | Boss | 🔵 **Làm lại** | Darius | Boss có Xuất Huyết tối đa 5 cộng dồn, Huyết Nộ +25% AD, Q vùng lưỡi/cán rìu riêng, W đòn cường hóa làm chậm, E nón kéo đa hướng qua bậc một chiều (không xuyên tường), R nhảy bổ sát thương chuẩn theo cộng dồn và reset khi kết liễu. Giữ model cũ. |
+| Cân bằng | 🔴 **Nerf** | Hồi Mana cơ bản | Karma **12 → 0 MP/s**, Irelia **10 → 0 MP/s** ở Campaign, Dev và Luyện tập (player/bot). Giữ MP tối đa, chi phí chiêu, bình và hiệu ứng trang bị; Nội năng Shen vẫn hồi 5/s. |
+| Cân bằng | 🔵 **Cập nhật** | Tiến độ Campaign theo vùng | Quái Ionia sau làng **5/9/13/17**, Noxus **29**, Shurima **41**, Targon **53/57/61/65** (map cùng vùng +4, chuyển vùng +12). Cân lại chỉ số cố định và cổng, EXP từ Lv11 tăng bậc hai thay hàm mũ; cộng EXP quái/quest chính theo vùng, giữ vàng và thưởng phụ. Save cũ giữ cấp hoặc bù tới cổng đã mở, giữ tỷ lệ EXP và đồ/tiến độ. |
+| Cân bằng | 🟢 **Buff** | Quái thường Campaign | Giữ Vực hướng dẫn và cấp quái cố định; từ Cầu Gió đến Targon tăng **HP 3–15%, AD/AP 20–120%** theo vùng (Noxus +90%, Shurima +100%, Targon +105–120%). Ưu tiên sát thương thay vì kéo dài trận; không đổi boss/bot, EXP/vàng, không scale theo trang bị player. |
+| Cân bằng | 🔴 **Nerf** | Bot Zed Dev / Luyện tập | Q lấy đà **0 → 0,2s**, phi tiêu đầu 100% và các phi tiêu trúng sau **100% → 60%** sát thương. E luôn chí mạng → theo tỷ lệ chí mạng thực; R miễn sát thương **0,65 → 0,4s**. Giữ hồi chiêu, AI bóng và dấu R 35%; không đổi Zed người chơi hoặc bản cốt truyện. |
 | Cân bằng | 🔵 **Làm lại** | Karma | Mantra chuyển sang nội tại: 3 lần Q/W/E thành công, lần kế tiếp cường hóa rồi reset. R độc lập **Linh Trận**, 14 giây, 25 mana, **50 + 30% SMPT** sát thương phép, báo trước 0,65 giây, bán kính 150 px, kéo về tâm và choáng 0,4 giây; boss miễn khống chế không bị kéo/choáng. R không tiêu hay cộng Mantra, bỏ giảm hồi R khi đánh trúng. |
 | AI & bot | 🔵 **Cập nhật** | Zed | Bot có W/E/R thật, ngắm Q theo lịch sử mục tiêu, dùng bóng tấn công/rút lui, tính dấu R từ HP mất thực; đưa Zed vào self-play. |
 | AI & bot | 🔵 **Cập nhật** | Hồ sơ counter | Tập trung quy tắc khắc chế sáu tướng vào một file runtime, bot tra theo đối thủ và tín hiệu thật; tài liệu COUNTERS.md. |
@@ -25,6 +30,8 @@
 | Cân bằng | 🔴 **Nerf** | Kiếm Vệ Quân | Giá **1.300 → 1.500 vàng**, giữ chỉ số; tổng vốn Nguyệt Đao **5.200 → 5.400 vàng**, phí ghép giữ 1.500. Giá bán lại lần lượt 500 và 1.800. |
 | Cân bằng | 🟢 **Buff** | Shen | Đánh thường không cường hóa Q gây sát thương hoàn **0 → 3 nội năng** mỗi đòn. Q và E giữ mức hoàn 10. |
 | Giao diện | 🔵 **Cập nhật** | Combat log Dev | Lưu tối đa 2.000 hit; hiển thị tướng, icon A/Q/W/E/R, mục tiêu, thời điểm, sát thương gốc/sau giảm/HP thực và khiên. Xem cả trận, lọc gây/nhận và tải JSON. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Irelia Q Đâm Kiếm | Lao theo vector mục tiêu trong bán kính 300 px (trên, dưới, chéo), vệt lao và model quay theo hướng; chặn va chạm sàn/vách, chỉ hit/reset khi tiếp xúc. Giữ ưu tiên dấu, damage, mana, hồi chiêu; cả người chơi và bot. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Nguyệt Đao mobile | Đồng hồ hồi nội tại khiên của bot giữ ô **18 × 18 px** như các món khác, không làm lệch hàng hay phình HUD. |
 | Sửa lỗi | 🟠 **Sửa lỗi** | Dev hot reload | Không giữ balo đang mở khi engine đã bị hủy trong Fast Refresh; quay lại menu để mở phiên mới, giữ save Campaign. |
 | Sửa lỗi | 🟠 **Sửa lỗi** | Nội tại Yone | Kiếm vật lý giữ **74% AD**, kiếm phép đổi **74% AD → 44,4% AD + 29,6% AP** (pha 60/40). Bot cùng tỷ trọng, hệ số 78% giữ nguyên. Q/W/E/R không đổi. |
 | Giao diện | 🔵 **Cập nhật** | Ba lô mobile gọn hơn | Điện thoại chỉ hiện tối thiểu 3 hàng ô, mở thêm hàng khi có đồ; giữ 64 ô/trang. Ẩn khung mô tả khi chưa chọn, giảm chiều cao trang bị và tab; khung đứng yên khi chọn để không vướng phân trang và kéo thả. PC không đổi. |

@@ -132,7 +132,7 @@ export interface PlayerSaveData {
   level: number;
   exp: number;
   expToNext: number;
-  expCurveVersion?: 1;
+  expCurveVersion?: 1 | 2;
   campaignChampion?: TrialChampion;
   championTransformGranted?: boolean;
   gold: number;

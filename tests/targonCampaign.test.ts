@@ -16,20 +16,21 @@ test('Targon campaign continues after Azir, locks forward portals, saves distinc
   const engine:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,
    {onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
   engine.startNewGame();const s=engine.state;
-  s.save.level=30;s.save.expToNext=getExpToNext(30);s.save.questIndex=8;s.save.questKills=0;s.save.borderSkirmishCleared=true;
+  s.save.level=31;s.save.expToNext=getExpToNext(31);s.save.questIndex=8;s.save.questKills=0;s.save.borderSkirmishCleared=true;
   engine.loadRegion('shurima_ruins');
   const azir=s.enemies.find((e:any)=>e.kind==='boss_azir');
   const enter=(region:string)=>{const portal=REGIONS[s.save.currentRegion as keyof typeof REGIONS].portals.find(p=>p.targetRegion===region)!;
     s.player.x=portal.x-s.player.w/2;s.player.y=portal.y-s.player.h;
     engine.triggerSkillFromUi('INTERACT');};
   enter('targon_rakkor');assert.equal(s.save.currentRegion,'shurima_ruins');
+  for(const e of s.enemies.filter((e:any)=>!e.dead&&!e.isBoss))handleEnemyDeath(s,e);
   handleEnemyDeath(s,azir);assert.equal(s.save.questIndex,9);assert.equal(s.gameState,'PLAYING');
   assert.ok(s.save.unlockedRegions.includes('targon_rakkor'));
   enter('targon_rakkor');assert.equal(s.save.currentRegion,'targon_rakkor');
   for(const [region,next,kind] of [['targon_rakkor','targon_solari','targon_bolor'],['targon_solari','targon_lunari','targon_solar_guard']] as const){
    const portal=REGIONS[region].portals.find(p=>p.targetRegion===next)!;
    assert.ok(getPortalLockReason(s,portal));assert.equal(engine.travelToRegion(next),false);
-   for(const e of s.enemies.filter((e:any)=>e.kind===kind))handleEnemyDeath(s,e);
+   for(const e of s.enemies.filter((e:any)=>!e.dead))handleEnemyDeath(s,e);
    assert.equal(getPortalLockReason(s,portal),undefined);enter(next);assert.equal(s.save.currentRegion,next);
   }
   assert.equal(s.save.questIndex,11);
@@ -37,6 +38,7 @@ test('Targon campaign continues after Azir, locks forward portals, saves distinc
   s.dev.isDevMode=true;activate(1);assert.equal(s.save.questKills,0);s.dev.isDevMode=false;
   activate(1);activate(1);assert.equal(s.save.questKills,1);
   engine.loadRegion('targon_solari');engine.loadRegion('targon_lunari');assert.equal(s.save.questKills,1);
+  for(const e of s.enemies.filter((e:any)=>!e.dead))handleEnemyDeath(s,e);
   activate(2);activate(0);assert.equal(s.save.questIndex,12);assert.equal(s.save.targonSigils.length,3);
   enter('targon_summit');assert.equal(s.save.currentRegion,'targon_summit');
   const boss=s.enemies.find((e:any)=>e.kind==='boss_targon_guardian');

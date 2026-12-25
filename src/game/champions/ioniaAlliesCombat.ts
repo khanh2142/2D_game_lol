@@ -15,7 +15,7 @@ import { IRELIA_W_COOLDOWN, IRELIA_W_MAX_HOLD, ireliaWStrikeRatio } from './irel
 import type { IreliaWFinish } from '../systems/ireliaWFinish';
 import { IRELIA_W_ORBIT_SECONDS } from '../systems/ireliaWOrbit';
 import { recordIreliaBasicVisual, type IreliaBasicSwing, type IreliaBasicVisual } from '../systems/ireliaBasicVisual';
-import { getIreliaQFacingAtLanding, getIreliaQLandingX, healIreliaQKill, IRELIA_Q_KILL_HEAL_CAP, IRELIA_Q_KILL_HEAL_RATIO, IRELIA_Q_MISS_DISTANCE, IRELIA_Q_RANGE_X } from './ireliaQ';
+import { ireliaQInRange, planIreliaQDash, healIreliaQKill, IRELIA_Q_KILL_HEAL_CAP, IRELIA_Q_KILL_HEAL_RATIO, IRELIA_Q_MISS_DISTANCE, IRELIA_Q_RANGE_X } from './ireliaQ';
 import { beginIreliaQVisual, sampleIreliaQVisual, type IreliaQVisual } from '../systems/ireliaQVisual';
 import { aimMeleeBasicAttack, getLockedBasicTarget, isBasicTargetable } from '../systems/meleeTargeting';
 import { grantBridgeAllyShield } from '../systems/bridgeEncounter';
@@ -217,7 +217,7 @@ function getEffectiveCd(ctx: GameEngineContext, baseCd: number): number {
   return ctx.dev.isDevMode && ctx.dev.noCooldown ? 0 : baseCd;
 }
 
-function findIreliaQTarget(ctx: GameEngineContext, rangeX: number, rangeY: number) {
+function findIreliaQTarget(ctx: GameEngineContext) {
   const p = ctx.player;
   const px = p.x + p.w / 2, py = p.y + p.h / 2;
   let marked: EnemyEntity | null = null, markedDist = Infinity;
@@ -232,7 +232,7 @@ function findIreliaQTarget(ctx: GameEngineContext, rangeX: number, rangeY: numbe
     const dx = enemy.x + enemy.w / 2 - px, dy = enemy.y + enemy.h / 2 - py;
     const dist = Math.hypot(dx, dy);
     const hasMark = (enemy.ireliaMarkTimer ?? 0) > 0;
-    if (Math.abs(dx) > rangeX || Math.abs(dy) > rangeY) {
+    if (!ireliaQInRange(p,enemy)) {
       if (hasMark && dist < distantDist) { distantMark = enemy; distantDist = dist; }
       continue;
     }
@@ -250,8 +250,7 @@ function findIreliaQTarget(ctx: GameEngineContext, rangeX: number, rangeY: numbe
   if (marked) return { target: marked, missAim: null };
   const focus = getLockedBasicTarget(ctx);
   if (focus) {
-    const x = focus.x + focus.w / 2 - px, y = focus.y + focus.h / 2 - py;
-    const reachable = Math.abs(x) <= rangeX && Math.abs(y) <= rangeY;
+    const reachable = ireliaQInRange(p,focus);
     return { target: reachable ? focus : null, missAim: reachable ? null : focus };
   }
   return { target: continuing ?? ordinary, missAim: distantMark };
@@ -704,26 +703,30 @@ export function tryCastAllyChampionSkill(ctx: GameEngineContext, skill: CombatSk
     const attack = stats.attack + ireliaPassiveAttackBonus(state.ireliaPassiveStacks);
     if (skill === 'Q') {
       spend();
-      let { target, missAim } = findIreliaQTarget(ctx, IRELIA_Q_RANGE_X, 140);
+      let { target, missAim } = findIreliaQTarget(ctx);
       const cooldown = getEffectiveCd(ctx, cds.Q);
       const wasMarked = (target?.ireliaMarkTimer ?? 0) > 0;
       const previousDash = state.ireliaQVisual && sampleIreliaQVisual(state.ireliaQVisual, ctx.time);
       const chained = previousDash !== undefined && state.actionKind === 'q';
       const startX = px + (chained ? previousDash.offsetX : 0);
+      const startFloor=p.y+p.h+(chained?previousDash.offsetY:0);
       const aim = target ?? missAim;
       const gap = aim ? aim.x + aim.w / 2 - px : 0;
       const travelFacing = gap === 0 ? p.facing : gap > 0 ? 1 : -1;
-      const landingX = target ? getIreliaQLandingX(p, target, travelFacing) : p.x + travelFacing * IRELIA_Q_MISS_DISTANCE;
-      p.x = limitSkillTravelX(ctx,p,landingX,30);
-      // A target beyond a wall is not hit just because it was selected before the dash.
-      if (target && (travelFacing===1 ? p.x+p.w < target.x-1 : p.x > target.x+target.w+1) &&
-          Math.abs(p.x-landingX)>1e-6) target=null;
-      const landingFacing = target ? getIreliaQFacingAtLanding(p, target, travelFacing) : travelFacing;
+      let landingFacing=travelFacing;
+      if(target){
+        const plan=planIreliaQDash(ctx,p,target,travelFacing);
+        p.x=plan.x;p.y=plan.y;
+        p.vx=p.vy=0;p.onGround=plan.grounded;p.dropThroughTimer=0;
+        if(plan.grounded)p.jumpsLeft=2;
+        if(!plan.contact)target=null;
+        else landingFacing=plan.landingFacing;
+      }else p.x=limitSkillTravelX(ctx,p,p.x+travelFacing*IRELIA_Q_MISS_DISTANCE,30);
       state.actionTimer = 0.3;
       state.actionKind = 'q';
       soundFX.playIonianCue(champ, 'q', () => soundFX.playDash());
       state.ireliaQVisual = beginIreliaQVisual(ctx.time, startX, p.x + p.w / 2, p.y + p.h, travelFacing,
-        target ? { x: target.x + target.w / 2, y: target.y + target.h / 2 } : undefined, landingFacing, chained);
+        target ? { x: target.x + target.w / 2, y: target.y + target.h / 2 } : undefined, landingFacing, chained,startFloor);
       if (!target) {
         p.facing = travelFacing;
         p.cdQ = cooldown;

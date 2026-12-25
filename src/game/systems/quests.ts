@@ -152,7 +152,7 @@ function getNpcCombatLockReason(ctx: GameEngineContext): string | undefined {
 
 function completeStarterQuest(ctx:GameEngineContext,q:StarterQuest):boolean {
   const save=ctx.save;
-  if(ctx.dev.isDevMode||starterQuestDone(save,q)||!save.questAcceptedIds?.includes(q.id)||!ownsStarterQuestItem(save,q))return false;
+  if(ctx.dev.isDevMode||starterQuestDone(save,q)||!cleanStarterQuestIds(save.questAcceptedIds).includes(q.id)||!ownsStarterQuestItem(save,q))return false;
   recordQuestCompletion(save,q.id);
   save.starterQuestCompletedIds=[...cleanStarterQuestIds(save.starterQuestCompletedIds),q.id];
   recordQuestAcceptance(save);
@@ -166,7 +166,7 @@ function acceptStarterQuest(ctx:GameEngineContext,npc:NpcId):void {
   if(ctx.dev.isDevMode||ctx.save.currentRegion!=='ionia_village')return;
   const q=starterQuestForNpc(npc);
   if(!q||starterQuestDone(ctx.save,q))return;
-  const alreadyAccepted=ctx.save.questAcceptedIds?.includes(q.id);
+  const alreadyAccepted=cleanStarterQuestIds(ctx.save.questAcceptedIds).includes(q.id);
   if(!alreadyAccepted){
     ctx.save.questAcceptedIds=[...(ctx.save.questAcceptedIds??[]),q.id];
     recordQuestAcceptance(ctx.save);
@@ -706,7 +706,7 @@ export function completeCurrentQuest(ctx: GameEngineContext): void {
   const isRavineQuest = q.id === 'q_tutorial_wasteland';
   if (!isRavineQuest || !ctx.save.ravineQuestRewardClaimed) {
     ctx.save.gold += q.rewardGold;
-    grantExp(ctx, q.rewardExp * ((q.id===WIND_TEMPLE_QUEST || q.id===FALLS_QUEST || q.id===BORDER_QUEST) ? 1 : REGION_EXP_MULTIPLIER[ctx.save.currentRegion] ?? 1));
+    grantExp(ctx, q.rewardExp * (REGION_EXP_MULTIPLIER[ctx.save.currentRegion] ?? 1));
     if (isRavineQuest) ctx.save.ravineQuestRewardClaimed = true;
   }
 

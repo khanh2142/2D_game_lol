@@ -72,3 +72,26 @@ export function safeSkillDestination(ctx: GameEngineContext, body: Body, x: numb
   return findSkillFooting(ctx,body,clamped,y+body.h,enforceGate) ??
     findSkillFooting(ctx,body,region.spawnX,region.spawnY,enforceGate) ?? {x:body.x,y:body.y};
 }
+
+/** Sweep a skill along an arbitrary 2D vector. Sample in small world-space
+ * increments to prevent crossing a solid floor, side or locked portal;
+ * one-way tops remain permeable to a directional dash. */
+export function sweepSkillTravel(ctx:GameEngineContext, body:Body, desiredX:number, desiredY:number,
+  target?:Body, margin=20, enforceGate=true):{x:number;y:number;contact:boolean}{
+  const region=REGIONS[ctx.save.currentRegion];
+  const {min,max}=bounds(ctx,body,margin,enforceGate);
+  const x=Math.max(min,Math.min(max,desiredX));
+  const y=Math.max(0,Math.min(region.height-body.h,desiredY));
+  const dx=x-body.x,dy=y-body.y;
+  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3));
+  let lastX=body.x,lastY=body.y;
+  const touches=(xx:number,yy:number)=>!!target&&xx+body.w>=target.x&&xx<=target.x+target.w&&yy+body.h>=target.y&&yy<=target.y+target.h;
+  let contact=touches(lastX,lastY);
+  for(let i=1;i<=steps;i++){
+    const nextX=body.x+dx*i/steps,nextY=body.y+dy*i/steps;
+    const point={...body,x:nextX,y:nextY};
+    if(intersectsSolidTerrain(region,point))break;
+    lastX=nextX;lastY=nextY;contact ||= touches(lastX,lastY);
+  }
+  return {x:lastX,y:lastY,contact};
+}

@@ -270,7 +270,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         // Multiple shuriken from Zed's single cast share a hit set. Once the first
         // is accepted, the remaining shadows may land as part of that same strike.
         const zedSameStrike=ownerChampion==='zed'&&Boolean(proj.isSkill&&proj.hitIds?.has(-1));
-        const hit = damagePlayer(ctx, proj.damage * Math.max(1,rBladeHits), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', kind,
+        const hit = damagePlayer(ctx, proj.damage * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', kind,
           undefined, zedSameStrike, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner);
         if(hit!==null&&ownerChampion==='zed'&&proj.isSkill)proj.hitIds?.add(-1);
         const bot = proj.owner?.bot;

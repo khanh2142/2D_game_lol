@@ -7,7 +7,7 @@ import {NpcDialogue} from '../src/components/NpcDialogue';
 import {soundFX} from '../src/game/audio';
 import {REGIONS} from '../src/game/worldData';
 import {IONIA_GEAR} from '../src/game/systems/ioniaGear';
-import {STARTER_QUESTS, STARTER_QUEST_GOLD, STARTER_QUEST_EXP} from '../src/game/systems/starterQuests';
+import {DORAN_STARTER_ITEMS,DORAN_STARTER_QUEST_ID, STARTER_QUEST_GOLD, STARTER_QUEST_EXP} from '../src/game/systems/starterQuests';
 import {buildQuestJournal} from '../src/game/systems/questJournal';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
@@ -25,37 +25,40 @@ function near(s:any,id:string){const npc=REGIONS.ionia_village.npcs.find(n=>n.id
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});}
 const entries=(s:any)=>buildQuestJournal(buildHudSnapshot(s));
 
-test('starter missions appear only on NPC talk and grant real purchase rewards exactly once',()=>withEngine((engine,s)=>{
- s.save.level=3;s.save.gold=5000;s.save.exp=0;s.save.expToNext=10000;
- s.save.firstPotionGranted=true;
- assert.ok(!entries(s).pending.some(q=>q.id.startsWith('q_starter_')));
- for(const q of STARTER_QUESTS){
-   near(s,q.npc);
-   engine.triggerSkillFromUi('INTERACT');
-   assert.ok(engine.getNpcDialogue(q.npc)?.line.includes(IONIA_GEAR[q.item].title));
-   assert.deepEqual(entries(s).pending.filter(e=>e.id.startsWith('q_starter_')).map(e=>e.id),[q.id]);
-   const gold=s.save.gold,exp=s.save.exp;
-   assert.ok(engine.buyIoniaGear(q.item).ok);
-   assert.equal(s.save.gold,gold-IONIA_GEAR[q.item].cost+STARTER_QUEST_GOLD);
-   assert.equal(s.save.exp,exp+STARTER_QUEST_EXP);
-   assert.equal(entries(s).completed[0].id,q.id);
-   assert.ok(!entries(s).pending.some(e=>e.id===q.id));
-   const after=s.save.gold;
-   engine.triggerSkillFromUi('INTERACT');
-   assert.equal(engine.buyIoniaGear(q.item).ok,false);
-   assert.equal(s.save.gold,after);
- }
- assert.equal(s.save.ioniaGear.doranBlade,true);
- assert.equal(s.save.ioniaGearStored.doran,true);
- assert.equal(s.save.ioniaGearStored.doranRing,true);
- assert.equal(s.save.ioniaGear.boots,true);
- assert.equal(s.save.starterQuestCompletedIds.length,4);
- // Selling and buying back does not reward the mission a second time.
- near(s,'merchant_irelia');const gold=s.save.gold,exp=s.save.exp;
- assert.ok(engine.sellShopItem('doranBlade',1).ok);
- assert.ok(engine.buyIoniaGear('doranBlade').ok);
- assert.equal(s.save.gold,gold-300);assert.equal(s.save.exp,exp);
-}));
+test('one shared Doran objective: receive from any merchant and buy any one of three, only one reward',()=>{
+ for(const [i,item] of DORAN_STARTER_ITEMS.entries())withEngine((engine,s)=>{
+  s.save.level=3;s.save.gold=5000;s.save.exp=0;s.save.expToNext=10000;s.save.firstPotionGranted=true;
+  assert.ok(!entries(s).pending.some(q=>q.id.startsWith('q_starter_')));
+  // Accept from a DIFFERENT merchant, then buy selected item at its own shop.
+  const other=DORAN_STARTER_ITEMS[(i+1)%3];
+  near(s,IONIA_GEAR[other].merchant);engine.triggerSkillFromUi('INTERACT');
+  assert.match(engine.getNpcDialogue(IONIA_GEAR[other].merchant)!.line,/mua 1 trong 3/);
+  assert.deepEqual(entries(s).pending.filter(q=>q.id.startsWith('q_starter_')).map(q=>q.id),[DORAN_STARTER_QUEST_ID]);
+  for(const id of DORAN_STARTER_ITEMS){near(s,IONIA_GEAR[id].merchant);engine.triggerSkillFromUi('INTERACT');}
+  assert.deepEqual(entries(s).pending.filter(q=>q.id.startsWith('q_starter_')).map(q=>q.id),[DORAN_STARTER_QUEST_ID]);
+  near(s,IONIA_GEAR[item].merchant);
+  const gold=s.save.gold,exp=s.save.exp;
+  assert.ok(engine.buyIoniaGear(item).ok);
+  assert.equal(s.save.gold,gold-IONIA_GEAR[item].cost+STARTER_QUEST_GOLD);
+  assert.equal(s.save.exp,exp+STARTER_QUEST_EXP);
+  assert.equal(entries(s).completed[0].id,DORAN_STARTER_QUEST_ID);
+  assert.equal(s.save.ioniaGear[item],true);
+  assert.ok(DORAN_STARTER_ITEMS.filter(id=>id!==item).every(id=>!s.save.ioniaGear[id]&&!s.save.ioniaGearStored?.[id]));
+  // Visiting and purchasing the other items remains optional with no repeat reward.
+  for(const id of DORAN_STARTER_ITEMS.filter(id=>id!==item)){
+   near(s,IONIA_GEAR[id].merchant);engine.triggerSkillFromUi('INTERACT');
+   assert.ok(!entries(s).pending.some(q=>q.id===DORAN_STARTER_QUEST_ID));
+   const before=s.save.gold;assert.ok(engine.buyIoniaGear(id).ok);assert.equal(s.save.gold,before-450);assert.equal(s.save.exp,exp+STARTER_QUEST_EXP);
+  }
+  near(s,IONIA_GEAR[item].merchant);const after=s.save.gold;
+  assert.ok(engine.sellShopItem(item,1).ok);assert.ok(engine.buyIoniaGear(item).ok);assert.equal(s.save.gold,after-300);assert.equal(s.save.exp,exp+STARTER_QUEST_EXP);
+  // Shoes are still awarded independently.
+  near(s,'merchant_hayun');engine.triggerSkillFromUi('INTERACT');
+  const bootsGold=s.save.gold;assert.ok(engine.buyIoniaGear('boots').ok);
+  assert.equal(s.save.gold,bootsGold-400+STARTER_QUEST_GOLD);
+  assert.equal(s.save.exp,exp+2*STARTER_QUEST_EXP);assert.equal(s.save.starterQuestCompletedIds.length,2);
+ });
+});
 test('failed purchase and old ownership: reward only on accepted valid mission, Dev never earns it',()=>withEngine((engine,s)=>{
  s.save.level=2;s.save.gold=100;s.save.exp=0;s.save.expToNext=10000;
  near(s,'merchant_shen');engine.triggerSkillFromUi('INTERACT');
@@ -64,8 +67,8 @@ test('failed purchase and old ownership: reward only on accepted valid mission, 
  s.save.level=3;assert.equal(engine.buyIoniaGear('doran').ok,false);
  near(s,'merchant_irelia');s.save.gold=500;
  assert.equal(engine.buyIoniaGear('doran').ok,false);
- assert.ok(engine.buyIoniaGear('doranBlade').ok,'shop works without accepting a quest');
- assert.equal(s.save.gold,50);assert.equal(s.save.exp,0);
+ assert.ok(engine.buyIoniaGear('doranBlade').ok,'accepted shared quest completes on different Doran purchase');
+ assert.equal(s.save.gold,150);assert.equal(s.save.exp,100);
  engine.triggerSkillFromUi('INTERACT');
  assert.equal(s.save.gold,150);assert.equal(s.save.exp,100);
  engine.triggerSkillFromUi('INTERACT');assert.equal(s.save.gold,150);
@@ -82,7 +85,7 @@ test('Karma retains the first-potion intro before ring purchase',()=>withEngine(
  assert.equal(engine.finishAreliaIntro(),true);assert.equal(s.save.hpPotions,2);
  assert.ok(engine.buyIoniaGear('doranRing').ok);
  assert.equal(s.save.gold,650);assert.equal(s.save.exp,100);
- assert.ok(entries(s).completed.some(q=>q.id==='q_starter_karma'));
+ assert.ok(entries(s).completed.some(q=>q.id===DORAN_STARTER_QUEST_ID));
 }));
 test('starter completion and pending acceptance survive save reload and reject bogus IDs',()=>{
  const old=Object.getOwnPropertyDescriptor(globalThis,'localStorage');let raw:string|null=null;
@@ -91,13 +94,25 @@ test('starter completion and pending acceptance survive save reload and reject b
    const save=createInitialSave();
    save.questAcceptedIds=['q_starter_shen','unknown','q_starter_irelia'];
    save.starterQuestCompletedIds=['q_starter_shen','unknown','q_starter_shen'];
-   save.questCompletionOrder=['q_starter_shen'];writeSaveData(save);
+   save.questCompletionOrder=['q_starter_shen'];save.gold=2142;save.exp=65;writeSaveData(save);
    const loaded=loadSaveData()!;
-   assert.deepEqual(loaded.starterQuestCompletedIds,['q_starter_shen']);
-   assert.deepEqual(buildQuestJournal(loaded).completed.map(q=>q.id),['q_starter_shen']);
-   assert.deepEqual(buildQuestJournal(loaded).pending.filter(q=>q.id.startsWith('q_starter_')).map(q=>q.id),['q_starter_irelia']);
+   assert.equal(loaded.gold,2142);assert.equal(loaded.exp,65);assert.deepEqual(loaded.questCompletionOrder,[DORAN_STARTER_QUEST_ID]);
+   assert.deepEqual(loaded.starterQuestCompletedIds,[DORAN_STARTER_QUEST_ID]);
+   assert.deepEqual(buildQuestJournal(loaded).completed.map(q=>q.id),[DORAN_STARTER_QUEST_ID]);
+   assert.deepEqual(buildQuestJournal(loaded).pending.filter(q=>q.id.startsWith('q_starter_')).map(q=>q.id),[]);
  } finally {if(old)Object.defineProperty(globalThis,'localStorage',old);else delete (globalThis as any).localStorage;}
 });
+test('old pending only and preowned gear: one completion; legacy completed never rewards again',()=>withEngine((engine,s)=>{
+ s.save.level=3;s.save.gold=2500;s.save.exp=0;s.save.expToNext=10000;s.save.firstPotionGranted=true;
+ s.save.questAcceptedIds=['q_starter_karma','q_starter_shen'];s.save.ioniaGearStored={doranBlade:true};
+ assert.deepEqual(entries(s).pending.filter(q=>q.id.startsWith('q_starter_')).map(q=>q.id),[DORAN_STARTER_QUEST_ID]);
+ near(s,'merchant_shen');engine.triggerSkillFromUi('INTERACT');
+ assert.equal(s.save.gold,2600);assert.equal(s.save.exp,100);
+ s.save.starterQuestCompletedIds=['q_starter_karma','q_starter_shen'];s.save.questAcceptedIds=['q_starter_irelia'];
+ near(s,'merchant_irelia');engine.triggerSkillFromUi('INTERACT');
+ assert.equal(s.save.gold,2600);assert.equal(s.save.exp,100);
+ assert.ok(!entries(s).pending.some(q=>q.id===DORAN_STARTER_QUEST_ID));
+}));
 test('merchant tutorial dialogue offers immediate shop button with guidance',()=>{
  const html=renderToStaticMarkup(createElement(NpcDialogue,{anchor:{x:100,y:100},mode:'merchant',speaker:'Shen',line:'Mở cửa hàng và mua Khiên Doran',advanceRef:{current:null},onClaim:()=>true,onClose:()=>{},onMenu:()=>{},canOpenShop:true}));
  assert.match(html,/Mở cửa hàng và mua Khiên Doran/);assert.match(html,/<button[^>]*>Mở cửa hàng<\/button>/);

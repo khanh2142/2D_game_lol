@@ -1,8 +1,8 @@
 import {RACE_QUEST,FIRST_FINISH_GOLD,FIRST_FINISH_EXP} from './kennenRace';
 import {SHADOW_QUEST_ID,cleanShadowClues} from './shadowQuest';
-import { cleanStarterQuestIds, STARTER_QUESTS, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestInstruction } from './starterQuests';
+import { canonicalStarterQuestId, cleanStarterQuestIds, STARTER_QUESTS, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestInstruction } from './starterQuests';
 import type { HudSnapshot, PlayerSaveData, RegionId } from '../types';
-import { QUESTS } from '../worldData';
+import { QUESTS, REGION_EXP_MULTIPLIER } from '../worldData';
 
 export const POTION_QUEST_ID = 'q_karma_first_potions';
 export const TRACE_QUEST_ID = 'q_atakhan_trace';
@@ -24,7 +24,7 @@ export function getQuestCompletionOrder(save: CompletionState): string[] {
   if(save.kennenRaceCompleted)completed.push(RACE_QUEST);
   const known = new Set(completed);
   const history = Array.isArray(save.questCompletionOrder)
-    ? [...new Set(save.questCompletionOrder.filter(id => known.has(id)))]
+    ? [...new Set(save.questCompletionOrder.map(canonicalStarterQuestId).filter(id => known.has(id)))]
     : [];
   return [...completed.filter(id => !history.includes(id)), ...history];
 }
@@ -42,7 +42,7 @@ const autoQuestRegion:Record<string,RegionId>={
   q_tutorial_wasteland:'wasteland_prologue',
   q_ionia_spirits:'ionia_forest',
   q_ionia_boss:'ionia_forest',
-  q_ionia_spirit_falls:'ionia_spirit_falls',
+  q_ionia_wind_temple:'ionia_wind_temple',q_ionia_spirit_falls:'ionia_spirit_falls',q_ionia_border_gate:'ionia_border_gate',
   q_noxus_troopers:'noxus_bastion',
   q_noxus_boss:'noxus_bastion',
   q_shurima_final:'shurima_ruins',
@@ -93,7 +93,7 @@ export function buildQuestJournal(hud: JournalState): { pending: QuestJournalEnt
   const history = getQuestCompletionOrder(hud);
   const accepted=new Set(getQuestAcceptedIds(hud));
   const entries: QuestJournalEntry[] = QUESTS.map((q, idx) => ({
-    ...q, title: `${idx + 1}. ${q.title}`, routeOrder: idx * 10,
+    ...q, rewardExp:q.rewardExp*(REGION_EXP_MULTIPLIER[autoQuestRegion[q.id]]??1), title: `${idx + 1}. ${q.title}`, routeOrder: idx * 10,
     status: idx < hud.questIndex ? 'done' : idx === hud.questIndex ? 'active' : 'locked',
     progress: idx === hud.questIndex ? `${Math.min(hud.questKills, q.targetCount)}/${q.targetCount}` : undefined,
   })).filter(q=>q.status==='done'||accepted.has(q.id)) as QuestJournalEntry[];

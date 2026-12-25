@@ -11,7 +11,7 @@ import { isTrialChampion, TRIAL_CAPACITY, migrateChampionTransform } from './sys
 import { BAG_GROUND_LIMIT, cleanBagDrops, normalizePotionCount,migrateManaPotionPercent,MANA_POTION_BASE_HEAL_PERCENT } from './systems/bagItems';
 import { sanitizeDeathGoldPouch } from './systems/deathGold';
 import { PlayerSaveData } from './types';
-import { PORO_POTION_BASE_HEAL_PERCENT, PORO_POTION_MAX_HEAL_PERCENT, REGIONS, QUESTS } from './worldData';
+import { PORO_POTION_BASE_HEAL_PERCENT, PORO_POTION_MAX_HEAL_PERCENT, REGIONS, QUESTS, REGION_ORDER, REGION_MIN_LEVEL } from './worldData';
 
 const SAVE_KEY = 'yasuo_runeterra_save_v1';
 
@@ -133,6 +133,17 @@ export function loadSaveData(): PlayerSaveData | null {
     }
     migrateChampionTransform(save);
     migrateExperience(save,parsed.expCurveVersion);
+    // Do not lock established saves out of chapters they already unlocked.
+    // Once only on the EXP-curve migration; keep level and in-level progress.
+    if(parsed.expCurveVersion!==EXP_CURVE_VERSION){
+      const floor=Math.max(1,...REGION_ORDER.filter(id=>save.unlockedRegions.includes(id)).map(id=>REGION_MIN_LEVEL[id]));
+      if(save.level<floor){
+        const fraction=save.exp/save.expToNext;
+        save.level=floor;
+        save.expToNext=getExpToNext(floor,Boolean(save.campaignChampion));
+        save.exp=Math.floor(Math.min(fraction,1-1e-9)*save.expToNext);
+      }
+    }
     sanitizeShadowQuest(save);
     sanitizeKennenRace(save);
     save.starterQuestCompletedIds = cleanStarterQuestIds(save.starterQuestCompletedIds);

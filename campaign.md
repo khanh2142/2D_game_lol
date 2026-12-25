@@ -1,6 +1,6 @@
 # Campaign — Hành Trình Runeterra
 
-> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 24/12/2026 với bản v0.2.5 và gói mở rộng Targon (chưa push). Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
+> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 24/12/2026 với bản v0.2.6 và gói cân bằng tiến độ (chưa push). Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
 
 ## 1. Tổng quan
 
@@ -11,7 +11,7 @@
 | Tổng số bản đồ | **13 chính tuyến + 2 khu tùy chọn** |
 | Nhiệm vụ chính có ID trong `QUESTS` | **13** |
 | Mốc bắt buộc ngoài danh sách chính | Dọn cầu, đẩy lùi Atakhan, nhận bình Poro của Karma |
-| Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **4** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện; **1** nhiệm vụ ẩn Shen–Zed; **1** thử thách đua Kennen của Hayun |
+| Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **2** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện; **1** nhiệm vụ ẩn Shen–Zed; **1** thử thách đua Kennen của Hayun |
 | Boss Campaign | Atakhan, Yone, Darius, Azir, Vệ Thần Ngân Hà (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
 | Kết thúc hiện tại | Hạ Vệ Thần Ngân Hà và hoàn thành nhiệm vụ cuối → màn hình Chiến thắng; có thể tiếp tục khám phá. |
 | Sau Yone | **3 bản đồ Ionia**: Đền Ba Chuông Gió → Thác Linh Thủy → Cổng Biên Ionia. Không thêm boss ở ba map này. |
@@ -24,54 +24,60 @@
 | 02 | **Cầu Gió Ionia** · 2 | Con đường tới làng bị Atakhan chặn. Irelia, Shen, Karma chạy tới phối hợp với Yasuo để đẩy lùi hắn. | 6 quái trên cầu; sau đó boss Atakhan, ba giai đoạn, độ bền cầu, đồng minh hỗ trợ. | Dọn 6 quái theo từng vị trí; đạt cấp 3; thắng Atakhan và chờ cảnh rút lui kết thúc. |
 | 03 | **Làng Cổ Ionia** · 3 | Sau trận cầu, nhóm về làng. Karma tặng bình Poro; các NPC cung cấp trang bị cho chuyến đi tới rừng. | Khu an toàn, bù nhìn, cửa hàng Hayun/Karma/Shen/Irelia. Không tự hồi HP/MP chỉ vì vào làng. | Nhận quà mở đầu từ Karma (P01), đạt cấp 3; dùng cổng đông vào rừng. |
 | 04 | **Rừng Linh Hồn Ionia** · 3 | Các bóng ma gây nhiễu loạn. Yasuo thanh tẩy rừng và đối đầu Yone, Kẻ Săn Ác Linh. Lời dẫn sau trận chỉ đường tới đền. | 5 Bóng Ma Rừng (gồm 1 ở đoạn mở rộng) + 3 Xạ Thủ Bóng Tối; boss Yone. | Thắng Yone, tiến tới cổng đền, cấp 8. Chính tuyến gồm Q02 và Q03. |
-| 05 | **Đền Ba Chuông Gió** · 8 | Shen giải thích phong ấn không thể mở bằng kiếm, giao nhiệm vụ đọc phù điêu và đánh thức chuông. | 3 Hộ Linh Đá + 2 Vọng Linh Chuông; sân cao/thấp, câu đố theo thứ tự Lá → Sóng → Trăng. **Không có boss.** | Nói chuyện với Shen, rung đúng 3 chuông (Q04), cấp 9. Sai thứ tự thì chuông reset, không mất HP. |
-| 06 | **Thác Linh Thủy** · 9 | Rời đền, tìm dấu mốc đường qua vùng thác vẫn thuộc Ionia. Đây là chặng khám phá thay vì liên tục đánh boss. | 3 Thủy Linh Hồ + 2 Linh Thể Phun Nước. Dây leo lên đỉnh, đi men hồ xuống hang, tương tác với mốc phía đông. | Tìm và tương tác mốc đường (Q05), cấp 10. |
-| 07 | **Cổng Biên Ionia** · 10 | Irelia báo trinh sát Noxus đã vượt biên; cần dọn sạch phòng tuyến trước khi tiến vào Noxus. | 3 chốt, 5 Lính Xung Kích + 2 Pháo Thủ Hắc Hỏa. **Không có boss.** | Gặp Irelia, hạ đủ 7 vị trí lính (Q06), cấp 10; mở cổng tới Pháo Đài Noxus. |
-| 08 | **Pháo Đài Noxus** · 10 | Yasuo phản công vào tiền đồn Noxus và quyết đấu Darius Bóng Tối. | 6 Lính Xung Kích (gồm 1 ở đoạn mở rộng), 3 Pháo Thủ Hắc Hỏa, boss Darius; có thể farm EXP. | Q07 và Q08 hoàn thành, đạt **cấp 20** rồi mới vào Shurima. |
-| 09 | **Phế Tích Shurima** · 20 | Yasuo tiến vào di tích và hạ Hoàng Đế Cát Azir Huyễn Ảnh, tìm manh mối dẫn lên Targon. | 5 Vệ Binh Cát (gồm 1 ở đoạn mở rộng), 3 Pháp Sư Thái Dương, boss Azir. | Hoàn thành Q09, đạt cấp 22 → Targon. |
-| 10 | **Chân Núi Rakkor** · 22 | Theo dấu Đĩa Mặt Trời lên núi. | Đường núi cao thấp; 4 Chim Săn Vách Đá và 2 hộ vệ. | Q10; cấp 23. |
-| 11 | **Thánh Điện Solari** · 23 | Vượt qua các vệ binh nhiễm thiên lực. | Sân đền bậc thang, 4 Vệ Binh Nhật Luân và 2 tinh thể. | Q11; cấp 24. |
-| 12 | **Hẻm Trăng Lunari** · 24 | Đánh thức ba ấn ánh trăng. | Các ấn ở ba cao độ, 3 Nguyệt Linh và 2 tinh thể. | Q12; cấp 25. |
-| 13 | **Đỉnh Targon** · 25 | Mở thiên môn, đối đầu Vệ Thần Ngân Hà. | Đường sống núi, đấu trường và boss tầm xa. | Q13 → Chiến thắng chương hiện tại. |
+| 05 | **Đền Ba Chuông Gió** · 8 | Shen giải thích phong ấn không thể mở bằng kiếm, giao nhiệm vụ đọc phù điêu và đánh thức chuông. | 3 Hộ Linh Đá + 2 Vọng Linh Chuông; sân cao/thấp, câu đố theo thứ tự Lá → Sóng → Trăng. **Không có boss.** | Nói chuyện với Shen, rung đúng 3 chuông (Q04), cấp 12. Sai thứ tự thì chuông reset, không mất HP. |
+| 06 | **Thác Linh Thủy** · 12 | Rời đền, tìm dấu mốc đường qua vùng thác vẫn thuộc Ionia. Đây là chặng khám phá thay vì liên tục đánh boss. | 3 Thủy Linh Hồ + 2 Linh Thể Phun Nước. Dây leo lên đỉnh, đi men hồ xuống hang, tương tác với mốc phía đông. | Tìm và tương tác mốc đường (Q05), cấp 16. |
+| 07 | **Cổng Biên Ionia** · 16 | Irelia báo trinh sát Noxus đã vượt biên; cần dọn sạch phòng tuyến trước khi tiến vào Noxus. | 3 chốt, 5 Lính Xung Kích + 2 Pháo Thủ Hắc Hỏa. **Không có boss.** | Gặp Irelia, hạ đủ 7 vị trí lính (Q06), cấp 21; mở cổng tới Pháo Đài Noxus. |
+| 08 | **Pháo Đài Noxus** · 21 | Yasuo phản công vào tiền đồn Noxus và quyết đấu Darius Bóng Tối. | 6 Lính Xung Kích (gồm 1 ở đoạn mở rộng), 3 Pháo Thủ Hắc Hỏa, boss Darius; có thể farm EXP. | Q07 và Q08 hoàn thành, đạt **cấp 31** rồi mới vào Shurima. |
+| 09 | **Phế Tích Shurima** · 31 | Yasuo tiến vào di tích và hạ Hoàng Đế Cát Azir Huyễn Ảnh, tìm manh mối dẫn lên Targon. | 5 Vệ Binh Cát (gồm 1 ở đoạn mở rộng), 3 Pháp Sư Thái Dương, boss Azir. | Hoàn thành Q09, đạt cấp 44 → Targon. |
+| 10 | **Chân Núi Rakkor** · 44 | Theo dấu Đĩa Mặt Trời lên núi. | Đường núi cao thấp; 4 Chim Săn Vách Đá và 2 hộ vệ. | Q10; cấp 50. |
+| 11 | **Thánh Điện Solari** · 50 | Vượt qua các vệ binh nhiễm thiên lực. | Sân đền bậc thang, 4 Vệ Binh Nhật Luân và 2 tinh thể. | Q11; cấp 55. |
+| 12 | **Hẻm Trăng Lunari** · 55 | Đánh thức ba ấn ánh trăng. | Các ấn ở ba cao độ, 3 Nguyệt Linh và 2 tinh thể. | Q12; cấp 60. |
+| 13 | **Đỉnh Targon** · 60 | Mở thiên môn, đối đầu Vệ Thần Ngân Hà. | Đường sống núi, đấu trường và boss tầm xa. | Q13 → Chiến thắng chương hiện tại. |
 
-### Cân bằng cấp quái và EXP (v0.2.5)
-| Map | Quái thường (cận chiến / tầm xa) | Boss (gốc → tối đa) |
-| :--- | :--- | :--- |
-| Đèo Gió | 1 / 2 | — |
-| Cầu Gió | 2 / 3 | Atakhan 5 → 9 |
-| Làng Ionia | Bù nhìn | — |
-| Rừng Linh Hồn | 4 / 5 | Yone 8 → 12 |
-| Đền Ba Chuông | 8 / 9 | — |
-| Thác Linh Thủy | 9 / 10 | — |
-| Cổng Biên | 10 / 11 | — |
-| Noxus | 12 / 14 | Darius 16 → 20 |
-| Shurima | 20 / 22 | Azir 24 → 28 |
-| Rakkor | 22 | — |
-| Solari | 23 | — |
-| Lunari | 24 / 25 | — |
-| Đỉnh Targon | 25 / 26 | Vệ Thần Ngân Hà 27 → 31 |
+### Cân bằng cấp quái và EXP (v0.2.6)
+Map chiến đấu trong một vùng cách 4 cấp, chuyển sang vùng đất lớn tiếp theo cách 12 cấp. Đèo/Cầu/Làng là phần tân thủ và không áp dụng khoảng cách này.
 
-Quái thường cố định cấp và chỉ số kể cả hồi sinh. Boss tăng 1 cấp mỗi 2 cấp player vượt mốc boss, tối đa +4 tại thời điểm spawn. EXP cần lên cấp của Yasuo giảm 10%, không đổi EXP thưởng hoặc điều kiện cổng. Khi đổi champion vĩnh viễn, ngưỡng EXP trở lại mức gốc (ví dụ Lv10: 3.262 → 3.624).
+| Map | Cấp vào | Quái thường (cận chiến / tầm xa) | Boss (gốc → tối đa) | EXP quái/quest × |
+| :--- | ---: | :--- | :--- | ---: |
+| Đèo Gió | 1 | 1 / 2 | — | 1 |
+| Cầu Gió | 2 | 2 / 3 | Atakhan 5 → 9 | 1 |
+| Làng Ionia | 3 | Bù nhìn | — | 1 |
+| Rừng Linh Hồn | 3 | 5 / 6 | Yone 9 → 13 | 8 |
+| Đền Ba Chuông | 8 | 9 / 10 | — | 32 |
+| Thác Linh Thủy | 12 | 13 / 14 | — | 45 |
+| Cổng Biên | 16 | 17 / 18 | — | 67 |
+| Noxus | 21 | 29 / 31 | Darius 33 → 37 | 110 |
+| Shurima | 31 | 41 / 43 | Azir 45 → 49 | 185 |
+| Rakkor | 44 | 53 / 55 | — | 270 |
+| Solari | 50 | 57 / 59 | — | 290 |
+| Lunari | 55 | 61 / 63 | — | 310 |
+| Đỉnh Targon | 60 | 65 / 67 | Vệ Thần Ngân Hà 69 → 73 | 330 |
+
+Quái thường cố định cấp và chỉ số kể cả hồi sinh, không scale theo người chơi. Giữ nguyên sức ép vùng đã buff (HP 103–115%, AD/AP 120–220% so với chỉ số gốc); với mỗi cấp tăng so với mốc cũ, thêm 48 HP (quái tinh anh 45 HP) và 5 AD/AP trước hệ số vùng. Đèo hướng dẫn giữ nguyên. Boss vẫn có cấp gốc mới theo vùng, tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4 khi spawn. Vàng không đổi.
+
+Ví dụ chỉ số gốc quái tại cấp cố định (chưa qua phòng thủ): Pháo Thủ Noxus cấp 31 có 1.721 HP/367 AD; Pháp Sư Shurima cấp 43 có 2.219 HP/482 AP; Nguyệt Linh Lunari cấp 63 có 3.472 HP/744 AP. Quái cuối vùng đánh đau hơn chứ không chỉ dài trận.
+
+EXP cấp 1–10 giữ nguyên; trên Lv10 dùng ngưỡng bậc hai theo cấp thay cho hàm mũ. Yasuo dùng 90% ngưỡng gốc, tướng biến đổi dùng 100%; Lv10 3.262, Lv20 13.046, Lv40 52.186, Lv100 326.160 EXP với Yasuo. Đủ một lượt dọn quái và hoàn thành nhiệm vụ mỗi map sẽ đạt cổng tiếp theo; bỏ qua quái có thể phải quay lại farm. Save cũ được giữ cấp hoặc nâng đến cổng vùng đã mở (một lần), giữ tỷ lệ EXP đang tích lũy và toàn bộ đồ/vàng/tiến độ.
 
 ## 3. Danh sách nhiệm vụ chính (đúng thứ tự trong code)
 
-**Thưởng nhiệm vụ** là vàng và EXP cộng trực tiếp, chưa tính EXP và tiền rơi riêng từ quái/boss. Cột EXP ghi **gốc → thực nhận** theo map làm nhiệm vụ thông thường. Quest đền/thác/cổng biên không nhân hệ số EXP nhiệm vụ; EXP hạ quái vẫn nhân theo vùng.
+**Thưởng nhiệm vụ** là vàng và EXP cộng trực tiếp, chưa tính EXP và tiền rơi riêng từ quái/boss. Cột EXP ghi **gốc → thực nhận** theo map làm nhiệm vụ thông thường. Thưởng nhiệm vụ chính và EXP hạ quái cùng nhân hệ số vùng; thưởng phụ cố định không đổi.
 
 | STT | ID nhiệm vụ | Tên nhiệm vụ / Người giao | Điều kiện nhận | Điều kiện hoàn thành | Vàng | EXP gốc → thực nhận | Mở tiếp |
 | :---: | :--- | :--- | :--- | :--- | ---: | ---: | :--- |
 | Q01 | `q_tutorial_wasteland` | **Thoát Khỏi Đèo Hoang** · tự nhận | Bắt đầu phần chơi | Hạ 3 Kẻ Truy Sát; code cũng tính Lính Canh Hoang Đảo vào quest đầu. | 90 | 80 | Cầu Gió |
 | Q02 | `q_ionia_spirits` | **Thanh Tẩy Rừng Linh Hồn** · tự nhận tại rừng | Xong Q01, qua cầu, nhận bình Poro và vào rừng | Hạ 5 Bóng Ma Rừng; xạ thủ không tính. | 180 | 140 → **1.120** | Q03 |
 | Q03 | `q_ionia_boss` | **Đối mặt Yone** · tự nhận | Xong Q02 tại rừng | Thắng Yone. Nếu đã thắng Yone trước khi đủ 5 bóng ma, quest này tự ghi nhận sau Q02. | 320 | 280 → **2.240** | Đền Ba Chuông Gió |
-| Q04 | `q_ionia_wind_temple` | **Giải Phong Ấn Đền Ba Chuông Gió** · **Shen** | Gặp Shen ở cửa đền | Rung ba chuông đúng thứ tự **Lá → Sóng → Trăng**. | 120 | 95 | Thác Linh Thủy |
-| Q05 | `q_ionia_spirit_falls` | **Qua Thác Linh Thủy** · tự nhận tại thác | Xong Q04 và tới thác | Tương tác mốc đường ở phía đông hang; dây leo là lựa chọn khám phá, không bắt buộc. | 145 | 125 | Cổng Biên Ionia |
-| Q06 | `q_ionia_border_gate` | **Giữ Cổng Biên Ionia** · **Irelia** | Gặp Irelia ở cổng biên | Hạ 7 lính tại 3 chốt. Tính theo vị trí sinh quái, không farm trùng. Lính đã hạ trước khi gặp Irelia vẫn được ghi nhận. | 250 | 200 | Pháo Đài Noxus |
-| Q07 | `q_noxus_troopers` | **Đột Kích Tiền Đồn Noxus** · tự nhận | Xong Q06 và tới Noxus | Hạ 6 Lính Xung Kích **ở Pháo Đài Noxus**; Pháo Thủ và lính cổng biên không tính. | 420 | 420 → **13.440** | Q08 |
-| Q08 | `q_noxus_boss` | **Quyết Đấu Tướng Quân Darius** · tự nhận | Xong Q07 | Hạ Darius Bóng Tối. | 680 | 650 → **20.800** | Phế Tích Shurima (cấp 20) |
-| Q09 | `q_shurima_final` | **Chinh Phục Đĩa Mặt Trời** · tự nhận | Xong Q08 và tới Shurima | Thắng Azir Huyễn Ảnh. | 1.200 | 1.200 → **76.800** | Chân Núi Rakkor |
-| Q10 | `q_targon_rakkor_path` | Con Đường Hành Hương | Xong Q09, tới Rakkor | Hạ 4 Chim Săn Vách Đá | 850 | 400 → 32.000 | Solari |
-| Q11 | `q_targon_solari_trial` | Thử Thách Nhật Luân | Xong Q10 | Hạ 4 Vệ Binh Nhật Luân | 1.000 | 500 → 48.000 | Lunari |
-| Q12 | `q_targon_moon_seals` | Ba Ấn Nguyệt Linh | Xong Q11 | Tương tác 3 ấn khác nhau, thứ tự tùy ý | 1.200 | 850 → 98.600 | Đỉnh Targon |
-| Q13 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Xong Q12 | Hạ Vệ Thần Ngân Hà | 1.800 | 1.400 → 196.000 | Chiến thắng |
+| Q04 | `q_ionia_wind_temple` | **Giải Phong Ấn Đền Ba Chuông Gió** · **Shen** | Gặp Shen ở cửa đền | Rung ba chuông đúng thứ tự **Lá → Sóng → Trăng**. | 120 | 95 → **3.040** | Thác Linh Thủy |
+| Q05 | `q_ionia_spirit_falls` | **Qua Thác Linh Thủy** · tự nhận tại thác | Xong Q04 và tới thác | Tương tác mốc đường ở phía đông hang; dây leo là lựa chọn khám phá, không bắt buộc. | 145 | 125 → **5.625** | Cổng Biên Ionia |
+| Q06 | `q_ionia_border_gate` | **Giữ Cổng Biên Ionia** · **Irelia** | Gặp Irelia ở cổng biên | Hạ 7 lính tại 3 chốt. Tính theo vị trí sinh quái, không farm trùng. Lính đã hạ trước khi gặp Irelia vẫn được ghi nhận. | 250 | 200 → **13.400** | Pháo Đài Noxus |
+| Q07 | `q_noxus_troopers` | **Đột Kích Tiền Đồn Noxus** · tự nhận | Xong Q06 và tới Noxus | Hạ 6 Lính Xung Kích **ở Pháo Đài Noxus**; Pháo Thủ và lính cổng biên không tính. | 420 | 420 → **46.200** | Q08 |
+| Q08 | `q_noxus_boss` | **Quyết Đấu Tướng Quân Darius** · tự nhận | Xong Q07 | Hạ Darius Bóng Tối. | 680 | 650 → **71.500** | Phế Tích Shurima (cấp 31) |
+| Q09 | `q_shurima_final` | **Chinh Phục Đĩa Mặt Trời** · tự nhận | Xong Q08 và tới Shurima | Thắng Azir Huyễn Ảnh. | 1.200 | 1.200 → **222.000** | Chân Núi Rakkor |
+| Q10 | `q_targon_rakkor_path` | Con Đường Hành Hương | Xong Q09, tới Rakkor | Hạ 4 Chim Săn Vách Đá | 850 | 400 → 108.000 | Solari |
+| Q11 | `q_targon_solari_trial` | Thử Thách Nhật Luân | Xong Q10 | Hạ 4 Vệ Binh Nhật Luân | 1.000 | 500 → 145.000 | Lunari |
+| Q12 | `q_targon_moon_seals` | Ba Ấn Nguyệt Linh | Xong Q11 | Tương tác 3 ấn khác nhau, thứ tự tùy ý | 1.200 | 850 → 263.500 | Đỉnh Targon |
+| Q13 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Xong Q12 | Hạ Vệ Thần Ngân Hà | 1.800 | 1.400 → 462.000 | Chiến thắng |
 
 ## 4. Mốc bắt buộc ngoài danh sách QUESTS
 
@@ -109,9 +115,9 @@ Các mốc này điều khiển luồng Campaign, dù chưa có thẻ quest riê
 | NPC | Chức năng đã có | Có quest riêng không? |
 | :--- | :--- | :--- |
 | Hayun · Người Buôn Cổ Vật | Không bán Thẻ Biến Đổi Champion; chỉ nhận sau thắng Atakhan. Bán Giày thường 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> (Lv3); 5 giày nâng cấp Lv10: nâng 1.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> hoặc mua thẳng 1.400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. | Có nhiệm vụ Giày thường. |
-| Karma · Làng | Tặng bình Poro (P01); bán bình HP **35&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, MP **40&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**; nâng % hồi độc lập; bình hồi trong 6 giây; Nhẫn Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+; bán Phong ấn hắc ám **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có P01 và nhiệm vụ Nhẫn Doran. |
-| Shen · Làng | Bán Khiên Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+; bán Mũ Doran **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có nhiệm vụ Khiên Doran; giao Q04 ở đền. |
-| Irelia · Làng | Bán Kiếm Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+, +10 Công và +2,5% hút máu toàn phần; bán Lưỡi hái **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có nhiệm vụ Kiếm Doran; giao Q06 ở cổng biên. |
+| Karma · Làng | Tặng bình Poro (P01); bán bình HP **35&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, MP **40&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**; nâng % hồi độc lập; bình hồi trong 6 giây; Nhẫn Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+; bán Phong ấn hắc ám **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có P01 và cùng nhiệm vụ chọn 1 trong 3 món Doran. |
+| Shen · Làng | Bán Khiên Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+; bán Mũ Doran **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có cùng nhiệm vụ chọn 1 trong 3 món Doran; giao Q04 ở đền. |
+| Irelia · Làng | Bán Kiếm Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+, +10 Công và +2,5% hút máu toàn phần; bán Lưỡi hái **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có cùng nhiệm vụ chọn 1 trong 3 món Doran; giao Q06 ở cổng biên. |
 | Bù nhìn tập kiếm | Thử kỹ năng, không có nhiệm vụ hoặc thưởng farm. | Không. |
 
 ## 6. Quy tắc hoàn thành, quay lại và nhận thưởng
@@ -137,10 +143,10 @@ Các mục dưới đây là **nhận xét kiểm tra kịch bản / đề xuấ
 | :--- | :--- | :--- | :--- |
 | Cao | Atakhan không có dòng nhiệm vụ chính riêng | Dọn cầu và đẩy lùi Atakhan bắt buộc nhưng không nằm trong 9 ID QUESTS. | Có thể thêm thẻ chính tuyến theo sự kiện để người chơi biết mục tiêu rõ ràng, không phá questIndex/save cũ. |
 | Cao | Tính liền mạch của đoạn chuyển sang Noxus và Shurima | Nhiệm vụ Noxus/Shurima đều tự nhận, chưa có NPC đối thoại dẫn dắt. | Viết lời dẫn động cơ của Yasuo, kết nối trinh sát Noxus với Darius, lý do tiếp tục sang Shurima. |
-| Cao | Nhiệm vụ phụ theo từng NPC | Đã có 4 nhiệm vụ hướng dẫn mua trang bị tân thủ. | Có thể mở rộng thêm nhiệm vụ riêng theo cốt truyện sau này, chưa triển khai. |
+| Cao | Nhiệm vụ phụ theo từng NPC | Đã có 2 nhiệm vụ hướng dẫn mua trang bị tân thủ (giày riêng, chọn 1 món Doran). | Có thể mở rộng thêm nhiệm vụ riêng theo cốt truyện sau này, chưa triển khai. |
 | Trung bình | Nguy cơ lệch quest khi thắng Yone trước đủ bóng ma | Cổng đền kiểm tra thắng Yone + cấp; Q03 có cơ chế tự ghi nhận sau Q02, nhưng cổng không yêu cầu Q02 xong. | QA thử vào đền khi quest rừng chưa hoàn thành, bấm chuông, quay lại rừng; tránh mạch nhiệm vụ nhảy cóc. |
 | Trung bình | Darius trước khi hoàn thành lính | Code xử lý thắng Yone sớm nhưng Darius vẫn theo questIndex; Darius có thể respawn. | Kiểm tra thắng Darius trước Q07 có buộc đấu lại không; chọn khóa boss, ghi chiến thắng, hoặc giải thích rõ. |
-| Trung bình | Hiển thị EXP nhiệm vụ | UI dùng giá trị EXP gốc, nhưng engine nhân hệ số của rừng/Noxus/Shurima. | Kiểm tra con số hiện cho người chơi có nên là thưởng thực nhận. |
+| Trung bình | Hiển thị EXP nhiệm vụ | Nhật ký nhiệm vụ hiện dùng EXP thực nhận theo hệ số của từng vùng. | Giữ hiển thị khớp EXP được cộng. |
 | Trung bình | Nhịp farm và độ khó | Cấp vào Shurima 20, EXP nhân lớn; chưa có số đo thời lượng chơi thực tế từ cấp 1 tới cuối. | Chơi thử từ save mới, ghi phút/map, cấp vào/ra, số lần chết; cân lại nếu quá nhanh hoặc grind dài. |
 | Thấp | Lịch sử save cũ | Nhánh dấu Hoa Hồng Đen được giữ để tương thích, không nên hòa lẫn với tuyến Yone mới. | Giữ chú thích riêng, tránh người chơi tưởng Atakhan là boss thứ hai trong rừng. |
 
@@ -158,16 +164,16 @@ Các mục dưới đây là **nhận xét kiểm tra kịch bản / đề xuấ
 
 ## Nhiệm vụ tân thủ Starter tại Làng Cổ Ionia (v0.2.4)
 
-Bốn nhiệm vụ phụ độc lập, chỉ xuất hiện khi **nói chuyện với đúng NPC**. Hội thoại giới thiệu công dụng, giá và cấp yêu cầu, có nút mở cửa hàng. Mua đúng món sau khi nhận nhiệm vụ tự hoàn thành và thưởng trực tiếp một lần; nếu đã sở hữu từ trước (kể cả đồ trong ba lô, giày đã nâng cấp), gặp đúng NPC sẽ ghi nhận hoàn thành. Không bắt buộc mua hết, không chặn cổng đi rừng, không tính trong Dev.
+Hai nhiệm vụ phụ độc lập, chỉ xuất hiện khi **nói chuyện với NPC tương ứng**: giày tại Hayun và một nhiệm vụ Doran chung của Karma/Shen/Irelia. Hội thoại giới thiệu lựa chọn, giá và cấp yêu cầu, có nút mở cửa hàng. Nhận nhiệm vụ Doran từ bất kỳ ai trong ba NPC rồi mua một món phù hợp tại NPC bán món đó; nếu đã sở hữu từ trước (kể cả đồ trong ba lô hoặc giày đã nâng cấp), nói chuyện sẽ ghi nhận ngay. Không phải mua đủ ba món, không chặn cổng đi rừng, không tính trong Dev.
 
 | ID | NPC / Tên nhiệm vụ | Mục tiêu | Giá mua / Cấp yêu cầu | Thưởng một lần |
 | :--- | :--- | :--- | :--- | :--- |
 | `q_starter_hayun` | Hayun · Bước chân tân thủ | Mua Giày thường | 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> · cấp 3+ | 100&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> + 100 EXP |
-| `q_starter_karma` | Karma · Sức mạnh linh hồn | Nhận quà Poro như cũ, sau đó mua Nhẫn Doran | 450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> · cấp 3+ | 100&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> + 100 EXP |
-| `q_starter_shen` | Shen · Thế thủ đầu tiên | Mua Khiên Doran | 450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> · cấp 3+ | 100&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> + 100 EXP |
-| `q_starter_irelia` | Irelia · Lưỡi kiếm khởi hành | Mua Kiếm Doran | 450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> · cấp 3+ | 100&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> + 100 EXP |
+| `q_starter_doran` | Karma / Shen / Irelia · Trang bị khởi hành | **Chọn 1 trong 3**: Kiếm Doran (Irelia), Nhẫn Doran (Karma), Khiên Doran (Shen) | 450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> · cấp 3+ | 100&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> + 100 EXP |
 
-Tổng thưởng tối đa 400 vàng + 400 EXP. Thưởng cố định không nhân hệ số map. Ba trang bị Doran vẫn dùng chung một ô Starter; đổi món không mất vật phẩm cũ. Không thưởng thêm khi bán/mua lại.
+
+
+Tổng thưởng tối đa cho save mới 200 vàng + 200 EXP. Save cũ đã hoàn thành bất kỳ nhiệm vụ Doran cũ nào sẽ ghi nhận nhiệm vụ chung đã xong, không trừ phần thưởng cũ và không trả thêm; các nhiệm vụ Doran cũ đang chờ tự gộp thành một. Thưởng cố định không nhân hệ số map. Ba trang bị Doran vẫn dùng chung một ô Starter; đổi món không mất vật phẩm cũ. Không thưởng thêm khi bán/mua lại.
 
 
 ## Nhiệm vụ ẩn · Dấu Vết Hội Bóng Tối (Shen–Zed)

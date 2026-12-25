@@ -16,7 +16,7 @@
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Chí mạng"> | Tỉ lệ chí mạng | 5% | +0,25 điểm % | Tối đa 100%. |
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Sát thương chí mạng"> | Hệ số chí mạng | 130% | — | Đòn hợp lệ gây 1,3 lần sát thương gốc. |
 | <img src="public/assets/stat-icons/lifesteal.png" width="28" alt="Hút máu toàn phần"> | Hút máu toàn phần | 0% | — | Tăng từ trang bị; quy tắc ở mục 3. |
-| <img src="public/assets/stat-icons/level.svg" width="28" alt="Cấp độ"> | EXP cần lên cấp đầu | 90 | Theo công thức | Giữ đường cong gốc (100, ngưỡng sau = làm tròn(ngưỡng gốc trước × 1,38 + 40)); mỗi cấp giảm 10% không cộng dồn. Tướng biến đổi dùng 100% ngưỡng gốc. |
+| <img src="public/assets/stat-icons/level.svg" width="28" alt="Cấp độ"> | EXP cần lên cấp đầu | 90 | Theo công thức | Cấp 1–10 giữ đường cong gốc (100, ngưỡng sau = làm tròn(ngưỡng gốc trước × 1,38 + 40)); từ cấp 11 ngưỡng gốc = 3.624 × (cấp/10)². Yasuo dùng 90%, tướng biến đổi dùng 100%, làm tròn một lần. |
 
 Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nhân vật, nội tại, hiệu ứng trong trận hoặc trang bị. Giá trị tăng theo cấp tính từ cấp 1: `giá trị cấp 1 + (cấp − 1) × tăng trưởng`.
 
@@ -24,7 +24,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 
 | Loại | Cách hoạt động | Mức hiện hành |
 | :--- | :--- | :--- |
-| Mana (MP) | Tiêu hao khi dùng kỹ năng; hồi theo thời gian. | Hai cấu hình hiện tại: 350–420 MP cơ sở, +30–35/cấp, hồi 10–12 MP/s. |
+| Mana (MP) | Tiêu hao khi dùng kỹ năng; không hồi theo thời gian, cần dùng bình/trang bị hoặc cơ chế hồi riêng. | Hai cấu hình hiện tại: 350–420 MP cơ sở, +30–35/cấp, **0 MP/s** cả player và bot. |
 | Nội năng | Tiêu hao theo kỹ năng; hồi theo thời gian. | 100 tối đa, hồi 5/s. |
 | Nộ | Tích theo hành động phù hợp; không hồi tự động theo giây. Nộ dùng để chuẩn bị khiên giữ đầy đến lúc khiên thực sự hấp thụ sát thương. | 100 tối đa. |
 | Không tài nguyên | Không có thanh tài nguyên và không mất MP khi tung chiêu. | — |
@@ -98,11 +98,12 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 
 | Cơ chế | Quy tắc |
 | :--- | :--- |
-| EXP | Tích EXP để tăng cấp; ngưỡng giảm 10% theo mục 1, nếu đổi champion vĩnh viễn bằng thẻ thì dùng lại ngưỡng cũ. EXP thưởng quái/quest không đổi. |
-| Cấp quái | Quái thường cố định theo từng map, không scale theo cấp player; boss có cấp gốc và tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4, chốt khi spawn. |
+| EXP | Tích EXP để tăng cấp; ngưỡng bậc hai sau Lv10 theo mục 1; EXP thưởng quái và quest chính tăng theo vùng để đạt cổng bằng lượt dọn map. Quest phụ giữ thưởng cố định. Save cũ giữ tỷ lệ EXP cấp hiện tại, nếu thiếu cấp vào vùng đã mở thì bù đúng cổng một lần. |
+| Cấp quái | Quái thường cố định theo từng map, map chiến đấu trong cùng vùng +4 cấp, sang vùng đất khác +12 (mốc tân thủ ngoại lệ), không scale theo cấp player; boss có cấp gốc và tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4, chốt khi spawn. |
+| Áp lực quái thường | Đèo hướng dẫn giữ nguyên. Từ Cầu Gió đến Đỉnh Targon, HP tăng 3–15%, AD/AP tăng 20–120% theo vùng (Noxus +90%, Shurima +100%, Targon +105–120%). Đòn đánh/quả đạn gây sát thương đáng kể ngay cả có trang bị phòng thủ; cộng cố định 48 HP/cấp mở rộng (tinh anh 45 HP) và 5 AD/AP/cấp trước hệ số vùng. Không tăng giáp/kháng phép hoặc tốc đánh quái. |
 | Biến đổi champion | Sau thắng Atakhan nhận tối đa 1 thẻ duy nhất, đổi vĩnh viễn sang champion khác đang chơi được. Không mua, bán, thả, không hoàn lại thẻ; giữ tiến độ sau hồi sinh, đổi map và tải save. |
 | Tiến độ nhiệm vụ | Chỉ hiển thị nhiệm vụ đã nhận; chia Chưa hoàn thành / Đã hoàn thành. Nhiệm vụ đang cần làm ở trên; nhiệm vụ đã xong mới nhất ở trên. |
-| Nhiệm vụ phụ Starter | Chỉ nhận qua NPC; mua đúng món hoặc đã sở hữu khi gặp NPC, thưởng vàng và EXP cố định đúng một lần; không bắt buộc tuyến chính, không tính Dev. |
+| Nhiệm vụ phụ Starter | Chỉ nhận qua NPC; mua một món đủ điều kiện hoặc đã sở hữu khi gặp NPC; nhiệm vụ Doran chỉ cần 1 trong 3 món, giày riêng; thưởng vàng và EXP cố định đúng một lần; không bắt buộc tuyến chính, không tính Dev. |
 | Chuyển vùng | Phải đáp ứng cấp yêu cầu, nhiệm vụ/mốc đã mở và không bị khóa bởi giao tranh. |
 | Tử vong | Giữ cấp độ, EXP, trang bị; mất một phần vàng đang mang nếu điều kiện làm rơi hợp lệ. |
 | Tỉ lệ vàng khi chết | Cấp 1–5: 20%; mỗi 5 cấp tăng 2 điểm %, tối đa 30% từ cấp 26. Trong phần bị trừ, mất vĩnh viễn 15% (làm tròn lên), 85% còn lại rơi túi. Ví dụ cấp 10 có 1.000: trừ 220, mất 33, nhặt lại 187. |
@@ -143,7 +144,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Cơ chế | Quy tắc |
 | :--- | :--- |
 | Ấn Lunari | 3 ấn, tương tác F trong bán kính 90 px, thứ tự tùy ý. Mỗi ấn ghi nhận một lần; lưu khi đổi map/thoát game. Dev không tính tiến độ. |
-| Cổng Targon | Yêu cầu lượt nhiệm vụ chính trước và cấp tối thiểu 22/23/24/25; trở về map cũ không mất tiến độ. |
+| Cổng Targon | Yêu cầu lượt nhiệm vụ chính trước và cấp tối thiểu 44/50/55/60; trở về map cũ không mất tiến độ. |
 
 ### Vinh quang
 
