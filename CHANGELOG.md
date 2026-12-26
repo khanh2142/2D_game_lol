@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.6.2
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Hư Không · 4 map 2.5D | Tàn Tích Icathia, Mê Cung Giáp Xác, Vực Nứt Tím và Biển Oải Hương có panorama vẽ tay riêng; dùng chung atlas giáp xác/đá tím, trại tiền tuyến dùng lại art Icathia. Giữ nguyên đường đi, khe nứt, quái, Bel’Veth, NPC, nhiệm vụ và save. |
+
 ## 26/12/2026 · v0.6.1
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

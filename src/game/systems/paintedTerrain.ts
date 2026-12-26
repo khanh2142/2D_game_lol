@@ -15,6 +15,7 @@ const IXTAL_STONE_ATLAS=ATLAS_ROOT+'ixtal-stone.webp';
 const IXTAL_TEMPLE_ATLAS=ATLAS_ROOT+'ixtal-temple.webp';
 const IXTAL_WOOD_ATLAS=ATLAS_ROOT+'ixtal-wood.webp';
 const IXTAL_MOSS_ATLAS=ATLAS_ROOT+'ixtal-moss.webp';
+const VOID_CHITIN_ATLAS=ATLAS_ROOT+'void-chitin.webp';
 
 /** Region families share authored materials, but keep their own background and geometry. */
 export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):string|undefined{
@@ -28,6 +29,7 @@ export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):str
     if(style==='moss'||id==='ixtal_mistwood')return IXTAL_MOSS_ATLAS;
     return id==='ixtal_elemental_valley'?IXTAL_STONE_ATLAS:IXTAL_TEMPLE_ATLAS;
   }
+  if(id.startsWith('void_'))return VOID_CHITIN_ATLAS;
   return undefined;
 }
 

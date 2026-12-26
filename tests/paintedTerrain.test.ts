@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync,existsSync,statSync} from 'node:fs';
+import {VOID_REGIONS} from '../src/game/campaign/voidRegion';
 import {ZAUN_REGIONS} from '../src/game/campaign/zaun';
 import {IXTAL_REGIONS} from '../src/game/campaign/ixtal';
 import {ISLES_REGIONS} from '../src/game/campaign/shadowIsles';
@@ -30,7 +31,7 @@ test('four Zaun maps have distinct local WebP panoramas, shared material atlas, 
   }
  }
  assert.equal(paths.size,4);
- assert.equal(getPaintedTerrainAtlas('void_icathia'),undefined);
+ assert.equal(getPaintedTerrainAtlas('shurima_ruins'),undefined);
 });
 test('painted terrain draws separate atlas cells on exact unchanged support for floor and one-way ledges',()=>{
  const oldImage=globalThis.Image;
@@ -41,7 +42,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
    get(target,key){return key in target?Reflect.get(target,key):noop;}
  }) as unknown as CanvasRenderingContext2D;
  try{
-  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS,...IXTAL_REGIONS]){
+  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS,...IXTAL_REGIONS,...VOID_REGIONS]){
    for(const p of REGIONS[region].platforms){
     const snapshot=Object.freeze({...p});const start=drawCalls.length;
     assert.equal(drawCampaignTerrainDepth(mock,snapshot,region,p.x,500),true);
@@ -56,7 +57,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
   const n=drawCalls.length;
   assert.equal(drawCampaignTerrainDepth(mock,REGIONS.zaun_sump.platforms[0],'zaun_sump',2000,200),true);
   assert.equal(drawCalls.length,n);
- }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!,getPaintedTerrainAtlas('ixtal_mistwood')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley')!,getPaintedTerrainAtlas('ixtal_axiom_ruins')!]);Object.assign(globalThis,{Image:oldImage});}
+ }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!,getPaintedTerrainAtlas('ixtal_mistwood')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley')!,getPaintedTerrainAtlas('ixtal_axiom_ruins')!,getPaintedTerrainAtlas('void_icathia')!]);Object.assign(globalThis,{Image:oldImage});}
 });
 
 test('Piltover loads four local background assets and both distinct stone and timber atlas variants at harbor',()=>{
@@ -157,4 +158,23 @@ test('painted concealment brush loads on Ixtal brush maps only, retains two pain
   const bs=IXTAL_BRUSHES.filter(b=>b.region==='ixtal_mistwood');assert.equal(calls.length,bs.length*2);
   for(const [i,b] of bs.entries()){assert.deepEqual(calls[i].slice(1),[b.left-14,b.y-85,b.right-b.left+28,85]);assert.deepEqual(calls[i+bs.length].slice(1),[b.left-14,b.y-45,b.right-b.left+28,45]);}
  }finally{releaseCachedImages([IXTAL_BRUSH_IMAGE]);Object.assign(globalThis,{Image:oldImage});}
+});
+
+test('Void has four unique panoramas, one chitin material and shared Icathia camp art',()=>{
+ const atlas=getPaintedTerrainAtlas('void_icathia')!,paths=new Set<string>();
+ for(const id of VOID_REGIONS){
+  const b=REGIONS[id].bgImage;
+  assert.ok(!paths.has(b));paths.add(b);
+  assert.ok(regionImageSources(id).has(b));assert.ok(regionImageSources(id).has(atlas));
+  assert.ok(existsSync('public'+CAMPAIGN_SCENES[id]!.fallback));
+  for(const p of [b,atlas]){
+   assert.equal(readFileSync('public'+p).subarray(8,12).toString(),'WEBP');
+   assert.ok(statSync('public'+p).size<250_000);
+  }
+  for(const platform of REGIONS[id].platforms)assert.equal(getCampaignTerrainMaterial(id,platform.style),atlas);
+ }
+ assert.equal(paths.size,4);
+ assert.equal(REGIONS.rest_void.bgImage,REGIONS.void_icathia.bgImage);
+ assert.equal(getPaintedTerrainAtlas('rest_void'),atlas);
+ assert.ok(regionImageSources('rest_void').has(atlas));
 });

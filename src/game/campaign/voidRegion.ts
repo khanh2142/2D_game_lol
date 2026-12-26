@@ -23,7 +23,7 @@ export const VOID_ENEMIES={
 } satisfies Record<string,EnemyTemplate>;
 
 const base=(id:VoidRegion,name:string,subtitle:string,width:number,groundY:number,skyTop:string,skyBottom:string,ambientColor:string):RegionDef=>({
- id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/void/'+id+'.svg',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
+ id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/painted/'+id+'.webp',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
 });
 const solid=(x:number,y:number,w:number):Platform=>({x,y,w,h:1080-y,style:'stone'});
 const ledge=(x:number,y:number,w:number):Platform=>({x,y,w,h:26,oneWay:true,style:'stone'});

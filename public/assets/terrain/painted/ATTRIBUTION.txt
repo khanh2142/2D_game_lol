@@ -33,3 +33,8 @@ Travelling guide: one original chibi transparent NPC sprite reused across camps.
 Regional champion NPC atlases (2026-12-26): original generated fan-project
 chibi character art, five sprites per region. Role indices reused; no
 official game model extracted.
+
+Void painted environment package (2026-12-26)
+Four original generated fan-project panoramic backgrounds and a single shared
+matte chitin/obsidian material atlas, also reused in the Icathia rest camp.
+No official terrain art extracted.
