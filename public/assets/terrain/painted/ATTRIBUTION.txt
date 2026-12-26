@@ -43,3 +43,8 @@ Shurima painted material atlas (2026-12-27): original generated sandstone
 deck, carved rim, eroded masonry and deeper bedrock. Existing authored
 Shurima panorama retained and shared with its rest camp. No official terrain
 art extracted.
+
+Demacia painted environment package (2026-12-27): four original generated
+landscapes and one ivory Petricite material atlas. Reuses existing Ixtal
+earth and Bilgewater timber, plus incoming panorama for rest camp. No official
+terrain art extracted.

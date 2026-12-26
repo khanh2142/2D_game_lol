@@ -13,7 +13,7 @@ export const DEMACIA_ENEMIES={
  boss_demacia_galio:{name:'Galio',isBoss:true,w:210,h:178,hp:18500,atk:590,magicPower:655,speed:116,attackRange:490,attackType:'summon',telegraphDuration:1.02,expReward:4700,goldReward:5700,primaryColor:'#e9e3cc',accentColor:'#d7b14f'},
 } satisfies Record<string,EnemyTemplate>;
 const base=(id:DemaciaRegion,name:string,subtitle:string,width:number,groundY:number,skyTop:string,skyBottom:string,ambientColor:string):RegionDef=>({
- id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/demacia/'+id+'.svg',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
+ id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/painted/'+id+'.webp',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
 });
 const solid=(x:number,y:number,w:number,style:Platform['style']='stone'):Platform=>({x,y,w,h:1080-y,style});
 const ledge=(x:number,y:number,w:number,style:Platform['style']='stone'):Platform=>({x,y,w,h:26,oneWay:true,style});

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync,existsSync,statSync} from 'node:fs';
+import {DEMACIA_REGIONS} from '../src/game/campaign/demacia';
 import {VOID_REGIONS} from '../src/game/campaign/voidRegion';
 import {ZAUN_REGIONS} from '../src/game/campaign/zaun';
 import {IXTAL_REGIONS} from '../src/game/campaign/ixtal';
@@ -31,7 +32,7 @@ test('four Zaun maps have distinct local WebP panoramas, shared material atlas, 
   }
  }
  assert.equal(paths.size,4);
- assert.equal(getPaintedTerrainAtlas('demacia_fields'),undefined);
+ assert.equal(getPaintedTerrainAtlas('freljord_tundra'),undefined);
 });
 test('painted terrain draws separate atlas cells on exact unchanged support for floor and one-way ledges',()=>{
  const oldImage=globalThis.Image;
@@ -42,7 +43,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
    get(target,key){return key in target?Reflect.get(target,key):noop;}
  }) as unknown as CanvasRenderingContext2D;
  try{
-  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS,...IXTAL_REGIONS,...VOID_REGIONS,'shurima_ruins' as const]){
+  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS,...IXTAL_REGIONS,...VOID_REGIONS,...DEMACIA_REGIONS,'shurima_ruins' as const]){
    for(const p of REGIONS[region].platforms){
     const snapshot=Object.freeze({...p});const start=drawCalls.length;
     assert.equal(drawCampaignTerrainDepth(mock,snapshot,region,p.x,500),true);
@@ -57,7 +58,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
   const n=drawCalls.length;
   assert.equal(drawCampaignTerrainDepth(mock,REGIONS.zaun_sump.platforms[0],'zaun_sump',2000,200),true);
   assert.equal(drawCalls.length,n);
- }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!,getPaintedTerrainAtlas('ixtal_mistwood')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley')!,getPaintedTerrainAtlas('ixtal_axiom_ruins')!,getPaintedTerrainAtlas('void_icathia')!,getPaintedTerrainAtlas('shurima_ruins')!]);Object.assign(globalThis,{Image:oldImage});}
+ }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!,getPaintedTerrainAtlas('ixtal_mistwood')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley')!,getPaintedTerrainAtlas('ixtal_axiom_ruins')!,getPaintedTerrainAtlas('void_icathia')!,getPaintedTerrainAtlas('shurima_ruins')!,getPaintedTerrainAtlas('demacia_fields')!]);Object.assign(globalThis,{Image:oldImage});}
 });
 
 test('Piltover loads four local background assets and both distinct stone and timber atlas variants at harbor',()=>{
@@ -194,4 +195,27 @@ test('Shurima preserves its existing painted panorama and shares the sandstone a
   assert.equal(readFileSync('public'+p).subarray(8,12).toString(),'WEBP');
   assert.ok(statSync('public'+p).size<250_000);
  }
+});
+
+test('Demacia shares one Petricite atlas, reuses earth and timber materials, and has four distinct panoramas',()=>{
+ const stone=getPaintedTerrainAtlas('demacia_fields','stone')!,wood=getPaintedTerrainAtlas('demacia_fields','wood')!,moss=getPaintedTerrainAtlas('demacia_fields','moss')!;
+ assert.equal(wood,getPaintedTerrainAtlas('bilgewater_harbor','wood'));
+ assert.equal(moss,getPaintedTerrainAtlas('ixtal_mistwood','moss'));
+ assert.equal(new Set([stone,wood,moss]).size,3);
+ const paths=new Set<string>();
+ for(const id of DEMACIA_REGIONS){
+  const b=REGIONS[id].bgImage;assert.ok(!paths.has(b));paths.add(b);
+  assert.ok(regionImageSources(id).has(b));assert.ok(existsSync('public'+CAMPAIGN_SCENES[id]!.fallback));
+  for(const p of [b,stone,wood,moss]){
+   assert.equal(readFileSync('public'+p).subarray(8,12).toString(),'WEBP');
+   assert.ok(statSync('public'+p).size<250_000);
+  }
+  for(const platform of REGIONS[id].platforms)assert.ok(regionImageSources(id).has(getPaintedTerrainAtlas(id,platform.style)!));
+ }
+ assert.equal(paths.size,4);
+ assert.ok(regionImageSources('demacia_fields').has(moss));assert.ok(regionImageSources('demacia_fields').has(wood));
+ assert.ok(!regionImageSources('demacia_capital').has(moss));assert.ok(!regionImageSources('demacia_capital').has(wood));
+ assert.equal(REGIONS.rest_demacia.bgImage,REGIONS.demacia_fields.bgImage);
+ assert.equal(getPaintedTerrainAtlas('rest_demacia'),stone);
+ assert.ok(regionImageSources('rest_demacia').has(stone));
 });

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.4
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Demacia · 4 map 2.5D | Đồng Bằng Demacia, Rừng Petricite, Thành Bạc và Đại Thành có panorama vẽ tay riêng, atlas đá Petricite trắng mới, tái dùng atlas gỗ và đất rễ cây. Làng Ven Thành dùng lại art Đồng Bằng; giữ nguyên đường đi, Galio, NPC, nhiệm vụ và save. |
+
 ## 27/12/2026 · v0.6.3
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
