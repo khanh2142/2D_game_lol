@@ -10,3 +10,8 @@ Piltover painted environment package (2026-12-26)
 Original generated fan-project background panoramas for harbor, academy,
 Hextech workshop and council tower plus separate stone/brass and timber
 material atlases. No official terrain art extracted.
+
+Bilgewater painted environment package (2026-12-26)
+Original generated fan-project harbor, alley, wreck and strait panoramas,
+with separate weathered wood and coastal masonry atlases. No official
+terrain art extracted.

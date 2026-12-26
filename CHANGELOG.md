@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.5.19
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Bilgewater · 4 map 2.5D | Cảng Thợ Săn, Hẻm Rượu Rum, Mộ Tàu Đắm và Eo Biển Thủy Quái có panorama vẽ tay riêng. Bến gỗ, thân tàu cũ và đá biển dùng atlas vật liệu riêng; triều dâng, bệ nhảy, đường đi và quái giữ nguyên. |
+
 ## 26/12/2026 · v0.5.18
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

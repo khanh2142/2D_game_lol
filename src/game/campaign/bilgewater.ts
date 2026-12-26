@@ -16,7 +16,7 @@ export const BILGEWATER_ENEMIES={
 } satisfies Record<string,EnemyTemplate>;
 
 const base=(id:BilgewaterRegion,name:string,subtitle:string,width:number,groundY:number,skyTop:string,skyBottom:string,ambientColor:string):RegionDef=>({
- id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/bilgewater/'+id+'.svg',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
+ id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/painted/'+id+'.webp',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
 });
 const solid=(x:number,y:number,w:number,style:Platform['style']='wood'):Platform=>({x,y,w,h:1080-y,style});
 const ledge=(x:number,y:number,w:number,style:Platform['style']='wood'):Platform=>({x,y,w,h:26,oneWay:true,style});
