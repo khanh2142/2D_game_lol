@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.7
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Noxus · Pháo Đài và trạm biên giới | Giữ panorama pháo đài có sẵn, làm lại sàn, bệ và vách đá bazan đen, viền sắt cũ với một atlas vẽ tay chung cho cả trạm nghỉ. Giữ nguyên đường đi, Darius, NPC, nhiệm vụ và save. |
+
 ## 27/12/2026 · v0.6.6
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

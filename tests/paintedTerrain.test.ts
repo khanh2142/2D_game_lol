@@ -34,7 +34,7 @@ test('four Zaun maps have distinct local WebP panoramas, shared material atlas, 
   }
  }
  assert.equal(paths.size,4);
- assert.equal(getPaintedTerrainAtlas('noxus_bastion'),undefined);
+ assert.equal(getPaintedTerrainAtlas('ionia_forest'),undefined);
 });
 test('painted terrain draws separate atlas cells on exact unchanged support for floor and one-way ledges',()=>{
  const oldImage=globalThis.Image;
@@ -45,7 +45,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
    get(target,key){return key in target?Reflect.get(target,key):noop;}
  }) as unknown as CanvasRenderingContext2D;
  try{
-  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS,...IXTAL_REGIONS,...VOID_REGIONS,...DEMACIA_REGIONS,...FRELJORD_REGIONS,...TARGON_REGIONS,'shurima_ruins' as const]){
+  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS,...IXTAL_REGIONS,...VOID_REGIONS,...DEMACIA_REGIONS,...FRELJORD_REGIONS,...TARGON_REGIONS,'shurima_ruins' as const,'noxus_bastion' as const]){
    for(const p of REGIONS[region].platforms){
     const snapshot=Object.freeze({...p});const start=drawCalls.length;
     assert.equal(drawCampaignTerrainDepth(mock,snapshot,region,p.x,500),true);
@@ -60,7 +60,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
   const n=drawCalls.length;
   assert.equal(drawCampaignTerrainDepth(mock,REGIONS.zaun_sump.platforms[0],'zaun_sump',2000,200),true);
   assert.equal(drawCalls.length,n);
- }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!,getPaintedTerrainAtlas('ixtal_mistwood')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley')!,getPaintedTerrainAtlas('ixtal_axiom_ruins')!,getPaintedTerrainAtlas('void_icathia')!,getPaintedTerrainAtlas('shurima_ruins')!,getPaintedTerrainAtlas('demacia_fields')!,getPaintedTerrainAtlas('freljord_tundra')!,getPaintedTerrainAtlas('targon_lunari')!]);Object.assign(globalThis,{Image:oldImage});}
+ }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!,getPaintedTerrainAtlas('ixtal_mistwood')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley')!,getPaintedTerrainAtlas('ixtal_axiom_ruins')!,getPaintedTerrainAtlas('void_icathia')!,getPaintedTerrainAtlas('shurima_ruins')!,getPaintedTerrainAtlas('demacia_fields')!,getPaintedTerrainAtlas('freljord_tundra')!,getPaintedTerrainAtlas('targon_lunari')!,getPaintedTerrainAtlas('noxus_bastion')!]);Object.assign(globalThis,{Image:oldImage});}
 });
 
 test('Piltover loads four local background assets and both distinct stone and timber atlas variants at harbor',()=>{
@@ -258,4 +258,21 @@ test('Targon reuses warm sandstone and wood, shares a celestial atlas and preser
  assert.equal(paths.size,4);
  assert.ok(regionImageSources('targon_rakkor').has(wood));assert.ok(!regionImageSources('targon_summit').has(wood));
  assert.equal(REGIONS.rest_targon.bgImage,REGIONS.targon_rakkor.bgImage);assert.equal(getPaintedTerrainAtlas('rest_targon'),warm);
+});
+
+test('Noxus keeps its painted fortress panorama and shares basalt and iron terrain with its rest camp',()=>{
+ const id='noxus_bastion',atlas=getPaintedTerrainAtlas(id)!;
+ assert.equal(REGIONS[id].bgImage,'/assets/terrain/campaign/phao-dai-noxus.webp');
+ assert.equal(REGIONS.rest_noxus.bgImage,REGIONS[id].bgImage);
+ assert.equal(getPaintedTerrainAtlas('rest_noxus'),atlas);
+ assert.ok(existsSync('.'+CAMPAIGN_SCENES[id]!.fallback));
+ for(const region of [id,'rest_noxus'] as const){
+  assert.ok(regionImageSources(region).has(atlas));
+  assert.ok(regionImageSources(region).has(REGIONS[id].bgImage));
+  for(const plat of REGIONS[region].platforms)assert.equal(getCampaignTerrainMaterial(region,plat.style),atlas);
+ }
+ for(const p of [REGIONS[id].bgImage,atlas]){
+  assert.equal(readFileSync('public'+p).subarray(8,12).toString(),'WEBP');
+  assert.ok(statSync('public'+p).size<250_000);
+ }
 });
