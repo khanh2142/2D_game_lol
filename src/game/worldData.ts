@@ -549,7 +549,7 @@ export const WIND_BRIDGE_EAST_SHIFT = WIND_BRIDGE_SPAN - 1344;
 const BASE_REGIONS: Record<Exclude<RegionId,RestHubId>, RegionDef> = {
   ionia_kennen_race:{
     id:'ionia_kennen_race',name:'Đường Đua Lôi Ảnh',subtitle:'Ionia · Thử thách tốc độ với Kennen',
-    bgImage:'/assets/terrain/campaign/den-ba-chuong-gio.webp',width:3300,height:940,groundY:790,
+    bgImage:'/assets/terrain/campaign/duong-dua-loi-anh.webp',width:3300,height:940,groundY:790,
     ambientColor:'#f5d38b',skyTop:'#294953',skyBottom:'#8c936e',particleType:'sakura',
     spawnX:145,spawnY:790,
     platforms:[

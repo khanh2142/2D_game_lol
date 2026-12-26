@@ -21,6 +21,8 @@ export const CAMPAIGN_SCENES: Partial<Record<RegionId, Scene>> = {
     layer:'#37535a', face:'#314353', shadow:'#18283b', trim:'#5c7777', accent:'#8ae9de', mist:'60,133,147' },
   ionia_border_gate: {alpha:.94,framing:.27,rate:.27,fallback:IONIA_BG,cap:'#65756a',light:'#b3bc8f',
     layer:'#4d5f54',face:'#38463b',shadow:'#1f302e',trim:'#857c59',accent:'#f5c97c',mist:'107,144,114'},
+  ionia_kennen_race:{alpha:.93,framing:.24,rate:.24,fallback:IONIA_BG,cap:'#767d64',light:'#c5c9a2',layer:'#52675b',face:'#435a4b',shadow:'#243b39',trim:'#957b59',accent:'#f0c67d',mist:'107,144,114'},
+  shadow_order_ruins:{alpha:.93,framing:.20,rate:.22,fallback:'/assets/terrain/campaign/shadow-order-ruins.webp',cap:'#52465e',light:'#b49aaa',layer:'#443745',face:'#393047',shadow:'#211c2e',trim:'#7c485b',accent:'#d38fa4',mist:'112,76,118'},
   noxus_bastion: { alpha: .88, framing: .24, rate: .29, fallback: '/src/assets/images/region_noxus_bg_1797381566853.webp',
     cap: '#665656', light: '#ac8881', layer: '#584349', face: '#41353d', shadow: '#261f2b', trim: '#6c453c', accent: '#d8896a', mist: '117,70,70' },
   shurima_ruins: { alpha: .88, framing: .28, rate: .28, fallback: '/src/assets/images/region_shurima_bg_1797381567048.webp',

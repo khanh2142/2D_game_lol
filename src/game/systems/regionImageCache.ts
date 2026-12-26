@@ -2,6 +2,7 @@ import {isRestHub,REST_CAMP_IMAGE,restNpcAtlasSrc} from '../campaign/restHubs';
 import {IXTAL_BRUSHES,IXTAL_BRUSH_IMAGE} from '../campaign/ixtalBrush';
 import type {RegionId} from '../types';
 import {REGIONS,HAYUN_NPC_SRC} from '../worldData';
+import {ANCIENT_PEACH} from './ioniaVillageLife';
 import {CAMPAIGN_SCENES} from './campaignScenery';
 import {getCampaignTerrainMaterial} from './campaignTerrainDepth';
 import {monsterAnimationSrc} from './monsterAnimation';
@@ -12,7 +13,7 @@ import {REFERENCE_RAVINE_ASSETS} from './referenceRavine';
 export function regionImageSources(id:RegionId):Set<string>{
  const r=REGIONS[id],sources=new Set<string>([r.bgImage]);
  if(isRestHub(id)){sources.add(REST_CAMP_IMAGE);sources.add(restNpcAtlasSrc(id));}
- if(id==='ionia_village')sources.add(HAYUN_NPC_SRC);
+ if(id==='ionia_village'){sources.add(HAYUN_NPC_SRC);sources.add(ANCIENT_PEACH);}
  if(IXTAL_BRUSHES.some(b=>b.region===id))sources.add(IXTAL_BRUSH_IMAGE);
  const alternate=CAMPAIGN_SCENES[id]?.fallback;
  if(alternate)sources.add(alternate);for(const platform of r.platforms){const material=getCampaignTerrainMaterial(id,platform.style);if(material)sources.add(material);}

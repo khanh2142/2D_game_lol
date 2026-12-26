@@ -1,6 +1,6 @@
 import { getCachedImage } from './imageCache';
 
-const ANCIENT_PEACH = '/assets/terrain/campaign/co-thu-hoa-dao.svg';
+export const ANCIENT_PEACH = '/assets/terrain/painted/ionia-peach-tree.webp';
 const wrap = (v: number, span: number) => ((v % span) + span) % span;
 
 export function getVillagePetalWorldPosition(i: number, time: number, width: number, groundY: number) {
@@ -32,7 +32,7 @@ export function drawIoniaVillageLife(
   // Giant trees belong to a separate scenery layer, behind the player and every platform.
   if (canopy) {
     ctx.save();
-    for (const [worldX, size, alpha, flip] of [[64, 1.08, .62, 0], [1015, 1.18, .52, 1]] as const) {
+    for (const [worldX, size, alpha, flip] of [[64, 1.08, .73, 0], [1015, 1.18, .62, 1]] as const) {
       const span = 560 * size, height = 490 * size;
       const screenX = worldX - cameraX * .60 - span * .43;
       if (screenX > viewW || screenX + span < 0) continue;

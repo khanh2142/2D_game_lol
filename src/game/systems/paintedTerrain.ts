@@ -21,6 +21,7 @@ const DEMACIA_PETRICITE_ATLAS=ATLAS_ROOT+'demacia-petricite.webp';
 const FRELJORD_ICE_ATLAS=ATLAS_ROOT+'freljord-ice.webp';
 const TARGON_CELESTIAL_ATLAS=ATLAS_ROOT+'targon-celestial.webp';
 const NOXUS_BASALT_ATLAS=ATLAS_ROOT+'noxus-basalt.webp';
+const IONIA_SLATE_ATLAS=ATLAS_ROOT+'ionia-slate.webp';
 
 /** Region families share authored materials, but keep their own background and geometry. */
 export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):string|undefined{
@@ -40,6 +41,18 @@ export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):str
   if(id.startsWith('freljord_'))return FRELJORD_ICE_ATLAS;
   if(id.startsWith('targon_'))return style==='wood'||style==='bridge'?BILGEWATER_WOOD_ATLAS:id==='targon_rakkor'||id==='targon_solari'?SHURIMA_SANDSTONE_ATLAS:TARGON_CELESTIAL_ATLAS;
   if(id==='noxus_bastion')return NOXUS_BASALT_ATLAS;
+  if(id==='ionia_village'||id==='ionia_wind_temple'||id==='ionia_border_gate'){
+    if(style==='wood'||style==='bridge')return BILGEWATER_WOOD_ATLAS;
+    if(id==='ionia_border_gate'&&style==='moss')return IXTAL_STONE_ATLAS;
+    return IONIA_SLATE_ATLAS;
+  }
+  if(id==='ionia_forest'||id==='ionia_kennen_race'){
+    if(style==='wood'||style==='bridge')return IXTAL_WOOD_ATLAS;
+    if(style==='stone')return id==='ionia_kennen_race'?IONIA_SLATE_ATLAS:IXTAL_STONE_ATLAS;
+    return IXTAL_MOSS_ATLAS;
+  }
+  if(id==='ionia_spirit_falls')return IXTAL_STONE_ATLAS;
+  if(id==='shadow_order_ruins')return IONIA_SLATE_ATLAS;
   return undefined;
 }
 
@@ -115,6 +128,8 @@ export function drawPaintedTerrain(ctx:CanvasRenderingContext2D,plat:Readonly<Pl
  }
  fillTiles(ctx,img,0,left,top,right-left,face-top,elevated?96:192,face-top);
  if(rim>0)fillTiles(ctx,img,1,left,face,right-left,rim,elevated?96:192,rim);
+ // The hidden Shadow Order arena reuses Ionian masonry under cooler nocturnal light.
+ if(id==='shadow_order_ruins'){ctx.fillStyle='rgba(28,20,45,.28)';ctx.fillRect(left,top,right-left,bottom-top);}
  // Narrow edge light, not a neon outline. Never extend collision or cover units.
  ctx.fillStyle='rgba(195,184,143,.22)';ctx.fillRect(left,y,right-left,1);
  ctx.fillStyle='rgba(15,19,19,.35)';ctx.fillRect(left,face+rim-1,right-left,1);

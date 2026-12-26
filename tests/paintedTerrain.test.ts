@@ -10,12 +10,14 @@ import {IXTAL_REGIONS} from '../src/game/campaign/ixtal';
 import {ISLES_REGIONS} from '../src/game/campaign/shadowIsles';
 import {BILGEWATER_REGIONS} from '../src/game/campaign/bilgewater';
 import {PILTOVER_REGIONS} from '../src/game/campaign/piltover';
-import {REGIONS} from '../src/game/worldData';
+import {REGIONS,REGION_ORDER} from '../src/game/worldData';
 import {getCampaignTerrainMaterial,drawCampaignTerrainDepth} from '../src/game/systems/campaignTerrainDepth';
 import {getPaintedTerrainAtlas} from '../src/game/systems/paintedTerrain';
 import {regionImageSources} from '../src/game/systems/regionImageCache';
 import {CAMPAIGN_SCENES} from '../src/game/systems/campaignScenery';
 import {releaseCachedImages} from '../src/game/systems/imageCache';
+
+const IONIA_PAINTED_REGIONS=['ionia_village','ionia_forest','ionia_wind_temple','ionia_spirit_falls','ionia_border_gate','ionia_kennen_race','shadow_order_ruins'] as const;
 
 test('four Zaun maps have distinct local WebP panoramas, shared material atlas, and existing fallback',()=>{
  const paths=new Set<string>();
@@ -34,7 +36,7 @@ test('four Zaun maps have distinct local WebP panoramas, shared material atlas, 
   }
  }
  assert.equal(paths.size,4);
- assert.equal(getPaintedTerrainAtlas('ionia_forest'),undefined);
+ assert.equal(getPaintedTerrainAtlas('ionia_bridge'),undefined);
 });
 test('painted terrain draws separate atlas cells on exact unchanged support for floor and one-way ledges',()=>{
  const oldImage=globalThis.Image;
@@ -45,7 +47,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
    get(target,key){return key in target?Reflect.get(target,key):noop;}
  }) as unknown as CanvasRenderingContext2D;
  try{
-  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS,...IXTAL_REGIONS,...VOID_REGIONS,...DEMACIA_REGIONS,...FRELJORD_REGIONS,...TARGON_REGIONS,'shurima_ruins' as const,'noxus_bastion' as const]){
+  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS,...IXTAL_REGIONS,...VOID_REGIONS,...DEMACIA_REGIONS,...FRELJORD_REGIONS,...TARGON_REGIONS,'shurima_ruins' as const,'noxus_bastion' as const,...IONIA_PAINTED_REGIONS]){
    for(const p of REGIONS[region].platforms){
     const snapshot=Object.freeze({...p});const start=drawCalls.length;
     assert.equal(drawCampaignTerrainDepth(mock,snapshot,region,p.x,500),true);
@@ -60,7 +62,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
   const n=drawCalls.length;
   assert.equal(drawCampaignTerrainDepth(mock,REGIONS.zaun_sump.platforms[0],'zaun_sump',2000,200),true);
   assert.equal(drawCalls.length,n);
- }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!,getPaintedTerrainAtlas('ixtal_mistwood')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley')!,getPaintedTerrainAtlas('ixtal_axiom_ruins')!,getPaintedTerrainAtlas('void_icathia')!,getPaintedTerrainAtlas('shurima_ruins')!,getPaintedTerrainAtlas('demacia_fields')!,getPaintedTerrainAtlas('freljord_tundra')!,getPaintedTerrainAtlas('targon_lunari')!,getPaintedTerrainAtlas('noxus_bastion')!]);Object.assign(globalThis,{Image:oldImage});}
+ }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!,getPaintedTerrainAtlas('ixtal_mistwood')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley')!,getPaintedTerrainAtlas('ixtal_axiom_ruins')!,getPaintedTerrainAtlas('void_icathia')!,getPaintedTerrainAtlas('shurima_ruins')!,getPaintedTerrainAtlas('demacia_fields')!,getPaintedTerrainAtlas('freljord_tundra')!,getPaintedTerrainAtlas('targon_lunari')!,getPaintedTerrainAtlas('noxus_bastion')!,getPaintedTerrainAtlas('ionia_village')!]);Object.assign(globalThis,{Image:oldImage});}
 });
 
 test('Piltover loads four local background assets and both distinct stone and timber atlas variants at harbor',()=>{
@@ -274,5 +276,56 @@ test('Noxus keeps its painted fortress panorama and shares basalt and iron terra
  for(const p of [REGIONS[id].bgImage,atlas]){
   assert.equal(readFileSync('public'+p).subarray(8,12).toString(),'WEBP');
   assert.ok(statSync('public'+p).size<250_000);
+ }
+});
+
+test('Ionia keeps six existing unique panoramas, a separate race panorama, shared materials, and unchanged reference maps',()=>{
+ const slate=getPaintedTerrainAtlas('ionia_village')!,moss=getPaintedTerrainAtlas('ixtal_mistwood','moss')!,wood=getPaintedTerrainAtlas('ixtal_mistwood','wood')!,stone=getPaintedTerrainAtlas('ixtal_elemental_valley','stone')!;
+ assert.equal(getPaintedTerrainAtlas('ionia_wind_temple'),slate);
+ assert.equal(getPaintedTerrainAtlas('shadow_order_ruins'),slate);
+ assert.equal(getPaintedTerrainAtlas('ionia_forest'),moss);
+ assert.equal(getPaintedTerrainAtlas('ionia_forest','wood'),wood);
+ assert.equal(getPaintedTerrainAtlas('ionia_spirit_falls'),stone);
+ assert.equal(getPaintedTerrainAtlas('ionia_border_gate','moss'),stone);
+ assert.equal(getPaintedTerrainAtlas('ionia_village','wood'),getPaintedTerrainAtlas('bilgewater_harbor','wood'));
+ const paths=new Set<string>();
+ for(const id of IONIA_PAINTED_REGIONS){
+  const b=REGIONS[id].bgImage;
+  assert.ok(!paths.has(b));paths.add(b);
+  assert.ok(regionImageSources(id).has(b));
+  const fallback=CAMPAIGN_SCENES[id]!.fallback;
+  assert.ok(existsSync(fallback.startsWith('/src/')?'.'+fallback:'public'+fallback));
+  for(const p of REGIONS[id].platforms){
+   const material=getPaintedTerrainAtlas(id,p.style)!;
+   assert.ok(regionImageSources(id).has(material));
+   for(const src of [b,material]){
+    assert.equal(readFileSync('public'+src).subarray(8,12).toString(),'WEBP');
+    assert.ok(statSync('public'+src).size<250_000);
+   }
+  }
+ }
+ assert.equal(paths.size,7);
+ for(const id of ['wasteland_prologue','ionia_bridge'] as const){
+  assert.equal(getPaintedTerrainAtlas(id),undefined);
+  assert.equal(CAMPAIGN_SCENES[id],undefined);
+ }
+});
+
+test('painted peach canopy is a single compact village-only cached image',async()=>{
+ const {ANCIENT_PEACH}=await import('../src/game/systems/ioniaVillageLife');
+ assert.ok(regionImageSources('ionia_village').has(ANCIENT_PEACH));
+ assert.ok(!regionImageSources('ionia_forest').has(ANCIENT_PEACH));
+ assert.equal(readFileSync('public'+ANCIENT_PEACH).subarray(8,12).toString(),'WEBP');
+ assert.ok(statSync('public'+ANCIENT_PEACH).size<250_000);
+});
+
+test('all campaign maps, rest camps and side routes are covered by painted atlases or the two dedicated opening maps',()=>{
+ assert.equal(REGION_ORDER.length,56);
+ assert.equal(Object.keys(REGIONS).length,58);
+ const special=Object.values(REGIONS).filter(region=>!getPaintedTerrainAtlas(region.id)).map(region=>region.id).sort();
+ assert.deepEqual(special,['ionia_bridge','wasteland_prologue']);
+ for(const region of Object.values(REGIONS)){
+  if(special.includes(region.id))continue;
+  for(const p of region.platforms)assert.ok(regionImageSources(region.id).has(getPaintedTerrainAtlas(region.id,p.style)!));
  }
 });

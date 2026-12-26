@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.8
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Ionia · 5 map chính và 2 ải phụ | Làng Cổ, Rừng Linh Hồn, Đền Ba Chuông, Thác Linh Thủy, Cổng Biên và Phế Tích Hội Bóng Tối giữ panorama vẽ tay đẹp có sẵn; Đường Đua Lôi Ảnh có nền núi riêng; cây đào làng dùng sprite vẽ tay trong suốt thay hình khối SVG. Sàn và vách dùng atlas đá Ionian mới, tái dùng đá/rêu/gỗ Ixtal và gỗ Bilgewater; giữ nguyên Đèo Gió và Cầu Gió đã có art riêng, tất cả tương tác, NPC, nhiệm vụ và save. Hoàn tất rà soát art 12 vùng. |
+
 ## 27/12/2026 · v0.6.7
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

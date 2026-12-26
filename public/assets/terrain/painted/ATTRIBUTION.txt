@@ -61,3 +61,8 @@ reuses the Rakkor panorama and materials. No official terrain art extracted.
 Noxus painted environment package (2026-12-27): retains existing hand-painted
 fortress panorama; one original generated basalt and weathered iron atlas for
 the fortress and its incoming rest camp. No official terrain art extracted.
+
+Ionia painted environment package (2026-12-27): retains six existing painted
+panoramas, preserves separate ravine and bridge reference art; one original
+generated mountain race panorama, peach tree sprite and Ionian slate atlas. Reuses Ixtal
+forest soil, wood and stone and Bilgewater timber. No official art extracted.

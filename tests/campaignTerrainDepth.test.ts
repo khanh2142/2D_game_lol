@@ -6,11 +6,11 @@ import { REGIONS } from '../src/game/worldData';
 
 const regions = ['ionia_village', 'ionia_forest', 'noxus_bastion', 'shurima_ruins'] as const;
 
-test('campaign depth materials are separate offline WebP resources; earlier maps keep their renderer', () => {
+test('campaign depth materials use offline painted WebP resources; reference maps keep their renderer', () => {
   const paths = regions.map(id => getCampaignTerrainMaterial(id));
   assert.equal(new Set(paths).size, regions.length);
   for (const path of paths) {
-    assert.match(path ?? '', /^\/assets\/terrain\/campaign\/materials\/[a-z\d-]+\.webp$/);
+    assert.match(path ?? '', /^\/assets\/terrain\/painted\/[a-z\d-]+\.webp$/);
     const bytes = readFileSync(new URL(`../public${path}`, import.meta.url));
     assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
     assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
