@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.5.20
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Quần Đảo Bóng Đêm · 4 map 2.5D | Bờ Sương Đen, Rừng Linh Oán, Di Tích Helia và Hầm Vọng Hồn có panorama vẽ tay riêng. Đá cổ phủ rêu, rễ cây, đất và gỗ mục được dùng theo địa hình; cơ chế sương đen, khe linh hồn, platform, boss và tiến độ giữ nguyên. |
+
 ## 26/12/2026 · v0.5.19
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

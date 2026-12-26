@@ -21,7 +21,7 @@ export const ISLES_ENEMIES={
  boss_isles_hecarim:{name:'Hecarim',isBoss:true,w:188,h:155,hp:15000,atk:440,magicPower:490,speed:147,attackRange:540,attackType:'summon',telegraphDuration:1.05,expReward:3300,goldReward:4400,primaryColor:'#263b45',accentColor:'#79e8c1'},
 } satisfies Record<string,EnemyTemplate>;
 const base=(id:IslesRegion,name:string,subtitle:string,width:number,groundY:number,skyTop:string,skyBottom:string,ambientColor:string):RegionDef=>({
- id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/shadow-isles/'+id+'.svg',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
+ id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/painted/'+id+'.webp',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
 });
 const solid=(x:number,y:number,w:number,style:Platform['style']='stone'):Platform=>({x,y,w,h:1080-y,style});
 const ledge=(x:number,y:number,w:number,style:Platform['style']='stone'):Platform=>({x,y,w,h:26,oneWay:true,style});

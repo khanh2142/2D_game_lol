@@ -7,12 +7,16 @@ const PILTOVER_PAINTED_ATLAS=ATLAS_ROOT+'piltover-materials.webp';
 const PILTOVER_WOOD_ATLAS=ATLAS_ROOT+'piltover-wood.webp';
 const BILGEWATER_STONE_ATLAS=ATLAS_ROOT+'bilgewater-stone.webp';
 const BILGEWATER_WOOD_ATLAS=ATLAS_ROOT+'bilgewater-wood.webp';
+const ISLES_STONE_ATLAS=ATLAS_ROOT+'isles-stone.webp';
+const ISLES_WOOD_ATLAS=ATLAS_ROOT+'isles-wood.webp';
+const ISLES_MOSS_ATLAS=ATLAS_ROOT+'isles-moss.webp';
 
 /** Region families share authored materials, but keep their own background and geometry. */
 export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):string|undefined{
   if(id.startsWith('zaun_'))return ZAUN_PAINTED_ATLAS;
   if(id.startsWith('piltover_'))return style==='wood'?PILTOVER_WOOD_ATLAS:PILTOVER_PAINTED_ATLAS;
   if(id.startsWith('bilgewater_'))return style==='wood'||style==='bridge'?BILGEWATER_WOOD_ATLAS:BILGEWATER_STONE_ATLAS;
+  if(id.startsWith('isles_'))return style==='wood'||style==='bridge'?ISLES_WOOD_ATLAS:style==='moss'?ISLES_MOSS_ATLAS:ISLES_STONE_ATLAS;
   return undefined;
 }
 
