@@ -56,7 +56,7 @@ test('Ixtal supports all spawn and portal points; distinct artwork exists; regio
  for(const [i,id] of IXTAL_REGIONS.entries()){
   const r=REGIONS[id],support=(x:number,y:number)=>r.platforms.some(p=>x>=p.x&&x<=p.x+p.w&&p.y===y);
   assert.ok(support(r.spawnX,r.spawnY));assert.ok(CAMPAIGN_SCENES[id]);assert.ok(getCampaignTerrainMaterial(id));
-  assert.match(readFileSync('public'+r.bgImage,'utf8'),/^<svg/);
+  assert.equal(readFileSync('public'+r.bgImage).subarray(8,12).toString(),'WEBP');
   for(const p of r.portals)assert.ok(support(p.x,p.y),p.id);
   for(const sp of r.spawns){assert.ok(support(sp.x,sp.y),sp.kind);assert.match(readFileSync('public'+monsterModelSrc(sp.kind),'utf8'),/^<svg/);}
   const lvl=CAMPAIGN_LEVELS[id][0];assert.equal(lvl-prior,i===0?12:4);prior=lvl;

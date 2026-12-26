@@ -10,6 +10,10 @@ const BILGEWATER_WOOD_ATLAS=ATLAS_ROOT+'bilgewater-wood.webp';
 const ISLES_STONE_ATLAS=ATLAS_ROOT+'isles-stone.webp';
 const ISLES_WOOD_ATLAS=ATLAS_ROOT+'isles-wood.webp';
 const ISLES_MOSS_ATLAS=ATLAS_ROOT+'isles-moss.webp';
+const IXTAL_STONE_ATLAS=ATLAS_ROOT+'ixtal-stone.webp';
+const IXTAL_TEMPLE_ATLAS=ATLAS_ROOT+'ixtal-temple.webp';
+const IXTAL_WOOD_ATLAS=ATLAS_ROOT+'ixtal-wood.webp';
+const IXTAL_MOSS_ATLAS=ATLAS_ROOT+'ixtal-moss.webp';
 
 /** Region families share authored materials, but keep their own background and geometry. */
 export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):string|undefined{
@@ -17,6 +21,11 @@ export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):str
   if(id.startsWith('piltover_'))return style==='wood'?PILTOVER_WOOD_ATLAS:PILTOVER_PAINTED_ATLAS;
   if(id.startsWith('bilgewater_'))return style==='wood'||style==='bridge'?BILGEWATER_WOOD_ATLAS:BILGEWATER_STONE_ATLAS;
   if(id.startsWith('isles_'))return style==='wood'||style==='bridge'?ISLES_WOOD_ATLAS:style==='moss'?ISLES_MOSS_ATLAS:ISLES_STONE_ATLAS;
+  if(id.startsWith('ixtal_')){
+    if(style==='wood'||style==='bridge')return IXTAL_WOOD_ATLAS;
+    if(style==='moss'||id==='ixtal_mistwood')return IXTAL_MOSS_ATLAS;
+    return id==='ixtal_elemental_valley'?IXTAL_STONE_ATLAS:IXTAL_TEMPLE_ATLAS;
+  }
   return undefined;
 }
 

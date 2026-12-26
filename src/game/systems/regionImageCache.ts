@@ -1,3 +1,4 @@
+import {IXTAL_BRUSHES,IXTAL_BRUSH_IMAGE} from '../campaign/ixtalBrush';
 import type {RegionId} from '../types';
 import {REGIONS} from '../worldData';
 import {CAMPAIGN_SCENES} from './campaignScenery';
@@ -9,6 +10,7 @@ import {REFERENCE_BRIDGE_ASSETS} from './referenceBridge';
 import {REFERENCE_RAVINE_ASSETS} from './referenceRavine';
 export function regionImageSources(id:RegionId):Set<string>{
  const r=REGIONS[id],sources=new Set<string>([r.bgImage]);
+ if(IXTAL_BRUSHES.some(b=>b.region===id))sources.add(IXTAL_BRUSH_IMAGE);
  const alternate=CAMPAIGN_SCENES[id]?.fallback;
  if(alternate)sources.add(alternate);for(const platform of r.platforms){const material=getCampaignTerrainMaterial(id,platform.style);if(material)sources.add(material);}
  for(const spawn of r.spawns){const animation=monsterAnimationSrc(spawn.kind),model=monsterModelSrc(spawn.kind);if(animation)sources.add(animation);if(model)sources.add(model);}

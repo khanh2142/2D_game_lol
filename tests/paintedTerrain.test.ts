@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync,existsSync,statSync} from 'node:fs';
 import {ZAUN_REGIONS} from '../src/game/campaign/zaun';
+import {IXTAL_REGIONS} from '../src/game/campaign/ixtal';
 import {ISLES_REGIONS} from '../src/game/campaign/shadowIsles';
 import {BILGEWATER_REGIONS} from '../src/game/campaign/bilgewater';
 import {PILTOVER_REGIONS} from '../src/game/campaign/piltover';
@@ -29,7 +30,7 @@ test('four Zaun maps have distinct local WebP panoramas, shared material atlas, 
   }
  }
  assert.equal(paths.size,4);
- assert.equal(getPaintedTerrainAtlas('ixtal_mistwood'),undefined);
+ assert.equal(getPaintedTerrainAtlas('void_icathia'),undefined);
 });
 test('painted terrain draws separate atlas cells on exact unchanged support for floor and one-way ledges',()=>{
  const oldImage=globalThis.Image;
@@ -40,7 +41,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
    get(target,key){return key in target?Reflect.get(target,key):noop;}
  }) as unknown as CanvasRenderingContext2D;
  try{
-  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS]){
+  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS,...BILGEWATER_REGIONS,...ISLES_REGIONS,...IXTAL_REGIONS]){
    for(const p of REGIONS[region].platforms){
     const snapshot=Object.freeze({...p});const start=drawCalls.length;
     assert.equal(drawCampaignTerrainDepth(mock,snapshot,region,p.x,500),true);
@@ -55,7 +56,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
   const n=drawCalls.length;
   assert.equal(drawCampaignTerrainDepth(mock,REGIONS.zaun_sump.platforms[0],'zaun_sump',2000,200),true);
   assert.equal(drawCalls.length,n);
- }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!]);Object.assign(globalThis,{Image:oldImage});}
+ }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!,getPaintedTerrainAtlas('bilgewater_harbor')!,getPaintedTerrainAtlas('bilgewater_harbor','wood')!,getPaintedTerrainAtlas('isles_shore')!,getPaintedTerrainAtlas('isles_shore','wood')!,getPaintedTerrainAtlas('isles_forest','moss')!,getPaintedTerrainAtlas('ixtal_mistwood')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley')!,getPaintedTerrainAtlas('ixtal_axiom_ruins')!]);Object.assign(globalThis,{Image:oldImage});}
 });
 
 test('Piltover loads four local background assets and both distinct stone and timber atlas variants at harbor',()=>{
@@ -125,4 +126,35 @@ test('Shadow Isles has distinct panoramas and three materials tied to existing s
  assert.ok(regionImageSources('isles_forest').has(moss));
  assert.ok(regionImageSources('isles_forest').has(wood));
  assert.ok(regionImageSources('isles_helia').has(stone));
+});
+
+test('Ixtal has distinct panoramas and materials for rainforest roots, timber canopy, river stone and temple masonry',()=>{
+ const materials=[getPaintedTerrainAtlas('ixtal_mistwood','moss')!,getPaintedTerrainAtlas('ixtal_mistwood','wood')!,getPaintedTerrainAtlas('ixtal_elemental_valley','stone')!,getPaintedTerrainAtlas('ixtal_axiom_ruins','stone')!];
+ assert.equal(new Set(materials).size,4);assert.equal(getPaintedTerrainAtlas('ixtal_ixaocan','stone'),materials[3]);
+ const paths=new Set<string>();
+ for(const id of IXTAL_REGIONS){
+  const b=REGIONS[id].bgImage;assert.ok(!paths.has(b));paths.add(b);
+  assert.ok(regionImageSources(id).has(b));assert.ok(existsSync('public'+CAMPAIGN_SCENES[id]!.fallback));
+  for(const p of [b,...materials]){
+   assert.equal(readFileSync('public'+p).subarray(8,12).toString(),'WEBP');
+   assert.ok(statSync('public'+p).size<250_000);
+  }
+  for(const platform of REGIONS[id].platforms)assert.ok(regionImageSources(id).has(getPaintedTerrainAtlas(id,platform.style)!));
+ }
+ assert.ok(regionImageSources('ixtal_mistwood').has(materials[0]));assert.ok(regionImageSources('ixtal_mistwood').has(materials[1]));
+ assert.ok(regionImageSources('ixtal_elemental_valley').has(materials[2]));assert.ok(regionImageSources('ixtal_ixaocan').has(materials[3]));
+});
+
+test('painted concealment brush loads on Ixtal brush maps only, retains two paint layers',async()=>{
+ const {IXTAL_BRUSH_IMAGE,IXTAL_BRUSHES,drawIxtalBrushes}=await import('../src/game/campaign/ixtalBrush');
+ assert.equal(readFileSync('public'+IXTAL_BRUSH_IMAGE).subarray(8,12).toString(),'WEBP');
+ assert.ok(regionImageSources('ixtal_mistwood').has(IXTAL_BRUSH_IMAGE));assert.ok(!regionImageSources('ixtal_ixaocan').has(IXTAL_BRUSH_IMAGE));
+ const oldImage=globalThis.Image;const calls:any[][]=[];const noop=()=>{};
+ Object.assign(globalThis,{Image:class{complete=true;naturalWidth=512;naturalHeight=220;}});
+ const ctx={save:noop,restore:noop,drawImage(...args:any[]){calls.push(args)},globalAlpha:1} as unknown as CanvasRenderingContext2D;
+ try{
+  drawIxtalBrushes(ctx,'ixtal_mistwood',0,false);drawIxtalBrushes(ctx,'ixtal_mistwood',0,true);
+  const bs=IXTAL_BRUSHES.filter(b=>b.region==='ixtal_mistwood');assert.equal(calls.length,bs.length*2);
+  for(const [i,b] of bs.entries()){assert.deepEqual(calls[i].slice(1),[b.left-14,b.y-85,b.right-b.left+28,85]);assert.deepEqual(calls[i+bs.length].slice(1),[b.left-14,b.y-45,b.right-b.left+28,45]);}
+ }finally{releaseCachedImages([IXTAL_BRUSH_IMAGE]);Object.assign(globalThis,{Image:oldImage});}
 });

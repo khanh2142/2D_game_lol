@@ -1,3 +1,4 @@
+import {IXTAL_BRUSHES,IXTAL_BRUSH_IMAGE} from '../campaign/ixtalBrush';
 import { ZED_ICONS,ZED_SPRITE_SHEET_PACKED } from '../champions/zedAssets';
 import {monsterAnimationSrc} from './monsterAnimation';
 import {monsterModelSrc} from './monsterModels';
@@ -22,6 +23,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     ZED_ICONS.passive,
     ZED_SPRITE_SHEET_PACKED,
   ]);
+  if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(IRELIA_MARK_ICON);
   images.add(YASUO_E_MARK_ICON);

@@ -25,7 +25,7 @@ export const IXTAL_ENEMIES={
  boss_ixtal_axiarch:{name:'Qiyana',isBoss:true,hovers:true,w:120,h:150,hp:7200,atk:270,magicPower:315,speed:115,attackRange:500,attackType:'summon',telegraphDuration:1.0,expReward:1750,goldReward:2300,primaryColor:'#446454',accentColor:'#9fffe2'},
 } satisfies Record<string,EnemyTemplate>;
 const base=(id:IxtalRegion,name:string,subtitle:string,width:number,groundY:number,skyTop:string,skyBottom:string,ambientColor:string):RegionDef=>({
- id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/ixtal/'+id+'.svg',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
+ id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/painted/'+id+'.webp',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
 });
 const solid=(x:number,y:number,w:number,style:Platform['style']='moss'):Platform=>({x,y,w,h:1080-y,style});
 const ledge=(x:number,y:number,w:number,style:Platform['style']='moss'):Platform=>({x,y,w,h:26,oneWay:true,style});

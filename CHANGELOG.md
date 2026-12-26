@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.5.21
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Ixtal · 4 map 2.5D | Rừng Màn Sương, Thung Lũng Nguyên Tố, Tàn Tích Axiom và Ixaocan có panorama riêng vẽ tay; rừng xanh rậm, thác nước, rễ cây, đá tự nhiên và đá đền cổ. Bụi ẩn nấp có lá vẽ tay hai lớp, giữ nguyên dây leo, vùng ẩn nấp, câu đố Axiom, quái, boss và đường đi. |
+
 ## 26/12/2026 · v0.5.20
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

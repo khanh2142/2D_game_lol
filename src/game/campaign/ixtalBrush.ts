@@ -1,5 +1,7 @@
 import type {RegionId} from '../types';
 import type {GameEngineContext} from '../systems/context';
+import {getCachedImage} from '../systems/imageCache';
+export const IXTAL_BRUSH_IMAGE='/assets/terrain/painted/ixtal-brush.webp';
 type Body={x:number;y:number;w:number;h:number};
 export const IXTAL_BRUSHES=[
  {id:'mist_a',region:'ixtal_mistwood',left:80,right:270,y:700},
@@ -25,8 +27,17 @@ export function ixtalBrushHidesFrom(ctx:GameEngineContext,e:Body&{isBoss?:boolea
  return ixtalBrushAt(ctx.save.currentRegion,e)?.id!==ixtalBrushAt(ctx.save.currentRegion,ctx.player)?.id;
 }
 export function drawIxtalBrushes(ctx:CanvasRenderingContext2D,region:RegionId,time:number,front:boolean){
+ const sprite=typeof Image!=='undefined'?getCachedImage(IXTAL_BRUSH_IMAGE):null;
  for(const b of IXTAL_BRUSHES.filter(x=>x.region===region)){
   ctx.save();
+  if(sprite){
+   // Back foliage reaches the existing concealment height; the lower front
+   // layer masks legs, without moving or changing the actual brush bounds.
+   const h=front?45:85;const w=b.right-b.left+28;
+   ctx.globalAlpha=front?.9:.85;
+   ctx.drawImage(sprite,b.left-14,b.y-h,w,h);
+   ctx.restore();continue;
+  }
   for(let i=0;i<Math.ceil((b.right-b.left)/15);i++){
    const x=b.left+i*15,y=b.y-(front?1:6),h=(front?37:75)+Math.sin(i*2.7)*15;
    ctx.fillStyle=front?(i%2?'#315632':'#426b36'):(i%2?'#426d3b':'#547d43');ctx.globalAlpha=front?.9:.8;

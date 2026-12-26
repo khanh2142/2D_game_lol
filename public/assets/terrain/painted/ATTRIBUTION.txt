@@ -20,3 +20,8 @@ Shadow Isles painted environment package (2026-12-26)
 Original generated fan-project shore, forest, Helia and sanctum panoramas,
 with ancient stone, rotting timber and mossy root-earth atlases. No official
 terrain art extracted.
+
+Ixtal painted environment package (2026-12-26)
+Original generated fan-project rainforest, valley, Axiom and Ixaocan panoramas,
+with moss/root earth, timber, natural rock and carved temple stone atlases.
+No official terrain art extracted.
