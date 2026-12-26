@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.3
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Phế Tích Shurima | Giữ panorama sa mạc vẽ tay sẵn có, thay sàn và vách bằng atlas đá cát vàng, viền chạm khắc, đá xói mòn; Ốc Đảo Shurima tái sử dụng cùng panorama và atlas. Giữ nguyên collision, Azir, NPC, nhiệm vụ và save. |
+
 ## 26/12/2026 · v0.6.2
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

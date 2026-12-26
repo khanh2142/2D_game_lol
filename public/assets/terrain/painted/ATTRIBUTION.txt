@@ -38,3 +38,8 @@ Void painted environment package (2026-12-26)
 Four original generated fan-project panoramic backgrounds and a single shared
 matte chitin/obsidian material atlas, also reused in the Icathia rest camp.
 No official terrain art extracted.
+
+Shurima painted material atlas (2026-12-27): original generated sandstone
+deck, carved rim, eroded masonry and deeper bedrock. Existing authored
+Shurima panorama retained and shared with its rest camp. No official terrain
+art extracted.

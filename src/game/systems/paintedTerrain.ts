@@ -16,6 +16,7 @@ const IXTAL_TEMPLE_ATLAS=ATLAS_ROOT+'ixtal-temple.webp';
 const IXTAL_WOOD_ATLAS=ATLAS_ROOT+'ixtal-wood.webp';
 const IXTAL_MOSS_ATLAS=ATLAS_ROOT+'ixtal-moss.webp';
 const VOID_CHITIN_ATLAS=ATLAS_ROOT+'void-chitin.webp';
+const SHURIMA_SANDSTONE_ATLAS=ATLAS_ROOT+'shurima-sandstone.webp';
 
 /** Region families share authored materials, but keep their own background and geometry. */
 export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):string|undefined{
@@ -30,6 +31,7 @@ export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):str
     return id==='ixtal_elemental_valley'?IXTAL_STONE_ATLAS:IXTAL_TEMPLE_ATLAS;
   }
   if(id.startsWith('void_'))return VOID_CHITIN_ATLAS;
+  if(id==='shurima_ruins')return SHURIMA_SANDSTONE_ATLAS;
   return undefined;
 }
 
