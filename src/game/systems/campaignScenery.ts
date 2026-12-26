@@ -1,4 +1,5 @@
 import type { RegionDef, RegionId } from '../types';
+import {getPaintedTerrainAtlas} from './paintedTerrain';
 
 type Scene = {
   alpha: number; framing: number; rate: number; fallback: string;
@@ -88,7 +89,7 @@ export function drawCampaignSetDressing(
   ctx: CanvasRenderingContext2D, region: RegionDef, cameraX: number, vw: number, time: number,
 ) {
   const p = CAMPAIGN_SCENES[region.id];
-  if (!p) return;
+  if (!p || getPaintedTerrainAtlas(region.id)) return;
   for (let index = 1; index <= 5; index++) {
     const x = region.width * (index / 6) - 24;
     const y = (region.id==='ionia_wind_temple'||region.id==='ionia_spirit_falls'||region.id==='ionia_border_gate'||region.id.startsWith('targon_')||region.id.startsWith('ixtal_')||region.id.startsWith('piltover_')||region.id.startsWith('zaun_')||['bilgewater_','isles_','void_','demacia_','freljord_'].some(p=>region.id.startsWith(p))) ? (region.platforms.find(p=>!p.oneWay && x>=p.x && x<p.x+p.w)?.y??region.groundY) : region.groundY;

@@ -1,0 +1,7 @@
+Zaun painted environment package (2026-12-26)
+Original generated fan-project environment art: four independently authored
+background panoramas and one shared 2x2 material atlas.
+Generated for this project from an approved original visual concept; no
+official League of Legends game background or terrain texture was extracted.
+Atlas cells TL: deck; TR: rim; BL: support face; BR: deep masonry.
+The concept and source art are distinct from the collision geometry.

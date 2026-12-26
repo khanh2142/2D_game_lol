@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.5.17
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Zaun · 4 map 2.5D | Hầm Cống, Rãnh Thải, Chợ Đen và Lò Luyện có panorama riêng vẽ tay, mặt đường đá, viền kim loại xỉn và vách gạch có chiều sâu. Lớp địa hình dùng atlas chung nhẹ cho mobile; giữ nguyên vị trí, bệ nhảy, hitbox, quái và cơ chế. Đây là vùng đầu tiên trong đợt đổi art map. |
+
 ## 26/12/2026 · v0.5.16
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

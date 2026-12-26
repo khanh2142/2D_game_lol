@@ -24,7 +24,7 @@ export const ZAUN_ENEMIES={
  boss_chemtech_drake:{name:'Rồng Hóa Kỹ',isBoss:true,hovers:true,w:195,h:148,hp:13200,atk:380,magicPower:465,speed:140,attackRange:505,attackType:'summon',telegraphDuration:.95,expReward:2800,goldReward:3700,primaryColor:'#40524a',accentColor:'#aceb49'},
 } satisfies Record<string,EnemyTemplate>;
 const base=(id:ZaunRegion,name:string,subtitle:string,width:number,groundY:number):RegionDef=>({
- id,name,subtitle,width,height:1080,groundY,skyTop:'#152325',skyBottom:'#426459',ambientColor:'#a0db70',particleType:'spirit',bgImage:'/assets/terrain/zaun/'+id+'.svg',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
+ id,name,subtitle,width,height:1080,groundY,skyTop:'#152325',skyBottom:'#426459',ambientColor:'#a0db70',particleType:'spirit',bgImage:'/assets/terrain/painted/'+id+'.webp',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
 });
 const solid=(x:number,y:number,w:number):Platform=>({x,y,w,h:1080-y,style:'stone'});
 const ledge=(x:number,y:number,w:number):Platform=>({x,y,w,h:26,oneWay:true,style:'stone'});

@@ -1,5 +1,6 @@
 import type { Platform, RegionId } from '../types';
 import { getCachedImage } from './imageCache';
+import {drawPaintedTerrain,getPaintedTerrainAtlas} from './paintedTerrain';
 
 const ASSET_ROOT = '/assets/terrain/campaign/materials/';
 type Theme = {
@@ -67,7 +68,7 @@ type DepthRegion = keyof typeof THEMES;
 function isDepthRegion(id: RegionId): id is DepthRegion { return Object.hasOwn(THEMES, id); }
 
 export function getCampaignTerrainMaterial(id: RegionId): string | undefined {
-  return isDepthRegion(id) ? ASSET_ROOT + THEMES[id].material : undefined;
+  return getPaintedTerrainAtlas(id) ?? (isDepthRegion(id) ? ASSET_ROOT + THEMES[id].material : undefined);
 }
 
 function polygon(ctx: CanvasRenderingContext2D, points: number[]): void {
@@ -171,6 +172,7 @@ function growth(ctx: CanvasRenderingContext2D, left: number, right: number, y: n
 /** Render-only. y remains the exact gameplay support line; deck thickness straddles it for an oblique read. */
 export function drawCampaignTerrainDepth(ctx: CanvasRenderingContext2D, plat: Readonly<Platform>, id: RegionId, cameraX: number, viewWidth: number): boolean {
   if (!isDepthRegion(id)) return false;
+  if(drawPaintedTerrain(ctx,plat,id,cameraX,viewWidth))return true;
   const { x, y, w, h, oneWay, style } = plat;
   const end = x + w;
   const left = Math.max(x, cameraX - 32), right = Math.min(end, cameraX + viewWidth + 32);
