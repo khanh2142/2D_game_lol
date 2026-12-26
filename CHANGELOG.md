@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.5.22
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Tối ưu & kiểm thử | 🔵 **Cập nhật** | Tái sử dụng asset map | Atlas địa hình tạo tile phản chiếu một lần, dùng lại khi cuộn camera thay vì cắt và vẽ từng ô mỗi frame. Giữ nguyên hình ảnh và collision; ảnh map cũ được giải phóng theo cache hiện hữu. |
+| Tối ưu & kiểm thử | 🔵 **Cập nhật** | Mục tiêu 60 FPS mobile | Mobile giảm DPR tối đa **2 → 1,5** (ít hơn **43,75% pixel**), giới hạn render ở khoảng 60 FPS trên màn hình tần số cao, không giới hạn vòng cập nhật gameplay hay thay đổi tọa độ. Desktop giữ DPR tối đa 2. |
+
 ## 26/12/2026 · v0.5.21
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

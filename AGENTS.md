@@ -16,6 +16,12 @@
 - Chạy kiểm tra kiểu `npm run lint` và `npm run build` khi thay đổi có ảnh hưởng đến TypeScript, giao diện, asset hoặc tích hợp. Với giao diện, kiểm tra trực tiếp luồng thao tác trên kích thước màn hình phù hợp nếu có thể.
 - Không mặc định chạy toàn bộ test suite, kể cả khi push main hoặc phát hành bản nhỏ. Chỉ chạy những testcase thật sự cần thiết cho phần thay đổi và hồi quy trực tiếp. Mở rộng kiểm thử nếu phát hiện lỗi liên quan hoặc thay đổi có rủi ro lớn trên nhiều hệ thống; ưu tiên tốc độ phản hồi. Không tuyên bố toàn bộ test đạt nếu chỉ chạy test trọng tâm.
 
+## Tối ưu asset và render map
+
+- Ưu tiên mục tiêu 60 FPS trên mobile, không đánh đổi tốc độ mô phỏng/gameplay. Tận dụng atlas chung theo chất liệu, kể cả giữa các vùng nếu phù hợp; panorama riêng để mỗi map giữ bản sắc. Không sao chép ảnh giống nhau thành nhiều file.
+- Giữ WebP tối ưu cho mobile, tải theo map đang dùng và dọn ảnh map cũ; tile pattern nhỏ đã cache, không tạo texture cả map hoặc dựng lại tile tĩnh mỗi frame. Chỉ thêm atlas mới khi vật liệu thực sự khác.
+- Mỗi đợt art kiểm tra render thực PC/mobile, test trọng tâm, chi phí draw/khung hình; không tuyên bố 60 FPS trên thiết bị thật khi chưa đo được.
+
 ## Quy ước cửa hàng
 
 - Tất cả vật phẩm mua tại shop dùng quy ước bán lại chung: giá bán mỗi đơn vị bằng giá mua gốc chia 3, làm tròn xuống; chỉ bán qua tab Bán của shop, không bán quà miễn phí hoặc vật phẩm không còn sở hữu. Vật phẩm mới phải tích hợp cùng danh mục giá/kiểm thử này.

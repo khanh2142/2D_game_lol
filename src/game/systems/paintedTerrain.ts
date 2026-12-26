@@ -32,8 +32,38 @@ export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):str
 // Atlas layout: top-left stone deck, top-right metal rim, bottom-left face,
 // bottom-right deeper masonry. Tile at a stable world-space phase, alternating
 // horizontal/vertical reflection to avoid seams across scrolling and platforms.
+// Cache a small 2x2 mirrored tile per atlas/cell/size, not a whole map.
+// Patterns belong to the current canvas and source image; weak keys let
+// regionImageCache evict a region's decoded image and derived textures together.
+const patternCache=new WeakMap<HTMLImageElement,WeakMap<CanvasRenderingContext2D,Map<string,CanvasPattern|null>>>();
+function mirroredTilePattern(ctx:CanvasRenderingContext2D,img:HTMLImageElement,cell:number,tw:number,th:number):CanvasPattern|null{
+ if(typeof document==='undefined'||typeof ctx.createPattern!=='function')return null;
+ let perContext=patternCache.get(img);if(!perContext){perContext=new WeakMap();patternCache.set(img,perContext);}
+ let patterns=perContext.get(ctx);if(!patterns){patterns=new Map();perContext.set(ctx,patterns);}
+ const key=cell+':'+tw+':'+th;
+ if(patterns.has(key))return patterns.get(key)??null;
+ let pattern:CanvasPattern|null=null;
+ try{
+  const tile=document.createElement('canvas');tile.width=tw*2;tile.height=th*2;
+  const t=tile.getContext('2d');
+  if(t){
+   const sw=img.naturalWidth/2,sh=img.naturalHeight/2,sx=cell%2*sw,sy=Math.floor(cell/2)*sh;
+   for(let iy=0;iy<2;iy++)for(let ix=0;ix<2;ix++){
+    t.save();t.translate(ix*tw+(ix?tw:0),iy*th+(iy?th:0));t.scale(ix?-1:1,iy?-1:1);
+    t.drawImage(img,sx,sy,sw,sh,0,0,tw,th);t.restore();
+   }
+   pattern=ctx.createPattern(tile,'repeat');
+  }
+ }catch{/* Older or headless canvas: use the exact former draw path. */}
+ patterns.set(key,pattern);return pattern;
+}
 function fillTiles(ctx:CanvasRenderingContext2D,img:HTMLImageElement,cell:number,x:number,y:number,w:number,h:number,tw:number,th:number):void{
  if(w<=0||h<=0)return;
+ const pattern=mirroredTilePattern(ctx,img,cell,tw,th);
+ if(pattern){
+  // Same stable tile origin as the previous path: world x=0, layer top y.
+  ctx.save();ctx.translate(0,y);ctx.fillStyle=pattern;ctx.fillRect(x,0,w,h);ctx.restore();return;
+ }
  const sw=img.naturalWidth/2,sh=img.naturalHeight/2;
  const sx=cell%2*sw,sy=Math.floor(cell/2)*sh;
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();

@@ -7,6 +7,7 @@ import {applyFreljordWind,tickFreljordFissures} from './campaign/freljordHazards
 import {selectLegacyQuestForRegion} from './systems/worldRouteMigration';
 import {applyZaunConveyor,tickZaunVents} from './campaign/zaunHazards';
 import {trimRegionImages} from './systems/regionImageCache';
+import {getRenderPixelRatio,isMobileRenderViewport,MobileFrameGate} from './systems/renderQuality';
 import {recordVisitedRegion} from './systems/visitedRegions';
 import {canDropThroughPlayerFloor} from './systems/physics';
 import {ixtalBrushHidden} from './campaign/ixtalBrush';
@@ -155,6 +156,8 @@ export class YasuoGameEngine {
 
   private rafId: number | null = null;
   private lastTimestamp = 0;
+  private mobileVisualLimit=false;
+  private readonly mobileFrameGate=new MobileFrameGate();
   private hudSyncTimer = 0;
   /** Reusable card cannot refill mana by switching through resource-free forms. */
   private trialResourceFractions:Partial<Record<'mana'|'energy'|'rage',number>>={};
@@ -333,7 +336,10 @@ export class YasuoGameEngine {
     const parent = this.canvas.parentElement;
     const w = parent ? parent.clientWidth : window.innerWidth;
     const h = parent ? parent.clientHeight : window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const coarse=window.matchMedia?.('(pointer: coarse)')?.matches??false;
+    this.mobileVisualLimit=isMobileRenderViewport(w,coarse);
+    this.mobileFrameGate.reset();
+    const dpr = getRenderPixelRatio(window.devicePixelRatio || 1,w,coarse);
     this.canvas.width = Math.max(1, Math.floor(w * dpr));
     this.canvas.height = Math.max(1, Math.floor(h * dpr));
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -569,6 +575,7 @@ export class YasuoGameEngine {
 
   public startLoop(): void {
     this.lastTimestamp = performance.now();
+    this.mobileFrameGate.reset();
     const tick = (now: number) => {
       const rawDt = (now - this.lastTimestamp) / 1000;
       this.lastTimestamp = now;
@@ -578,7 +585,7 @@ export class YasuoGameEngine {
         this.update(dt);
         if (this.state.hudVitalDirty) this.emitHud();
         // The title is opaque and does not display the world canvas.
-        if (this.state.gameState !== 'TITLE_MENU') this.render();
+        if (this.state.gameState !== 'TITLE_MENU'&&(!this.mobileVisualLimit||this.mobileFrameGate.ready(now))) this.render();
       }catch(error){
         // Stop the failing frame loop; the UI offers reload from the saved checkpoint.
         console.error('Runeterra frame recovery:',error);
