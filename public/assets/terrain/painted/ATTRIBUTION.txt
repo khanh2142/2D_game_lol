@@ -52,3 +52,8 @@ terrain art extracted.
 Freljord painted environment package (2026-12-27): four original generated
 snow, mountain, glacier and Frostguard panoramas; one shared snow/ice atlas
 reused in the Avarosan rest camp. No official terrain art extracted.
+
+Targon painted environment package (2026-12-27): four original generated
+panoramas (Rakkor, Solari, Lunari, celestial summit) and one new lunar/celestial
+rock atlas. Reuses existing Shurima sandstone and Bilgewater timber; rest camp
+reuses the Rakkor panorama and materials. No official terrain art extracted.

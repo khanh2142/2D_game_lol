@@ -34,7 +34,7 @@ export const TARGON_ENEMIES={
 
 const base=(id:TargonRegion,name:string,subtitle:string,width:number,groundY:number,skyTop:string,skyBottom:string,ambientColor:string):RegionDef=>({
  id,name,subtitle,width,height:1020,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',
- bgImage:'/assets/terrain/targon/'+id+'.svg',spawnX:120,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
+ bgImage:'/assets/terrain/painted/'+id+'.webp',spawnX:120,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
 });
 const solid=(x:number,y:number,w:number,style:Platform['style']='stone'):Platform=>({x,y,w,h:1020-y,style});
 const ledge=(x:number,y:number,w:number,style:Platform['style']='stone'):Platform=>({x,y,w,h:26,oneWay:true,style});

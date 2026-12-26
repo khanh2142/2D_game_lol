@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.6
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Targon · 4 map 2.5D | Chân Núi Rakkor, Thánh Điện Solari, Hẻm Trăng Lunari và Đỉnh Targon có panorama vẽ tay riêng. Rakkor/Solari tái dùng đá cát và gỗ, Lunari/đỉnh dùng atlas đá thiên giới xanh tím mới; làng chân núi dùng lại art Rakkor. Giữ nguyên ba ấn, Aurelion Sol, đường đi, NPC và save. |
+
 ## 27/12/2026 · v0.6.5
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
