@@ -52,7 +52,7 @@ test('Piltover terrain, fixed progression and canon boss assets are present',()=
  assert.deepEqual(PILTOVER_REGIONS.map(r=>REGION_MIN_LEVEL[r]),[31,35,39,43]);let level=29;
  for(const [i,id] of PILTOVER_REGIONS.entries()){
   const r=REGIONS[id],support=(x:number,y:number)=>r.platforms.some(p=>x>=p.x&&x<=p.x+p.w&&p.y===y);
-  assert.ok(support(r.spawnX,r.spawnY)&&CAMPAIGN_SCENES[id]&&getCampaignTerrainMaterial(id));assert.match(readFileSync('public'+r.bgImage,'utf8'),/^<svg/);
+  assert.ok(support(r.spawnX,r.spawnY)&&CAMPAIGN_SCENES[id]&&getCampaignTerrainMaterial(id));assert.equal(readFileSync('public'+r.bgImage).subarray(8,12).toString(),'WEBP');
   for(const p of r.portals)assert.ok(support(p.x,p.y),p.id);
   for(const sp of r.spawns){assert.ok(support(sp.x,sp.y),sp.kind);assert.match(readFileSync('public'+monsterModelSrc(sp.kind),'utf8'),/^<svg/);}
   const next=CAMPAIGN_LEVELS[id][0];assert.equal(next-level,i===0?12:4);level=next;

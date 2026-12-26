@@ -15,6 +15,7 @@ import type {
 import { CRITICAL_HIT_ICON_SRC } from '../worldData';
 import { getCachedImage } from './imageCache';
 import { CAMPAIGN_SCENES } from './campaignScenery';
+import {getPaintedTerrainAtlas} from './paintedTerrain';
 
 const DROP_COIN_SRC = '/assets/icons/drop_coin.svg';
 const HEALING_SPRITE_SHEET_SRC = '/assets/effects/poro-heal-sheet.webp';
@@ -42,7 +43,11 @@ export function drawSkyAndBackdrop(
   if (bgImg) {
     const imgAspect = bgImg.width / bgImg.height;
     const referenceRoute = ravine || windBridge;
-    const drawH = Math.max(viewH * 1.05, 760, referenceRoute ? (viewW + 56) / imgAspect : 0);
+    const painted=!!getPaintedTerrainAtlas(region.id);
+    // Painted panoramas contain distinctive landmarks: never mirror them into
+    // obvious duplicate towers. A bounded parallax crop preserves composition.
+    const paintedOverscan=painted?Math.min(440,region.width*.12):0;
+    const drawH = Math.max(viewH * 1.05, 760, painted?(viewW+paintedOverscan)/imgAspect:referenceRoute ? (viewW + 56) / imgAspect : 0);
     const drawW = drawH * imgAspect;
     const parallaxX = -(cameraX * 0.28) % drawW;
     ctx.save();
@@ -50,7 +55,7 @@ export function drawSkyAndBackdrop(
     if (panoramic) {
       // Mirror adjacent panorama tiles so the ridgelines meet at either edge.
       const drift = Math.max(0, drawW - viewW) * (scene?.framing ?? (windBridge ? 0.28 : 0.4)) + cameraX * (scene?.rate ?? (windBridge ? 0.30 : 0.22));
-      const offset = referenceRoute ? Math.min(Math.max(0, drawW - viewW), drift) : drift;
+      const offset = referenceRoute || painted ? Math.min(Math.max(0, drawW - viewW), drift) : drift;
       const firstTile = Math.floor(offset / drawW);
       for (let tile = firstTile, x = firstTile * drawW - offset; x < viewW; tile++, x += drawW) {
         if (tile % 2 === 0) ctx.drawImage(bgImg, x, viewH - drawH, drawW, drawH);

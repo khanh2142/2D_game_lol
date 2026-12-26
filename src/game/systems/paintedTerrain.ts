@@ -1,11 +1,16 @@
 import type {Platform, RegionId} from '../types';
 import {getCachedImage} from './imageCache';
 
-const ZAUN_PAINTED_ATLAS='/assets/terrain/painted/zaun-materials.webp';
+const ATLAS_ROOT='/assets/terrain/painted/';
+const ZAUN_PAINTED_ATLAS=ATLAS_ROOT+'zaun-materials.webp';
+const PILTOVER_PAINTED_ATLAS=ATLAS_ROOT+'piltover-materials.webp';
+const PILTOVER_WOOD_ATLAS=ATLAS_ROOT+'piltover-wood.webp';
 
 /** Region families share authored materials, but keep their own background and geometry. */
-export function getPaintedTerrainAtlas(id:RegionId):string|undefined{
-  return id.startsWith('zaun_')?ZAUN_PAINTED_ATLAS:undefined;
+export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):string|undefined{
+  if(id.startsWith('zaun_'))return ZAUN_PAINTED_ATLAS;
+  if(id.startsWith('piltover_'))return style==='wood'?PILTOVER_WOOD_ATLAS:PILTOVER_PAINTED_ATLAS;
+  return undefined;
 }
 
 // Atlas layout: top-left stone deck, top-right metal rim, bottom-left face,
@@ -27,7 +32,7 @@ function fillTiles(ctx:CanvasRenderingContext2D,img:HTMLImageElement,cell:number
  ctx.restore();
 }
 export function drawPaintedTerrain(ctx:CanvasRenderingContext2D,plat:Readonly<Platform>,id:RegionId,cameraX:number,viewW:number):boolean{
- const source=getPaintedTerrainAtlas(id);
+ const source=getPaintedTerrainAtlas(id,plat.style);
  if(!source||typeof Image==='undefined')return false;
  const img=getCachedImage(source);
  if(!img)return false; // Loading or missing new art: keep existing depth renderer.

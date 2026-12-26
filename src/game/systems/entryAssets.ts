@@ -37,8 +37,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
   if (region === 'ionia_bridge') {
     for (const asset of REFERENCE_BRIDGE_ASSETS) images.add(asset);
   }
-  const material = getCampaignTerrainMaterial(region);
-  if (material) images.add(material);
+  for(const platform of REGIONS[region].platforms){const material=getCampaignTerrainMaterial(region,platform.style);if(material)images.add(material);}
   if (dev || region === 'ionia_village') {
     images.add('/assets/dummy/dummy_chibi_transparent.webp');
     images.add(HAYUN_NPC_SRC);

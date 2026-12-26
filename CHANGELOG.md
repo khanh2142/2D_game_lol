@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.5.18
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Piltover · 4 map 2.5D | Cảng Nhật Tiến, Đại Lộ Học Viện, Xưởng Hextech và Tháp Hội Đồng có panorama riêng vẽ tay; đường đá sáng, viền đồng, mặt vách và cầu tàu gỗ dùng atlas riêng. Hiệu ứng thang nâng, nút Hextech, portal và toàn bộ hình học gameplay giữ nguyên. Các panorama mới dùng parallax giới hạn, tránh phản chiếu nhân đôi công trình. |
+
 ## 26/12/2026 · v0.5.17
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

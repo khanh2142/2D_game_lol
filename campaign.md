@@ -68,7 +68,7 @@
 | 44 | **Hẻm Trăng Lunari** · 245 | 3 Xà Tinh Thiên Giới, 2 Chiến Binh Thiên Giới | Ba Ấn Lunari · Cấp 249 |
 | 45 | **Đỉnh Targon** · 249 | 2 Chiến Binh Thiên Giới, 2 Xà Tinh Thiên Giới, 1 Aurelion Sol | Dưới Vòm Sao Thiên Giới · Hoàn tất hành trình |
 
-**Art map · v0.5.17:** Bốn bản đồ Zaun dùng các panorama vẽ tay riêng (hầm cống, nhà máy, chợ đen, lò phản ứng) và atlas vật liệu chung: sàn đá, viền kim loại, mặt vách, gạch sâu. Hình ảnh tách khỏi tọa độ collision và cơ chế; các vùng còn lại giữ art hiện tại.
+**Art map · v0.5.17–0.5.18:** Bốn bản đồ Zaun dùng các panorama vẽ tay riêng (hầm cống, nhà máy, chợ đen, lò phản ứng) và atlas vật liệu chung: sàn đá, viền kim loại, mặt vách, gạch sâu. Hình ảnh tách khỏi tọa độ collision và cơ chế; Piltover có bốn panorama riêng (cảng biển, học viện, xưởng, tháp hội đồng), atlas đá sáng/đồng và atlas gỗ cho cầu tàu. Panorama vẽ tay cuộn parallax giới hạn để không nhân đôi kiến trúc. Các vùng còn lại giữ art hiện tại.
 
 **Cơ chế vùng:** Zaun: khí hóa kỹ báo trước, băng chuyền hai hướng, đóng ba van. Bilgewater: sóng dữ ở khoang tàu thấp, đường né cao. Quần Đảo Bóng Đêm: sương làm chậm và khe linh hồn. Ixtal: dây leo đu hai chiều, bụi ẩn khỏi quái ngoài bụi, đánh sẽ lộ 1,5 giây. Hư Không: khe nứt phát xung có báo trước. Freljord: gió thốc và khe nứt Chân Băng. Demacia: địa hình Petricite, đấu Galio; Targon: ba ấn Lunari, Aurelion Sol. Model nguyên bản dạng SVG fan-made theo các unit canon LMHT/LoR, không phải asset chính thức hoặc bộ chiêu tướng chơi được.
 

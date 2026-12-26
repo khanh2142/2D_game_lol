@@ -22,7 +22,7 @@ export const PILTOVER_ENEMIES={
  boss_hextech_drake:{name:'Rồng Công Nghệ',isBoss:true,hovers:true,w:190,h:140,hp:11000,atk:345,magicPower:410,speed:125,attackRange:530,attackType:'summon',telegraphDuration:.90,expReward:2300,goldReward:3200,primaryColor:'#254b64',accentColor:'#78eafa'},
 } satisfies Record<string,EnemyTemplate>;
 const base=(id:PiltoverRegion,name:string,subtitle:string,width:number,groundY:number,skyTop:string,skyBottom:string,ambientColor:string):RegionDef=>({
- id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/piltover/'+id+'.svg',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
+ id,name,subtitle,width,height:1080,groundY,skyTop,skyBottom,ambientColor,particleType:'spirit',bgImage:'/assets/terrain/painted/'+id+'.webp',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
 });
 const solid=(x:number,y:number,w:number,style:Platform['style']='stone'):Platform=>({x,y,w,h:1080-y,style});
 const ledge=(x:number,y:number,w:number,style:Platform['style']='stone'):Platform=>({x,y,w,h:26,oneWay:true,style});

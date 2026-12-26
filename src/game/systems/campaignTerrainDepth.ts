@@ -67,8 +67,8 @@ const THEMES = {
 type DepthRegion = keyof typeof THEMES;
 function isDepthRegion(id: RegionId): id is DepthRegion { return Object.hasOwn(THEMES, id); }
 
-export function getCampaignTerrainMaterial(id: RegionId): string | undefined {
-  return getPaintedTerrainAtlas(id) ?? (isDepthRegion(id) ? ASSET_ROOT + THEMES[id].material : undefined);
+export function getCampaignTerrainMaterial(id: RegionId,style?:Platform['style']): string | undefined {
+  return getPaintedTerrainAtlas(id,style) ?? (isDepthRegion(id) ? ASSET_ROOT + THEMES[id].material : undefined);
 }
 
 function polygon(ctx: CanvasRenderingContext2D, points: number[]): void {

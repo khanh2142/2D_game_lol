@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync,existsSync,statSync} from 'node:fs';
 import {ZAUN_REGIONS} from '../src/game/campaign/zaun';
+import {PILTOVER_REGIONS} from '../src/game/campaign/piltover';
 import {REGIONS} from '../src/game/worldData';
 import {getCampaignTerrainMaterial,drawCampaignTerrainDepth} from '../src/game/systems/campaignTerrainDepth';
 import {getPaintedTerrainAtlas} from '../src/game/systems/paintedTerrain';
@@ -26,7 +27,7 @@ test('four Zaun maps have distinct local WebP panoramas, shared material atlas, 
   }
  }
  assert.equal(paths.size,4);
- assert.equal(getPaintedTerrainAtlas('piltover_harbor'),undefined);
+ assert.equal(getPaintedTerrainAtlas('bilgewater_harbor'),undefined);
 });
 test('painted terrain draws separate atlas cells on exact unchanged support for floor and one-way ledges',()=>{
  const oldImage=globalThis.Image;
@@ -37,7 +38,7 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
    get(target,key){return key in target?Reflect.get(target,key):noop;}
  }) as unknown as CanvasRenderingContext2D;
  try{
-  for(const region of ZAUN_REGIONS){
+  for(const region of [...ZAUN_REGIONS,...PILTOVER_REGIONS]){
    for(const p of REGIONS[region].platforms){
     const snapshot=Object.freeze({...p});const start=drawCalls.length;
     assert.equal(drawCampaignTerrainDepth(mock,snapshot,region,p.x,500),true);
@@ -52,5 +53,36 @@ test('painted terrain draws separate atlas cells on exact unchanged support for 
   const n=drawCalls.length;
   assert.equal(drawCampaignTerrainDepth(mock,REGIONS.zaun_sump.platforms[0],'zaun_sump',2000,200),true);
   assert.equal(drawCalls.length,n);
- }finally{releaseCachedImages([atlas]);Object.assign(globalThis,{Image:oldImage});}
+ }finally{releaseCachedImages([atlas,getPaintedTerrainAtlas('piltover_harbor')!,getPaintedTerrainAtlas('piltover_harbor','wood')!]);Object.assign(globalThis,{Image:oldImage});}
+});
+
+test('Piltover loads four local background assets and both distinct stone and timber atlas variants at harbor',()=>{
+ const stone=getPaintedTerrainAtlas('piltover_harbor')!,wood=getPaintedTerrainAtlas('piltover_harbor','wood')!;
+ assert.notEqual(stone,wood);
+ const panoramas=new Set<string>();
+ for(const region of PILTOVER_REGIONS){
+  const b=REGIONS[region].bgImage;assert.ok(!panoramas.has(b));panoramas.add(b);
+  assert.ok(regionImageSources(region).has(b));
+  assert.ok(regionImageSources(region).has(stone));
+  assert.ok(existsSync('public'+CAMPAIGN_SCENES[region]!.fallback));
+  for(const p of [b,stone,wood]){
+   assert.equal(readFileSync('public'+p).subarray(8,12).toString(),'WEBP');
+   assert.ok(statSync('public'+p).size<250_000);
+  }
+ }
+ assert.ok(regionImageSources('piltover_harbor').has(wood));
+ assert.ok(!regionImageSources('piltover_council').has(wood));
+});
+
+test('painted panoramas at far end of a map avoid mirrored landmark duplication',async()=>{
+ const {drawSkyAndBackdrop}=await import('../src/game/systems/worldRenderer');
+ const oldImage=globalThis.Image;
+ const calls:any[][]=[];const noop=()=>{};
+ Object.assign(globalThis,{Image:class {complete=true;naturalWidth=1440;naturalHeight=810;width=1440;height=810;src='';}});
+ const ctx=new Proxy({globalAlpha:1,save:noop,restore:noop,fillRect:noop,drawImage(...args:any[]){calls.push(args)},createLinearGradient(){return {addColorStop:noop}}},{get(t,k){return k in t?Reflect.get(t,k):noop;}}) as unknown as CanvasRenderingContext2D;
+ try{
+  drawSkyAndBackdrop(ctx,1200,680,REGIONS.piltover_council,2300);
+  assert.equal(calls.length,1,'single panorama at far end');
+  const [,x,,w]=calls[0];assert.ok(x<=0&&x+w>=1200-1e-6);
+ }finally{releaseCachedImages([REGIONS.piltover_council.bgImage]);Object.assign(globalThis,{Image:oldImage});}
 });

@@ -5,3 +5,8 @@ Generated for this project from an approved original visual concept; no
 official League of Legends game background or terrain texture was extracted.
 Atlas cells TL: deck; TR: rim; BL: support face; BR: deep masonry.
 The concept and source art are distinct from the collision geometry.
+
+Piltover painted environment package (2026-12-26)
+Original generated fan-project background panoramas for harbor, academy,
+Hextech workshop and council tower plus separate stone/brass and timber
+material atlases. No official terrain art extracted.
