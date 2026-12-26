@@ -1,4 +1,4 @@
-import {drawRestCamp} from './systems/restCampRenderer';
+import {drawRestCamp,drawRegionalRestNpc} from './systems/restCampRenderer';
 import {isRestHub} from './campaign/restHubs';
 import {drawImmolateAura} from './systems/immolateVisual';
 import {drawBilgewaterMechanics} from './campaign/bilgewaterRenderer';
@@ -318,6 +318,7 @@ export function renderGameWorld(
   for (const npc of world.hideNpcs ? [] : region.npcs) {
     if(npc.x<world.cameraX-140||npc.x>world.cameraX+viewW+140)continue;
     const playerX = world.player.x + world.player.w / 2;
+    if(isRestHub(region.id)){if(!drawRegionalRestNpc(ctx,region,npc,playerX,time))drawNpc(ctx,npc,time,playerX);continue;}
     if (npc.id==='rest_guide'||(region.id !== 'ionia_village' && !isRestHub(region.id) && npc.id!=='temple_shen' && npc.id!=='border_irelia') || !drawVillageShopkeeper(ctx, npc, playerX, time)) drawNpc(ctx, npc, time, playerX);
   }
 

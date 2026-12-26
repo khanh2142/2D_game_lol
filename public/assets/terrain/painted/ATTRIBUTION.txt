@@ -29,3 +29,7 @@ No official terrain art extracted.
 Travelling rest camp shelter (2026-12-26): one original painted transparent
 asset reused for all eleven safe camps. No external official terrain extracted.
 Travelling guide: one original chibi transparent NPC sprite reused across camps.
+
+Regional champion NPC atlases (2026-12-26): original generated fan-project
+chibi character art, five sprites per region. Role indices reused; no
+official game model extracted.

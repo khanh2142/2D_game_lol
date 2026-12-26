@@ -115,7 +115,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Tử vong | Giữ cấp độ, EXP, trang bị; mất một phần vàng đang mang nếu điều kiện làm rơi hợp lệ. |
 | Tỉ lệ vàng khi chết | Cấp 1–5: 20%; mỗi 5 cấp tăng 2 điểm %, tối đa 30% từ cấp 26. Trong phần bị trừ, mất vĩnh viễn 15% (làm tròn lên), 85% còn lại rơi túi. Ví dụ cấp 10 có 1.000: trừ 220, mất 33, nhặt lại 187. |
 | Cách lấy lại vàng | Nhặt túi vàng đã rơi ở vị trí an toàn. Chết tiếp thay túi vàng cũ. |
-| Trạm nghỉ liên vùng | Hoàn thành mục tiêu vùng trước mở trạm; gặp người dẫn đường nhận nhiệm vụ vùng sau, vẫn phải đủ cấp để qua cổng. Có bốn shop cùng quy tắc Ionia, không quái, không thưởng riêng; teleport chỉ sau khi đã tới. |
+| Trạm nghỉ liên vùng | Hoàn thành mục tiêu vùng trước mở trạm; gặp người dẫn đường nhận nhiệm vụ vùng sau, vẫn phải đủ cấp để qua cổng. Có bốn shop cùng quy tắc Ionia nhưng NPC champion đặc trưng mỗi vùng, không quái, không thưởng riêng; teleport chỉ sau khi đã tới. |
 | Hồi sinh | Theo điểm hồi sinh và luật thử lại của từng vùng, không mặc định xóa cấp. |
 | Lưu game | Lưu cục bộ trên trình duyệt; không đồng bộ tài khoản. Chơi mới khi đang có save cần xác nhận. |
 | Biến đổi champion | Thắng trận Atakhan nhận đúng một thẻ sử dụng vô hạn; chọn lại tướng chỉ ở Làng Ionia, ngoài giao chiến, form giữ vĩnh viễn đến lần đổi tiếp, không tiêu thẻ. Giữ HP/MP tương đối, hồi chiêu và tiến độ; đổi qua tướng không có mana không làm đầy lại MP. Dev/Luyện tập không dùng thẻ. |

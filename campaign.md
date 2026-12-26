@@ -1,6 +1,6 @@
 # Campaign — Hành Trình Runeterra
 
-> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 26/12/2026 với bản v0.6.0. Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
+> **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 26/12/2026 với bản v0.6.1. Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
 
 ## 1. Tổng quan
 
@@ -20,7 +20,7 @@
 
 ## 2. Tuyến bản đồ và kịch bản theo chương
 
-**Trạm nghỉ v0.6.0:** Mỗi ranh giới giữa 12 vùng có điểm an toàn trước vùng kế tiếp. Hoàn thành mục tiêu vùng trước mở trạm, gặp người dẫn đường nhận chính nhiệm vụ của vùng mới (không thêm ID, không thêm thưởng), kiểm tra cấp mới vào cổng tiếp theo. Trạm không có quái; hồi đầy HP và Mana/nội năng khi tới từ vùng khác; có Hayun, Karma, Shen, Irelia và người dẫn đường. Dịch chuyển sau lần đầu đi qua. Save cũ giữ cấp, đồ, boss, quest và map đã mở; trạm chưa đi không tự đánh dấu visited.
+**Trạm nghỉ v0.6.0:** Mỗi ranh giới giữa 12 vùng có điểm an toàn trước vùng kế tiếp. Hoàn thành mục tiêu vùng trước mở trạm, gặp người dẫn đường nhận chính nhiệm vụ của vùng mới (không thêm ID, không thêm thưởng), kiểm tra cấp mới vào cổng tiếp theo. Trạm không có quái; hồi đầy HP và Mana/nội năng khi tới từ vùng khác; có bốn cửa hàng và người dẫn đường. Từ v0.6.1, NPC các trạm là champion riêng của từng vùng, không lặp bộ NPC Ionia. Vai trò (giày, phép/bình hồi phục, thủ, công, nhiệm vụ) giữ nguyên. Dịch chuyển sau lần đầu đi qua. Save cũ giữ cấp, đồ, boss, quest và map đã mở; trạm chưa đi không tự đánh dấu visited.
 
 | Trạm nghỉ | Cấp vào trạm | Cấp vào map tiếp |
 |---|---:|---:|
@@ -35,6 +35,8 @@
 | Làng Ven Thành Demacia | 177 | 189 |
 | Trại Lửa Avarosan | 201 | 213 |
 | Làng Chân Núi Targon | 225 | 237 |
+
+Mỗi trạm có một sprite atlas WebP gồm 5 NPC, tải theo map; lều và terrain dùng lại. Ví dụ Piltover: Camille, Heimerdinger, Vi, Jayce, Caitlyn; Ixtal: Zyra, Neeko, Milio, Rengar, Nidalee. Trại Icathia sử dụng các champion có liên hệ với Icathia/Hư Không.
 
 Bảng dưới giữ số thứ tự **45 map cũ** để dễ đối chiếu nhiệm vụ; trạm nghỉ nằm giữa các chương và không cấp thêm EXP/vàng.
 

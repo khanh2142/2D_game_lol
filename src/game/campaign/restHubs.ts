@@ -1,6 +1,6 @@
 import type {RegionDef,RegionId,RestHubId,Platform} from '../types';
 /** Each border camp sits before the next land, not inside a hostile map.
- * Reuses the incoming chapter's art and the travelling merchants. */
+ * Reuses terrain art and shop roles; every land has its own champion NPC cast. */
 export const REST_HUBS=[
  {id:'rest_noxus',previous:'ionia_border_gate',next:'noxus_bastion',name:'Trạm Biên Giới Noxus',guide:'Người dẫn đường Noxus',level:16,point:{x:39.5,y:30.5},style:'stone'},
  {id:'rest_piltover',previous:'noxus_bastion',next:'piltover_harbor',name:'Bến Nghỉ Nhật Tiến',guide:'Hướng dẫn viên Piltover',level:21,point:{x:55.2,y:44.3},style:'wood'},
@@ -20,20 +20,38 @@ export const isRestHub=(id:unknown):id is RestHubId=>typeof id==='string'&&(REST
 export const isMerchantHub=(id:RegionId)=>id==='ionia_village'||isRestHub(id);
 export const restHubLevels=Object.fromEntries(REST_HUBS.map(h=>[h.id,h.level])) as Record<RestHubId,number>;
 export const restHubCombatLevels=Object.fromEntries(REST_HUBS.map(h=>[h.id,[h.level,h.level,h.level] as const])) as Record<RestHubId,readonly [number,number,number]>;
+// Order follows the shared merchant-role IDs, so pricing and recipes are unchanged.
+export const REST_NPC_ROSTERS={
+ rest_noxus:['Draven','LeBlanc','Sion','Talon','Swain'],
+ rest_piltover:['Camille','Heimerdinger','Vi','Jayce','Caitlyn'],
+ rest_zaun:['Twitch','Viktor','Blitzcrank','Zeri','Ekko'],
+ rest_bilgewater:['Gangplank','Twisted Fate','Illaoi','Graves','Miss Fortune'],
+ rest_isles:['Maokai','Karthus','Yorick','Kalista','Gwen'],
+ rest_ixtal:['Zyra','Neeko','Milio','Rengar','Nidalee'],
+ rest_void:['Zilean','Kassadin','Jax','Taliyah','Kai’Sa'],
+ rest_shurima:['Akshan','Amumu','Rammus','Sivir','Nasus'],
+ rest_demacia:['Quinn','Lux','Poppy','Fiora','Jarvan IV'],
+ rest_freljord:['Udyr','Anivia','Braum','Tryndamere','Ashe'],
+ rest_targon:['Taric','Diana','Leona','Pantheon','Soraka'],
+} as const satisfies Record<RestHubId,readonly [string,string,string,string,string]>;
+export const REST_NPC_SLOTS=['merchant_hayun','merchant_arelia','merchant_shen','merchant_irelia','rest_guide'] as const;
+export const REST_NPC_CELL_W=192;
+export const REST_NPC_CELL_H=256;
+export const restNpcAtlasSrc=(id:RestHubId)=>'/assets/terrain/painted/npc-'+id.slice(5)+'.webp';
 export const REST_GUIDE_IMAGE='/assets/terrain/painted/rest-guide.webp';
 export const REST_CAMP_IMAGE='/assets/terrain/painted/rest-camp.webp';
 export const REST_HUB_WIDTH=1600;
 export const REST_HUB_GROUND=720;
 export const REST_HUB_GUIDE_X=1260;
 export function createRestHub(h:typeof REST_HUBS[number],next:RegionDef):RegionDef{
- const y=REST_HUB_GROUND;
+ const y=REST_HUB_GROUND;const names=REST_NPC_ROSTERS[h.id];
  return {id:h.id,name:h.name,subtitle:'Khu An Toàn · Trạm nghỉ',bgImage:next.bgImage,width:REST_HUB_WIDTH,height:1000,groundY:y,ambientColor:next.ambientColor,skyTop:next.skyTop,skyBottom:next.skyBottom,particleType:next.particleType,isSafeZone:true,spawnX:150,spawnY:y,
   platforms:[{x:0,y,w:REST_HUB_WIDTH,h:280,style:h.style}],
   portals:[],spawns:[],npcs:[
-    {id:'merchant_hayun',name:'Hayun',title:'Giày & cổ vật',x:280,y,dialog:'Đoàn buôn đã tới trạm nghỉ. Sắm giày trước khi lên đường.'},
-    {id:'merchant_arelia',name:'Karma',title:'Bình hồi phục & phép thuật',x:520,y,dialog:'Nghỉ ngơi đi. Ta có bình hồi phục và trang bị phép thuật cho chuyến đi.'},
-    {id:'merchant_shen',name:'Shen',title:'Trang bị phòng thủ',x:760,y,dialog:'Trước khi bước vào vùng đất mới, hãy chuẩn bị đủ đồ chống chịu.'},
-    {id:'merchant_irelia',name:'Irelia',title:'Trang bị tấn công',x:1000,y,dialog:'Kiểm tra lại vũ khí. Hãy sẵn sàng khi qua cổng.'},
-    {id:'rest_guide',name:h.guide,title:'Nhiệm vụ chính · Lối đi tiếp',x:REST_HUB_GUIDE_X,y,dialog:'Đã tới trạm an toàn. Nhận nhiệm vụ trước khi lên đường.'}
+    {id:'merchant_hayun',name:names[0],title:'Giày & cổ vật',x:280,y,dialog:'Đoàn buôn đã tới trạm nghỉ. Sắm giày trước khi lên đường.'},
+    {id:'merchant_arelia',name:names[1],title:'Bình hồi phục & phép thuật',x:520,y,dialog:'Nghỉ ngơi đi. Ta có bình hồi phục và trang bị phép thuật cho chuyến đi.'},
+    {id:'merchant_shen',name:names[2],title:'Trang bị phòng thủ',x:760,y,dialog:'Trước khi bước vào vùng đất mới, hãy chuẩn bị đủ đồ chống chịu.'},
+    {id:'merchant_irelia',name:names[3],title:'Trang bị tấn công',x:1000,y,dialog:'Kiểm tra lại vũ khí. Hãy sẵn sàng khi qua cổng.'},
+    {id:'rest_guide',name:names[4],title:'Nhiệm vụ chính · '+h.guide,x:REST_HUB_GUIDE_X,y,dialog:'Đã tới trạm an toàn. Nhận nhiệm vụ trước khi lên đường.'}
   ]};
 }

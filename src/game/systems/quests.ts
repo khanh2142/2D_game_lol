@@ -67,12 +67,13 @@ export function useHpPotion(ctx: GameEngineContext): void {
   ctx.emitHud();
 }
 
+const potionMerchantName=(ctx:GameEngineContext)=>REGIONS[ctx.save.currentRegion].npcs.find(n=>n.id==='merchant_arelia')?.name??'Karma';
 export function buyPotion(ctx: GameEngineContext, type: 'hp'|'mp'): { ok: boolean; message: string } {
   const combatLock = getNpcCombatLockReason(ctx);
   if (combatLock) return { ok: false, message: combatLock };
   if (type==='mp') {
     if (ctx.player.resource?.kind!=='mana' && (ctx.dev.isDevMode || ctx.getChampion()!=='yasuo')) return {ok:false,message:'Dạng này không mua được bình hồi năng lượng.'};
-    if (!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng cạnh Karma để mua.'};
+    if (!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng cạnh '+potionMerchantName(ctx)+' để mua.'};
     if(ctx.dev.isDevMode&&(ctx.save.manaPotions??0)>=DEV_POTION_STOCK)return {ok:false,message:'Dev: đã đủ 99 bình MP.'};
     if (!Number.isSafeInteger((ctx.save.manaPotions??0)+1)) return {ok:false,message:'Số lượng vượt phạm vi lưu trữ.'};
     const cost=shopBuyPrice('mp',ctx.save);
@@ -88,7 +89,7 @@ export function buyPotion(ctx: GameEngineContext, type: 'hp'|'mp'): { ok: boolea
   if (!ctx.save.firstPotionGranted) {
     return { ok: false, message: 'Hãy gặp Karma ở Làng Cổ Ionia để nhận bình máu đầu tiên.' };
   }
-  if(isRestHub(ctx.save.currentRegion)&&!canOpenAreliaShop(ctx))return {ok:false,message:'Hãy đứng cạnh Karma để mua.'};
+  if(isRestHub(ctx.save.currentRegion)&&!canOpenAreliaShop(ctx))return {ok:false,message:'Hãy đứng cạnh '+potionMerchantName(ctx)+' để mua.'};
   if(ctx.dev.isDevMode&&ctx.save.hpPotions>=DEV_POTION_STOCK)return {ok:false,message:'Dev: đã đủ 99 bình HP.'};
   if (!Number.isSafeInteger(ctx.save.hpPotions+1)) return {ok:false,message:'Số lượng vượt phạm vi lưu trữ.'};
   const cost = shopBuyPrice('hp',ctx.save);
@@ -108,7 +109,7 @@ export function buyPotion(ctx: GameEngineContext, type: 'hp'|'mp'): { ok: boolea
 }
 
 export function upgradeManaPotion(ctx: GameEngineContext): {ok:boolean;message:string} {
-  if (!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng cạnh Karma để nâng cấp bình MP.'};
+  if (!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng cạnh '+potionMerchantName(ctx)+' để nâng cấp bình MP.'};
   if (ctx.player.resource?.kind!=='mana' && (ctx.dev.isDevMode || ctx.getChampion()!=='yasuo')) return {ok:false,message:'Dạng này không nâng cấp bình MP.'};
   const next=getNextManaPotionUpgrade(sanitizeManaPotionPercent(ctx.save.manaPotionHealPercent));
   if (!next) return {ok:false,message:'Bình MP đã đạt mức tối đa.'};
@@ -124,7 +125,7 @@ export function upgradeHpPotion(ctx: GameEngineContext): { ok: boolean; message:
   if (!isMerchantHub(ctx.save.currentRegion) || !ctx.save.firstPotionGranted) {
     return { ok: false, message: 'Hãy gặp Karma ở Làng Cổ Ionia trước.' };
   }
-  if(isRestHub(ctx.save.currentRegion)&&!canOpenAreliaShop(ctx))return {ok:false,message:'Hãy đứng cạnh Karma để nâng cấp bình máu.'};
+  if(isRestHub(ctx.save.currentRegion)&&!canOpenAreliaShop(ctx))return {ok:false,message:'Hãy đứng cạnh '+potionMerchantName(ctx)+' để nâng cấp bình máu.'};
   const next = getNextPoroPotionUpgrade(ctx.save.hpPotionHealPercent);
   if (!next) return { ok: false, message: 'Bình máu Poro đã đạt mức tối đa.' };
   if (ctx.save.gold < next.cost) {
@@ -196,7 +197,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
   const item = IONIA_GEAR[key];
   if (ctx.gameState !== 'PLAYING' || !isMerchantHub(ctx.save.currentRegion)
     || getNearbyInteraction(ctx).npcId !== item.merchant) return { ok: false, message: 'Đứng cạnh đúng cửa hàng để mua.' };
-  if (item.merchant==='merchant_arelia'&&!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng gần Karma và hoàn thành trò chuyện đầu tiên.'};
+  if (item.merchant==='merchant_arelia'&&!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng gần '+potionMerchantName(ctx)+' và hoàn thành trò chuyện đầu tiên.'};
   if (ctx.save.level < item.minLevel) return { ok: false, message: `Cần cấp ${item.minLevel} để mua trang bị.` };
   if(key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||key==='witsEnd'||key==='guinsoo'||key==='brambleVest'||key==='thornmail'||key==='deadMansPlate'||key==='bamisCinder'||key==='sunfireAegis'||key==='unendingDespair'||key==='jaksho'||isStackableGear(key)){
     const s=ctx.save;
@@ -696,14 +697,14 @@ export function tryInteract(ctx: GameEngineContext): void {
         }
         soundFX.playUiClick();ctx.callbacks.onOpenNpc(npc.id,false);return;
       }
-      if (npc.id === 'merchant_shen' || npc.id === 'temple_shen') recordCampaignChampions(ctx, 'shen');
+      if (!isRestHub(region.id)&&(npc.id === 'merchant_shen' || npc.id === 'temple_shen')) recordCampaignChampions(ctx, 'shen');
       if (npc.id === 'temple_shen' && !ctx.dev.isDevMode && !ctx.save.templeQuestAccepted) {
         ctx.save.templeQuestAccepted=true;
         recordQuestAcceptance(ctx.save);
         ctx.persistSave();
         ctx.emitHud();
       }
-      if (npc.id === 'merchant_irelia' || npc.id==='border_irelia') recordCampaignChampions(ctx, 'irelia');
+      if (!isRestHub(region.id)&&(npc.id === 'merchant_irelia' || npc.id==='border_irelia')) recordCampaignChampions(ctx, 'irelia');
       if (npc.id==='border_irelia' && !ctx.dev.isDevMode && QUESTS[ctx.save.questIndex]?.id===BORDER_QUEST) {
         ctx.save.borderQuestAccepted=true;
         recordQuestAcceptance(ctx.save);
@@ -711,7 +712,7 @@ export function tryInteract(ctx: GameEngineContext): void {
         if (ctx.save.questKills>=BORDER_PATROL_COUNT) completeCurrentQuest(ctx);
         ctx.persistSave();ctx.emitHud();
       }
-      if (npc.id === 'merchant_arelia') recordCampaignChampions(ctx, 'karma');
+      if (!isRestHub(region.id)&&npc.id === 'merchant_arelia') recordCampaignChampions(ctx, 'karma');
       acceptStarterQuest(ctx,npc.id);
       if(!isRestHub(region.id)){acknowledgeShadowQuest(ctx,npc.id);acceptKennenRace(ctx,npc.id);}
       soundFX.playUiClick();

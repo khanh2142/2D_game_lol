@@ -1,4 +1,4 @@
-import {isRestHub,REST_CAMP_IMAGE,REST_GUIDE_IMAGE} from '../campaign/restHubs';
+import {isRestHub,REST_CAMP_IMAGE,restNpcAtlasSrc} from '../campaign/restHubs';
 import {IXTAL_BRUSHES,IXTAL_BRUSH_IMAGE} from '../campaign/ixtalBrush';
 import type {RegionId} from '../types';
 import {REGIONS,HAYUN_NPC_SRC} from '../worldData';
@@ -11,8 +11,8 @@ import {REFERENCE_BRIDGE_ASSETS} from './referenceBridge';
 import {REFERENCE_RAVINE_ASSETS} from './referenceRavine';
 export function regionImageSources(id:RegionId):Set<string>{
  const r=REGIONS[id],sources=new Set<string>([r.bgImage]);
- if(isRestHub(id)){sources.add(REST_CAMP_IMAGE);sources.add(REST_GUIDE_IMAGE);}
- if(id==='ionia_village'||isRestHub(id))sources.add(HAYUN_NPC_SRC);
+ if(isRestHub(id)){sources.add(REST_CAMP_IMAGE);sources.add(restNpcAtlasSrc(id));}
+ if(id==='ionia_village')sources.add(HAYUN_NPC_SRC);
  if(IXTAL_BRUSHES.some(b=>b.region===id))sources.add(IXTAL_BRUSH_IMAGE);
  const alternate=CAMPAIGN_SCENES[id]?.fallback;
  if(alternate)sources.add(alternate);for(const platform of r.platforms){const material=getCampaignTerrainMaterial(id,platform.style);if(material)sources.add(material);}

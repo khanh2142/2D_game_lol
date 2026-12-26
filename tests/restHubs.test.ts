@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
-import {REST_HUBS,REST_CAMP_IMAGE,REST_GUIDE_IMAGE} from '../src/game/campaign/restHubs';
+import {REST_HUBS,REST_CAMP_IMAGE,REST_NPC_ROSTERS,restNpcAtlasSrc} from '../src/game/campaign/restHubs';
 import {REGIONS,REGION_ORDER,REGION_MIN_LEVEL,QUESTS} from '../src/game/worldData';
 import {getPortalLockReason,buyIoniaGear,sellShopItem,canOpenAreliaShop,buyPotion} from '../src/game/systems/quests';
 import {regionImageSources} from '../src/game/systems/regionImageCache';
@@ -20,11 +20,11 @@ function withGame(fn:(e:any,s:any)=>void){
 }
 const position=(s:any,x:number,y:number)=>Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});
 test('all eleven camp maps are safe walkable connectors with shared art, five NPCs, unchanged 45 quests',()=>{
- assert.equal(REST_HUBS.length,11);assert.equal(QUESTS.length,45);
+ assert.equal(REST_HUBS.length,11);assert.equal(QUESTS.length,45);assert.equal(new Set(Object.values(REST_NPC_ROSTERS).flat()).size,55);
  for(const h of REST_HUBS){
   const r=REGIONS[h.id],a=REGIONS[h.previous],b=REGIONS[h.next];assert.equal(r.isSafeZone,true);assert.equal(r.spawns.length,0);
-  assert.equal(r.npcs.length,5);assert.equal(new Set(r.npcs.map(n=>n.id)).size,5);
-  assert.equal(r.bgImage,b.bgImage);assert.ok(regionImageSources(h.id).has(REST_CAMP_IMAGE));assert.ok(regionImageSources(h.id).has(REST_GUIDE_IMAGE));
+  assert.equal(r.npcs.length,5);assert.equal(new Set(r.npcs.map(n=>n.id)).size,5);assert.deepEqual(r.npcs.map(n=>n.name),[...REST_NPC_ROSTERS[h.id]]);
+  assert.equal(r.bgImage,b.bgImage);assert.ok(regionImageSources(h.id).has(REST_CAMP_IMAGE));assert.ok(regionImageSources(h.id).has(restNpcAtlasSrc(h.id)));
   assert.equal(getCampaignTerrainMaterial(h.id,r.platforms[0].style),getCampaignTerrainMaterial(h.next,r.platforms[0].style));
   const i=REGION_ORDER.indexOf(h.id);assert.equal(REGION_ORDER[i-1],h.previous);assert.equal(REGION_ORDER[i+1],h.next);
   assert.equal(REGION_MIN_LEVEL[h.id],REGION_MIN_LEVEL[h.previous]);

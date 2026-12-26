@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.6.1
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | NPC vùng nghỉ | 11 trạm có **55 champion NPC khác nhau**, đặc trưng vùng đất; tên, sprite và tiêu đề shop theo NPC thật. Giữ bốn nhóm cửa hàng và NPC nhận nhiệm vụ, giá, cấp, công thức và save nguyên vẹn. Mỗi trạm chỉ tải một atlas NPC WebP. |
+
 ## 26/12/2026 · v0.6.0
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
