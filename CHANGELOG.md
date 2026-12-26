@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.5
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Freljord · 4 map 2.5D | Đồng Tuyết Avarosan, Đèo Gió Băng, Hẻm Băng Trụ và Pháo Đài Frostguard có panorama vẽ tay riêng; dùng chung atlas đá băng và tuyết, kể cả Trại Lửa Avarosan. Giữ nguyên luồng gió, khe nứt, đường đi, Lissandra, NPC, nhiệm vụ và save. |
+
 ## 27/12/2026 · v0.6.4
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -28,7 +28,7 @@ export const FRELJORD_ENEMIES={
 } satisfies Record<string,EnemyTemplate>;
 
 const base=(id:FreljordRegion,name:string,subtitle:string,width:number,groundY:number,top='#254464',bottom='#c0dce9'):RegionDef=>({
- id,name,subtitle,width,height:1080,groundY,skyTop:top,skyBottom:bottom,ambientColor:'#b4e8ff',particleType:'spirit',bgImage:'/assets/terrain/freljord/'+id+'.svg',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
+ id,name,subtitle,width,height:1080,groundY,skyTop:top,skyBottom:bottom,ambientColor:'#b4e8ff',particleType:'spirit',bgImage:'/assets/terrain/painted/'+id+'.webp',spawnX:125,spawnY:groundY,npcs:[],platforms:[],portals:[],spawns:[],
 });
 const solid=(x:number,y:number,w:number):Platform=>({x,y,w,h:1080-y,style:'stone'});
 const ledge=(x:number,y:number,w:number):Platform=>({x,y,w,h:26,oneWay:true,style:'stone'});

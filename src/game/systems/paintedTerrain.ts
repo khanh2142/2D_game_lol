@@ -18,6 +18,7 @@ const IXTAL_MOSS_ATLAS=ATLAS_ROOT+'ixtal-moss.webp';
 const VOID_CHITIN_ATLAS=ATLAS_ROOT+'void-chitin.webp';
 const SHURIMA_SANDSTONE_ATLAS=ATLAS_ROOT+'shurima-sandstone.webp';
 const DEMACIA_PETRICITE_ATLAS=ATLAS_ROOT+'demacia-petricite.webp';
+const FRELJORD_ICE_ATLAS=ATLAS_ROOT+'freljord-ice.webp';
 
 /** Region families share authored materials, but keep their own background and geometry. */
 export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):string|undefined{
@@ -34,6 +35,7 @@ export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):str
   if(id.startsWith('void_'))return VOID_CHITIN_ATLAS;
   if(id==='shurima_ruins')return SHURIMA_SANDSTONE_ATLAS;
   if(id.startsWith('demacia_'))return style==='wood'||style==='bridge'?BILGEWATER_WOOD_ATLAS:style==='moss'?IXTAL_MOSS_ATLAS:DEMACIA_PETRICITE_ATLAS;
+  if(id.startsWith('freljord_'))return FRELJORD_ICE_ATLAS;
   return undefined;
 }
 
