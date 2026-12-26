@@ -1,3 +1,4 @@
+import {isMerchantHub,restHubForRegion,isRestHub} from '../campaign/restHubs';
 import {immolateItem} from './immolate';
 import {refreshLegacyUnlocks,selectLegacyQuestForRegion,isMainQuestDone} from './worldRouteMigration';
 import {ZAUN_REGIONS,ZAUN_START_QUEST_INDEX,ZAUN_VENT_QUEST,ZAUN_VALVES,isZaunRegion,nearbyZaunValve,cleanZaunValves} from '../campaign/zaun';
@@ -87,6 +88,7 @@ export function buyPotion(ctx: GameEngineContext, type: 'hp'|'mp'): { ok: boolea
   if (!ctx.save.firstPotionGranted) {
     return { ok: false, message: 'Hãy gặp Karma ở Làng Cổ Ionia để nhận bình máu đầu tiên.' };
   }
+  if(isRestHub(ctx.save.currentRegion)&&!canOpenAreliaShop(ctx))return {ok:false,message:'Hãy đứng cạnh Karma để mua.'};
   if(ctx.dev.isDevMode&&ctx.save.hpPotions>=DEV_POTION_STOCK)return {ok:false,message:'Dev: đã đủ 99 bình HP.'};
   if (!Number.isSafeInteger(ctx.save.hpPotions+1)) return {ok:false,message:'Số lượng vượt phạm vi lưu trữ.'};
   const cost = shopBuyPrice('hp',ctx.save);
@@ -119,9 +121,10 @@ export function upgradeManaPotion(ctx: GameEngineContext): {ok:boolean;message:s
 export function upgradeHpPotion(ctx: GameEngineContext): { ok: boolean; message: string } {
   const combatLock = getNpcCombatLockReason(ctx);
   if (combatLock) return { ok: false, message: combatLock };
-  if (ctx.save.currentRegion !== 'ionia_village' || !ctx.save.firstPotionGranted) {
+  if (!isMerchantHub(ctx.save.currentRegion) || !ctx.save.firstPotionGranted) {
     return { ok: false, message: 'Hãy gặp Karma ở Làng Cổ Ionia trước.' };
   }
+  if(isRestHub(ctx.save.currentRegion)&&!canOpenAreliaShop(ctx))return {ok:false,message:'Hãy đứng cạnh Karma để nâng cấp bình máu.'};
   const next = getNextPoroPotionUpgrade(ctx.save.hpPotionHealPercent);
   if (!next) return { ok: false, message: 'Bình máu Poro đã đạt mức tối đa.' };
   if (ctx.save.gold < next.cost) {
@@ -191,7 +194,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
   if (!isGear(key)) return {ok:false,message:'Trang bị không còn bán.'};
   if(ctx.player.hp<=0||getNpcCombatLockReason(ctx))return {ok:false,message:'Hãy mua trang bị ngoài giao chiến.'};
   const item = IONIA_GEAR[key];
-  if (ctx.gameState !== 'PLAYING' || ctx.save.currentRegion !== 'ionia_village'
+  if (ctx.gameState !== 'PLAYING' || !isMerchantHub(ctx.save.currentRegion)
     || getNearbyInteraction(ctx).npcId !== item.merchant) return { ok: false, message: 'Đứng cạnh đúng cửa hàng để mua.' };
   if (item.merchant==='merchant_arelia'&&!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng gần Karma và hoàn thành trò chuyện đầu tiên.'};
   if (ctx.save.level < item.minLevel) return { ok: false, message: `Cần cấp ${item.minLevel} để mua trang bị.` };
@@ -289,7 +292,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
 /** Only merchants in the village can buy back possessions. */
 export function sellShopItem(ctx:GameEngineContext,item:BagItemId,quantity:number):{ok:boolean;message:string} {
   const npcId=getNearbyInteraction(ctx).npcId;
-  if(ctx.gameState!=='PLAYING'||ctx.player.hp<=0||ctx.save.currentRegion!=='ionia_village'||getNpcCombatLockReason(ctx)||
+  if(ctx.gameState!=='PLAYING'||ctx.player.hp<=0||!isMerchantHub(ctx.save.currentRegion)||getNpcCombatLockReason(ctx)||
     !['merchant_hayun','merchant_arelia','merchant_shen','merchant_irelia'].includes(npcId??'')||
     (npcId==='merchant_arelia'&&!ctx.save.firstPotionGranted&&!ctx.dev.isDevMode))return {ok:false,message:'Hãy mở cửa hàng khi đứng cạnh NPC và ngoài giao chiến.'};
   if(!isBagItem(item))return {ok:false,message:'Vật phẩm không hợp lệ.'};
@@ -309,7 +312,7 @@ export function canOpenShenShop(ctx: GameEngineContext): boolean {
 }
 
 export function canOpenHayunShop(ctx: GameEngineContext): boolean {
-  return ctx.gameState === 'PLAYING' && ctx.save.currentRegion === 'ionia_village' &&
+  return ctx.gameState === 'PLAYING' && isMerchantHub(ctx.save.currentRegion) &&
     getNearbyInteraction(ctx).npcId === 'merchant_hayun';
 }
 
@@ -318,10 +321,10 @@ export function buyTrialCard(_ctx: GameEngineContext): { ok: boolean; message: s
 }
 
 export function canOpenAreliaShop(ctx: GameEngineContext): boolean {
-  if (ctx.gameState !== 'PLAYING' || ctx.save.currentRegion !== 'ionia_village' ||
+  if (ctx.gameState !== 'PLAYING' || !isMerchantHub(ctx.save.currentRegion) ||
       (!ctx.save.firstPotionGranted && !ctx.dev.isDevMode) || getNpcCombatLockReason(ctx)) return false;
   const p=ctx.player;
-  return REGIONS.ionia_village.npcs.some(npc=>npc.id==='merchant_arelia' &&
+  return REGIONS[ctx.save.currentRegion].npcs.some(npc=>npc.id==='merchant_arelia' &&
     Math.hypot(npc.x-p.x-p.w/2,npc.y-p.y-p.h)<=95);
 }
 
@@ -355,6 +358,9 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
     return 'Tìm mốc đường ở Thác Linh Thủy trước';
   if (!ctx.dev.isDevMode && (portal.targetRegion==='noxus_bastion'||portal.targetRegion==='shurima_ruins') && !ctx.save.borderSkirmishCleared)
     return 'Gặp Irelia và hoàn thành phòng tuyến Cổng Biên Ionia';
+  const hub=restHubForRegion(ctx.save.currentRegion);
+  if(!ctx.dev.isDevMode&&hub&&portal.targetRegion===hub.next&&!(ctx.save.restBriefings??[]).includes(hub.id))
+    return 'Gặp người dẫn đường để nhận nhiệm vụ';
   if (portal.requiredQuestIndex !== undefined && ctx.save.questIndex < portal.requiredQuestIndex) {
     return 'Chưa hoàn thành nhiệm vụ';
   }
@@ -668,6 +674,28 @@ export function tryInteract(ctx: GameEngineContext): void {
     if (Math.hypot(npc.x - px, npc.y - py) <= 95) {
       const combatLock = getNpcCombatLockReason(ctx);
       if (combatLock) return; // Hide NPC interaction during combat; no obstructive banner.
+      if(npc.id==='rest_guide'){
+        const hub=restHubForRegion(region.id);
+        if(hub&&!ctx.dev.isDevMode){
+          const nextPortal=region.portals.find(p=>p.targetRegion===hub.next);
+          const index=nextPortal?.requiredQuestIndex??0;
+          if(ctx.save.legacyRouteAccess){
+            selectLegacyQuestForRegion(ctx.save,hub.next);
+          }else if(ctx.save.questIndex<index){
+            ctx.showBanner('Hoàn thành nhiệm vụ vùng trước.');return;
+          }
+          if(!(ctx.save.restBriefings??[]).includes(hub.id))(ctx.save.restBriefings??=[]).push(hub.id);
+          if((!ctx.save.legacyRouteAccess||ctx.save.level>=REGION_MIN_LEVEL[hub.next])&&!ctx.save.unlockedRegions.includes(hub.next))ctx.save.unlockedRegions.push(hub.next);
+          const current=QUESTS[ctx.save.questIndex];
+          if(current&&ctx.save.questIndex===index&&!isMainQuestDone(ctx.save,index)){
+            if(!(ctx.save.questAcceptedIds??[]).includes(current.id))(ctx.save.questAcceptedIds??=[]).push(current.id);
+            recordQuestAcceptance(ctx.save);
+            ctx.showBanner('Đã nhận nhiệm vụ: '+current.title);
+          }
+          ctx.persistSave();ctx.emitHud();
+        }
+        soundFX.playUiClick();ctx.callbacks.onOpenNpc(npc.id,false);return;
+      }
       if (npc.id === 'merchant_shen' || npc.id === 'temple_shen') recordCampaignChampions(ctx, 'shen');
       if (npc.id === 'temple_shen' && !ctx.dev.isDevMode && !ctx.save.templeQuestAccepted) {
         ctx.save.templeQuestAccepted=true;
@@ -685,10 +713,9 @@ export function tryInteract(ctx: GameEngineContext): void {
       }
       if (npc.id === 'merchant_arelia') recordCampaignChampions(ctx, 'karma');
       acceptStarterQuest(ctx,npc.id);
-      acknowledgeShadowQuest(ctx,npc.id);
-      acceptKennenRace(ctx,npc.id);
+      if(!isRestHub(region.id)){acknowledgeShadowQuest(ctx,npc.id);acceptKennenRace(ctx,npc.id);}
       soundFX.playUiClick();
-      const needsIntro = npc.id === 'merchant_arelia' && !ctx.dev.isDevMode && !ctx.save.firstPotionGranted;
+      const needsIntro = region.id==='ionia_village'&&npc.id === 'merchant_arelia' && !ctx.dev.isDevMode && !ctx.save.firstPotionGranted;
       ctx.callbacks.onOpenNpc(npc.id, needsIntro);
       return;
     }

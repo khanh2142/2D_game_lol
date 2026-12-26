@@ -29,9 +29,9 @@ test('Piltover opens after Darius, four missions, node circuit, Rồng Công Ngh
  s.save.bossesDefeated=['boss_azir','boss_targon_guardian'];s.save.borderSkirmishCleared=true;
  e.loadRegion('noxus_bastion');
  const enter=(region:string)=>{const portal=REGIONS[s.save.currentRegion as keyof typeof REGIONS].portals.find(p=>p.targetRegion===region)!;position(s,portal.x,portal.y);e.triggerSkillFromUi('INTERACT');};
- enter('piltover_harbor');assert.equal(s.save.currentRegion,'noxus_bastion');
+ enter('rest_piltover');assert.equal(s.save.currentRegion,'noxus_bastion');
  const q=s.enemies.find((u:any)=>u.kind==='boss_darius');handleEnemyDeath(s,q);assert.equal(s.save.questIndex,8);assert.equal(s.gameState,'PLAYING');
- enter('piltover_harbor');assert.equal(s.save.currentRegion,'piltover_harbor');
+ enter('rest_piltover');assert.equal(s.save.currentRegion,'rest_piltover');const guide=REGIONS.rest_piltover.npcs.find(n=>n.id==='rest_guide')!;position(s,guide.x,guide.y);e.triggerSkillFromUi('INTERACT');enter('piltover_harbor');assert.equal(s.save.currentRegion,'piltover_harbor');
  for(const [region,next,kind] of [['piltover_harbor','piltover_academy','piltover_patrol_warden'],['piltover_academy','piltover_hextech','piltover_assembly_bot']] as const){
    assert.ok(getPortalLockReason(s,REGIONS[region].portals.find(p=>p.targetRegion===next)!));assert.equal(e.travelToRegion(next),false);
    for(const unit of s.enemies.filter((u:any)=>!u.dead&&u.kind===kind))handleEnemyDeath(s,unit);
@@ -45,7 +45,7 @@ test('Piltover opens after Darius, four missions, node circuit, Rồng Công Ngh
  const boss=s.enemies.find((u:any)=>u.kind==='boss_hextech_drake');assert.equal(boss.name,'Rồng Công Nghệ');assert.ok(boss.maxHp>=s.player.maxHp*4);
  s.projectiles=[];executeEnemyAttack(s,boss);assert.equal(s.projectiles.length,1);assert.equal(s.projectiles[0].homing,undefined);
  boss.hp=boss.maxHp*.49;s.projectiles=[];executeEnemyAttack(s,boss);assert.equal(s.projectiles.length,5);assert.ok(s.projectiles.every((p:any)=>p.isSkill&&!p.homing));
- handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,12);assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes('zaun_sump'));const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
+ handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,12);assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes('rest_zaun'));const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
  e.loadRegion('piltover_council');assert.ok(!s.enemies.some((u:any)=>u.kind==='boss_hextech_drake'));
 }));
 test('Piltover terrain, fixed progression and canon boss assets are present',()=>{

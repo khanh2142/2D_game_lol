@@ -1,3 +1,4 @@
+import {REST_HUBS,isRestHub} from './campaign/restHubs';
 import {migrateWorldRoute,isMainQuestDone,refreshLegacyUnlocks} from './systems/worldRouteMigration';
 import {ZAUN_REGIONS,ZAUN_START_QUEST_INDEX,ZAUN_VENT_QUEST,ZAUN_VALVES,cleanZaunValves} from './campaign/zaun';
 import {migrateVisitedRegions} from './systems/visitedRegions';
@@ -38,6 +39,7 @@ export function createInitialSave(): PlayerSaveData {
     currentRegion: 'wasteland_prologue',
     unlockedRegions: ['wasteland_prologue'],
     visitedRegions: ['wasteland_prologue'],
+    restBriefings:[],
     questIndex: 0,
     questCompletionOrder: [],
     questAcceptedIds:['q_tutorial_wasteland'],
@@ -165,6 +167,19 @@ export function loadSaveData(): PlayerSaveData | null {
     migrateChampionTransform(save);
     migrateExperience(save,parsed.expCurveVersion);
     refreshLegacyUnlocks(save);
+    // No old boss/level/progression is reset. Grandfather only paths already
+    // unlocked in a save that predates rest camps; never mark new camps visited.
+    const originalUnlocks=Array.isArray(parsed.unlockedRegions)?parsed.unlockedRegions:[];
+    save.restBriefings=Array.isArray(parsed.restBriefings)
+      ? [...new Set(parsed.restBriefings.filter(isRestHub))]
+      : REST_HUBS.filter(h=>originalUnlocks.includes(h.next)).map(h=>h.id);
+    for(const h of REST_HUBS){
+      if(save.legacyRouteAccess)continue; // already level-gated by refreshLegacyUnlocks
+      const portal=REGIONS[h.id].portals.find(p=>p.targetRegion===h.next);
+      const index=portal?.requiredQuestIndex??0;
+      if((index>0&&isMainQuestDone(save,index-1))||originalUnlocks.includes(h.next)||save.currentRegion===h.id)
+        if(!save.unlockedRegions.includes(h.id))save.unlockedRegions.push(h.id);
+    }
     sanitizeShadowQuest(save);
     sanitizeKennenRace(save);
     if(!save.legacyRouteAccess)save.visitedRegions=migrateVisitedRegions(save,parsed.visitedRegions);

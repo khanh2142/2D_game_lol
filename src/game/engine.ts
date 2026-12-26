@@ -1,10 +1,11 @@
+import {isRestHub,restHubForRegion} from './campaign/restHubs';
 import {tickBaseHealthRegen} from './systems/healthRegen';
 import {healingScale} from './systems/grievousWounds';
 import {tickBilgewaterSurges} from './campaign/bilgewaterHazards';
 import {applyIslesMist,tickIslesRifts} from './campaign/shadowIslesHazards';
 import {tickVoidHazards} from './campaign/voidHazards';
 import {applyFreljordWind,tickFreljordFissures} from './campaign/freljordHazards';
-import {selectLegacyQuestForRegion} from './systems/worldRouteMigration';
+import {selectLegacyQuestForRegion,isMainQuestDone} from './systems/worldRouteMigration';
 import {applyZaunConveyor,tickZaunVents} from './campaign/zaunHazards';
 import {trimRegionImages} from './systems/regionImageCache';
 import {getRenderPixelRatio,isMobileRenderViewport,MobileFrameGate} from './systems/renderQuality';
@@ -88,6 +89,9 @@ import {
   spawnDevPracticeLine,
   spawnDevSelectedEnemy,
   startDevDuel,
+  startDevBossScenario,
+  leaveDevBossScenario,
+  updateDevBossScenario,
   startDevMode,
   startPracticeMode,
   switchDevChampion,
@@ -438,17 +442,24 @@ export class YasuoGameEngine {
     if (!npc || (requireNearby && Math.hypot(npc.x - p.x - p.w/2, npc.y - p.y - p.h) > 112)) return null;
     return {
       name: npc.name,
-      line: npcId==='border_irelia'
+      line: npcId==='rest_guide' ? this.restGuideLine() : npcId==='border_irelia'
         ? this.state.save.borderSkirmishCleared ? BORDER_FINISHED
           : this.state.save.borderQuestAccepted && (this.state.save.borderWaveKills?.length??0)>0
             ? `Còn ${7-cleanBorderWaveKills(this.state.save.borderWaveKills).length} tên Noxus ở các chốt. Hãy giữ vững tuyến phòng thủ!`
             : BORDER_BRIEFING
-        : (!this.state.dev.isDevMode ? (raceDialogue(this.state.save,npcId)??shadowQuestDialogue(this.state.save,npcId)??starterQuestDialogue(this.state.save,npcId)) : undefined) ?? npc.dialog,
+        : (!this.state.dev.isDevMode&&!isRestHub(this.state.save.currentRegion) ? (raceDialogue(this.state.save,npcId)??shadowQuestDialogue(this.state.save,npcId)??starterQuestDialogue(this.state.save,npcId)) : undefined) ?? npc.dialog,
       x: npc.x - this.state.cameraX,
       y: npc.y - this.state.cameraY - 114,
     };
   }
 
+  private restGuideLine():string {
+    const h=restHubForRegion(this.state.save.currentRegion);
+    if(!h)return 'Đã tới trạm nghỉ.';
+    const portal=REGIONS[h.id].portals.find(p=>p.targetRegion===h.next);
+    const quest=QUESTS[portal?.requiredQuestIndex??-1];
+    return quest&&!isMainQuestDone(this.state.save,portal?.requiredQuestIndex??-1)?`${quest.title}: ${quest.description}`:`Đường tới ${REGIONS[h.next].name} đã được chuẩn bị. Nghỉ ngơi và hãy lên đường khi sẵn sàng.`;
+  }
   public setInputPaused(paused: boolean): void {
     this.inputPaused = paused;
     if (paused) {
@@ -606,6 +617,7 @@ export class YasuoGameEngine {
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
       this.state.dev.practice=undefined;
       this.state.dev.practiceEnding=undefined;
+      this.state.dev.bossScenarioId=undefined;this.state.dev.bossScenarioCompleted=undefined;
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
       this.state.dev.panelOpen = false;
@@ -630,6 +642,7 @@ export class YasuoGameEngine {
       switchDevChampion(this.state, 'yasuo');
       this.state.dev.practice=undefined;
       this.state.dev.practiceEnding=undefined;
+      this.state.dev.bossScenarioId=undefined;this.state.dev.bossScenarioCompleted=undefined;
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
       this.state.dev.panelOpen = false;
@@ -657,6 +670,7 @@ export class YasuoGameEngine {
     switchDevChampion(this.state, 'yasuo');
     this.state.dev.practice=undefined;
     this.state.dev.practiceEnding=undefined;
+    this.state.dev.bossScenarioId=undefined;this.state.dev.bossScenarioCompleted=undefined;
     this.state.dev.isDevMode = false;
     this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
     this.state.dev.panelOpen = false;
@@ -683,6 +697,16 @@ export class YasuoGameEngine {
   public startPracticeMode(config:PracticeConfig):void{
     this.stashCurrentRespawns();startPracticeMode(this.state,config);
   }
+  public startDevBossScenario(kind: import('./types').EnemyKind):boolean{
+    if(!startDevBossScenario(this.state,kind))return false;
+    this.cancelMeleeOrder();this.heldKeys.clear();this.justPressedKeys.clear();
+    updateCamera(this.state,1);
+    return true;
+  }
+  public leaveDevBossScenario():void{
+    leaveDevBossScenario(this.state);this.cancelMeleeOrder();this.heldKeys.clear();this.justPressedKeys.clear();
+    updateCamera(this.state,1);
+  }
   public selectDevUnit(unit: DevUnitKind): void { selectDevUnit(this.state, unit); }
   public spawnDevSelectedEnemy(): void { spawnDevSelectedEnemy(this.state); }
   public spawnDevPracticeLine(count: 10 | 15): void {
@@ -696,8 +720,14 @@ export class YasuoGameEngine {
   public triggerDevUnitAirborne(): void { triggerDevUnitAirborne(this.state); }
   public setDevAnimation(anim: string): void { setDevAnimation(this.state, anim); }
   public setDevConfig(opts: Parameters<typeof setDevConfig>[1]): void { setDevConfig(this.state, opts); }
-  public setDevPanelOpen(open: boolean): void { setDevPanelOpen(this.state, open); }
-  public resetDevPlayerState(): void { resetDevPlayerState(this.state); }
+  public setDevPanelOpen(open: boolean): void {
+    setDevPanelOpen(this.state, open);
+    if(open&&this.state.dev.bossScenarioId){this.heldKeys.clear();this.justPressedKeys.clear();this.cancelMeleeOrder();}
+  }
+  public resetDevPlayerState(): void {
+    if(this.state.dev.bossScenarioId){this.startDevBossScenario(this.state.dev.bossScenarioId);return;}
+    resetDevPlayerState(this.state);
+  }
   public clearDevLogs(): void { clearDevLogs(this.state); }
   private resetRavineAttempt(): void {
     const { save } = this.state;
@@ -715,6 +745,7 @@ export class YasuoGameEngine {
   }
 
   public respawnInVillage(): void {
+    if(this.state.dev.isDevMode&&this.state.dev.bossScenarioId){this.startDevBossScenario(this.state.dev.bossScenarioId);return;}
     if(this.state.dev.practice){startPracticeMode(this.state,this.state.dev.practice);return;}
     if (getEngagedForestYone(this.state)) {
       this.state.respawnTimers = [];
@@ -786,6 +817,7 @@ export class YasuoGameEngine {
   public loadRegion(regionId: RegionId, spawnOverride?: { x: number; y: number }): void {
     this.cancelMeleeOrder();
     const region = REGIONS[regionId];
+    const previousRegion=this.state.save.currentRegion;
     if(this.state.save.currentRegion!==regionId)trimRegionImages(this.state.save.currentRegion,regionId,this.state.getViewportSize().viewW);
     this.stashCurrentRespawns();
     this.state.bridgeAssist = undefined;
@@ -823,6 +855,10 @@ export class YasuoGameEngine {
     this.state.duelStunnedUntilLanding = false;
 
     const p = this.state.player;
+    if(isRestHub(regionId)&&previousRegion!==regionId&&!this.state.dev.isDevMode&&p.hp>0){
+      p.hp=p.maxHp;
+      if(p.resource?.kind==='mana'||p.resource?.kind==='energy')p.resource.current=p.resource.max;
+    }
     p.x = spawnOverride ? spawnOverride.x : region.spawnX;
     p.y = (spawnOverride ? spawnOverride.y : region.spawnY) - p.h;
     this.lastDeathGoldFooting = resolveDeathGoldFooting(regionId, p.x + p.w / 2, p.y + p.h);
@@ -880,6 +916,7 @@ export class YasuoGameEngine {
   public exitKennenRace():void {this.cancelMeleeOrder();leaveRace(this.state);this.heldKeys.clear();this.justPressedKeys.clear();}
 
   public triggerSkillFromUi(skill: CombatSkill | 'HP' | 'MP' | 'INTERACT', holdIreliaW = false): void {
+    if(this.state.dev.bossScenarioId&&(skill==='INTERACT'||this.state.dev.panelOpen))return;
     if(inRace(this.state)){if(skill==='INTERACT'&&this.state.gameState==='PLAYING')tryInteract(this.state);return;}
     if (skill !== 'HP' && skill !== 'MP' && skill !== 'INTERACT') { this.cancelMeleeOrder(); this.state.dev.animationOverride='auto'; }
     if (this.state.gameState !== 'PLAYING' || this.state.dev.practiceEnding || this.state.player.hp<=0 || this.state.fallsClimb || shadowSceneLocked(this.state) || bridgeCinematicLocked(this.state.bridgeAssist)) return;
@@ -989,11 +1026,15 @@ export class YasuoGameEngine {
   }
 
   public travelToRegion(regionId: RegionId): boolean {
+    if(this.state.dev.isDevMode&&this.state.dev.bossScenarioId)return false;
     return travelToRegion(this.state, regionId);
   }
 
   private update(rawDt: number): void {
     if (!Number.isFinite(rawDt) || rawDt <= 0) return;
+    if(this.state.dev.isDevMode&&this.state.dev.bossScenarioId&&this.state.dev.panelOpen){
+      this.justPressedKeys.clear();return;
+    }
     if (this.inputPaused && !(this.state.gameState==='PLAYING'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))) {
       soundFX.setYasuoWindWallActive(false);
       this.justPressedKeys.clear();
@@ -1204,6 +1245,7 @@ export class YasuoGameEngine {
     }
     updateUltSequence(this.state, dt);
     updateBridgeEncounter(this.state, dt);
+    updateDevBossScenario(this.state);
     if (this.state.gameState !== 'PLAYING') return;
     const enemyFallSpeeds = this.windBridge
       ? new Map(
@@ -1441,7 +1483,7 @@ export class YasuoGameEngine {
     this.handleBasicAttackInput(dt, manualMove || rooted, skillPressed, manualMove && !rooted);
     if (this.justPressedKeys.has('Digit1')) useHpPotion(this.state);
     if (this.justPressedKeys.has('Digit2')) useManaPotion(this.state);
-    if (this.justPressedKeys.has('KeyF') || this.justPressedKeys.has('Enter')) tryInteract(this.state);
+    if (!this.state.dev.bossScenarioId&&(this.justPressedKeys.has('KeyF') || this.justPressedKeys.has('Enter'))) tryInteract(this.state);
   }
 
   private fireBasicAttack(directional = false): boolean {

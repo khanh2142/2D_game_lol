@@ -35,6 +35,8 @@ import { cancelBotPlatformRoute } from './botPlatformPursuit';
 import { getBossTravelLockReason } from './quests';
 import { castZedSkill,createZedState } from '../champions/zedCombat';
 import {resolvePracticeConfig,type PracticeConfig} from './practiceMode';
+import {getDevBossScenario} from './devBossScenarios';
+import {BRIDGE_FIGHT_X,updateBridgeEncounter} from './bridgeEncounter';
 
 /** The village prop is part of the map, not one of the manually spawned sparring targets. */
 function replaceSandboxTargets(ctx: GameEngineContext, kind?: EnemyKind): void {
@@ -72,6 +74,7 @@ export function startDevMode(ctx: GameEngineContext): void {
   soundFX.playUiClick();
   ctx.dev.practice = undefined;
   ctx.dev.practiceEnding=undefined;
+  ctx.dev.bossScenarioId=undefined;ctx.dev.bossScenarioCompleted=undefined;
   ctx.dev.isDevMode = true;
   ctx.dev.panelOpen = true;
   switchDevChampion(ctx, 'yasuo');
@@ -111,7 +114,7 @@ export function startDevMode(ctx: GameEngineContext): void {
 export function startPracticeMode(ctx:GameEngineContext,request:PracticeConfig):void{
  const config=resolvePracticeConfig(request);
  ctx.dev.practice=config;
- ctx.dev.practiceEnding=undefined;
+ ctx.dev.practiceEnding=undefined;ctx.dev.bossScenarioId=undefined;ctx.dev.bossScenarioCompleted=undefined;
  Object.assign(ctx.dev,{isDevMode:true,panelOpen:false,selectedUnit:`${config.opponent.champion}_bot`,timeScale:1,godMode:false,noCooldown:false,enemyAiActive:true,botGearPreset:'high',animationOverride:'auto',damageLogs:[],lastDamageDealt:0,totalDamageDealt:0,lastDamageTaken:0,totalDamageTaken:0,logUid:1});
  ctx.save={...createInitialSave(),level:config.level,gold:0,hpPotions:0,manaPotions:0,firstPotionGranted:false,currentRegion:'ionia_village',unlockedRegions:['ionia_village'],ioniaGear:{...config.player.gear},ioniaGearStored:{},mejaiStacks:config.player.gear.mejai?25:0,darkSealStacks:config.player.gear.darkSeal?60:0};
  switchDevChampion(ctx,config.player.champion);
@@ -126,8 +129,66 @@ export function startPracticeMode(ctx:GameEngineContext,request:PracticeConfig):
  ctx.setGameState('PLAYING');ctx.showBanner('Luyện tập · 1 đấu 1');ctx.emitHud();
 }
 
+/** Reproduce a real boss encounter without touching Campaign persistence or
+ * replaying the quests / regular mobs which lead up to it. */
+export function startDevBossScenario(ctx:GameEngineContext,id:EnemyKind):boolean{
+ if(!ctx.dev.isDevMode||ctx.dev.practice)return false;
+ const scenario=getDevBossScenario(id);
+ if(!scenario)return false;
+ const same=ctx.dev.bossScenarioId===id;
+ ctx.dev.bossScenarioId=id;ctx.dev.bossScenarioCompleted=false;
+ ctx.dev.selectedUnit=id;ctx.dev.animationOverride='auto';
+ ctx.dev.panelOpen=false;ctx.dev.enemyAiActive=true;
+ if(!same){
+   ctx.save.level=scenario.recommendedLevel;
+   ctx.dev.timeScale=1;ctx.dev.godMode=false;ctx.dev.noCooldown=false;
+ }
+ // The Cầu Gió cutscene and its story party are authored for Yasuo.
+ if(scenario.spawnIndex===-1)switchDevChampion(ctx,'yasuo');
+ resetDevPlayerState(ctx);
+ const map=REGIONS[scenario.regionId],p=ctx.player;
+ if(scenario.spawnIndex===-1){
+  ctx.loadRegion(map.id,{x:BRIDGE_FIGHT_X-p.w/2+1,y:map.groundY});
+  ctx.enemies=[];ctx.respawnTimers=[];
+  p.onGround=true;p.jumpsLeft=2;p.facing=1;
+  // Enter through the same trigger as the Campaign, including intro,
+  // real allies, phase floors and the bridge integrity clock.
+  updateBridgeEncounter(ctx,0);
+ }else{
+  const boss=map.spawns[scenario.spawnIndex];
+  const floor=map.platforms.find(plat=>!plat.oneWay&&boss.x>=plat.x&&boss.x<plat.x+plat.w&&boss.y===plat.y)
+    ??map.platforms.find(plat=>boss.x>=plat.x&&boss.x<plat.x+plat.w&&boss.y===plat.y);
+  const center=floor?Math.max(floor.x+p.w/2+8,Math.min(floor.x+floor.w-p.w/2-8,boss.x-260)):boss.x-260;
+  ctx.loadRegion(map.id,{x:center-p.w/2,y:floor?.y??boss.y});
+  ctx.enemies=ctx.enemies.filter(e=>e.spawnIndex===scenario.spawnIndex&&e.kind===id);
+  ctx.respawnTimers=[];
+  p.onGround=true;p.jumpsLeft=2;
+  p.facing=center<=boss.x?1:-1;
+ }
+ ctx.setGameState('PLAYING');
+ ctx.showBanner('Kịch bản Boss · '+scenario.label);
+ ctx.emitHud();
+ return true;
+}
+
+/** Return to the regular sandbox, never the Campaign save. */
+export function leaveDevBossScenario(ctx:GameEngineContext):void{
+ if(!ctx.dev.isDevMode||!ctx.dev.bossScenarioId)return;
+ startDevMode(ctx);
+}
+
+export function updateDevBossScenario(ctx:GameEngineContext):void{
+ const id=ctx.dev.bossScenarioId;
+ if(!ctx.dev.isDevMode||!id||id==='boss_azakana'||ctx.dev.bossScenarioCompleted)return;
+ if(ctx.enemies.some(e=>e.kind===id&&e.dead)){
+  ctx.dev.bossScenarioCompleted=true;
+  ctx.showBanner('Kịch bản Dev · Đã hạ '+ENEMY_TEMPLATES[id].name+'. Mở bảng Dev để đánh lại.');
+  ctx.emitHud();
+ }
+}
+
 export function selectDevUnit(ctx: GameEngineContext, unit: DevUnitKind): void {
-  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice || ctx.dev.bossScenarioId) return;
   ctx.dev.selectedUnit = unit;
   ctx.projectiles = [];
   ctx.karmaBlasts = [];
@@ -248,7 +309,7 @@ export function spawnDevEnemyAtFront(ctx: GameEngineContext, kind: EnemyKind): v
 }
 
 export function spawnDevPracticeLine(ctx: GameEngineContext, count: 10 | 15): void {
-  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice || ctx.dev.bossScenarioId) return;
   const amount = count === 15 ? 15 : 10;
   const village = REGIONS.ionia_village;
   const mid = Math.floor(village.width / 2);
@@ -276,7 +337,7 @@ export function spawnDevPracticeLine(ctx: GameEngineContext, count: 10 | 15): vo
 }
 
 export function spawnDevSelectedEnemy(ctx: GameEngineContext): void {
-  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice || ctx.dev.bossScenarioId) return;
   const selected = ctx.dev.selectedUnit;
   const kind: EnemyKind = isChampionKind(selected) ? 'dummy' : selected;
   spawnDevEnemyAtFront(ctx, kind);
@@ -284,7 +345,7 @@ export function spawnDevSelectedEnemy(ctx: GameEngineContext): void {
 }
 
 export function clearDevEnemies(ctx: GameEngineContext): void {
-  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice || ctx.dev.bossScenarioId) return;
   replaceSandboxTargets(ctx);
   ctx.projectiles = [];
   ctx.karmaBlasts = [];
@@ -294,7 +355,7 @@ export function clearDevEnemies(ctx: GameEngineContext): void {
 }
 
 export function triggerDevUnitAttack(ctx: GameEngineContext): void {
-  if (!ctx.dev.isDevMode || ctx.dev.selectedUnit === 'yone') return;
+  if (!ctx.dev.isDevMode || ctx.dev.bossScenarioId || ctx.dev.selectedUnit === 'yone') return;
   if (isPlayableIonianAlly(ctx.dev.selectedUnit)) {
     tryCastAllyChampionSkill(ctx, 'Q');
     ctx.emitHud();
@@ -344,7 +405,7 @@ export function triggerDevUnitAttack(ctx: GameEngineContext): void {
 }
 
 export function triggerDevUnitAirborne(ctx: GameEngineContext): void {
-  if (!ctx.dev.isDevMode || ctx.dev.practice) return;
+  if (!ctx.dev.isDevMode || ctx.dev.practice || ctx.dev.bossScenarioId) return;
   for (const e of ctx.enemies) {
     knockupEnemy(ctx, e);
   }
@@ -352,7 +413,7 @@ export function triggerDevUnitAirborne(ctx: GameEngineContext): void {
 }
 
 export function setDevAnimation(ctx: GameEngineContext, anim: string): void {
-  if (!ctx.dev.isDevMode || (anim !== 'auto' && !getDevAnimation(ctx.getChampion(),anim))) return;
+  if (!ctx.dev.isDevMode || ctx.dev.bossScenarioId || (anim !== 'auto' && !getDevAnimation(ctx.getChampion(),anim))) return;
   ctx.dev.animationOverride = anim;
   ctx.emitHud();
 }
@@ -403,7 +464,7 @@ export function setDevConfig(
   if (typeof opts.enemyAiActive === 'boolean') {
     ctx.dev.enemyAiActive = opts.enemyAiActive;
   }
-  if (opts.regionId && opts.regionId !== ctx.save.currentRegion && !blockYoneSpiritTravel(ctx)) {
+  if (!ctx.dev.bossScenarioId && opts.regionId && opts.regionId !== ctx.save.currentRegion && !blockYoneSpiritTravel(ctx)) {
     const lock = getBossTravelLockReason(ctx);
     if (lock) ctx.showBanner(lock);
     else {
@@ -417,7 +478,7 @@ export function setDevConfig(
 export function setDevPanelOpen(ctx: GameEngineContext, open: boolean): void {
   if (!ctx.dev.isDevMode || ctx.dev.practice) return;
   ctx.dev.panelOpen = open;
-  if (open) {
+  if (open && !ctx.dev.bossScenarioId) {
     ctx.duelStunnedUntilLanding = false;
     ctx.tornadoes = ctx.tornadoes.filter((tornado) => !tornado.owner);
     for (const enemy of ctx.enemies) {

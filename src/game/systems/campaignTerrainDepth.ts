@@ -1,3 +1,4 @@
+import {restHubForRegion} from '../campaign/restHubs';
 import type { Platform, RegionId } from '../types';
 import { getCachedImage } from './imageCache';
 import {drawPaintedTerrain,getPaintedTerrainAtlas} from './paintedTerrain';
@@ -68,6 +69,7 @@ type DepthRegion = keyof typeof THEMES;
 function isDepthRegion(id: RegionId): id is DepthRegion { return Object.hasOwn(THEMES, id); }
 
 export function getCampaignTerrainMaterial(id: RegionId,style?:Platform['style']): string | undefined {
+  id=restHubForRegion(id)?.next??id;
   return getPaintedTerrainAtlas(id,style) ?? (isDepthRegion(id) ? ASSET_ROOT + THEMES[id].material : undefined);
 }
 
@@ -171,6 +173,7 @@ function growth(ctx: CanvasRenderingContext2D, left: number, right: number, y: n
 
 /** Render-only. y remains the exact gameplay support line; deck thickness straddles it for an oblique read. */
 export function drawCampaignTerrainDepth(ctx: CanvasRenderingContext2D, plat: Readonly<Platform>, id: RegionId, cameraX: number, viewWidth: number): boolean {
+  id=restHubForRegion(id)?.next??id;
   if (!isDepthRegion(id)) return false;
   if(drawPaintedTerrain(ctx,plat,id,cameraX,viewWidth))return true;
   const { x, y, w, h, oneWay, style } = plat;

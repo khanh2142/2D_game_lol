@@ -25,3 +25,7 @@ Ixtal painted environment package (2026-12-26)
 Original generated fan-project rainforest, valley, Axiom and Ixaocan panoramas,
 with moss/root earth, timber, natural rock and carved temple stone atlases.
 No official terrain art extracted.
+
+Travelling rest camp shelter (2026-12-26): one original painted transparent
+asset reused for all eleven safe camps. No external official terrain extracted.
+Travelling guide: one original chibi transparent NPC sprite reused across camps.

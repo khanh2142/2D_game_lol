@@ -1,9 +1,11 @@
+import {restHubLevels,restHubCombatLevels} from '../campaign/restHubs';
 import type { DamageKind, EnemyEntity, EnemyKind, RegionId } from '../types';
 import { CHAMPION_BASE_STATS, ENEMY_TEMPLATES, REGION_MIN_LEVEL } from '../worldData';
 
 /** Campaign levels are authored per map, not tied to player progression.
  * Tuple: melee / ranged or elite / boss base. */
 const REFERENCE_LEVELS: Record<RegionId, readonly [number,number,number]> = {
+  ...restHubCombatLevels,
   shadow_order_ruins:[10,10,22],ionia_kennen_race:[10,10,10],
   wasteland_prologue:[1,2,3],
   ionia_bridge:[2,3,5],
@@ -57,6 +59,7 @@ export const CAMPAIGN_LEVELS: Record<RegionId, readonly [number,number,number]> 
   targon_rakkor:[245,247,249],targon_solari:[249,251,253],targon_lunari:[253,255,257],targon_summit:[257,259,261],
 };
 const REFERENCE_GATES: Record<RegionId,number> = {
+  ...restHubLevels,
   shadow_order_ruins:10,ionia_kennen_race:10,wasteland_prologue:1,ionia_bridge:2,
   ionia_village:3,ionia_forest:3,ionia_wind_temple:8,ionia_spirit_falls:9,ionia_border_gate:10,
   noxus_bastion:10,shurima_ruins:20,targon_rakkor:22,targon_solari:23,targon_lunari:24,targon_summit:25,

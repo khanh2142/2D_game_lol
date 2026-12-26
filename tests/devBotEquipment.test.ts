@@ -131,14 +131,14 @@ test('Dev bot presets apply immediately and persist across level changes, resets
 }));
 test('Dev panel renders three gear choices but no manual knock-up R button',()=>withEngine((eng,s)=>{
  spawn(eng,s,'shen');const hud=buildHudSnapshot(s),noop=()=>{};
- const html=renderToStaticMarkup(createElement(DevPanel,{hud,onSelectUnit:noop,onSpawnUnit:noop,onSpawnPracticeLine:noop,onClearUnits:noop,onTriggerAttack:noop,onSelectAnimation:noop,onUpdateConfig:noop,onResetPlayer:noop,onClearLogs:noop,onPanelVisibilityChange:noop,onExitDevMode:noop}));
+ const html=renderToStaticMarkup(createElement(DevPanel,{hud,onSelectUnit:noop,onStartBossScenario:()=>false,onLeaveBossScenario:noop,onSpawnUnit:noop,onSpawnPracticeLine:noop,onClearUnits:noop,onTriggerAttack:noop,onSelectAnimation:noop,onUpdateConfig:noop,onResetPlayer:noop,onClearLogs:noop,onPanelVisibilityChange:noop,onExitDevMode:noop}));
  for(const id of ['none','medium','high'])assert.ok(html.includes('data-dev-gear-preset="'+id+'"'));
  assert.doesNotMatch(html,/Hất tung (Test R)/);
 }));
 
 test('Dev opponent groups are compact, each supplied avatar resolves to an existing asset',()=>withEngine((eng,s)=>{
  eng.selectDevUnit('shen');const hud=buildHudSnapshot(s),noop=()=>{};
- const html=renderToStaticMarkup(createElement(DevPanel,{hud,onSelectUnit:noop,onSpawnUnit:noop,onSpawnPracticeLine:noop,onClearUnits:noop,onTriggerAttack:noop,onSelectAnimation:noop,onUpdateConfig:noop,onResetPlayer:noop,onClearLogs:noop,onPanelVisibilityChange:noop,onExitDevMode:noop}));
+ const html=renderToStaticMarkup(createElement(DevPanel,{hud,onSelectUnit:noop,onStartBossScenario:()=>false,onLeaveBossScenario:noop,onSpawnUnit:noop,onSpawnPracticeLine:noop,onClearUnits:noop,onTriggerAttack:noop,onSelectAnimation:noop,onUpdateConfig:noop,onResetPlayer:noop,onClearLogs:noop,onPanelVisibilityChange:noop,onExitDevMode:noop}));
  assert.doesNotMatch(html,/Thử kỹ năng|Test Chiêu Q|Thử Q<|Thử W</);
  for(const category of ['champion','boss','monster','dummy'])assert.ok(html.includes('data-dev-opponent-group="'+category+'"'));
  for(const kind of ENEMY_UNIT_ORDER){assert.ok(existsSync('public'+devEnemyAvatar(kind).src));assert.equal(html.split('data-dev-opponent="'+kind+'"').length,2);}

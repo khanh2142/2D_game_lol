@@ -129,6 +129,7 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     assert.equal(atakhan.hp, atakhan.maxHp);
     damageEnemy(state, atakhan, 999, false, false);
     assert.equal(atakhan.hp, atakhan.maxHp, 'Atakhan cannot take damage during the intro');
+    p.hp=p.maxHp; // Isolate intro damage from passive HP regeneration.
     const hpBeforeBlast=p.hp;
     const floor=REGIONS.ionia_bridge.groundY;
     while(state.time-encounter.startAt < BRIDGE_BLAST_AT+.36) engine.update(dt);
@@ -258,7 +259,8 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     assert.equal(engine.travelToRegion('noxus_bastion'), false, 'Yone win does not bypass the level gate');
     assert.ok(state.save.level >= 8, 'reduced EXP curve reaches the temple minimum');
     for (const enemy of state.enemies.filter((e: typeof target) => e.kind === 'shadow_archer')) handleEnemyDeath(state, enemy);
-    assert.ok(state.save.level >= 10, 'one forest clear including quest rewards is enough');
+    for(let wave=0;wave<6&&state.save.level<10;wave++){updateRespawns(state,120);for(const enemy of state.enemies.filter((e:typeof target)=>!e.dead&&!e.isBoss))handleEnemyDeath(state,enemy);}
+    assert.ok(state.save.level>=10,'bounded extra farm after the economy nerf');
     engine.loadRegion('ionia_village');
     engine.loadRegion('ionia_forest');
     assert.equal(state.enemies.some((e: typeof target) => e.kind === 'boss_yone'), false);
@@ -331,23 +333,31 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     const irelia=REGIONS.ionia_border_gate.npcs.find(n=>n.id==='border_irelia')!;
     interactAt(irelia.x,irelia.y);
     assert.ok(state.save.borderQuestAccepted);assert.equal(state.save.questKills,1);
-    atPortal('ionia_border_gate','noxus_bastion');
-    assert.match(getNearbyInteraction(state).prompt!,/phòng tuyến|Cần cấp 21/);
+    atPortal('ionia_border_gate','rest_noxus');
+    assert.match(getNearbyInteraction(state).prompt!,/Chưa hoàn thành nhiệm vụ|Cần cấp 16/);
     engine.triggerSkillFromUi('INTERACT');
     assert.equal(state.save.currentRegion,'ionia_border_gate');
     for(const enemy of state.enemies)handleEnemyDeath(state,enemy);
     assert.equal(state.save.questIndex,6);
     assert.ok(state.save.borderSkirmishCleared);
-    assert.ok(state.save.unlockedRegions.includes('noxus_bastion'));
-    engine.triggerSkillFromUi('INTERACT');
-    assert.equal(state.save.currentRegion, 'noxus_bastion');
+    assert.ok(state.save.unlockedRegions.includes('rest_noxus'));
+    engine.triggerSkillFromUi('INTERACT');assert.equal(state.save.currentRegion,'rest_noxus');
+    const noxusGuide=REGIONS.rest_noxus.npcs.find(n=>n.id==='rest_guide')!;interactAt(noxusGuide.x,noxusGuide.y);
+    atPortal('rest_noxus','noxus_bastion');
+    if(state.save.level<REGION_MIN_LEVEL.noxus_bastion){
+      assert.match(getNearbyInteraction(state).prompt!,/Cần cấp 21/);engine.triggerSkillFromUi('INTERACT');assert.equal(state.save.currentRegion,'rest_noxus');
+      engine.loadRegion('ionia_spirit_falls');
+      for(let wave=0;wave<12&&state.save.level<21;wave++){updateRespawns(state,120);for(const enemy of state.enemies.filter((e:typeof target)=>!e.dead&&!e.isBoss))handleEnemyDeath(state,enemy);}
+      assert.ok(state.save.level>=21);engine.loadRegion('rest_noxus');atPortal('rest_noxus','noxus_bastion');
+    }
+    engine.triggerSkillFromUi('INTERACT');assert.equal(state.save.currentRegion, 'noxus_bastion');
     const startingNoxusLevel = state.save.level;
     const firstTrooper = state.enemies.find((e: typeof target) => e.kind === 'noxus_trooper');
     assert.equal(firstTrooper.level, 29);
     const darius = state.enemies.find((e: typeof target) => e.kind === 'boss_darius');
-    atPortal('noxus_bastion', 'piltover_harbor');
+    atPortal('noxus_bastion', 'rest_piltover');
     assert.equal(buildHudSnapshot(state).activeBoss?.level,33+Math.min(4,Math.max(0,Math.floor((startingNoxusLevel-33)/2))));
-    assert.match(getNearbyInteraction(state).prompt!, /Cần cấp 31/);
+    assert.match(getNearbyInteraction(state).prompt!, /Chưa hoàn thành nhiệm vụ|Cần cấp 21/);
     engine.triggerSkillFromUi('INTERACT');
     assert.equal(state.save.currentRegion, 'noxus_bastion');
     for (const enemy of state.enemies.filter((e: typeof target) => e.kind === 'noxus_trooper')) handleEnemyDeath(state, enemy);
@@ -356,7 +366,10 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     assert.equal(state.save.questIndex, 8, 'Noxus story finished');
     const actualLevel=state.save.level;state.save.level=30;
     engine.triggerSkillFromUi('INTERACT');
-    assert.equal(state.save.currentRegion, 'noxus_bastion', 'Darius quest alone does not bypass the level gate');
+    assert.equal(state.save.currentRegion, 'rest_piltover');
+    const piltoverGuide=REGIONS.rest_piltover.npcs.find(n=>n.id==='rest_guide')!;interactAt(piltoverGuide.x,piltoverGuide.y);
+    atPortal('rest_piltover','piltover_harbor');assert.match(getNearbyInteraction(state).prompt!,/Cần cấp 31/);engine.triggerSkillFromUi('INTERACT');assert.equal(state.save.currentRegion,'rest_piltover','Darius quest alone does not bypass the level gate');
+    atPortal('rest_piltover','noxus_bastion');engine.triggerSkillFromUi('INTERACT');assert.equal(state.save.currentRegion,'noxus_bastion');atPortal('noxus_bastion','rest_piltover');
     state.save.level=actualLevel;
     for (const enemy of state.enemies.filter((e:typeof target)=>!e.dead&&!e.isBoss)) handleEnemyDeath(state,enemy);
     for(let wave=0;wave<6&&state.save.level<31;wave++){
@@ -375,7 +388,7 @@ test('new game starts at level 1, climbs the ravine with single jumps, then cros
     engine.triggerSkillFromUi('INTERACT');
     assert.equal(state.save.currentRegion, 'noxus_bastion', 'level 31 alone does not open Shurima');
     state.save.questIndex = 8;
-    engine.triggerSkillFromUi('INTERACT');
+    engine.triggerSkillFromUi('INTERACT');assert.equal(state.save.currentRegion,'rest_piltover');atPortal('rest_piltover','piltover_harbor');engine.triggerSkillFromUi('INTERACT');
     assert.equal(state.save.currentRegion, 'piltover_harbor');
 
     // Old saves in the village below Lv.3 can go back to farm instead of getting stuck.

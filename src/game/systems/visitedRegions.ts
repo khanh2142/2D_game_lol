@@ -1,3 +1,4 @@
+import {isRestHub} from '../campaign/restHubs';
 import type {PlayerSaveData,RegionId} from '../types';
 import {QUESTS,REGION_ORDER} from '../worldData';
 import {autoQuestRegion} from './questJournal';
@@ -20,7 +21,7 @@ export function migrateVisitedRegions(save:PlayerSaveData,previous:unknown):Regi
  if(save.spiritFallsCleared)proven.push('ionia_spirit_falls');
  if(save.borderQuestAccepted||save.borderSkirmishCleared)proven.push('ionia_border_gate');
  const furthest=Math.max(...proven.map(id=>REGION_ORDER.indexOf(id as (typeof REGION_ORDER)[number])));
- return REGION_ORDER.slice(0,furthest+1);
+ return REGION_ORDER.slice(0,furthest+1).filter(id=>!isRestHub(id)||id===save.currentRegion);
 }
 export function recordVisitedRegion(save:PlayerSaveData,id:RegionId):void{
  if(!mainline(id))return;

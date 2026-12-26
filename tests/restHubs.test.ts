@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {YasuoGameEngine} from '../src/game/engine';
+import {soundFX} from '../src/game/audio';
+import {REST_HUBS,REST_CAMP_IMAGE,REST_GUIDE_IMAGE} from '../src/game/campaign/restHubs';
+import {REGIONS,REGION_ORDER,REGION_MIN_LEVEL,QUESTS} from '../src/game/worldData';
+import {getPortalLockReason,buyIoniaGear,sellShopItem,canOpenAreliaShop,buyPotion} from '../src/game/systems/quests';
+import {regionImageSources} from '../src/game/systems/regionImageCache';
+import {getCampaignTerrainMaterial} from '../src/game/systems/campaignTerrainDepth';
+import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
+import {buildQuestJournal} from '../src/game/systems/questJournal';
+import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
+import {getExpToNext} from '../src/game/systems/experienceCurve';
+
+function withGame(fn:(e:any,s:any)=>void){
+ const old={window:globalThis.window,Image:globalThis.Image,localStorage:globalThis.localStorage},mute=soundFX.isMuted(),noop=()=>{};
+ const data=new Map<string,string>();Object.assign(globalThis,{window:{innerWidth:844,innerHeight:390,addEventListener:noop,removeEventListener:noop},Image:class{},localStorage:{getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>data.set(k,v),removeItem:(k:string)=>data.delete(k)}});soundFX.setMuted(true);
+ const e:any=new YasuoGameEngine({clientWidth:844,clientHeight:390,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+ try{e.startNewGame();fn(e,e.state);}finally{e.destroy();soundFX.setMuted(mute);Object.assign(globalThis,old);}
+}
+const position=(s:any,x:number,y:number)=>Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});
+test('all eleven camp maps are safe walkable connectors with shared art, five NPCs, unchanged 45 quests',()=>{
+ assert.equal(REST_HUBS.length,11);assert.equal(QUESTS.length,45);
+ for(const h of REST_HUBS){
+  const r=REGIONS[h.id],a=REGIONS[h.previous],b=REGIONS[h.next];assert.equal(r.isSafeZone,true);assert.equal(r.spawns.length,0);
+  assert.equal(r.npcs.length,5);assert.equal(new Set(r.npcs.map(n=>n.id)).size,5);
+  assert.equal(r.bgImage,b.bgImage);assert.ok(regionImageSources(h.id).has(REST_CAMP_IMAGE));assert.ok(regionImageSources(h.id).has(REST_GUIDE_IMAGE));
+  assert.equal(getCampaignTerrainMaterial(h.id,r.platforms[0].style),getCampaignTerrainMaterial(h.next,r.platforms[0].style));
+  const i=REGION_ORDER.indexOf(h.id);assert.equal(REGION_ORDER[i-1],h.previous);assert.equal(REGION_ORDER[i+1],h.next);
+  assert.equal(REGION_MIN_LEVEL[h.id],REGION_MIN_LEVEL[h.previous]);
+  const entry=a.portals.find(p=>p.targetRegion===h.id)!,exit=r.portals.find(p=>p.targetRegion===h.next)!;
+  assert.ok(entry&&exit&&r.portals.some(p=>p.targetRegion===h.previous)&&b.portals.some(p=>p.targetRegion===h.id));
+  assert.equal(entry.requiredQuestIndex,exit.requiredQuestIndex);assert.equal(QUESTS[entry.requiredQuestIndex!-1].unlocksRegion,h.id);
+  assert.ok(!a.portals.some(p=>p.targetRegion===h.next));assert.ok(!b.portals.some(p=>p.targetRegion===h.previous));
+ }
+});
+test('new save visits camp, heals, receives existing quest once, shops, obeys level, then unlocks teleport after walk-in',()=>withGame((e,s)=>{
+ const h=REST_HUBS.find(h=>h.id==='rest_piltover')!,r=REGIONS[h.id],out=r.portals.find(p=>p.targetRegion===h.next)!;
+ Object.assign(s.save,{level:30,expToNext:getExpToNext(30),gold:5000,questIndex:8,questKills:0,firstPotionGranted:true,borderSkirmishCleared:true,unlockedRegions:['noxus_bastion',h.id],visitedRegions:['noxus_bastion'],campaignChampion:'karma',restBriefings:[]});
+ s.recalcPlayerStats(true);e.loadRegion('noxus_bastion');s.enemies=[];s.player.hp=1;s.player.resource.current=1;
+ const entry=REGIONS.noxus_bastion.portals.find(p=>p.targetRegion===h.id)!;position(s,entry.x,entry.y);e.triggerSkillFromUi('INTERACT');
+ assert.equal(s.save.currentRegion,h.id);assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.player.resource.current,s.player.resource.max);assert.equal(s.enemies.length,0);
+ assert.equal(s.save.questIndex,8);assert.equal(s.save.questKills,0);assert.ok(!s.save.unlockedRegions.includes(h.next));assert.equal(e.travelToRegion(h.next),false);
+ const gold=s.save.gold,exp=s.save.exp;const guide=r.npcs.find(n=>n.id==='rest_guide')!;position(s,guide.x,guide.y);e.triggerSkillFromUi('INTERACT');e.triggerSkillFromUi('INTERACT');
+ assert.ok(s.save.restBriefings.includes(h.id));assert.equal(s.save.restBriefings.length,1);assert.equal(s.save.gold,gold);assert.equal(s.save.exp,exp);
+ assert.ok(buildQuestJournal(buildHudSnapshot(s)).pending.some(q=>q.id==='q_piltover_harbor'));
+ assert.match(getPortalLockReason(s,out)!,/Cần cấp 31/);position(s,out.x,out.y);e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,h.id);
+ const karma=r.npcs.find(n=>n.id==='merchant_arelia')!;position(s,karma.x,karma.y);assert.equal(canOpenAreliaShop(s),true);assert.equal(buyPotion(s,'hp').ok,true);assert.equal(buyIoniaGear(s,'oldBook').ok,true);assert.equal(sellShopItem(s,'oldBook',1).ok,true);
+ position(s,guide.x,guide.y);assert.equal(buyIoniaGear(s,'oldBook').ok,false);assert.equal(buyPotion(s,'hp').ok,false);
+ s.save.level=31;assert.equal(getPortalLockReason(s,out),undefined);assert.equal(e.travelToRegion(h.next),false);position(s,out.x,out.y);e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,h.next);
+ assert.ok(s.save.visitedRegions.includes(h.id)&&s.save.visitedRegions.includes(h.next));assert.equal(e.travelToRegion(h.id),true);
+}));
+test('pre-camp save keeps progress and gear, camps unlock without fabricated visits, new unsignalled camps stay locked on reload',()=>withGame((_e,s)=>{
+ const old=createInitialSave();delete old.restBriefings;Object.assign(old,{level:70,questIndex:12,questKills:2,expToNext:getExpToNext(70),gold:500,bossesDefeated:['boss_yone','boss_darius','boss_hextech_drake'],borderSkirmishCleared:true,currentRegion:'zaun_sump',unlockedRegions:['ionia_village','noxus_bastion','piltover_harbor','zaun_sump'],visitedRegions:['ionia_village','noxus_bastion','piltover_harbor','zaun_sump']});writeSaveData(old);
+ const migrated=loadSaveData()!;assert.equal(migrated.gold,500);assert.equal(migrated.questIndex,12);assert.equal(migrated.questKills,2);assert.deepEqual(migrated.bossesDefeated,old.bossesDefeated);assert.ok(migrated.restBriefings?.includes('rest_zaun'));assert.ok(migrated.unlockedRegions.includes('rest_zaun'));assert.ok(!migrated.visitedRegions?.includes('rest_zaun'));
+ const fresh=createInitialSave();Object.assign(fresh,{currentRegion:'rest_noxus',questIndex:6,level:21,firstPotionGranted:true,borderSkirmishCleared:true,unlockedRegions:['ionia_village','ionia_border_gate','rest_noxus']});writeSaveData(fresh);
+ const reload=loadSaveData()!;assert.ok(!reload.restBriefings?.includes('rest_noxus'));assert.ok(!reload.unlockedRegions.includes('noxus_bastion'));
+ s.save=reload;assert.match(getPortalLockReason(s,REGIONS.rest_noxus.portals[1])!,/người dẫn đường/);
+}));

@@ -28,7 +28,10 @@ export function migrateCampaignRoute(parsed: Partial<PlayerSaveData>, base: Play
     allowed.add('ionia_spirit_falls');
     allowed.add(BORDER_REGION);
   }
-  if (cleared) allowed.add('noxus_bastion');
+  if (cleared) {
+    if(!Array.isArray(parsed.restBriefings)||parsed.restBriefings.includes('rest_noxus')||allowed.has('noxus_bastion'))allowed.add('noxus_bastion');
+    allowed.add('rest_noxus');
+  }
   else {
     allowed.delete('noxus_bastion');
     allowed.delete('shurima_ruins');

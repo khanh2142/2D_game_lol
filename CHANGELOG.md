@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.6.0
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | 11 trạm nghỉ | **45 → 56 map chính tuyến** (thêm 11 trạm an toàn giữa các vùng). Không có quái; bốn cửa hàng, người dẫn đường nhận nhiệm vụ tiếp theo, hồi đầy HP/MP/nội năng khi từ vùng khác tới. Người mới hoàn thành vùng trước, qua trạm, nhận nhiệm vụ rồi mở cổng vùng mới theo cấp. Save cũ giữ level, đồ, boss đã hạ và tiến độ; dịch chuyển chỉ sau khi thực sự đến trạm. |
+| Tối ưu & kiểm thử | 🔵 **Cập nhật** | Dev Mode · Kịch bản Boss | Chọn 13 trận boss Campaign, gồm Atakhan Cầu Gió với đồng minh, mở đầu, ba pha và sập cầu. Đúng map, đúng boss; đánh lại ngay hoặc về sân thử. Không thay đổi save Campaign hay nhận thưởng Campaign. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Art trạm nghỉ | Dùng chung panorama/atlas vùng, hai sprite WebP nhẹ cho lều và người dẫn đường. Không tăng tải mỗi map hàng loạt. |
+
 ## 26/12/2026 · v0.5.22
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

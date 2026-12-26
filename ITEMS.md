@@ -1,6 +1,6 @@
 # ITEMS – Danh sách vật phẩm Runeterra
 
-> Bản v0.5.14 · ngày 25/12/2026. Danh mục hiện tại; giày nâng cấp tại Hayun. Giá tính bằng vàng.
+> Bản v0.6.0 · ngày 26/12/2026. Danh mục hiện tại; giày nâng cấp tại Hayun. Bốn cửa hàng có mặt ở Làng Ionia và 11 trạm nghỉ liên vùng, dùng chung kho đồ, giá và quy tắc mua/bán. Giá tính bằng vàng.
 
 ## 1. Danh sách vật phẩm
 

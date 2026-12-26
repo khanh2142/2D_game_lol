@@ -1,3 +1,4 @@
+import {isRestHub,REST_HUBS} from '../src/game/campaign/restHubs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {existsSync} from 'node:fs';
@@ -25,8 +26,8 @@ function withGame(fn:(e:any,s:any)=>void){
 function position(s:any,x:number,y:number){Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});}
 const route=REGION_ORDER.slice(REGION_ORDER.indexOf('noxus_bastion'));
 test('correct 12-land order, cross-chapter connectors, all 24 added maps and assets',()=>{
- assert.equal(REGION_ORDER.length,45);assert.equal(QUESTS.length,45);
- assert.deepEqual(route.map(id=>id.split('_')[0]).filter((p,i,arr)=>i===0||p!==arr[i-1]),['noxus','piltover','zaun','bilgewater','isles','ixtal','void','shurima','demacia','freljord','targon']);
+ assert.equal(REGION_ORDER.length,56);assert.equal(QUESTS.length,45);
+ assert.deepEqual(route.filter(id=>!isRestHub(id)).map(id=>id.split('_')[0]).filter((p,i,arr)=>i===0||p!==arr[i-1]),['noxus','piltover','zaun','bilgewater','isles','ixtal','void','shurima','demacia','freljord','targon']);
  for(const [i,id] of route.entries()){
   const map=REGIONS[id],next=route[i+1];
   assert.ok(existsSync('public'+map.bgImage),id+' background');
@@ -34,7 +35,7 @@ test('correct 12-land order, cross-chapter connectors, all 24 added maps and ass
   if(!next)continue;
   const out=map.portals.find(p=>p.targetRegion===next),back=REGIONS[next].portals.find(p=>p.targetRegion===id);
   assert.ok(out&&back,id+' -> '+next);
-  assert.equal(out!.requiredQuestIndex,QUESTS.findIndex(q=>(q.targetRegion??autoQuestRegion[q.id])===next));
+  assert.equal(out!.requiredQuestIndex,QUESTS.findIndex(q=>(q.targetRegion??autoQuestRegion[q.id])===(isRestHub(next)?REST_HUBS.find(h=>h.id===next)!.next:next)));
   assert.ok(REGIONS[next].platforms.some(p=>!p.oneWay&&out!.targetX>=p.x&&out!.targetX<=p.x+p.w&&p.y===out!.targetY),id+' arrival');
   assert.ok(map.platforms.some(p=>!p.oneWay&&back!.targetX>=p.x&&back!.targetX<=p.x+p.w&&p.y===back!.targetY),next+' return');
  }
@@ -48,6 +49,11 @@ test('new Campaign at high level still must finish every map objective in order;
  for(const [i,id] of route.entries()){
   assert.equal(s.save.currentRegion,id);const next=route[i+1],out=next&&REGIONS[id].portals.find(p=>p.targetRegion===next);
   if(out){assert.ok(getPortalLockReason(s,out),id+' must finish quest');assert.equal(e.travelToRegion(next),false);}
+  if(isRestHub(id)){
+   assert.equal(s.enemies.length,0);
+   const guide=REGIONS[id].npcs.find(n=>n.id==='rest_guide')!;position(s,guide.x,guide.y);e.triggerSkillFromUi('INTERACT');
+   assert.ok(s.save.restBriefings.includes(id));
+  }
   while((QUESTS[s.save.questIndex]?.targetRegion??autoQuestRegion[QUESTS[s.save.questIndex]?.id])===id){
    const q=QUESTS[s.save.questIndex],before=s.save.questIndex;
    if(interactions[q.id]){
@@ -87,9 +93,10 @@ test('old Lv100 save retains champion, gold, equipment, flags, quest state, back
   writeSaveData(migrated);const again=loadSaveData()!;assert.equal(again.level,100);assert.deepEqual(again.bossesDefeated,migrated.bossesDefeated);assert.deepEqual(again.legacyMainQuestDone,migrated.legacyMainQuestDone);assert.equal(again.gold,9999);
   withGame((e,s)=>{
    s.save=again;e.loadRegion('piltover_council');assert.ok(!s.enemies.some((u:any)=>u.kind==='boss_hextech_drake'));
-   const gate=REGIONS.piltover_council.portals.find(p=>p.targetRegion==='zaun_sump')!;
+   const gate=REGIONS.piltover_council.portals.find(p=>p.targetRegion==='rest_zaun')!;
    s.save.questIndex=0;assert.equal(getPortalLockReason(s,gate),undefined,'legacy level overrides old quest gate');assert.equal(e.travelToRegion('zaun_sump'),false,'legacy still visits new maps before teleport');
-   position(s,gate.x,gate.y);e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,'zaun_sump');
+   position(s,gate.x,gate.y);e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,'rest_zaun');
+   const onward=REGIONS.rest_zaun.portals.find(p=>p.targetRegion==='zaun_sump')!;position(s,onward.x,onward.y);e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,'zaun_sump');
    assert.equal(QUESTS[s.save.questIndex].id,'q_zaun_sump');
    const mob=s.enemies.find((u:any)=>u.kind==='zaun_sumpworker');handleEnemyDeath(s,mob);assert.equal(s.save.questKills,1);
    e.loadRegion('zaun_industrial');assert.equal(QUESTS[s.save.questIndex].id,'q_zaun_industrial');

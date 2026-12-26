@@ -294,6 +294,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     isPracticeMode: Boolean(ctx.dev.practice),
     practiceOpponent: ctx.dev.practice?.opponent.champion,
     devDuel: ctx.dev.isDevMode && ctx.enemies.some((enemy) => enemy.bot),
+    devBossScenarioId:ctx.dev.isDevMode?ctx.dev.bossScenarioId:undefined,
+    devBossScenarioCompleted:ctx.dev.isDevMode?ctx.dev.bossScenarioCompleted:undefined,
     duelPlayerExecuteReady: p.hp <= p.maxHp * YONE_EXECUTE_HP_RATIO &&
       ctx.enemies.some((enemy) => !enemy.dead && (enemy.bot?.spirit?.damage ?? 0) > 0),
     devSelectedUnit: ctx.dev.selectedUnit,

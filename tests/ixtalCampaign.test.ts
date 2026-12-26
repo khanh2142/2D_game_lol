@@ -26,10 +26,10 @@ test('Ixtal campaign: locked until Shadow Isles, 4 quests, ordered Axiom puzzle,
  engine.loadRegion('isles_sanctum');
  const enter=(region:string)=>{const portal=REGIONS[s.save.currentRegion as keyof typeof REGIONS].portals.find(p=>p.targetRegion===region)!;
    s.player.x=portal.x-s.player.w/2;s.player.y=portal.y-s.player.h;engine.triggerSkillFromUi('INTERACT');};
- enter('ixtal_mistwood');assert.equal(s.save.currentRegion,'isles_sanctum');
+ enter('rest_ixtal');assert.equal(s.save.currentRegion,'isles_sanctum');
  handleEnemyDeath(s,s.enemies.find((u:any)=>u.kind==='boss_isles_hecarim'));
  assert.equal(s.save.questIndex,24);assert.equal(s.gameState,'PLAYING');
- assert.ok(s.save.unlockedRegions.includes('ixtal_mistwood'));enter('ixtal_mistwood');assert.equal(s.save.currentRegion,'ixtal_mistwood');
+ assert.ok(s.save.unlockedRegions.includes('rest_ixtal'));enter('rest_ixtal');const guide=REGIONS.rest_ixtal.npcs.find(n=>n.id==='rest_guide')!;s.player.x=guide.x-s.player.w/2;s.player.y=guide.y-s.player.h;engine.triggerSkillFromUi('INTERACT');enter('ixtal_mistwood');assert.equal(s.save.currentRegion,'ixtal_mistwood');
  for(const [region,next,kind] of [['ixtal_mistwood','ixtal_elemental_valley','ixtal_mist_stalker'],['ixtal_elemental_valley','ixtal_axiom_ruins','ixtal_earth_guard']] as const){
    const portal=REGIONS[region].portals.find(p=>p.targetRegion===next)!;
    assert.ok(getPortalLockReason(s,portal));assert.equal(engine.travelToRegion(next),false);
@@ -46,7 +46,7 @@ test('Ixtal campaign: locked until Shadow Isles, 4 quests, ordered Axiom puzzle,
  const boss=s.enemies.find((u:any)=>u.kind==='boss_ixtal_axiarch');assert.ok(boss.maxHp>=s.player.maxHp*4);
  s.projectiles=[];executeEnemyAttack(s,boss);const earth=s.projectiles[0];assert.equal(earth.damageKind,'physical');assert.equal(s.projectiles.length,3);assert.ok(s.projectiles.every((p:any)=>!p.homing&&p.isSkill));
  boss.hp=boss.maxHp*.49;s.projectiles=[];executeEnemyAttack(s,boss);assert.equal(s.projectiles.length,5);assert.equal(s.projectiles[0].damageKind,'magic');assert.notEqual(earth.color,s.projectiles[0].color);
- handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,28);assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes('void_icathia'));
+ handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,28);assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes('rest_void'));
  const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
  engine.loadRegion('ixtal_ixaocan');assert.ok(!s.enemies.some((u:any)=>u.kind==='boss_ixtal_axiarch'));
 }));

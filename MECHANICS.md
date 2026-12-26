@@ -32,7 +32,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Thiếu tài nguyên | Không thể tung kỹ năng nếu không đủ chi phí. | Không trừ tài nguyên cho lượt tung không hợp lệ. |
 | Dùng lại / vận chiêu | Một số kỹ năng có lần nhấn thứ hai hoặc gồng/thả. | Chi phí và thời điểm bắt đầu CD tùy luật kỹ năng; không mặc định trừ hai lần. |
 | Hồi chiêu | Hồi chiêu thường tính bằng giây. Một số chiêu có thể giảm theo tốc đánh. | CD Q cơ sở tối thiểu theo hệ thống: 1,25s. Điểm hồi kỹ năng H cộng dồn: CD thực tế = CD gốc × 100/(100+H). Giày Khai Sáng và Bụi Lấp Lánh +5; Sách Quỷ, Hoả Ngọc, Mejai và Kiếm Vệ Quân +10. % giảm hồi kỹ năng trực tiếp tạm khóa. Không giảm hồi đánh thường hoặc bình. |
-| Hồi tài nguyên tại làng | Dịch chuyển qua bản đồ thế giới từ vùng khác về Làng Ionia hồi đầy HP và Mana/nội năng; đi bộ qua cổng không hồi, không tự hồi Mana tại làng. | Không nạp Nộ, không hồi sinh, không hồi chiêu. |
+| Hồi tài nguyên tại làng | Dịch chuyển qua bản đồ thế giới từ vùng khác về Làng Ionia hồi đầy HP và Mana/nội năng; 11 trạm nghỉ mới cũng hồi đầy khi đi bộ hoặc dịch chuyển từ vùng khác. Không tự hồi Mana tại làng. | Không nạp Nộ, không hồi sinh, không hồi chiêu. |
 
 ## 3. Sát thương và phòng thủ
 
@@ -115,12 +115,13 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Tử vong | Giữ cấp độ, EXP, trang bị; mất một phần vàng đang mang nếu điều kiện làm rơi hợp lệ. |
 | Tỉ lệ vàng khi chết | Cấp 1–5: 20%; mỗi 5 cấp tăng 2 điểm %, tối đa 30% từ cấp 26. Trong phần bị trừ, mất vĩnh viễn 15% (làm tròn lên), 85% còn lại rơi túi. Ví dụ cấp 10 có 1.000: trừ 220, mất 33, nhặt lại 187. |
 | Cách lấy lại vàng | Nhặt túi vàng đã rơi ở vị trí an toàn. Chết tiếp thay túi vàng cũ. |
+| Trạm nghỉ liên vùng | Hoàn thành mục tiêu vùng trước mở trạm; gặp người dẫn đường nhận nhiệm vụ vùng sau, vẫn phải đủ cấp để qua cổng. Có bốn shop cùng quy tắc Ionia, không quái, không thưởng riêng; teleport chỉ sau khi đã tới. |
 | Hồi sinh | Theo điểm hồi sinh và luật thử lại của từng vùng, không mặc định xóa cấp. |
 | Lưu game | Lưu cục bộ trên trình duyệt; không đồng bộ tài khoản. Chơi mới khi đang có save cần xác nhận. |
 | Biến đổi champion | Thắng trận Atakhan nhận đúng một thẻ sử dụng vô hạn; chọn lại tướng chỉ ở Làng Ionia, ngoài giao chiến, form giữ vĩnh viễn đến lần đổi tiếp, không tiêu thẻ. Giữ HP/MP tương đối, hồi chiêu và tiến độ; đổi qua tướng không có mana không làm đầy lại MP. Dev/Luyện tập không dùng thẻ. |
 | Hồi sinh địch Campaign | Boss/tướng địch chính thức theo vị trí spawn đã hạ được lưu vĩnh viễn, không xuất hiện khi chờ, đi lại hoặc tải save; không lặp phần thưởng. Quái thường hồi sinh theo nhịp map. Trận kịch bản dùng điều kiện kết thúc riêng, Dev/Luyện tập vẫn đấu lại. |
 | Sức mạnh boss | HP boss thật có sàn theo cấp và HP tối đa player lúc spawn (**×3–4**), chỉ snapshot một lần cho trận. Giáp/KP +20–30% so với nền theo cấp; công vật lý/phép theo vai trò (sàn tỉ lệ HP player), tốc chạy +5–8%. Sát thương chuẩn bỏ qua phòng thủ; không đổi đơn vị thường, Dev hoặc Luyện tập. |
-| Dev Mode | Môi trường thử riêng; mặc định Lv30, chỉnh 1–9.999. Có chế độ thử bất tử, bỏ hồi chiêu và thay đổi tốc thời gian. Bot Dev mặc trang bị phù hợp theo cấp, dùng nội tại thật và tự uống bình khi cần; reset trận nạp lại kho bình cho hai bên. Không chuyển thành quả Dev vào Campaign. |
+| Dev Mode | Môi trường thử riêng; mặc định Lv30, chỉnh 1–9.999. Có chế độ thử bất tử, bỏ hồi chiêu và thay đổi tốc thời gian. Bot Dev mặc trang bị phù hợp theo cấp, dùng nội tại thật và tự uống bình khi cần; reset trận nạp lại kho bình cho hai bên. Không chuyển thành quả Dev vào Campaign. Kịch bản Boss tái hiện 13 trận Campaign, gồm Atakhan Cầu Gió đầy đủ đồng minh, pha chiến đấu và sập cầu; có đánh lại, mở panel tạm dừng, không cấp thưởng Campaign. |
 | Dữ liệu | Không thu hành vi người chơi; dữ liệu tập luyện tạo offline. |
 
 ## 7. Điều khiển và giao diện

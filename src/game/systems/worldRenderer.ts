@@ -1,3 +1,4 @@
+import {REST_GUIDE_IMAGE} from '../campaign/restHubs';
 import { drawKarmaQFireball } from './karmaQVisual';
 import { drawIreliaRProjectile } from './ireliaRVisual';
 import { drawYoneWHitEffect } from '../champions/yoneWHitEffect';
@@ -246,6 +247,9 @@ export function drawNpc(ctx: CanvasRenderingContext2D, npc: NpcDef, time: number
   ctx.ellipse(cx, footY, 20, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
+    const guide=npc.id==='rest_guide'&&typeof Image!=='undefined'?getCachedImage(REST_GUIDE_IMAGE):null;
+    if(guide){const h=94,w=h*guide.naturalWidth/guide.naturalHeight;ctx.save();ctx.translate(cx,footY);ctx.scale(playerX>=cx?1:-1,1);ctx.drawImage(guide,-w/2,-h,w,h);ctx.restore();}
+    else {
     ctx.fillStyle = '#451a03';
     ctx.beginPath();
     ctx.moveTo(cx - 16, footY);
@@ -267,19 +271,20 @@ export function drawNpc(ctx: CanvasRenderingContext2D, npc: NpcDef, time: number
     ctx.fillRect(cx - 18, footY - 44 + bob, 10, 26);
     ctx.fillStyle = '#f59e0b';
     ctx.fillRect(cx - 11, footY - 62 + bob, 22, 5);
+    }
 
   ctx.font = '600 12px "Beaufort for LoL", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(7, 11, 20, 0.8)';
   const tw = ctx.measureText(npc.name).width + 14;
-  const nameplateTop = footY - 94 + bob;
+  const nameplateTop = footY - (guide?117:94) + bob;
   ctx.fillRect(cx - tw / 2, nameplateTop, tw, 20);
   ctx.fillStyle = '#fcd34d';
   ctx.fillText(npc.name, cx, nameplateTop + 14);
 
   ctx.font = '700 16px "Beaufort for LoL", Georgia, serif';
   ctx.fillStyle = '#38bdf8';
-  ctx.fillText('$', cx, nameplateTop - 8 + Math.sin(time * 5) * 3);
+  ctx.fillText(npc.id==='rest_guide'?'!':'$', cx, nameplateTop - 8 + Math.sin(time * 5) * 3);
   ctx.restore();
 }
 

@@ -1,3 +1,5 @@
+import {REST_HUBS,isRestHub} from '../game/campaign/restHubs';
+import type {RestHubId} from '../game/types';
 import {OpponentInspectionPanel} from './OpponentInspectionPanel';
 import { QuestJournal } from './QuestJournal';
 import {DevCombatLog} from './DevCombatLog';
@@ -33,7 +35,8 @@ import { YONE_SPIRIT_TRAVEL_HINT } from '../game/yone';
 
 // Coordinates are percentages of the actual Runeterra overview (1365 × 652),
 // not of the viewport. Keep every route point on its own region's land.
-export const WORLD_MAP_POINTS: Record<Exclude<RegionId,"shadow_order_ruins"|"ionia_kennen_race">, { x: number; y: number }> = {
+const MAP_POINTS: Record<Exclude<RegionId,"shadow_order_ruins"|"ionia_kennen_race">, { x: number; y: number }> = {
+  ...Object.fromEntries(REST_HUBS.map(h=>[h.id,h.point])) as Record<RestHubId,{x:number;y:number}>,
   wasteland_prologue: { x: 57.5, y: 19.5 },
   ionia_bridge: { x: 59.6, y: 17.2 },
   ionia_village: { x: 61.1, y: 22.3 },
@@ -53,6 +56,7 @@ export const WORLD_MAP_POINTS: Record<Exclude<RegionId,"shadow_order_ruins"|"ion
   freljord_tundra:{x:17.5,y:16.0},freljord_pass:{x:20.3,y:13.3},freljord_ice:{x:23.4,y:10.8},freljord_fortress:{x:27.0,y:9.4},
   targon_rakkor: { x: 31.9, y: 74.1 },targon_solari: { x: 32.8, y: 79.2 },targon_lunari: { x: 34.5, y: 83.2 },targon_summit: { x: 36.1, y: 87.1 },
 };
+export const WORLD_MAP_POINTS=Object.fromEntries(REGION_ORDER.map(id=>[id,MAP_POINTS[id]])) as typeof MAP_POINTS;
 
 export type ActiveModalType =
   | null
@@ -312,7 +316,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
     return (
       <ModalShell title={hud.bridgeCollapsed ? 'Cầu Gió Đã Sập' : `${CHAMPION_NAMES[hud.champion]} Đã Gục Ngã`}>
         <p className="mb-4 text-sm text-slate-300">
-          {hud.bridgeCollapsed ? 'Cả đội đã rơi xuống vực. Quay lại thử trận Atakhan; cấp độ và trang bị được giữ nguyên.' : hud.devDuel ? 'Bắt đầu lại kèo đấu với bot hiện tại.' : retryRavine ? 'Thử lại từ đầu Đèo Gió. Quái xuất hiện lại; cấp độ, kinh nghiệm và trang bị được giữ nguyên.' : `Hồi sinh tại ${REGIONS[checkpoint].name}, giữ nguyên trang bị và cấp độ hiện tại.`}
+          {hud.bridgeCollapsed ? 'Cả đội đã rơi xuống vực. Quay lại thử trận Atakhan; cấp độ và trang bị được giữ nguyên.' : hud.devBossScenarioId ? 'Thử lại kịch bản boss hiện tại; save Campaign không thay đổi.' : hud.devDuel ? 'Bắt đầu lại kèo đấu với bot hiện tại.' : retryRavine ? 'Thử lại từ đầu Đèo Gió. Quái xuất hiện lại; cấp độ, kinh nghiệm và trang bị được giữ nguyên.' : `Hồi sinh tại ${REGIONS[checkpoint].name}, giữ nguyên trang bị và cấp độ hiện tại.`}
         </p>
         {!hud.isDevMode && Boolean(hud.deathGoldAmount) && (
           <p className="mb-4 text-sm text-amber-300">
@@ -332,7 +336,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
             onClick={onRespawn}
             className="h-11 flex-1 bg-teal-500 px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-teal-400 whitespace-nowrap cursor-pointer"
           >
-            {hud.bridgeRetryAvailable ? 'Đánh Lại Cầu Gió' : hud.devDuel ? 'Đấu lại' : retryRavine ? 'Thử Lại Đèo Gió' : checkpoint === 'ionia_village' ? 'Hồi Sinh Tại Làng' : 'Hồi Sinh Tại Đèo Gió'}
+            {hud.bridgeRetryAvailable ? 'Đánh Lại Cầu Gió' : hud.devBossScenarioId ? 'Đánh lại kịch bản' : hud.devDuel ? 'Đấu lại' : retryRavine ? 'Thử Lại Đèo Gió' : checkpoint === 'ionia_village' ? 'Hồi Sinh Tại Làng' : 'Hồi Sinh Tại Đèo Gió'}
           </button>
           <button
             type="button"
@@ -545,7 +549,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
               ? 'Đi bộ qua Cầu Gió trước'
               : needsPotion
                 ? 'Gặp Karma ở Làng Cổ Ionia trước'
-                : travelBlocked ? 'Không thể dịch chuyển lúc này' : id === 'ionia_village' ? 'Dịch chuyển · Hồi đầy HP và MP/nội năng' : 'Nhấn để dịch chuyển';
+                : travelBlocked ? 'Không thể dịch chuyển lúc này' : region.isSafeZone ? 'Dịch chuyển · Hồi đầy HP và MP/nội năng' : 'Nhấn để dịch chuyển';
       return {id,current,unlocked,visited,blocked,status,region};
     });
     return (
@@ -571,7 +575,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
                     unlocked && !current && !travelBlocked && !blocked ? 'cursor-pointer' : 'cursor-default'
                   }`}
                 >
-                  <span className={`h-1.5 w-1.5 rounded-full border border-white/90 sm:h-2.5 sm:w-2.5 ${
+                  <span className={`h-1.5 w-1.5 border border-white/90 sm:h-2.5 sm:w-2.5 ${isRestHub(id)?'rounded-sm rotate-45':'rounded-full'} ${
                     current ? 'bg-amber-400 shadow-[0_0_8px_2px_rgba(250,204,21,.7)]' :
                     unlocked&&!visited ? 'bg-orange-500/85' :
                     unlocked && !blocked && !travelBlocked ? 'bg-teal-400 shadow-[0_0_5px_1px_rgba(45,212,191,.65)]' :

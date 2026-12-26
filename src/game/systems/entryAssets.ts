@@ -1,3 +1,4 @@
+import {isRestHub,REST_CAMP_IMAGE,REST_GUIDE_IMAGE} from '../campaign/restHubs';
 import {IXTAL_BRUSHES,IXTAL_BRUSH_IMAGE} from '../campaign/ixtalBrush';
 import { ZED_ICONS,ZED_SPRITE_SHEET_PACKED } from '../champions/zedAssets';
 import {monsterAnimationSrc} from './monsterAnimation';
@@ -40,6 +41,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     for (const asset of REFERENCE_BRIDGE_ASSETS) images.add(asset);
   }
   for(const platform of REGIONS[region].platforms){const material=getCampaignTerrainMaterial(region,platform.style);if(material)images.add(material);}
+  if(isRestHub(region)){images.add(REST_CAMP_IMAGE);images.add(REST_GUIDE_IMAGE);images.add(HAYUN_NPC_SRC);}
   if (dev || region === 'ionia_village') {
     images.add('/assets/dummy/dummy_chibi_transparent.webp');
     images.add(HAYUN_NPC_SRC);

@@ -1,3 +1,5 @@
+import {REST_HUBS,createRestHub,restHubLevels,REST_HUB_WIDTH,REST_HUB_GROUND} from './campaign/restHubs';
+import type {RestHubId} from './types';
 import {getExpToNext} from './systems/experienceCurve';
 import {FRELJORD_MAPS,FRELJORD_ENEMIES,FRELJORD_QUESTS,FRELJORD_REGIONS} from './campaign/freljord';
 import {DEMACIA_MAPS,DEMACIA_ENEMIES,DEMACIA_QUESTS,DEMACIA_REGIONS} from './campaign/demacia';
@@ -544,7 +546,7 @@ export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
 
 const WIND_BRIDGE_SPAN = 1814;
 export const WIND_BRIDGE_EAST_SHIFT = WIND_BRIDGE_SPAN - 1344;
-const BASE_REGIONS: Record<RegionId, RegionDef> = {
+const BASE_REGIONS: Record<Exclude<RegionId,RestHubId>, RegionDef> = {
   ionia_kennen_race:{
     id:'ionia_kennen_race',name:'Đường Đua Lôi Ảnh',subtitle:'Ionia · Thử thách tốc độ với Kennen',
     bgImage:'/assets/terrain/campaign/den-ba-chuong-gio.webp',width:3300,height:940,groundY:790,
@@ -988,7 +990,7 @@ const ROUTE_EXTENSIONS: Partial<Record<RegionId, {
 };
 
 function addedRouteWidth(id: RegionId): number {
-  return Math.round(BASE_REGIONS[id].width / 3);
+  return Math.round((BASE_REGIONS[id as Exclude<RegionId,RestHubId>]?.width??0) / 3);
 }
 
 function extendRouteX(id: RegionId, x: number): number {
@@ -1064,15 +1066,23 @@ for(const chapter of CROSSED_CHAPTERS){
  }
 }
 const groundAt=(map:RegionDef,x:number)=>map.platforms.find(p=>!p.oneWay&&x>=p.x&&x<p.x+p.w)?.y??map.groundY;
-for(let i=0;i<CROSSED_CHAPTERS.length-1;i++){
- const a=REGIONS[CROSSED_CHAPTERS[i].at(-1)!],b=REGIONS[CROSSED_CHAPTERS[i+1][0]];
- const ax=a.width-110,ay=groundAt(a,ax),bx=65,by=groundAt(b,bx);
- const targetIndex=QUESTS.findIndex(q=>q.targetRegion===b.id||(b.id==='shurima_ruins'&&q.id==='q_shurima_final'));
- a.portals.push({id:'route_to_'+b.id,x:ax,y:ay,targetRegion:b.id,targetX:b.spawnX,targetY:groundAt(b,b.spawnX),label:b.name,requiredQuestIndex:targetIndex});
- b.portals.push({id:'route_back_'+a.id,x:bx,y:by,targetRegion:a.id,targetX:ax-105,targetY:groundAt(a,ax-105),label:a.name});
- // Final objective unlocks the next chapter even when the previous boss existed in an old save.
- const q=QUESTS[targetIndex-1];if(q)q.unlocksRegion=b.id;
+// Insert a safe camp at each land boundary without adding quest indexes.
+for(const h of REST_HUBS){
+ const a=REGIONS[h.previous],b=REGIONS[h.next],hub=createRestHub(h,b);
+ REGIONS[h.id]=hub;
+ const oldExit=a.portals.find(p=>p.targetRegion===b.id);
+ const ax=oldExit?.x??a.width-110,ay=oldExit?.y??groundAt(a,ax);
+ const bx=65,by=groundAt(b,bx);
+ const targetIndex=QUESTS.findIndex(q=>q.targetRegion===b.id||(b.id==='shurima_ruins'&&q.id==='q_shurima_final')||(b.id==='noxus_bastion'&&q.id==='q_noxus_troopers'));
+ a.portals=a.portals.filter(p=>p.targetRegion!==b.id);
+ b.portals=b.portals.filter(p=>p.targetRegion!==a.id);
+ a.portals.push({id:'route_to_'+hub.id,x:ax,y:ay,targetRegion:hub.id,targetX:150,targetY:REST_HUB_GROUND,label:hub.name,requiredQuestIndex:targetIndex});
+ hub.portals.push({id:'rest_back_'+a.id,x:65,y:REST_HUB_GROUND,targetRegion:a.id,targetX:ax-105,targetY:groundAt(a,ax-105),label:a.name});
+ hub.portals.push({id:'rest_forward_'+b.id,x:REST_HUB_WIDTH-80,y:REST_HUB_GROUND,targetRegion:b.id,targetX:b.spawnX,targetY:groundAt(b,b.spawnX),label:b.name,requiredQuestIndex:targetIndex});
+ b.portals.push({id:'route_back_'+hub.id,x:bx,y:by,targetRegion:hub.id,targetX:REST_HUB_WIDTH-170,targetY:REST_HUB_GROUND,label:hub.name});
+ const q=QUESTS[targetIndex-1];if(q)q.unlocksRegion=hub.id;
 }
+
 
 export function getStoryRespawnRegion(unlockedRegions: readonly RegionId[]): RegionId {
   return unlockedRegions.includes('ionia_village') ? 'ionia_village' : 'wasteland_prologue';
@@ -1086,20 +1096,21 @@ export const REGION_ORDER: Exclude<RegionId,"shadow_order_ruins"|"ionia_kennen_r
   'ionia_wind_temple',
   'ionia_spirit_falls',
   'ionia_border_gate',
-  'noxus_bastion',
-  ...PILTOVER_REGIONS,
-  ...ZAUN_REGIONS,
-  ...BILGEWATER_REGIONS,
-  ...ISLES_REGIONS,
-  ...IXTAL_REGIONS,
-  ...VOID_REGIONS,
-  'shurima_ruins',
-  ...DEMACIA_REGIONS,
-  ...FRELJORD_REGIONS,
-  ...TARGON_REGIONS,
+  'rest_noxus','noxus_bastion',
+  'rest_piltover',...PILTOVER_REGIONS,
+  'rest_zaun',...ZAUN_REGIONS,
+  'rest_bilgewater',...BILGEWATER_REGIONS,
+  'rest_isles',...ISLES_REGIONS,
+  'rest_ixtal',...IXTAL_REGIONS,
+  'rest_void',...VOID_REGIONS,
+  'rest_shurima','shurima_ruins',
+  'rest_demacia',...DEMACIA_REGIONS,
+  'rest_freljord',...FRELJORD_REGIONS,
+  'rest_targon',...TARGON_REGIONS,
 ];
 
 export const REGION_MIN_LEVEL: Record<RegionId, number> = {
+  ...restHubLevels,
   shadow_order_ruins:10,ionia_kennen_race:10,
   wasteland_prologue: 1,
   ionia_bridge: 2,

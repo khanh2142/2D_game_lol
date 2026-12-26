@@ -33,7 +33,7 @@ test('old high-level exponential EXP converts to the same fraction of the level'
 test('all new progression gates are reachable with bounded extra farm for both forms',async()=>{
  const {REGIONS,REGION_MIN_LEVEL,ENEMY_TEMPLATES,QUESTS,getCampaignEnemyExperience,getCampaignQuestExperience,REGION_ORDER}=await import('../src/game/worldData');
  const {autoQuestRegion}=await import('../src/game/systems/questJournal');
- const route=REGION_ORDER.slice(REGION_ORDER.indexOf('ionia_forest'));
+ const route=REGION_ORDER.slice(REGION_ORDER.indexOf('ionia_forest')).filter(id=>!REGIONS[id].isSafeZone);
  for(const transformed of [false,true]){
   let level=3,exp=0;
   for(const [i,region] of route.entries()){
@@ -71,7 +71,7 @@ test('legacy route migration retains level, gold, gear and EXP fraction instead 
 
 test('normal kills in every expanded chapter grant at most 12.8% of one authored gate level; boss and quest progression remain distinct',async()=>{
  const {getCampaignEnemyExperience,ENEMY_TEMPLATES,getCampaignQuestExperience,REGION_MIN_LEVEL,REGION_ORDER,REGIONS,QUESTS}=await import('../src/game/worldData');
- for(const id of REGION_ORDER.slice(REGION_ORDER.indexOf('piltover_harbor'))){
+ for(const id of REGION_ORDER.slice(REGION_ORDER.indexOf('piltover_harbor')).filter(id=>!REGIONS[id].isSafeZone)){
   const requirement=getExpToNext(REGION_MIN_LEVEL[id],true);
   for(const spawn of REGIONS[id].spawns){
    const xp=getCampaignEnemyExperience(id,spawn.kind);

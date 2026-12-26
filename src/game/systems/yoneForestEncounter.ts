@@ -2,7 +2,7 @@ import type { EnemyEntity } from '../types';
 import type { GameEngineContext } from './context';
 
 export function isForestYone(ctx: GameEngineContext, enemy: EnemyEntity): boolean {
-  return !ctx.dev.isDevMode && ctx.save.currentRegion === 'ionia_forest' && enemy.kind === 'boss_yone';
+  return (!ctx.dev.isDevMode||ctx.dev.bossScenarioId==='boss_yone') && ctx.save.currentRegion === 'ionia_forest' && enemy.kind === 'boss_yone';
 }
 
 export function getEngagedForestYone(ctx: GameEngineContext): EnemyEntity | undefined {

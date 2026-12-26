@@ -190,7 +190,7 @@ function resolveAttack(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction)
 }
 
 function usesBridgeTactics(ctx:GameEngineContext,e:EnemyEntity):boolean {
-  return !ctx.dev.isDevMode && ctx.save.currentRegion === 'ionia_bridge' &&
+  return (!ctx.dev.isDevMode||ctx.dev.bossScenarioId==='boss_azakana') && ctx.save.currentRegion === 'ionia_bridge' &&
     Boolean(e.bridgeSkirmish && ctx.bridgeAssist?.opened);
 }
 

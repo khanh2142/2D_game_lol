@@ -45,13 +45,13 @@ export function spawnEnemyFromTemplate(
   if(!ctx.dev.isDevMode&&!ctx.dev.practice&&isRecordedCampaignDefeat(ctx.save,ctx.save.currentRegion,spawnIndex,kind))return;
   const tmpl = ENEMY_TEMPLATES[kind];
   // Snapshot on spawn so enemies do not gain HP in the middle of a fight.
-  const campaignBoss=!ctx.dev.isDevMode&&!ctx.dev.practice&&isCampaignBossKind(kind)&&
+  const campaignBoss=(!ctx.dev.isDevMode||ctx.dev.bossScenarioId===kind)&&!ctx.dev.practice&&isCampaignBossKind(kind)&&
     (isPermanentCampaignEnemy(ctx.save.currentRegion,spawnIndex,kind)||
     (ctx.save.currentRegion==='ionia_bridge'&&spawnIndex===-1&&kind==='boss_azakana'));
   const bossStats=campaignBoss&&isCampaignBossKind(kind)?getCampaignBossSpawnStats(ctx.save.currentRegion,kind,ctx.save.level,ctx.player.maxHp):undefined;
-  const stats = ctx.dev.isDevMode||ctx.dev.practice
+  const stats = bossStats??(ctx.dev.isDevMode||ctx.dev.practice
     ? { hp: tmpl.hp, atk: tmpl.atk, magicPower: tmpl.magicPower, level: undefined }
-    : bossStats??getCampaignEnemyStats(ctx.save.currentRegion, kind, ctx.save.level);
+    : getCampaignEnemyStats(ctx.save.currentRegion, kind, ctx.save.level));
   const botLevel = stats.level ?? ctx.save.level;
   const left = x - tmpl.w / 2;
   const onGround = REGIONS[ctx.save.currentRegion].platforms.some(

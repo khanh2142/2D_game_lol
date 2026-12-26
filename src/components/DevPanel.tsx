@@ -1,3 +1,4 @@
+import { DEV_BOSS_SCENARIOS } from '../game/systems/devBossScenarios';
 import { REGIONS,REGION_ORDER } from '../game/worldData';
 import {monsterModelSrc} from '../game/systems/monsterModels';
 import { ChevronDown, ChevronUp, Crosshair, Flame, LogOut, RotateCcw, Shield, Swords, Trash2 } from 'lucide-react';
@@ -12,6 +13,8 @@ import { YONE_SPIRIT_TRAVEL_HINT } from '../game/yone';
 interface DevPanelProps {
   hud: HudSnapshot;
   onSelectUnit: (unit: DevUnitKind) => void;
+  onStartBossScenario: (id: EnemyKind) => boolean|undefined;
+  onLeaveBossScenario: () => void;
   onSpawnUnit: () => void;
   onSpawnPracticeLine: (count: 10 | 15) => void;
   onClearUnits: () => void;
@@ -70,6 +73,8 @@ const REGION_OPTIONS: Array<{ id: RegionId; label: string }> = REGION_ORDER.map(
 export const DevPanel: React.FC<DevPanelProps> = ({
   hud,
   onSelectUnit,
+  onStartBossScenario,
+  onLeaveBossScenario,
   onSpawnUnit,
   onSpawnPracticeLine,
   onClearUnits,
@@ -81,7 +86,10 @@ export const DevPanel: React.FC<DevPanelProps> = ({
   onPanelVisibilityChange,
   onExitDevMode,
 }) => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(Boolean(hud.devBossScenarioId));
+  const [scenarioId,setScenarioId]=useState<EnemyKind>(hud.devBossScenarioId??DEV_BOSS_SCENARIOS[0].id);
+  const scenario=DEV_BOSS_SCENARIOS.find(s=>s.id===(hud.devBossScenarioId??scenarioId));
+  const launchScenario=()=>{if(scenario&&onStartBossScenario(scenario.id)){setCollapsed(true);onPanelVisibilityChange(false);}};
 
   useEffect(() => {
     onPanelVisibilityChange(!collapsed);
@@ -171,6 +179,25 @@ export const DevPanel: React.FC<DevPanelProps> = ({
 
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
+        <fieldset className="space-y-2 border border-amber-500/50 bg-amber-950/20 p-2.5" aria-label="Kịch bản boss">
+          <legend className="px-1 text-xs font-bold text-amber-200">Kịch bản Boss</legend>
+          {hud.devBossScenarioId?<>
+            <p className="text-xs font-semibold text-amber-100">{scenario?.label}</p>
+            <p className="text-[11px] text-slate-400">{hud.devBossScenarioCompleted?'Đã hoàn thành kịch bản.':'Trận đang tạm dừng khi mở bảng Dev.'} · Không ảnh hưởng save Campaign.</p>
+          </>:<>
+            <label className="block text-[11px] text-slate-300" htmlFor="dev-boss-scenario">Chọn trận trong Campaign</label>
+            <select id="dev-boss-scenario" value={scenarioId} onChange={e=>setScenarioId(e.currentTarget.value as EnemyKind)}
+              className="w-full min-h-10 rounded border border-slate-700 bg-slate-950 px-2 text-xs text-slate-100">
+              {DEV_BOSS_SCENARIOS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}
+            </select>
+            <p className="text-[10px] leading-snug text-slate-400">Cấp đề xuất: {scenario?.recommendedLevel}. Vào đúng map và cơ chế boss của Campaign, không phải sân bot thông thường. Atakhan có đủ đoạn mở đầu, đồng minh và các pha.</p>
+          </>}
+          <button type="button" onClick={launchScenario} className="min-h-10 w-full cursor-pointer rounded border border-amber-300 bg-amber-500 px-2 text-xs font-bold text-slate-950">
+            {hud.devBossScenarioId?'Đánh lại kịch bản':'Bắt đầu kịch bản'}
+          </button>
+          {hud.devBossScenarioId&&<button type="button" onClick={onLeaveBossScenario} className="min-h-9 w-full cursor-pointer border border-slate-700 bg-slate-900 text-xs text-slate-200">Về sân thử Dev</button>}
+        </fieldset>
+        {!hud.devBossScenarioId&&<>
         {/* 1. Unit Selector */}
         <div>
           <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-200">
@@ -369,6 +396,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
           </div>
         </fieldset>
 
+        </>}
         {/* 3. Playback Speed, Toggles & Arena */}
         <div className="border-t border-slate-800 pt-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
@@ -419,15 +447,15 @@ export const DevPanel: React.FC<DevPanelProps> = ({
 
             <button
               type="button"
-              onClick={onResetPlayer}
+              onClick={hud.devBossScenarioId?launchScenario:onResetPlayer}
               className="flex items-center justify-center gap-1 h-7 border border-slate-700 bg-slate-900 px-1.5 text-[10px] font-medium text-slate-200 hover:border-teal-400/70 cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
-              <span>Hồi đầy</span>
+              <span>{hud.devBossScenarioId?'Đánh lại':'Hồi đầy'}</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-1 pt-0.5">
+          {!hud.devBossScenarioId&&<div className="flex flex-wrap gap-1 pt-0.5">
             {REGION_OPTIONS.map((reg) => (
               <button
                 key={reg.id}
@@ -444,7 +472,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                 {reg.label}
               </button>
             ))}
-          </div>
+          </div>}
         </div>
 
         {/* 4. Damage Telemetry */}

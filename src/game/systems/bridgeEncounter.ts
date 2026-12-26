@@ -299,7 +299,8 @@ function finalizeBridgeVictory(ctx:GameEngineContext,level:number):void{
 }
 
 export function updateBridgeEncounter(ctx: GameEngineContext, dt = 0) {
-  if (ctx.dev.isDevMode || ctx.save.currentRegion !== 'ionia_bridge') return;
+  const rehearsal=ctx.dev.isDevMode&&ctx.dev.bossScenarioId===ATAKHAN_LEGACY_KIND;
+  if ((ctx.dev.isDevMode&&!rehearsal) || ctx.save.currentRegion !== 'ionia_bridge') return;
   const p = ctx.player;
   const px = p.x + p.w / 2;
   const floor = REGIONS.ionia_bridge.groundY;
@@ -308,17 +309,19 @@ export function updateBridgeEncounter(ctx: GameEngineContext, dt = 0) {
   if (fight?.enemy.dead) {
     cancelBridgeAllyCasts(fight);
     if (fight.allies) Object.values(fight.allies).forEach(ally => { ally.moving = false; });
-    if (!bridgeCleared(ctx.save) && ctx.time - (fight.enemy.retreatTime ?? ctx.time) >= ATAKHAN_OUTRO_SEC) {
-      finalizeBridgeVictory(ctx,fight.enemy.level??getCampaignEnemyBaseLevel('ionia_bridge',fight.enemy.kind));
+    if (ctx.time - (fight.enemy.retreatTime ?? ctx.time) >= ATAKHAN_OUTRO_SEC) {
+      if(rehearsal){
+        if(!ctx.dev.bossScenarioCompleted){ctx.dev.bossScenarioCompleted=true;ctx.showBanner('Kịch bản Dev · Atakhan đã rút lui. Mở bảng Dev để đánh lại.');ctx.emitHud();}
+      }else if(!bridgeCleared(ctx.save))finalizeBridgeVictory(ctx,fight.enemy.level??getCampaignEnemyBaseLevel('ionia_bridge',fight.enemy.kind));
     }
     return;
   }
-  if(!fight&&ctx.save.bridgeAtakhanPendingRewardLevel!==undefined){
+  if(!rehearsal&&!fight&&ctx.save.bridgeAtakhanPendingRewardLevel!==undefined){
     finalizeBridgeVictory(ctx,ctx.save.bridgeAtakhanPendingRewardLevel);
     return;
   }
-  if (bridgeCleared(ctx.save) || p.hp <= 0) return;
-  if (!fight && bridgeWaveRemaining(ctx.save) === 0 && px >= BRIDGE_FIGHT_X && ctx.save.level >= 3 && p.y + p.h > floor - 172) {
+  if ((!rehearsal&&bridgeCleared(ctx.save)) || p.hp <= 0) return;
+  if (!fight && (rehearsal||bridgeWaveRemaining(ctx.save) === 0) && px >= BRIDGE_FIGHT_X && (rehearsal||ctx.save.level >= 3) && p.y + p.h > floor - 172) {
     spawnEnemyFromTemplate(ctx, -1, ATAKHAN_LEGACY_KIND, 1540 + WIND_BRIDGE_EAST_SHIFT, floor, ARENA_LEFT, 1635 + WIND_BRIDGE_EAST_SHIFT);
     const enemy = ctx.enemies.at(-1)!;
     // The campaign spawn snapshot already includes the original 1.25x bridge floor.

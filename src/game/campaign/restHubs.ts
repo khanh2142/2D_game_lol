@@ -1,0 +1,39 @@
+import type {RegionDef,RegionId,RestHubId,Platform} from '../types';
+/** Each border camp sits before the next land, not inside a hostile map.
+ * Reuses the incoming chapter's art and the travelling merchants. */
+export const REST_HUBS=[
+ {id:'rest_noxus',previous:'ionia_border_gate',next:'noxus_bastion',name:'Trạm Biên Giới Noxus',guide:'Người dẫn đường Noxus',level:16,point:{x:39.5,y:30.5},style:'stone'},
+ {id:'rest_piltover',previous:'noxus_bastion',next:'piltover_harbor',name:'Bến Nghỉ Nhật Tiến',guide:'Hướng dẫn viên Piltover',level:21,point:{x:55.2,y:44.3},style:'wood'},
+ {id:'rest_zaun',previous:'piltover_council',next:'zaun_sump',name:'Trạm An Toàn Zaun',guide:'Người dẫn đường Zaun',level:43,point:{x:46.9,y:48.5},style:'iron'},
+ {id:'rest_bilgewater',previous:'zaun_chemtech',next:'bilgewater_harbor',name:'Bến Tàu Tự Do',guide:'Thuyền trưởng dẫn đường',level:69,point:{x:61.7,y:56.6},style:'wood'},
+ {id:'rest_isles',previous:'bilgewater_strait',next:'isles_shore',name:'Trại Canh Sương Đen',guide:'Người gác sương',level:93,point:{x:72.2,y:74.7},style:'stone'},
+ {id:'rest_ixtal',previous:'isles_sanctum',next:'ixtal_mistwood',name:'Làng Ven Rừng Ixtal',guide:'Người giữ rừng',level:117,point:{x:56.2,y:63.5},style:'moss'},
+ {id:'rest_void',previous:'ixtal_ixaocan',next:'void_icathia',name:'Trại Tiền Tuyến Icathia',guide:'Trinh sát Icathia',level:141,point:{x:51.0,y:82.4},style:'stone'},
+ {id:'rest_shurima',previous:'void_rift',next:'shurima_ruins',name:'Ốc Đảo Shurima',guide:'Người dẫn đoàn lữ hành',level:165,point:{x:44.2,y:69.0},style:'sandstone'},
+ {id:'rest_demacia',previous:'shurima_ruins',next:'demacia_fields',name:'Làng Ven Thành Demacia',guide:'Người gác đường Demacia',level:177,point:{x:18.5,y:33.8},style:'stone'},
+ {id:'rest_freljord',previous:'demacia_capital',next:'freljord_tundra',name:'Trại Lửa Avarosan',guide:'Người dẫn đường Avarosan',level:201,point:{x:16.2,y:18.5},style:'wood'},
+ {id:'rest_targon',previous:'freljord_fortress',next:'targon_rakkor',name:'Làng Chân Núi Targon',guide:'Người dẫn đường Rakkor',level:225,point:{x:30.5,y:71.8},style:'stone'},
+] as const satisfies readonly {id:RestHubId;previous:RegionId;next:RegionId;name:string;guide:string;level:number;point:{x:number;y:number};style:Platform['style']}[];
+export const REST_HUB_IDS=REST_HUBS.map(h=>h.id);
+export const restHubForRegion=(id:RegionId)=>REST_HUBS.find(h=>h.id===id);
+export const isRestHub=(id:unknown):id is RestHubId=>typeof id==='string'&&(REST_HUB_IDS as readonly string[]).includes(id);
+export const isMerchantHub=(id:RegionId)=>id==='ionia_village'||isRestHub(id);
+export const restHubLevels=Object.fromEntries(REST_HUBS.map(h=>[h.id,h.level])) as Record<RestHubId,number>;
+export const restHubCombatLevels=Object.fromEntries(REST_HUBS.map(h=>[h.id,[h.level,h.level,h.level] as const])) as Record<RestHubId,readonly [number,number,number]>;
+export const REST_GUIDE_IMAGE='/assets/terrain/painted/rest-guide.webp';
+export const REST_CAMP_IMAGE='/assets/terrain/painted/rest-camp.webp';
+export const REST_HUB_WIDTH=1600;
+export const REST_HUB_GROUND=720;
+export const REST_HUB_GUIDE_X=1260;
+export function createRestHub(h:typeof REST_HUBS[number],next:RegionDef):RegionDef{
+ const y=REST_HUB_GROUND;
+ return {id:h.id,name:h.name,subtitle:'Khu An Toàn · Trạm nghỉ',bgImage:next.bgImage,width:REST_HUB_WIDTH,height:1000,groundY:y,ambientColor:next.ambientColor,skyTop:next.skyTop,skyBottom:next.skyBottom,particleType:next.particleType,isSafeZone:true,spawnX:150,spawnY:y,
+  platforms:[{x:0,y,w:REST_HUB_WIDTH,h:280,style:h.style}],
+  portals:[],spawns:[],npcs:[
+    {id:'merchant_hayun',name:'Hayun',title:'Giày & cổ vật',x:280,y,dialog:'Đoàn buôn đã tới trạm nghỉ. Sắm giày trước khi lên đường.'},
+    {id:'merchant_arelia',name:'Karma',title:'Bình hồi phục & phép thuật',x:520,y,dialog:'Nghỉ ngơi đi. Ta có bình hồi phục và trang bị phép thuật cho chuyến đi.'},
+    {id:'merchant_shen',name:'Shen',title:'Trang bị phòng thủ',x:760,y,dialog:'Trước khi bước vào vùng đất mới, hãy chuẩn bị đủ đồ chống chịu.'},
+    {id:'merchant_irelia',name:'Irelia',title:'Trang bị tấn công',x:1000,y,dialog:'Kiểm tra lại vũ khí. Hãy sẵn sàng khi qua cổng.'},
+    {id:'rest_guide',name:h.guide,title:'Nhiệm vụ chính · Lối đi tiếp',x:REST_HUB_GUIDE_X,y,dialog:'Đã tới trạm an toàn. Nhận nhiệm vụ trước khi lên đường.'}
+  ]};
+}

@@ -1,3 +1,4 @@
+import {REST_HUBS,isRestHub} from '../campaign/restHubs';
 import type { RegionDef, RegionId } from '../types';
 import {getPaintedTerrainAtlas} from './paintedTerrain';
 
@@ -62,6 +63,8 @@ export const CAMPAIGN_SCENES: Partial<Record<RegionId, Scene>> = {
   freljord_fortress:{alpha:.97,framing:.24,rate:.24,fallback:'/assets/terrain/freljord/freljord_fortress.svg',cap:'#6c99b2',light:'#d8f1f4',layer:'#3b5a78',face:'#3b5a78',shadow:'#1c2630',trim:'#9bc5de',accent:'#9cf4ff',mist:'116,135,145'},
 };
 
+for(const h of REST_HUBS){const scene=CAMPAIGN_SCENES[h.next];if(scene)CAMPAIGN_SCENES[h.id]={...scene,framing:.12,rate:.15};}
+
 function inView(x: number, cameraX: number, width: number) {
   return x >= cameraX - 170 && x <= cameraX + width + 170;
 }
@@ -89,7 +92,7 @@ export function drawCampaignSetDressing(
   ctx: CanvasRenderingContext2D, region: RegionDef, cameraX: number, vw: number, time: number,
 ) {
   const p = CAMPAIGN_SCENES[region.id];
-  if (!p || getPaintedTerrainAtlas(region.id)) return;
+  if (!p || getPaintedTerrainAtlas(region.id)||isRestHub(region.id)) return;
   for (let index = 1; index <= 5; index++) {
     const x = region.width * (index / 6) - 24;
     const y = (region.id==='ionia_wind_temple'||region.id==='ionia_spirit_falls'||region.id==='ionia_border_gate'||region.id.startsWith('targon_')||region.id.startsWith('ixtal_')||region.id.startsWith('piltover_')||region.id.startsWith('zaun_')||['bilgewater_','isles_','void_','demacia_','freljord_'].some(p=>region.id.startsWith(p))) ? (region.platforms.find(p=>!p.oneWay && x>=p.x && x<p.x+p.w)?.y??region.groundY) : region.groundY;

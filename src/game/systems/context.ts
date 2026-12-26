@@ -9,6 +9,7 @@ import type {
   DevUnitKind,
   DropItem,
   EnemyEntity,
+  EnemyKind,
   FloatingText,
   GameScreenState,
   Particle,
@@ -100,6 +101,9 @@ export interface DevSandboxState {
   /** Internal sandbox-backed practice; never persisted to Campaign. */
   practice?: import('./practiceMode').PracticeConfig;
   practiceEnding?: { result: 'VICTORY'|'GAME_OVER'; elapsed: number };
+  /** Active authored encounter, kept only in the Dev sandbox. */
+  bossScenarioId?: EnemyKind;
+  bossScenarioCompleted?: boolean;
   selectedUnit: DevUnitKind;
   champion: ChampionKind;
   timeScale: number;

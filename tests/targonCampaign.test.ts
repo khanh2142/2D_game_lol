@@ -30,11 +30,11 @@ test('Targon campaign continues after Lissandra, locks forward portals, saves di
     }
     assert.ok(s.save.level>=REGION_MIN_LEVEL[next],next);
   };
-  enter('targon_rakkor');assert.equal(s.save.currentRegion,'freljord_fortress');
+  enter('rest_targon');assert.equal(s.save.currentRegion,'freljord_fortress');
   for(const e of s.enemies.filter((e:any)=>!e.dead&&!e.isBoss))handleEnemyDeath(s,e);
   handleEnemyDeath(s,azir);assert.equal(s.save.questIndex,41);assert.equal(s.gameState,'PLAYING');
-  assert.ok(s.save.unlockedRegions.includes('targon_rakkor'));
-  farmTo('targon_rakkor');enter('targon_rakkor');assert.equal(s.save.currentRegion,'targon_rakkor');
+  assert.ok(s.save.unlockedRegions.includes('rest_targon'));
+  farmTo('targon_rakkor');enter('rest_targon');const guide=REGIONS.rest_targon.npcs.find(n=>n.id==='rest_guide')!;s.player.x=guide.x-s.player.w/2;s.player.y=guide.y-s.player.h;engine.triggerSkillFromUi('INTERACT');enter('targon_rakkor');assert.equal(s.save.currentRegion,'targon_rakkor');
   for(const [region,next,kind] of [['targon_rakkor','targon_solari','targon_bolor'],['targon_solari','targon_lunari','targon_solar_guard']] as const){
    const portal=REGIONS[region].portals.find(p=>p.targetRegion===next)!;
    assert.ok(getPortalLockReason(s,portal));assert.equal(engine.travelToRegion(next),false);

@@ -1,3 +1,4 @@
+import {isRestHub} from '../campaign/restHubs';
 import type {PlayerSaveData,RegionId} from '../types';
 import {QUESTS,REGION_ORDER,REGION_MIN_LEVEL,ENEMY_TEMPLATES} from '../worldData';
 import {autoQuestRegion} from './questJournal';
@@ -66,7 +67,7 @@ export function migrateWorldRoute(save:PlayerSaveData,parsed:Partial<PlayerSaveD
   for(const id of OLD_REGIONS.slice(0,far+1))proven.add(id);
  }
  if(OLD_REGIONS.includes(save.currentRegion))proven.add(save.currentRegion);
- save.visitedRegions=REGION_ORDER.filter(id=>proven.has(id));
+ save.visitedRegions=REGION_ORDER.filter(id=>proven.has(id)&&(!isRestHub(id)||id===save.currentRegion));
  normalizeLegacyProgress(save);refreshLegacyUnlocks(save);
  // If old geography moves the current map beyond the player's level, keep
  // their exploration records but resume in an actually accessible safe hub.

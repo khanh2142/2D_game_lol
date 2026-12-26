@@ -1,3 +1,4 @@
+import {restHubForRegion} from '../campaign/restHubs';
 import type {Platform, RegionId} from '../types';
 import {getCachedImage} from './imageCache';
 
@@ -17,6 +18,7 @@ const IXTAL_MOSS_ATLAS=ATLAS_ROOT+'ixtal-moss.webp';
 
 /** Region families share authored materials, but keep their own background and geometry. */
 export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):string|undefined{
+  id=restHubForRegion(id)?.next??id;
   if(id.startsWith('zaun_'))return ZAUN_PAINTED_ATLAS;
   if(id.startsWith('piltover_'))return style==='wood'?PILTOVER_WOOD_ATLAS:PILTOVER_PAINTED_ATLAS;
   if(id.startsWith('bilgewater_'))return style==='wood'||style==='bridge'?BILGEWATER_WOOD_ATLAS:BILGEWATER_STONE_ATLAS;

@@ -13,11 +13,15 @@ test('newly unlocked map cannot teleport until the player uses its actual forwar
  try{
   e.startNewGame();const s=e.state;s.save.questIndex=27;s.save.level=180;s.save.expToNext=1e9;s.save.bossesDefeated=['boss_targon_guardian'];
   e.loadRegion('ixtal_ixaocan');const boss=s.enemies.find((x:any)=>x.kind==='boss_ixtal_axiarch');handleEnemyDeath(s,boss);
-  assert.ok(s.save.unlockedRegions.includes('void_icathia'));
+  assert.ok(s.save.unlockedRegions.includes('rest_void'));assert.ok(!s.save.unlockedRegions.includes('void_icathia'));
   assert.ok(!buildHudSnapshot(s).visitedRegions?.includes('void_icathia'));
   assert.equal(e.travelToRegion('void_icathia'),false);assert.equal(s.save.currentRegion,'ixtal_ixaocan');
-  const p=REGIONS.ixtal_ixaocan.portals.find(p=>p.targetRegion==='void_icathia')!;
+  const p=REGIONS.ixtal_ixaocan.portals.find(p=>p.targetRegion==='rest_void')!;
   Object.assign(s.player,{x:p.x-s.player.w/2,y:p.y-s.player.h});e.triggerSkillFromUi('INTERACT');
+  assert.equal(s.save.currentRegion,'rest_void');assert.ok(s.save.visitedRegions.includes('rest_void'));
+  const guide=REGIONS.rest_void.npcs.find(n=>n.id==='rest_guide')!;Object.assign(s.player,{x:guide.x-s.player.w/2,y:guide.y-s.player.h});e.triggerSkillFromUi('INTERACT');
+  assert.ok(s.save.unlockedRegions.includes('void_icathia'));assert.equal(e.travelToRegion('void_icathia'),false);
+  const next=REGIONS.rest_void.portals.find(p=>p.targetRegion==='void_icathia')!;Object.assign(s.player,{x:next.x-s.player.w/2,y:next.y-s.player.h});e.triggerSkillFromUi('INTERACT');
   assert.equal(s.save.currentRegion,'void_icathia');assert.ok(s.save.visitedRegions.includes('void_icathia'));
   e.loadRegion('ixtal_ixaocan');assert.equal(e.travelToRegion('void_icathia'),true);
  }finally{e.destroy();soundFX.setMuted(m);Object.assign(globalThis,{window:w,Image:img});}
