@@ -17,7 +17,7 @@
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Sát thương chí mạng"> | Hệ số chí mạng | 130% | — | Đòn hợp lệ gây 1,3 lần sát thương gốc. |
 | <img src="public/assets/stat-icons/lifesteal.png" width="28" alt="Hút máu toàn phần"> | Hút máu toàn phần | 0% | — | Tăng từ trang bị; quy tắc ở mục 3. |
 | <img src="public/assets/stat-icons/level.svg" width="28" alt="Cấp độ"> | EXP cần lên cấp đầu | 90 | Theo công thức | Cấp 1–10 giữ đường cong gốc (100, ngưỡng sau = làm tròn(ngưỡng gốc trước × 1,38 + 40)); từ cấp 11 ngưỡng gốc = 3.624 × (cấp/10)². Yasuo ban đầu dùng 90%, sau lần dùng thẻ đầu tiên luôn dùng 100% kể cả đổi lại Yasuo, làm tròn một lần. |
-| EXP quái thường | Nhân EXP gốc theo vùng, sau đó giảm thêm | — | Tân thủ và phòng tuyến một lần giữ nguyên; Rừng/Đền/Thác Ionia ×0,50, Noxus ×0,35. Từ Piltover, quái thường nhận 10–16% ngưỡng EXP cấp cổng cố định (không scale theo player). Boss và quest trả thưởng một lần theo ngưỡng riêng; xem campaign.md. |
+| EXP quái thường | Nhân EXP gốc theo vùng, sau đó giảm thêm | — | Đèo/Cầu/Làng tân thủ giữ thưởng cũ; sau đó quái thường giảm **20%** từ giá trị cũ, boss/champion giảm 5%. Từ Piltover, quái thường nhận **8–12,8%** ngưỡng EXP cấp cổng cố định (không scale theo player). Quest thường giảm 10%, quest boss giảm 5%; xem campaign.md. |
 
 Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nhân vật, nội tại, hiệu ứng trong trận hoặc trang bị. Giá trị tăng theo cấp tính từ cấp 1: `giá trị cấp 1 + (cấp − 1) × tăng trưởng`.
 
@@ -63,6 +63,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Hồi chiêu bình | 1 giây. Dùng tiếp hợp lệ nối thời gian hồi, không hồi tức thời. |
 | Số lượng bình | Campaign không giới hạn; Dev tối đa 99 bình HP và 99 bình MP nếu dùng Mana. Mua bằng vàng, mỗi lần dùng trừ một bình. |
 | Nâng cấp hồi phục | Từng nhánh HP và MP độc lập; mỗi bậc +1 điểm %, tối đa 12 bậc. Giá từng bậc 1.000&#8288;–&#8288;12.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">; tổng 78.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> mỗi nhánh. |
+| Vàng quái và quest | Sau mở đầu: Ionia −20%, Noxus −35%, từ Piltover −60% so với giá gốc và cap quái thường 150, boss 650, quest thường 600, quest boss 900 vàng. Đồng rơi chia nguyên chính xác, không phát sinh vàng do làm tròn; Lưỡi Hái vẫn thưởng riêng. |
 | Vàng bắt đầu | 120&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> trong save mới. |
 | Giá bình theo bậc | HP: 35 + 10 × bậc HP; MP: 40 + 10 × bậc MP. Bậc gốc 0, tối đa 12; giá mua tối đa HP 155&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">, MP 160&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. |
 | Mua vật phẩm | Đủ vàng, cấp yêu cầu và đứng cạnh cửa hàng hợp lệ; điều kiện cụ thể theo danh mục. |
@@ -104,7 +105,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 
 | Cơ chế | Quy tắc |
 | :--- | :--- |
-| EXP | Tích EXP để tăng cấp; ngưỡng bậc hai sau Lv10 theo mục 1; EXP thưởng quái và quest chính tăng theo vùng để đạt cổng bằng lượt dọn map. Quest phụ giữ thưởng cố định. Save cũ giữ level, EXP và đồ, không bù level tự động; mở các map đủ cấp và giữ ID nhiệm vụ, boss đã hạ. |
+| EXP | Tích EXP để tăng cấp; ngưỡng bậc hai sau Lv10 theo mục 1; EXP thưởng quái và quest chính theo vùng, giảm như mục 1; có thể cần farm thêm để đạt cổng. Quest phụ giữ thưởng cố định. Save cũ giữ level, EXP và đồ, không bù level tự động; mở các map đủ cấp và giữ ID nhiệm vụ, boss đã hạ. |
 | Cấp quái | Quái thường cố định theo từng map, map chiến đấu trong cùng vùng +4 cấp, sang vùng đất khác +12 (mốc tân thủ ngoại lệ), không scale theo cấp player; boss có cấp gốc và tăng 1 cấp mỗi 2 cấp player vượt cấp gốc, tối đa +4, chốt khi spawn. |
 | Áp lực quái thường | Đèo hướng dẫn giữ nguyên. Cầu Gió đến Noxus giữ nguyên; từ Piltover tăng dần HP và hệ số công theo cấp vùng, tới Targon hệ số HP khoảng 1,35 và AD/AP 3,70–3,82. Đòn đánh/quả đạn gây sát thương đáng kể ngay cả có trang bị phòng thủ; cộng cố định 48 HP/cấp mở rộng (tinh anh 45 HP) và 5 AD/AP/cấp trước hệ số vùng. Không tăng giáp/kháng phép hoặc tốc đánh quái. |
 | Biến đổi champion | Sau thắng Atakhan nhận tối đa 1 thẻ duy nhất, đổi vĩnh viễn sang champion khác đang chơi được. Không mua, bán, thả, không hoàn lại thẻ; giữ tiến độ sau hồi sinh, đổi map và tải save. |

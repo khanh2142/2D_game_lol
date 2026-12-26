@@ -120,57 +120,57 @@
 | Hẻm Trăng Lunari | 245 | 253 / 255 | — |
 | Đỉnh Targon | 249 | 257 / 259 | 261 → 265 |
 
-Cấp quái cố định; chênh giữa hai vùng liên tiếp 12 cấp (ngoại trừ mở đầu), trong vùng 4 cấp. Boss cộng tối đa 4 cấp theo cấp người chơi. Từ Piltover, quái farm nhận 10–16% ngưỡng EXP của cấp cổng (cố định, không theo level player), boss 3,6 lần ngưỡng và nhiệm vụ 2,7 lần (quest boss 8,5 lần, Piltover 10,7 lần). Các chương Ionia/Noxus giữ EXP cũ. Người chơi cũ giữ nguyên level, vàng, đồ, tướng, tiến độ và boss; chuyển ID nhiệm vụ vĩnh viễn, mở map theo level, không nâng level miễn phí. Người mới đi tuần tự theo cổng + quest + level. Teleport vẫn cần từng vào map.
+Cấp quái cố định; chênh giữa hai vùng liên tiếp 12 cấp (ngoại trừ mở đầu), trong vùng 4 cấp. Boss cộng tối đa 4 cấp theo cấp người chơi. Từ Piltover, quái farm nhận 8–12,8% ngưỡng EXP cấp cổng cố định, boss 3,42 lần và quest thường 2,43 lần (quest boss 8,075 lần; Piltover 10,165 lần). Sau đoạn mở đầu, EXP quái −20%, quest thường −10%, boss và quest boss −5%. Vàng quái/quest giảm 20% ở Ionia, 35% ở Noxus; từ Piltover giảm 60%, giới hạn quái thường 150, boss 650, quest thường 600 và quest boss 900 vàng. Người chơi cũ giữ nguyên level, vàng, đồ, tướng, tiến độ và boss; chuyển ID nhiệm vụ vĩnh viễn, mở map theo level, không nâng level miễn phí. Người mới đi tuần tự theo cổng + quest + level. Teleport vẫn cần từng vào map.
 
 ## 3. Danh sách nhiệm vụ chính (đúng thứ tự trong code)
 
 | Mã | ID | Nhiệm vụ | Mục tiêu | Vàng | EXP thực nhận | Mở khóa |
 |---|---|---|---|---:|---:|---|
 | Q01 | `q_tutorial_wasteland` | Thoát Khỏi Đèo Hoang | Leo khỏi vực và hạ 3 kẻ truy sát dọc đường leo để mở đường ra cầu Ionia. | 90 | 80 | — |
-| Q02 | `q_ionia_spirits` | Thanh Tẩy Rừng Linh Hồn | Tiêu diệt Bóng Ma Rừng đang quấy nhiễu vùng rừng cổ Ionia. | 180 | 1.120 | — |
-| Q03 | `q_ionia_boss` | Đối mặt Yone | Gặp Yone ở cuối Rừng Linh Hồn. Vượt qua trận quyết đấu để tới Đền Ba Chuông Gió, vẫn thuộc Ionia. | 320 | 2.240 | Đền Ba Chuông Gió |
-| Q04 | `q_ionia_wind_temple` | Giải Phong Ấn Đền Ba Chuông Gió | Gặp Shen ở cửa đền, đọc phù điêu rồi rung ba chuông đúng thứ tự để mở phong ấn Ionia. | 120 | 3.040 | Thác Linh Thủy |
-| Q05 | `q_ionia_spirit_falls` | Qua Thác Linh Thủy | Leo dây lên đỉnh thác hoặc men hồ vào hang. Tìm mốc đường bên kia thác. | 145 | 5.625 | Cổng Biên Ionia |
-| Q06 | `q_ionia_border_gate` | Giữ Cổng Biên Ionia | Gặp Irelia ở đầu cổng, đánh bại cả bảy tên Noxus ở ba chốt phòng tuyến để mở đường đến Pháo Đài Noxus. | 250 | 13.400 | Pháo Đài Noxus |
-| Q07 | `q_noxus_troopers` | Đột Kích Tiền Đồn Noxus | Tiến vào Pháo Đài Noxus và hạ gục 6 Lính Xung Kích Noxus. | 420 | 46.200 | — |
-| Q08 | `q_noxus_boss` | Quyết Đấu Tướng Quân Darius | Hạ gục Darius Bóng Tối tại đỉnh Pháo Đài Noxus để mở đường tới Piltover. | 680 | 71.500 | Cảng Nhật Tiến |
-| Q09 | `q_piltover_harbor` | Cửa Ngõ Thành Tiến Bộ | Theo con đường thương mại từ Noxus tới bến cảng, dẹp 4 Cảnh Binh Tuần Tra đang chắn đường. | 1.900 | 94.033 | Đại Lộ Học Viện |
-| Q10 | `q_piltover_academy` | Đại Lộ Bất Ổn | Các Robot Lắp Ráp bị quá tải; hạ 4 robot. Dùng thang nâng để lên mái học viện hoặc đi vòng bên dưới. | 2.300 | 119.864 | Xưởng Hextech |
-| Q11 | `q_piltover_power` | Khôi Phục Lưới Điện | Bật ba bộ phận của hệ thống Hextech tại các tầng khác nhau, theo bất kỳ thứ tự nào. Mỗi bộ phận chỉ tính một lần. | 2.600 | 148.827 | Tháp Hội Đồng |
-| Q12 | `q_piltover_drake` | Sấm Sét Trên Thành Phố | Đối đầu Rồng Công Nghệ trên sân thượng: né nhịp phóng điện, chú ý khi rồng xuống nửa máu. | 4.200 | 716.986 | Hầm Cống Sương Độc |
-| Q13 | `q_zaun_sump` | Bước Xuống Thành Phố Ngầm | Hạ 4 Chirean Sumpworker. Tránh luồng khí hóa kỹ: khi ống phát sáng, chuẩn bị nhảy lên cầu sắt. | 2.600 | 317.909 | Rãnh Thải Công Nghiệp |
-| Q14 | `q_zaun_industrial` | Dọc Rãnh Thải | Hạ 4 Sump Dredger; tận dụng băng chuyền và vượt qua băng chuyền ngược bằng đường bậc. | 2.900 | 364.092 | Chợ Đen Chìm |
-| Q15 | `q_zaun_vents` | Không Khí Cho Chợ Đen | Đóng đủ ba van hóa kỹ ở các cao độ khác nhau để mở lối xuống lò luyện. | 3.200 | 413.408 | Lò Luyện Hóa Kỹ |
-| Q16 | `q_zaun_drake` | Hơi Thở Hóa Kỹ | Đánh bại Rồng Hóa Kỹ. Né các loạt độc tỏa góc; dưới nửa máu rồng trở nên hung hãn. | 5.000 | 1.466.582 | Cảng Thợ Săn |
-| Q17 | `q_bilgewater_harbor` | Bến Cảng Vô Luật | Đến bến cảng và hạ 5 Jagged Butcher đang chiếm cầu tàu. Tìm đường qua các mái kho hàng. | 3.400 | 641.982 | Hẻm Rượu Rum |
-| Q18 | `q_bilgewater_alley` | Bột Súng Trong Hẻm | Hạ 4 Powder Monkey ở các ngõ và mái quán rượu. Né đạn tầm xa rồi áp sát. | 3.800 | 706.952 | Mộ Tàu Đắm |
-| Q19 | `q_bilgewater_wreck` | Mộ Tàu Đắm | Hạ 5 Jaull Hunters. Chú ý luồng nước dâng ở boong thấp; bậc cao là nơi trú an toàn. | 4.300 | 775.054 | Eo Biển Thủy Quái |
-| Q20 | `q_bilgewater_nautilus` | Món Nợ Với Biển Sâu | Đánh bại Nautilus – Khổng Lồ Biển Sâu tại eo biển. Né các đòn hải lưu rồi phản công khi hắn lấy đà. | 6.500 | 2.664.240 | Bờ Sương Đen |
-| Q21 | `q_isles_shore` | Qua Bờ Sương Đen | Tàu từ Bilgewater đưa bạn tới bờ quần đảo. Hạ 4 Mistwraith để mở lối vào rừng. | 3.600 | 1.078.774 | Rừng Linh Oán |
-| Q22 | `q_isles_forest` | Những Tiếng Gọi Trong Sương | Hạ 4 Wraithcaller trong rừng. Có thể nhảy lên rễ cây để tránh vùng sương đen làm chậm. | 4.000 | 1.162.531 | Di Tích Helia |
-| Q23 | `q_isles_helia` | Di Tích Của Phước Lành Đã Mất | Hạ 4 The Undying để mở lối xuống hầm. Khi khe linh hồn phát sáng, tránh luồng năng lượng bên dưới. | 4.400 | 1.249.422 | Hầm Vọng Hồn |
-| Q24 | `q_isles_hecarim` | Bóng Ma Chiến Tranh | Đối đầu Hecarim tại Hầm Vọng Hồn. Né những loạt linh hồn xông tới, nhất là khi hắn còn dưới nửa máu. | 6.300 | 4.216.757 | Rừng Màn Sương |
-| Q25 | `q_ixtal_mistwood` | Dấu Vết Trong Màn Sương | Sau Màn Sương Đen, tìm đường vào miền rừng Ixtal. Hạ 4 Sói Hắc Ám mở đường vào thung lũng. | 1.400 | 1.628.289 | Thung Lũng Nguyên Tố |
-| Q26 | `q_ixtal_valley` | Nhịp Đập Của Đất | Quái Đá (Krug) đang chặn các lối dọc thung lũng. Hạ 4 Quái Đá để tới di tích Axiom. | 1.700 | 1.730.832 | Tàn Tích Axiom |
-| Q27 | `q_ixtal_axiom` | Mạch Axiom | Kích hoạt đúng thứ tự Đất → Nước → Gió. Nếu sai, mạch tắt và phải làm lại từ Đất. Ba trụ nằm ở các độ cao khác nhau. | 2.000 | 1.836.510 | Ixaocan |
-| Q28 | `q_ixtal_axiarch` | Trái Tim Thành Ixaocan | Mạch nguyên tố dẫn đến quảng trường của Ixaocan, nơi Nữ Hoàng Nguyên Tố Qiyana thách đấu người lạ. Né những loạt phép nguyên tố và thắng cuộc thử thách. | 3.300 | 6.124.140 | Tàn Tích Icathia |
-| Q29 | `q_void_icathia` | Di Tích Bị Nuốt Chửng | Dẹp 4 Voidling tại tàn tích Icathia để mở lối xuống địa tầng Hư Không. | 4.800 | 2.290.523 | Mê Cung Giáp Xác |
-| Q30 | `q_void_chitin` | Bầy Con Xer’Sai | Hạ 4 Xer’Sai Hatchling; giữ khoảng cách với Dunebreaker khi chúng lao đến. | 5.100 | 2.411.856 | Vực Nứt Tím |
-| Q31 | `q_void_abyss` | Qua Khe Nứt | Hạ 4 Void Blaster. Khe nứt phát sáng trước mỗi xung năng lượng, hãy tránh vùng sáng hoặc nhảy lên bậc cao. | 5.600 | 2.536.318 | Biển Oải Hương |
-| Q32 | `q_void_belveth` | Nữ Chúa Biển Oải Hương | Đánh bại Bel’Veth để ngăn Hư Không bành trướng; né 3 tia năng lượng xòe quạt; dưới nửa máu nữ chúa phóng 7 tia mỗi lượt. | 7.800 | 8.386.389 | Phế Tích Shurima |
-| Q33 | `q_shurima_final` | Chinh Phục Đĩa Mặt Trời | Từ Icathia băng qua sa mạc, đánh bại Hoàng Đế Cát Azir Huyễn Ảnh để tới Demacia. | 1.200 | 9.650.586 | Đồng Bằng Demacia |
-| Q34 | `q_demacia_fields` | Tiền Đồn Ánh Sáng | Vượt đồng bằng và đánh bại 4 Vệ Binh Tiên Phong. Dùng các bờ ruộng và bậc đá để né đòn. | 4.900 | 3.495.228 | Rừng Petricite |
-| Q35 | `q_demacia_petricite` | Bí Mật Rừng Trắng | Hạ 4 Thợ Săn Pháp Sư đang canh giữ rừng Petricite và tàn tích Mageseeker. | 5.400 | 3.644.741 | Thành Bạc |
-| Q36 | `q_demacia_silver` | Thử Thách Kiếm Gia | Hạ 4 Kiếm Sĩ Nhà Laurent trong Thành Bạc để giành quyền tiến vào đại thành. | 5.900 | 3.797.383 | Đại Thành Demacia |
-| Q37 | `q_demacia_galio` | Vệ Thần Thức Tỉnh | Đá Petricite bừng sáng; Galio thức tỉnh. Vượt thử thách của Vệ Thần ở quảng trường để tiếp tục hành trình. | 7.400 | 12.445.122 | Đồng Tuyết Avarosan |
-| Q38 | `q_freljord_tundra` | Băng Qua Đồng Tuyết | Đẩy lùi 5 Rimefang Wolf, mở đường đến đèo gió. Canh thời gian cú vồ của chúng. | 6.400 | 4.439.267 | Đèo Gió Băng |
-| Q39 | `q_freljord_pass` | Lối Qua Bão Tuyết | Vượt thử thách của 4 Icevale Archer; khi gió thốc trên đèo, hãy leo lên đường bậc tránh luồng gió. | 6.700 | 4.607.564 | Hẻm Băng Trụ |
-| Q40 | `q_freljord_ice` | Băng Vệ Thức Giấc | Hạ 4 Frostguard Thrall trong hẻm băng. Né các khe nứt phát sáng trước khi băng phun lên. | 7.100 | 4.778.995 | Pháo Đài Frostguard |
-| Q41 | `q_freljord_lissandra` | Điện Băng Đen | Đối đầu Lissandra. Giữ khoảng cách với những loạt băng sắc, chuẩn bị khi mụ phù thủy xuống dưới nửa máu. | 9.000 | 15.594.525 | Chân Núi Rakkor |
-| Q42 | `q_targon_rakkor_path` | Con Đường Hành Hương | Rời Freljord, lên hành trình tới Targon. Hạ 4 Dê Núi Targon để mở lối qua núi Rakkor. | 850 | 5.496.026 | Thánh Điện Solari |
-| Q43 | `q_targon_solari_trial` | Thử Thách Nhật Luân | Vượt qua 4 Lính Solari đang chặn đường. Tìm dấu vết dẫn tới hẻm Lunari. | 1.000 | 5.683.109 | Hẻm Trăng Lunari |
-| Q44 | `q_targon_moon_seals` | Ba Ấn Lunari | Tìm và đánh thức 3 ấn ánh trăng ở các độ cao khác nhau. Thứ tự tùy ý, mỗi ấn chỉ tính một lần. | 1.200 | 5.873.326 | Đỉnh Targon |
-| Q45 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Vượt qua thử thách của Aurelion Sol ở đỉnh Targon: né các đợt sao và hạ Ác Long trong lần chạm trán. Hoàn tất hành trình Runeterra. | 1.800 | 19.098.786 | — |
+| Q02 | `q_ionia_spirits` | Thanh Tẩy Rừng Linh Hồn | Tiêu diệt Bóng Ma Rừng đang quấy nhiễu vùng rừng cổ Ionia. | 144 | 1.008 | — |
+| Q03 | `q_ionia_boss` | Đối mặt Yone | Gặp Yone ở cuối Rừng Linh Hồn. Vượt qua trận quyết đấu để tới Đền Ba Chuông Gió, vẫn thuộc Ionia. | 256 | 2.128 | Đền Ba Chuông Gió |
+| Q04 | `q_ionia_wind_temple` | Giải Phong Ấn Đền Ba Chuông Gió | Gặp Shen ở cửa đền, đọc phù điêu rồi rung ba chuông đúng thứ tự để mở phong ấn Ionia. | 96 | 2.736 | Thác Linh Thủy |
+| Q05 | `q_ionia_spirit_falls` | Qua Thác Linh Thủy | Leo dây lên đỉnh thác hoặc men hồ vào hang. Tìm mốc đường bên kia thác. | 116 | 5.063 | Cổng Biên Ionia |
+| Q06 | `q_ionia_border_gate` | Giữ Cổng Biên Ionia | Gặp Irelia ở đầu cổng, đánh bại cả bảy tên Noxus ở ba chốt phòng tuyến để mở đường đến Pháo Đài Noxus. | 200 | 12.060 | Pháo Đài Noxus |
+| Q07 | `q_noxus_troopers` | Đột Kích Tiền Đồn Noxus | Tiến vào Pháo Đài Noxus và hạ gục 6 Lính Xung Kích Noxus. | 273 | 41.580 | — |
+| Q08 | `q_noxus_boss` | Quyết Đấu Tướng Quân Darius | Hạ gục Darius Bóng Tối tại đỉnh Pháo Đài Noxus để mở đường tới Piltover. | 442 | 67.925 | Cảng Nhật Tiến |
+| Q09 | `q_piltover_harbor` | Cửa Ngõ Thành Tiến Bộ | Theo con đường thương mại từ Noxus tới bến cảng, dẹp 4 Cảnh Binh Tuần Tra đang chắn đường. | 600 | 84.630 | Đại Lộ Học Viện |
+| Q10 | `q_piltover_academy` | Đại Lộ Bất Ổn | Các Robot Lắp Ráp bị quá tải; hạ 4 robot. Dùng thang nâng để lên mái học viện hoặc đi vòng bên dưới. | 600 | 107.877 | Xưởng Hextech |
+| Q11 | `q_piltover_power` | Khôi Phục Lưới Điện | Bật ba bộ phận của hệ thống Hextech tại các tầng khác nhau, theo bất kỳ thứ tự nào. Mỗi bộ phận chỉ tính một lần. | 600 | 133.944 | Tháp Hội Đồng |
+| Q12 | `q_piltover_drake` | Sấm Sét Trên Thành Phố | Đối đầu Rồng Công Nghệ trên sân thượng: né nhịp phóng điện, chú ý khi rồng xuống nửa máu. | 900 | 681.136 | Hầm Cống Sương Độc |
+| Q13 | `q_zaun_sump` | Bước Xuống Thành Phố Ngầm | Hạ 4 Chirean Sumpworker. Tránh luồng khí hóa kỹ: khi ống phát sáng, chuẩn bị nhảy lên cầu sắt. | 600 | 286.118 | Rãnh Thải Công Nghiệp |
+| Q14 | `q_zaun_industrial` | Dọc Rãnh Thải | Hạ 4 Sump Dredger; tận dụng băng chuyền và vượt qua băng chuyền ngược bằng đường bậc. | 600 | 327.683 | Chợ Đen Chìm |
+| Q15 | `q_zaun_vents` | Không Khí Cho Chợ Đen | Đóng đủ ba van hóa kỹ ở các cao độ khác nhau để mở lối xuống lò luyện. | 600 | 372.067 | Lò Luyện Hóa Kỹ |
+| Q16 | `q_zaun_drake` | Hơi Thở Hóa Kỹ | Đánh bại Rồng Hóa Kỹ. Né các loạt độc tỏa góc; dưới nửa máu rồng trở nên hung hãn. | 900 | 1.393.252 | Cảng Thợ Săn |
+| Q17 | `q_bilgewater_harbor` | Bến Cảng Vô Luật | Đến bến cảng và hạ 5 Jagged Butcher đang chiếm cầu tàu. Tìm đường qua các mái kho hàng. | 600 | 577.784 | Hẻm Rượu Rum |
+| Q18 | `q_bilgewater_alley` | Bột Súng Trong Hẻm | Hạ 4 Powder Monkey ở các ngõ và mái quán rượu. Né đạn tầm xa rồi áp sát. | 600 | 636.257 | Mộ Tàu Đắm |
+| Q19 | `q_bilgewater_wreck` | Mộ Tàu Đắm | Hạ 5 Jaull Hunters. Chú ý luồng nước dâng ở boong thấp; bậc cao là nơi trú an toàn. | 600 | 697.549 | Eo Biển Thủy Quái |
+| Q20 | `q_bilgewater_nautilus` | Món Nợ Với Biển Sâu | Đánh bại Nautilus – Khổng Lồ Biển Sâu tại eo biển. Né các đòn hải lưu rồi phản công khi hắn lấy đà. | 900 | 2.531.028 | Bờ Sương Đen |
+| Q21 | `q_isles_shore` | Qua Bờ Sương Đen | Tàu từ Bilgewater đưa bạn tới bờ quần đảo. Hạ 4 Mistwraith để mở lối vào rừng. | 600 | 970.897 | Rừng Linh Oán |
+| Q22 | `q_isles_forest` | Những Tiếng Gọi Trong Sương | Hạ 4 Wraithcaller trong rừng. Có thể nhảy lên rễ cây để tránh vùng sương đen làm chậm. | 600 | 1.046.278 | Di Tích Helia |
+| Q23 | `q_isles_helia` | Di Tích Của Phước Lành Đã Mất | Hạ 4 The Undying để mở lối xuống hầm. Khi khe linh hồn phát sáng, tránh luồng năng lượng bên dưới. | 600 | 1.124.480 | Hầm Vọng Hồn |
+| Q24 | `q_isles_hecarim` | Bóng Ma Chiến Tranh | Đối đầu Hecarim tại Hầm Vọng Hồn. Né những loạt linh hồn xông tới, nhất là khi hắn còn dưới nửa máu. | 900 | 4.005.919 | Rừng Màn Sương |
+| Q25 | `q_ixtal_mistwood` | Dấu Vết Trong Màn Sương | Sau Màn Sương Đen, tìm đường vào miền rừng Ixtal. Hạ 4 Sói Hắc Ám mở đường vào thung lũng. | 560 | 1.465.460 | Thung Lũng Nguyên Tố |
+| Q26 | `q_ixtal_valley` | Nhịp Đập Của Đất | Quái Đá (Krug) đang chặn các lối dọc thung lũng. Hạ 4 Quái Đá để tới di tích Axiom. | 600 | 1.557.749 | Tàn Tích Axiom |
+| Q27 | `q_ixtal_axiom` | Mạch Axiom | Kích hoạt đúng thứ tự Đất → Nước → Gió. Nếu sai, mạch tắt và phải làm lại từ Đất. Ba trụ nằm ở các độ cao khác nhau. | 600 | 1.652.859 | Ixaocan |
+| Q28 | `q_ixtal_axiarch` | Trái Tim Thành Ixaocan | Mạch nguyên tố dẫn đến quảng trường của Ixaocan, nơi Nữ Hoàng Nguyên Tố Qiyana thách đấu người lạ. Né những loạt phép nguyên tố và thắng cuộc thử thách. | 900 | 5.817.933 | Tàn Tích Icathia |
+| Q29 | `q_void_icathia` | Di Tích Bị Nuốt Chửng | Dẹp 4 Voidling tại tàn tích Icathia để mở lối xuống địa tầng Hư Không. | 600 | 2.061.471 | Mê Cung Giáp Xác |
+| Q30 | `q_void_chitin` | Bầy Con Xer’Sai | Hạ 4 Xer’Sai Hatchling; giữ khoảng cách với Dunebreaker khi chúng lao đến. | 600 | 2.170.670 | Vực Nứt Tím |
+| Q31 | `q_void_abyss` | Qua Khe Nứt | Hạ 4 Void Blaster. Khe nứt phát sáng trước mỗi xung năng lượng, hãy tránh vùng sáng hoặc nhảy lên bậc cao. | 600 | 2.282.686 | Biển Oải Hương |
+| Q32 | `q_void_belveth` | Nữ Chúa Biển Oải Hương | Đánh bại Bel’Veth để ngăn Hư Không bành trướng; né 3 tia năng lượng xòe quạt; dưới nửa máu nữ chúa phóng 7 tia mỗi lượt. | 900 | 7.967.070 | Phế Tích Shurima |
+| Q33 | `q_shurima_final` | Chinh Phục Đĩa Mặt Trời | Từ Icathia băng qua sa mạc, đánh bại Hoàng Đế Cát Azir Huyễn Ảnh để tới Demacia. | 480 | 9.168.056 | Đồng Bằng Demacia |
+| Q34 | `q_demacia_fields` | Tiền Đồn Ánh Sáng | Vượt đồng bằng và đánh bại 4 Vệ Binh Tiên Phong. Dùng các bờ ruộng và bậc đá để né đòn. | 600 | 3.145.705 | Rừng Petricite |
+| Q35 | `q_demacia_petricite` | Bí Mật Rừng Trắng | Hạ 4 Thợ Săn Pháp Sư đang canh giữ rừng Petricite và tàn tích Mageseeker. | 600 | 3.280.267 | Thành Bạc |
+| Q36 | `q_demacia_silver` | Thử Thách Kiếm Gia | Hạ 4 Kiếm Sĩ Nhà Laurent trong Thành Bạc để giành quyền tiến vào đại thành. | 600 | 3.417.644 | Đại Thành Demacia |
+| Q37 | `q_demacia_galio` | Vệ Thần Thức Tỉnh | Đá Petricite bừng sáng; Galio thức tỉnh. Vượt thử thách của Vệ Thần ở quảng trường để tiếp tục hành trình. | 900 | 11.822.866 | Đồng Tuyết Avarosan |
+| Q38 | `q_freljord_tundra` | Băng Qua Đồng Tuyết | Đẩy lùi 5 Rimefang Wolf, mở đường đến đèo gió. Canh thời gian cú vồ của chúng. | 600 | 3.995.340 | Đèo Gió Băng |
+| Q39 | `q_freljord_pass` | Lối Qua Bão Tuyết | Vượt thử thách của 4 Icevale Archer; khi gió thốc trên đèo, hãy leo lên đường bậc tránh luồng gió. | 600 | 4.146.807 | Hẻm Băng Trụ |
+| Q40 | `q_freljord_ice` | Băng Vệ Thức Giấc | Hạ 4 Frostguard Thrall trong hẻm băng. Né các khe nứt phát sáng trước khi băng phun lên. | 600 | 4.301.095 | Pháo Đài Frostguard |
+| Q41 | `q_freljord_lissandra` | Điện Băng Đen | Đối đầu Lissandra. Giữ khoảng cách với những loạt băng sắc, chuẩn bị khi mụ phù thủy xuống dưới nửa máu. | 900 | 14.814.799 | Chân Núi Rakkor |
+| Q42 | `q_targon_rakkor_path` | Con Đường Hành Hương | Rời Freljord, lên hành trình tới Targon. Hạ 4 Dê Núi Targon để mở lối qua núi Rakkor. | 340 | 4.946.423 | Thánh Điện Solari |
+| Q43 | `q_targon_solari_trial` | Thử Thách Nhật Luân | Vượt qua 4 Lính Solari đang chặn đường. Tìm dấu vết dẫn tới hẻm Lunari. | 400 | 5.114.798 | Hẻm Trăng Lunari |
+| Q44 | `q_targon_moon_seals` | Ba Ấn Lunari | Tìm và đánh thức 3 ấn ánh trăng ở các độ cao khác nhau. Thứ tự tùy ý, mỗi ấn chỉ tính một lần. | 480 | 5.285.994 | Đỉnh Targon |
+| Q45 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Vượt qua thử thách của Aurelion Sol ở đỉnh Targon: né các đợt sao và hạ Ác Long trong lần chạm trán. Hoàn tất hành trình Runeterra. | 720 | 18.143.847 | — |
 
 ## 4. Mốc bắt buộc ngoài danh sách QUESTS
 
@@ -220,8 +220,8 @@ Các mốc này điều khiển luồng Campaign, dù chưa có thẻ quest riê
 | Mở khóa vùng | Cổng đi tới vùng sau có điều kiện cấp và tiến độ nhiệm vụ tương ứng. Không ép cấp khi quay về vùng trước. |
 | Chống đi tắt | Từ đèo/cầu phải đi theo cổng. Bản đồ thế giới chỉ đi tới vùng đã mở, vẫn kiểm tra các khóa cốt truyện đền/thác/cổng biên/nhận Poro. |
 | Khi đang giao chiến | Không rời map hoặc mở tương tác NPC/shop khi đang bị khóa bởi trận boss/bot; Yone xuất hồn cũng bị chặn đổi vùng. |
-| EXP quái | Đến Noxus giữ hệ thống cũ; từ Piltover EXP thường 10–16% ngưỡng cấp cổng cố định, boss/quest trả thưởng cao một lần theo bảng. |
-| EXP boss riêng (không gồm quest) | Yone 250×8 = **2.000 EXP**; Darius 460×32 = **14.720 EXP**; Azir 900×64 = **57.600 EXP**; Atakhan cầu dùng thưởng sự kiện riêng. Vàng boss thường rơi dưới dạng đồng vàng cần nhặt. |
+| EXP quái | Sau mở đầu EXP quái thường −20%; từ Piltover nhận 8–12,8% ngưỡng cấp cổng cố định. Boss/quest nhận thưởng một lần theo bảng đã giảm. |
+| EXP boss riêng (không gồm quest) | Yone 250×8×0,95 = **1.900 EXP**; Darius 460×110×0,95 = **48.070 EXP**; Azir từ Shurima nhận 3,42 lần ngưỡng cấp cổng; Atakhan cầu dùng thưởng sự kiện riêng. Vàng boss thường rơi dưới dạng đồng vàng cần nhặt. |
 | Hồi sinh quái | Quái thường có thời gian hồi sinh; riêng đợt quái cầu trước Atakhan và 7 vị trí lính cổng biên lưu tiến độ, không tính lại cùng vị trí. |
 | Chết / rơi vực | Đèo và cầu là map có nguy cơ rơi chết. Chơi lại đoạn đèo không reset cấp/EXP và không phát lại thưởng Q01. Nếu thua Atakhan, thử lại tại cầu. Các vùng bình thường hồi sinh tại làng nếu đã mở. |
 | Vàng khi chết | Rơi túi vàng theo cấp (20% ở cấp thấp, tối đa 30%); chỉ giữ túi mới nhất, có thể quay lại nhặt một lần. |

@@ -2,7 +2,7 @@ import {RACE_QUEST,FIRST_FINISH_GOLD,FIRST_FINISH_EXP} from './kennenRaceData';
 import {SHADOW_QUEST_ID,cleanShadowClues} from './shadowQuestData';
 import { canonicalStarterQuestId, cleanStarterQuestIds, STARTER_QUESTS, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestInstruction } from './starterQuests';
 import type { HudSnapshot, PlayerSaveData, RegionId } from '../types';
-import { QUESTS, getCampaignQuestExperience } from '../worldData';
+import { QUESTS, getCampaignQuestExperience,getCampaignQuestGold } from '../worldData';
 
 export const POTION_QUEST_ID = 'q_karma_first_potions';
 export const TRACE_QUEST_ID = 'q_atakhan_trace';
@@ -97,7 +97,7 @@ export function buildQuestJournal(hud: JournalState): { pending: QuestJournalEnt
   const history = getQuestCompletionOrder(hud);
   const accepted=new Set(getQuestAcceptedIds(hud));
   const entries: QuestJournalEntry[] = QUESTS.map((q, idx) => ({
-    ...q, rewardExp:getCampaignQuestExperience(q,q.targetRegion??autoQuestRegion[q.id]), title: `${idx + 1}. ${q.title}`, routeOrder: idx * 10,
+    ...q, rewardGold:getCampaignQuestGold(q,q.targetRegion??autoQuestRegion[q.id]), rewardExp:getCampaignQuestExperience(q,q.targetRegion??autoQuestRegion[q.id]), title: `${idx + 1}. ${q.title}`, routeOrder: idx * 10,
     status: (hud.legacyRouteAccess?hud.legacyMainQuestDone?.includes(q.id):idx<hud.questIndex) ? 'done' : idx === hud.questIndex ? 'active' : 'locked',
     progress: idx === hud.questIndex ? `${Math.min(hud.questKills, q.targetCount)}/${q.targetCount}` : undefined,
   })).filter(q=>q.status==='done'||accepted.has(q.id)) as QuestJournalEntry[];

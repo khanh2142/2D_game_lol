@@ -1148,34 +1148,54 @@ export const REGION_EXP_MULTIPLIER: Partial<Record<RegionId, number>> = {
   targon_rakkor:1730,targon_solari:1760,targon_lunari:1790,targon_summit:1820,
 };
 
-/** Ordinary monster farming is deliberately slower than first-clear progression.
- * Boss/champion and mission payouts retain their prior area multiplier.
- * The tutorial keeps its small fixed rewards. */
+/** Opening quests remain accessible; later farming is slower and does not scale with player level. */
 export function campaignMonsterExpScale(region:RegionId):number {
   if(region==='ionia_forest'||region==='ionia_wind_temple'||region==='ionia_spirit_falls')return .5;
   if(region==='noxus_bastion'||region.startsWith('piltover_'))return .35;
   if(REGION_ORDER.indexOf(region as typeof REGION_ORDER[number])>=REGION_ORDER.indexOf('zaun_sump'))return .2;
   return 1;
 }
-// Later route rewards are based on the authored gate, never the player's level.
-// A farm kill pays about 10–16% of a level at its intended gate. Quest/boss
-// first-clear rewards fund the wider inter-region jumps without repeatable XP spikes.
 const usesNewRewardCurve=(region:RegionId)=>REGION_ORDER.indexOf(region as typeof REGION_ORDER[number])>=REGION_ORDER.indexOf('piltover_harbor');
+const openingReward=(region:RegionId)=>region==='wasteland_prologue'||region==='ionia_bridge'||region==='ionia_village';
+export const CAMPAIGN_FARM_EXP_FACTOR=.8;
+export const CAMPAIGN_QUEST_EXP_FACTOR=.9;
+export const CAMPAIGN_BOSS_EXP_FACTOR=.95;
 export function getCampaignEnemyExperience(region:RegionId,kind:EnemyKind,baseExp=ENEMY_TEMPLATES[kind].expReward):number{
  const enemy=ENEMY_TEMPLATES[kind];
+ if(baseExp<=0||enemy.isDummy)return 0;
+ const boss=enemy.isBoss||!!enemy.botChampion;
+ const scale=openingReward(region)?1:boss?CAMPAIGN_BOSS_EXP_FACTOR:CAMPAIGN_FARM_EXP_FACTOR;
  if(usesNewRewardCurve(region)){
   const xp=getExpToNext(REGION_MIN_LEVEL[region],true);
-  if(enemy.isBoss||enemy.botChampion)return Math.round(xp*3.6);
+  if(boss)return Math.round(xp*3.6*scale);
   const normal=REGIONS[region].spawns.map(s=>ENEMY_TEMPLATES[s.kind]).filter(e=>!e.isBoss&&!e.botChampion&&!e.isDummy);
   const reference=normal.length?normal.reduce((sum,e)=>sum+e.expReward,0)/normal.length:baseExp;
-  return Math.max(0,Math.round(xp*Math.max(.10,Math.min(.16,.13*baseExp/Math.max(1,reference)))));
+  return Math.max(0,Math.round(xp*Math.max(.10,Math.min(.16,.13*baseExp/Math.max(1,reference)))*scale));
  }
- return Math.max(0,Math.round(baseExp*(REGION_EXP_MULTIPLIER[region]??1)*(enemy.isBoss||enemy.botChampion?1:campaignMonsterExpScale(region))));
+ return Math.max(0,Math.round(baseExp*(REGION_EXP_MULTIPLIER[region]??1)*(boss?1:campaignMonsterExpScale(region))*scale));
 }
 export function getCampaignQuestExperience(q:QuestDef,region:RegionId):number {
- if(!usesNewRewardCurve(region))return q.rewardExp*(REGION_EXP_MULTIPLIER[region]??1);
- const xp=getExpToNext(REGION_MIN_LEVEL[region],true),boss=!!q.targetEnemyKind&&ENEMY_TEMPLATES[q.targetEnemyKind].isBoss;
- return Math.round(xp*(boss?(region==='piltover_council'?10.7:8.5):2.7));
+ const boss=!!q.targetEnemyKind&&ENEMY_TEMPLATES[q.targetEnemyKind].isBoss;
+ const scale=openingReward(region)?1:boss?CAMPAIGN_BOSS_EXP_FACTOR:CAMPAIGN_QUEST_EXP_FACTOR;
+ if(!usesNewRewardCurve(region))return Math.round(q.rewardExp*(REGION_EXP_MULTIPLIER[region]??1)*scale);
+ const xp=getExpToNext(REGION_MIN_LEVEL[region],true);
+ return Math.round(xp*(boss?(region==='piltover_council'?10.7:8.5):2.7)*scale);
+}
+// Gold does not grow into full-item payouts just because the region is later.
+// Keep the opening affordable, then cap late-game rewards below full-item prices.
+function campaignGoldFactor(region:RegionId):number {
+ return openingReward(region) ? 1 : usesNewRewardCurve(region) ? .4 : region==='noxus_bastion' ? .65 : .8;
+}
+export function getCampaignEnemyGold(region:RegionId,kind:EnemyKind,baseGold=ENEMY_TEMPLATES[kind].goldReward):number {
+ const e=ENEMY_TEMPLATES[kind];
+ if(baseGold<=0||e.isDummy)return 0;
+ const cap=usesNewRewardCurve(region)?(e.isBoss||e.botChampion?650:150):Infinity;
+ return Math.min(cap,Math.max(0,Math.round(baseGold*campaignGoldFactor(region))));
+}
+export function getCampaignQuestGold(q:QuestDef,region:RegionId):number {
+ const boss=!!q.targetEnemyKind&&ENEMY_TEMPLATES[q.targetEnemyKind].isBoss;
+ const cap=usesNewRewardCurve(region)?(boss?900:600):Infinity;
+ return Math.min(cap,Math.max(0,Math.round(q.rewardGold*campaignGoldFactor(region))));
 }
 
 export function getGearMoveSpeedMultiplier(gear?:PlayerSaveData['ioniaGear']):number {

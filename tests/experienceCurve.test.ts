@@ -42,10 +42,10 @@ test('all new progression gates are reachable with bounded extra farm for both f
    add(REGIONS[region].spawns.reduce((sum,spawn)=>sum+getCampaignEnemyExperience(region,spawn.kind),0)
        +QUESTS.filter(q=>(q.targetRegion??autoQuestRegion[q.id])===region).reduce((sum,q)=>sum+getCampaignQuestExperience(q,region),0));
    let extraKills=0;
-   while(next&&level<REGION_MIN_LEVEL[next]&&extraKills<36){
+   while(next&&level<REGION_MIN_LEVEL[next]&&extraKills<46){
      add(getCampaignEnemyExperience(region,normal[extraKills%normal.length].kind));extraKills++;
    }
-   if(next)assert.ok(level>=REGION_MIN_LEVEL[next]&&extraKills<=30,region+' Lv'+level+' extra kills '+extraKills);
+   if(next)assert.ok(level>=REGION_MIN_LEVEL[next]&&extraKills<=(region==='piltover_council'?45:30),region+' Lv'+level+' extra kills '+extraKills);
   }
   assert.ok(level>=249&&level<=280);
  }
@@ -69,14 +69,14 @@ test('legacy route migration retains level, gold, gear and EXP fraction instead 
  }finally{Object.assign(globalThis,{localStorage:previous});}
 });
 
-test('normal kills in every expanded chapter grant at most 16% of one authored gate level; boss and quest progression remain distinct',async()=>{
+test('normal kills in every expanded chapter grant at most 12.8% of one authored gate level; boss and quest progression remain distinct',async()=>{
  const {getCampaignEnemyExperience,ENEMY_TEMPLATES,getCampaignQuestExperience,REGION_MIN_LEVEL,REGION_ORDER,REGIONS,QUESTS}=await import('../src/game/worldData');
  for(const id of REGION_ORDER.slice(REGION_ORDER.indexOf('piltover_harbor'))){
   const requirement=getExpToNext(REGION_MIN_LEVEL[id],true);
   for(const spawn of REGIONS[id].spawns){
    const xp=getCampaignEnemyExperience(id,spawn.kind);
-   if(ENEMY_TEMPLATES[spawn.kind].isBoss)assert.equal(xp,Math.round(requirement*3.6));
-   else assert.ok(xp>=Math.round(requirement*.10)&&xp<=Math.round(requirement*.16),id+spawn.kind);
+   if(ENEMY_TEMPLATES[spawn.kind].isBoss)assert.equal(xp,Math.round(requirement*3.42));
+   else assert.ok(xp>=Math.round(requirement*.08)&&xp<=Math.round(requirement*.128),id+spawn.kind);
   }
   const q=QUESTS.find(q=>q.targetRegion===id||(id==='shurima_ruins'&&q.id==='q_shurima_final'))!;
   assert.ok(getCampaignQuestExperience(q,id)>requirement);

@@ -10,7 +10,7 @@ import {acceptKennenRace,racePrompt,tryRaceInteract,inRace,RACE_REGION} from './
 import {acknowledgeShadowQuest,shadowPrompt,tryShadowInteract,shadowEncounterActive,SHADOW_REGION} from './shadowQuest';
 import { cleanTargonSigils,nearbyTargonSigil,TARGON_SIGIL_QUEST,TARGON_SIGILS,TARGON_REGIONS,TARGON_START_QUEST_INDEX,isTargonRegion } from '../campaign/targon';
 import { cleanStarterQuestIds, ownsStarterQuestItem, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestDone, starterQuestForItem, starterQuestForNpc, type StarterQuest } from './starterQuests';
-import { recordQuestAcceptance, recordQuestCompletion } from './questJournal';
+import { autoQuestRegion, recordQuestAcceptance, recordQuestCompletion } from './questJournal';
 import { getExpToNext } from './experienceCurve';
 import {getCampaignEnemyBaseLevel} from './encounterBalance';
 import {DEV_POTION_STOCK} from './devBotGear';
@@ -31,7 +31,7 @@ import {
   QUESTS,
   REGIONS,
   REGION_EXP_MULTIPLIER, REGION_MIN_LEVEL,
-  getCampaignEnemyExperience,getCampaignQuestExperience,
+  getCampaignEnemyExperience,getCampaignQuestExperience,getCampaignEnemyGold,getCampaignQuestGold,
   getForwardLevelRequirement,
   getNextPoroPotionUpgrade,
   getStoryRespawnRegion,
@@ -804,9 +804,11 @@ export function completeCurrentQuest(ctx: GameEngineContext): void {
   if (!q || isMainQuestDone(ctx.save,ctx.save.questIndex)) return;
 
   const isRavineQuest = q.id === 'q_tutorial_wasteland';
+  const rewardRegion=q.targetRegion??autoQuestRegion[q.id]??ctx.save.currentRegion;
+  const rewardGold=getCampaignQuestGold(q,rewardRegion);
   if (!isRavineQuest || !ctx.save.ravineQuestRewardClaimed) {
-    ctx.save.gold += q.rewardGold;
-    grantExp(ctx,getCampaignQuestExperience(q,ctx.save.currentRegion));
+    ctx.save.gold += rewardGold;
+    grantExp(ctx,getCampaignQuestExperience(q,rewardRegion));
     if (isRavineQuest) ctx.save.ravineQuestRewardClaimed = true;
   }
 
@@ -839,7 +841,7 @@ export function completeCurrentQuest(ctx: GameEngineContext): void {
         ? ` · Mở khóa ${REGIONS[q.unlocksRegion].name}!`
         : ` · Còn cần cấp ${needsLevel} để vào ${REGIONS[q.unlocksRegion].name}`
       : '';
-    ctx.showBanner(`Hoàn thành: ${q.title} (+${q.rewardGold} Vàng)${unlockedMsg}`);
+    ctx.showBanner(`Hoàn thành: ${q.title} (+${rewardGold} Vàng)${unlockedMsg}`);
   }
 
   // A boss killed before its objective was accepted must count once when
@@ -934,8 +936,10 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   ctx.save.totalKills += 1;
   grantExp(ctx,getCampaignEnemyExperience(region.id,e.kind,e.expReward));
 
-  const coinCount = e.isBoss ? 8 : 3;
-  const goldPerCoin = Math.max(1, Math.round(e.goldReward / coinCount));
+  const goldReward=getCampaignEnemyGold(region.id,e.kind,e.goldReward);
+  const coinCount = Math.min(goldReward,e.isBoss ? 8 : 3);
+  const goldPerCoin = coinCount>0?Math.floor(goldReward/coinCount):0;
+  const goldRemainder=coinCount>0?goldReward%coinCount:0;
   const dropCenterX = e.x + e.w / 2;
   const enemyFootY = e.y + e.h;
   const span = getWalkableSpanAt(region, dropCenterX, enemyFootY, 16);
@@ -960,7 +964,7 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
       vx: (Math.random() - 0.5) * (span && !span.isFullWidth ? 150 : 210),
       vy: -220 - Math.random() * 140,
       kind: 'gold',
-      amount: goldPerCoin,
+      amount: goldPerCoin+(i<goldRemainder?1:0),
       life: 16,
       floorY: supportFloor,
       minX: span ? dropMinX : undefined,

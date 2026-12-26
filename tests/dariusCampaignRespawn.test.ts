@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
-import {QUESTS,REGIONS,REGION_EXP_MULTIPLIER,getCampaignEnemyExperience} from '../src/game/worldData';
+import {QUESTS,REGIONS,getCampaignEnemyExperience,getCampaignQuestExperience,getCampaignQuestGold} from '../src/game/worldData';
 import {updateRespawns,spawnEnemyFromTemplate} from '../src/game/systems/enemies';
 import {damageEnemy} from '../src/game/systems/combat';
 import {handleEnemyDeath} from '../src/game/systems/quests';
@@ -53,8 +53,8 @@ test('Darius killed before troop mission is credited once when the troop objecti
  const gold=s.save.gold,exp=s.save.exp;
  handleEnemyDeath(s,trooper);
  assert.equal(s.save.questIndex,bossQuest+1);
- assert.equal(s.save.gold,gold+QUESTS[troopsQuest].rewardGold+QUESTS[bossQuest].rewardGold);
- assert.equal(s.save.exp,exp+getCampaignEnemyExperience(region,trooper.kind,trooper.expReward)+(QUESTS[troopsQuest].rewardExp+QUESTS[bossQuest].rewardExp)*(REGION_EXP_MULTIPLIER[region]??1));
+ assert.equal(s.save.gold,gold+getCampaignQuestGold(QUESTS[troopsQuest],region)+getCampaignQuestGold(QUESTS[bossQuest],region));
+ assert.equal(s.save.exp,exp+getCampaignEnemyExperience(region,trooper.kind,trooper.expReward)+getCampaignQuestExperience(QUESTS[troopsQuest],region)+getCampaignQuestExperience(QUESTS[bossQuest],region));
  assert.ok(s.save.unlockedRegions.includes('piltover_harbor'));
  e.loadRegion(region);assert.ok(!liveBoss(s));
 }));
@@ -62,7 +62,7 @@ test('Darius killed before troop mission is credited once when the troop objecti
 test('legacy save with Darius recorded but boss quest still active completes quest once on Noxus reload',()=>withGame((make,_e,s)=>{
  s.save.bossesDefeated=['boss_darius'];s.save.questIndex=bossQuest;const gold=s.save.gold;const exp=s.save.exp;writeSaveData(s.save);
  const first=make(),loaded=(first as any).state;
- assert.ok(!liveBoss(loaded));assert.equal(loaded.save.questIndex,bossQuest+1);assert.equal(loaded.save.gold,gold+QUESTS[bossQuest].rewardGold);assert.equal(loaded.save.exp,exp+QUESTS[bossQuest].rewardExp*(REGION_EXP_MULTIPLIER[region]??1));
+ assert.ok(!liveBoss(loaded));assert.equal(loaded.save.questIndex,bossQuest+1);assert.equal(loaded.save.gold,gold+getCampaignQuestGold(QUESTS[bossQuest],region));assert.equal(loaded.save.exp,exp+getCampaignQuestExperience(QUESTS[bossQuest],region));
  const saved=loadSaveData()!;assert.equal(saved.questIndex,bossQuest+1);
  const second=make(),again=(second as any).state;
  assert.ok(!liveBoss(again));assert.equal(again.save.gold,saved.gold);assert.equal(again.save.exp,saved.exp);
@@ -103,11 +103,11 @@ for(const [map,def] of Object.entries(REGIONS) as [keyof typeof REGIONS,(typeof 
   test(`${spawn.kind}: previously recorded defeat repairs active quest once; missing legacy flag restored from completed quest`,()=>withGame((make,e,s)=>{
    s.save.questIndex=q;s.save.questKills=0;s.save.templeBellsSolved=false;s.save.unlockedRegions.push(map);e.loadRegion(map);
    s.save.bossesDefeated=[spawn.kind];const gold=s.save.gold;
-   e.loadRegion(map);assert.equal(s.save.questIndex,q+1);assert.equal(s.save.gold,gold+QUESTS[q].rewardGold);
-   e.loadRegion(map);assert.equal(s.save.gold,gold+QUESTS[q].rewardGold);
+   e.loadRegion(map);assert.equal(s.save.questIndex,q+1);assert.equal(s.save.gold,gold+getCampaignQuestGold(QUESTS[q],map));
+   e.loadRegion(map);assert.equal(s.save.gold,gold+getCampaignQuestGold(QUESTS[q],map));
    s.save.bossesDefeated=[];writeSaveData(s.save);
    const reload=(make() as any).state;
-   assert.ok(reload.save.bossesDefeated.includes(spawn.kind));assert.equal(reload.save.questIndex,q+1);assert.equal(reload.save.gold,gold+QUESTS[q].rewardGold);
+   assert.ok(reload.save.bossesDefeated.includes(spawn.kind));assert.equal(reload.save.questIndex,q+1);assert.equal(reload.save.gold,gold+getCampaignQuestGold(QUESTS[q],map));
    assert.ok(!reload.enemies.some((u:any)=>u.kind===spawn.kind&&!u.dead));
   }));
  }

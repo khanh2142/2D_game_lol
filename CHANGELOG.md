@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 26/12/2026 · v0.5.16
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | Kinh tế Campaign | Sau tân thủ: vàng quái và quest giảm **20% Ionia / 35% Noxus / 60% từ Piltover**, cap vàng từ Piltover 150/quái, 650/boss, 600/quest thường, 900/quest boss. EXP quái −20%, quest thường −10%, boss và quest boss −5%. Không trừ vàng/EXP đã có; giữ giá đồ, map gate và thưởng tân thủ. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Vàng rơi | Tổng số đồng rơi khớp đúng giá trị thưởng, không tự cộng do làm tròn. Nhật ký nhiệm vụ hiển thị đúng thưởng mới. |
+
 ## 25/12/2026 · v0.5.15
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
