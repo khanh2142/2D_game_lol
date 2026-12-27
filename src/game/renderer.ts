@@ -1,3 +1,4 @@
+import {drawYasuoFlowShield} from './systems/yasuoFlowShieldVisual';
 import {drawRestCamp,drawRegionalRestNpc} from './systems/restCampRenderer';
 import {isRestHub} from './campaign/restHubs';
 import {drawImmolateAura} from './systems/immolateVisual';
@@ -104,19 +105,6 @@ import { YONE_ASSETS, type YoneSpirit, isYoneExecuteReady } from './yone';
 
 export { selectYasuoAnimFrame };
 
-function drawYasuoReadyShield(ctx:CanvasRenderingContext2D,body:{x:number;y:number;w:number;h:number}):void {
-  const cx=body.x+body.w/2,cy=body.y+body.h/2;
-  ctx.save();
-  ctx.strokeStyle='rgba(125,211,252,.66)';
-  ctx.fillStyle='rgba(56,189,248,.07)';
-  ctx.lineWidth=1.5;
-  ctx.beginPath();
-  ctx.ellipse(cx,cy,body.w*.8,body.h*.64,0,0,Math.PI*2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-}
-
 function drawEclipseBarrier(ctx:CanvasRenderingContext2D,body:{x:number;y:number;w:number;h:number}):void {
  ctx.save();ctx.strokeStyle='rgba(244,114,182,.85)';ctx.fillStyle='rgba(251,113,133,.08)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(body.x+body.w/2,body.y+body.h/2,body.w*.85,body.h*.67,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
 }
@@ -182,6 +170,7 @@ export interface RenderWorldState {
   zed?: ZedState;
   yone?: Omit<YoneRenderState, 'spirit'> & { spirit: YoneSpirit | null };
   shield?: number;
+  yasuoShieldTimer?:number;
   eclipseShield?:number;
   enemies: EnemyEntity[];
   rangedBasicTargetUid?: number;
@@ -413,7 +402,7 @@ export function renderGameWorld(
     const offset = world.windBridge ? windBridgeBodyOffset(world.windBridge, enemy) : 0;
     if (offset) { ctx.save(); ctx.translate(0, offset); }
     drawImmolateAura(ctx,enemy,time);
-    if (enemy.bot?.champion === 'yasuo' && enemy.bot.shield > 0) drawYasuoReadyShield(ctx, enemy);
+    if (enemy.bot?.champion === 'yasuo') drawYasuoFlowShield(ctx,enemy,enemy.bot.shield,enemy.bot.shieldTimer??0,time,'bot:'+enemy.uid,region.id);
     if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape"){ctx.save();ctx.globalAlpha=Math.max(0,1-world.shadowEncounter.elapsed/.8);}
     drawEnemy(ctx, enemy, time, isYoneExecuteReady(enemy, world.yone?.spirit), relativeDeck(offset));
@@ -506,7 +495,7 @@ export function renderGameWorld(
       : undefined;
     drawPlayableIonianChampion(ctx, world.champion, p, world.allyChampion, world.shield ?? 0, time, world.enemies, clearance,false,relativeDeck(playerDeckOffset));
   } else {
-    if (world.player.hp>0 && (world.shield??0)>0) drawYasuoReadyShield(ctx,world.player);
+    if (world.player.hp>0&&(world.champion??'yasuo')==='yasuo') drawYasuoFlowShield(ctx,world.player,world.shield??0,world.yasuoShieldTimer??0,time,'player',region.id);
     drawYasuo(ctx, world.player, time);
   }
 

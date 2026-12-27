@@ -1642,6 +1642,7 @@ export class YasuoGameEngine {
       allyChampion: this.state.allyChampion,
       zed: this.state.zed,
       shield: this.state.yone.shield,
+      yasuoShieldTimer:this.state.getChampion()==='yasuo'?this.state.yone.shieldTimer:undefined,
       eclipseShield:eclipseShield(this.state.save.ioniaGear,this.state.eclipse,this.state.time),
       yone: this.state.getChampion() === 'yone'
         ? { action: this.state.yone.action, spirit: this.state.yone.spirit, shield: this.state.yone.shield, wShieldRemaining: this.state.yone.shieldTimer }
