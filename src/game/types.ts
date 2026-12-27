@@ -217,6 +217,7 @@ export interface AtakhanAction {
 
 export interface EnemyEntity {
   grievousUntil?:number;
+  thornReaction?:import('./systems/thornReactionVisual').ThornReaction;
   hpRegenTickTimer?:number;
   adaptiveShell?:import('./systems/adaptiveShell').AdaptiveShellState;
   despair?:import('./systems/unendingDespair').DespairState;

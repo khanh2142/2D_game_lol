@@ -1,3 +1,4 @@
+import {THORN_REACTION_SRC} from './thornReactionVisual';
 import {DEAD_MANS_DUST_SRC,DEAD_MANS_BACK_SMOKE_SRC} from './deadMansDust';
 import {IMMOLATE_FIRE_SRC} from './immolateVisual';
 import {YASUO_FLOW_SHIELD_SRC} from './yasuoFlowShieldVisual';
@@ -31,6 +32,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);
+  images.add(THORN_REACTION_SRC);
   images.add(DEAD_MANS_DUST_SRC);
   images.add(DEAD_MANS_BACK_SMOKE_SRC);
   images.add(YASUO_FLOW_SHIELD_SRC);

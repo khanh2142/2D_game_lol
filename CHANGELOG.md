@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.31
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Áo Choàng Gai / Giáp Gai | Khi đòn nhận vào kích hoạt Vết Thương Sâu, gai đỏ nhô ra quanh thân rồi rút lại trong **0,36 giây**, sáu frame theo sprite Khánh gửi. Áo Choàng Gai nhỏ và nhạt hơn; nếu đeo cả hai chỉ hiện Giáp Gai. Dùng chung atlas cho player và bot, không đổi phản sát thương/vết thương sâu. |
+
 ## 27/12/2026 · v0.6.30
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

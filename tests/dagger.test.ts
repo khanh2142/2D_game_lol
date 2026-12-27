@@ -673,3 +673,22 @@ test('Dead Mans Plate HUD never displays 100 earlier than actual proc readiness'
  p.deadMansCharge=99.9999999999;assert.equal(buildHudSnapshot(s).deadMansCharge,100);
  damageEnemy(s,e,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(buildHudSnapshot(s).deadMansCharge,0);
 }));
+
+test('Thorn reaction triggers on actual player and bot wounds, not reflection chain or environment',()=>withEngine((eng,s)=>{
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.time=10;eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.save.ioniaGear={brambleVest:true,thornmail:true};bot.bot.devGear.gear={brambleVest:true};bot.bot.shield=0;
+ s.player.invulnTimer=0;
+ damagePlayer(s,100,'basic','bot test','normal','physical',false,false,undefined,false,bot);
+ assert.deepEqual(s.player.thornReaction,{startedAt:10,item:'thornmail'});
+ assert.equal(bot.thornReaction,undefined); // reflection itself must never trigger spikes
+ s.time=11;s.player.invulnTimer=0;s.player.thornReaction=undefined;
+ damagePlayer(s,30,'skill','environment','normal','physical',false,false,undefined,false,undefined);
+ assert.equal(s.player.thornReaction,undefined);
+ s.time=12;s.player.invulnTimer=0;
+ damageEnemy(s,bot,100,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});
+ assert.deepEqual(bot.thornReaction,{startedAt:12,item:'brambleVest'});
+ assert.equal(s.player.thornReaction,undefined);
+ s.time=13;bot.thornReaction=undefined;
+ damageEnemy(s,bot,50,false,false,'aura','skill','magic',undefined,false,{allowRandomCrit:false,aura:true});
+ assert.equal(bot.thornReaction,undefined);
+}));
