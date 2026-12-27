@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.18
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Ionia · Cây đào tự nhiên | Thân đào hết mờ, vỏ gỗ rõ và ấm, dày hơn với chạc tự nhiên và nhánh hoa, nối vào cành đi bộ thay vì dáng cột chống. Gốc vẫn nằm sau mặt đường, 27 cành/hoa rơi và collision giữ nguyên. Thay bằng một WebP dùng chung. |
+
 ## 27/12/2026 · v0.6.17
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

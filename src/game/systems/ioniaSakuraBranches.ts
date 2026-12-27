@@ -3,7 +3,7 @@ import {getCachedImage} from './imageCache';
 
 /** Two mirrored branch variants in one local WebP, shared by all Ionia maps. */
 export const IONIA_BRANCH_ATLAS='/assets/terrain/painted/ionia-sakura-branches.webp';
-/** Shared straight trunk; drawn in the rear layer under the unchanged branch atlas. */
+/** Shared natural cherry trunk and fork, behind the unchanged branch atlas. */
 export const IONIA_BRANCH_TRUNK='/assets/terrain/painted/ionia-sakura-trunk.webp';
 const cells=[
  {x:4,y:4,w:1016,h:205,anchor:.28},
@@ -45,16 +45,18 @@ export function ioniaTrunkLayout(region:Readonly<RegionDef>,p:Readonly<Platform>
  const floor=region.platforms.reduce<Platform|undefined>((best,f)=>
   !f.oneWay&&rootX>=f.x&&rootX<f.x+f.w&&f.y>p.y&&(!best||f.y<best.y)?f:best,undefined);
  if(!floor)return null;
- const top=p.y-4,bottom=floor.y+12;
- const height=bottom-top,width=Math.min(76,Math.max(28,Math.min(w*.19,height*.27+15)));
- return {x:rootX-width/2,y:top,w:width,h:height,rootX,floorY:floor.y,flip};
+ // The painted fork sits 14.5% down the sprite; align its solid upper
+ // branch with the existing bark root. The natural base stays behind the road.
+ const bottom=floor.y+12,depth=bottom-p.y,height=depth/.855,top=bottom-height;
+ const width=Math.min(145,Math.max(46,Math.min(w*.33,depth*.37+43)));
+ const anchor=flip?.70:.30;
+ return {x:rootX-width*anchor,y:top,w:width,h:height,rootX,floorY:floor.y,flip};
 }
 /** Behind ALL walkable geometry, branches and actors. No extra colliders. */
 export function drawIoniaSakuraTrunks(ctx:CanvasRenderingContext2D,region:Readonly<RegionDef>,cameraX:number,viewW:number){
  if(typeof Image==='undefined'||!region.platforms.some(p=>isIoniaSakuraPlatform(region.id,p)))return;
  const img=getCachedImage(IONIA_BRANCH_TRUNK);if(!img)return;
  ctx.save();
- ctx.globalAlpha*=.86;
  for(const p of region.platforms){
   const t=ioniaTrunkLayout(region,p);
   if(!t||t.x+t.w<cameraX-12||t.x>cameraX+viewW+12)continue;

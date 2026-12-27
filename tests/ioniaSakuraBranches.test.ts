@@ -50,9 +50,9 @@ test('branch sprite covers support width and petals flutter downward over time, 
     // Two low ledges overlap the raised road at their roots: no trunk
     // can be visible behind those solid floors, and no cliff prop is drawn.
     if(!t){assert.ok((id==='ionia_wind_temple'&&p.x===1263)||(id==='ionia_spirit_falls'&&p.x===925));continue;}
-    assert.equal(t.y,p.y-4);assert.equal(t.y+t.h,t.floorY+12);
+    assert.ok(Math.abs(t.y+t.h*.145-p.y)<1e-8);assert.ok(Math.abs(t.y+t.h-t.floorY-12)<1e-8);
     assert.ok(r.platforms.some(f=>!f.oneWay&&t.rootX>=f.x&&t.rootX<f.x+f.w&&f.y===t.floorY));
-    assert.ok(t.w<=76&&t.w>=28);count++;
+    assert.ok(t.w<=145&&t.w>=46);assert.ok(Math.abs(t.x+t.w*(t.flip?.70:.30)-t.rootX)<1e-8);count++;
    }
    const savedAlpha=ctx.globalAlpha;
    drawIoniaSakuraTrunks(ctx,r,0,r.width);
