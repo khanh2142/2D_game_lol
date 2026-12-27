@@ -1,21 +1,15 @@
 import type {Platform,RegionId,RegionDef} from '../types';
 import {getCachedImage} from './imageCache';
 
-/** Two mirrored branch variants in one local WebP, shared by all Ionia maps. */
-export const IONIA_BRANCH_ATLAS='/assets/terrain/painted/ionia-sakura-branches.webp';
-/** Shared natural cherry trunk and fork, behind the unchanged branch atlas. */
-export const IONIA_BRANCH_TRUNK='/assets/terrain/painted/ionia-sakura-trunk.webp';
-const cells=[
- {x:4,y:4,w:1016,h:205,anchor:.28},
- {x:4,y:224,w:1016,h:122,anchor:.43},
-] as const;
+/** One continuous painted tree: trunk, fork, flowers and branch all share the
+ * same bark grain. No independent branch or root texture is overlaid. */
+export const IONIA_SAKURA_TREE='/assets/terrain/painted/ionia-sakura-tree.webp';
+const DECK_Y=.351,SPLIT_Y=.62,START_X=.13,END_X=.96,ROOT_X=.125;
 export function isIoniaSakuraPlatform(id:RegionId,p:Readonly<Platform>):boolean{
  return !!p.oneWay&&(id==='ionia_village'||id==='ionia_forest'||id==='ionia_wind_temple'||id==='ionia_spirit_falls'||id==='ionia_border_gate'||id==='ionia_kennen_race');
 }
 const wrap=(v:number,span:number)=>((v%span)+span)%span;
-
-/** Seed-based flutter in actual world coordinates: one phase per branch/petal,
- * no accumulated particles, no random allocations or update-loop mutation. */
+/** Seed-based flutter in actual world coordinates: no accumulated particles. */
 export function ioniaBranchPetal(p:Readonly<Platform>,index:number,time:number){
  const seed=p.x*.037+p.y*.031+index*2.17;
  const duration=3.7+(index%3)*.55;
@@ -28,59 +22,56 @@ export function ioniaBranchPetal(p:Readonly<Platform>,index:number,time:number){
   alpha:Math.min(1,progress*5,(1-progress)*4)*.75,
   flutter:.8+Math.abs(Math.sin(age*6+seed))*1.3};
 }
-function branchLayout(p:Readonly<Platform>){
- const variation=Math.floor(p.x/170)+Math.floor(p.y/80);
- const kind=p.w<180||variation%3===1?1:0,cell=cells[kind];
- const flip=variation%2===0;
- const w=p.w/.87,h=kind===0?Math.max(62,Math.min(145,w*.28)):Math.max(43,Math.min(105,w*.19));
- const x=p.x-w*(flip?.095:.035);
- return {w,h,x,y:p.y-h*cell.anchor,cell,flip};
-}
-/** Root x matches the visible branch base, not the cliff or ground front.
- * The bottom extends just behind the actual local walkable solid floor. */
-export function ioniaTrunkLayout(region:Readonly<RegionDef>,p:Readonly<Platform>){
- if(!isIoniaSakuraPlatform(region.id,p))return null;
- const {w,x,flip}=branchLayout(p);
- const rootX=flip?x+w-w*.065:x+w*.065;
+
+/** Preserve the branch's walking width and height from collision data. Only the
+ * lower uninterrupted section of the SAME sprite is stretched to reach the
+ * local walkway. The upper join and bark are never rescaled independently. */
+export function ioniaTreeLayout(region:Readonly<RegionDef>,p:Readonly<Platform>,imageW:number,imageH:number){
+ if(!isIoniaSakuraPlatform(region.id,p)||imageW<=0||imageH<=0)return null;
+ const flip=(Math.floor(p.x/170)+Math.floor(p.y/80))%2===0;
+ const w=p.w/(END_X-START_X),x=p.x-w*(flip?1-END_X:START_X);
+ const rootX=x+w*(flip?1-ROOT_X:ROOT_X);
  const floor=region.platforms.reduce<Platform|undefined>((best,f)=>
   !f.oneWay&&rootX>=f.x&&rootX<f.x+f.w&&f.y>p.y&&(!best||f.y<best.y)?f:best,undefined);
- if(!floor)return null;
- // The painted fork sits 14.5% down the sprite; align its solid upper
- // branch with the existing bark root. The natural base stays behind the road.
- const bottom=floor.y+12,depth=bottom-p.y,height=depth/.855,top=bottom-height;
- const width=Math.min(145,Math.max(46,Math.min(w*.33,depth*.37+43)));
- const anchor=flip?.70:.30;
- return {x:rootX-width*anchor,y:top,w:width,h:height,rootX,floorY:floor.y,flip};
+ const split=Math.round(imageH*SPLIT_Y),deck=imageH*DECK_Y;
+ // Keep the upper branch near its native aspect. This places the split well
+ // below all flowers and the fork, inside the unbroken middle of the trunk.
+ const scaleY=Math.min(.63,Math.max(.12,w/imageW*1.6));
+ const topH=split*scaleY,top=p.y-deck*scaleY,join=top+topH;
+ const bottom=floor?floor.y+12:join;
+ return {x,w,top,topH,join,bottom,lowerH:Math.max(0,bottom-join),split,rootX,flip,floorY:floor?.y};
 }
-/** Behind ALL walkable geometry, branches and actors. No extra colliders. */
-export function drawIoniaSakuraTrunks(ctx:CanvasRenderingContext2D,region:Readonly<RegionDef>,cameraX:number,viewW:number){
+
+/** Draw the one-piece artwork before the walkable road, so every root is
+ * physically behind the road instead of painted across the cliff front. */
+export function drawIoniaSakuraTrees(ctx:CanvasRenderingContext2D,region:Readonly<RegionDef>,cameraX:number,viewW:number){
  if(typeof Image==='undefined'||!region.platforms.some(p=>isIoniaSakuraPlatform(region.id,p)))return;
- const img=getCachedImage(IONIA_BRANCH_TRUNK);if(!img)return;
- ctx.save();
+ const img=getCachedImage(IONIA_SAKURA_TREE);if(!img)return;
+ const iw=img.naturalWidth,ih=img.naturalHeight;
  for(const p of region.platforms){
-  const t=ioniaTrunkLayout(region,p);
+  const t=ioniaTreeLayout(region,p,iw,ih);
   if(!t||t.x+t.w<cameraX-12||t.x>cameraX+viewW+12)continue;
-  if(t.flip){
-   ctx.save();ctx.translate(t.x+t.w,0);ctx.scale(-1,1);ctx.drawImage(img,0,t.y,t.w,t.h);ctx.restore();
-  }else ctx.drawImage(img,t.x,t.y,t.w,t.h);
+  ctx.save();
+  if(t.flip){ctx.translate(t.x+t.w,0);ctx.scale(-1,1);}
+  else ctx.translate(t.x,0);
+  // Draw both adjacent UV rectangles from the SAME image. The one-pixel
+  // shared row prevents a canvas rasterization gap on fractional camera/DPR.
+  // It lies in continuous lower bark, not at the trunk/branch junction.
+  if(t.lowerH>0){
+   const overlap=Math.min(1,t.topH/t.split);
+   ctx.drawImage(img,0,t.split-1,iw,ih-t.split+1,0,t.join-overlap,t.w,t.lowerH+overlap);
+  }
+  ctx.drawImage(img,0,0,iw,t.split,0,t.top,t.w,t.topH);
+  ctx.restore();
  }
- ctx.restore();
 }
-/** The continuous bark top is lined up with the existing one-way support y.
- * Off-deck blossoms and roots are scenery; the collision never changes. */
+
+/** The tree artwork was already drawn in the rear pass. Skip the generic
+ * platform material only when it is available, and preserve falling petals. */
 export function drawIoniaSakuraBranch(ctx:CanvasRenderingContext2D,id:RegionId,p:Readonly<Platform>,cameraX:number,viewW:number,time:number):boolean{
  if(!isIoniaSakuraPlatform(id,p)||typeof Image==='undefined')return false;
  if(p.x+p.w+190<cameraX||p.x-190>cameraX+viewW)return true;
- const img=getCachedImage(IONIA_BRANCH_ATLAS);if(!img)return false;
- const {w,h,x,y,cell,flip}=branchLayout(p);
- ctx.save();
- if(flip){ctx.translate(x+w,0);ctx.scale(-1,1);}
- else ctx.translate(x,0);
- ctx.drawImage(img,cell.x,cell.y,cell.w,cell.h,0,y,w,h);
- ctx.restore();
-
- // A handful of seeded softly tumbling petals per visible branch. Two
- // shades and changing axis width show flutter without a sprite per petal.
+ if(!getCachedImage(IONIA_SAKURA_TREE))return false;
  const n=Math.min(8,Math.max(3,Math.ceil(p.w/82)));
  ctx.save();
  for(let i=0;i<n;i++){

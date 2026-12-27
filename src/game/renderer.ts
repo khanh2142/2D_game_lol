@@ -80,7 +80,7 @@ import {
 } from './systems/worldRenderer';
 import { drawNoxusLavaSparks, drawShurimaSandGust } from './systems/regionAirEffects';
 import { drawIoniaVillageLife } from './systems/ioniaVillageLife';
-import {drawIoniaSakuraBranch,drawIoniaSakuraTrunks} from './systems/ioniaSakuraBranches';
+import {drawIoniaSakuraBranch,drawIoniaSakuraTrees} from './systems/ioniaSakuraBranches';
 import {drawNoxusPlatformSupports,drawNoxusFoundationFacades} from './systems/noxusArchitecture';
 import {drawNoxusScenery,drawNoxusRoadInlays} from './systems/noxusScenery';
 import { drawCampaignHaze, drawCampaignSetDressing } from './systems/campaignScenery';
@@ -230,7 +230,7 @@ export function renderGameWorld(
   drawCampaignSetDressing(ctx, region, world.cameraX, viewW, time);
   drawNoxusScenery(ctx,region,world.cameraX,viewW);
   drawNoxusPlatformSupports(ctx,region,world.cameraX,viewW);
-  drawIoniaSakuraTrunks(ctx,region,world.cameraX,viewW);
+  drawIoniaSakuraTrees(ctx,region,world.cameraX,viewW);
   const paintedBridgeBanks = new Set<(typeof region.platforms)[number]>();
   if (region.id === 'ionia_bridge' && world.windBridge) {
     for (const bank of region.platforms) {

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.19
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🟠 **Sửa lỗi** | Ionia · Thân và cành đào ăn khớp | Bỏ việc chồng riêng hai sprite thân/cành. Vẽ nguyên cây đào liền mạch, cùng vân gỗ từ gốc tới ngọn; một texture **148 KB**, ghép UV liền ở phần thân thấp để phù hợp độ cao, không cắt ngang chạc. Gốc vẫn sau đường đi, giữ vị trí 27 bệ, cánh hoa và va chạm. |
+
 ## 27/12/2026 · v0.6.18
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
