@@ -1,3 +1,4 @@
+import {drawDeadMansDust} from './systems/deadMansDust';
 import {drawYasuoFlowShield} from './systems/yasuoFlowShieldVisual';
 import {drawRestCamp,drawRegionalRestNpc} from './systems/restCampRenderer';
 import {isRestHub} from './campaign/restHubs';
@@ -369,6 +370,8 @@ export function renderGameWorld(
     world.rangedBasicTargetUid === undefined ? undefined : Infinity, true) : undefined;
   if (!rangedTarget) eraseTargetReticleHistory(ctx);
   const controlImages = { birds: getCachedImage(STUN_BIRDS_SRC), stun: getCachedImage(STUN_ICON), airborne: getCachedImage(AIRBORNE_ICON) };
+  // Ground trails stay behind actor sprites and are culled beyond the camera.
+  for(const particle of world.particles)if(particle.kind==='deadMansDust'&&particle.x>=world.cameraX-140&&particle.x<=world.cameraX+viewW+140)drawDeadMansDust(ctx,particle);
   for (const enemy of world.enemies) {
     if(enemy.dead&&enemy.bot&&enemy.practiceDefeatedAt!==undefined){
       drawChampionBot(ctx,enemy,enemy.bot,time,undefined,Math.max(.001,Math.min(1.2,time-enemy.practiceDefeatedAt)));

@@ -462,8 +462,10 @@ test('Dead Mans Plate recipe charges actual walk only and applies slow resistanc
  close(getChampionMoveSpeed('yasuo',s.save.ioniaGear),getChampionMoveSpeed('yasuo',{})*1.04);
  const p=s.player;s.shenQSlowUntil=s.time+1;eng.setTouchKey('ArrowRight',true);const x=p.x;eng.update(1/60);
  close(p.vx,getChampionMoveSpeed('yasuo',s.save.ioniaGear)*.235);close(p.deadMansCharge,(p.x-x)/6);
+ const dust=s.particles.filter((v:any)=>v.kind==='deadMansDust');assert.equal(dust.length,1);assert.equal(dust[0].facing,1);
  eng.setTouchKey('ArrowRight',false);const before=p.deadMansCharge;eng.update(1/60);close(p.deadMansCharge,before);
  p.dashingTimer=.2;p.dashVx=500;eng.setTouchKey('ArrowRight',true);eng.update(1/60);close(p.deadMansCharge,before);eng.setTouchKey('ArrowRight',false);
+ assert.equal(s.particles.filter((v:any)=>v.kind==='deadMansDust').length,1);
  eng.actOnBag('deadMansPlate','unequip');assert.equal(p.deadMansCharge,0);
 }));
 test('Dead Mans Plate player and bot consume only successful basic hit; HUD reports charge',()=>withEngine((eng,s)=>{
@@ -485,7 +487,8 @@ test('Dead Mans Plate bot intentional walk charges, stunned bot cannot charge',(
  Object.assign(s.player,{x:floor.x+450,y:floor.y-s.player.h,onGround:true,vx:0,vy:0});
  Object.assign(bot.bot.cooldowns,{q:10,w:10,e:10,r:10,basic:10});bot.bot.action=null;bot.bot.jumpCooldown=10;bot.bot.thinkDelay=0;
  const start=bot.x;updateEnemies(s,1/60);assert.ok(bot.x>start);close(bot.deadMansCharge,(bot.x-start)/6);
- const before=bot.deadMansCharge;bot.stunTimer=1;updateEnemies(s,1/60);close(bot.deadMansCharge,before);
+ assert.equal(s.particles.filter((v:any)=>v.kind==='deadMansDust').length,1);assert.equal(s.particles.find((v:any)=>v.kind==='deadMansDust').facing,1);
+ const before=bot.deadMansCharge;bot.stunTimer=1;updateEnemies(s,1/60);close(bot.deadMansCharge,before);assert.equal(s.particles.filter((v:any)=>v.kind==='deadMansDust').length,1);
 }));
 
 test('Bami and Sunfire recipes use owned unique Bami and stronger shared aura',()=>withEngine((eng,s)=>{

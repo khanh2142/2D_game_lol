@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.27
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Giáp Liệt Sĩ · Nhịp Độ Đáy Sâu | Vệt bụi chạy 6 frame từ ảnh Khánh gửi, kéo ngược hướng chạy ngay sát chân, tăng nhẹ độ lớn và độ đậm theo tích tụ. Chỉ sinh khi di chuyển thật trên mặt đất; dừng thì bụi cũ tan tự nhiên. Cả player và bot dùng chung atlas WebP nhỏ; không đổi chỉ số/tích tụ/damage. |
+
 ## 27/12/2026 · v0.6.26
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -1,3 +1,4 @@
+import {spawnDeadMansDust} from './systems/deadMansDust';
 import {spawnJumpDust} from './systems/jumpDust';
 import {isRestHub,restHubForRegion} from './campaign/restHubs';
 import {tickBaseHealthRegen} from './systems/healthRegen';
@@ -1242,7 +1243,9 @@ export class YasuoGameEngine {
       for (const point of p.scarfPoints) {point.x=p.x+p.w/2;point.y=p.y+18;}
       this.state.showBanner(retry ? 'Thử lại từ đầu đoạn đường.' : 'Đã đưa nhân vật về vị trí an toàn.');
     } else if (!climbed && intentionalWalk && Math.sign(p.x-beforeWalkX)===Math.sign(intentionalVx)) {
-      if(chargeDeadMansPlate(p,this.state.save.ioniaGear,Math.min(Math.abs(p.x-beforeWalkX),Math.abs(intentionalVx*dt)),this.state.time))this.state.hudVitalDirty=true;
+      const walkDx=Math.sign(intentionalVx)*Math.min(Math.abs(p.x-beforeWalkX),Math.abs(intentionalVx*dt));
+      if(chargeDeadMansPlate(p,this.state.save.ioniaGear,Math.abs(walkDx),this.state.time))this.state.hudVitalDirty=true;
+      spawnDeadMansDust(this.state,p,this.state.save.ioniaGear,walkDx,dt);
     }
     updateUltSequence(this.state, dt);
     updateBridgeEncounter(this.state, dt);
