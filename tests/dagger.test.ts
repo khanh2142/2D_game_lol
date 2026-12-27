@@ -578,12 +578,12 @@ test('Unending Despair Áo Choàng Diệt Vong recipe and unique stats in Shen s
  assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,400);assert.equal(ioniaGearBonus(s.save.ioniaGear).armor,50);assert.equal(buildHudSnapshot(s).skillHaste,15);assert.equal(despairDamage(s.save.ioniaGear),38);
 }));
 
-test('Unending Despair champion only, 4s cadence, real HP loss and no shield heal or aura refresh',()=>withEngine((eng,s)=>{
+test('Unending Despair 4s cadence, real HP loss and no shield heal or aura refresh; dummy excluded',()=>withEngine((eng,s)=>{
  eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;
  s.save.ioniaGear={unendingDespair:true};bot.bot.devGear.gear={unendingDespair:true,knightsVow:true};bot.bot.shield=0;
- s.player.x=bot.x;s.player.y=bot.y;s.player.hp=300;s.time=10;bot.isBoss=true;
+ s.player.x=bot.x;s.player.y=bot.y;s.player.hp=300;s.time=10;bot.isDummy=true;
  damageEnemy(s,bot,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.despair,undefined);assert.equal(bot.despair,undefined);
- bot.isBoss=false;damageEnemy(s,bot,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.despair.next,4);assert.equal(bot.despair.next,4);
+ bot.isDummy=false;damageEnemy(s,bot,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.despair.next,4);assert.equal(bot.despair.next,4);
  s.time+=3;tickPlayerDespair(s,3);assert.equal(s.player.despair.next,1);armDespair(s.player,s.save.ioniaGear,s.time);
  bot.bot.shield=100;const hp=s.player.hp;s.time+=1;tickPlayerDespair(s,1);assert.equal(s.player.hp,hp);assert.equal(s.player.despair.next,4);assert.equal(s.player.despair.remaining,4);
  bot.bot.shield=0;s.player.grievousUntil=s.time+10;const enemyHP=bot.hp;
@@ -745,4 +745,26 @@ test('Thornmail reflects Shen bot empowered basic just once, including fully shi
  assert.ok(s.dev.damageLogs.some((v:any)=>v.sourceName.includes('Q Kiếm Hồn')));
  assert.equal(s.dev.damageLogs.filter((v:any)=>v.direction==='outgoing'&&v.sourceName.includes('Giáp Gai')).length,1);
  assert.ok(s.yone.shield<10000);
+}));
+
+test('Unending Despair real Campaign monsters and bosses trigger and receive pulses, recover actual HP, miss outside radius',()=>withEngine((eng,s)=>{
+ eng.startNewGame();s.save.level=30;s.save.ioniaGear={unendingDespair:true};s.recalcPlayerStats(true);eng.loadRegion('noxus_bastion');
+ assert.equal(s.dev.isDevMode,false);
+ const p=s.player,mob=s.enemies.find((v:any)=>v.kind==='noxus_trooper'),boss=s.enemies.find((v:any)=>v.kind==='boss_darius');
+ const far=s.enemies.find((v:any)=>v!==mob&&v!==boss);assert.ok(mob&&boss&&far);
+ s.enemies=[mob,boss,far];
+ const place=(e:any,dist:number)=>{e.x=p.x+p.w/2-e.w/2+dist;e.y=p.y+p.h/2-e.h/2;};
+ place(mob,50);place(boss,85);place(far,86);
+ s.time=10;p.hp=300;s.yone.shield=0;p.invulnTimer=0;
+ assert.equal(p.despair,undefined);tickPlayerDespair(s,4);assert.equal(p.despairPulseAt,undefined);
+ damagePlayer(s,50,'basic','monster','normal','physical',false,false,undefined,false,mob);
+ assert.equal(p.despair.next,4);
+ const hp=p.hp,before=mob.hp,bossBefore=boss.hp,farBefore=far.hp;
+ s.time+=4;tickPlayerDespair(s,4);
+ assert.equal(p.despairPulseAt,s.time);assert.ok(mob.hp<before);assert.ok(boss.hp<bossBefore);assert.equal(far.hp,farBefore);
+ close(p.hp,Math.min(p.maxHp,hp+(before-mob.hp+bossBefore-boss.hp)*2.5));
+ // Actual campaign boss outgoing hit also starts the combat window; aura does not refresh it.
+ p.despair=undefined;p.despairPulseAt=undefined;s.time+=1;
+ damageEnemy(s,boss,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});
+ assert.equal(p.despair.next,4);s.time+=4;tickPlayerDespair(s,4);assert.equal(p.despair.remaining,1);assert.equal(p.despairPulseAt,s.time);
 }));

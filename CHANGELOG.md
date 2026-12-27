@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.35
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Áo Choàng Diệt Vong · Campaign | **Chỉ tướng không phải boss → mọi quái, boss và tướng địch thật** kích hoạt giao tranh Đau Đớn khi gây/nhận sát thương. Mỗi 4s gây damage và hồi HP, bung khói trong 85px; vẫn loại bù nhìn, sát thương môi trường và đòn aura tự làm mới. |
+
 ## 27/12/2026 · v0.6.34
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
