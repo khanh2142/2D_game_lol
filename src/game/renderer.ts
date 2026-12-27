@@ -1,3 +1,5 @@
+import {isIoniaGearEquipped} from './systems/ioniaGear';
+import {drawDespairPulse} from './systems/despairVisual';
 import {drawThornReaction} from './systems/thornReactionVisual';
 import {drawDeadMansDust,drawDeadMansPresence,drawDeadMansBackSmoke} from './systems/deadMansDust';
 import {hasDeadMansPlate} from './systems/deadMansPlate';
@@ -124,6 +126,8 @@ export interface RenderPlayerState {
   immolate?:import('./systems/immolate').ImmolateState;
   deadMansEquipped?:boolean;
   deadMansCharge?:number;
+  despairPulseAt?:number;
+  despairEquipped?:boolean;
   thornReaction?:import('./systems/thornReactionVisual').ThornReaction;
   hpPotionRegenTimer: number;
   defeatTimer: number;
@@ -415,6 +419,7 @@ export function renderGameWorld(
     drawDeadMansPresence(ctx,enemy,deadMansEquipped,time);
     drawDeadMansBackSmoke(ctx,enemy,deadMansEquipped,time);
     drawThornReaction(ctx,enemy,time);
+    drawDespairPulse(ctx,enemy,isIoniaGearEquipped(enemy.bot?.devGear?.gear,'unendingDespair'),time);
     if (enemy.bot?.champion === 'yasuo') drawYasuoFlowShield(ctx,enemy,enemy.bot.shield,enemy.bot.shieldTimer??0,time,'bot:'+enemy.uid,region.id);
     if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape"){ctx.save();ctx.globalAlpha=Math.max(0,1-world.shadowEncounter.elapsed/.8);}
@@ -483,6 +488,7 @@ export function renderGameWorld(
   drawDeadMansPresence(ctx,world.player,Boolean(world.player.deadMansEquipped),time);
   drawDeadMansBackSmoke(ctx,world.player,Boolean(world.player.deadMansEquipped),time);
   drawThornReaction(ctx,world.player,time);
+  drawDespairPulse(ctx,world.player,Boolean(world.player.despairEquipped),time);
   if (world.player.hpPotionRegenTimer > 0) {
     drawHealingEffect(
       ctx,

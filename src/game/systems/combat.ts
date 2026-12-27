@@ -701,7 +701,7 @@ export function resetPlayerCombatState(
   const p = ctx.player;
   ctx.doranRingRecovery=undefined;
 
-  ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.krakenHits=0;ctx.guinsoo=undefined;ctx.player.grievousUntil=undefined;ctx.player.grievousThornmailUntil=undefined;ctx.player.hpRegenTickTimer=0;ctx.player.vowDebt=undefined;ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;ctx.player.immolate=undefined;ctx.player.despair=undefined;ctx.player.adaptiveShell=undefined;ctx.slingshotSlowUntil=undefined;
+  ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.krakenHits=0;ctx.guinsoo=undefined;ctx.player.grievousUntil=undefined;ctx.player.grievousThornmailUntil=undefined;ctx.player.hpRegenTickTimer=0;ctx.player.vowDebt=undefined;ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;ctx.player.immolate=undefined;ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;ctx.player.adaptiveShell=undefined;ctx.slingshotSlowUntil=undefined;
   ctx.bootProc=undefined;
   p.vx = 0;
   if (!keepVy) p.vy = 0;

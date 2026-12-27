@@ -3,7 +3,7 @@ import {updateYoneCombat} from '../src/game/champions/yoneCombat';
 import {createInitialAllyChampionState,tryBasicAttackAllyChampion} from '../src/game/champions/ioniaAlliesCombat';
 import {updateProjectiles} from '../src/game/systems/projectiles';
 import {armAdaptiveShell,tickAdaptiveShell,adaptiveShellActive,playerBonusDefense} from '../src/game/systems/adaptiveShell';
-import {armDespair,despairDamage} from '../src/game/systems/unendingDespair';
+import {armDespair,despairDamage,DESPAIR_RADIUS} from '../src/game/systems/unendingDespair';
 import {tickPlayerDespair,tickEnemyDespair} from '../src/game/systems/combat';
 import {immolateDamage} from '../src/game/systems/immolate';
 import {tickPlayerImmolate,tickEnemyImmolate} from '../src/game/systems/combat';
@@ -552,12 +552,23 @@ test('Immolate actual combat respects different ring boundaries for player and b
  ph=p.hp;eh=bot.hp;tick();assert.equal(p.hp,ph);assert.ok(bot.hp<eh);
 }));
 
-test('Unending Despair retains 160px range after Immolate nerf',()=>withEngine((eng,s)=>{
+test('Unending Despair radius matches the visual: player and bot pulse at 85px, miss at 86px',()=>withEngine((eng,s)=>{
  eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
- s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={unendingDespair:true};bot.bot.devGear.gear={unendingDespair:true};bot.bot.shield=0;
- s.player.x=bot.x+(bot.w-s.player.w)/2+120;s.player.y=bot.y+(bot.h-s.player.h)/2;
- s.time=10;armDespair(s.player,s.save.ioniaGear,s.time);armDespair(bot,bot.bot.devGear.gear,s.time);
- const before=bot.hp;s.time+=4;tickPlayerDespair(s,4);assert.ok(bot.hp<before);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={unendingDespair:true};bot.bot.devGear.gear={unendingDespair:true};bot.bot.shield=0;s.yone.shield=0;
+ const p=s.player;
+ assert.equal(DESPAIR_RADIUS,85);
+ for(const distance of [86,85]){
+  p.x=bot.x+(bot.w-p.w)/2+distance;p.y=bot.y+(bot.h-p.h)/2;
+  for(const side of ['player','bot']){
+   p.despair=undefined;bot.despair=undefined;p.despairPulseAt=undefined;bot.despairPulseAt=undefined;
+   s.time+=1;armDespair(p,s.save.ioniaGear,s.time);armDespair(bot,bot.bot.devGear.gear,s.time);
+   const target=side==='player'?bot:p,before=target.hp;
+   s.time+=4;p.invulnTimer=0;
+   if(side==='player'){tickPlayerDespair(s,4);assert.equal(p.despairPulseAt,s.time);}
+   else{tickEnemyDespair(s,bot,4);assert.equal(bot.despairPulseAt,s.time);}
+   assert.equal(target.hp<before,distance===85,side+' distance '+distance);
+  }
+ }
 }));
 
 test('Unending Despair Áo Choàng Diệt Vong recipe and unique stats in Shen shop',()=>withEngine((eng,s)=>{

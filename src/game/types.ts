@@ -222,6 +222,7 @@ export interface EnemyEntity {
   hpRegenTickTimer?:number;
   adaptiveShell?:import('./systems/adaptiveShell').AdaptiveShellState;
   despair?:import('./systems/unendingDespair').DespairState;
+  despairPulseAt?:number;
   immolate?:import('./systems/immolate').ImmolateState;
   deadMansCharge?:number;
   deadMansConsumedAt?:number;

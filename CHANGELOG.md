@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.34
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | Áo Choàng Diệt Vong · Đau Đớn | Bán kính **160px → 85px**, đúng tầm hiệu ứng mới. Giữ nhịp 4s, sát thương, hồi máu và chỉ tác dụng tướng. Player/bot cùng luật. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Áo Choàng Diệt Vong · Đau Đớn | Khói linh hồn tím/xanh 6 frame từ ảnh Khánh gửi bung quanh người trong 0,42s mỗi tick Đau Đớn, kể cả tick hụt mục tiêu. Một WebP dùng chung, không hiện thường trực. |
+
 ## 27/12/2026 · v0.6.33
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

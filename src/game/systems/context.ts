@@ -34,6 +34,7 @@ export interface PlayerCombatState {
   hpRegenTickTimer?:number;
   adaptiveShell?:import('./adaptiveShell').AdaptiveShellState;
   despair?:import('./unendingDespair').DespairState;
+  despairPulseAt?:number;
   immolate?:import('./immolate').ImmolateState;
   deadMansCharge?:number;
   deadMansConsumedAt?:number;
