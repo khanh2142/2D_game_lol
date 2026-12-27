@@ -20,7 +20,7 @@ export const isRestHub=(id:unknown):id is RestHubId=>typeof id==='string'&&(REST
 export const isMerchantHub=(id:RegionId)=>id==='ionia_village'||isRestHub(id);
 export const restHubLevels=Object.fromEntries(REST_HUBS.map(h=>[h.id,h.level])) as Record<RestHubId,number>;
 export const restHubCombatLevels=Object.fromEntries(REST_HUBS.map(h=>[h.id,[h.level,h.level,h.level] as const])) as Record<RestHubId,readonly [number,number,number]>;
-// Order follows the shared merchant-role IDs, so pricing and recipes are unchanged.
+// Roles keep stable IDs; each equipment item declares its unique regional shop.
 export const REST_NPC_ROSTERS={
  rest_noxus:['Draven','LeBlanc','Sion','Talon','Swain'],
  rest_piltover:['Camille','Heimerdinger','Vi','Jayce','Caitlyn'],
@@ -48,10 +48,10 @@ export function createRestHub(h:typeof REST_HUBS[number],next:RegionDef):RegionD
  return {id:h.id,name:h.name,subtitle:'Khu An Toàn · Trạm nghỉ',bgImage:next.bgImage,width:REST_HUB_WIDTH,height:1000,groundY:y,ambientColor:next.ambientColor,skyTop:next.skyTop,skyBottom:next.skyBottom,particleType:next.particleType,isSafeZone:true,spawnX:150,spawnY:y,
   platforms:[{x:0,y,w:REST_HUB_WIDTH,h:280,style:h.style}],
   portals:[],spawns:[],npcs:[
-    {id:'merchant_hayun',name:names[0],title:'Giày & cổ vật',x:280,y,dialog:'Đoàn buôn đã tới trạm nghỉ. Sắm giày trước khi lên đường.'},
-    {id:'merchant_arelia',name:names[1],title:'Bình hồi phục & phép thuật',x:520,y,dialog:'Nghỉ ngơi đi. Ta có bình hồi phục và trang bị phép thuật cho chuyến đi.'},
-    {id:'merchant_shen',name:names[2],title:'Trang bị phòng thủ',x:760,y,dialog:'Trước khi bước vào vùng đất mới, hãy chuẩn bị đủ đồ chống chịu.'},
-    {id:'merchant_irelia',name:names[3],title:'Trang bị tấn công',x:1000,y,dialog:'Kiểm tra lại vũ khí. Hãy sẵn sàng khi qua cổng.'},
+    {id:'merchant_hayun',name:names[0],title:'Giày & cổ vật',x:280,y,dialog:'Ta phụ trách giày và cổ vật ở vùng này. Kho hàng địa phương có thể bổ sung sau.'},
+    {id:'merchant_arelia',name:names[1],title:'Bình hồi phục & phép thuật',x:520,y,dialog:'Nghỉ ngơi đi. Ta có bình hồi phục cho chuyến đi; trang bị phép sẽ theo kho hàng địa phương.'},
+    {id:'merchant_shen',name:names[2],title:'Trang bị phòng thủ',x:760,y,dialog:'Ta phụ trách trang bị phòng thủ của vùng này. Ngươi cũng có thể bán lại đồ cũ.'},
+    {id:'merchant_irelia',name:names[3],title:'Trang bị tấn công',x:1000,y,dialog:'Ta phụ trách trang bị tấn công của vùng này. Ngươi cũng có thể bán lại đồ cũ.'},
     {id:'rest_guide',name:names[4],title:'Nhiệm vụ chính · '+h.guide,x:REST_HUB_GUIDE_X,y,dialog:'Đã tới trạm an toàn. Nhận nhiệm vụ trước khi lên đường.'}
   ]};
 }

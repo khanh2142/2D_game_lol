@@ -24,6 +24,8 @@
 
 ## Quy ước cửa hàng
 
+- Mỗi trang bị khai báo đúng một `shopRegion` và một vai trò NPC `merchant`; UI và giao dịch kiểm tra cùng danh mục. Giữ toàn bộ trang bị hiện có ở Ionia, chỉ thêm item riêng được thiết kế cho từng vùng về sau, không bán trùng giữa vùng. Bình HP/MP và bán lại vật phẩm dùng chung ở trạm nghỉ.
+
 - Tất cả vật phẩm mua tại shop dùng quy ước bán lại chung: giá bán mỗi đơn vị bằng giá mua gốc chia 3, làm tròn xuống; chỉ bán qua tab Bán của shop, không bán quà miễn phí hoặc vật phẩm không còn sở hữu. Vật phẩm mới phải tích hợp cùng danh mục giá/kiểm thử này.
 
 ## Tài liệu cơ chế

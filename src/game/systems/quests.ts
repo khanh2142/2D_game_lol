@@ -1,3 +1,4 @@
+import {gearShopRegion,isGearSoldAt} from './regionalShopStock';
 import {isMerchantHub,restHubForRegion,isRestHub} from '../campaign/restHubs';
 import {immolateItem} from './immolate';
 import {refreshLegacyUnlocks,selectLegacyQuestForRegion,isMainQuestDone} from './worldRouteMigration';
@@ -195,8 +196,12 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
   if (!isGear(key)) return {ok:false,message:'Trang bị không còn bán.'};
   if(ctx.player.hp<=0||getNpcCombatLockReason(ctx))return {ok:false,message:'Hãy mua trang bị ngoài giao chiến.'};
   const item = IONIA_GEAR[key];
+  const shopNpc=getNearbyInteraction(ctx).npcId;
   if (ctx.gameState !== 'PLAYING' || !isMerchantHub(ctx.save.currentRegion)
-    || getNearbyInteraction(ctx).npcId !== item.merchant) return { ok: false, message: 'Đứng cạnh đúng cửa hàng để mua.' };
+    || shopNpc !== item.merchant) return { ok: false, message: 'Đứng cạnh đúng cửa hàng để mua.' };
+  if(!isGearSoldAt(ctx.save.currentRegion,shopNpc,key)){
+    return {ok:false,message:'Trang bị này chỉ bán tại '+REGIONS[gearShopRegion(key)].name+'.'};
+  }
   if (item.merchant==='merchant_arelia'&&!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng gần '+potionMerchantName(ctx)+' và hoàn thành trò chuyện đầu tiên.'};
   if (ctx.save.level < item.minLevel) return { ok: false, message: `Cần cấp ${item.minLevel} để mua trang bị.` };
   if(key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||key==='witsEnd'||key==='guinsoo'||key==='brambleVest'||key==='thornmail'||key==='deadMansPlate'||key==='bamisCinder'||key==='sunfireAegis'||key==='unendingDespair'||key==='jaksho'||isStackableGear(key)){

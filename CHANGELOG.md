@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.9
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Cửa hàng riêng theo vùng | Giữ toàn bộ trang bị cũ ở Ionia, không bán trùng tại NPC 11 trạm nghỉ. Mỗi item có đúng một vùng bán; kho mới để bổ sung riêng sau. Bình HP/MP và bán lại đồ vẫn hoạt động ở các trạm; save, giá, công thức và trang bị hiện có không đổi. |
+
 ## 27/12/2026 · v0.6.8
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

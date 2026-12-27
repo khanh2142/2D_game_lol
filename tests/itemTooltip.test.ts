@@ -7,7 +7,7 @@ import {PlayerInventory} from '../src/components/PlayerInventory';
 import {describeItem,itemPriceLabel,itemTooltipPosition} from '../src/components/ItemTooltip';
 import type {HudSnapshot} from '../src/game/types';
 
-const hud={gold:1300,level:10,champion:'yasuo',hpPotions:3,manaPotions:2,trialCards:0,firstPotionGranted:true,hpPotionHealPercent:13,manaPotionHealPercent:14,shopPurchased:{hp:1,mp:2},shopPurchasedPrices:{hp:{85:1},mp:{80:2}},ioniaGear:{darkSeal:true},darkSealStacks:11,ioniaGearStored:{scythe:true}} as unknown as HudSnapshot;
+const hud={regionId:'ionia_village',gold:1300,level:10,champion:'yasuo',hpPotions:3,manaPotions:2,trialCards:0,firstPotionGranted:true,hpPotionHealPercent:13,manaPotionHealPercent:14,shopPurchased:{hp:1,mp:2},shopPurchasedPrices:{hp:{85:1},mp:{80:2}},ioniaGear:{darkSeal:true},darkSealStacks:11,ioniaGearStored:{scythe:true}} as unknown as HudSnapshot;
 
 test('Every shop buy icon has full tooltip text with current price and actual requirements',()=>{
  const html=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'NPC_MERCHANT'} as any));

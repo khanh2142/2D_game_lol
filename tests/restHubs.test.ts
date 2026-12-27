@@ -45,7 +45,7 @@ test('new save visits camp, heals, receives existing quest once, shops, obeys le
  assert.ok(s.save.restBriefings.includes(h.id));assert.equal(s.save.restBriefings.length,1);assert.equal(s.save.gold,gold);assert.equal(s.save.exp,exp);
  assert.ok(buildQuestJournal(buildHudSnapshot(s)).pending.some(q=>q.id==='q_piltover_harbor'));
  assert.match(getPortalLockReason(s,out)!,/Cần cấp 31/);position(s,out.x,out.y);e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,h.id);
- const karma=r.npcs.find(n=>n.id==='merchant_arelia')!;position(s,karma.x,karma.y);assert.equal(canOpenAreliaShop(s),true);assert.equal(buyPotion(s,'hp').ok,true);assert.equal(buyIoniaGear(s,'oldBook').ok,true);assert.equal(sellShopItem(s,'oldBook',1).ok,true);
+ const karma=r.npcs.find(n=>n.id==='merchant_arelia')!;position(s,karma.x,karma.y);assert.equal(canOpenAreliaShop(s),true);assert.equal(buyPotion(s,'hp').ok,true);assert.equal(buyIoniaGear(s,'oldBook').ok,false);assert.equal(sellShopItem(s,'oldBook',1).ok,false);
  position(s,guide.x,guide.y);assert.equal(buyIoniaGear(s,'oldBook').ok,false);assert.equal(buyPotion(s,'hp').ok,false);
  s.save.level=31;assert.equal(getPortalLockReason(s,out),undefined);assert.equal(e.travelToRegion(h.next),false);position(s,out.x,out.y);e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,h.next);
  assert.ok(s.save.visitedRegions.includes(h.id)&&s.save.visitedRegions.includes(h.next));assert.equal(e.travelToRegion(h.id),true);

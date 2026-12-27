@@ -1,3 +1,4 @@
+import {regionalShopGear} from '../game/systems/regionalShopStock';
 import {REST_HUBS,isRestHub} from '../game/campaign/restHubs';
 import type {RestHubId} from '../game/types';
 import {OpponentInspectionPanel} from './OpponentInspectionPanel';
@@ -14,7 +15,7 @@ import { CRITICAL_DAMAGE_MULTIPLIER, getChampionCritChance } from '../game/syste
 import { TARGET_RETICLE_SRC } from '../game/systems/targetReticle';
 import { KeyboardControlsGuide } from './KeyboardControlsGuide';
 import { DEFAULT_CHANNEL_VOLUME, DEFAULT_GAME_VOLUME, type AudioChannel } from '../game/settings';
-import { IONIA_GEAR, isStackableGear,ownedGearCount,DEMON_BOOK_RECIPE,MEJAI_UPGRADE_COST, UPGRADED_BOOTS, isUpgradedBoots, ownsBasicBoots, gearPurchasePrice, getGearDescription, IONIA_GEAR_SLOT_LABELS, isIoniaGearEquipped, equippedGearInSlot, type IoniaGear } from '../game/systems/ioniaGear';
+import { IONIA_GEAR, isStackableGear,ownedGearCount,DEMON_BOOK_RECIPE,MEJAI_UPGRADE_COST, isUpgradedBoots, ownsBasicBoots, gearPurchasePrice, getGearDescription, IONIA_GEAR_SLOT_LABELS, isIoniaGearEquipped, equippedGearInSlot, type IoniaGear } from '../game/systems/ioniaGear';
 import { Keyboard, Settings, Swords, Volume2, VolumeX, X } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { shopViewportInsets } from './shopViewport';
@@ -518,12 +519,12 @@ export const GameModals: React.FC<GameModalsProps> = ({
       buy:()=>onBuyPotion?.('mp')??unavailable(),
       upgrade:mpUpgrade?{label:`Nâng lên ${mpUpgrade.healPercent}% · ${mpUpgrade.cost.toLocaleString('vi-VN')} vàng`,disabled:!mayBuyMana||hud.gold<mpUpgrade.cost||!onUpgradeManaPotion,run:()=>onUpgradeManaPotion?.()??unavailable()}
         :{label:`Đã tối đa: ${MANA_POTION_MAX_HEAL_PERCENT}% MP`,disabled:true,run:unavailable}};
-    const offers=activeModal==='NPC_SHEN'?[gearOffer('doran'),gearOffer('doranHelmet'),gearOffer('rubyCrystal'),gearOffer('rejuvenationBead'),gearOffer('kindlegem'),gearOffer('swiftBelt'),gearOffer('silkArmor'),gearOffer('clothRobe'),gearOffer('chainVest'),gearOffer('brambleVest'),gearOffer('thornmail'),gearOffer('deadMansPlate'),gearOffer('bamisCinder'),gearOffer('sunfireAegis'),gearOffer('unendingDespair'),gearOffer('giantsBelt'),gearOffer('jaksho'),gearOffer('silverCloak'),gearOffer('knightsVow')]:activeModal==='NPC_IRELIA'?[gearOffer('doranBlade'),gearOffer('scythe'),gearOffer('dagger'),gearOffer('critCloak'),gearOffer('recurveBow'),gearOffer('scoutSlingshot'),gearOffer('twilightBow'),gearOffer('krakenSlayer'),gearOffer('witsEnd'),gearOffer('guinsoo'),gearOffer('songSwords'),gearOffer('agileAxe'),gearOffer('tailFeather'),gearOffer('pickaxe'),gearOffer('longSword'),gearOffer('guardianSword')]:activeModal==='NPC_HAYUN'?[gearOffer('boots'),...UPGRADED_BOOTS.map(gearOffer)]:[hpOffer,mpOffer,gearOffer('doranRing'),gearOffer('darkSeal'),gearOffer('oldBook'),gearOffer('glowingDust'),gearOffer('blastingWand'),gearOffer('demonBook'),gearOffer('nashorsTooth'),gearOffer('mejai')];
     const shopRole=activeModal==='NPC_SHEN'?'merchant_shen':activeModal==='NPC_IRELIA'?'merchant_irelia':activeModal==='NPC_HAYUN'?'merchant_hayun':'merchant_arelia';
+    const offers:ShopOffer[]=[...(shopRole==='merchant_arelia'?[hpOffer,mpOffer]:[]),...regionalShopGear(hud.regionId,shopRole).map(gearOffer)];
     const localNpc=REGIONS[hud.regionId]?.npcs.find(n=>n.id===shopRole);
     const title=localNpc?localNpc.name+' · '+localNpc.title:activeModal==='NPC_SHEN'?'Shen · Vũ khí phòng thủ':activeModal==='NPC_IRELIA'?'Irelia · Vũ khí tấn công':activeModal==='NPC_HAYUN'?'Hayun · Người Buôn Cổ Vật':'Karma · Cửa hàng bình hồi phục';
     return <ModalShell title={title} onClose={onCloseModal} merchant>
-      <ShopTradeTabs key={activeModal} hud={hud} onSell={onSellShopItem} offers={offers}/>
+      <ShopTradeTabs key={hud.regionId+':'+activeModal} hud={hud} onSell={onSellShopItem} offers={offers}/>
     </ModalShell>;
   }
 

@@ -71,7 +71,7 @@ test('all merchants expose a sale tab; Doran appears for purchase only in Shen s
   const {renderToStaticMarkup}=await import('react-dom/server');
   const {createElement}=await import('react');
   const {GameModals}=await import('../src/components/GameModals');
-  const hud={gold:500,level:3,champion:'yasuo',hpPotions:3,manaPotions:0,trialCards:0,firstPotionGranted:true,hpPotionHealPercent:8,shopPurchased:{hp:1},ioniaGearStored:{doran:true}};
+  const hud={regionId:'ionia_village',gold:500,level:3,champion:'yasuo',hpPotions:3,manaPotions:0,trialCards:0,firstPotionGranted:true,hpPotionHealPercent:8,shopPurchased:{hp:1},ioniaGearStored:{doran:true}};
   for(const activeModal of ['NPC_HAYUN','NPC_MERCHANT','NPC_SHEN','NPC_IRELIA']){
     const html=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal} as any));
     assert.match(html,/Bán \(2\)/);
@@ -126,7 +126,7 @@ test('upgraded potion purchase charges quoted price and drop/reload keeps exact 
 test('buy slots never show owned stock counts; buying still uses price and actual inventory rules',async()=>{
  const {createElement}=await import('react');const {renderToStaticMarkup}=await import('react-dom/server');
  const {ShopTradeTabs}=await import('../src/components/ShopTradeTabs');
- const hud={gold:3000,level:20,ioniaGear:{dagger:2},ioniaGearStored:{dagger:6},hpPotions:3,firstPotionGranted:true} as unknown as import('../src/game/types').HudSnapshot;
+ const hud={regionId:'ionia_village',gold:3000,level:20,ioniaGear:{dagger:2},ioniaGearStored:{dagger:6},hpPotions:3,firstPotionGranted:true} as unknown as import('../src/game/types').HudSnapshot;
  const html=renderToStaticMarkup(createElement(ShopTradeTabs,{hud,offers:[{id:'dagger',description:'Tốc đánh',count:8,level:10,buy:()=>({ok:true,message:''})}]}));
  assert.match(html,/data-shop-item="dagger"/);assert.doesNotMatch(html,/data-shop-quantity=/);assert.doesNotMatch(html,/Có: 8/);assert.match(html,/500 vàng/);
 });

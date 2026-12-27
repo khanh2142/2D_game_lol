@@ -6,10 +6,13 @@ import {
  getGearDescription,isIoniaGearActive,
 } from '../src/game/systems/ioniaGear.ts';
 
+import {REST_NPC_ROSTERS,REST_NPC_SLOTS} from '../src/game/campaign/restHubs.ts';
+
 const money='<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">';
 const fmt=n=>n.toLocaleString('vi-VN');
 const gold=n=>fmt(n)+'&nbsp;&#8288;'+money;
 const merchantNames={merchant_arelia:'Karma',merchant_irelia:'Irelia',merchant_shen:'Shen',merchant_hayun:'Hayun'};
+const merchantName=gear=>gear.shopRegion==='ionia_village'?merchantNames[gear.merchant]:REST_NPC_ROSTERS[gear.shopRegion][REST_NPC_SLOTS.indexOf(gear.merchant)]+' ('+gear.shopRegion.slice(5)+')';
 const tableHeader='| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua&nbsp;&#8288;(vàng) | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |\n| :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |';
 export function documentationTier(id){
  const gear=IONIA_GEAR[id];
@@ -50,7 +53,7 @@ export function normalizeItemsMarkdown(md){
   // Keep detailed player-facing effect reference when present; trade metadata and grouping are generated from code.
   const detail=active?(old?.[7]??getGearDescription(id)):getGearDescription(id);
   const cells=['<img src="'+icon+'" width="40" alt="'+gear.title+'">',gear.title+(active?'':' (tạm khóa)'),old?.[2]??category(id),
-   purchase(id),gold(Math.floor(gear.cost/3)),'Lv'+gear.minLevel,merchantNames[gear.merchant]+(active?'':' (đã ẩn)'),detail];
+   purchase(id),gold(Math.floor(gear.cost/3)),'Lv'+gear.minLevel,merchantName(gear)+(active?'':' (đã ẩn)'),detail];
   rowsByTier[documentationTier(id)].push('| '+cells.join(' | ')+' |');
  }
  const format=(title,notes,rows)=>'### '+title+'\n\n'+(notes?notes+'\n\n':'')+tableHeader+'\n'+rows.join('\n')+'\n\n';
