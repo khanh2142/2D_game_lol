@@ -20,13 +20,22 @@ const BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
 };
 /** Medium preserves the previous standard build. High adds level-appropriate role gear. */
 export type DevBotGearPreset='none'|'medium'|'high';
+/** Full-build priorities are role-specific; low-level fallbacks only fill
+ * empty slots. The first five legal non-boot entries at level 20+ are the
+ * intended completed builds, not starter/farming or disabled gear. */
 const HIGH_BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
- yasuo:['doranBlade','eclipse','guardianSword','knightsVow','chainVest','silverCloak','longSword','silkArmor','clothRobe'],
- yone:['doranBlade','eclipse','guardianSword','scythe','knightsVow','chainVest','silverCloak','silkArmor','clothRobe'],
- zed:['doranBlade','eclipse','guardianSword','scythe','knightsVow','chainVest','silverCloak','silkArmor','clothRobe'],
- irelia:['doranBlade','eclipse','guardianSword','knightsVow','chainVest','silverCloak','doranHelmet','silkArmor','clothRobe'],
- karma:['doranRing','mejai','demonBook','demonBook','silverCloak','darkSeal','oldBook','clothRobe'],
- shen:['doran','knightsVow','chainVest','silverCloak','demonBook','doranHelmet','silkArmor','clothRobe'],
+ // Crit/mobility duelist, with sustain plus mixed defenses.
+ yasuo:['krakenSlayer','twilightBow','songSwords','unendingDespair','jaksho','guardianSword','doranBlade','critCloak','critCloak','dagger','longSword'],
+ // Hybrid attack-speed swordsman with HP/haste for repeated skill combos.
+ yone:['krakenSlayer','guinsoo','twilightBow','guardianSword','jaksho','agileAxe','recurveBow','songSwords','doranBlade','longSword','dagger'],
+ // Ability-led physical damage plus a durability/haste slot; no farm item.
+ zed:['guardianSword','krakenSlayer','twilightBow','guinsoo','jaksho','pickaxe','kindlegem','longSword','doranBlade','glowingDust','silkArmor'],
+ // On-hit fighter with enough resistance and self-heal to stay on targets.
+ irelia:['krakenSlayer','guinsoo','witsEnd','jaksho','unendingDespair','agileAxe','recurveBow','scoutSlingshot','guardianSword','doranBlade','doranHelmet','dagger'],
+ // AP/haste, Nashor ranged basics and one hybrid resistance slot.
+ karma:['mejai','nashorsTooth','blastingWand','demonBook','jaksho','doranRing','darkSeal','oldBook','demonBook','silverCloak','glowingDust'],
+ // Tanking, magic/resistance scaling, grievous wounds, aura and sustain.
+ shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','brambleVest','bamisCinder','kindlegem','chainVest','silverCloak','doran','doranHelmet','rubyCrystal','silkArmor','clothRobe'],
 };
 export interface DevBotGearState {
  gear:NonNullable<PlayerSaveData['ioniaGear']>;

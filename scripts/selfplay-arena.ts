@@ -45,7 +45,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
  const tap=(key:string)=>{engine.setTouchKey(key,true);engine.setTouchKey(key,false);};
  const events:{ms:number;side:'challenger'|'defender';action:string;accepted?:boolean}[]=[];
  try{
-  engine.startDevMode();if(loadout.level!==undefined)engine.setDevConfig({level:loadout.level});engine.selectDevUnit(left);engine.selectDevUnit(`${right}_bot`);
+  engine.startDevMode();engine.setDevConfig({level:loadout.level??30,botGearPreset:loadout.equipped===false?'none':'high'});engine.selectDevUnit(left);engine.selectDevUnit(`${right}_bot`);
   c.dev.panelOpen=false;c.dev.enemyAiActive=true;c.dev.godMode=false;c.dev.noCooldown=false;c.dev.timeScale=1;
   const p=c.player,e=c.enemies.find(e=>e.bot&&e.bot.champion===right)!;
   if(!e?.bot)throw Error('No bot');
@@ -56,9 +56,9 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
   else b.ionian={visual:createInitialAllyChampionState(),marked:0,tether:0,policy:(policy===baseline(right)?getIonianBotPolicy(right,left,true):policy) as IonianBotPolicy};
   const useGear=loadout.equipped??true,stock=loadout.stock??99;
   if(useGear){
-   c.save.ioniaGear=loadout.leftGear??createDevBotGear(left,c.save.level).gear;
+   c.save.ioniaGear=loadout.leftGear??createDevBotGear(left,c.save.level,'high').gear;
    if(loadout.fullStacks){c.save.mejaiStacks=c.save.ioniaGear.mejai?25:0;c.save.darkSealStacks=c.save.ioniaGear.darkSeal?60:0;}c.recalcPlayerStats(true);
-   if(loadout.rightGear){b.devGear=createDevBotGear(right,c.save.level);b.devGear.gear=loadout.rightGear;const stats=computeChampionStats(c.save.level,right),bonus=ioniaGearBonus(loadout.rightGear);e.hp=e.maxHp=stats.maxHp+bonus.maxHp;e.atk=Math.round(stats.attack*.84)+bonus.attack;e.magicPower=stats.magicPower+bonus.magicPower;}
+   if(loadout.rightGear){b.devGear=createDevBotGear(right,c.save.level,'high');b.devGear.gear=loadout.rightGear;const stats=computeChampionStats(c.save.level,right),bonus=ioniaGearBonus(loadout.rightGear);e.hp=e.maxHp=stats.maxHp+bonus.maxHp;e.atk=Math.round(stats.attack*.84)+bonus.attack;e.magicPower=stats.magicPower+bonus.magicPower;}
    if(loadout.fullStacks&&b.devGear){const gear=b.devGear.gear;e.magicPower=(e.magicPower??computeChampionStats(c.save.level,right).magicPower)+(gear.mejai?75:0)+(gear.darkSeal?30:0);}
   }
   else {c.save.ioniaGear={};c.recalcPlayerStats(true);b.devGear=undefined;const stats=computeChampionStats(c.save.level,right);e.hp=e.maxHp=stats.maxHp;e.atk=Math.round(stats.attack*.84);e.magicPower=stats.magicPower;}

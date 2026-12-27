@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Vỏ Bọc Thích Nghi, Giáp Gai, Khiên Thái Dương, Áo Choàng Diệt Vong, Lời Thề Hiệp Sĩ, Giày Nhanh Nhẹn. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 25/12/2026 | v0.5.14 | 🟠 **Sửa lỗi** | **Giáp Liệt Sĩ** | Đòn thường tận dụng nội tại reset 100 → 0; không tích lại trong cùng khung hình. HUD và điều kiện kích hoạt dùng chung giá trị tích tụ; hụt hoặc bị chặn giữ điểm. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Đai Khổng Lồ / Vỏ Bọc Thích Nghi** | Đai Lv15 1.300 vàng +300 HP; Vỏ Bọc Lv20 5.000 vàng +350 HP/+45 giáp/+45 kháng phép; sau 4s giao tranh tăng 30% giáp/kháng phép cộng thêm. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Áo Choàng Diệt Vong** | Lv20, 5.000 vàng, +400 HP/+50 giáp/+15 AH. Đau Đớn: giao tranh tướng, mỗi 4s thiêu 30+2% HP cộng thêm sát thương phép trong 160px; hồi 250% HP thực tế tướng địch mất. |

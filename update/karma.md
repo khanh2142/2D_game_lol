@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Sách Chiêu Hồn Mejai, Nanh Nashor, Gậy Bùng Nổ, Sách Quỷ, Vỏ Bọc Thích Nghi, Giày Khai Sáng. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Nanh Nashor** | Lv20, tổng 5.000 vàng, +80 SMPT/+50% tốc đánh/+15 AH; Vết Cắt Icathia: đòn thường thêm 15 + 15% SMPT sát thương phép không chí mạng. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Bụi Lấp Lánh, Sách Quỷ** | Bụi Lấp Lánh Lv10 400 vàng, +5 AH; Sách Quỷ +25 SMPT/+10 AH, ghép 1 Sách Cũ + 1 Bụi Lấp Lánh + 400 vàng (tổng 1.400). Mejai giữ tổng 6.000 vàng. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Gậy Bùng Nổ** | Lv15, giá 1.400 vàng, +45 SMPT, mỗi món chiếm ô thường, không nội tại. |

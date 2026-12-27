@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Móc Diệt Thủy Quái, Cung Chạng Vạng, Song Kiếm, Áo Choàng Diệt Vong, Vỏ Bọc Thích Nghi, Giày Bất Tử. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Hiệu ứng nội tại** | 6 frame khiên gió xanh bạc ôm thân, tạo màng khi đủ Nộ và tan khi vỡ; player/bot dùng chung, không đổi Q3 hay cơ chế khiên. |
 | 24/12/2026 | Bản vá | 🔵 **Cập nhật** | Build bot Cao | Thay Lưỡi Hái và Sách Quỷ bằng Lời Thề Hiệp Sĩ và Giáp Lưới; giữ chỉ số tướng. |
 | 24/12/2026 | Bản vá | 🔵 **Cập nhật** | **E Quét Kiếm** | Sát thương riêng E: 90% AD → 90% SMPT, luôn sát thương phép và bot dùng chung. Q xoáy giữ vật lý. |

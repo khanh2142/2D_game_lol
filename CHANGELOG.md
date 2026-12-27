@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.23
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| AI & bot | 🔵 **Cập nhật** | Build Cao 6 tướng | Yasuo, Yone, Irelia, Zed, Karma và Shen có 5 món theo vai trò + một giày, ưu tiên item mới và hiệu ứng thực. Tự lùi về đồ hợp cấp khi dưới Lv20; giữ nguyên preset Vừa/Không đồ. Không trang bị Nguyệt Đao đang khóa, Lưỡi Hái farm, hay đồ starter ở full build. |
+| Tối ưu & kiểm thử | 🔵 **Cập nhật** | Self-play | Offline arena mặc định sử dụng High Lv30 cho cả hai phía khi bật trang bị, theo catalog hiện tại; thêm script audit với seed ghép cặp, ghi kết quả đồ cũ/mới, không thu thập người chơi. Tổng 220 lượt mô phỏng (120 so sánh ban đầu, 40 thử phương án Yasuo/Zed, 60 xác nhận seed mới không nạp sẵn stack); build cuối thắng **10/30 so với 0/30** build cũ trước cùng đối thủ mới trong lượt xác nhận. Không phải dữ liệu PvP người thật. |
+
 ## 27/12/2026 · v0.6.22
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

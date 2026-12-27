@@ -115,8 +115,8 @@ test('Dev bot presets apply immediately and persist across level changes, resets
  eng.setDevConfig({level:3});assert.deepEqual(e.bot.devGear.gear,{doran:true,boots:true});
  eng.setDevConfig({level:30});assert.equal(e.bot.devGear.gear.knightsVow,true);
  eng.resetDevPlayerState();assert.equal(e.bot.devGear.gear.knightsVow,true);
- const karma=spawn(eng,s,'karma');assert.equal(gearCount(karma.bot.devGear.gear,'demonBook'),2);assert.equal(karma.bot.devGear.gear.mejai,true);
- const hud=buildHudSnapshot(s);assert.equal(hud.devBotGearPreset,'high');assert.equal(hud.activeBoss?.devGear?.filter(x=>x==='demonBook').length,2);
+ const karma=spawn(eng,s,'karma');assert.equal(gearCount(karma.bot.devGear.gear,'demonBook'),1);assert.equal(karma.bot.devGear.gear.mejai,true);assert.equal(karma.bot.devGear.gear.nashorsTooth,true);
+ const hud=buildHudSnapshot(s);assert.equal(hud.devBotGearPreset,'high');assert.equal(hud.activeBoss?.devGear?.filter(x=>x==='demonBook').length,1);assert.ok(hud.activeBoss?.devGear?.includes('nashorsTooth'));
  eng.setDevConfig({botGearPreset:'none'});assert.equal(karma.bot.devGear.mpPotions,0);assert.equal(karma.bot.hpPotions,0);assert.equal(equippedGearCount(karma.bot.devGear.gear),0);
  eng.resetDevPlayerState();assert.equal(karma.bot.hpPotions,0);assert.equal(karma.bot.devGear.mpPotions,0);
  eng.setDevConfig({botGearPreset:'medium'});assert.equal(equippedGearCount(karma.bot.devGear.gear),3);
@@ -217,3 +217,20 @@ test('Thornmail hides its lower bramble status for player and bot without deleti
  const panel=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'OPPONENT_STATS'} as any));
  assert.match(panel,/data-opponent-gear="brambleVest"/);assert.match(panel,/data-opponent-gear="thornmail"/);
 }));
+
+
+test('level-30 High gear uses distinct role-specific new items and never a starter, farming item or inactive Eclipse',()=>{
+ const expected={
+  yasuo:['krakenSlayer','twilightBow','songSwords','unendingDespair','jaksho','bootsImmortal'],
+  yone:['krakenSlayer','guinsoo','twilightBow','guardianSword','jaksho','bootsGlutton'],
+  zed:['guardianSword','krakenSlayer','twilightBow','guinsoo','jaksho','bootsGlutton'],
+  irelia:['krakenSlayer','guinsoo','witsEnd','jaksho','unendingDespair','bootsImmortal'],
+  karma:['mejai','nashorsTooth','blastingWand','demonBook','jaksho','bootsInsight'],
+  shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','bootsAgility'],
+ } as const;
+ for(const champion of Object.keys(expected) as (keyof typeof expected)[]){
+  const current=equippedGearIds(createDevBotGear(champion,30,'high').gear);
+  assert.deepEqual([...current].sort(),[...expected[champion]].sort(),champion);
+  assert.equal(current.length,6);assert.ok(!current.includes('scythe')&&!current.includes('eclipse'));
+ }
+});
