@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.10
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Dịch chuyển chỉ tới khu an toàn | Bản đồ chỉ cho tele tới Làng Ionia và 11 trạm nghỉ đã ghé, kể cả nếu map chiến đấu đã ghé vẫn phải đi qua cổng. Giữ khóa nhiệm vụ/cấp/giao chiến, hồi phục khi tới trạm, save và điều hướng Dev. |
+
 ## 27/12/2026 · v0.6.9
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

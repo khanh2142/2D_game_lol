@@ -91,7 +91,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Sàn một chiều | Nhảy xuyên từ dưới lên; có thể chủ động rơi xuống. |
 | Tương tác trụ theo thứ tự | Trụ có trạng thái chưa sáng/đã sáng. Đúng thứ tự cộng 1; sai reset chuỗi; trụ đã sáng không đếm lại. Tiến độ lưu giữa các lần vào map. |
 | Địa hình rắn | Lướt thường không xuyên. Kỹ năng lướt có mục tiêu được phép xuyên nếu thiết kế kỹ năng cho phép và có điểm đáp hợp lệ; cổng nhiệm vụ khóa và biên map vẫn chặn. Đi bộ và tự áp sát chặn tại cạnh bậc rắn trước khi xuyên hitbox. Chỉ rơi xuyên qua bệ một chiều; có cơ chế cứu khỏi địa hình nếu tọa độ bất hợp lệ. |
-| Dịch chuyển Campaign | Người mới mở cổng khi đủ nhiệm vụ/cấp theo tuyến 12 vùng. Người chơi trước v0.5.0 mở map theo level, giữ thành tích; bản đồ chỉ tele đến map đã ghé lần đầu. Dev mở tự do. |
+| Dịch chuyển Campaign | Người mới mở cổng khi đủ nhiệm vụ/cấp theo tuyến 12 vùng. Người chơi trước v0.5.0 mở map theo level, giữ thành tích; bản đồ chỉ tele đến khu an toàn đã ghé lần đầu (Làng Ionia và 11 trạm nghỉ), kể cả map chiến đấu đã mở và đã ghé vẫn phải đi qua cổng. Dev mở tự do. |
 | Dây leo và thang nâng | Nhấn tương tác khi đứng ở đầu tuyến; di chuyển có hoạt ảnh **1,35s / 1,75s**, hai chiều, không tiêu kỹ năng hoặc tài nguyên. Không miễn sát thương; khống chế có thể làm gián đoạn. |
 | Bụi rậm | Đứng trong vùng bụi: ẩn khỏi quái thường ở ngoài; quái cùng bụi/boss vẫn thấy. Đánh hay trúng mục tiêu làm lộ **1,5s**, không vô hiệu đạn đã tung hoặc sát thương. Chưa có mắt/ward. |
 | Khiêu khích | Mục tiêu còn khả năng di chuyển sẽ tìm đường tới người gây hiệu ứng và đánh thường khi vào tầm. Có thể nhảy bậc, không xuyên sàn; khống chế cứng vẫn vô hiệu hóa di chuyển. Quái bất động không thể tự di chuyển. |
@@ -115,7 +115,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 | Tử vong | Giữ cấp độ, EXP, trang bị; mất một phần vàng đang mang nếu điều kiện làm rơi hợp lệ. |
 | Tỉ lệ vàng khi chết | Cấp 1–5: 20%; mỗi 5 cấp tăng 2 điểm %, tối đa 30% từ cấp 26. Trong phần bị trừ, mất vĩnh viễn 15% (làm tròn lên), 85% còn lại rơi túi. Ví dụ cấp 10 có 1.000: trừ 220, mất 33, nhặt lại 187. |
 | Cách lấy lại vàng | Nhặt túi vàng đã rơi ở vị trí an toàn. Chết tiếp thay túi vàng cũ. |
-| Trạm nghỉ liên vùng | Hoàn thành mục tiêu vùng trước mở trạm; gặp người dẫn đường nhận nhiệm vụ vùng sau, vẫn phải đủ cấp để qua cổng. Có bốn shop với NPC champion đặc trưng và kho trang bị độc quyền từng vùng, chưa bổ sung item mới ngoài Ionia; bình HP/MP và bán lại vẫn hoạt động. Không quái, không thưởng riêng; teleport chỉ sau khi đã tới. |
+| Trạm nghỉ liên vùng | Hoàn thành mục tiêu vùng trước mở trạm; gặp người dẫn đường nhận nhiệm vụ vùng sau, vẫn phải đủ cấp để qua cổng. Có bốn shop với NPC champion đặc trưng và kho trang bị độc quyền từng vùng, chưa bổ sung item mới ngoài Ionia; bình HP/MP và bán lại vẫn hoạt động. Không quái, không thưởng riêng; teleport chỉ tới trạm an toàn sau khi đã tới. |
 | Hồi sinh | Theo điểm hồi sinh và luật thử lại của từng vùng, không mặc định xóa cấp. |
 | Lưu game | Lưu cục bộ trên trình duyệt; không đồng bộ tài khoản. Chơi mới khi đang có save cần xác nhận. |
 | Biến đổi champion | Thắng trận Atakhan nhận đúng một thẻ sử dụng vô hạn; chọn lại tướng chỉ ở Làng Ionia, ngoài giao chiến, form giữ vĩnh viễn đến lần đổi tiếp, không tiêu thẻ. Giữ HP/MP tương đối, hồi chiêu và tiến độ; đổi qua tướng không có mana không làm đầy lại MP. Dev/Luyện tập không dùng thẻ. |

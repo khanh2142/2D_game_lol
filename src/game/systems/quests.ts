@@ -1,3 +1,4 @@
+import {isWorldMapDestination} from './worldMapDestination';
 import {gearShopRegion,isGearSoldAt} from './regionalShopStock';
 import {isMerchantHub,restHubForRegion,isRestHub} from '../campaign/restHubs';
 import {immolateItem} from './immolate';
@@ -384,6 +385,10 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
 export function travelToRegion(ctx: GameEngineContext, regionId: RegionId): boolean {
   if(ctx.dev.practice||regionId===SHADOW_REGION||ctx.save.currentRegion===SHADOW_REGION||regionId===RACE_REGION||inRace(ctx))return false;
   if (blockYoneSpiritTravel(ctx) || !ctx.save.unlockedRegions.includes(regionId)) return false;
+  if(!isWorldMapDestination(regionId,ctx.dev.isDevMode)){
+    ctx.showBanner('Chỉ dịch chuyển tới khu an toàn. Hãy đi qua cổng để vào '+REGIONS[regionId].name+'.');
+    return false;
+  }
   if(!ctx.dev.isDevMode&&!hasVisitedRegion(ctx.save,regionId)){ctx.showBanner('Đi qua cổng lần đầu để mở dịch chuyển tới '+REGIONS[regionId].name+'.');return false;}
   const current = ctx.save.currentRegion;
   const bossLock = getBossTravelLockReason(ctx);

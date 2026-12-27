@@ -1,3 +1,4 @@
+import {isWorldMapDestination} from '../game/systems/worldMapDestination';
 import {regionalShopGear} from '../game/systems/regionalShopStock';
 import {REST_HUBS,isRestHub} from '../game/campaign/restHubs';
 import type {RestHubId} from '../game/types';
@@ -533,15 +534,17 @@ export const GameModals: React.FC<GameModalsProps> = ({
     const travelBlocked = travelLockReason !== undefined;
     const destinations = REGION_ORDER.map((id) => {
       const current = hud.regionId === id;
+      const eligible = isWorldMapDestination(id,hud.isDevMode);
       const unlocked = hud.unlockedRegions.includes(id);
       const visited = hud.isDevMode||current||Boolean(hud.visitedRegions?.includes(id));
       const onOpeningRoute = !hud.isDevMode && !hud.legacyRouteAccess && (hud.regionId === 'wasteland_prologue' || hud.regionId === 'ionia_bridge');
       const needsPotion = !hud.isDevMode && !hud.legacyRouteAccess && id === 'ionia_forest' && !hud.firstPotionGranted;
       const minimum = hud.isDevMode ? undefined : hud.legacyRouteAccess ? (hud.level<REGION_MIN_LEVEL[id]?REGION_MIN_LEVEL[id]:undefined) : getForwardLevelRequirement(hud.regionId, id, hud.level);
-      const blocked = !visited || onOpeningRoute || needsPotion || minimum !== undefined;
+      const blocked = !eligible || !visited || onOpeningRoute || needsPotion || minimum !== undefined;
       const region = REGIONS[id];
       const status = current
         ? 'Vị trí hiện tại'
+        : !eligible ? 'Map chiến đấu · Đi qua cổng'
         : minimum !== undefined
           ? `Cần cấp ${minimum} (hiện cấp ${hud.level})`
           : !unlocked
@@ -553,14 +556,15 @@ export const GameModals: React.FC<GameModalsProps> = ({
               : needsPotion
                 ? 'Gặp Karma ở Làng Cổ Ionia trước'
                 : travelBlocked ? 'Không thể dịch chuyển lúc này' : region.isSafeZone ? 'Dịch chuyển · Hồi đầy HP và MP/nội năng' : 'Nhấn để dịch chuyển';
-      return {id,current,unlocked,visited,blocked,status,region};
+      return {id,current,unlocked,visited,blocked,status,region,eligible};
     });
     return (
       <ModalShell title="Bản Đồ Runeterra" onClose={onCloseModal} wide>
+        {!hud.isDevMode&&<p className="mb-2 text-xs text-slate-300">Chỉ dịch chuyển tới khu an toàn đã ghé. Map chiến đấu phải đi qua cổng.</p>}
         {travelLockReason && <p className="mb-3 text-xs text-rose-300" role="status">{travelLockReason}</p>}
         <div className="relative overflow-hidden border-4 border-[#6b442a] bg-[#132027]">
           <img src="/assets/maps/runeterra-overview.webp" alt="Bản đồ các khu vực Runeterra" className="block w-full" />
-          {destinations.map(({id,current,unlocked,visited,blocked,status,region}) => {
+          {destinations.map(({id,current,unlocked,visited,blocked,status,region,eligible}) => {
             return (
               <div
                 key={id}
@@ -568,7 +572,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
                 className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 hover:z-20 focus-within:z-20"
               >
                 <button
-                  type="button"
+                  type="button" data-world-map-region={id}
                   disabled={!unlocked || current || travelBlocked || blocked}
                   aria-label={`${region.name} · ${region.subtitle} · ${status}`}
                   onClick={() => {
@@ -597,8 +601,8 @@ export const GameModals: React.FC<GameModalsProps> = ({
         {/* Compact pins reflect geography but cannot offer 44px targets on a phone.
             Provide the same destinations and travel restrictions in a mobile list. */}
         <div className="mt-3 grid grid-cols-2 gap-1.5 lg:hidden" aria-label="Danh sách điểm dịch chuyển">
-          {destinations.filter(d=>d.unlocked||d.current).map(({id,current,unlocked,blocked,status,region})=>(
-            <button key={id} type="button" disabled={!unlocked||current||travelBlocked||blocked}
+          {destinations.filter(d=>d.current||(d.eligible&&d.unlocked)).map(({id,current,unlocked,blocked,status,region})=>(
+            <button key={id} type="button" data-world-map-mobile-region={id} disabled={!unlocked||current||travelBlocked||blocked}
               onClick={()=>{if(onTravelRegion(id))onCloseModal();}}
               className={`min-h-11 border px-2 py-1.5 text-left text-xs ${current?'border-amber-500/60 text-amber-200':blocked||travelBlocked?'border-slate-700 text-slate-500':'border-teal-600/40 text-teal-200'}`}>
               <span className="block font-semibold">{region.name}</span>
