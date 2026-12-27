@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.17
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Lưỡi Hái · Vàng đã kiếm thêm | Mô tả ba lô/trang bị và tooltip status hiển thị tổng vàng thực nhận từ nội tại, cộng dồn theo save từ bản này, cả khi tháo và đeo lại; không tính vàng rơi, nhiệm vụ hoặc Dev/Luyện tập. Không đổi chỉ số và mức thưởng. |
+
 ## 27/12/2026 · v0.6.16
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

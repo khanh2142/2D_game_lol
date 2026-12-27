@@ -975,6 +975,7 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   const scytheBonus = !e.isDummy && (e.isBoss || !e.bot) ? scytheKillGold(ctx.save.ioniaGear,e.isBoss,ctx.save.level,Math.min(e.level??Infinity,getCampaignEnemyBaseLevel(region.id,e.kind))) : 0;
   if(scytheBonus>0){
     ctx.save.gold+=scytheBonus;
+    ctx.save.scytheGoldEarned=Math.min(Number.MAX_SAFE_INTEGER,(ctx.save.scytheGoldEarned??0)+scytheBonus);
     ctx.scytheProc={gold:scytheBonus,until:ctx.time+1.5};
     spawnFloatingText(ctx,e.x+e.w/2,e.y-16,`+${scytheBonus} vàng · Lưỡi hái`,'#facc15',.8);
   }

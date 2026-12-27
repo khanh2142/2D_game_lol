@@ -138,6 +138,8 @@ export interface PlayerSaveData {
   campaignChampion?: TrialChampion;
   championTransformGranted?: boolean;
   gold: number;
+  /** Lifetime gold actually awarded by the Scythe passive in this Campaign save. */
+  scytheGoldEarned?: number;
   stardust?: number;
   targonStarGateOpened?: boolean;
   hpPotions: number;
@@ -459,6 +461,8 @@ export interface HudSnapshot {
   exp: number;
   expToNext: number;
   gold: number;
+  /** Lifetime gold actually awarded by the Scythe passive in this Campaign save. */
+  scytheGoldEarned?: number;
   stardust?: number;
   targonStarGateOpened?: boolean;
   hpPotions: number;

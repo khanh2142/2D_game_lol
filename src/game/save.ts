@@ -30,6 +30,7 @@ export function createInitialSave(): PlayerSaveData {
     expToNext: getExpToNext(1),
     expCurveVersion: EXP_CURVE_VERSION,
     gold: 120,
+    scytheGoldEarned:0,
     stardust:0,
     targonStarGateOpened:false,
     hpPotions: 0,
@@ -104,6 +105,7 @@ export function loadSaveData(): PlayerSaveData | null {
     const save: PlayerSaveData = {
       ...base,
       ...stored,
+      scytheGoldEarned:normalizePotionCount(parsed.scytheGoldEarned),
       stardust:cleanStardust(parsed.stardust),
       targonStarGateOpened:parsed.targonStarGateOpened===true || (parsed.targonStarGateOpened===undefined && (parsed.currentRegion==='targon_summit'||(Array.isArray(parsed.visitedRegions)&&parsed.visitedRegions.includes('targon_summit')))),
       ...(parsed.worldRouteVersion===1&&parsed.legacyRouteAccess?{

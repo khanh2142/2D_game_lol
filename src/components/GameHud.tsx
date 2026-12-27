@@ -355,7 +355,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 if (id==='scoutSlingshot'&&(hud.slingshotCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='eclipse'&&(hud.eclipseCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='doranHelmet') return <DoranHelmetStatus key={id} stacks={hud.doranHelmetStacks} remaining={hud.doranHelmetRemaining??0}/>;
-                if (id==='scythe' && (hud.scytheProcGold??0)>0) return <ScytheStatus key={id} gold={hud.scytheProcGold!} remaining={hud.scytheProcRemaining??0}/>;
+                if (id==='scythe') return <ScytheStatus key={id} gold={hud.scytheProcGold??0} remaining={hud.scytheProcRemaining??0} total={hud.scytheGoldEarned??0}/>;
                 if (hud.bootBuff?.id===id) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.bootBuff.remaining} maxDuration={BOOT_PROC_SECONDS}
                   title={IONIA_GEAR[id].title} description={`+${Math.round(hud.bootBuff.bonus*100)}% hiệu ứng khi kết liễu.`} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 return <GearStatusIcon key={id+'-'+i} id={id}/>;
@@ -866,13 +866,14 @@ function KrakenStatus({hits}:{hits:number}) {
   </StatusTooltip>;
 }
 
-function ScytheStatus({gold,remaining}:{gold:number;remaining:number}) {
-  return <StatusTooltip label="Lưỡi hái" detail={`Nhận thêm ${gold} vàng khi hạ mục tiêu. Còn ${getStatusTenths(remaining)} giây.`}>
-    <span data-scythe-status="" data-item-rarity="normal" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('scythe')}`}>
+function ScytheStatus({gold,remaining,total}:{gold:number;remaining:number;total:number}) {
+  const active=gold>0&&remaining>0;
+  return <StatusTooltip label="Lưỡi hái" detail={`Vàng đã kiếm thêm: ${total.toLocaleString('vi-VN')} vàng.${active?` Vừa nhận +${gold} vàng.`:''}`}>
+    <span data-scythe-status={active?"":undefined} data-equipped-status-item={active?undefined:"scythe"} data-item-rarity="normal" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('scythe')}`}>
       <img src={IONIA_GEAR.scythe.icon} alt="" className="h-full w-full object-cover" />
-      <CooldownClock cd={remaining} maxCd={1.5} />
+      {active&&<><CooldownClock cd={remaining} maxCd={1.5} />
       <StatusCountdownBadge remaining={remaining} precision={1} />
-      <span data-scythe-gold="" aria-hidden="true" className="absolute top-0 right-0 z-10 bg-slate-950/90 px-0.5 text-[8px] font-bold leading-none text-amber-200 font-mono-num">+{gold}</span>
+      <span data-scythe-gold="" aria-hidden="true" className="absolute top-0 right-0 z-10 bg-slate-950/90 px-0.5 text-[8px] font-bold leading-none text-amber-200 font-mono-num">+{gold}</span></>}
     </span>
   </StatusTooltip>;
 }

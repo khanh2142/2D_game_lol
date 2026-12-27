@@ -8,6 +8,8 @@ import {shopSellPrice} from '../src/game/systems/shopResale';
 import {handleEnemyDeath} from '../src/game/systems/quests';
 import {spawnEnemyFromTemplate} from '../src/game/systems/enemies';
 import type {EnemyKind} from '../src/game/types';
+import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
+import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 
 function withEngine(run:(engine:any,s:any)=>void,dev=false){
  const before={window:globalThis.window,Image:globalThis.Image},muted=soundFX.isMuted(),noop=()=>{};
@@ -36,8 +38,8 @@ test('Scythe awards exact gold once per campaign kill, only when equipped',()=>w
  eng.loadRegion('ionia_forest');s.save.ioniaGear={scythe:true};s.save.questIndex=0;
  const kill=(kind:EnemyKind,amount:number)=>{
   spawnEnemyFromTemplate(s,-1,kind,300,REGIONS.ionia_forest.groundY,200,400);
-  const e=s.enemies.at(-1)!;const gold=s.save.gold;
-  handleEnemyDeath(s,e);assert.equal(s.save.gold,gold+amount);handleEnemyDeath(s,e);assert.equal(s.save.gold,gold+amount);
+  const e=s.enemies.at(-1)!;const gold=s.save.gold,total=s.save.scytheGoldEarned;
+  handleEnemyDeath(s,e);assert.equal(s.save.gold,gold+amount);assert.equal(s.save.scytheGoldEarned,total+amount);handleEnemyDeath(s,e);assert.equal(s.save.gold,gold+amount);assert.equal(s.save.scytheGoldEarned,total+amount);
  };
  kill('spirit_wisp',IONIA_GEAR.scythe.monsterGold);
  kill('boss_yone',IONIA_GEAR.scythe.bossGold);
@@ -48,7 +50,7 @@ test('Scythe awards exact gold once per campaign kill, only when equipped',()=>w
 test('Dev kills never provide Scythe gold',()=>withEngine((_eng,s)=>{
  s.save.ioniaGear={scythe:true};const start=s.save.gold;
  spawnEnemyFromTemplate(s,-1,'spirit_wisp',300,REGIONS.ionia_village.groundY,200,400);
- handleEnemyDeath(s,s.enemies.at(-1)!);assert.equal(s.save.gold,start);
+ handleEnemyDeath(s,s.enemies.at(-1)!);assert.equal(s.save.gold,start);assert.equal(buildHudSnapshot(s).scytheGoldEarned,0);
 },true));
 
 test('scythe scales reward by actual player vs base enemy levels, not player-scaled monster label',()=>{
@@ -69,6 +71,17 @@ test('Targon has no basic gold drops but Scythe still awards its own gold',()=>w
  s.save.level=249;s.save.questIndex=0;eng.loadRegion('targon_rakkor');s.save.ioniaGear={scythe:true};
  const e=s.enemies[0],before=s.save.gold;
  handleEnemyDeath(s,e);
- assert.ok(s.scytheProc.gold>0);assert.equal(s.save.gold-before,s.scytheProc.gold);
+ assert.ok(s.scytheProc.gold>0);assert.equal(s.save.gold-before,s.scytheProc.gold);assert.equal(s.save.scytheGoldEarned,s.scytheProc.gold);
  assert.equal(s.drops.filter((d:any)=>d.kind==='gold').length,0);
 }));
+
+test('Scythe lifetime earnings persist through save reload and old saves start at zero',()=>{
+ const previous=globalThis.localStorage, data=new Map<string,string>();
+ Object.assign(globalThis,{localStorage:{getItem:(key:string)=>data.get(key)??null,setItem:(key:string,value:string)=>data.set(key,value),removeItem:(key:string)=>data.delete(key)}});
+ try {
+  const s=createInitialSave();s.scytheGoldEarned=1234;writeSaveData(s);
+  assert.equal(loadSaveData()!.scytheGoldEarned,1234);
+  delete s.scytheGoldEarned;writeSaveData(s);assert.equal(loadSaveData()!.scytheGoldEarned,0);
+  s.scytheGoldEarned=-5;writeSaveData(s);assert.equal(loadSaveData()!.scytheGoldEarned,0);
+ }finally{Object.assign(globalThis,{localStorage:previous});}
+});
