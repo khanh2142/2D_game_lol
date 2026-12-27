@@ -1,11 +1,11 @@
 import type {PlayerSaveData} from '../types';
-import {isIoniaGearEquipped} from './ioniaGear';
+import {activeThornItem,type ThornItem} from './grievousWounds';
 import {getCachedImage} from './imageCache';
 
 export const THORN_REACTION_SRC='/assets/effects/thorn-reaction.webp';
 export const THORN_REACTION_CELL=192;
 export const THORN_REACTION_SECONDS=.36;
-export type ThornReaction={startedAt:number;item:'brambleVest'|'thornmail'};
+export type ThornReaction={startedAt:number;item:ThornItem};
 type Carrier={hp:number;thornReaction?:ThornReaction};
 type Body=Carrier&{x:number;y:number;w:number;h:number};
 
@@ -13,7 +13,7 @@ type Body=Carrier&{x:number;y:number;w:number;h:number};
 // One short non-looping animation per wearer; rapid hits don't pin frame zero.
 export function armThornReaction(body:Carrier,gear:PlayerSaveData['ioniaGear'],time:number):void{
  if(body.hp<=0)return;
- const item=isIoniaGearEquipped(gear,'thornmail')?'thornmail':isIoniaGearEquipped(gear,'brambleVest')?'brambleVest':undefined;
+ const item=activeThornItem(gear);
  if(!item)return;
  const old=body.thornReaction,age=time-(old?.startedAt??-Infinity);
  if(old?.item===item&&age>=0&&age<THORN_REACTION_SECONDS)return;

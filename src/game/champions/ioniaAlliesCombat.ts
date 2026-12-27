@@ -1,4 +1,4 @@
-import {healingScale} from '../systems/grievousWounds';
+import {healingScale,type ThornStrike} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import { karmaHandOrigin, karmaProjectileFlight } from '../systems/karmaProjectileOrigin';
 import {botCrowdControlScale} from '../systems/devBotGear';
@@ -300,7 +300,7 @@ function hitEnemiesInBox(
   label: string,
   kind: 'physical' | 'magic',
   hitType: 'basic' | 'skill' = 'skill',
-  opts: { onlyUid?: number; heavy?: boolean; knockup?: boolean; suspendSec?: number; ireliaMark?: boolean; stunSec?: number; filter?: (enemy: EnemyEntity) => boolean; fixedRatio?: boolean; ireliaPassive?: IreliaPassiveCast | 'basic'; onDamage?: (dealt: number) => void } = {}
+  opts: { onlyUid?: number; heavy?: boolean; knockup?: boolean; suspendSec?: number; ireliaMark?: boolean; stunSec?: number; filter?: (enemy: EnemyEntity) => boolean; fixedRatio?: boolean; ireliaPassive?: IreliaPassiveCast | 'basic'; onDamage?: (dealt: number) => void; thornStrike?:ThornStrike } = {}
 ): EnemyEntity[] {
   const hit: EnemyEntity[] = [];
   for (const e of ctx.enemies) {
@@ -309,7 +309,7 @@ function hitEnemiesInBox(
       hit.push(e);
       if (opts.ireliaMark) e.ireliaMarkTimer = IRELIA_MARK_SECONDS;
       const dealt = damageEnemy(ctx, e, rawDamage, false, Boolean(opts.heavy), label, hitType, kind, (dead) => handleEnemyDeath(ctx, dead),
-        false, {ireliaPassive: opts.ireliaPassive, ...(opts.fixedRatio ? {allowRandomCrit:false,applyArmorPenBonus:false} : {})});
+        false, {ireliaPassive: opts.ireliaPassive, thornStrike:opts.thornStrike, ...(opts.fixedRatio ? {allowRandomCrit:false,applyArmorPenBonus:false} : {})});
       opts.onDamage?.(dealt);
       if (!e.dead && opts.stunSec) stunEnemy(e,opts.stunSec);
       if (!e.dead && opts.knockup) knockupEnemy(ctx, e);
@@ -384,6 +384,7 @@ export function tryBasicAttackAllyChampion(ctx: GameEngineContext, directional =
     if (empowered) state.shenEmpowerStacks -= 1;
     const minX = p.facing === 1 ? px - 14 : px - 92;
     const maxX = p.facing === 1 ? px + 92 : px + 14;
+    const thornStrike:ThornStrike|undefined=empowered?new Set():undefined;
     let basicDealt = false;
     const hits = hitEnemiesInBox(
       ctx, minX, maxX, p.y - 16, p.y + p.h + 10,
@@ -391,7 +392,7 @@ export function tryBasicAttackAllyChampion(ctx: GameEngineContext, directional =
       'Đánh thường',
       'physical',
       'basic',
-      { heavy: empowered, onlyUid, onDamage: dealt => { basicDealt ||= dealt > 0; } }
+      { heavy: empowered, onlyUid, thornStrike, onDamage: dealt => { basicDealt ||= dealt > 0; } }
     );
     ctx.slashArcs.push({
       x: px + p.facing * 24,
@@ -411,7 +412,7 @@ export function tryBasicAttackAllyChampion(ctx: GameEngineContext, directional =
         if (enemy.dead || ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' && guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual, enemy, ctx.time, guard))) continue;
         const bonus = shenQDamage(combatTargetMaxHp(enemy), stats.magicPower, state.shenBlade?.hits.has(enemy) ?? false, state.shenEmpowerStacks);
         dealt = damageEnemy(ctx, enemy, bonus, false, false, 'Q Kiếm Hồn', 'skill', 'magic',
-          dead => handleEnemyDeath(ctx, dead), false, { allowRandomCrit: false }) > 0 || dealt;
+          dead => handleEnemyDeath(ctx, dead), false, { allowRandomCrit: false, thornStrike }) > 0 || dealt;
       }
       if (dealt) refundShenEnergy(p.resource);
       spawnBurst(ctx, px + p.facing * 56, py, '#93c5fd', 10, 140);

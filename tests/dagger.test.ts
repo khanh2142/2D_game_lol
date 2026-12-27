@@ -1,6 +1,6 @@
 import {chargeDeadMansPlate} from '../src/game/systems/deadMansPlate';
 import {updateYoneCombat} from '../src/game/champions/yoneCombat';
-import {tryBasicAttackAllyChampion} from '../src/game/champions/ioniaAlliesCombat';
+import {createInitialAllyChampionState,tryBasicAttackAllyChampion} from '../src/game/champions/ioniaAlliesCombat';
 import {updateProjectiles} from '../src/game/systems/projectiles';
 import {armAdaptiveShell,tickAdaptiveShell,adaptiveShellActive,playerBonusDefense} from '../src/game/systems/adaptiveShell';
 import {armDespair,despairDamage} from '../src/game/systems/unendingDespair';
@@ -691,4 +691,47 @@ test('Thorn reaction triggers on actual player and bot wounds, not reflection ch
  s.time=13;bot.thornReaction=undefined;
  damageEnemy(s,bot,50,false,false,'aura','skill','magic',undefined,false,{allowRandomCrit:false,aura:true});
  assert.equal(bot.thornReaction,undefined);
+}));
+
+test('Thornmail and Bramble Vest together resolve one strongest passive per hit on player or bot',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;
+ s.save.ioniaGear={brambleVest:true,thornmail:true};bot.bot.devGear.gear={brambleVest:true,thornmail:true};bot.bot.shield=0;s.yone.shield=0;
+ const count=(direction:string)=>s.dev.damageLogs.filter((v:any)=>v.direction===direction&&v.sourceName.includes('Giáp Gai'));
+ s.dev.damageLogs=[];s.player.invulnTimer=0;damagePlayer(s,50,'basic','hit','normal','physical',false,false,undefined,false,bot);
+ assert.equal(count('outgoing').length,1);assert.equal(count('outgoing')[0].rawDamage,Math.round(thornReflection(s.save.ioniaGear,115)));
+ assert.equal(s.player.thornReaction.item,'thornmail');
+ s.dev.damageLogs=[];s.player.invulnTimer=0;damageEnemy(s,bot,50,false,false,'hit','basic','physical',undefined,false,{allowRandomCrit:false});
+ assert.equal(count('incoming').length,1);assert.equal(count('incoming')[0].rawDamage,Math.round(thornReflection(bot.bot.devGear.gear,115)));
+ assert.equal(bot.thornReaction.item,'thornmail');
+ s.dev.damageLogs=[];s.save.ioniaGear={brambleVest:true};s.player.invulnTimer=0;s.time+=1;damagePlayer(s,50,'basic','hit','normal','physical',false,false,undefined,false,bot);
+ assert.equal(count('outgoing').length,0);assert.equal(s.player.thornReaction.item,'brambleVest');
+}));
+
+test('Thornmail reflects Shen player empowered basic just once, even though Q magic is separately logged',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('shen');eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={};
+ bot.bot.devGear.gear={brambleVest:true,thornmail:true};bot.bot.shield=0;
+ const p=s.player;p.facing=1;p.basicAttackCooldown=0;p.attackAnimTimer=0;p.invulnTimer=0;
+ Object.assign(bot,{x:p.x+45,y:p.y,onGround:true,hp:10000,maxHp:10000});s.allyChampion.shenEmpowerStacks=3;s.dev.damageLogs=[];
+ tryBasicAttackAllyChampion(s);
+ const logs=s.dev.damageLogs;
+ assert.equal(logs.filter((v:any)=>v.sourceName.includes('Q Kiếm Hồn')).length,1);
+ assert.equal(logs.filter((v:any)=>v.direction==='incoming'&&v.sourceName.includes('Giáp Gai')).length,1);
+ // Another separate basic during the previous visual still triggers a new actual passive.
+ p.basicAttackCooldown=0;p.attackAnimTimer=0;p.invulnTimer=0;s.time+=.1;
+ tryBasicAttackAllyChampion(s);
+ assert.equal(logs.filter((v:any)=>v.direction==='incoming'&&v.sourceName.includes('Giáp Gai')).length,2);
+}));
+
+test('Thornmail reflects Shen bot empowered basic just once, including fully shielded first component',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('shen_bot');const e=s.enemies.find((v:any)=>v.bot);assert.ok(e?.bot);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=true;s.dev.godMode=false;s.save.ioniaGear={brambleVest:true,thornmail:true};e.bot.devGear.gear={};
+ const p=s.player;Object.assign(e,{x:p.x+55,y:p.y,onGround:true});p.invulnTimer=0;s.yone.shield=10000;s.yone.shieldTimer=5;
+ const visual=createInitialAllyChampionState();visual.shenEmpowerStacks=3;visual.shenQUntil=s.time+8;e.bot.ionian={visual,marked:0,tether:0};Object.assign(e.bot.cooldowns,{q:99,w:99,e:99,r:99,basic:0});e.bot.thinkDelay=0;
+ s.dev.damageLogs=[];
+ for(let i=0;i<120&&!s.dev.damageLogs.some((v:any)=>v.sourceName.includes('Q Kiếm Hồn'));i++){s.time+=1/60;updateChampionBot(s,e,e.bot,1/60,false);}
+ assert.ok(s.dev.damageLogs.some((v:any)=>v.sourceName.includes('Q Kiếm Hồn')));
+ assert.equal(s.dev.damageLogs.filter((v:any)=>v.direction==='outgoing'&&v.sourceName.includes('Giáp Gai')).length,1);
+ assert.ok(s.yone.shield<10000);
 }));

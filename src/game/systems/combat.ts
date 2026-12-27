@@ -3,7 +3,7 @@ import {armAdaptiveShell,playerBonusDefense} from './adaptiveShell';
 import {armDespair,tickDespair,despairDamage,despairHeal,isDespairChampion,DESPAIR_RADIUS} from './unendingDespair';
 import {tickImmolate,immolateDamage,inImmolateRange,inAuraRange} from './immolate';
 import {deadMansHit,consumeDeadMansPlate} from './deadMansPlate';
-import {applyGrievousWounds,healingScale,thornReflection} from './grievousWounds';
+import {applyGrievousWounds,healingScale,thornReflection,claimThornProc,type ThornStrike,type ThornItem} from './grievousWounds';
 import {guinsooEquipped,guinsooHitDamage,guinsooLanded} from './guinsoo';
 import {krakenEquipped,krakenHitDamage,krakenNextCount} from './krakenSlayer';
 import {twilightPhase,twilightHit,TWILIGHT_DARK_DAMAGE} from './twilightBow';
@@ -467,8 +467,8 @@ export function damageEnemy(
   kind: DamageKind = 'physical',
   onDeath?: (enemy: EnemyEntity) => void,
   bypassShield = false,
-  { allowRandomCrit = true, splitPhysicalMagic = false, hitAudio = true, applyArmorPenBonus = true, ireliaPassive, mixedBasicMagic, reflected=false, aura=false }:
-    { allowRandomCrit?: boolean; splitPhysicalMagic?: boolean; hitAudio?: boolean; applyArmorPenBonus?: boolean; ireliaPassive?: IreliaPassiveCast | 'basic'; mixedBasicMagic?:MixedBasicMagic; reflected?:boolean; aura?:boolean } = {}
+  { allowRandomCrit = true, splitPhysicalMagic = false, hitAudio = true, applyArmorPenBonus = true, ireliaPassive, mixedBasicMagic, reflected=false, aura=false, thornStrike }:
+    { allowRandomCrit?: boolean; splitPhysicalMagic?: boolean; hitAudio?: boolean; applyArmorPenBonus?: boolean; ireliaPassive?: IreliaPassiveCast | 'basic'; mixedBasicMagic?:MixedBasicMagic; reflected?:boolean; aura?:boolean; thornStrike?:ThornStrike } = {}
 ): number {
   if(ctx.dev.practice&&(ctx.dev.practiceEnding||ctx.player.hp<=0))return 0;
   // Reject invalid damage rather than contaminating stats, health, or damage text.
@@ -519,7 +519,8 @@ export function damageEnemy(
   });
 
   if (!Number.isFinite(result.finalDamage) || !Number.isFinite(result.shieldAbsorbed)) return 0;
-  if(result.finalDamage+result.shieldAbsorbed>0){if(!reflected&&!aura){if(!e.isDummy&&!e.dead&&e.hp>0){const shellP=armAdaptiveShell(ctx.player,ctx.save.ioniaGear,ctx.time),shellE=armAdaptiveShell(e,e.bot?.devGear?.gear,ctx.time);if(shellP||shellE)ctx.hudVitalDirty=true;}if(isDespairChampion(e)){const pDespair=armDespair(ctx.player,ctx.save.ioniaGear,ctx.time),eDespair=armDespair(e,e.bot?.devGear?.gear,ctx.time);if(pDespair||eDespair)ctx.hudVitalDirty=true;}}if(!reflected&&!aura&&applyGrievousWounds(e.bot?.devGear?.gear,ctx.player,ctx.time,true)){armThornReaction(e,e.bot?.devGear?.gear,ctx.time);ctx.hudVitalDirty=true;}
+  let thornProc:ThornItem|undefined;
+  if(result.finalDamage+result.shieldAbsorbed>0){if(!reflected&&!aura){if(!e.isDummy&&!e.dead&&e.hp>0){const shellP=armAdaptiveShell(ctx.player,ctx.save.ioniaGear,ctx.time),shellE=armAdaptiveShell(e,e.bot?.devGear?.gear,ctx.time);if(shellP||shellE)ctx.hudVitalDirty=true;}if(isDespairChampion(e)){const pDespair=armDespair(ctx.player,ctx.save.ioniaGear,ctx.time),eDespair=armDespair(e,e.bot?.devGear?.gear,ctx.time);if(pDespair||eDespair)ctx.hudVitalDirty=true;}}if(!reflected&&!aura&&!e.dead&&e.hp>0&&(thornProc=claimThornProc(e.bot?.devGear?.gear,e,thornStrike))){applyGrievousWounds(e.bot?.devGear?.gear,ctx.player,ctx.time,true);armThornReaction(e,e.bot?.devGear?.gear,ctx.time);ctx.hudVitalDirty=true;}
     mixedBasicMagic?.onResolved?.();if(deadMansBonus){consumeDeadMansPlate(ctx.player,ctx.time);ctx.hudVitalDirty=true;}if(guinsooAttack){ctx.guinsoo=guinsooLanded(ctx.save.ioniaGear,ctx.guinsoo,ctx.time);ctx.hudVitalDirty=true;}if(krakenAttack){ctx.krakenHits=krakenNextCount(ctx.krakenHits);ctx.hudVitalDirty=true;}if(twilightAttack){ctx.twilightBow=twilightHit(ctx.save.ioniaGear,ctx.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic){ctx.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;e.slingshotSlowUntil=Math.max(e.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(e.bot?.devGear?.gear));ctx.hudVitalDirty=true;}}
   if (e.bot) {
     const champAbsorbed=absorbEclipse(e.bot.devGear?.eclipse,itemShield,result.shieldAbsorbed);
@@ -609,7 +610,7 @@ export function damageEnemy(
     const heal=getOmnivampHeal(dmg+result.shieldAbsorbed,ctx.player.hp,ctx.player.maxHp,(ioniaGearBonus(ctx.save.ioniaGear).omnivamp+bootOmnivamp(ctx))*healingScale(ctx.player,ctx.time));
     if (heal>0) {ctx.player.hp=Math.min(ctx.player.maxHp,ctx.player.hp+heal);ctx.hudVitalDirty=true;}
   }
-  const reflectAfterHit=()=>{if(reflected||aura||e.dead||e.hp<=0||ctx.player.hp<=0||dmg+result.shieldAbsorbed<=0)return;const raw=thornReflection(e.bot?.devGear?.gear,botGearDefense(e,ctx.time,'physical'));if(raw>0)damagePlayer(ctx,raw,'skill',e.name+' · Giáp Gai','normal','magic',false,true,undefined,true,e,undefined,true);};
+  const reflectAfterHit=()=>{if(thornProc!=='thornmail'||e.dead||e.hp<=0||ctx.player.hp<=0||dmg+result.shieldAbsorbed<=0)return;const raw=thornReflection(e.bot?.devGear?.gear,botGearDefense(e,ctx.time,'physical'));if(raw>0)damagePlayer(ctx,raw,'skill',e.name+' · Giáp Gai','normal','magic',false,true,undefined,true,e,undefined,true);};
   if (e.isDummy) {
     if (e.dummyHealth && dmg > 0) {
       e.dummyHealth.hp = Math.max(0, e.dummyHealth.hp - dmg);
@@ -769,9 +770,9 @@ export function resetPlayerCombatState(
 
 export function damageDevBotPlayer(ctx:GameEngineContext,source:EnemyEntity,...args: [
  rawAtk:number,hitType?:'basic'|'skill',sourceName?:string,mode?:'normal'|'echo'|'execute',kind?:DamageKind,
- critical?:boolean,sameStrike?:boolean,ionianAudio?:{champion:IonianAudioChampion;impact:IonianImpactCue},periodic?:boolean,mixedBasicMagic?:MixedBasicMagic
+ critical?:boolean,sameStrike?:boolean,ionianAudio?:{champion:IonianAudioChampion;impact:IonianImpactCue},periodic?:boolean,mixedBasicMagic?:MixedBasicMagic,thornStrike?:ThornStrike
 ]):number|null{
- return damagePlayer(ctx,args[0],args[1],args[2],args[3],args[4],args[5],args[6],args[7],args[8],source,args[9]);
+ return damagePlayer(ctx,args[0],args[1],args[2],args[3],args[4],args[5],args[6],args[7],args[8],source,args[9],false,false,args[10]);
 }
 export function damagePlayer(
   ctx: GameEngineContext,
@@ -788,6 +789,7 @@ export function damagePlayer(
   mixedBasicMagic?:MixedBasicMagic,
   reflected=false,
   aura=false,
+  thornStrike?:ThornStrike,
 ): number | null {
   const p = ctx.player;
   const champ = ctx.getChampion();
@@ -869,8 +871,9 @@ export function damagePlayer(
 
   const vow=deferVowDamage(p,ctx.save.ioniaGear,result.finalDamage,{name:sourceName,champion:source?.bot?.champion??ionianAudio?.champion},mode!=='execute');
   const remaining=vow.immediate;
+  let thornProc:ThornItem|undefined;
   if(vow.deferred>0&&result.damageSplit)result.damageSplit=splitMixedBasicDamage(remaining,result.finalDamage>0?result.damageSplit.physical/result.finalDamage:1);
-  if(remaining+result.shieldAbsorbed+(result.bridgeShieldAbsorbed??0)>0){if(!reflected&&!aura){if(source&&!source.isDummy&&!source.dead&&source.hp>0){const shellP=armAdaptiveShell(p,ctx.save.ioniaGear,ctx.time),shellE=armAdaptiveShell(source,source.bot?.devGear?.gear,ctx.time);if(shellP||shellE)ctx.hudVitalDirty=true;}if(isDespairChampion(source)){const pDespair=armDespair(p,ctx.save.ioniaGear,ctx.time),eDespair=armDespair(source,source.bot?.devGear?.gear,ctx.time);if(pDespair||eDespair)ctx.hudVitalDirty=true;}}if(!reflected&&!aura&&source&&!source.dead&&source.hp>0&&remaining+result.shieldAbsorbed>0){if(applyGrievousWounds(ctx.save.ioniaGear,source,ctx.time,source.isBoss||Boolean(source.bot))){armThornReaction(p,ctx.save.ioniaGear,ctx.time);ctx.hudVitalDirty=true;}}mixedBasicMagic?.onResolved?.();if(deadMansBonus&&source){consumeDeadMansPlate(source,ctx.time);ctx.hudVitalDirty=true;}if(guinsooAttack&&slingshotState){slingshotState.guinsoo=guinsooLanded(slingshotState.gear,slingshotState.guinsoo,ctx.time);ctx.hudVitalDirty=true;}if(krakenAttack&&slingshotState){slingshotState.krakenHits=krakenNextCount(slingshotState.krakenHits);ctx.hudVitalDirty=true;}if(twilightAttack&&slingshotState){slingshotState.twilightBow=twilightHit(slingshotState.gear,slingshotState.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic&&slingshotState){slingshotState.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;ctx.slingshotSlowUntil=Math.max(ctx.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear));ctx.hudVitalDirty=true;}}
+  if(remaining+result.shieldAbsorbed+(result.bridgeShieldAbsorbed??0)>0){if(!reflected&&!aura){if(source&&!source.isDummy&&!source.dead&&source.hp>0){const shellP=armAdaptiveShell(p,ctx.save.ioniaGear,ctx.time),shellE=armAdaptiveShell(source,source.bot?.devGear?.gear,ctx.time);if(shellP||shellE)ctx.hudVitalDirty=true;}if(isDespairChampion(source)){const pDespair=armDespair(p,ctx.save.ioniaGear,ctx.time),eDespair=armDespair(source,source.bot?.devGear?.gear,ctx.time);if(pDespair||eDespair)ctx.hudVitalDirty=true;}}if(!reflected&&!aura&&source&&!source.dead&&source.hp>0&&remaining+result.shieldAbsorbed>0){if((thornProc=claimThornProc(ctx.save.ioniaGear,p,thornStrike))){applyGrievousWounds(ctx.save.ioniaGear,source,ctx.time,source.isBoss||Boolean(source.bot));armThornReaction(p,ctx.save.ioniaGear,ctx.time);ctx.hudVitalDirty=true;}}mixedBasicMagic?.onResolved?.();if(deadMansBonus&&source){consumeDeadMansPlate(source,ctx.time);ctx.hudVitalDirty=true;}if(guinsooAttack&&slingshotState){slingshotState.guinsoo=guinsooLanded(slingshotState.gear,slingshotState.guinsoo,ctx.time);ctx.hudVitalDirty=true;}if(krakenAttack&&slingshotState){slingshotState.krakenHits=krakenNextCount(slingshotState.krakenHits);ctx.hudVitalDirty=true;}if(twilightAttack&&slingshotState){slingshotState.twilightBow=twilightHit(slingshotState.gear,slingshotState.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic&&slingshotState){slingshotState.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;ctx.slingshotSlowUntil=Math.max(ctx.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear));ctx.hudVitalDirty=true;}}
   // Death Mark records actual HP damage dealt by this Zed, not shield absorption or overkill.
   if(!reflected&&!aura&&source?.bot?.champion==='zed'&&source.bot.zed?.mark&&remaining>0&&mode!=='execute')source.bot.zed.mark.recordedDamage+=Math.min(remaining,p.hp);
   if(!reflected&&!aura)botResolvedHit(source,remaining+result.shieldAbsorbed,mode==='execute',ctx.time,mode==='normal'&&(kind==='physical'||kind==='crit'||bonusPhysicalDamage>0));
@@ -912,7 +915,7 @@ export function damagePlayer(
     spawnBurst(ctx, p.x + p.w / 2, p.y + p.h / 2, guardingIrelia?'#a5b4fc':'#ef4444', guardingIrelia?3:8,130);
   }
 
-  const reflectAfterHit=()=>{if(reflected||aura||!source||source.dead||source.hp<=0||p.hp<=0||remaining+result.shieldAbsorbed<=0)return;const raw=thornReflection(ctx.save.ioniaGear,playerBonusDefense(ctx,'physical'));if(raw>0)damageEnemy(ctx,source,raw,false,false,'Giáp Gai','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,hitAudio:false,applyArmorPenBonus:false,reflected:true});};
+  const reflectAfterHit=()=>{if(thornProc!=='thornmail'||!source||source.dead||source.hp<=0||p.hp<=0||remaining+result.shieldAbsorbed<=0)return;const raw=thornReflection(ctx.save.ioniaGear,playerBonusDefense(ctx,'physical'));if(raw>0)damageEnemy(ctx,source,raw,false,false,'Giáp Gai','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,hitAudio:false,applyArmorPenBonus:false,reflected:true});};
   if (ctx.dev.isDevMode && ctx.dev.godMode && p.hp <= 0) {
     p.hp = 1;
     reflectAfterHit();

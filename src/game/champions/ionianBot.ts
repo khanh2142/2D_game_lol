@@ -1,4 +1,4 @@
-import {healingScale} from '../systems/grievousWounds';
+import {healingScale,type ThornStrike} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getEquippedCritChanceBonus} from '../systems/ioniaGear';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
@@ -385,13 +385,14 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
     const ap = getEnemyOffense(e, 'magic');
     const attack = e.atk + (champ === 'irelia' ? ireliaPassiveAttackBonus(v.ireliaPassiveStacks) : 0);
     const castToken = champ === 'irelia' ? newIreliaPassiveCast() : undefined;
+    const thornStrike:ThornStrike|undefined=champ==='shen'&&move==='basic'&&v.shenEmpowerStacks>0?new Set():undefined;
     const hit = (power: number, magic = false, range = 105, height = 65, omnidirectional = false) => {
       const critical=move==='basic'&&extraCrit>0&&Math.random()<extraCrit;
       const dealt = y <= height && x <= range && (omnidirectional || dx * dir >= -p.w / 2)
         ? damageDevBotPlayer(ctx,e, (magic ? ap : attack) * power * (critical?CRITICAL_DAMAGE_MULTIPLIER:1), move === 'basic' ? 'basic' : 'skill', e.name + ' · ' + move.toUpperCase(), 'normal', magic ? 'magic' : critical?'crit':'physical', critical, false,
           { champion: champ, impact: move === 'basic'
             ? (champ === 'shen' && v.shenEmpowerStacks > 0 ? 'empoweredBasicHit' : 'basicHit')
-            : ionianImpactCue(move.toUpperCase(), false) as IonianImpactCue }) : null;
+            : ionianImpactCue(move.toUpperCase(), false) as IonianImpactCue },false,undefined,thornStrike) : null;
       if (dealt !== null && dealt > 0 && castToken) recordIreliaPassiveHit(v,move === 'basic' ? 'basic' : castToken,true);
       return dealt;
     };
@@ -511,7 +512,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         if (!empowered && (dealt ?? 0) > 0) refundShenEnergy(e.resource, SHEN_BASIC_ENERGY_REFUND);
         if (empowered && dealt !== null && !shenRefugeProtects(ctx.allyChampion,p,ctx.time,p)) {
           const bonus = shenQDamage(p.maxHp,ap,v.shenBlade?.hits.has(p) ?? false,v.shenEmpowerStacks);
-          const extra = damageDevBotPlayer(ctx,e,bonus,'skill',e.name+' · Q Kiếm Hồn','normal','magic',false,true);
+          const extra = damageDevBotPlayer(ctx,e,bonus,'skill',e.name+' · Q Kiếm Hồn','normal','magic',false,true,undefined,false,undefined,thornStrike);
           if ((extra ?? 0) > 0) refundShenEnergy(e.resource);
         }
       }
