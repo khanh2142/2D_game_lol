@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync,statSync} from 'node:fs';
 import type {Particle} from '../src/game/types';
-import {DEAD_MANS_DUST_SRC,DEAD_MANS_DUST_CELL,DEAD_MANS_DUST_SECONDS,spawnDeadMansDust,drawDeadMansDust,sampleDeadMansPresence} from '../src/game/systems/deadMansDust';
+import {DEAD_MANS_DUST_SRC,DEAD_MANS_DUST_CELL,DEAD_MANS_DUST_SECONDS,spawnDeadMansDust,drawDeadMansDust,sampleDeadMansPresence,DEAD_MANS_BACK_SMOKE_SRC,DEAD_MANS_BACK_SMOKE_CELL,sampleDeadMansBackSmoke,drawDeadMansBackSmoke} from '../src/game/systems/deadMansDust';
 import {regionImageSources} from '../src/game/systems/regionImageCache';
 import {releaseCachedImages} from '../src/game/systems/imageCache';
 
@@ -48,4 +48,25 @@ test('Dead Mans equipped presence is continuous including idle and airborne, mir
  body.vx=100;const run=sampleDeadMansPresence(body,true,0)!;assert.ok(run.size<full.size);
  body.onGround=false;body.facing=-1;body.y-=100;const air=sampleDeadMansPresence(body,true,0)!;assert.equal(air.facing,-1);assert.equal(air.y,468);assert.ok(air.alpha>0);
  body.hp=0;assert.equal(sampleDeadMansPresence(body,true,0),null);
+});
+
+test('Dead Mans back smoke shares six transparent cells, stays behind torso and fades backward with facing',()=>{
+ const body={x:100,y:500,w:42,h:68,hp:100,onGround:true,vx:0,facing:1,deadMansCharge:100};
+ assert.equal(sampleDeadMansBackSmoke(body,false,0),null);
+ const frames=[];
+ for(let i=0;i<6;i++){const p=sampleDeadMansBackSmoke(body,true,i/10)!;assert.ok(p.x<body.x+body.w/2);assert.ok(p.y>body.y&&p.y<body.y+body.h);frames.push(p);}
+ assert.deepEqual(frames.map(p=>p.frame),[0,1,2,3,4,5]);assert.ok(frames[5].x<frames[0].x);assert.ok(frames[5].y<frames[0].y);assert.ok(frames[5].alpha<frames[0].alpha);
+ assert.equal(sampleDeadMansBackSmoke(body,true,.6)!.frame,0);
+ body.facing=-1;const other=sampleDeadMansBackSmoke(body,true,0)!;assert.ok(other.x>body.x+body.w/2);assert.equal(other.facing,-1);
+ const file=readFileSync('public'+DEAD_MANS_BACK_SMOKE_SRC);assert.equal(file.subarray(8,12).toString(),'WEBP');assert.ok(statSync('public'+DEAD_MANS_BACK_SMOKE_SRC).size<30000);
+ assert.ok(regionImageSources('ionia_village').has(DEAD_MANS_BACK_SMOKE_SRC));
+ const old=globalThis.Image,draws:number[][]=[],transforms:number[][]=[];
+ releaseCachedImages([DEAD_MANS_BACK_SMOKE_SRC]);Object.assign(globalThis,{Image:class{complete=true;naturalWidth=528;naturalHeight=154;src=''}});
+ const ctx={globalAlpha:1,save(){},restore(){},translate(){},scale(...args:number[]){transforms.push(args)},drawImage(_i:any,...args:number[]){draws.push(args)}} as unknown as CanvasRenderingContext2D;
+ try{
+  for(let i=0;i<6;i++)drawDeadMansBackSmoke(ctx,body,true,i/10);
+  const {width,height}=DEAD_MANS_BACK_SMOKE_CELL;
+  assert.deepEqual(draws.map(a=>a.slice(0,4)),Array.from({length:6},(_,i)=>[i%3*width,Math.floor(i/3)*height,width,height]));assert.deepEqual(transforms[0],[-1,1]);
+  drawDeadMansBackSmoke(ctx,body,false,0);body.hp=0;drawDeadMansBackSmoke(ctx,body,true,0);assert.equal(draws.length,6);
+ }finally{Object.assign(globalThis,{Image:old});releaseCachedImages([DEAD_MANS_BACK_SMOKE_SRC]);}
 });

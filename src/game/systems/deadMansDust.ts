@@ -55,3 +55,26 @@ export function drawDeadMansPresence(ctx:CanvasRenderingContext2D,body:Walker&{f
  const presence=sampleDeadMansPresence(body,equipped,time);
  if(presence)drawDustFrame(ctx,presence);
 }
+
+// Second user-supplied six-frame atlas: smoke blooms at the rear torso,
+// then drifts backward/upward as it disperses. Keep it behind the actor.
+export const DEAD_MANS_BACK_SMOKE_SRC='/assets/effects/deadmans-back-smoke.webp';
+export const DEAD_MANS_BACK_SMOKE_CELL={width:176,height:77,anchorX:146,baseline:69} as const;
+export function sampleDeadMansBackSmoke(body:Walker&{facing:number;vx:number},equipped:boolean,time:number):DustSprite|null{
+ if(!equipped||body.hp<=0)return null;
+ const facing=body.facing===-1?-1:1,charge=deadMansChargeValue(body)/100;
+ const frame=Math.floor(Math.max(0,time)*10+1e-8)%6;
+ const size=Math.max(58,Math.min(92,body.w*(1.45+.52*charge)));
+ return {x:body.x+body.w/2-facing*(body.w*.40+frame*1.8),
+  y:body.y+body.h*.56-frame*.7,facing,size,
+  alpha:(.50+.25*charge)*(frame===5?.65:1),frame};
+}
+export function drawDeadMansBackSmoke(ctx:CanvasRenderingContext2D,body:Walker&{facing:number;vx:number},equipped:boolean,time:number){
+ const p=sampleDeadMansBackSmoke(body,equipped,time);if(!p)return;
+ const img=typeof Image==='undefined'?null:getCachedImage(DEAD_MANS_BACK_SMOKE_SRC);if(!img)return;
+ const {width,height,anchorX,baseline}=DEAD_MANS_BACK_SMOKE_CELL,scale=p.size/width;
+ ctx.save();ctx.globalAlpha*=p.alpha;
+ ctx.translate(p.x,p.y);ctx.scale(p.facing===-1?-1:1,1);
+ ctx.drawImage(img,(p.frame%3)*width,Math.floor(p.frame/3)*height,width,height,-anchorX*scale,-baseline*scale,p.size,height*scale);
+ ctx.restore();
+}

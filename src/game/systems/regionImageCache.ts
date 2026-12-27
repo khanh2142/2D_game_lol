@@ -1,4 +1,4 @@
-import {DEAD_MANS_DUST_SRC} from './deadMansDust';
+import {DEAD_MANS_DUST_SRC,DEAD_MANS_BACK_SMOKE_SRC} from './deadMansDust';
 import {IMMOLATE_FIRE_SRC} from './immolateVisual';
 import {YASUO_FLOW_SHIELD_SRC} from './yasuoFlowShieldVisual';
 import {JUMP_DUST_SRC} from './jumpDust';
@@ -20,7 +20,7 @@ import {releaseCachedImages,trimCachedImages} from './imageCache';
 import {REFERENCE_BRIDGE_ASSETS} from './referenceBridge';
 import {REFERENCE_RAVINE_ASSETS} from './referenceRavine';
 export function regionImageSources(id:RegionId):Set<string>{
- const r=REGIONS[id],sources=new Set<string>([r.bgImage,JUMP_DUST_SRC,YASUO_FLOW_SHIELD_SRC,IMMOLATE_FIRE_SRC,DEAD_MANS_DUST_SRC]);
+ const r=REGIONS[id],sources=new Set<string>([r.bgImage,JUMP_DUST_SRC,YASUO_FLOW_SHIELD_SRC,IMMOLATE_FIRE_SRC,DEAD_MANS_DUST_SRC,DEAD_MANS_BACK_SMOKE_SRC]);
  if(isTargonRegion(id))sources.add(STARDUST_ICON);
  if(isRestHub(id)){sources.add(REST_CAMP_IMAGE);sources.add(restNpcAtlasSrc(id));}
  if(id==='noxus_bastion'||id==='rest_noxus')sources.add(NOXUS_SCENERY_ATLAS);

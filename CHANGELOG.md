@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.29
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Giáp Liệt Sĩ · Khói sau lưng | Thêm khói 6 frame từ ảnh Khánh gửi, bám lưng rồi tản ngược hướng nhân vật, vẽ sau thân; áp dụng player và bot khi đeo, kể cả đứng yên. Giữ nguyên bụi chân, vệt chạy và cơ chế tích tụ. |
+
 ## 27/12/2026 · v0.6.28
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
