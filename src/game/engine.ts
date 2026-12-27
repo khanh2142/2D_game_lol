@@ -833,7 +833,7 @@ export class YasuoGameEngine {
     this.windBridge = deck ? createWindBridge(deck, 52) : undefined;
     this.state.save.currentRegion = regionId;
     if(!this.state.dev.isDevMode&&!this.state.dev.practice&&regionId!==SHADOW_REGION&&regionId!==RACE_REGION)selectLegacyQuestForRegion(this.state.save,regionId);
-    if(!this.state.dev.isDevMode&&!this.state.dev.practice)recordVisitedRegion(this.state.save,regionId);
+    if(!this.state.dev.practice)recordVisitedRegion(this.state.save,regionId);
     if(!this.state.dev.isDevMode)recordQuestAcceptance(this.state.save);
     if (regionId!==SHADOW_REGION&&regionId!==RACE_REGION&&!this.state.save.unlockedRegions.includes(regionId)) {
       this.state.save.unlockedRegions.push(regionId);

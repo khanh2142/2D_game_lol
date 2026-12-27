@@ -1,5 +1,6 @@
 import { DEV_BOSS_SCENARIOS } from '../game/systems/devBossScenarios';
-import { REGIONS,REGION_ORDER } from '../game/worldData';
+import { REGIONS,REGION_ORDER,REGION_MIN_LEVEL,getForwardLevelRequirement } from '../game/worldData';
+import {isWorldMapDestination} from '../game/systems/worldMapDestination';
 import {monsterModelSrc} from '../game/systems/monsterModels';
 import { ChevronDown, ChevronUp, Crosshair, Flame, LogOut, RotateCcw, Shield, Swords, Trash2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -68,7 +69,7 @@ export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'
 }
 const OPPONENT_GROUPS=[{id:'champion',label:'Champion'},{id:'boss',label:'Boss'},{id:'monster',label:'Quái'},{id:'dummy',label:'Bù nhìn'}] as const;
 const CATEGORY_BORDER={champion:'border-teal-500',boss:'border-rose-500',monster:'border-slate-500',dummy:'border-slate-300'} as const;
-const REGION_OPTIONS: Array<{ id: RegionId; label: string }> = REGION_ORDER.map(id=>({id,label:REGIONS[id].name}));
+const REGION_OPTIONS: Array<{ id: RegionId; label: string }> = REGION_ORDER.filter(isWorldMapDestination).map(id=>({id,label:REGIONS[id].name}));
 
 export const DevPanel: React.FC<DevPanelProps> = ({
   hud,
@@ -456,12 +457,19 @@ export const DevPanel: React.FC<DevPanelProps> = ({
           </div>
 
           {!hud.devBossScenarioId&&<div className="flex flex-wrap gap-1 pt-0.5">
-            {REGION_OPTIONS.map((reg) => (
+            <p className="w-full text-[10px] text-slate-400">Dịch chuyển: chỉ khu an toàn đã ghé.</p>
+            {REGION_OPTIONS.map((reg) => {
+              const visited=hud.regionId===reg.id||!!hud.visitedRegions?.includes(reg.id);
+              const minimum=hud.legacyRouteAccess?(hud.level<REGION_MIN_LEVEL[reg.id]?REGION_MIN_LEVEL[reg.id]:undefined):getForwardLevelRequirement(hud.regionId,reg.id,hud.level);
+              const opening=!hud.legacyRouteAccess&&(hud.regionId==='wasteland_prologue'||hud.regionId==='ionia_bridge');
+              const blocked=!visited||!hud.unlockedRegions.includes(reg.id)||opening||minimum!==undefined||!!hud.bossTravelLockReason||hud.yoneSpiritTimer!==null;
+              return (
               <button
                 key={reg.id}
                 type="button"
-                disabled={hud.yoneSpiritTimer !== null}
-                title={hud.yoneSpiritTimer !== null ? YONE_SPIRIT_TRAVEL_HINT : undefined}
+                data-dev-teleport-region={reg.id}
+                disabled={blocked||hud.regionId===reg.id}
+                title={hud.yoneSpiritTimer!==null?YONE_SPIRIT_TRAVEL_HINT:!visited?"Đi qua cổng lần đầu":minimum!==undefined?`Cần cấp ${minimum}`:hud.bossTravelLockReason}
                 onClick={() => onUpdateConfig({ regionId: reg.id })}
                 className={`px-2 py-0.5 text-[10px] border cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
                   hud.regionId === reg.id
@@ -471,7 +479,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
               >
                 {reg.label}
               </button>
-            ))}
+            );})}
           </div>}
         </div>
 

@@ -87,7 +87,7 @@ test('Karma charges valid UI casts only, no-mana does not consume Mantra, and re
   s.enemies = [];
   for (let i = 0; i < 60; i++) engine.update(1/60);
   assert.equal(pool.current, 0, 'Karma does not regenerate mana in Ionia Village');
-  assert.ok(engine.travelToRegion('ionia_forest'));
+  engine.loadRegion('ionia_forest');
   s.enemies = [];
   for (let i = 0; i < 60; i++) engine.update(1/60);
   assert.equal(pool.current,0,'Karma cannot regenerate mana outside village without items or potions');
@@ -186,7 +186,7 @@ test('MP and HP use the same framed HUD meter; skill slots keep labels accessibl
 
 test('entering Ionia through a portal does not refill HP or mana; Poro, Mantra E and Dev refill still work', () => withEngine((engine, s) => {
   engine.selectDevUnit('karma');
-  assert.ok(engine.travelToRegion('ionia_forest'));
+  engine.loadRegion('ionia_forest');
   s.enemies = [];
   const p = s.player, hp = p.maxHp / 2;
   p.hp = hp;
@@ -200,11 +200,11 @@ test('entering Ionia through a portal does not refill HP or mana; Poro, Mantra E
   assert.equal(p.resource.current, 180);
 
   for (let i = 0; i < 60; i++) engine.update(1/60);
-  assert.equal(p.hp, hp);
+  assert.equal(p.hp, hp+1,'only normal 1 HP tick, not a full restore');
   assert.equal(p.resource.current, 180);
   Object.assign(s.allyChampion,{karmaMantra:true,karmaMantraStacks:3});
   engine.triggerSkillFromUi('E');
-  assert.equal(p.hp, hp + Math.round(p.maxHp * .06));
+  assert.equal(p.hp, hp+1 + Math.round(p.maxHp * .06));
   assert.equal(p.resource.current, 125);
   const potions = s.save.hpPotions;
   const beforePotion = p.hp;
@@ -523,7 +523,8 @@ test('world-map teleport to Ionia Village alone restores living HP and mana/ener
     assert.equal(engine.travelToRegion('ionia_village'),true);
     assert.equal(p.hp,50,'same map is not a new teleport');
     if(p.resource)assert.equal(p.resource.current,7);
-    assert.equal(engine.travelToRegion('ionia_forest'),true);
+    assert.equal(engine.travelToRegion('ionia_forest'),false);
+    engine.loadRegion('ionia_forest');
     assert.equal(p.hp,50,'teleport elsewhere is not a heal');
     if(p.resource)assert.equal(p.resource.current,7);
     s.enemies=[];

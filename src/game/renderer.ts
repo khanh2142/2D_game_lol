@@ -80,6 +80,7 @@ import {
 } from './systems/worldRenderer';
 import { drawNoxusLavaSparks, drawShurimaSandGust } from './systems/regionAirEffects';
 import { drawIoniaVillageLife } from './systems/ioniaVillageLife';
+import {drawNoxusScenery,drawNoxusRoadInlays} from './systems/noxusScenery';
 import { drawCampaignHaze, drawCampaignSetDressing } from './systems/campaignScenery';
 import { drawCampaignTerrainDepth } from './systems/campaignTerrainDepth';
 import { drawWindBridgeDeck, windBridgeBodyOffset, windBridgeEffectOffset, windBridgeSurfaceDip, type WindBridge } from './systems/windBridge';
@@ -225,6 +226,7 @@ export function renderGameWorld(
   ctx.translate(-Math.round(world.cameraX - world.shakeX), -Math.round(world.cameraY - world.shakeY));
 
   drawCampaignSetDressing(ctx, region, world.cameraX, viewW, time);
+  drawNoxusScenery(ctx,region,world.cameraX,viewW);
   const paintedBridgeBanks = new Set<(typeof region.platforms)[number]>();
   if (region.id === 'ionia_bridge' && world.windBridge) {
     for (const bank of region.platforms) {
@@ -247,6 +249,8 @@ export function renderGameWorld(
     else if (isIoniaRavine || region.id === 'ionia_bridge') drawIoniaRavinePlatform(ctx, plat, world.cameraX, viewW, isIoniaRavine);
     else if (!drawCampaignTerrainDepth(ctx, plat, region.id, world.cameraX, viewW)) drawPlatform(ctx, plat);
   }
+
+  drawNoxusRoadInlays(ctx,region,world.cameraX,viewW);
 
   if (world.windBridge && world.bridgeAssist?.bridgeIntegrity !== undefined && !world.bridgeAssist.collapse) {
     drawBridgeFractureWarnings(ctx,world.windBridge,world.bridgeAssist.bridgeIntegrity,world.cameraX,viewW,time);

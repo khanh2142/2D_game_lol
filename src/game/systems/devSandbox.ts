@@ -30,9 +30,8 @@ import { YONE_COOLDOWNS } from '../yone';
 import { computeChampionStats, knockupEnemy, resetPlayerCombatState } from './combat';
 import type { GameEngineContext } from './context';
 import { spawnEnemyFromTemplate } from './enemies';
-import { blockYoneSpiritTravel } from './quests';
+import { travelToRegion } from './quests';
 import { cancelBotPlatformRoute } from './botPlatformPursuit';
-import { getBossTravelLockReason } from './quests';
 import { castZedSkill,createZedState } from '../champions/zedCombat';
 import {resolvePracticeConfig,type PracticeConfig} from './practiceMode';
 import {getDevBossScenario} from './devBossScenarios';
@@ -100,6 +99,7 @@ export function startDevMode(ctx: GameEngineContext): void {
     firstPotionGranted: true,
     currentRegion: 'ionia_village',
     unlockedRegions: [...REGION_ORDER],
+    visitedRegions: ['ionia_village'],
   };
   refillDevInventory(ctx);
   ctx.recalcPlayerStats(true);
@@ -464,13 +464,8 @@ export function setDevConfig(
   if (typeof opts.enemyAiActive === 'boolean') {
     ctx.dev.enemyAiActive = opts.enemyAiActive;
   }
-  if (!ctx.dev.bossScenarioId && opts.regionId && opts.regionId !== ctx.save.currentRegion && !blockYoneSpiritTravel(ctx)) {
-    const lock = getBossTravelLockReason(ctx);
-    if (lock) ctx.showBanner(lock);
-    else {
-      ctx.loadRegion(opts.regionId, { x: 640, y: REGIONS[opts.regionId].groundY });
-      replaceSandboxTargets(ctx, isChampionKind(ctx.dev.selectedUnit) ? undefined : ctx.dev.selectedUnit);
-    }
+  if(!ctx.dev.bossScenarioId&&opts.regionId&&opts.regionId!==ctx.save.currentRegion&&travelToRegion(ctx,opts.regionId)){
+    replaceSandboxTargets(ctx,isChampionKind(ctx.dev.selectedUnit)?undefined:ctx.dev.selectedUnit);
   }
   ctx.emitHud();
 }

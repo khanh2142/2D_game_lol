@@ -368,7 +368,9 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
   const hub=restHubForRegion(ctx.save.currentRegion);
   if(!ctx.dev.isDevMode&&hub&&portal.targetRegion===hub.next&&!(ctx.save.restBriefings??[]).includes(hub.id))
     return 'Gặp người dẫn đường để nhận nhiệm vụ';
-  if (portal.requiredQuestIndex !== undefined && ctx.save.questIndex < portal.requiredQuestIndex) {
+  // Sandbox quests do not advance. Dev must walk through the actual portal
+  // to discover camps, but cannot be trapped by a Campaign-only quest index.
+  if (!ctx.dev.isDevMode && portal.requiredQuestIndex !== undefined && ctx.save.questIndex < portal.requiredQuestIndex) {
     return 'Chưa hoàn thành nhiệm vụ';
   }
   if (!ctx.dev.isDevMode && portal.targetRegion === 'ionia_village' && ctx.save.currentRegion === 'ionia_bridge' && !bridgeCleared(ctx.save)) {
@@ -385,22 +387,22 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
 export function travelToRegion(ctx: GameEngineContext, regionId: RegionId): boolean {
   if(ctx.dev.practice||regionId===SHADOW_REGION||ctx.save.currentRegion===SHADOW_REGION||regionId===RACE_REGION||inRace(ctx))return false;
   if (blockYoneSpiritTravel(ctx) || !ctx.save.unlockedRegions.includes(regionId)) return false;
-  if(!isWorldMapDestination(regionId,ctx.dev.isDevMode)){
+  if(!isWorldMapDestination(regionId)){
     ctx.showBanner('Chỉ dịch chuyển tới khu an toàn. Hãy đi qua cổng để vào '+REGIONS[regionId].name+'.');
     return false;
   }
-  if(!ctx.dev.isDevMode&&!hasVisitedRegion(ctx.save,regionId)){ctx.showBanner('Đi qua cổng lần đầu để mở dịch chuyển tới '+REGIONS[regionId].name+'.');return false;}
+  if(!hasVisitedRegion(ctx.save,regionId)){ctx.showBanner('Đi qua cổng lần đầu để mở dịch chuyển tới '+REGIONS[regionId].name+'.');return false;}
   const current = ctx.save.currentRegion;
   const bossLock = getBossTravelLockReason(ctx);
   if (bossLock) {
     ctx.showBanner(bossLock);
     return false;
   }
-  if (!ctx.dev.isDevMode && !ctx.save.legacyRouteAccess && (current === 'wasteland_prologue' || current === 'ionia_bridge') && current !== regionId) {
+  if (!ctx.save.legacyRouteAccess && (current === 'wasteland_prologue' || current === 'ionia_bridge') && current !== regionId) {
     ctx.showBanner('Đi theo lối ra và qua Cầu Gió để tới Làng Ionia.');
     return false;
   }
-  const minimum = ctx.dev.isDevMode ? undefined : ctx.save.legacyRouteAccess ? (REGION_MIN_LEVEL[regionId]>ctx.save.level?REGION_MIN_LEVEL[regionId]:undefined) : getForwardLevelRequirement(current, regionId, ctx.save.level);
+  const minimum = ctx.save.legacyRouteAccess ? (REGION_MIN_LEVEL[regionId]>ctx.save.level?REGION_MIN_LEVEL[regionId]:undefined) : getForwardLevelRequirement(current, regionId, ctx.save.level);
   if (minimum !== undefined) {
     ctx.showBanner(`Cần cấp ${minimum} để tới ${REGIONS[regionId].name}.`);
     return false;

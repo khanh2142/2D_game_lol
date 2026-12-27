@@ -63,11 +63,13 @@ test('world map UI keeps geographic pins, but only visited safe sites can be sel
  const unvisited=render({...hud,visitedRegions:['ionia_forest','ionia_village']});
  assert.match(pin('rest_noxus',unvisited),/disabled/);
  const dev=render({...hud,isDevMode:true});
- assert.doesNotMatch(pin('noxus_bastion',dev),/disabled/);
- assert.ok(pin('noxus_bastion',dev,true));
+ assert.match(pin('noxus_bastion',dev),/disabled/);
+ assert.equal(pin('noxus_bastion',dev,true),'');
+ assert.doesNotMatch(pin('rest_noxus',dev),/disabled/);
+ assert.match(pin('rest_noxus',render({...hud,isDevMode:true,visitedRegions:['ionia_village']})),/disabled/);
 });
 
-test('even a high-level legacy save with all maps visited cannot fast travel into combat; Dev can still test those maps',async()=>{
+test('even high-level legacy saves and Dev with all maps visited cannot fast travel into combat',async()=>{
  const {REGION_ORDER}=await import('../src/game/worldData');
  const w=globalThis.window,img=globalThis.Image,m=soundFX.isMuted(),noop=()=>{};
  Object.assign(globalThis,{window:{innerWidth:844,innerHeight:390,addEventListener:noop,removeEventListener:noop},Image:class{}});soundFX.setMuted(true);
@@ -83,6 +85,41 @@ test('even a high-level legacy save with all maps visited cannot fast travel int
    assert.equal(e.travelToRegion(id),true,id);assert.equal(s.save.currentRegion,id);
   }
   s.dev.isDevMode=true;
-  assert.equal(e.travelToRegion('noxus_bastion'),true);assert.equal(s.save.currentRegion,'noxus_bastion');
+  assert.equal(e.travelToRegion('noxus_bastion'),false);assert.equal(s.save.currentRegion,'rest_targon');
+ }finally{e.destroy();soundFX.setMuted(m);Object.assign(globalThis,{window:w,Image:img});}
+});
+
+test('fresh Dev tracks sandbox visits, blocks unvisited and combat teleports in both map and panel, and can still launch boss scenarios',async()=>{
+ const {createElement}=await import('react');const {renderToStaticMarkup}=await import('react-dom/server');
+ const {DevPanel}=await import('../src/components/DevPanel');
+ const w=globalThis.window,img=globalThis.Image,m=soundFX.isMuted(),noop=()=>{};
+ Object.assign(globalThis,{window:{innerWidth:844,innerHeight:390,addEventListener:noop,removeEventListener:noop},Image:class{}});soundFX.setMuted(true);
+ const e:any=new YasuoGameEngine({clientWidth:844,clientHeight:390,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+ try{
+  e.startDevMode();const s=e.state;
+  assert.deepEqual(s.save.visitedRegions,['ionia_village']);
+  assert.equal(e.travelToRegion('rest_noxus'),false);
+  e.setDevConfig({regionId:'rest_noxus'});assert.equal(s.save.currentRegion,'ionia_village');
+  e.setDevConfig({regionId:'noxus_bastion'});assert.equal(s.save.currentRegion,'ionia_village');
+  const render=()=>renderToStaticMarkup(createElement(DevPanel,{hud:buildHudSnapshot(s)} as any));
+  const button=(markup:string,id:string)=>markup.match(new RegExp('<button[^>]*data-dev-teleport-region="'+id+'"[^>]*>'))?.[0]??'';
+  assert.equal(button(render(),'noxus_bastion'),'');
+  assert.match(button(render(),'rest_noxus'),/\sdisabled=""/);
+  // Test the actual portal of the preceding region; Dev still permits direct boss-scenario setup.
+  e.loadRegion('ionia_border_gate');s.enemies=[];
+  const portal=REGIONS.ionia_border_gate.portals.find(p=>p.targetRegion==='rest_noxus')!;
+  Object.assign(s.player,{x:portal.x-s.player.w/2,y:portal.y-s.player.h,onGround:true});
+  e.triggerSkillFromUi('INTERACT');
+  assert.equal(s.save.currentRegion,'rest_noxus');assert.ok(s.save.visitedRegions.includes('rest_noxus'));
+  assert.equal(e.travelToRegion('ionia_village'),true);
+  assert.doesNotMatch(button(render(),'rest_noxus'),/\sdisabled=""/);
+  e.setDevConfig({level:1,regionId:'rest_noxus'});assert.equal(s.save.currentRegion,'ionia_village');
+  e.setDevConfig({level:30,regionId:'rest_noxus'});assert.equal(s.save.currentRegion,'rest_noxus');
+  const next=REGIONS.rest_noxus.portals.find(p=>p.targetRegion==='noxus_bastion')!;
+  Object.assign(s.player,{x:next.x-s.player.w/2,y:next.y-s.player.h,onGround:true});
+  e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,'noxus_bastion');
+  assert.equal(e.travelToRegion('ionia_village'),true);
+  assert.equal(e.travelToRegion('noxus_bastion'),false);
+  assert.equal(e.startDevBossScenario('boss_darius'),true);assert.equal(s.save.currentRegion,'noxus_bastion');
  }finally{e.destroy();soundFX.setMuted(m);Object.assign(globalThis,{window:w,Image:img});}
 });

@@ -66,3 +66,9 @@ Ionia painted environment package (2026-12-27): retains six existing painted
 panoramas, preserves separate ravine and bridge reference art; one original
 generated mountain race panorama, peach tree sprite and Ionian slate atlas. Reuses Ixtal
 forest soil, wood and stone and Bilgewater timber. No official art extracted.
+
+Noxus set dressing (2026-12-27): original hand-painted generated fortress
+watchtower, gateway, monument and banner; Noxus crest reference supplied by
+Khánh, sourced from League of Legends Wiki:
+https://static.wikia.nocookie.net/leagueoflegends/images/3/38/Noxus_Crest_icon.png/revision/latest/scale-to-width/360?cb=20161117055828
+Crest is Riot Games artwork; packed with generated props in one local WebP.

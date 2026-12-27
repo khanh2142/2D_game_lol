@@ -534,12 +534,12 @@ export const GameModals: React.FC<GameModalsProps> = ({
     const travelBlocked = travelLockReason !== undefined;
     const destinations = REGION_ORDER.map((id) => {
       const current = hud.regionId === id;
-      const eligible = isWorldMapDestination(id,hud.isDevMode);
+      const eligible = isWorldMapDestination(id);
       const unlocked = hud.unlockedRegions.includes(id);
-      const visited = hud.isDevMode||current||Boolean(hud.visitedRegions?.includes(id));
-      const onOpeningRoute = !hud.isDevMode && !hud.legacyRouteAccess && (hud.regionId === 'wasteland_prologue' || hud.regionId === 'ionia_bridge');
+      const visited = current||Boolean(hud.visitedRegions?.includes(id));
+      const onOpeningRoute = !hud.legacyRouteAccess && (hud.regionId === 'wasteland_prologue' || hud.regionId === 'ionia_bridge');
       const needsPotion = !hud.isDevMode && !hud.legacyRouteAccess && id === 'ionia_forest' && !hud.firstPotionGranted;
-      const minimum = hud.isDevMode ? undefined : hud.legacyRouteAccess ? (hud.level<REGION_MIN_LEVEL[id]?REGION_MIN_LEVEL[id]:undefined) : getForwardLevelRequirement(hud.regionId, id, hud.level);
+      const minimum = hud.legacyRouteAccess ? (hud.level<REGION_MIN_LEVEL[id]?REGION_MIN_LEVEL[id]:undefined) : getForwardLevelRequirement(hud.regionId, id, hud.level);
       const blocked = !eligible || !visited || onOpeningRoute || needsPotion || minimum !== undefined;
       const region = REGIONS[id];
       const status = current
@@ -560,7 +560,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
     });
     return (
       <ModalShell title="Bản Đồ Runeterra" onClose={onCloseModal} wide>
-        {!hud.isDevMode&&<p className="mb-2 text-xs text-slate-300">Chỉ dịch chuyển tới khu an toàn đã ghé. Map chiến đấu phải đi qua cổng.</p>}
+        <p className="mb-2 text-xs text-slate-300">Chỉ dịch chuyển tới khu an toàn đã ghé. Map chiến đấu phải đi qua cổng.</p>
         {travelLockReason && <p className="mb-3 text-xs text-rose-300" role="status">{travelLockReason}</p>}
         <div className="relative overflow-hidden border-4 border-[#6b442a] bg-[#132027]">
           <img src="/assets/maps/runeterra-overview.webp" alt="Bản đồ các khu vực Runeterra" className="block w-full" />

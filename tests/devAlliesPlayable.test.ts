@@ -1622,6 +1622,8 @@ test('Dev Mode preserves Ionia village’s fixed bù nhìn when resetting spawne
     engine.clearDevEnemies();
     assert.deepEqual(state.enemies, [fixed]);
     engine.setDevConfig({ regionId: 'wasteland_prologue' });
+    assert.equal(villageDummy().length, 1,'combat teleport rejected');
+    engine.loadRegion('rest_noxus');
     assert.equal(villageDummy().length, 0);
     engine.setDevConfig({ regionId: 'ionia_village' });
     assert.equal(villageDummy().length, 1);

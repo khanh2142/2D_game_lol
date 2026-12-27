@@ -1,8 +1,8 @@
 import type {RegionId} from '../types';
 import {REGIONS} from '../worldData';
 
-/** Campaign fast travel targets safe zones only. Dev keeps its existing test
- * navigation; normal portal traversal never uses this check. */
-export function isWorldMapDestination(id:RegionId,isDevMode=false):boolean{
- return !!REGIONS[id]&&(isDevMode||REGIONS[id].isSafeZone===true);
+/** World-map and Dev panel fast travel target safe zones only.
+ * Normal portal traversal and explicit boss scenarios do not use this check. */
+export function isWorldMapDestination(id:RegionId):boolean{
+ return REGIONS[id]?.isSafeZone===true;
 }

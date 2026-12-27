@@ -66,10 +66,10 @@ test('R true damage, stacks increase damage, reset on kill only and recovery',()
 }));
 test('native boss AI chooses Q instead of generic leap, campaign uses same state',()=>fixture((engine,s,e)=>{
  const p=s.player;p.x=e.x+e.w/2-p.w/2+105;updateEnemies(s,dt);assert.equal(e.darius.action?.move,'q');
- engine.travelToRegion('noxus_bastion');const boss=s.enemies.find((x:any)=>x.kind==='boss_darius');assert.ok(boss?.darius);
+ engine.loadRegion('noxus_bastion');const boss=s.enemies.find((x:any)=>x.kind==='boss_darius');assert.ok(boss?.darius);
 }));
 test('full engine E pulls a standing target down from a real Noxus one-way platform',()=>fixture((engine,s,_e)=>{
- engine.travelToRegion('noxus_bastion');const boss=s.enemies.find((x:any)=>x.kind==='boss_darius');assert.ok(boss);s.enemies=[boss];
+ engine.loadRegion('noxus_bastion');const boss=s.enemies.find((x:any)=>x.kind==='boss_darius');assert.ok(boss);s.enemies=[boss];
  const p=s.player,region=REGIONS.noxus_bastion,platform=region.platforms.find(x=>x.oneWay)!;
  const x=platform.x+platform.w/2;Object.assign(p,{x:x-p.w/2,y:platform.y-p.h,onGround:true,vx:0,vy:0,invulnTimer:0,hp:5000,maxHp:5000});
  Object.assign(boss,{x:x-boss.w/2,y:region.groundY-boss.h,onGround:true,vx:0,vy:0});s.dev.panelOpen=false;s.dev.enemyAiActive=true;
@@ -123,7 +123,7 @@ test('Darius holds R at weak nonlethal HP threshold, spends five stacks, and loc
 }));
 
 test('Darius campaign uses a real platform route when E is unavailable instead of pacing beneath a reachable ledge',()=>fixture((engine,s,_e)=>{
- engine.travelToRegion('noxus_bastion');
+ engine.loadRegion('noxus_bastion');
  const boss=s.enemies.find((x:any)=>x.kind==='boss_darius');assert.ok(boss);
  s.dev.isDevMode=false;s.dev.panelOpen=false;s.enemies=[boss];
  const p=s.player,region=REGIONS.noxus_bastion,platform=region.platforms.find(x=>x.oneWay&&region.groundY-x.y<=170)!;

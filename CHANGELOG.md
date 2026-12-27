@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.11
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Dịch chuyển Dev theo rule chung | Bản đồ và bảng Dev chỉ cho dịch chuyển tới khu an toàn đã ghé; giữ kịch bản boss chuyên dụng, không ghi save Campaign. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Noxus · Phù hiệu, pháo đài và cờ đỏ | Thêm tháp canh, cổng thành, bia đá, cờ đỏ và hoa văn phù hiệu vàng trên đường; các vật trang trí phía sau đối tượng, dùng chung một atlas với trạm Noxus, không thay va chạm. |
+
 ## 27/12/2026 · v0.6.10
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
