@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.33
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🟠 **Sửa lỗi** | Icon Vết Thương Sâu | HUD player và mục tiêu dùng đúng icon trang bị gây hiệu ứng; **Giáp Gai ưu tiên Áo Choàng Gai** khi cả hai nguồn còn thời hạn. Icon tự đổi khi nguồn mạnh hết hạn, tooltip ghi nguồn. Không đổi 40% giảm hồi máu hay thời lượng. |
+
 ## 27/12/2026 · v0.6.32
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

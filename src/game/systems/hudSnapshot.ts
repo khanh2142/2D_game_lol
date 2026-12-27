@@ -3,7 +3,7 @@ import {adaptiveShellActive,adaptiveShellCharge,playerBonusDefense} from './adap
 import {vowDebtRemaining} from './knightsVow';
 import {baseHealthRegen} from './healthRegen';
 import {healingScale} from './grievousWounds';
-import {grievousRemaining} from './grievousWounds';
+import {grievousRemaining,grievousSource} from './grievousWounds';
 import {buildOpponentInspection} from './opponentInspection';
 import {guinsooAttackSpeed,guinsooActive} from './guinsoo';
 import {twilightRemaining,twilightPhase} from './twilightBow';
@@ -109,6 +109,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     hp: Math.ceil(p.hp),
     healthRegen:baseHealthRegen(ctx.save.ioniaGear)*healingScale(p,ctx.time),
     grievousRemaining:grievousRemaining(p,ctx.time),
+    grievousSource:grievousSource(p,ctx.time),
     resource: snapshotResource(p.resource),
     maxHp: p.maxHp,
     passiveCd: Number((champion === 'shen' ? ctx.allyChampion.shenPassiveCd ?? 0 : p.passiveCd).toFixed(1)),
@@ -206,6 +207,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           uid: activeBossEntity.uid,
           vowDebtRemaining:vowDebtRemaining(activeBossEntity),
           grievousRemaining:grievousRemaining(activeBossEntity,ctx.time),
+          grievousSource:grievousSource(activeBossEntity,ctx.time),
           inspection:buildOpponentInspection(activeBossEntity,ctx.time),
           resource: snapshotResource(activeBossEntity.resource),
           name: activeBossEntity.name,

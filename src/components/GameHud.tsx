@@ -104,7 +104,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 activeBoss.dariusBloodrage || activeBoss.yoneSpiritTimer !== null || activeBoss.markedByETimer > 0 || (activeBoss.tauntRemaining??0)>0 || activeBoss.crowdControl) && (
                 <div data-status-effects="enemy" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái kẻ địch">
                   {(activeBoss.vowDebtRemaining??0)>0&&<VowDebtStatus debt={activeBoss.vowDebtRemaining!}/>}
-                  {(activeBoss.grievousRemaining??0)>0&&<TimedStatusIcon src="/assets/items/bramble-vest.png" remaining={activeBoss.grievousRemaining!} maxDuration={3} title="Vết Thương Sâu" description="Giảm 40% hồi máu" borderClass="border-red-500" precision={1}/>}
+                  {(activeBoss.grievousRemaining??0)>0&&<GrievousStatus source={activeBoss.grievousSource} remaining={activeBoss.grievousRemaining!}/>}
                   {activeBoss.dariusBloodrage&&<StatusTooltip label="Huyết Nộ" detail="Darius đủ 5 cộng dồn, tăng 25% công vật lý."><span className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/></span></StatusTooltip>}
                   {activeBoss.isDummy && (
                     <StatusTooltip label="Bù nhìn bất tử" detail="Máu vô hạn; dùng để luyện đòn đánh và kỹ năng.">
@@ -275,7 +275,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           <div data-status-layout="player" className="col-span-2 flex items-start justify-between gap-1">
             <div data-status-effects="player" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái">
               {(hud.vowDebtRemaining??0)>0&&<VowDebtStatus debt={hud.vowDebtRemaining!}/>}
-              {(hud.grievousRemaining??0)>0&&<TimedStatusIcon src="/assets/items/bramble-vest.png" remaining={hud.grievousRemaining!} maxDuration={3} title="Vết Thương Sâu" description="Giảm 40% hồi máu" borderClass="border-red-500" precision={1}/>}
+              {(hud.grievousRemaining??0)>0&&<GrievousStatus source={hud.grievousSource} remaining={hud.grievousRemaining!}/>}
               {(hud.dariusBleedStacks??0)>0&&<StatusTooltip label="Xuất Huyết" detail={`${hud.dariusBleedStacks}/5 cộng dồn · sát thương vật lý mỗi giây.`}><span data-darius-bleed-stacks={hud.dariusBleedStacks} className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/><span className="absolute bottom-0 right-0 bg-black text-[10px] text-white">{hud.dariusBleedStacks}</span></span></StatusTooltip>}
               <PassiveStatus karmaStacks={mantraStacks} champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
               {(hud.tauntRemaining??0)>0 && <TimedStatusIcon src={TAUNT_ICON} remaining={hud.tauntRemaining!} maxDuration={hud.tauntMaxDuration??SHEN_E_TAUNT_SECONDS} title="Khiêu khích" description="Bị buộc đánh thường vào Shen." borderClass="border-orange-500/70" precision={1} />}
@@ -812,6 +812,11 @@ function StatusCountdownBadge({ remaining, precision = 0 }: { remaining: number;
       {seconds}
     </span>
   );
+}
+
+function GrievousStatus({source='brambleVest',remaining}:{source?:HudSnapshot['grievousSource'];remaining:number}) {
+ const item=IONIA_GEAR[source];
+ return <TimedStatusIcon src={item.icon} remaining={remaining} maxDuration={3} title="Vết Thương Sâu" description={`Giảm 40% hồi máu · Nguồn: ${item.title}.`} borderClass="border-red-500" precision={1}/>;
 }
 
 function TimedStatusIcon({ src, remaining, maxDuration, title, description, borderClass, precision = 0,statusId }: {

@@ -29,6 +29,7 @@ import type { ZedState } from '../champions/zedCombat';
 
 export interface PlayerCombatState {
   grievousUntil?:number;
+  grievousThornmailUntil?:number;
   thornReaction?:import('./thornReactionVisual').ThornReaction;
   hpRegenTickTimer?:number;
   adaptiveShell?:import('./adaptiveShell').AdaptiveShellState;

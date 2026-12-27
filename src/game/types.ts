@@ -217,6 +217,7 @@ export interface AtakhanAction {
 
 export interface EnemyEntity {
   grievousUntil?:number;
+  grievousThornmailUntil?:number;
   thornReaction?:import('./systems/thornReactionVisual').ThornReaction;
   hpRegenTickTimer?:number;
   adaptiveShell?:import('./systems/adaptiveShell').AdaptiveShellState;
@@ -441,6 +442,7 @@ export interface DevDamageLogEntry {
 
 export interface HudSnapshot {
   grievousRemaining?:number;
+  grievousSource?:import('./systems/grievousWounds').ThornItem;
   tauntRemaining?: number;
   tauntMaxDuration?: number;
   resource?: ResourceMeter;
@@ -558,6 +560,7 @@ export interface HudSnapshot {
   activeBoss: {
     vowDebtRemaining?:number;
     grievousRemaining?:number;
+    grievousSource?:import('./systems/grievousWounds').ThornItem;
     inspection?:import('./systems/opponentInspection').OpponentInspection;
     resource?: ResourceMeter;
     uid: number;

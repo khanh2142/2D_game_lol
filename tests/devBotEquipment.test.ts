@@ -1,3 +1,4 @@
+import {applyGrievousWounds,grievousRemaining,grievousSource} from '../src/game/systems/grievousWounds';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createElement} from 'react';
@@ -233,4 +234,34 @@ test('level-30 High gear uses distinct role-specific new items and never a start
   assert.deepEqual([...current].sort(),[...expected[champion]].sort(),champion);
   assert.equal(current.length,6);assert.ok(!current.includes('scythe')&&!current.includes('eclipse'));
  }
+});
+
+
+test('Grievous Wounds HUD displays the actual strongest source icon for player and target',()=>withEngine((eng,s)=>{
+ const e=spawn(eng,s,'shen');s.dev.enemyAiActive=false;s.dev.godMode=false;s.time=10;
+ s.save.ioniaGear={brambleVest:true};e.bot.devGear.gear={brambleVest:true,thornmail:true};e.bot.shield=0;s.player.invulnTimer=0;
+ damageDevBotPlayer(s,e,50,'skill','test','normal','magic');
+ s.player.invulnTimer=0;damageEnemy(s,e,50,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});
+ let hud=buildHudSnapshot(s);
+ assert.equal(hud.grievousSource,'thornmail');assert.equal(hud.activeBoss?.grievousSource,'brambleVest');
+ assert.equal(hud.grievousRemaining,3);assert.equal(hud.activeBoss?.grievousRemaining,3);
+ const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));
+ assert.match(html,/aria-label="Vết Thương Sâu[^"]*Nguồn: Giáp Gai\.[^"]*"[^>]*>.*?<img src="\/assets\/items\/thornmail.png"/);
+ assert.match(html,/aria-label="Vết Thương Sâu[^"]*Nguồn: Áo Choàng Gai\.[^"]*"[^>]*>.*?<img src="\/assets\/items\/bramble-vest.png"/);
+ // Changing equipment does not relabel an effect already inflicted.
+ s.save.ioniaGear={thornmail:true};e.bot.devGear.gear={};hud=buildHudSnapshot(s);
+ assert.equal(hud.grievousSource,'thornmail');assert.equal(hud.activeBoss?.grievousSource,'brambleVest');
+ s.time=13.1;hud=buildHudSnapshot(s);
+ assert.equal(hud.grievousRemaining,0);assert.equal(hud.grievousSource,undefined);assert.equal(hud.activeBoss?.grievousSource,undefined);
+ assert.doesNotMatch(renderToStaticMarkup(createElement(GameHud,{hud} as any)),/aria-label="Vết Thương Sâu/);
+}));
+
+test('Grievous Wounds strongest active source survives weaker refresh and expires independently',()=>{
+ const target:{grievousUntil?:number;grievousThornmailUntil?:number}={};
+ applyGrievousWounds({brambleVest:true},target,10,true);assert.equal(grievousSource(target,10),'brambleVest');
+ applyGrievousWounds({thornmail:true,brambleVest:true},target,11,true);assert.equal(grievousSource(target,11),'thornmail');
+ applyGrievousWounds({brambleVest:true},target,12,true);assert.equal(grievousSource(target,12),'thornmail');assert.equal(grievousRemaining(target,12),3);
+ assert.equal(grievousSource(target,14),'brambleVest');assert.equal(grievousRemaining(target,14),1);
+ assert.equal(grievousSource(target,15),undefined);assert.equal(grievousRemaining(target,15),0);
+ applyGrievousWounds({brambleVest:true},target,16,false);assert.equal(grievousSource(target,16),'brambleVest');
 });
