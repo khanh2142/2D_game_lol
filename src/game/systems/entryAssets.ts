@@ -1,3 +1,4 @@
+import {IMMOLATE_FIRE_SRC} from './immolateVisual';
 import {YASUO_FLOW_SHIELD_SRC} from './yasuoFlowShieldVisual';
 import {JUMP_DUST_SRC} from './jumpDust';
 import {isRestHub,REST_CAMP_IMAGE,restNpcAtlasSrc} from '../campaign/restHubs';
@@ -30,6 +31,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);
   images.add(YASUO_FLOW_SHIELD_SRC);
+  images.add(IMMOLATE_FIRE_SRC);
   images.add(IRELIA_MARK_ICON);
   images.add(YASUO_E_MARK_ICON);
   images.add(TAUNT_ICON);

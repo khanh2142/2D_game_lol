@@ -1615,6 +1615,7 @@ export class YasuoGameEngine {
         facing: p.facing,
         onGround: p.onGround,
         hp: p.hp,
+        immolate:p.immolate,
         hpPotionRegenTimer: p.hpPotionRegenTimer,
         defeatTimer: p.defeatTimer,
         scaleX: p.scaleX,

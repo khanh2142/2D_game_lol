@@ -118,6 +118,7 @@ export interface RenderPlayerState {
   facing: 1 | -1;
   onGround: boolean;
   hp: number;
+  immolate?:import('./systems/immolate').ImmolateState;
   hpPotionRegenTimer: number;
   defeatTimer: number;
   scaleX: number;

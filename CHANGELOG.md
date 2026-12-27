@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.24
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Tàn Tích Bami / Khiên Thái Dương · Hiến Tế | Dùng vòng lửa 6 frame Khánh gửi, vòng trang trí nhỏ quanh chân (Bami bán kính 58px; Khiên Thái Dương 76px), Bami lửa thấp/mờ và chậm hơn; vẽ cả player và bot khi aura thực sự kích hoạt. Giữ nguyên phạm vi 160px, sát thương, nhịp và thời gian Hiến Tế; chỉ một aura mạnh nhất. |
+
 ## 27/12/2026 · v0.6.23
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
