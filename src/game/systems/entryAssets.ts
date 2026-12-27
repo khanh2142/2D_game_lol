@@ -1,3 +1,4 @@
+import {VOW_RAIN_SRC} from './knightsVowVisual';
 import {DESPAIR_PULSE_SRC} from './despairVisual';
 import {THORN_REACTION_SRC} from './thornReactionVisual';
 import {DEAD_MANS_DUST_SRC,DEAD_MANS_BACK_SMOKE_SRC} from './deadMansDust';
@@ -35,6 +36,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
   images.add(JUMP_DUST_SRC);
   images.add(THORN_REACTION_SRC);
   images.add(DESPAIR_PULSE_SRC);
+  images.add(VOW_RAIN_SRC);
   images.add(DEAD_MANS_DUST_SRC);
   images.add(DEAD_MANS_BACK_SMOKE_SRC);
   images.add(YASUO_FLOW_SHIELD_SRC);

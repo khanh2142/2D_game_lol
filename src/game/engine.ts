@@ -1623,6 +1623,7 @@ export class YasuoGameEngine {
         deadMansEquipped:hasDeadMansPlate(this.state.save.ioniaGear),
         deadMansCharge:p.deadMansCharge,
         thornReaction:p.thornReaction,
+        vowDebt:p.vowDebt,
         despairPulseAt:p.despairPulseAt,
         despairEquipped:isIoniaGearEquipped(this.state.save.ioniaGear,'unendingDespair'),
         hpPotionRegenTimer: p.hpPotionRegenTimer,

@@ -1,3 +1,4 @@
+import {drawVowRain} from './systems/knightsVowVisual';
 import {isIoniaGearEquipped} from './systems/ioniaGear';
 import {drawDespairPulse} from './systems/despairVisual';
 import {drawThornReaction} from './systems/thornReactionVisual';
@@ -126,6 +127,7 @@ export interface RenderPlayerState {
   immolate?:import('./systems/immolate').ImmolateState;
   deadMansEquipped?:boolean;
   deadMansCharge?:number;
+  vowDebt?:import('./systems/knightsVow').VowDamageDebt[];
   despairPulseAt?:number;
   despairEquipped?:boolean;
   thornReaction?:import('./systems/thornReactionVisual').ThornReaction;
@@ -424,6 +426,7 @@ export function renderGameWorld(
     if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape"){ctx.save();ctx.globalAlpha=Math.max(0,1-world.shadowEncounter.elapsed/.8);}
     drawEnemy(ctx, enemy, time, isYoneExecuteReady(enemy, world.yone?.spirit), relativeDeck(offset));
+    drawVowRain(ctx,enemy,time);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape")ctx.restore();
     const allyMark = world.bridgeAssist?.enemy === enemy ? (world.bridgeAssist.allies?.irelia.brain?.markedUntil ?? 0) - time : 0;
     if (allyMark > 0 && (enemy.ireliaMarkTimer ?? 0) <= 0) drawIreliaMark(ctx, { ...enemy, ireliaMarkTimer: allyMark });
@@ -521,6 +524,7 @@ export function renderGameWorld(
     drawYasuo(ctx, world.player, time);
   }
 
+  drawVowRain(ctx,world.player,time);
   if(world.ixtalBrushHidden)ctx.restore();
   if(region.id.startsWith('ixtal_'))drawIxtalBrushes(ctx,region.id,time,true);
   if((world.eclipseShield??0)>0&&world.player.hp>0)drawEclipseBarrier(ctx,world.player);

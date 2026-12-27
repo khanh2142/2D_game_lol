@@ -1,3 +1,4 @@
+import {sampleVowRain} from '../src/game/systems/knightsVowVisual';
 import {chargeDeadMansPlate} from '../src/game/systems/deadMansPlate';
 import {updateYoneCombat} from '../src/game/champions/yoneCombat';
 import {createInitialAllyChampionState,tryBasicAttackAllyChampion} from '../src/game/champions/ioniaAlliesCombat';
@@ -426,11 +427,11 @@ test('Vow actual player HP debt, shield, item unequip/map transition, execute by
  s.save.level=20;s.save.ioniaGear={knightsVow:true};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.player.hp=500;s.yone.shield=20;s.yone.shieldTimer=2;s.player.invulnTimer=0;
  const d=damagePlayer(s,120,'skill','attacker','normal','true',false);
  assert.equal(d,70);assert.equal(s.player.hp,430);assert.equal(s.yone.shield,0);assert.equal(vowDebtRemaining(s.player),30);
- assert.equal(buildHudSnapshot(s).vowDebtRemaining,30);
- eng.actOnBag('knightsVow','unequip');assert.equal(vowDebtRemaining(s.player),30);
+ assert.equal(buildHudSnapshot(s).vowDebtRemaining,30);assert.ok(sampleVowRain(s.player,s.time));
+ eng.actOnBag('knightsVow','unequip');assert.equal(vowDebtRemaining(s.player),30);assert.ok(sampleVowRain(s.player,s.time));
  eng.loadRegion('ionia_village');assert.equal(vowDebtRemaining(s.player),30);
  tickPlayerVowDebt(s,.9);assert.equal(s.player.hp,430);tickPlayerVowDebt(s,.1);assert.equal(s.player.hp,420);
- s.yone.shield=200;tickPlayerVowDebt(s,2);assert.equal(s.player.hp,400);assert.equal(s.yone.shield,200);assert.equal(vowDebtRemaining(s.player),0);
+ s.yone.shield=200;tickPlayerVowDebt(s,2);assert.equal(s.player.hp,400);assert.equal(s.yone.shield,200);assert.equal(vowDebtRemaining(s.player),0);assert.equal(sampleVowRain(s.player,s.time),null);
  assert.equal(s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hy Sinh Xứng Đáng')).reduce((n:number,l:any)=>n+l.rawDamage,0),0);
  s.save.ioniaGear={knightsVow:true};s.yone.shield=0;s.player.invulnTimer=0;assert.equal(damagePlayer(s,100,'skill','execute','execute','true'),100);assert.equal(vowDebtRemaining(s.player),0);
 }));
@@ -438,7 +439,7 @@ test('Vow bot debt lethal resolves once and bypasses shield, actual log does not
  eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((e:any)=>e.bot);assert.ok(bot);s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={};
  bot.bot.devGear.gear={knightsVow:true};bot.hp=80;bot.bot.shield=0;
  const d=damageEnemy(s,bot,100,false,false,'test','skill','true',undefined,false,{allowRandomCrit:false});assert.equal(d,70);assert.equal(bot.hp,10);assert.equal(vowDebtRemaining(bot),30);
- bot.bot.shield=500;tickEnemyVowDebt(s,bot,1);assert.equal(bot.dead,true);assert.equal(bot.hp,0);assert.equal(bot.bot.shield,500);
+ assert.ok(sampleVowRain(bot,s.time));bot.bot.shield=500;tickEnemyVowDebt(s,bot,1);assert.equal(sampleVowRain(bot,s.time),null);assert.equal(bot.dead,true);assert.equal(bot.hp,0);assert.equal(bot.bot.shield,500);
  const logs=s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hy Sinh Xứng Đáng'));assert.equal(logs.length,1);assert.equal(logs[0].hpDamage,10);assert.equal(logs[0].rawDamage,0);tickEnemyVowDebt(s,bot,5);assert.equal(s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hy Sinh Xứng Đáng')).length,1);
 }));
 test('Vow player lethal debt bypasses new shield, no second damage effects',()=>withEngine((eng,s)=>{

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.36
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Lời Thề Hiệp Sĩ · Hy Sinh Xứng Đáng | Mưa giọt xanh lục/lam 6 frame bám quanh người khi còn sát thương hoãn, biến mất khi trả hết nợ hoặc chết. Cả player và bot dùng chung WebP, kể cả nợ còn lại khi tháo đồ; không đổi 30% hoãn và 3 tick. |
+
 ## 27/12/2026 · v0.6.35
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
