@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.21
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Hiệu ứng nhảy | Thay chấm sáng xanh bằng 6 frame bụi đúng sprite Khánh cung cấp; bung từ chân tại vị trí bật, tan sau **0,42 giây**; lần nhảy thứ hai nhỏ hơn. Áp dụng nhảy tay, tự tiếp cận, bot và đường đua Kennen; thả xuống bệ không phát effect. Một WebP dùng chung, giữ lực nhảy và hitbox. |
+
 ## 27/12/2026 · v0.6.20
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

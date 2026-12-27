@@ -1,3 +1,4 @@
+import {spawnJumpDust} from '../systems/jumpDust';
 import {tickBaseHealthRegen} from '../systems/healthRegen';
 import {healingScale} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
@@ -200,6 +201,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
     bot.jumpCooldown = BOT_DODGE_COOLDOWN;
     bot.jumpCount = 1;
     e.vy = -BOT_DODGE_JUMP_SPEED*botJumpSpeedScale(e);
+    spawnJumpDust(ctx,e.x+e.w/2,e.y+e.h,e.w);
     e.onGround = false;
     return false;
   }
@@ -244,6 +246,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
       bot.jumpCooldown = 0.30;
       bot.jumpCount = 1;
       e.vy = -760;
+      spawnJumpDust(ctx,e.x+e.w/2,e.y+e.h,e.w);
       e.vx = facing * botMoveSpeed(e);
       return false;
     }

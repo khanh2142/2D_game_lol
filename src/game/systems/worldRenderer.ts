@@ -1,3 +1,4 @@
+import {drawJumpDust} from './jumpDust';
 import {STARDUST_ICON} from '../campaign/targonStardust';
 import {REST_GUIDE_IMAGE} from '../campaign/restHubs';
 import { drawKarmaQFireball } from './karmaQVisual';
@@ -443,6 +444,7 @@ export function drawDrop(ctx: CanvasRenderingContext2D, drop: DropItem, time: nu
 
 export function drawParticles(ctx: CanvasRenderingContext2D, particles: Particle[]): void {
   for (const p of particles) {
+    if(p.kind==='jumpDust'){drawJumpDust(ctx,p);continue;}
     ctx.save();
     ctx.globalAlpha = Math.max(0, (p.life / p.maxLife) * p.alpha);
     ctx.fillStyle = p.color;

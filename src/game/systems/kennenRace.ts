@@ -1,3 +1,4 @@
+import {spawnJumpDust} from './jumpDust';
 import type { PlayerSaveData,NpcId } from '../types';
 import type { GameEngineContext } from './context';
 import { UPGRADED_BOOTS } from './ioniaGear';
@@ -61,10 +62,10 @@ export function leaveRace(ctx:GameEngineContext):boolean{
 }
 /** Race-only platform physics. Lower trail always has supporting ground; upper path is one-way. */
 export function stepRaceBody(body:RaceBody,dt:number,speed:number,dir:number,jump:boolean,drop:boolean,lowerPenalty=true,jumpScale=1){
- const prevFoot=body.y+body.h;const prevY=body.y;
+ const prevFoot=body.y+body.h;const prevY=body.y;let jumped=false;
  if(drop&&body.onGround&&prevFoot<RACE_GROUND-1){body.y+=3;body.onGround=false;body.vy=40;body.jumpsLeft=1;}
  if(jump&&(body.onGround||body.jumpsLeft>0&&body.vy>=-60)){
-  body.vy=-(body.onGround?620:560)*jumpScale;body.jumpsLeft=body.onGround?1:0;body.onGround=false;
+  body.vy=-(body.onGround?620:560)*jumpScale;body.jumpsLeft=body.onGround?1:0;body.onGround=false;jumped=true;
  }
  body.vx=dir*speed*(lowerPenalty&&prevFoot>=RACE_GROUND-70?.76:1);
  if(dir)body.facing=dir>0?1:-1;
@@ -76,6 +77,7 @@ export function stepRaceBody(body:RaceBody,dt:number,speed:number,dir:number,jum
   if(landing){body.y=landing.y-body.h;body.vy=0;body.onGround=true;body.jumpsLeft=2;}
  }
  if(body.y+body.h>RACE_GROUND){body.y=RACE_GROUND-body.h;body.onGround=true;body.vy=0;body.jumpsLeft=2;}
+ return jumped;
 }
 export function finishRace(ctx:GameEngineContext,result:'win'|'loss'|'timeout'){
  const race=ctx.kennenRace;if(!race||race.phase!=='racing')return;
@@ -105,13 +107,15 @@ export function tickKennenRace(ctx:GameEngineContext,dt:number,input:{left:boole
   return true;
  }
  race.elapsed+=dt;
- stepRaceBody(p,dt,race.speed,Number(input.right)-Number(input.left),input.jump,input.drop,true,ctx.save.ioniaGear?.bootsSilver?Math.sqrt(1.08):1);
+ const px=p.x+p.w/2,py=p.y+p.h,airborne=!p.onGround;
+ if(stepRaceBody(p,dt,race.speed,Number(input.right)-Number(input.left),input.jump,input.drop,true,ctx.save.ioniaGear?.bootsSilver?Math.sqrt(1.08):1))spawnJumpDust(ctx,px,py,p.w,airborne);
  const k=race.opponent;
  if(race.opponentTime===undefined){
   const burst=race.elapsed%3.2<.65;
   // Deterministic novice opponent, lower route, avoids upper shortcut.
   const hop=race.elapsed>1.2&&Math.floor((race.elapsed-1.2)/3.2)!==Math.floor((race.elapsed-1.2-dt)/3.2);
-  stepRaceBody(k,dt,278*(burst?1.42:1),1,hop&&k.onGround,false,false);
+  const kx=k.x+k.w/2,ky=k.y+k.h;
+  if(stepRaceBody(k,dt,278*(burst?1.42:1),1,hop&&k.onGround,false,false))spawnJumpDust(ctx,kx,ky,k.w);
   if(k.x+k.w/2>=RACE_FINISH)race.opponentTime=race.elapsed;
  }
  if(p.x+p.w/2>=RACE_FINISH)finishRace(ctx,race.opponentTime===undefined?'win':'loss');

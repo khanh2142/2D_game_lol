@@ -1,3 +1,4 @@
+import {spawnJumpDust} from './systems/jumpDust';
 import {isRestHub,restHubForRegion} from './campaign/restHubs';
 import {tickBaseHealthRegen} from './systems/healthRegen';
 import {healingScale} from './systems/grievousWounds';
@@ -76,7 +77,7 @@ import { renderGameWorld, RenderWorldState } from './renderer';
 import { castZedSkill, createZedState, tryBasicAttackZed, updateZed } from './champions/zedCombat';
 import { createInitialSave, loadSaveData, writeSaveData } from './save';
 import { yasuoSprites } from './sprites';
-import { computeChampionStats, resetPlayerCombatState, spawnBurst, spawnFloatingText, tickChampionShield, tickDoranRing, tickPlayerVowDebt, tickPlayerImmolate, tickPlayerDespair } from './systems/combat';
+import { computeChampionStats, resetPlayerCombatState, spawnFloatingText, tickChampionShield, tickDoranRing, tickPlayerVowDebt, tickPlayerImmolate, tickPlayerDespair } from './systems/combat';
 import { createInitialPlayerState, GameEngineCallbacks, GameEngineContext } from './systems/context';
 import {
   clearDevEnemies,
@@ -1083,7 +1084,7 @@ export class YasuoGameEngine {
       if(this.justPressedKeys.has('KeyF')||this.justPressedKeys.has('Enter'))tryInteract(this.state);
       const jump=this.justPressedKeys.has('Space')||this.justPressedKeys.has('ArrowUp');
       tickKennenRace(this.state,dt,{left:this.heldKeys.has('ArrowLeft'),right:this.heldKeys.has('ArrowRight'),jump:jump&&!this.heldKeys.has('ArrowDown'),drop:this.justPressedKeys.has('MobileDrop')||(jump&&this.heldKeys.has('ArrowDown'))});
-      this.cancelMeleeOrder();updateCamera(this.state,dt);this.justPressedKeys.clear();
+      this.cancelMeleeOrder();updateEffects(this.state,dt);updateCamera(this.state,dt);this.justPressedKeys.clear();
       if(Math.floor(this.state.time*10)!==Math.floor((this.state.time-dt)*10))this.emitHud();
       return;
     }
@@ -1460,7 +1461,7 @@ export class YasuoGameEngine {
           p.scaleX = 0.84;
           p.scaleY = 1.18;
           soundFX.playJump();
-          spawnBurst(this.state, p.x + p.w / 2, p.y + p.h, '#99f6e4', 6, 90);
+          spawnJumpDust(this.state,p.x+p.w/2,p.y+p.h,p.w);
         } else if (canUseSecondJump(p.jumpsLeft, p.vy)) {
           p.vy = -DOUBLE_JUMP_SPEED*jumpSpeedScale(this.state.save.ioniaGear);
           p.jumpsLeft -= 1;
@@ -1468,7 +1469,7 @@ export class YasuoGameEngine {
           p.scaleX = 0.85;
           p.scaleY = 1.16;
           soundFX.playJump();
-          spawnBurst(this.state, p.x + p.w / 2, p.y + p.h, '#67e8f9', 9, 130);
+          spawnJumpDust(this.state,p.x+p.w/2,p.y+p.h,p.w,true);
         }
       }
     }
@@ -1558,7 +1559,7 @@ export class YasuoGameEngine {
       p.jumpsLeft = plan.dropThrough ? 2 : 1;
       s.coyoteTimer = 0;
       s.jumpBufferTimer = 0;
-      if (!plan.dropThrough) soundFX.playJump();
+      if (!plan.dropThrough) {soundFX.playJump();spawnJumpDust(s,p.x+p.w/2,p.y+p.h,p.w);}
       return;
     }
 

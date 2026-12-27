@@ -386,6 +386,7 @@ export interface DropItem {
 }
 
 export interface Particle {
+  kind?: 'jumpDust';
   visualOffsetY?:number;
   x: number;
   y: number;

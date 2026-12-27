@@ -1,3 +1,4 @@
+import {spawnJumpDust} from './jumpDust';
 import {botMoveSpeed,botJumpSpeedScale} from './devBotGear';
 import type { EnemyEntity } from '../types';
 import { ENEMY_TEMPLATES, REGIONS } from '../worldData';
@@ -161,6 +162,7 @@ export function updateBotPlatformPursuit(ctx: GameEngineContext, e: EnemyEntity,
   e.onGround=false;
   e.vy=plan.dropThrough?0:-BOT_JUMP_SPEED*botJumpSpeedScale(e);
   if(plan.dropThrough){e.y+=4;route.dropTime=DROP_THROUGH_SECONDS;}
+  else spawnJumpDust(ctx,e.x+e.w/2,e.y+e.h,e.w);
   steer(plan.landingX);
   return true;
 }

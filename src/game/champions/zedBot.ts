@@ -1,3 +1,4 @@
+import {spawnJumpDust} from '../systems/jumpDust';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import { BOT_MOVES, HARD_DEV_ZED_BOT_POLICY, type ChampionBotState } from '../championBot';
@@ -169,7 +170,7 @@ export function updateZedBot(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBot
    if(w&&!z.wReturned&&gap(w,origin)<=460&&gap(w,point)<d-70&&distance>135&&health>.34){z.wReturned=true;swap(ctx,e,w);animate(ctx,e,z,'w','W ↩');return false;}
   }
   if(bot.jumpCooldown<=0&&e.onGround&&dy<-72&&distance<310){
-   bot.jumpCooldown=.30;bot.jumpCount=1;e.vy=-760;e.vx=facing*botMoveSpeed(e);return false;
+   bot.jumpCooldown=.30;bot.jumpCount=1;e.vy=-760;spawnJumpDust(ctx,e.x+e.w/2,e.y+e.h,e.w);e.vx=facing*botMoveSpeed(e);return false;
   }
  }
  const desired=taunted?72:policy.pursuitSpacing;
