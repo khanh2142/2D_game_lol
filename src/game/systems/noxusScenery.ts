@@ -13,14 +13,16 @@ const cells={
 type Prop=Exclude<keyof typeof cells,'crest'>;
 type Placement=readonly [Prop,number,number,number]; // kind, world x, height, opacity
 const fortress:readonly Placement[]=[
- ['monument',310,90,.72],['banner',560,245,.82],
- ['tower',1110,315,.70],['banner',1480,250,.82],
- ['arch',2070,260,.76],['banner',2460,235,.82],
- ['tower',2960,350,.73],['monument',3270,100,.78],
+ ['monument',310,90,.72],['banner',560,200,.77],
+ ['tower',1110,310,.67],['banner',1480,205,.80],
+ ['arch',2070,230,.62],['banner',2460,210,.77],
+ ['tower',2960,280,.67],['monument',3270,90,.75],
  ['banner',3510,250,.81],['arch',3810,235,.72],
 ];
 const camp:readonly Placement[]=[['banner',410,275,.72],['banner',920,275,.74]];
 const roadInlays=[420,930,1690,2320,3120,3710] as const;
+
+const groundAt=(region:RegionDef,x:number)=>region.platforms.find(p=>!p.oneWay&&x>=p.x&&x<p.x+p.w)?.y??region.groundY;
 
 function sprite(ctx:CanvasRenderingContext2D,img:HTMLImageElement,key:keyof typeof cells,x:number,y:number,w:number,h:number){
  const [sx,sy,sw,sh]=cells[key];
@@ -37,7 +39,7 @@ export function drawNoxusScenery(ctx:CanvasRenderingContext2D,region:RegionDef,c
  if(!props)return;
  const img=getCachedImage(NOXUS_SCENERY_ATLAS);if(!img)return;
  for(const [kind,cx,h,opacity] of props){
-  const cell=cells[kind],w=h*cell[2]/cell[3],x=cx-w/2,y=region.groundY-h-8;
+  const cell=cells[kind],w=h*cell[2]/cell[3],x=cx-w/2,y=groundAt(region,cx)-h-8;
   if(x+w<cameraX-16||x>cameraX+viewW+16)continue;
   ctx.save();ctx.globalAlpha=opacity;
   sprite(ctx,img,kind,x,y,w,h);
@@ -57,7 +59,7 @@ export function drawNoxusRoadInlays(ctx:CanvasRenderingContext2D,region:RegionDe
  ctx.save();ctx.globalAlpha=.42;
  for(const x of roadInlays){
   if(x+28<cameraX||x-28>cameraX+viewW)continue;
-  sprite(ctx,img,'crest',x-27,region.groundY-24,54,24);
+  sprite(ctx,img,'crest',x-27,groundAt(region,x)-24,54,24);
  }
  ctx.restore();
 }

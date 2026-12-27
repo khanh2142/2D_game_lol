@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.12
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Tuyến công thành Noxus | Thay đường ngang bằng sân cổng, tường thành, cung điện cao, sân thấp, cầu nối và đấu trường Darius. 9 nền cao thấp và 8 ban công/cầu có kiến trúc đỡ; đường đi hai chiều bằng nhảy thường, giữ chiều dài, số quái, thứ tự spawn, dấu boss và manh mối Hội Bóng Tối. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Dịch chuyển Dev giữa trạm nghỉ | Dev có thể dịch chuyển tới cả 12 khu an toàn ngay, không cần level/ghé trước; cấm tele thẳng tới map chiến đấu. Campaign vẫn phải ghé lần đầu. |
+
 ## 27/12/2026 · v0.6.11
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

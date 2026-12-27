@@ -80,6 +80,7 @@ import {
 } from './systems/worldRenderer';
 import { drawNoxusLavaSparks, drawShurimaSandGust } from './systems/regionAirEffects';
 import { drawIoniaVillageLife } from './systems/ioniaVillageLife';
+import {drawNoxusPlatformSupports,drawNoxusFoundationFacades} from './systems/noxusArchitecture';
 import {drawNoxusScenery,drawNoxusRoadInlays} from './systems/noxusScenery';
 import { drawCampaignHaze, drawCampaignSetDressing } from './systems/campaignScenery';
 import { drawCampaignTerrainDepth } from './systems/campaignTerrainDepth';
@@ -227,6 +228,7 @@ export function renderGameWorld(
 
   drawCampaignSetDressing(ctx, region, world.cameraX, viewW, time);
   drawNoxusScenery(ctx,region,world.cameraX,viewW);
+  drawNoxusPlatformSupports(ctx,region,world.cameraX,viewW);
   const paintedBridgeBanks = new Set<(typeof region.platforms)[number]>();
   if (region.id === 'ionia_bridge' && world.windBridge) {
     for (const bank of region.platforms) {
@@ -250,6 +252,7 @@ export function renderGameWorld(
     else if (!drawCampaignTerrainDepth(ctx, plat, region.id, world.cameraX, viewW)) drawPlatform(ctx, plat);
   }
 
+  drawNoxusFoundationFacades(ctx,region,world.cameraX,viewW);
   drawNoxusRoadInlays(ctx,region,world.cameraX,viewW);
 
   if (world.windBridge && world.bridgeAssist?.bridgeIntegrity !== undefined && !world.bridgeAssist.collapse) {

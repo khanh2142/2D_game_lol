@@ -66,7 +66,7 @@ test('world map UI keeps geographic pins, but only visited safe sites can be sel
  assert.match(pin('noxus_bastion',dev),/disabled/);
  assert.equal(pin('noxus_bastion',dev,true),'');
  assert.doesNotMatch(pin('rest_noxus',dev),/disabled/);
- assert.match(pin('rest_noxus',render({...hud,isDevMode:true,visitedRegions:['ionia_village']})),/disabled/);
+ assert.doesNotMatch(pin('rest_noxus',render({...hud,isDevMode:true,level:1,visitedRegions:['ionia_village']})),/disabled/);
 });
 
 test('even high-level legacy saves and Dev with all maps visited cannot fast travel into combat',async()=>{
@@ -89,7 +89,9 @@ test('even high-level legacy saves and Dev with all maps visited cannot fast tra
  }finally{e.destroy();soundFX.setMuted(m);Object.assign(globalThis,{window:w,Image:img});}
 });
 
-test('fresh Dev tracks sandbox visits, blocks unvisited and combat teleports in both map and panel, and can still launch boss scenarios',async()=>{
+
+test('Dev freely teleports to all safe hubs independent of visits and level, but never to combat maps through the world map or Dev panel',async()=>{
+ const {REGION_ORDER}=await import('../src/game/worldData');
  const {createElement}=await import('react');const {renderToStaticMarkup}=await import('react-dom/server');
  const {DevPanel}=await import('../src/components/DevPanel');
  const w=globalThis.window,img=globalThis.Image,m=soundFX.isMuted(),noop=()=>{};
@@ -98,23 +100,16 @@ test('fresh Dev tracks sandbox visits, blocks unvisited and combat teleports in 
  try{
   e.startDevMode();const s=e.state;
   assert.deepEqual(s.save.visitedRegions,['ionia_village']);
-  assert.equal(e.travelToRegion('rest_noxus'),false);
-  e.setDevConfig({regionId:'rest_noxus'});assert.equal(s.save.currentRegion,'ionia_village');
-  e.setDevConfig({regionId:'noxus_bastion'});assert.equal(s.save.currentRegion,'ionia_village');
+  e.setDevConfig({level:1});
   const render=()=>renderToStaticMarkup(createElement(DevPanel,{hud:buildHudSnapshot(s)} as any));
   const button=(markup:string,id:string)=>markup.match(new RegExp('<button[^>]*data-dev-teleport-region="'+id+'"[^>]*>'))?.[0]??'';
   assert.equal(button(render(),'noxus_bastion'),'');
-  assert.match(button(render(),'rest_noxus'),/\sdisabled=""/);
-  // Test the actual portal of the preceding region; Dev still permits direct boss-scenario setup.
-  e.loadRegion('ionia_border_gate');s.enemies=[];
-  const portal=REGIONS.ionia_border_gate.portals.find(p=>p.targetRegion==='rest_noxus')!;
-  Object.assign(s.player,{x:portal.x-s.player.w/2,y:portal.y-s.player.h,onGround:true});
-  e.triggerSkillFromUi('INTERACT');
-  assert.equal(s.save.currentRegion,'rest_noxus');assert.ok(s.save.visitedRegions.includes('rest_noxus'));
-  assert.equal(e.travelToRegion('ionia_village'),true);
-  assert.doesNotMatch(button(render(),'rest_noxus'),/\sdisabled=""/);
-  e.setDevConfig({level:1,regionId:'rest_noxus'});assert.equal(s.save.currentRegion,'ionia_village');
-  e.setDevConfig({level:30,regionId:'rest_noxus'});assert.equal(s.save.currentRegion,'rest_noxus');
+  assert.doesNotMatch(button(render(),'rest_targon'),/\sdisabled=""/);
+  assert.equal(e.travelToRegion('rest_targon'),true);assert.equal(s.save.currentRegion,'rest_targon');
+  e.setDevConfig({regionId:'rest_noxus'});assert.equal(s.save.currentRegion,'rest_noxus');
+  assert.ok(s.save.visitedRegions.includes('rest_noxus'));
+  e.setDevConfig({regionId:'noxus_bastion'});assert.equal(s.save.currentRegion,'rest_noxus');
+  for(const id of REGION_ORDER.filter(id=>!REGIONS[id].isSafeZone))assert.equal(e.travelToRegion(id),false,id);
   const next=REGIONS.rest_noxus.portals.find(p=>p.targetRegion==='noxus_bastion')!;
   Object.assign(s.player,{x:next.x-s.player.w/2,y:next.y-s.player.h,onGround:true});
   e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,'noxus_bastion');

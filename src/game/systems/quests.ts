@@ -391,18 +391,18 @@ export function travelToRegion(ctx: GameEngineContext, regionId: RegionId): bool
     ctx.showBanner('Chỉ dịch chuyển tới khu an toàn. Hãy đi qua cổng để vào '+REGIONS[regionId].name+'.');
     return false;
   }
-  if(!hasVisitedRegion(ctx.save,regionId)){ctx.showBanner('Đi qua cổng lần đầu để mở dịch chuyển tới '+REGIONS[regionId].name+'.');return false;}
+  if(!ctx.dev.isDevMode&&!hasVisitedRegion(ctx.save,regionId)){ctx.showBanner('Đi qua cổng lần đầu để mở dịch chuyển tới '+REGIONS[regionId].name+'.');return false;}
   const current = ctx.save.currentRegion;
   const bossLock = getBossTravelLockReason(ctx);
   if (bossLock) {
     ctx.showBanner(bossLock);
     return false;
   }
-  if (!ctx.save.legacyRouteAccess && (current === 'wasteland_prologue' || current === 'ionia_bridge') && current !== regionId) {
+  if (!ctx.dev.isDevMode && !ctx.save.legacyRouteAccess && (current === 'wasteland_prologue' || current === 'ionia_bridge') && current !== regionId) {
     ctx.showBanner('Đi theo lối ra và qua Cầu Gió để tới Làng Ionia.');
     return false;
   }
-  const minimum = ctx.save.legacyRouteAccess ? (REGION_MIN_LEVEL[regionId]>ctx.save.level?REGION_MIN_LEVEL[regionId]:undefined) : getForwardLevelRequirement(current, regionId, ctx.save.level);
+  const minimum = ctx.dev.isDevMode ? undefined : ctx.save.legacyRouteAccess ? (REGION_MIN_LEVEL[regionId]>ctx.save.level?REGION_MIN_LEVEL[regionId]:undefined) : getForwardLevelRequirement(current, regionId, ctx.save.level);
   if (minimum !== undefined) {
     ctx.showBanner(`Cần cấp ${minimum} để tới ${REGIONS[regionId].name}.`);
     return false;

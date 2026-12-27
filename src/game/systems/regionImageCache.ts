@@ -1,3 +1,4 @@
+import {NOXUS_ARCHITECTURE_ATLAS} from './noxusArchitecture';
 import {NOXUS_SCENERY_ATLAS} from './noxusScenery';
 import {isRestHub,REST_CAMP_IMAGE,restNpcAtlasSrc} from '../campaign/restHubs';
 import {IXTAL_BRUSHES,IXTAL_BRUSH_IMAGE} from '../campaign/ixtalBrush';
@@ -15,6 +16,7 @@ export function regionImageSources(id:RegionId):Set<string>{
  const r=REGIONS[id],sources=new Set<string>([r.bgImage]);
  if(isRestHub(id)){sources.add(REST_CAMP_IMAGE);sources.add(restNpcAtlasSrc(id));}
  if(id==='noxus_bastion'||id==='rest_noxus')sources.add(NOXUS_SCENERY_ATLAS);
+ if(id==='noxus_bastion')sources.add(NOXUS_ARCHITECTURE_ATLAS);
  if(id==='ionia_village'){sources.add(HAYUN_NPC_SRC);sources.add(ANCIENT_PEACH);}
  if(IXTAL_BRUSHES.some(b=>b.region===id))sources.add(IXTAL_BRUSH_IMAGE);
  const alternate=CAMPAIGN_SCENES[id]?.fallback;

@@ -72,3 +72,7 @@ watchtower, gateway, monument and banner; Noxus crest reference supplied by
 Khánh, sourced from League of Legends Wiki:
 https://static.wikia.nocookie.net/leagueoflegends/images/3/38/Noxus_Crest_icon.png/revision/latest/scale-to-width/360?cb=20161117055828
 Crest is Riot Games artwork; packed with generated props in one local WebP.
+
+Noxus citadel route (2026-12-27): original generated modular palace facade,
+fortified balcony, stone arcade bridge and buttress modules. Single local
+atlas aligned to authored gameplay support; reuses the basalt and crest props.

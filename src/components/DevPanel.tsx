@@ -1,5 +1,5 @@
 import { DEV_BOSS_SCENARIOS } from '../game/systems/devBossScenarios';
-import { REGIONS,REGION_ORDER,REGION_MIN_LEVEL,getForwardLevelRequirement } from '../game/worldData';
+import { REGIONS,REGION_ORDER } from '../game/worldData';
 import {isWorldMapDestination} from '../game/systems/worldMapDestination';
 import {monsterModelSrc} from '../game/systems/monsterModels';
 import { ChevronDown, ChevronUp, Crosshair, Flame, LogOut, RotateCcw, Shield, Swords, Trash2 } from 'lucide-react';
@@ -457,19 +457,16 @@ export const DevPanel: React.FC<DevPanelProps> = ({
           </div>
 
           {!hud.devBossScenarioId&&<div className="flex flex-wrap gap-1 pt-0.5">
-            <p className="w-full text-[10px] text-slate-400">Dịch chuyển: chỉ khu an toàn đã ghé.</p>
+            <p className="w-full text-[10px] text-slate-400">Dịch chuyển: tự do giữa các khu an toàn.</p>
             {REGION_OPTIONS.map((reg) => {
-              const visited=hud.regionId===reg.id||!!hud.visitedRegions?.includes(reg.id);
-              const minimum=hud.legacyRouteAccess?(hud.level<REGION_MIN_LEVEL[reg.id]?REGION_MIN_LEVEL[reg.id]:undefined):getForwardLevelRequirement(hud.regionId,reg.id,hud.level);
-              const opening=!hud.legacyRouteAccess&&(hud.regionId==='wasteland_prologue'||hud.regionId==='ionia_bridge');
-              const blocked=!visited||!hud.unlockedRegions.includes(reg.id)||opening||minimum!==undefined||!!hud.bossTravelLockReason||hud.yoneSpiritTimer!==null;
+              const blocked=!hud.unlockedRegions.includes(reg.id)||!!hud.bossTravelLockReason||hud.yoneSpiritTimer!==null;
               return (
               <button
                 key={reg.id}
                 type="button"
                 data-dev-teleport-region={reg.id}
                 disabled={blocked||hud.regionId===reg.id}
-                title={hud.yoneSpiritTimer!==null?YONE_SPIRIT_TRAVEL_HINT:!visited?"Đi qua cổng lần đầu":minimum!==undefined?`Cần cấp ${minimum}`:hud.bossTravelLockReason}
+                title={hud.yoneSpiritTimer!==null?YONE_SPIRIT_TRAVEL_HINT:hud.bossTravelLockReason}
                 onClick={() => onUpdateConfig({ regionId: reg.id })}
                 className={`px-2 py-0.5 text-[10px] border cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
                   hud.regionId === reg.id
