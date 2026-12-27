@@ -70,3 +70,24 @@ test('Dead Mans back smoke shares six transparent cells, stays behind torso and 
   drawDeadMansBackSmoke(ctx,body,false,0);body.hp=0;drawDeadMansBackSmoke(ctx,body,true,0);assert.equal(draws.length,6);
  }finally{Object.assign(globalThis,{Image:old});releaseCachedImages([DEAD_MANS_BACK_SMOKE_SRC]);}
 });
+
+test('Dead Mans plumes stay tiny at every incomplete charge, bloom only at 100 and shrink on consume',()=>{
+ const body={x:100,y:500,w:42,h:68,hp:100,onGround:true,vx:0,facing:1,deadMansCharge:0};
+ const gear={deadMansPlate:true},ctx={particles:[] as Particle[],time:0,effectOffsetAt:()=>0};
+ const sample=()=>[sampleDeadMansPresence(body,true,.2)!,sampleDeadMansBackSmoke(body,true,.2)!];
+ const low=sample();
+ for(const charge of [0,50,99,99.999,100,0]){
+  body.deadMansCharge=charge;ctx.time+=1;
+  const [foot,back]=sample();
+  assert.equal(spawnDeadMansDust(ctx,body,gear,3,1/60),true);
+  const trail=ctx.particles.at(-1)!;
+  if(charge===100){
+   assert.ok(foot.size>low[0].size*2&&back.size>low[1].size*2);
+   assert.ok(foot.alpha>low[0].alpha&&back.alpha>low[1].alpha);
+   assert.ok(trail.size>80&&trail.alpha>.9);
+  }else{
+   assert.deepEqual([foot,back],low);
+   assert.ok(foot.size<=32&&back.size<=34&&trail.size<=34&&trail.alpha<.5);
+  }
+ }
+});
