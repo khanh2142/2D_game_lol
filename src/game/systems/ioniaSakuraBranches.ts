@@ -3,6 +3,8 @@ import {getCachedImage} from './imageCache';
 
 /** Two mirrored branch variants in one local WebP, shared by all Ionia maps. */
 export const IONIA_BRANCH_ATLAS='/assets/terrain/painted/ionia-sakura-branches.webp';
+/** The approved foreshortened root connector; separate so the existing branch atlas is byte-identical. */
+export const IONIA_BRANCH_DEPTH_JOIN='/assets/terrain/painted/ionia-sakura-depth-join.webp';
 const cells=[
  {x:4,y:4,w:1016,h:205,anchor:.28},
  {x:4,y:224,w:1016,h:122,anchor:.43},
@@ -38,12 +40,23 @@ function branchLayout(p:Readonly<Platform>){
  * Off-deck blossoms and roots are scenery; the collision never changes. */
 export function drawIoniaSakuraBranch(ctx:CanvasRenderingContext2D,id:RegionId,p:Readonly<Platform>,cameraX:number,viewW:number,time:number):boolean{
  if(!isIoniaSakuraPlatform(id,p)||typeof Image==='undefined')return false;
- if(p.x+p.w+80<cameraX||p.x-80>cameraX+viewW)return true;
+ if(p.x+p.w+190<cameraX||p.x-190>cameraX+viewW)return true;
  const img=getCachedImage(IONIA_BRANCH_ATLAS);if(!img)return false;
  const {w,h,x,y,cell,flip}=branchLayout(p);
+ // First draw just the short rear join into depth, then the unchanged
+ // foreground bark. Mirroring both together keeps each join on its root.
+ const join=getCachedImage(IONIA_BRANCH_DEPTH_JOIN);
  ctx.save();
- if(flip){ctx.translate(x+w,0);ctx.scale(-1,1);ctx.drawImage(img,cell.x,cell.y,cell.w,cell.h,0,y,w,h);}
- else ctx.drawImage(img,cell.x,cell.y,cell.w,cell.h,x,y,w,h);
+ if(flip){ctx.translate(x+w,0);ctx.scale(-1,1);}
+ else ctx.translate(x,0);
+ if(join){
+  const dw=Math.max(80,Math.min(180,w*.46)),dh=dw*240/380;
+  const alpha=ctx.globalAlpha;
+  ctx.globalAlpha=alpha*.86;
+  ctx.drawImage(join,0,0,380,240,w*.065-dw*.80,p.y+8-dh*.93,dw,dh);
+  ctx.globalAlpha=alpha;
+ }
+ ctx.drawImage(img,cell.x,cell.y,cell.w,cell.h,0,y,w,h);
  ctx.restore();
 
  // A handful of seeded softly tumbling petals per visible branch. Two
