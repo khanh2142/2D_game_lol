@@ -223,7 +223,7 @@ Khi đòn thường trúng và kích hoạt, bộ đếm lập tức về 0; kh�
 - Giảm cường độ làm chậm 15% (90% chậm thành 76,5% chậm, thời lượng giữ nguyên), áp dụng với từng hệ số làm chậm hiện có; không giảm choáng/hất tung hoặc lực đẩy địa hình.
 
 ### Hiến Tế (Tàn Tích Bami / Khiên Thái Dương)
-- Aura tự hoạt động liên tục khi đang đeo; không cần gây/nhận sát thương hoặc vào giao tranh. Tick đầu sau 1 giây mô phỏng, sau đó mỗi giây; không chạy khi tạm dừng hoặc offline. HUD hiện icon không đếm ngược; vòng lửa giữ kích thước nhỏ. Bán kính tính giữa tâm thân 160px.
+- Aura tự hoạt động liên tục khi đang đeo; không cần gây/nhận sát thương hoặc vào giao tranh. Tick đầu sau 1 giây mô phỏng, sau đó mỗi giây; không chạy khi tạm dừng hoặc offline. HUD hiện icon không đếm ngược; vòng lửa giữ kích thước nhỏ. Bán kính tính giữa tâm thân khớp chiều rộng vòng lửa: Bami 58px, Khiên Thái Dương 76px.
 - Bami: 10 + 1% HP cộng thêm sát thương phép mỗi tick; Khiên Thái Dương: 20 + 2% HP cộng thêm. Chỉ một aura mạnh nhất nếu đeo cả hai; người chơi và bot cùng luật. Không chí mạng, hút máu, cộng dấu, kích hoạt đòn đánh/nội tại khác. Chết/tháo món xóa aura.
 
 ### Đau Đớn (Áo Choàng Diệt Vong)

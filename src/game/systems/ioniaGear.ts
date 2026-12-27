@@ -261,8 +261,8 @@ export function getGearDescription(id:IoniaGear):string {
     case 'giantsBelt':return '+300 HP tối đa mỗi món. Ghép 2 Hồng Ngọc + 300 vàng, nhiều món.';
     case 'jaksho':return '+350 HP, +45 giáp, +45 kháng phép. Vỏ Bọc Hư Không: sau 4s giao tranh, tăng 30% giáp/kháng phép cộng thêm, duy trì đến khi rời giao tranh (5s không gây hoặc nhận sát thương hợp lệ). Một món.';
     case 'unendingDespair':return '+400 HP, +50 giáp, +15 AH. Đau Đớn: trong giao tranh với tướng, cứ 4s gây 30 + 2% HP cộng thêm sát thương phép lên tướng địch trong 160px, hồi 250% sát thương thực mất HP. Không kích hoạt từ quái/boss/bù nhìn. Một món.';
-    case 'bamisCinder':return '+150 HP, +5 AH. Hiến Tế: tự động mỗi giây thiêu đốt khi đang đeo kẻ địch trong 160px, 10 + 1% HP cộng thêm sát thương phép. Không cộng với Khiên Thái Dương. Một món.';
-    case 'sunfireAegis':return '+350 HP, +50 giáp, +10 AH. Hiến Tế: tự động mỗi giây thiêu đốt khi đang đeo kẻ địch trong 160px, 20 + 2% HP cộng thêm sát thương phép. Thay thế Hiến Tế Bami. Một món.';
+    case 'bamisCinder':return '+150 HP, +5 AH. Hiến Tế: tự động thiêu đốt kẻ địch trong 58px mỗi giây khi đang đeo, 10 + 1% HP cộng thêm sát thương phép. Không cộng với Khiên Thái Dương. Một món.';
+    case 'sunfireAegis':return '+350 HP, +50 giáp, +10 AH. Hiến Tế: tự động thiêu đốt kẻ địch trong 76px mỗi giây khi đang đeo, 20 + 2% HP cộng thêm sát thương phép. Thay thế Hiến Tế Bami. Một món.';
     case 'deadMansPlate':return '+350 HP, +55 giáp, +4% tốc chạy. Nhịp Độ Đáy Sâu: đi bộ/chạy 600px tích đủ 100; đòn đánh thường trúng tiếp theo tiêu hao tất cả, thêm 40 + 10% giáp cộng thêm sát thương vật lý không chí mạng. Giảm 15% cường độ làm chậm. Một món.';
     case 'swiftBelt':return '+200 HP tối đa, +4% tốc chạy mỗi món. Ghép Hồng Ngọc + 500 vàng. Một ô thường, không nội tại.';
     case 'rejuvenationBead':return '+100% hồi máu cơ bản mỗi món (+1 HP/giây). Không tăng bình máu, hút máu hay hồi kỹ năng. Chiếm 1 ô thường, không nội tại.';

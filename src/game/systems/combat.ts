@@ -1,6 +1,6 @@
 import {armAdaptiveShell,playerBonusDefense} from './adaptiveShell';
-import {armDespair,tickDespair,despairDamage,despairHeal,isDespairChampion} from './unendingDespair';
-import {tickImmolate,immolateDamage,inImmolateRange} from './immolate';
+import {armDespair,tickDespair,despairDamage,despairHeal,isDespairChampion,DESPAIR_RADIUS} from './unendingDespair';
+import {tickImmolate,immolateDamage,inImmolateRange,inAuraRange} from './immolate';
 import {deadMansHit,consumeDeadMansPlate} from './deadMansPlate';
 import {applyGrievousWounds,healingScale,thornReflection} from './grievousWounds';
 import {guinsooEquipped,guinsooHitDamage,guinsooLanded} from './guinsoo';
@@ -939,7 +939,7 @@ export function tickPlayerImmolate(ctx:GameEngineContext,dt:number):void {
  if(old!==p.immolate?.item)ctx.hudVitalDirty=true;
  for(let i=0;i<ticks&&p.hp>0&&!ctx.dev.practiceEnding;i++){
   for(const enemy of [...ctx.enemies]) {
-   if(enemy.dead||enemy.hp<=0||!inImmolateRange(p,enemy)||ctx.dev.practiceEnding||p.hp<=0)continue;
+   if(enemy.dead||enemy.hp<=0||!inImmolateRange(p,enemy,p.immolate?.item)||ctx.dev.practiceEnding||p.hp<=0)continue;
    damageEnemy(ctx,enemy,immolateDamage(gear),false,false,'Hiến Tế','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,hitAudio:false,applyArmorPenBonus:false,aura:true});
   }
  }
@@ -949,7 +949,7 @@ export function tickEnemyImmolate(ctx:GameEngineContext,e:EnemyEntity,dt:number)
  const gear=e.bot?.devGear?.gear,old=e.immolate?.item,ticks=tickImmolate(e,gear,dt,ctx.time);
  if(old!==e.immolate?.item)ctx.hudVitalDirty=true;
  for(let i=0;i<ticks&&ctx.player.hp>0&&e.hp>0&&!ctx.dev.practiceEnding;i++){
-  if(inImmolateRange(e,ctx.player))damagePlayer(ctx,immolateDamage(gear),'skill',e.name+' · Hiến Tế','normal','magic',false,true,undefined,true,e,undefined,false,true);
+  if(inImmolateRange(e,ctx.player,e.immolate?.item))damagePlayer(ctx,immolateDamage(gear),'skill',e.name+' · Hiến Tế','normal','magic',false,true,undefined,true,e,undefined,false,true);
  }
 }
 
@@ -963,7 +963,7 @@ export function tickPlayerDespair(ctx:GameEngineContext,dt:number):void{
  for(let i=0;i<pulses&&p.hp>0&&!ctx.dev.practiceEnding;i++){
   let total=0;
   for(const e of [...ctx.enemies]){
-   if(!isDespairChampion(e)||!inImmolateRange(p,e)||p.hp<=0||ctx.dev.practiceEnding)continue;
+   if(!isDespairChampion(e)||!inAuraRange(p,e,DESPAIR_RADIUS)||p.hp<=0||ctx.dev.practiceEnding)continue;
    const before=e.hp;
    damageEnemy(ctx,e,despairDamage(gear),false,false,'Đau Đớn','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,hitAudio:false,applyArmorPenBonus:false,aura:true});
    total+=despairHeal(before,e.hp);
@@ -976,7 +976,7 @@ export function tickEnemyDespair(ctx:GameEngineContext,e:EnemyEntity,dt:number):
  const gear=e.bot?.devGear?.gear,old=e.despair?.next??0,pulses=tickDespair(e,gear,dt,ctx.time);
  if(old!==(e.despair?.next??0))ctx.hudVitalDirty=true;
  for(let i=0;i<pulses&&ctx.player.hp>0&&e.hp>0&&!ctx.dev.practiceEnding;i++){
-  if(!inImmolateRange(e,ctx.player))continue;
+  if(!inAuraRange(e,ctx.player,DESPAIR_RADIUS))continue;
   const before=ctx.player.hp;
   damagePlayer(ctx,despairDamage(gear),'skill',e.name+' · Đau Đớn','normal','magic',false,true,undefined,true,e,undefined,false,true);
   const heal=Math.min(e.maxHp-e.hp,despairHeal(before,ctx.player.hp)*healingScale(e,ctx.time));

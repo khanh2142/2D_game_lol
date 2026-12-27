@@ -4,6 +4,7 @@ type Gear=PlayerSaveData['ioniaGear'];
 export type DespairState={remaining:number;next:number;armedAt:number};
 type Carrier={despair?:DespairState;hp:number};
 export const DESPAIR_INTERVAL=4;
+export const DESPAIR_RADIUS=160;
 export const DESPAIR_COMBAT_WINDOW=5;
 export const isDespairChampion=(e:EnemyEntity|undefined):e is EnemyEntity=>!!e?.bot&&!e.isBoss&&!e.isDummy&&!e.dead&&e.hp>0;
 export function armDespair(body:Carrier,gear:Gear,time:number):boolean{

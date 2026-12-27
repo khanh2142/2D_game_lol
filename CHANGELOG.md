@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.26
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | Tàn Tích Bami / Khiên Thái Dương · Hiến Tế | Bán kính sát thương **160px → 58px / 76px** lần lượt, khớp vòng lửa đang hiển thị của mỗi món. Player và bot cùng luật; giữ nguyên sát thương, tick 1 giây, vòng lửa và phạm vi Đau Đớn (160px). |
+
 ## 27/12/2026 · v0.6.25
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

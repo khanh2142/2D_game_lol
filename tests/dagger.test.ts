@@ -535,6 +535,28 @@ test('Immolate actual engine updates start aura automatically for player and bot
  assert.equal(s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hiến Tế')).length,2);
 }));
 
+test('Immolate actual combat respects different ring boundaries for player and bot',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={bamisCinder:true};bot.bot.devGear.gear={sunfireAegis:true};bot.bot.shield=0;bot.magicResist=0;
+ const p=s.player;p.y=bot.y+(bot.h-p.h)/2;const setDistance=(dist:number)=>p.x=bot.x+(bot.w-p.w)/2+dist;
+ const tick=()=>{s.time+=1;tickPlayerImmolate(s,1);tickEnemyImmolate(s,bot,1);};
+ setDistance(77);let ph=p.hp,eh=bot.hp;tick();assert.equal(p.hp,ph);assert.equal(bot.hp,eh);
+ setDistance(76);tick();assert.ok(p.hp<ph);assert.equal(bot.hp,eh);ph=p.hp;
+ setDistance(59);tick();assert.ok(p.hp<ph);assert.equal(bot.hp,eh);ph=p.hp;
+ setDistance(58);tick();assert.ok(p.hp<ph);assert.ok(bot.hp<eh);
+ // Swapping tiers also swaps the actual reach, not just the artwork.
+ s.save.ioniaGear={sunfireAegis:true,bamisCinder:true};bot.bot.devGear.gear={bamisCinder:true};setDistance(70);
+ ph=p.hp;eh=bot.hp;tick();assert.equal(p.hp,ph);assert.ok(bot.hp<eh);
+}));
+
+test('Unending Despair retains 160px range after Immolate nerf',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={unendingDespair:true};bot.bot.devGear.gear={unendingDespair:true};bot.bot.shield=0;
+ s.player.x=bot.x+(bot.w-s.player.w)/2+120;s.player.y=bot.y+(bot.h-s.player.h)/2;
+ s.time=10;armDespair(s.player,s.save.ioniaGear,s.time);armDespair(bot,bot.bot.devGear.gear,s.time);
+ const before=bot.hp;s.time+=4;tickPlayerDespair(s,4);assert.ok(bot.hp<before);
+}));
+
 test('Unending Despair Áo Choàng Diệt Vong recipe and unique stats in Shen shop',()=>withEngine((eng,s)=>{
  s.save.level=20;s.save.gold=6000;s.save.ioniaGear={kindlegem:1,rubyCrystal:1};s.save.ioniaGearStored={chainVest:1};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_shen')!;Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});

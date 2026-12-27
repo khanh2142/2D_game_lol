@@ -1,18 +1,17 @@
-import type {ImmolateState} from './immolate';
+import {IMMOLATE_RADIUS,type ImmolateState} from './immolate';
 import {getCachedImage} from './imageCache';
 
 /** The same six-frame transparent fire atlas is reused by both item tiers. */
 export const IMMOLATE_FIRE_SRC='/assets/effects/immolate-fire.webp';
 export const IMMOLATE_FIRE_CELL={width:212,height:116,centerY:83,ringWidth:180} as const;
-export const IMMOLATE_VISUAL_RADIUS={bamisCinder:58,sunfireAegis:76} as const;
+export const IMMOLATE_VISUAL_RADIUS=IMMOLATE_RADIUS;
 type Carrier={x:number;y:number;w:number;h:number;hp:number;immolate?:ImmolateState};
 export function sampleImmolateAura(body:Carrier,time:number){
  if(body.hp<=0||!body.immolate)return null;
  const sun=body.immolate.item==='sunfireAegis';
  const radius=IMMOLATE_VISUAL_RADIUS[body.immolate.item];
  const scale=radius*2/IMMOLATE_FIRE_CELL.ringWidth;
- // Decorative ring hugs the character's feet. The gameplay radius remains
- // IMMOLATE_RADIUS (160), independently of this deliberately smaller VFX.
+ // Ring width and gameplay radius share the same per-item value.
  const scaleY=scale*(sun?1:.80);
  return {
   sun,radius,frame:Math.floor(Math.max(0,time-body.immolate.armedAt)*(sun?12:8)+1e-8)%6,
@@ -23,7 +22,7 @@ export function sampleImmolateAura(body:Carrier,time:number){
  };
 }
 
-// Ground-anchored aura, drawn behind the character without modifying hit range.
+// Ground-anchored aura, drawn behind the character using the same radius as combat.
 export function drawImmolateAura(ctx:CanvasRenderingContext2D,body:Carrier,time:number){
  const a=sampleImmolateAura(body,time);if(!a)return;
  const img=typeof Image==='undefined'?null:getCachedImage(IMMOLATE_FIRE_SRC);

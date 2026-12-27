@@ -2,17 +2,18 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync,statSync} from 'node:fs';
 import {sampleImmolateAura,drawImmolateAura,IMMOLATE_FIRE_SRC,IMMOLATE_FIRE_CELL} from '../src/game/systems/immolateVisual';
-import {IMMOLATE_RADIUS,tickImmolate} from '../src/game/systems/immolate';
+import {IMMOLATE_RADIUS,inImmolateRange,tickImmolate} from '../src/game/systems/immolate';
 import {regionImageSources} from '../src/game/systems/regionImageCache';
 import {releaseCachedImages} from '../src/game/systems/imageCache';
 import type {ImmolateState} from '../src/game/systems/immolate';
 
 const body=(item:ImmolateState['item'])=>({x:100,y:500,w:42,h:68,hp:500,immolate:{item,next:1,armedAt:5}});
-test('both items use compact decorative rings, Bami smaller/weaker; gameplay radius remains 160',()=>{
+test('both items use compact decorative rings, Bami smaller/weaker; gameplay radius matches each ring',()=>{
  const a=sampleImmolateAura(body('bamisCinder'),5.2)!,b=sampleImmolateAura(body('sunfireAegis'),5.2)!;
  assert.ok(a.w<b.w);assert.equal(a.radius,58);assert.equal(b.radius,76);
  assert.ok(Math.abs(a.w*IMMOLATE_FIRE_CELL.ringWidth/IMMOLATE_FIRE_CELL.width-116)<1e-8);
- assert.equal(IMMOLATE_RADIUS,160);
+ assert.equal(IMMOLATE_RADIUS.bamisCinder,a.radius);assert.equal(IMMOLATE_RADIUS.sunfireAegis,b.radius);
+ for(const item of ['bamisCinder','sunfireAegis'] as const){const source=body(item),radius=sampleImmolateAura(source,5.2)!.radius;assert.equal(inImmolateRange(source,{...source,x:source.x+radius},item),true);assert.equal(inImmolateRange(source,{...source,x:source.x+radius+.01},item),false);assert.equal(inImmolateRange(source,{...source,y:source.y-radius-1},item),false);}
  assert.ok(a.h<b.h);assert.ok(a.opacity<b.opacity);assert.ok(a.frame<b.frame);
  assert.equal(a.x,121);assert.equal(a.y,565);
  const dead=body('sunfireAegis');dead.hp=0;assert.equal(sampleImmolateAura(dead,5.3),null);
