@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync,statSync} from 'node:fs';
 import type {Particle} from '../src/game/types';
-import {DEAD_MANS_DUST_SRC,DEAD_MANS_DUST_CELL,DEAD_MANS_DUST_SECONDS,spawnDeadMansDust,drawDeadMansDust} from '../src/game/systems/deadMansDust';
+import {DEAD_MANS_DUST_SRC,DEAD_MANS_DUST_CELL,DEAD_MANS_DUST_SECONDS,spawnDeadMansDust,drawDeadMansDust,sampleDeadMansPresence} from '../src/game/systems/deadMansDust';
 import {regionImageSources} from '../src/game/systems/regionImageCache';
 import {releaseCachedImages} from '../src/game/systems/imageCache';
 
@@ -36,4 +36,16 @@ test('Dead Mans dust atlas uses six shared frame cells and flips about the fixed
   p.facing=-1;drawDeadMansDust(ctx,p);assert.deepEqual(transforms.at(-1),[-1,1]);
   p.life=0;drawDeadMansDust(ctx,p);assert.equal(draws.length,7);
  }finally{Object.assign(globalThis,{Image:old});releaseCachedImages([DEAD_MANS_DUST_SRC]);}
+});
+
+test('Dead Mans equipped presence is continuous including idle and airborne, mirrors facing and stops when removed',()=>{
+ const body={x:100,y:500,w:42,h:68,hp:100,onGround:true,vx:0,facing:1,deadMansCharge:0};
+ assert.equal(sampleDeadMansPresence(body,false,1),null);
+ const frames=[];
+ for(let i=0;i<12;i++){const a=sampleDeadMansPresence(body,true,i/10)!;assert.ok(a.alpha>0);assert.equal(a.y,568);frames.push(a.frame);}
+ assert.deepEqual(frames,[2,3,4,3,2,3,4,3,2,3,4,3]);
+ const initial=sampleDeadMansPresence(body,true,0)!;body.deadMansCharge=100;const full=sampleDeadMansPresence(body,true,0)!;assert.ok(full.size>initial.size);assert.ok(full.alpha>initial.alpha);
+ body.vx=100;const run=sampleDeadMansPresence(body,true,0)!;assert.ok(run.size<full.size);
+ body.onGround=false;body.facing=-1;body.y-=100;const air=sampleDeadMansPresence(body,true,0)!;assert.equal(air.facing,-1);assert.equal(air.y,468);assert.ok(air.alpha>0);
+ body.hp=0;assert.equal(sampleDeadMansPresence(body,true,0),null);
 });

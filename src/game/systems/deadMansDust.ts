@@ -24,15 +24,34 @@ export function spawnDeadMansDust(ctx:DustContext,body:Walker,gear:PlayerSaveDat
   vx:0,vy:0,gravity:0,size,color:'#b29770',alpha:.58+.4*charge,life:DEAD_MANS_DUST_SECONDS,maxLife:DEAD_MANS_DUST_SECONDS});
  return true;
 }
-export function drawDeadMansDust(ctx:CanvasRenderingContext2D,p:Particle){
- if(p.life<=0)return;
+type DustSprite={x:number;y:number;facing:number;size:number;alpha:number;frame:number};
+function drawDustFrame(ctx:CanvasRenderingContext2D,p:DustSprite){
  const img=typeof Image==='undefined'?null:getCachedImage(DEAD_MANS_DUST_SRC);
  if(!img)return;
  const {width,height,anchorX,baseline}=DEAD_MANS_DUST_CELL,scale=p.size/width;
+ ctx.save();ctx.globalAlpha*=p.alpha;
+ ctx.translate(p.x,p.y);ctx.scale(p.facing===-1?-1:1,1);
+ ctx.drawImage(img,(p.frame%3)*width,Math.floor(p.frame/3)*height,width,height,-anchorX*scale,-baseline*scale,p.size,height*scale);
+ ctx.restore();
+}
+export function drawDeadMansDust(ctx:CanvasRenderingContext2D,p:Particle){
+ if(p.life<=0)return;
  const frame=Math.max(0,Math.min(5,Math.floor((1-p.life/p.maxLife)*6+1e-8)));
  const fade=Math.min(1,p.life/(p.maxLife/6));
- ctx.save();ctx.globalAlpha*=p.alpha*fade;
- ctx.translate(p.x,p.y+(p.visualOffsetY??0));ctx.scale(p.facing===-1?-1:1,1);
- ctx.drawImage(img,(frame%3)*width,Math.floor(frame/3)*height,width,height,-anchorX*scale,-baseline*scale,p.size,height*scale);
- ctx.restore();
+ drawDustFrame(ctx,{x:p.x,y:p.y+(p.visualOffsetY??0),facing:p.facing??1,size:p.size,alpha:p.alpha*fade,frame});
+}
+// The equipped visual loops at the feet independently of ground trails. Use
+// the middle frames in a smooth ping-pong so idle never becomes invisible.
+const PRESENCE_FRAMES=[2,3,4,3] as const;
+export function sampleDeadMansPresence(body:Walker&{facing:number;vx:number},equipped:boolean,time:number):DustSprite|null{
+ if(!equipped||body.hp<=0)return null;
+ const facing=body.facing===-1?-1:1,charge=deadMansChargeValue(body)/100;
+ const running=body.onGround&&Math.abs(body.vx)>8;
+ const size=Math.max(48,Math.min(86,body.w*(1.28+.65*charge)))*(running?.78:1);
+ return {x:body.x+body.w/2-facing*body.w*.14,y:body.y+body.h,facing,size,
+  alpha:(.70+.30*charge)*(body.onGround?1:.64),frame:PRESENCE_FRAMES[Math.floor(Math.max(0,time)*10+1e-8)%PRESENCE_FRAMES.length]};
+}
+export function drawDeadMansPresence(ctx:CanvasRenderingContext2D,body:Walker&{facing:number;vx:number},equipped:boolean,time:number){
+ const presence=sampleDeadMansPresence(body,equipped,time);
+ if(presence)drawDustFrame(ctx,presence);
 }

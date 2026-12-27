@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.28
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Giáp Liệt Sĩ · Hiệu ứng bụi | **Chỉ xuất hiện khi chạy → luôn có hiệu ứng nhỏ ở chân khi đeo**, kể cả đứng yên hoặc nhảy; chạy vẫn để lại vệt bụi ngược hướng. Dùng lại atlas hiện có, tháo đồ/chết thì mất hiệu ứng bám chân; không đổi cơ chế tích tụ. |
+
 ## 27/12/2026 · v0.6.27
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

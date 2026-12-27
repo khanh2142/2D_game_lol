@@ -1,4 +1,5 @@
-import {drawDeadMansDust} from './systems/deadMansDust';
+import {drawDeadMansDust,drawDeadMansPresence} from './systems/deadMansDust';
+import {hasDeadMansPlate} from './systems/deadMansPlate';
 import {drawYasuoFlowShield} from './systems/yasuoFlowShieldVisual';
 import {drawRestCamp,drawRegionalRestNpc} from './systems/restCampRenderer';
 import {isRestHub} from './campaign/restHubs';
@@ -120,6 +121,8 @@ export interface RenderPlayerState {
   onGround: boolean;
   hp: number;
   immolate?:import('./systems/immolate').ImmolateState;
+  deadMansEquipped?:boolean;
+  deadMansCharge?:number;
   hpPotionRegenTimer: number;
   defeatTimer: number;
   scaleX: number;
@@ -406,6 +409,7 @@ export function renderGameWorld(
     const offset = world.windBridge ? windBridgeBodyOffset(world.windBridge, enemy) : 0;
     if (offset) { ctx.save(); ctx.translate(0, offset); }
     drawImmolateAura(ctx,enemy,time);
+    drawDeadMansPresence(ctx,enemy,hasDeadMansPlate(enemy.bot?.devGear?.gear),time);
     if (enemy.bot?.champion === 'yasuo') drawYasuoFlowShield(ctx,enemy,enemy.bot.shield,enemy.bot.shieldTimer??0,time,'bot:'+enemy.uid,region.id);
     if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape"){ctx.save();ctx.globalAlpha=Math.max(0,1-world.shadowEncounter.elapsed/.8);}
@@ -471,6 +475,7 @@ export function renderGameWorld(
   const playerDeckOffset = world.windBridge ? windBridgeBodyOffset(world.windBridge, world.player) : 0;
   if (playerDeckOffset) { ctx.save(); ctx.translate(0, playerDeckOffset); }
   drawImmolateAura(ctx,world.player,time);
+  drawDeadMansPresence(ctx,world.player,Boolean(world.player.deadMansEquipped),time);
   if (world.player.hpPotionRegenTimer > 0) {
     drawHealingEffect(
       ctx,

@@ -34,7 +34,7 @@ import type { BagAction,BagItemId } from './systems/bagItems';
 import { bridgeCinematicLocked, clampBridgeCombatant } from './systems/bridgeBossPhases';
 import { DARIUS } from './champions/dariusKit';
 import {tickAdaptiveShell} from './systems/adaptiveShell';
-import {chargeDeadMansPlate,reduceSlow} from './systems/deadMansPlate';
+import {chargeDeadMansPlate,reduceSlow,hasDeadMansPlate} from './systems/deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from './champions/shenKit';
 import { CHAMPION_RESOURCE, newCombatResource, updateResource } from './systems/combatResource';
 import { playerSkillChannel } from './systems/skillChannel';
@@ -1619,6 +1619,8 @@ export class YasuoGameEngine {
         onGround: p.onGround,
         hp: p.hp,
         immolate:p.immolate,
+        deadMansEquipped:hasDeadMansPlate(this.state.save.ioniaGear),
+        deadMansCharge:p.deadMansCharge,
         hpPotionRegenTimer: p.hpPotionRegenTimer,
         defeatTimer: p.defeatTimer,
         scaleX: p.scaleX,
