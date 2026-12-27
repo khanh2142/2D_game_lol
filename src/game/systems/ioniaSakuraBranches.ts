@@ -4,6 +4,7 @@ import {getCachedImage} from './imageCache';
 /** One continuous painted tree: trunk, fork, flowers and branch all share the
  * same bark grain. No independent branch or root texture is overlaid. */
 export const IONIA_SAKURA_TREE='/assets/terrain/painted/ionia-sakura-tree.webp';
+export const IONIA_SAKURA_VINE='/assets/terrain/painted/ionia-sakura-vine.webp';
 const DECK_Y=.351,SPLIT_Y=.62,START_X=.13,END_X=.96,ROOT_X=.125;
 export function isIoniaSakuraPlatform(id:RegionId,p:Readonly<Platform>):boolean{
  return !!p.oneWay&&(id==='ionia_village'||id==='ionia_forest'||id==='ionia_wind_temple'||id==='ionia_spirit_falls'||id==='ionia_border_gate'||id==='ionia_kennen_race');
@@ -42,12 +43,26 @@ export function ioniaTreeLayout(region:Readonly<RegionDef>,p:Readonly<Platform>,
  return {x,w,top,topH,join,bottom,lowerH:Math.max(0,bottom-join),split,rootX,flip,floorY:floor?.y};
 }
 
+/** Seeded foliage variation stays stable across visits. Only some visible
+ * trunks are wrapped, without hiding the approved bark-to-branch junction. */
+export function ioniaVineLayout(p:Readonly<Platform>,tree:NonNullable<ReturnType<typeof ioniaTreeLayout>>){
+ const seed=(Math.floor(p.x/17)+Math.floor(p.y/11))%7;
+ if((seed!==1&&seed!==4&&seed!==5)||tree.floorY===undefined||tree.floorY-p.y<100)return null;
+ const variant=seed===1?0:seed===4?1:2;
+ const bottom=tree.floorY+8-(variant%2)*24;
+ const y=Math.max(p.y+28,bottom-Math.min(190,(tree.floorY-p.y)*(.68+variant*.10)));
+ const h=bottom-y,w=Math.min(62,Math.max(25,tree.w*.145));
+ if(h<35)return null;
+ const x=tree.rootX-w/2+(variant-1)*3;
+ return {x,y,w,h,flip:variant%2===0?tree.flip:!tree.flip};
+}
 /** Draw the one-piece artwork before the walkable road, so every root is
  * physically behind the road instead of painted across the cliff front. */
 export function drawIoniaSakuraTrees(ctx:CanvasRenderingContext2D,region:Readonly<RegionDef>,cameraX:number,viewW:number){
  if(typeof Image==='undefined'||!region.platforms.some(p=>isIoniaSakuraPlatform(region.id,p)))return;
  const img=getCachedImage(IONIA_SAKURA_TREE);if(!img)return;
  const iw=img.naturalWidth,ih=img.naturalHeight;
+ const vineImg=getCachedImage(IONIA_SAKURA_VINE);
  for(const p of region.platforms){
   const t=ioniaTreeLayout(region,p,iw,ih);
   if(!t||t.x+t.w<cameraX-12||t.x>cameraX+viewW+12)continue;
@@ -63,6 +78,14 @@ export function drawIoniaSakuraTrees(ctx:CanvasRenderingContext2D,region:Readonl
   }
   ctx.drawImage(img,0,0,iw,t.split,0,t.top,t.w,t.topH);
   ctx.restore();
+  const vine=vineImg?ioniaVineLayout(p,t):null;
+  if(vine&&vineImg){
+   // Decorative foliage sits on the bark; the road still occludes its foot.
+   ctx.save();
+   if(vine.flip){ctx.translate(vine.x+vine.w,0);ctx.scale(-1,1);ctx.drawImage(vineImg,0,vine.y,vine.w,vine.h);}
+   else ctx.drawImage(vineImg,vine.x,vine.y,vine.w,vine.h);
+   ctx.restore();
+  }
  }
 }
 

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.20
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Ionia · Dây lá trên thân đào | Một số cây có dây leo lá xanh quấn quanh thân, xen kẽ cây không có lá dây, vị trí và độ dài cố định theo bệ. Dùng chung một WebP nhỏ; giữ nguyên cây đào liền mạch, hoa, đường đi và va chạm. |
+
 ## 27/12/2026 · v0.6.19
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
