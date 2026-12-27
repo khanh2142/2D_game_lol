@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.13
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Ionia · Bệ cành đào | 27 bệ cao một chiều tại Làng Cổ, Rừng Linh Hồn, Đền Ba Chuông, Thác Linh Thủy, Cổng Biên và Đường Đua Lôi Ảnh trở thành cành đào vẽ tay, cánh hoa phe phẩy rơi theo gió; dùng chung một atlas hai kiểu cành, không thêm thân cây. Giữ nguyên va chạm, vị trí, nhiệm vụ, dây kéo, Cầu Gió và Đèo Gió. |
+
 ## 27/12/2026 · v0.6.12
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

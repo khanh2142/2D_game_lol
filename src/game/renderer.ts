@@ -80,6 +80,7 @@ import {
 } from './systems/worldRenderer';
 import { drawNoxusLavaSparks, drawShurimaSandGust } from './systems/regionAirEffects';
 import { drawIoniaVillageLife } from './systems/ioniaVillageLife';
+import {drawIoniaSakuraBranch} from './systems/ioniaSakuraBranches';
 import {drawNoxusPlatformSupports,drawNoxusFoundationFacades} from './systems/noxusArchitecture';
 import {drawNoxusScenery,drawNoxusRoadInlays} from './systems/noxusScenery';
 import { drawCampaignHaze, drawCampaignSetDressing } from './systems/campaignScenery';
@@ -249,6 +250,7 @@ export function renderGameWorld(
     }
     else if (isIoniaRavine && drawReferenceRavineRock(ctx, plat, region.platforms.indexOf(plat))) continue;
     else if (isIoniaRavine || region.id === 'ionia_bridge') drawIoniaRavinePlatform(ctx, plat, world.cameraX, viewW, isIoniaRavine);
+    else if (drawIoniaSakuraBranch(ctx,region.id,plat,world.cameraX,viewW,time)) continue;
     else if (!drawCampaignTerrainDepth(ctx, plat, region.id, world.cameraX, viewW)) drawPlatform(ctx, plat);
   }
 

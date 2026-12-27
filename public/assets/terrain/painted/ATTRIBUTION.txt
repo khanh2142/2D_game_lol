@@ -76,3 +76,7 @@ Crest is Riot Games artwork; packed with generated props in one local WebP.
 Noxus citadel route (2026-12-27): original generated modular palace facade,
 fortified balcony, stone arcade bridge and buttress modules. Single local
 atlas aligned to authored gameplay support; reuses the basalt and crest props.
+
+Ionia sakura platforms (2026-12-27): two original hand-painted flowering
+branch variants packed together and mirrored across six Ionia maps; soft
+procedural petals drift in world space. Collision and original routes unchanged.
