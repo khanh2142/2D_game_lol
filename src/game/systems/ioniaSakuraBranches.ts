@@ -1,10 +1,10 @@
-import type {Platform,RegionId} from '../types';
+import type {Platform,RegionId,RegionDef} from '../types';
 import {getCachedImage} from './imageCache';
 
 /** Two mirrored branch variants in one local WebP, shared by all Ionia maps. */
 export const IONIA_BRANCH_ATLAS='/assets/terrain/painted/ionia-sakura-branches.webp';
-/** The approved foreshortened root connector; separate so the existing branch atlas is byte-identical. */
-export const IONIA_BRANCH_DEPTH_JOIN='/assets/terrain/painted/ionia-sakura-depth-join.webp';
+/** Shared straight trunk; drawn in the rear layer under the unchanged branch atlas. */
+export const IONIA_BRANCH_TRUNK='/assets/terrain/painted/ionia-sakura-trunk.webp';
 const cells=[
  {x:4,y:4,w:1016,h:205,anchor:.28},
  {x:4,y:224,w:1016,h:122,anchor:.43},
@@ -36,6 +36,34 @@ function branchLayout(p:Readonly<Platform>){
  const x=p.x-w*(flip?.095:.035);
  return {w,h,x,y:p.y-h*cell.anchor,cell,flip};
 }
+/** Root x matches the visible branch base, not the cliff or ground front.
+ * The bottom extends just behind the actual local walkable solid floor. */
+export function ioniaTrunkLayout(region:Readonly<RegionDef>,p:Readonly<Platform>){
+ if(!isIoniaSakuraPlatform(region.id,p))return null;
+ const {w,x,flip}=branchLayout(p);
+ const rootX=flip?x+w-w*.065:x+w*.065;
+ const floor=region.platforms.reduce<Platform|undefined>((best,f)=>
+  !f.oneWay&&rootX>=f.x&&rootX<f.x+f.w&&f.y>p.y&&(!best||f.y<best.y)?f:best,undefined);
+ if(!floor)return null;
+ const top=p.y-4,bottom=floor.y+12;
+ const height=bottom-top,width=Math.min(76,Math.max(28,Math.min(w*.19,height*.27+15)));
+ return {x:rootX-width/2,y:top,w:width,h:height,rootX,floorY:floor.y,flip};
+}
+/** Behind ALL walkable geometry, branches and actors. No extra colliders. */
+export function drawIoniaSakuraTrunks(ctx:CanvasRenderingContext2D,region:Readonly<RegionDef>,cameraX:number,viewW:number){
+ if(typeof Image==='undefined'||!region.platforms.some(p=>isIoniaSakuraPlatform(region.id,p)))return;
+ const img=getCachedImage(IONIA_BRANCH_TRUNK);if(!img)return;
+ ctx.save();
+ ctx.globalAlpha*=.86;
+ for(const p of region.platforms){
+  const t=ioniaTrunkLayout(region,p);
+  if(!t||t.x+t.w<cameraX-12||t.x>cameraX+viewW+12)continue;
+  if(t.flip){
+   ctx.save();ctx.translate(t.x+t.w,0);ctx.scale(-1,1);ctx.drawImage(img,0,t.y,t.w,t.h);ctx.restore();
+  }else ctx.drawImage(img,t.x,t.y,t.w,t.h);
+ }
+ ctx.restore();
+}
 /** The continuous bark top is lined up with the existing one-way support y.
  * Off-deck blossoms and roots are scenery; the collision never changes. */
 export function drawIoniaSakuraBranch(ctx:CanvasRenderingContext2D,id:RegionId,p:Readonly<Platform>,cameraX:number,viewW:number,time:number):boolean{
@@ -43,19 +71,9 @@ export function drawIoniaSakuraBranch(ctx:CanvasRenderingContext2D,id:RegionId,p
  if(p.x+p.w+190<cameraX||p.x-190>cameraX+viewW)return true;
  const img=getCachedImage(IONIA_BRANCH_ATLAS);if(!img)return false;
  const {w,h,x,y,cell,flip}=branchLayout(p);
- // First draw just the short rear join into depth, then the unchanged
- // foreground bark. Mirroring both together keeps each join on its root.
- const join=getCachedImage(IONIA_BRANCH_DEPTH_JOIN);
  ctx.save();
  if(flip){ctx.translate(x+w,0);ctx.scale(-1,1);}
  else ctx.translate(x,0);
- if(join){
-  const dw=Math.max(80,Math.min(180,w*.46)),dh=dw*240/380;
-  const alpha=ctx.globalAlpha;
-  ctx.globalAlpha=alpha*.86;
-  ctx.drawImage(join,0,0,380,240,w*.065-dw*.80,p.y+8-dh*.93,dw,dh);
-  ctx.globalAlpha=alpha;
- }
  ctx.drawImage(img,cell.x,cell.y,cell.w,cell.h,0,y,w,h);
  ctx.restore();
 

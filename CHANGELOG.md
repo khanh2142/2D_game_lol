@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.15
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Ionia · Thân cây đào | Thay gốc uốn cong bằng thân cây thẳng mọc từ sau mặt đường đi bộ, nối vào cành phía trên; lớp terrain che gốc, không dựng thân trên mặt vách đá. Giữ nguyên 27 cành, hoa rơi và va chạm. Dùng chung một WebP theo map. |
+
 ## 27/12/2026 · v0.6.14
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
