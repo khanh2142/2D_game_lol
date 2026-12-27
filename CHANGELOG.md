@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.25
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🟢 **Buff** | Tàn Tích Bami / Khiên Thái Dương · Hiến Tế | **Kích hoạt 3 giây sau gây/nhận sát thương → tự hoạt động liên tục khi đeo**; tự gây sát thương phép mỗi tick 1 giây cho cả player và bot, không cần đánh trước. Giữ nguyên phạm vi 160px, sát thương từng món, vòng lửa nhỏ và chỉ một aura mạnh nhất; HUD bỏ đếm ngược 3 giây. |
+
 ## 27/12/2026 · v0.6.24
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

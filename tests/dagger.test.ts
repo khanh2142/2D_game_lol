@@ -5,7 +5,7 @@ import {updateProjectiles} from '../src/game/systems/projectiles';
 import {armAdaptiveShell,tickAdaptiveShell,adaptiveShellActive,playerBonusDefense} from '../src/game/systems/adaptiveShell';
 import {armDespair,despairDamage} from '../src/game/systems/unendingDespair';
 import {tickPlayerDespair,tickEnemyDespair} from '../src/game/systems/combat';
-import {armImmolate,immolateDamage} from '../src/game/systems/immolate';
+import {immolateDamage} from '../src/game/systems/immolate';
 import {tickPlayerImmolate,tickEnemyImmolate} from '../src/game/systems/combat';
 import {baseHealthRegen,tickBaseHealthRegen} from '../src/game/systems/healthRegen';
 import {healingScale,grievousRemaining,thornReflection} from '../src/game/systems/grievousWounds';
@@ -500,28 +500,39 @@ test('Bami and Sunfire recipes use owned unique Bami and stronger shared aura',(
  assert.equal(eng.buyIoniaGear('bamisCinder').ok,true);assert.equal(s.save.gold,6500);assert.equal(immolateDamage(s.save.ioniaGear),30);assert.equal(ioniaGearBonus(s.save.ioniaGear).maxHp,500);
 }));
 
-test('Immolate actual outgoing aura ticks at 1s cadence, refresh keeps cadence, no cascade, range and Dead Mans hit',()=>withEngine((eng,s)=>{
+test('Immolate automatically ticks each second without hits, strongest aura only, no cascade, range and no expiration',()=>withEngine((eng,s)=>{
  eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
  s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={sunfireAegis:true,bamisCinder:true,deadMansPlate:true,doranBlade:true,doranRing:true};s.player.deadMansCharge=100;bot.bot.devGear.gear={bamisCinder:true,thornmail:true};bot.bot.shield=0;bot.magicResist=0;
  s.player.hp=500;s.player.x=bot.x;s.player.y=bot.y;s.time=10;
- damageEnemy(s,bot,100,false,false,'test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(s.player.deadMansCharge,0);assert.equal(s.player.immolate.item,'sunfireAegis');assert.equal(s.player.immolate.remaining,3);assert.equal(bot.immolate.item,'bamisCinder');
- const initial=bot.hp,pHP=s.player.hp;s.time+=.5;tickPlayerImmolate(s,.5);assert.equal(bot.hp,initial);
- armImmolate(s.player,s.save.ioniaGear,s.time);s.time+=.5;tickPlayerImmolate(s,.5);const first=initial-bot.hp;assert.ok(first>0);close(s.player.immolate.remaining,2.5);assert.equal(bot.immolate.remaining,3);assert.equal(s.player.hp,pHP);
- // Only the owned Sunfire burns, not the equipped Bami. Tick outside the radius does nothing.
+ const initial=bot.hp,pHP=s.player.hp;
+ s.time+=.5;tickPlayerImmolate(s,.5);assert.equal(bot.hp,initial);assert.equal(s.player.immolate.item,'sunfireAegis');
+ s.time+=.5;tickPlayerImmolate(s,.5);const first=initial-bot.hp;
+ assert.ok(first>0);assert.equal(bot.immolate,undefined);assert.equal(s.player.hp,pHP);assert.equal(s.player.deadMansCharge,100);
  assert.equal(s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hiến Tế')).length,1);
  bot.x=s.player.x+300;s.time+=1;tickPlayerImmolate(s,1);assert.equal(bot.hp,initial-first);
  bot.x=s.player.x;s.time+=1;tickPlayerImmolate(s,1);assert.equal(bot.hp,initial-2*first);
- s.time+=.5;tickPlayerImmolate(s,.5);assert.equal(s.player.immolate,undefined);
+ s.time+=1;tickPlayerImmolate(s,1);assert.equal(bot.hp,initial-3*first);assert.equal(s.player.immolate.item,'sunfireAegis');
+ eng.actOnBag('sunfireAegis','unequip');assert.equal(s.player.immolate,undefined);
+ s.time+=1;tickPlayerImmolate(s,1);assert.equal(s.player.immolate.item,'bamisCinder');assert.ok(initial-3*first-bot.hp<first);
 }));
 
-test('Immolate incoming bot aura and blocked hit, no refresh or item procs; unequip clears',()=>withEngine((eng,s)=>{
+test('Immolate incoming bot aura ticks without combat, respects range and stops on removal',()=>withEngine((eng,s)=>{
  eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
  s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={bamisCinder:true,thornmail:true};bot.bot.devGear.gear={sunfireAegis:true};bot.bot.shield=0;s.player.x=bot.x;s.player.y=bot.y;s.time=10;
- s.player.invulnTimer=1;damagePlayer(s,50,'basic','test','normal','physical',false,false,undefined,false,bot);assert.equal(bot.immolate,undefined);assert.equal(s.player.immolate,undefined);
- s.player.invulnTimer=0;damagePlayer(s,50,'basic','test','normal','physical',false,false,undefined,false,bot);assert.equal(bot.immolate.remaining,3);assert.equal(s.player.immolate.remaining,3);
- const pHP=s.player.hp,eHP=bot.hp;s.time+=1;tickEnemyImmolate(s,bot,1);assert.ok(s.player.hp<pHP);assert.equal(bot.hp,eHP);assert.equal(bot.immolate.remaining,2);assert.equal(s.player.immolate.remaining,3);
+ const pHP=s.player.hp,eHP=bot.hp;s.player.x=bot.x+300;s.time+=1;tickEnemyImmolate(s,bot,1);assert.equal(s.player.hp,pHP);assert.equal(bot.immolate.item,'sunfireAegis');
+ s.player.x=bot.x;s.time+=1;tickEnemyImmolate(s,bot,1);assert.ok(s.player.hp<pHP);assert.equal(bot.hp,eHP);assert.equal(s.player.immolate,undefined);
+ tickPlayerImmolate(s,.5);assert.equal(s.player.immolate.item,'bamisCinder');
  eng.actOnBag('bamisCinder','unequip');assert.equal(s.player.immolate,undefined);
- s.time+=2;tickEnemyImmolate(s,bot,2);assert.equal(bot.immolate,undefined);
+ bot.bot.devGear.gear={};const after=s.player.hp;s.time+=2;tickEnemyImmolate(s,bot,2);assert.equal(bot.immolate,undefined);assert.equal(s.player.hp,after);
+}));
+
+test('Immolate actual engine updates start aura automatically for player and bot',()=>withEngine((eng,s)=>{
+ eng.selectDevUnit('yasuo_bot');const bot=s.enemies.find((v:any)=>v.bot);assert.ok(bot?.bot?.devGear);
+ s.dev.panelOpen=false;s.dev.enemyAiActive=false;s.dev.godMode=false;s.save.ioniaGear={bamisCinder:true};bot.bot.devGear.gear={sunfireAegis:true};bot.bot.shield=0;
+ s.player.x=bot.x;s.player.y=bot.y;
+ for(let i=0;i<70;i++)eng.update(1/60);
+ assert.equal(s.player.immolate?.item,'bamisCinder');assert.equal(bot.immolate?.item,'sunfireAegis');
+ assert.equal(s.dev.damageLogs.filter((l:any)=>l.sourceName.includes('Hiến Tế')).length,2);
 }));
 
 test('Unending Despair Áo Choàng Diệt Vong recipe and unique stats in Shen shop',()=>withEngine((eng,s)=>{

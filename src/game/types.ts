@@ -493,7 +493,6 @@ export interface HudSnapshot {
   adaptiveShellRemaining?:number;
   adaptiveShellActive?:boolean;
   despairNext?:number;
-  immolateRemaining?:number;
   deadMansCharge?:number;
   krakenHits?:number;
   guinsoo?:import('./systems/guinsoo').GuinsooState;
@@ -571,7 +570,6 @@ export interface HudSnapshot {
   adaptiveShellRemaining?:number;
   adaptiveShellActive?:boolean;
   despairNext?:number;
-  immolateRemaining?:number;
   deadMansCharge?:number;
   krakenHits?:number;
   guinsoo?:import('./systems/guinsoo').GuinsooState;

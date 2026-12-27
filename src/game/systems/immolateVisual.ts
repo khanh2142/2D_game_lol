@@ -7,7 +7,7 @@ export const IMMOLATE_FIRE_CELL={width:212,height:116,centerY:83,ringWidth:180} 
 export const IMMOLATE_VISUAL_RADIUS={bamisCinder:58,sunfireAegis:76} as const;
 type Carrier={x:number;y:number;w:number;h:number;hp:number;immolate?:ImmolateState};
 export function sampleImmolateAura(body:Carrier,time:number){
- if(body.hp<=0||!body.immolate||body.immolate.remaining<=0)return null;
+ if(body.hp<=0||!body.immolate)return null;
  const sun=body.immolate.item==='sunfireAegis';
  const radius=IMMOLATE_VISUAL_RADIUS[body.immolate.item];
  const scale=radius*2/IMMOLATE_FIRE_CELL.ringWidth;
@@ -19,7 +19,7 @@ export function sampleImmolateAura(body:Carrier,time:number){
   x:body.x+body.w/2,y:body.y+body.h-3,
   w:IMMOLATE_FIRE_CELL.width*scale,h:IMMOLATE_FIRE_CELL.height*scaleY,
   anchorY:IMMOLATE_FIRE_CELL.centerY*scaleY,
-  opacity:Math.min(1,body.immolate.remaining*3)*(sun?1:.72),
+  opacity:sun?1:.72,
  };
 }
 

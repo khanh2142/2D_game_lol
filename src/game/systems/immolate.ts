@@ -1,30 +1,20 @@
 import {ioniaGearBonus,isIoniaGearEquipped} from './ioniaGear';
 import type {PlayerSaveData} from '../types';
 type Gear=PlayerSaveData['ioniaGear'];
-export type ImmolateState={item:'bamisCinder'|'sunfireAegis';remaining:number;next:number;armedAt:number};
+export type ImmolateState={item:'bamisCinder'|'sunfireAegis';next:number;armedAt:number};
 type Carrier={immolate?:ImmolateState;hp:number};
 export const IMMOLATE_RADIUS=160;
-export const IMMOLATE_DURATION=3;
 export const immolateItem=(gear:Gear)=>isIoniaGearEquipped(gear,'sunfireAegis')?'sunfireAegis':isIoniaGearEquipped(gear,'bamisCinder')?'bamisCinder':undefined;
-export function armImmolate(body:Carrier,gear:Gear,time:number):boolean{
- const item=immolateItem(gear);
- if(!item||body.hp<=0)return false;
- const state=body.immolate;
- if(!state||state.remaining<=0||state.item!==item)body.immolate={item,remaining:IMMOLATE_DURATION,next:1,armedAt:time};
- else state.remaining=IMMOLATE_DURATION;
- return true;
-}
+// Equipped aura is continuous: simulation time alone advances its 1s cadence.
 export function tickImmolate(body:Carrier,gear:Gear,dt:number,time:number):number{
- const state=body.immolate,item=immolateItem(gear);
- if(!state)return 0;
- if(!item||item!==state.item||body.hp<=0){body.immolate=undefined;return 0;}
- if(!Number.isFinite(dt)||dt<=0||state.armedAt===time)return 0;
- const activeDt=Math.min(dt,state.remaining);
- state.remaining=Math.max(0,state.remaining-activeDt);
- state.next-=activeDt;
+ const item=immolateItem(gear);
+ if(!item||body.hp<=0){body.immolate=undefined;return 0;}
+ if(!Number.isFinite(dt)||dt<=0)return 0;
+ if(!body.immolate||body.immolate.item!==item)body.immolate={item,next:1,armedAt:time-dt};
+ const state=body.immolate;
+ state.next-=dt;
  let ticks=0;
  while(state.next<=1e-8){ticks++;state.next+=1;}
- if(state.remaining<=1e-8)body.immolate=undefined;
  return ticks;
 }
 export function immolateDamage(gear:Gear):number{
