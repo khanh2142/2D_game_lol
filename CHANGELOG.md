@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 27/12/2026 · v0.6.16
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Targon · Phong Ấn Thiên Giới | Thu thập và dâng **75 Bụi Sao** tại cổng Hẻm Trăng Lunari để mở Đỉnh Targon vĩnh viễn sau khi đủ điều kiện cấp và nhiệm vụ. Không bắt save đã hạ Aurelion Sol đánh lại; người đã vào Đỉnh được giữ quyền. Dev không bị khóa. |
+| Cơ chế | 🔵 **Cập nhật** | Bụi Sao | Quái thường **20%** rơi **5–10**, boss **40%** rơi **15–25**; nhặt khi đến gần, số lượng lưu riêng như tài nguyên, dư vẫn giữ cho trang bị thiên giới sau này. Boss cuối tự nhận phần Bụi Sao trúng tỉ lệ trước màn thắng. Không rơi từ Dev/Luyện tập. |
+| Cân bằng | 🔴 **Nerf** | Vàng rơi Targon | Quái/boss Targon có vàng rơi cơ bản **→ 0**; giữ EXP, vàng nhiệm vụ và vàng nội tại Lưỡi Hái. |
+
 ## 27/12/2026 · v0.6.15
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

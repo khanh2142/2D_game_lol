@@ -1,3 +1,5 @@
+import {TARGON_STARDUST_REQUIRED,hasTargonStarGate,cleanStardust} from '../campaign/targonStardust';
+import {isTargonRegion} from '../campaign/targon';
 import {RACE_QUEST,FIRST_FINISH_GOLD,FIRST_FINISH_EXP} from './kennenRaceData';
 import {SHADOW_QUEST_ID,cleanShadowClues} from './shadowQuestData';
 import { canonicalStarterQuestId, cleanStarterQuestIds, STARTER_QUESTS, STARTER_QUEST_EXP, STARTER_QUEST_GOLD, starterQuestInstruction } from './starterQuests';
@@ -78,7 +80,7 @@ export function recordQuestAcceptance(save:PlayerSaveData):void {
   save.questAcceptedIds=getQuestAcceptedIds(save);
 }
 
-type JournalState = Pick<HudSnapshot, 'questIndex' | 'questKills' | 'firstPotionGranted' | 'unlockedRegions' | 'bossesDefeated' | 'questCompletionOrder' | 'legacyRouteAccess' | 'legacyMainQuestDone' | 'atakhanTracePending'> & AcceptanceState;
+type JournalState = Pick<HudSnapshot, 'questIndex' | 'questKills' | 'firstPotionGranted' | 'unlockedRegions' | 'bossesDefeated' | 'questCompletionOrder' | 'legacyRouteAccess' | 'legacyMainQuestDone' | 'atakhanTracePending' | 'stardust' | 'targonStarGateOpened'> & AcceptanceState;
 export interface QuestJournalEntry {
   id: string;
   title: string;
@@ -101,6 +103,11 @@ export function buildQuestJournal(hud: JournalState): { pending: QuestJournalEnt
     status: (hud.legacyRouteAccess?hud.legacyMainQuestDone?.includes(q.id):idx<hud.questIndex) ? 'done' : idx === hud.questIndex ? 'active' : 'locked',
     progress: idx === hud.questIndex ? `${Math.min(hud.questKills, q.targetCount)}/${q.targetCount}` : undefined,
   })).filter(q=>q.status==='done'||accepted.has(q.id)) as QuestJournalEntry[];
+  const finalTargonIndex=QUESTS.findIndex(q=>q.id==='q_targon_astral_guardian');
+  const onTargonRoute=(hud.regionId!==undefined&&isTargonRegion(hud.regionId))||finalTargonIndex===hud.questIndex;
+  if(!hasTargonStarGate(hud)&&onTargonRoute&&finalTargonIndex>=0){
+   entries.push({id:'q_targon_stardust_gate',title:'Phong Ấn Thiên Giới',description:`Nhặt Bụi Sao rơi ngẫu nhiên từ quái và boss Targon. Dâng ${TARGON_STARDUST_REQUIRED} ở cổng Hẻm Trăng Lunari để mở đường lên Đỉnh Targon vĩnh viễn.`,regionHint:'Targon · Hẻm Trăng Lunari',routeOrder:finalTargonIndex*10-1,status:'active',progress:`${Math.min(cleanStardust(hud.stardust),TARGON_STARDUST_REQUIRED)}/${TARGON_STARDUST_REQUIRED}`});
+  }
   if(hud.firstPotionGranted||accepted.has(POTION_QUEST_ID)) entries.push({
     id: POTION_QUEST_ID, title: 'Nhiệm vụ phụ · Gặp Karma nhận 2 Bình máu Poro',
     description:'Nói chuyện với Karma tại Làng Cổ Ionia để nhận 2 Bình máu Poro miễn phí.',

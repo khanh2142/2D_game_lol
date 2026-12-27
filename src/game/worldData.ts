@@ -1198,7 +1198,7 @@ function campaignGoldFactor(region:RegionId):number {
 }
 export function getCampaignEnemyGold(region:RegionId,kind:EnemyKind,baseGold=ENEMY_TEMPLATES[kind].goldReward):number {
  const e=ENEMY_TEMPLATES[kind];
- if(baseGold<=0||e.isDummy)return 0;
+ if(baseGold<=0||e.isDummy||region.startsWith('targon_'))return 0;
  const cap=usesNewRewardCurve(region)?(e.isBoss||e.botChampion?650:150):Infinity;
  return Math.min(cap,Math.max(0,Math.round(baseGold*campaignGoldFactor(region))));
 }

@@ -64,3 +64,11 @@ test('level 100 player who returns to opening map earns only 1 from a fixed leve
  spawnEnemyFromTemplate(s,-1,'wasteland_stalker',300,REGIONS.wasteland_prologue.groundY,200,400);
  const e=s.enemies.at(-1)!;assert.equal(e.level,1);const before=s.save.gold;handleEnemyDeath(s,e);assert.equal(s.save.gold,before+1);assert.equal(s.scytheProc.gold,1);
 }));
+
+test('Targon has no basic gold drops but Scythe still awards its own gold',()=>withEngine((eng,s)=>{
+ s.save.level=249;s.save.questIndex=0;eng.loadRegion('targon_rakkor');s.save.ioniaGear={scythe:true};
+ const e=s.enemies[0],before=s.save.gold;
+ handleEnemyDeath(s,e);
+ assert.ok(s.scytheProc.gold>0);assert.equal(s.save.gold-before,s.scytheProc.gold);
+ assert.equal(s.drops.filter((d:any)=>d.kind==='gold').length,0);
+}));

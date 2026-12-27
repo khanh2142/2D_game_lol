@@ -1,3 +1,4 @@
+import {grantStardust} from '../campaign/targonStardust';
 import {getEquippedCritChanceBonus} from './ioniaGear';
 import { onBridgeAllyProjectileHit } from './bridgeAllyCombat';
 import { bridgeCinematicLocked } from './bridgeBossPhases';
@@ -377,9 +378,14 @@ export function updateDrops(ctx: GameEngineContext, dt: number): void {
     }
 
     if (Math.hypot(px - d.x, py - d.y) <= 42) {
-      ctx.save.gold += d.amount;
+      if(d.kind==='stardust'){
+        if(!ctx.dev.isDevMode&&!ctx.dev.practice){grantStardust(ctx.save,d.amount);
+          spawnFloatingText(ctx,d.x,d.y-10,`+${d.amount} Bụi Sao`,'#c4b5fd',.85);}
+      }else{
+        ctx.save.gold+=d.amount;
+        spawnFloatingText(ctx,d.x,d.y-10,`+${d.amount} Vàng`,'#fbbf24',.85);
+      }
       soundFX.playCoin();
-      spawnFloatingText(ctx, d.x, d.y - 10, `+${d.amount} Vàng`, '#fbbf24', 0.85);
       ctx.drops.splice(i, 1);
       collectedAny = true;
       continue;

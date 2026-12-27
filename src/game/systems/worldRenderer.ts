@@ -1,3 +1,4 @@
+import {STARDUST_ICON} from '../campaign/targonStardust';
 import {REST_GUIDE_IMAGE} from '../campaign/restHubs';
 import { drawKarmaQFireball } from './karmaQVisual';
 import { drawIreliaRProjectile } from './ireliaRVisual';
@@ -423,13 +424,13 @@ export function drawDrop(ctx: CanvasRenderingContext2D, drop: DropItem, time: nu
   ctx.save();
   ctx.translate(drop.x, drop.y + hover);
 
-  const coin = getCachedImage(DROP_COIN_SRC);
+  const coin = getCachedImage(drop.kind==='stardust'?STARDUST_ICON:DROP_COIN_SRC);
   if (coin) {
-    ctx.shadowColor = 'rgba(251, 191, 36, 0.6)';
+    ctx.shadowColor = drop.kind==='stardust'?'rgba(196,181,253,.7)':'rgba(251, 191, 36, 0.6)';
     ctx.shadowBlur = 8;
     ctx.drawImage(coin, -15, -15, 30, 30);
   } else {
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = drop.kind==='stardust'?'#c4b5fd':'#fbbf24';
     ctx.beginPath();
     ctx.arc(0, 0, 8, 0, Math.PI * 2);
     ctx.fill();

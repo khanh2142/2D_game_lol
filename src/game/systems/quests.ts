@@ -1,3 +1,4 @@
+import {grantStardust,hasTargonStarGate,openTargonStarGate,rollTargonStardust,targonStarGateReason,STARDUST_LIFE_SECONDS,TARGON_STARDUST_REQUIRED} from '../campaign/targonStardust';
 import {isWorldMapDestination} from './worldMapDestination';
 import {gearShopRegion,isGearSoldAt} from './regionalShopStock';
 import {isMerchantHub,restHubForRegion,isRestHub} from '../campaign/restHubs';
@@ -348,6 +349,9 @@ export function finishAreliaIntro(ctx: GameEngineContext): boolean {
 export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): string | undefined {
   const bossLock = getBossTravelLockReason(ctx);
   if (bossLock) return bossLock;
+  if(!ctx.dev.isDevMode&&portal.targetRegion==='targon_summit'){
+    const dustLock=targonStarGateReason(ctx.save);if(dustLock)return dustLock;
+  }
   if(!ctx.dev.isDevMode&&ctx.save.legacyRouteAccess){
     const level=REGION_MIN_LEVEL[portal.targetRegion];
     if(ctx.save.level<level)return `Cần cấp ${level} (hiện cấp ${ctx.save.level})`;
@@ -742,6 +746,7 @@ export function tryInteract(ctx: GameEngineContext): void {
         ctx.showBanner(`${portal.label} · ${lockReason}`);
         return;
       }
+      if(!ctx.dev.isDevMode&&portal.targetRegion==='targon_summit'&&!openTargonStarGate(ctx.save))return;
       soundFX.playPortal();
       ctx.loadRegion(portal.targetRegion, { x: portal.targetX, y: portal.targetY });
       ctx.showBanner(
@@ -813,7 +818,7 @@ export function getNearbyInteraction(
       return {
         prompt: lockReason
           ? `${portal.label} · ${lockReason}`
-          : `[F] Vào cổng tới ${portal.label}`,
+          : !ctx.dev.isDevMode&&portal.targetRegion==='targon_summit'&&!hasTargonStarGate(ctx.save)?`[F] Dâng ${TARGON_STARDUST_REQUIRED} Bụi Sao · Mở ${portal.label}`:`[F] Vào cổng tới ${portal.label}`,
         npcId: null,
       };
     }
@@ -1010,6 +1015,17 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
       minX: span ? dropMinX : undefined,
       maxX: span ? dropMaxX : undefined,
     });
+  }
+
+  const dust=spawnDef?.kind===e.kind&&!ctx.dev.practice?rollTargonStardust(region.id,e):0;
+  if(dust>0){
+    // Final victory stops world simulation. Credit the rolled boss reward
+    // directly so the unique kill never loses loot behind the victory modal.
+    if(e.kind==='boss_targon_guardian'){
+      grantStardust(ctx.save,dust);
+      spawnFloatingText(ctx,dropCenterX,startY,`+${dust} Bụi Sao`,'#c4b5fd',1);
+    }else ctx.drops.push({x:clampedStartX,y:startY,vx:0,vy:-230,kind:'stardust',amount:dust,
+      life:STARDUST_LIFE_SECONDS,floorY:supportFloor,minX:span?dropMinX:undefined,maxX:span?dropMaxX:undefined});
   }
 
   spawnBurst(ctx, e.x + e.w / 2, e.y + e.h / 2, e.isBoss ? '#fbbf24' : '#5eead4', e.isBoss ? 32 : 14, 240);

@@ -138,6 +138,8 @@ export interface PlayerSaveData {
   campaignChampion?: TrialChampion;
   championTransformGranted?: boolean;
   gold: number;
+  stardust?: number;
+  targonStarGateOpened?: boolean;
   hpPotions: number;
   manaPotions?: number;
   manaPotionHealPercent?: number;
@@ -373,7 +375,7 @@ export interface DropItem {
   y: number;
   vx: number;
   vy: number;
-  kind: 'gold';
+  kind: 'gold' | 'stardust';
   amount: number;
   life: number;
   floorY?: number;
@@ -457,6 +459,8 @@ export interface HudSnapshot {
   exp: number;
   expToNext: number;
   gold: number;
+  stardust?: number;
+  targonStarGateOpened?: boolean;
   hpPotions: number;
   manaPotions?: number;
   manaPotionHealPercent?: number;

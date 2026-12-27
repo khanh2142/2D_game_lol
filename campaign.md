@@ -92,7 +92,7 @@ Bảng dưới giữ số thứ tự **45 map cũ** để dễ đối chiếu nh
 
 **Tối ưu · v0.5.22:** Dùng lại atlas phù hợp chất liệu giữa các vùng khi có thể; panorama riêng từng map, WebP nhẹ, chỉ tải ảnh cần cho map hiện tại. Tile phản chiếu nhỏ được cache theo ảnh, canvas và kích thước, không tạo một texture khổng lồ cho cả map. Cache gắn với ảnh nguồn, có vòng đời theo chuyển map. Mobile DPR tối đa 1,5 và đặt mục tiêu render 60 FPS độc lập với cập nhật gameplay; PC DPR tối đa 2. Kiểm tra render và số drawImage trước/sau khi thay art, không đổi collision.
 
-**Cơ chế vùng:** Zaun: khí hóa kỹ báo trước, băng chuyền hai hướng, đóng ba van. Bilgewater: sóng dữ ở khoang tàu thấp, đường né cao. Quần Đảo Bóng Đêm: sương làm chậm và khe linh hồn. Ixtal: dây leo đu hai chiều, bụi ẩn khỏi quái ngoài bụi, đánh sẽ lộ 1,5 giây. Hư Không: khe nứt phát xung có báo trước. Freljord: gió thốc và khe nứt Chân Băng. Demacia: địa hình Petricite, đấu Galio; Targon: ba ấn Lunari, Aurelion Sol. Model nguyên bản dạng SVG fan-made theo các unit canon LMHT/LoR, không phải asset chính thức hoặc bộ chiêu tướng chơi được.
+**Cơ chế vùng:** Zaun: khí hóa kỹ báo trước, băng chuyền hai hướng, đóng ba van. Bilgewater: sóng dữ ở khoang tàu thấp, đường né cao. Quần Đảo Bóng Đêm: sương làm chậm và khe linh hồn. Ixtal: dây leo đu hai chiều, bụi ẩn khỏi quái ngoài bụi, đánh sẽ lộ 1,5 giây. Hư Không: khe nứt phát xung có báo trước. Freljord: gió thốc và khe nứt Chân Băng. Demacia: địa hình Petricite, đấu Galio; Targon: ba ấn Lunari, Bụi Sao từ quái (20% × 5–10) và boss (40% × 15–25); dâng 75 Bụi Sao một lần để mở Đỉnh Targon, đánh Aurelion Sol. Vàng rơi cơ bản bằng 0, EXP và vàng nhiệm vụ/Lưỡi Hái giữ nguyên. Model nguyên bản dạng SVG fan-made theo các unit canon LMHT/LoR, không phải asset chính thức hoặc bộ chiêu tướng chơi được.
 
 ### Cấp quái và EXP (v0.5.0)
 
@@ -193,7 +193,7 @@ Cấp quái cố định; chênh giữa hai vùng liên tiếp 12 cấp (ngoại
 | Q41 | `q_freljord_lissandra` | Điện Băng Đen | Đối đầu Lissandra. Giữ khoảng cách với những loạt băng sắc, chuẩn bị khi mụ phù thủy xuống dưới nửa máu. | 900 | 14.814.799 | Làng Chân Núi Targon |
 | Q42 | `q_targon_rakkor_path` | Con Đường Hành Hương | Rời Freljord, lên hành trình tới Targon. Hạ 4 Dê Núi Targon để mở lối qua núi Rakkor. | 340 | 4.946.423 | Thánh Điện Solari |
 | Q43 | `q_targon_solari_trial` | Thử Thách Nhật Luân | Vượt qua 4 Lính Solari đang chặn đường. Tìm dấu vết dẫn tới hẻm Lunari. | 400 | 5.114.798 | Hẻm Trăng Lunari |
-| Q44 | `q_targon_moon_seals` | Ba Ấn Lunari | Tìm và đánh thức 3 ấn ánh trăng ở các độ cao khác nhau. Thứ tự tùy ý, mỗi ấn chỉ tính một lần. | 480 | 5.285.994 | Đỉnh Targon |
+| Q44 | `q_targon_moon_seals` | Ba Ấn Lunari | Tìm và đánh thức 3 ấn ánh trăng ở các độ cao khác nhau. Thứ tự tùy ý, mỗi ấn chỉ tính một lần. Thu thập Bụi Sao để mở cổng lên Đỉnh Targon. | 480 | 5.285.994 | Đỉnh Targon |
 | Q45 | `q_targon_astral_guardian` | Dưới Vòm Sao Thiên Giới | Vượt qua thử thách của Aurelion Sol ở đỉnh Targon: né các đợt sao và hạ Ác Long trong lần chạm trán. Hoàn tất hành trình Runeterra. | 720 | 18.143.847 | — |
 
 ## 4. Mốc bắt buộc ngoài danh sách QUESTS

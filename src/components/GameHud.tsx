@@ -1,3 +1,5 @@
+import {STARDUST_ICON,TARGON_STARDUST_REQUIRED} from '../game/campaign/targonStardust';
+import {isTargonRegion} from '../game/campaign/targon';
 import { itemPotionTier, PotionTierFrame, hasPotionTierFrame } from './PotionTierFrame';
 import {itemRarity,itemBorderClass} from '../game/systems/bagItems';
 import { ZED_ICONS } from '../game/champions/zedAssets';
@@ -267,6 +269,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 <img src="/assets/icons/money_icon.svg" alt="" className="h-4 w-4" />
                 {hud.gold}
               </span>
+              {!hud.isDevMode&&(isTargonRegion(hud.regionId)||(hud.stardust??0)>0)&&<span aria-label={`Bụi Sao: ${hud.stardust??0}`} title={hud.targonStarGateOpened?'Bụi Sao thiên giới':`Bụi Sao mở phong ấn: ${hud.stardust??0}/${TARGON_STARDUST_REQUIRED}`} className="inline-flex items-center gap-0.5 text-violet-200 font-semibold"><img src={STARDUST_ICON} alt="" className="size-4"/>{hud.stardust??0}</span>}
             </div>}
           </div>
           <div data-status-layout="player" className="col-span-2 flex items-start justify-between gap-1">

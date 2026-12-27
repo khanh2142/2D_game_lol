@@ -1,6 +1,6 @@
 # ITEMS – Danh sách vật phẩm Runeterra
 
-> Bản v0.6.9 · ngày 27/12/2026. Toàn bộ trang bị hiện tại chỉ bán tại Làng Ionia, đúng NPC từng món; giày nâng cấp tại Hayun. Mỗi vật phẩm trang bị có đúng một vùng bán. 11 trạm nghỉ có kho trang bị riêng, hiện chưa thêm item mới; bình hồi phục HP/MP và mua lại đồ người chơi vẫn có ở các trạm nghỉ. Giá tính bằng vàng.
+> Bản v0.6.16 · ngày 27/12/2026. Toàn bộ trang bị hiện tại chỉ bán tại Làng Ionia, đúng NPC từng món; giày nâng cấp tại Hayun. Mỗi vật phẩm trang bị có đúng một vùng bán. 11 trạm nghỉ có kho trang bị riêng, hiện chưa thêm item mới; bình hồi phục HP/MP và mua lại đồ người chơi vẫn có ở các trạm nghỉ. Giá tính bằng vàng.
 
 ## 1. Danh sách vật phẩm
 
@@ -102,6 +102,7 @@ Ghép nhanh dùng nguyên liệu có sẵn trong ba lô trước, sau đó đồ
 | Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua&nbsp;&#8288;(vàng) | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
 | :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |
 | <img src="public/assets/items/champion-trial.png" width="40" alt="Thẻ Biến Đổi Champion"> | Thẻ Biến Đổi Champion | Đặc biệt / tái sử dụng | Không bán | Không bán lại | Không | Thắng Atakhan | Một thẻ duy nhất, dùng vô hạn. Đổi giữa 6 champion (kể cả Yasuo) tại Làng Ionia, ngoài giao chiến, giữ form đến lần đổi tiếp; EXP theo mức gốc từ lần đổi đầu. Không bán/thả, không hồi tài nguyên khi đổi. |
+| <img src="public/assets/icons/stardust.svg" width="40" alt="Bụi Sao"> | Bụi Sao | Tài nguyên Targon | Không bán | Không bán lại | Không | Quái/boss Campaign Targon | Quái thường 20% rơi 5–10; boss 40% rơi 15–25. Dâng 75 để mở Đỉnh Targon một lần; phần dư dành cho trang bị thiên giới bổ sung sau. Không chiếm ô trang bị, lưu riêng. |
 
 *Save cũ đã qua Cầu Gió nhận tối đa một thẻ nếu chưa biến đổi. Không còn biến hình 90 giây.
 

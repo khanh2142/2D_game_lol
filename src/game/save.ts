@@ -1,3 +1,4 @@
+import {cleanStardust} from './campaign/targonStardust';
 import {REST_HUBS,isRestHub} from './campaign/restHubs';
 import {migrateWorldRoute,isMainQuestDone,refreshLegacyUnlocks} from './systems/worldRouteMigration';
 import {ZAUN_REGIONS,ZAUN_START_QUEST_INDEX,ZAUN_VENT_QUEST,ZAUN_VALVES,cleanZaunValves} from './campaign/zaun';
@@ -29,6 +30,8 @@ export function createInitialSave(): PlayerSaveData {
     expToNext: getExpToNext(1),
     expCurveVersion: EXP_CURVE_VERSION,
     gold: 120,
+    stardust:0,
+    targonStarGateOpened:false,
     hpPotions: 0,
     shopPurchased:{},
     shopPurchasedPrices:{},
@@ -101,6 +104,8 @@ export function loadSaveData(): PlayerSaveData | null {
     const save: PlayerSaveData = {
       ...base,
       ...stored,
+      stardust:cleanStardust(parsed.stardust),
+      targonStarGateOpened:parsed.targonStarGateOpened===true || (parsed.targonStarGateOpened===undefined && (parsed.currentRegion==='targon_summit'||(Array.isArray(parsed.visitedRegions)&&parsed.visitedRegions.includes('targon_summit')))),
       ...(parsed.worldRouteVersion===1&&parsed.legacyRouteAccess?{
         // Legacy active quest can be out of sequence. Never infer Ionia flags
         // from a relocated numeric index on subsequent reloads.

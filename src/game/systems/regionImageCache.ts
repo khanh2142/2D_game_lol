@@ -1,3 +1,5 @@
+import {STARDUST_ICON} from '../campaign/targonStardust';
+import {isTargonRegion} from '../campaign/targon';
 import {IONIA_BRANCH_ATLAS,IONIA_BRANCH_TRUNK,isIoniaSakuraPlatform} from './ioniaSakuraBranches';
 import {NOXUS_ARCHITECTURE_ATLAS} from './noxusArchitecture';
 import {NOXUS_SCENERY_ATLAS} from './noxusScenery';
@@ -15,6 +17,7 @@ import {REFERENCE_BRIDGE_ASSETS} from './referenceBridge';
 import {REFERENCE_RAVINE_ASSETS} from './referenceRavine';
 export function regionImageSources(id:RegionId):Set<string>{
  const r=REGIONS[id],sources=new Set<string>([r.bgImage]);
+ if(isTargonRegion(id))sources.add(STARDUST_ICON);
  if(isRestHub(id)){sources.add(REST_CAMP_IMAGE);sources.add(restNpcAtlasSrc(id));}
  if(id==='noxus_bastion'||id==='rest_noxus')sources.add(NOXUS_SCENERY_ATLAS);
  if(id==='noxus_bastion')sources.add(NOXUS_ARCHITECTURE_ATLAS);

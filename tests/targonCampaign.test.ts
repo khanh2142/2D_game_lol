@@ -4,6 +4,8 @@ import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
 import {handleEnemyDeath,getPortalLockReason} from '../src/game/systems/quests';
 import {TARGON_REGIONS,TARGON_SIGILS} from '../src/game/campaign/targon';
+import {TARGON_STARDUST_REQUIRED,rollTargonStardust,openTargonStarGate,hasTargonStarGate} from '../src/game/campaign/targonStardust';
+import {updateDrops} from '../src/game/systems/projectiles';
 import {REGIONS,QUESTS,REGION_MIN_LEVEL} from '../src/game/worldData';
 import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
 import {updateRespawns} from '../src/game/systems/enemies';
@@ -48,7 +50,14 @@ test('Targon campaign continues after Lissandra, locks forward portals, saves di
   engine.loadRegion('targon_solari');engine.loadRegion('targon_lunari');assert.equal(s.save.questKills,1);
   for(const e of s.enemies.filter((e:any)=>!e.dead))handleEnemyDeath(s,e);
   activate(2);activate(0);assert.equal(s.save.questIndex,44);assert.equal(s.save.targonSigils.length,3);
-  farmTo('targon_summit');enter('targon_summit');assert.equal(s.save.currentRegion,'targon_summit');
+  farmTo('targon_summit');
+  const gate=REGIONS.targon_lunari.portals.find(p=>p.targetRegion==='targon_summit')!;
+  s.save.stardust=TARGON_STARDUST_REQUIRED-1;
+  assert.match(getPortalLockReason(s,gate)??'',/Bụi Sao/);enter('targon_summit');assert.equal(s.save.currentRegion,'targon_lunari');
+  s.save.stardust=TARGON_STARDUST_REQUIRED+9;
+  assert.equal(getPortalLockReason(s,gate),undefined);enter('targon_summit');assert.equal(s.save.currentRegion,'targon_summit');
+  assert.equal(s.save.stardust,9);assert.equal(s.save.targonStarGateOpened,true);
+  engine.loadRegion('targon_lunari');enter('targon_summit');assert.equal(s.save.stardust,9);
   const boss=s.enemies.find((e:any)=>e.kind==='boss_targon_guardian');
   handleEnemyDeath(s,boss);assert.equal(s.save.questIndex,QUESTS.length);assert.equal(s.gameState,'VICTORY');
   const gold=s.save.gold;handleEnemyDeath(s,boss);assert.equal(s.save.gold,gold);
@@ -105,4 +114,58 @@ test('all four new maps can be traversed with normal movement and jumps',()=>{
    walk(r.width-110);assert.equal(s.gameState,'PLAYING');
   }
  }finally{soundFX.setMuted(muted);Object.assign(globalThis,{window:w,Image:img});}
+});
+
+test('Targon stardust drop chance is independent, bounded, and only rewards real campaign foes',()=>{
+ const normal={isBoss:false,isDummy:false,spawnIndex:0,bot:undefined},boss={...normal,isBoss:true};
+ const rolls=(...values:number[])=>()=>values.shift()??0;
+ assert.equal(rollTargonStardust('targon_rakkor',normal,rolls(.2)),0);
+ assert.equal(rollTargonStardust('targon_rakkor',normal,rolls(.199,0)),5);
+ assert.equal(rollTargonStardust('targon_rakkor',normal,rolls(0,.999)),10);
+ assert.equal(rollTargonStardust('targon_summit',boss,rolls(.4)),0);
+ assert.equal(rollTargonStardust('targon_summit',boss,rolls(.399,0)),15);
+ assert.equal(rollTargonStardust('targon_summit',boss,rolls(0,.999)),25);
+ assert.equal(rollTargonStardust('rest_targon',normal,()=>0),0);
+ assert.equal(rollTargonStardust('ionia_forest',normal,()=>0),0);
+ assert.equal(rollTargonStardust('targon_summit',{...normal,spawnIndex:-1},()=>0),0);
+ assert.equal(rollTargonStardust('targon_rakkor',{...normal,isDummy:true},()=>0),0);
+ const s=createInitialSave();s.stardust=TARGON_STARDUST_REQUIRED-1;
+ assert.equal(openTargonStarGate(s),false);assert.equal(s.stardust,TARGON_STARDUST_REQUIRED-1);
+ s.stardust=TARGON_STARDUST_REQUIRED+8;assert.equal(openTargonStarGate(s),true);assert.equal(s.stardust,8);
+ assert.equal(openTargonStarGate(s),true);assert.equal(s.stardust,8);
+ const old=createInitialSave();old.bossesDefeated.push('boss_targon_guardian');assert.equal(hasTargonStarGate(old),true);assert.equal(openTargonStarGate(old),true);
+});
+
+test('a real monster drop lands then is picked up once, boss loot roll survives victory, Dev gives no dust',()=>{
+ const w=globalThis.window,img=globalThis.Image,muted=soundFX.isMuted(),random=Math.random,noop=()=>{};
+ Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop},Image:class{}});soundFX.setMuted(true);
+ const engine:any=new YasuoGameEngine({clientWidth:1280,clientHeight:720,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+ try{
+  engine.startNewGame();const s=engine.state;s.save.level=249;engine.loadRegion('targon_rakkor');
+  const e=s.enemies[0];s.player.x=16;s.player.y=16;s.drops=[];
+  Math.random=()=>0;handleEnemyDeath(s,e);
+  const dust=s.drops.find((d:any)=>d.kind==='stardust');assert.ok(dust);assert.equal(dust.amount,5);assert.equal(s.save.stardust,0);assert.ok(s.drops.every((d:any)=>d.kind!=='gold'));
+  handleEnemyDeath(s,e);assert.equal(s.drops.filter((d:any)=>d.kind==='stardust').length,1);
+  s.drops=[dust];for(let i=0;i<120;i++)updateDrops(s,1/60);
+  s.player.x=dust.x-s.player.w/2;s.player.y=dust.y-s.player.h;
+  updateDrops(s,1/60);assert.equal(s.save.stardust,5);assert.equal(s.drops.length,0);
+  Math.random=()=>.999;handleEnemyDeath(s,s.enemies[1]);assert.ok(!s.drops.some((d:any)=>d.kind==='stardust'));
+  Math.random=()=>0;s.dev.isDevMode=true;handleEnemyDeath(s,s.enemies[2]);assert.ok(!s.drops.some((d:any)=>d.kind==='stardust'));assert.equal(s.save.stardust,5);
+  s.dev.isDevMode=false;engine.loadRegion('targon_summit');
+  const boss=s.enemies.find((e:any)=>e.kind==='boss_targon_guardian');
+  handleEnemyDeath(s,boss);assert.equal(s.save.stardust,20);
+  handleEnemyDeath(s,boss);assert.equal(s.save.stardust,20);
+ }finally{Math.random=random;engine.destroy();soundFX.setMuted(muted);Object.assign(globalThis,{window:w,Image:img});}
+});
+
+test('stardust save migration preserves earned balances and opened path, rejects corrupted count',()=>{
+ const original=globalThis.localStorage,data=new Map<string,string>();
+ Object.assign(globalThis,{localStorage:{getItem:(key:string)=>data.get(key)??null,setItem:(key:string,val:string)=>data.set(key,val),removeItem:(key:string)=>data.delete(key)}});
+ try{
+  const s=createInitialSave();s.stardust=87;s.targonStarGateOpened=true;
+  writeSaveData(s);let loaded=loadSaveData()!;assert.equal(loaded.stardust,87);assert.equal(loaded.targonStarGateOpened,true);
+  delete s.targonStarGateOpened;delete s.stardust;s.currentRegion='targon_summit';
+  writeSaveData(s);loaded=loadSaveData()!;assert.equal(loaded.stardust,0);assert.equal(loaded.targonStarGateOpened,true);
+  s.stardust=-10;writeSaveData(s);assert.equal(loadSaveData()!.stardust,0);
+ }finally{Object.assign(globalThis,{localStorage:original});}
 });
