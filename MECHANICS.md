@@ -21,6 +21,8 @@
 
 Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nhân vật, nội tại, hiệu ứng trong trận hoặc trang bị. Giá trị tăng theo cấp tính từ cấp 1: `giá trị cấp 1 + (cấp − 1) × tăng trưởng`.
 
+Cảnh báo thấp máu: HP còn tối đa 25% hiện viền đỏ nhịp tim (hai nhịp rồi nghỉ), tăng cường ở 15% và 8%. Chỉ hiệu ứng hình ảnh trong gameplay; không đổi chỉ số, không hiện khi chết/tạm dừng hoặc mở bảng. Hệ thống yêu cầu giảm chuyển động sẽ dùng viền tĩnh.
+
 ## 2. Tài nguyên và hồi chiêu
 
 | Loại | Cách hoạt động | Mức hiện hành |

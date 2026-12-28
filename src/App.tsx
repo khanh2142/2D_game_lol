@@ -1,3 +1,4 @@
+import {LowHealthHeartbeat} from './components/LowHealthHeartbeat';
 import {GameRecovery} from './components/GameRecovery';
 import { getExpToNext } from './game/systems/experienceCurve';
 import { canKeepShopOpen, guardedShopTrade, isShopModal, modalBlocksGameplay, nearbyShopModal } from './game/systems/liveShopModal';
@@ -408,6 +409,8 @@ export default function App() {
         ref={canvasRef}
         className="block h-full w-full"
       />
+
+      <LowHealthHeartbeat hp={hud.hp} maxHp={hud.maxHp} active={!loadingEntry&&gameState==='PLAYING'&&visibleModal===null&&!introAnchor}/>
 
       {loadingEntry && <GameLoadingScreen {...loadingEntry} />}
       {entryError && !loadingEntry && (

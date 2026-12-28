@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.50
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & giao diện | 🔵 **Cập nhật** | Nhịp tim khi thấp máu | Viền đỏ đập hai nhịp rồi nghỉ khi HP ≤25%; mạnh và dồn dập hơn ở ≤15%, ≤8%. Giữa màn hình trong, không chặn thao tác, hết khi hồi máu. Hỗ trợ giảm chuyển động. |
+
 ## 28/12/2026 · v0.6.49
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

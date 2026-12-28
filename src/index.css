@@ -207,3 +207,47 @@
 @media (prefers-reduced-motion: reduce) {
   .potion-tier-sweep { animation: none; opacity: 0; }
 }
+
+
+/* Low-health heartbeat: an edge-only gradient composited through opacity.
+ * Two smooth pulses, then a distinct resting interval; no full-screen flash. */
+.low-health-heartbeat {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%,
+    transparent 44%, rgba(117, 1, 10, 0.055) 62%,
+    rgba(166, 3, 13, 0.31) 79%, rgba(202, 14, 24, 0.76) 100%);
+  --heartbeat-soft: 0.18;
+  --heartbeat-main: 0.55;
+  --heartbeat-second: 0.37;
+  --heartbeat-period: 1.3s;
+  opacity: var(--heartbeat-soft);
+  animation: low-health-heartbeat var(--heartbeat-period) ease-in-out infinite;
+  will-change: opacity;
+}
+.low-health-heartbeat[data-low-health-heartbeat="danger"] {
+  --heartbeat-soft: 0.24;
+  --heartbeat-main: 0.69;
+  --heartbeat-second: 0.48;
+  --heartbeat-period: 1.05s;
+}
+.low-health-heartbeat[data-low-health-heartbeat="critical"] {
+  --heartbeat-soft: 0.32;
+  --heartbeat-main: 0.82;
+  --heartbeat-second: 0.57;
+  --heartbeat-period: 0.85s;
+}
+@keyframes low-health-heartbeat {
+  0%, 22%, 50%, 100% { opacity: var(--heartbeat-soft); }
+  12% { opacity: var(--heartbeat-main); }
+  36% { opacity: var(--heartbeat-second); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .low-health-heartbeat {
+    animation: none;
+    opacity: var(--heartbeat-second);
+    will-change: auto;
+  }
+}
