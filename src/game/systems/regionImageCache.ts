@@ -1,3 +1,4 @@
+import {KENNEN_SPRITE_SRC} from './kennenModel';
 import {enabledItemVfxAssets} from './itemVfxAssets';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../campaign/piltoverHextech';
 import {YASUO_FLOW_SHIELD_SRC} from './yasuoFlowShieldVisual';
@@ -28,6 +29,7 @@ export function regionImageSources(id:RegionId):Set<string>{
  if(id==='noxus_bastion')sources.add(NOXUS_ARCHITECTURE_ATLAS);
  if(r.platforms.some(p=>isIoniaSakuraPlatform(id,p))){sources.add(IONIA_SAKURA_TREE);sources.add(IONIA_SAKURA_VINE);}
  if(id==='ionia_village')sources.add(ANCIENT_PEACH);
+ if(id==='ionia_village'||id==='ionia_kennen_race')sources.add(KENNEN_SPRITE_SRC);
  if(IXTAL_BRUSHES.some(b=>b.region===id))sources.add(IXTAL_BRUSH_IMAGE);
  const alternate=CAMPAIGN_SCENES[id]?.fallback;
  if(alternate)sources.add(alternate);for(const platform of r.platforms){const material=getCampaignTerrainMaterial(id,platform.style);if(material)sources.add(material);}

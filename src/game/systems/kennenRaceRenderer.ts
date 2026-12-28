@@ -28,6 +28,6 @@ export function drawKennenRacer(ctx:CanvasRenderingContext2D,race:KennenRace,tim
  ctx.restore();
  drawKennenModel(ctx,cx,foot,k.facing,time,moving);
  ctx.save();ctx.translate(cx,foot);
- ctx.fillStyle='#e9d5ff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('Kennen',0,-76);
+ ctx.fillStyle='#e9d5ff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('Kennen',0,-85);
  ctx.restore();
 }

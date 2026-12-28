@@ -1,3 +1,4 @@
+import {KENNEN_SPRITE_SRC} from './kennenModel';
 import {enabledItemVfxAssets} from './itemVfxAssets';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../campaign/piltoverHextech';
 import {YASUO_FLOW_SHIELD_SRC} from './yasuoFlowShieldVisual';
@@ -31,6 +32,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);
+  if(region==='ionia_village'||region==='ionia_kennen_race')images.add(KENNEN_SPRITE_SRC);
   for(const src of enabledItemVfxAssets())images.add(src);
   if(showHextechWallet(region))images.add(HEXTECH_CORE_ICON);
   images.add(YASUO_FLOW_SHIELD_SRC);

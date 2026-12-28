@@ -394,7 +394,7 @@ export function drawVillageShopkeeper(ctx: CanvasRenderingContext2D, npc: NpcDef
     const ally = (npc.id === 'merchant_shen' || npc.id === 'temple_shen') ? 'shen' : (npc.id === 'merchant_irelia' || npc.id === 'border_irelia') ? 'irelia' : 'karma';
     drawIonianModel(ctx, ally, npc.x, npc.y, ally === 'irelia' ? IRELIA_BODY_SIZE : 94, playerX >= npc.x ? 1 : -1, false, 0, false, time, undefined, undefined, { owner: npc });
   }
-  ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 13px "Beaufort for LoL", Georgia, serif'; ctx.fillStyle = '#aeeadf'; ctx.fillText(npc.name, npc.x, npc.y - (npc.id==='merchant_hayun'?80:102)); ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 13px "Beaufort for LoL", Georgia, serif'; ctx.fillStyle = '#aeeadf'; ctx.fillText(npc.name, npc.x, npc.y - (npc.id==='merchant_hayun'?85:102)); ctx.restore();
   return true;
 }
 

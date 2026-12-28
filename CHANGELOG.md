@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.53
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Kennen | Thay model hình khối bằng sprite chibi 2.5D nền trong suốt đã duyệt, đồng bộ style Yasuo ở Làng Ionia và Đường Đua Lôi Ảnh. Đứng thở nhẹ, chạy tạm dùng pose nghiêng/nhún; chưa có bộ frame chạy riêng. Giữ nhiệm vụ, vị trí và gameplay. |
+
 ## 28/12/2026 · v0.6.52
 
 > Bổ sung thiết kế roadmap: Rừng Linh Hồn có đường chính đi ngang để khám phá và nhánh hủm sâu mới gặp Yone; chưa thay gameplay.
