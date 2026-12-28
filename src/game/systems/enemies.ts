@@ -1,3 +1,4 @@
+import {itemVfxEnabled} from './itemVfx';
 import {tryBotHextech} from './hextechActive';
 import {isRocketDashing} from './hextechItemRules';
 import {hextechSlowScale} from './hextechItemRules';
@@ -345,7 +346,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       }
     }
 
-    if(intentionalWalk&&e.onGround)spawnDeadMansDust(ctx,e,e.bot?.devGear?.gear,e.x-walkX,dt);
+    if(itemVfxEnabled('deadMansPlate')&&intentionalWalk&&e.onGround)spawnDeadMansDust(ctx,e,e.bot?.devGear?.gear,e.x-walkX,dt);
 
     // Safety net: if knockback ever pushes a living enemy/boss off into the abyss, restore it on a safe platform.
     if (!e.dead && !e.isDummy && e.y > region.height + 80) {

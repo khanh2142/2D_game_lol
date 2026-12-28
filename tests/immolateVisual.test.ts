@@ -21,7 +21,7 @@ test('both items use compact decorative rings, Bami smaller/weaker; gameplay rad
 });
 test('shared flame sheet animates on a fixed ground anchor, continuous playback does not restart or stack',()=>{
  const source=readFileSync('public'+IMMOLATE_FIRE_SRC);assert.equal(source.subarray(8,12).toString(),'WEBP');assert.ok(statSync('public'+IMMOLATE_FIRE_SRC).size<125000);
- assert.ok(regionImageSources('ionia_village').has(IMMOLATE_FIRE_SRC));
+ assert.ok(!regionImageSources('ionia_village').has(IMMOLATE_FIRE_SRC));
  const old=globalThis.Image,draws:{args:number[],alpha:number}[]=[];
  releaseCachedImages([IMMOLATE_FIRE_SRC]);Object.assign(globalThis,{Image:class{complete=true;naturalWidth=636;naturalHeight=232;src=''}});
  const ctx={globalAlpha:1,save(){},restore(){},drawImage(this:{globalAlpha:number},_img:any,...args:number[]){draws.push({args,alpha:this.globalAlpha});}} as unknown as CanvasRenderingContext2D;

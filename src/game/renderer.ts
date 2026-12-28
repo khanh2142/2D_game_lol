@@ -1,3 +1,4 @@
+import {itemVfxEnabled} from './systems/itemVfx';
 import type {ArcaneCarrier} from './systems/arcaneItemRules';
 import {oriEquipped} from './systems/arcaneItemRules';
 import {drawArcaneOri,drawArcaneHand} from './systems/arcaneVisuals';
@@ -390,7 +391,7 @@ export function renderGameWorld(
   if (!rangedTarget) eraseTargetReticleHistory(ctx);
   const controlImages = { birds: getCachedImage(STUN_BIRDS_SRC), stun: getCachedImage(STUN_ICON), airborne: getCachedImage(AIRBORNE_ICON) };
   // Ground trails stay behind actor sprites and are culled beyond the camera.
-  for(const particle of world.particles)if(particle.kind==='deadMansDust'&&particle.x>=world.cameraX-140&&particle.x<=world.cameraX+viewW+140)drawDeadMansDust(ctx,particle);
+  if(itemVfxEnabled('deadMansPlate'))for(const particle of world.particles)if(particle.kind==='deadMansDust'&&particle.x>=world.cameraX-140&&particle.x<=world.cameraX+viewW+140)drawDeadMansDust(ctx,particle);
   for (const enemy of world.enemies) {
     if(enemy.dead&&enemy.bot&&enemy.practiceDefeatedAt!==undefined){
       drawChampionBot(ctx,enemy,enemy.bot,time,undefined,Math.max(.001,Math.min(1.2,time-enemy.practiceDefeatedAt)));
@@ -424,19 +425,19 @@ export function renderGameWorld(
     if (enemy.x + enemy.w < world.cameraX - 120 || enemy.x - enemy.w > world.cameraX + viewW + 120) continue;
     const offset = world.windBridge ? windBridgeBodyOffset(world.windBridge, enemy) : 0;
     if (offset) { ctx.save(); ctx.translate(0, offset); }
-    drawImmolateAura(ctx,enemy,time);
+    if(itemVfxEnabled(enemy.immolate?.item))drawImmolateAura(ctx,enemy,time);
     const deadMansEquipped=hasDeadMansPlate(enemy.bot?.devGear?.gear);
-    drawDeadMansPresence(ctx,enemy,deadMansEquipped,time);
-    drawDeadMansBackSmoke(ctx,enemy,deadMansEquipped,time);
-    drawThornReaction(ctx,enemy,time);
-    drawDespairPulse(ctx,enemy,isIoniaGearEquipped(enemy.bot?.devGear?.gear,'unendingDespair'),time);
+    if(itemVfxEnabled('deadMansPlate'))drawDeadMansPresence(ctx,enemy,deadMansEquipped,time);
+    if(itemVfxEnabled('deadMansPlate'))drawDeadMansBackSmoke(ctx,enemy,deadMansEquipped,time);
+    if(itemVfxEnabled(enemy.thornReaction?.item))drawThornReaction(ctx,enemy,time);
+    if(itemVfxEnabled('unendingDespair'))drawDespairPulse(ctx,enemy,isIoniaGearEquipped(enemy.bot?.devGear?.gear,'unendingDespair'),time);
     if (enemy.bot?.champion === 'yasuo') drawYasuoFlowShield(ctx,enemy,enemy.bot.shield,enemy.bot.shieldTimer??0,time,'bot:'+enemy.uid,region.id);
     if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape"){ctx.save();ctx.globalAlpha=Math.max(0,1-world.shadowEncounter.elapsed/.8);}
     drawArcaneOri(ctx,enemy,oriEquipped(enemy.bot?.devGear?.gear),time,'back');
     drawEnemy(ctx, enemy, time, isYoneExecuteReady(enemy, world.yone?.spirit), relativeDeck(offset));
-    drawAdaptiveShell(ctx,enemy,adaptiveShellActive(enemy.bot?.devGear?.gear,enemy.adaptiveShell),time);
-    drawVowRain(ctx,enemy,time);
+    if(itemVfxEnabled('jaksho'))drawAdaptiveShell(ctx,enemy,adaptiveShellActive(enemy.bot?.devGear?.gear,enemy.adaptiveShell),time);
+    if(itemVfxEnabled('knightsVow'))drawVowRain(ctx,enemy,time);
     drawArcaneOri(ctx,enemy,oriEquipped(enemy.bot?.devGear?.gear),time,'front');
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape")ctx.restore();
     const allyMark = world.bridgeAssist?.enemy === enemy ? (world.bridgeAssist.allies?.irelia.brain?.markedUntil ?? 0) - time : 0;
@@ -498,11 +499,11 @@ export function renderGameWorld(
   if(world.shadowEncounter)drawShadowRescue(ctx,world.shadowEncounter,world.player,time);
   const playerDeckOffset = world.windBridge ? windBridgeBodyOffset(world.windBridge, world.player) : 0;
   if (playerDeckOffset) { ctx.save(); ctx.translate(0, playerDeckOffset); }
-  drawImmolateAura(ctx,world.player,time);
-  drawDeadMansPresence(ctx,world.player,Boolean(world.player.deadMansEquipped),time);
-  drawDeadMansBackSmoke(ctx,world.player,Boolean(world.player.deadMansEquipped),time);
-  drawThornReaction(ctx,world.player,time);
-  drawDespairPulse(ctx,world.player,Boolean(world.player.despairEquipped),time);
+  if(itemVfxEnabled(world.player.immolate?.item))drawImmolateAura(ctx,world.player,time);
+  if(itemVfxEnabled('deadMansPlate'))drawDeadMansPresence(ctx,world.player,Boolean(world.player.deadMansEquipped),time);
+  if(itemVfxEnabled('deadMansPlate'))drawDeadMansBackSmoke(ctx,world.player,Boolean(world.player.deadMansEquipped),time);
+  if(itemVfxEnabled(world.player.thornReaction?.item))drawThornReaction(ctx,world.player,time);
+  if(itemVfxEnabled('unendingDespair'))drawDespairPulse(ctx,world.player,Boolean(world.player.despairEquipped),time);
   if (world.player.hpPotionRegenTimer > 0) {
     drawHealingEffect(
       ctx,
@@ -536,8 +537,8 @@ export function renderGameWorld(
     drawYasuo(ctx, world.player, time);
   }
 
-  drawAdaptiveShell(ctx,world.player,Boolean(world.player.adaptiveShellActive),time);
-  drawVowRain(ctx,world.player,time);
+  if(itemVfxEnabled('jaksho'))drawAdaptiveShell(ctx,world.player,Boolean(world.player.adaptiveShellActive),time);
+  if(itemVfxEnabled('knightsVow'))drawVowRain(ctx,world.player,time);
   drawArcaneOri(ctx,world.player,!!world.player.arcaneOriEquipped,time,'front');
   drawArcaneHand(ctx,world.player,time);
   if(world.ixtalBrushHidden)ctx.restore();

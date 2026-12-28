@@ -22,7 +22,7 @@ test('Vow rain tracks real pending damage, survives unequip, then stops on final
 
 test('Vow rain uses one transparent six-cell WebP with fixed body bounds',()=>{
  assert.equal(readFileSync('public'+VOW_RAIN_SRC).subarray(8,12).toString(),'WEBP');assert.ok(statSync('public'+VOW_RAIN_SRC).size<80000);
- assert.ok(regionImageSources('ionia_village').has(VOW_RAIN_SRC));
+ assert.ok(!regionImageSources('ionia_village').has(VOW_RAIN_SRC));
  const old=globalThis.Image,draws:number[][]=[];
  releaseCachedImages([VOW_RAIN_SRC]);Object.assign(globalThis,{Image:class{complete=true;naturalWidth=432;naturalHeight=348;src=''}});
  const ctx={globalAlpha:1,save(){},restore(){},drawImage(_i:any,...args:number[]){draws.push(args)}} as unknown as CanvasRenderingContext2D;

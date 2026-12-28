@@ -24,7 +24,7 @@ test('Dead Mans dust follows actual grounded motion, charge strength, rate cap a
 
 test('Dead Mans dust atlas uses six shared frame cells and flips about the fixed heel anchor',()=>{
  const file=readFileSync('public'+DEAD_MANS_DUST_SRC);assert.equal(file.subarray(8,12).toString(),'WEBP');assert.ok(statSync('public'+DEAD_MANS_DUST_SRC).size<60000);
- assert.ok(regionImageSources('ionia_village').has(DEAD_MANS_DUST_SRC));
+ assert.ok(!regionImageSources('ionia_village').has(DEAD_MANS_DUST_SRC));
  const old=globalThis.Image,draws:number[][]=[],transforms:number[][]=[];
  releaseCachedImages([DEAD_MANS_DUST_SRC]);Object.assign(globalThis,{Image:class{complete=true;naturalWidth=720;naturalHeight=152;src=''}});
  const ctx={globalAlpha:1,save(){},restore(){},translate(){},scale(...args:number[]){transforms.push(args)},drawImage(_i:any,...args:number[]){draws.push(args)}} as unknown as CanvasRenderingContext2D;
@@ -59,7 +59,7 @@ test('Dead Mans back smoke shares six transparent cells, stays behind torso and 
  assert.equal(sampleDeadMansBackSmoke(body,true,.6)!.frame,0);
  body.facing=-1;const other=sampleDeadMansBackSmoke(body,true,0)!;assert.ok(other.x>body.x+body.w/2);assert.equal(other.facing,-1);
  const file=readFileSync('public'+DEAD_MANS_BACK_SMOKE_SRC);assert.equal(file.subarray(8,12).toString(),'WEBP');assert.ok(statSync('public'+DEAD_MANS_BACK_SMOKE_SRC).size<30000);
- assert.ok(regionImageSources('ionia_village').has(DEAD_MANS_BACK_SMOKE_SRC));
+ assert.ok(!regionImageSources('ionia_village').has(DEAD_MANS_BACK_SMOKE_SRC));
  const old=globalThis.Image,draws:number[][]=[],transforms:number[][]=[];
  releaseCachedImages([DEAD_MANS_BACK_SMOKE_SRC]);Object.assign(globalThis,{Image:class{complete=true;naturalWidth=528;naturalHeight=154;src=''}});
  const ctx={globalAlpha:1,save(){},restore(){},translate(){},scale(...args:number[]){transforms.push(args)},drawImage(_i:any,...args:number[]){draws.push(args)}} as unknown as CanvasRenderingContext2D;

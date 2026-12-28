@@ -1,3 +1,4 @@
+import {itemVfxEnabled} from './systems/itemVfx';
 import {tickArcaneItems} from './systems/arcaneItems';
 import {oriEquipped,handEquipped,clearOriTransient} from './systems/arcaneItemRules';
 import {activatePlayerHextech} from './systems/hextechActive';
@@ -1268,7 +1269,7 @@ export class YasuoGameEngine {
     } else if (!climbed && intentionalWalk && Math.sign(p.x-beforeWalkX)===Math.sign(intentionalVx)) {
       const walkDx=Math.sign(intentionalVx)*Math.min(Math.abs(p.x-beforeWalkX),Math.abs(intentionalVx*dt));
       if(chargeDeadMansPlate(p,this.state.save.ioniaGear,Math.abs(walkDx),this.state.time))this.state.hudVitalDirty=true;
-      spawnDeadMansDust(this.state,p,this.state.save.ioniaGear,walkDx,dt);
+      if(itemVfxEnabled('deadMansPlate'))spawnDeadMansDust(this.state,p,this.state.save.ioniaGear,walkDx,dt);
     }
     updateUltSequence(this.state, dt);
     updateBridgeEncounter(this.state, dt);

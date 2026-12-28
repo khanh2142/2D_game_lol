@@ -1,10 +1,5 @@
+import {enabledItemVfxAssets} from './itemVfxAssets';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../campaign/piltoverHextech';
-import {ADAPTIVE_SHELL_SRC} from './adaptiveShellVisual';
-import {VOW_RAIN_SRC} from './knightsVowVisual';
-import {DESPAIR_PULSE_SRC} from './despairVisual';
-import {THORN_REACTION_SRC} from './thornReactionVisual';
-import {DEAD_MANS_DUST_SRC,DEAD_MANS_BACK_SMOKE_SRC} from './deadMansDust';
-import {IMMOLATE_FIRE_SRC} from './immolateVisual';
 import {YASUO_FLOW_SHIELD_SRC} from './yasuoFlowShieldVisual';
 import {JUMP_DUST_SRC} from './jumpDust';
 import {isRestHub,REST_CAMP_IMAGE,restNpcAtlasSrc} from '../campaign/restHubs';
@@ -36,15 +31,9 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);
-  images.add(THORN_REACTION_SRC);
-  images.add(DESPAIR_PULSE_SRC);
-  images.add(VOW_RAIN_SRC);
-  images.add(ADAPTIVE_SHELL_SRC);
+  for(const src of enabledItemVfxAssets())images.add(src);
   if(showHextechWallet(region))images.add(HEXTECH_CORE_ICON);
-  images.add(DEAD_MANS_DUST_SRC);
-  images.add(DEAD_MANS_BACK_SMOKE_SRC);
   images.add(YASUO_FLOW_SHIELD_SRC);
-  images.add(IMMOLATE_FIRE_SRC);
   images.add(IRELIA_MARK_ICON);
   images.add(YASUO_E_MARK_ICON);
   images.add(TAUNT_ICON);

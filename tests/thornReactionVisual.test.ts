@@ -24,7 +24,7 @@ test('Thorn reaction plays six frames only after a proc; strongest equipped item
 test('Thorn reaction reuses one six-cell WebP with fixed centered sampling',()=>{
  assert.equal(readFileSync('public'+THORN_REACTION_SRC).subarray(8,12).toString(),'WEBP');
  assert.ok(statSync('public'+THORN_REACTION_SRC).size<80000);
- assert.ok(regionImageSources('ionia_village').has(THORN_REACTION_SRC));
+ assert.ok(!regionImageSources('ionia_village').has(THORN_REACTION_SRC));
  const old=globalThis.Image,draws:number[][]=[];
  releaseCachedImages([THORN_REACTION_SRC]);Object.assign(globalThis,{Image:class{complete=true;naturalWidth=576;naturalHeight=384;src=''}});
  const ctx={globalAlpha:1,save(){},restore(){},drawImage(_i:any,...args:number[]){draws.push(args)}} as unknown as CanvasRenderingContext2D;

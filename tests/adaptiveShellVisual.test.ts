@@ -24,7 +24,7 @@ test('Adaptive shell VFX forms on actual 4s activation, pulses, follows wearer a
 
 test('Adaptive shell draws one compact shared atlas frame and never draws if not active',()=>{
  assert.ok(statSync('public'+ADAPTIVE_SHELL_SRC).size<100000);
- assert.ok(regionImageSources('ionia_village').has(ADAPTIVE_SHELL_SRC));
+ assert.ok(!regionImageSources('ionia_village').has(ADAPTIVE_SHELL_SRC));
  const old=globalThis.Image,draws:number[][]=[];
  releaseCachedImages([ADAPTIVE_SHELL_SRC]);Object.assign(globalThis,{Image:class{complete=true;naturalWidth=576;naturalHeight=144;src=''}});
  const ctx={globalAlpha:1,save(){},restore(){},drawImage(_i:any,...args:number[]){draws.push(args)}} as unknown as CanvasRenderingContext2D;

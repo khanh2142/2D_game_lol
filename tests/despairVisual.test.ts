@@ -22,7 +22,7 @@ test('Despair pulse appears only on 4s combat tick, six frames, same radius, dis
 
 test('Despair visual shares one compact transparent atlas with fixed center and six cells',()=>{
  assert.equal(readFileSync('public'+DESPAIR_PULSE_SRC).subarray(8,12).toString(),'WEBP');assert.ok(statSync('public'+DESPAIR_PULSE_SRC).size<80000);
- assert.ok(regionImageSources('ionia_village').has(DESPAIR_PULSE_SRC));
+ assert.ok(!regionImageSources('ionia_village').has(DESPAIR_PULSE_SRC));
  const old=globalThis.Image,draws:number[][]=[];
  releaseCachedImages([DESPAIR_PULSE_SRC]);Object.assign(globalThis,{Image:class{complete=true;naturalWidth=648;naturalHeight=324;src=''}});
  const ctx={globalAlpha:1,save(){},restore(){},drawImage(_i:any,...args:number[]){draws.push(args)}} as unknown as CanvasRenderingContext2D;
