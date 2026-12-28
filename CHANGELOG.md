@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.41
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Dị Thể Hextech | Viktor ở Trạm An Toàn Zaun đổi **300 Lõi Hextech → 1 Dị Thể Hextech**, không mất vàng. Lưu số lượng riêng, hiện trong ba lô; Dev/Luyện tập không đổi được. |
+
 ## 28/12/2026 · v0.6.40
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

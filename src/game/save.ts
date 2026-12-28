@@ -34,6 +34,7 @@ export function createInitialSave(): PlayerSaveData {
     scytheGoldEarned:0,
     stardust:0,
     hextechCores:0,
+    hextechAnomalies:0,
     targonStarGateOpened:false,
     hpPotions: 0,
     shopPurchased:{},
@@ -110,6 +111,7 @@ export function loadSaveData(): PlayerSaveData | null {
       scytheGoldEarned:normalizePotionCount(parsed.scytheGoldEarned),
       stardust:cleanStardust(parsed.stardust),
       hextechCores:cleanHextechCores(parsed.hextechCores),
+      hextechAnomalies:cleanHextechCores(parsed.hextechAnomalies),
       targonStarGateOpened:parsed.targonStarGateOpened===true || (parsed.targonStarGateOpened===undefined && (parsed.currentRegion==='targon_summit'||(Array.isArray(parsed.visitedRegions)&&parsed.visitedRegions.includes('targon_summit')))),
       ...(parsed.worldRouteVersion===1&&parsed.legacyRouteAccess?{
         // Legacy active quest can be out of sequence. Never infer Ionia flags

@@ -1,4 +1,4 @@
-import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS} from '../campaign/piltoverHextech';
+import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS,exchangeHextechAnomaly,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL,cleanHextechCores} from '../campaign/piltoverHextech';
 import {grantStardust,hasTargonStarGate,openTargonStarGate,rollTargonStardust,targonStarGateReason,STARDUST_LIFE_SECONDS,TARGON_STARDUST_REQUIRED} from '../campaign/targonStardust';
 import {isWorldMapDestination} from './worldMapDestination';
 import {gearShopRegion,isGearSoldAt} from './regionalShopStock';
@@ -335,6 +335,15 @@ export function canOpenAreliaShop(ctx: GameEngineContext): boolean {
   const p=ctx.player;
   return REGIONS[ctx.save.currentRegion].npcs.some(npc=>npc.id==='merchant_arelia' &&
     Math.hypot(npc.x-p.x-p.w/2,npc.y-p.y-p.h)<=95);
+}
+
+export function tradeHextechAnomaly(ctx:GameEngineContext):{ok:boolean;message:string}{
+ if(ctx.dev.isDevMode||ctx.dev.practice||ctx.save.currentRegion!=='rest_zaun'||ctx.player.hp<=0||!canOpenAreliaShop(ctx))
+  return {ok:false,message:'Hãy gặp Viktor tại Trạm An Toàn Zaun trong Campaign.'};
+ if(cleanHextechCores(ctx.save.hextechCores)<HEXTECH_ANOMALY_COST)return {ok:false,message:`Cần đủ ${HEXTECH_ANOMALY_COST_LABEL} Lõi Hextech.`};
+ if(!exchangeHextechAnomaly(ctx.save))return {ok:false,message:'Không thể đổi thêm Dị Thể Hextech.'};
+ ctx.persistSave();ctx.emitHud();
+ return {ok:true,message:`Đã đổi ${HEXTECH_ANOMALY_COST_LABEL} Lõi Hextech lấy 1 Dị Thể Hextech.`};
 }
 
 export function finishAreliaIntro(ctx: GameEngineContext): boolean {

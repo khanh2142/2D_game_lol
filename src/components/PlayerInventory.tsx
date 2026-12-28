@@ -1,4 +1,4 @@
-import {HEXTECH_CORE_ICON,showHextechWallet} from '../game/campaign/piltoverHextech';
+import {HEXTECH_CORE_ICON,HEXTECH_ANOMALY_ICON,HEXTECH_ANOMALY_COST_LABEL,showHextechWallet} from '../game/campaign/piltoverHextech';
 import {STARDUST_ICON,TARGON_STARDUST_REQUIRED} from '../game/campaign/targonStardust';
 import {isTargonRegion} from '../game/campaign/targon';
 import { itemPotionTier, PotionTierFrame, hasPotionTierFrame } from './PotionTierFrame';
@@ -201,6 +201,7 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
         </div><span aria-label="Vàng" className="inline-flex shrink-0 items-center gap-1 font-mono-num text-sm font-semibold text-amber-300"><img src="/assets/icons/money_icon.svg" alt="" className="h-4 w-4" />{hud.gold.toLocaleString('vi-VN')}</span>
       </div>
       {!hud.isDevMode&&showHextechWallet(hud.regionId,hud.hextechCores)&&<div data-hextech-wallet className="mb-1.5 flex items-center gap-1.5 rounded border border-cyan-700/60 bg-cyan-950/30 px-2 py-1 text-[11px] text-cyan-200"><img src={HEXTECH_CORE_ICON} alt="" className="size-5"/><span className="font-semibold">Lõi Hextech: {hud.hextechCores??0}</span><span className="text-slate-400">Tài nguyên Piltover</span></div>}
+      {!hud.isDevMode&&((hud.hextechAnomalies??0)>0||hud.regionId==='rest_zaun')&&<div data-hextech-anomaly-wallet className="mb-1.5 flex items-center gap-1.5 rounded border border-violet-700/60 bg-violet-950/30 px-2 py-1 text-[11px] text-violet-200"><img src={HEXTECH_ANOMALY_ICON} alt="" className="size-5"/><span className="font-semibold">Dị Thể Hextech: {hud.hextechAnomalies??0}</span><span className="text-slate-400">Viktor · {HEXTECH_ANOMALY_COST_LABEL} Lõi / 1 Dị Thể</span></div>}
       {!hud.isDevMode&&(isTargonRegion(hud.regionId)||(hud.stardust??0)>0)&&<div data-stardust-wallet className="mb-1.5 flex items-center gap-1.5 rounded border border-violet-700/60 bg-violet-950/30 px-2 py-1 text-[11px] text-violet-200"><img src={STARDUST_ICON} alt="" className="size-5"/><span className="font-semibold">Bụi Sao: {hud.stardust??0}</span><span className="text-slate-400">{hud.targonStarGateOpened||hud.bossesDefeated?.includes('boss_targon_guardian')?'Đã mở đường thiên giới':`${TARGON_STARDUST_REQUIRED} để mở Đỉnh Targon`}</span></div>}
       <div ref={bagScrollRef} data-mobile-bag-scroll="" className="w-full max-h-[min(50vw,220px)] overflow-y-auto overscroll-contain md:max-h-none md:overflow-visible" key={bagPage}>
         <div data-bag-grid data-gear-drop-target="bag" onDragOver={event=>dragOver(event,'bag')} onDrop={event=>dropGear(event,'bag')} className={`grid w-full grid-cols-8 gap-1 ${dragged&&equipmentDropAction(hud,dragged,'bag')?'ring-2 ring-teal-400':''}`}>

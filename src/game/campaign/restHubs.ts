@@ -1,3 +1,4 @@
+import {HEXTECH_ANOMALY_COST_LABEL} from './piltoverHextech';
 import type {RegionDef,RegionId,RestHubId,Platform} from '../types';
 /** Each border camp sits before the next land, not inside a hostile map.
  * Reuses terrain art and shop roles; every land has its own champion NPC cast. */
@@ -49,7 +50,7 @@ export function createRestHub(h:typeof REST_HUBS[number],next:RegionDef):RegionD
   platforms:[{x:0,y,w:REST_HUB_WIDTH,h:280,style:h.style}],
   portals:[],spawns:[],npcs:[
     {id:'merchant_hayun',name:names[0],title:'Giày & cổ vật',x:280,y,dialog:'Ta phụ trách giày và cổ vật ở vùng này. Kho hàng địa phương có thể bổ sung sau.'},
-    {id:'merchant_arelia',name:names[1],title:'Bình hồi phục & phép thuật',x:520,y,dialog:'Nghỉ ngơi đi. Ta có bình hồi phục cho chuyến đi; trang bị phép sẽ theo kho hàng địa phương.'},
+    {id:'merchant_arelia',name:names[1],title:h.id==='rest_zaun'?'Bình hồi phục & Dị Thể Hextech':'Bình hồi phục & phép thuật',x:520,y,dialog:h.id==='rest_zaun'?`Hãy mang tới ta ${HEXTECH_ANOMALY_COST_LABEL} Lõi Hextech thu thập từ Piltover. Ta có thể chuyển hóa thành một Dị Thể Hextech.`:'Nghỉ ngơi đi. Ta có bình hồi phục cho chuyến đi; trang bị phép sẽ theo kho hàng địa phương.'},
     {id:'merchant_shen',name:names[2],title:'Trang bị phòng thủ',x:760,y,dialog:'Ta phụ trách trang bị phòng thủ của vùng này. Ngươi cũng có thể bán lại đồ cũ.'},
     {id:'merchant_irelia',name:names[3],title:'Trang bị tấn công',x:1000,y,dialog:'Ta phụ trách trang bị tấn công của vùng này. Ngươi cũng có thể bán lại đồ cũ.'},
     {id:'rest_guide',name:names[4],title:'Nhiệm vụ chính · '+h.guide,x:REST_HUB_GUIDE_X,y,dialog:'Đã tới trạm an toàn. Nhận nhiệm vụ trước khi lên đường.'}

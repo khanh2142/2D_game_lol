@@ -1,3 +1,4 @@
+import {HEXTECH_CORE_ICON,HEXTECH_ANOMALY_ICON,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL} from '../game/campaign/piltoverHextech';
 import {isWorldMapDestination} from '../game/systems/worldMapDestination';
 import {regionalShopGear} from '../game/systems/regionalShopStock';
 import {REST_HUBS,isRestHub} from '../game/campaign/restHubs';
@@ -98,12 +99,26 @@ interface GameModalsProps {
   onReturnTitle: () => void;
   onBagAction?: BagItemAction;
   onBuyTrial?: () => {ok:boolean;message:string};
+  onTradeHextechAnomaly?:()=>{ok:boolean;message:string};
   onSellShopItem?: ShopSellAction;
   onTrial?: (champion:TrialChampion) => {ok:boolean;message:string};
   onBuyPotion: (type: 'hp'|'mp') => { ok: boolean; message: string };
   onUpgradeManaPotion?: () => {ok:boolean;message:string};
   onUpgradeHpPotion: () => { ok: boolean; message: string };
   onTravelRegion: (regionId: RegionId) => boolean;
+}
+
+function HextechExchange({hud,trade}:{hud:HudSnapshot;trade?:()=>{ok:boolean;message:string}}){
+ const [receipt,setReceipt]=useState<{ok:boolean;message:string}>();
+ const cores=hud.hextechCores??0,count=hud.hextechAnomalies??0;
+ return <section data-viktor-exchange className="mb-2 space-y-1.5 rounded border border-violet-500/70 bg-violet-950/40 p-2 text-xs">
+  <div className="flex items-center gap-2"><img src={HEXTECH_ANOMALY_ICON} alt="" className="size-9 shrink-0"/>
+   <div className="flex-1"><h3 className="font-bold text-violet-200">Dị Thể Hextech</h3><p className="text-[10px] text-slate-300">Đang có: {count.toLocaleString('vi-VN')}</p></div>
+   <span className="flex shrink-0 items-center gap-1 text-cyan-200"><img src={HEXTECH_CORE_ICON} alt="" className="size-5"/>{cores.toLocaleString('vi-VN')} / {HEXTECH_ANOMALY_COST_LABEL}</span>
+  </div>
+  <button type="button" data-trade-hextech-anomaly disabled={!trade||cores<HEXTECH_ANOMALY_COST||count>=Number.MAX_SAFE_INTEGER} onClick={()=>setReceipt(trade?.())} className="w-full min-h-8 rounded border border-violet-500 bg-violet-900/40 px-2 py-1 font-bold text-violet-100 disabled:opacity-40">Đổi {HEXTECH_ANOMALY_COST_LABEL} Lõi lấy 1 Dị Thể</button>
+  {receipt&&<p role="status" className={receipt.ok?'text-emerald-300':'text-rose-300'}>{receipt.message}</p>}
+ </section>;
 }
 
 function VolumeSlider({ label, value, onChange }: { label: string; value: number; onChange?: (value: number) => void }) {
@@ -250,6 +265,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onBuyPotion,
   onBagAction,
   onBuyTrial,
+  onTradeHextechAnomaly,
   onSellShopItem,
   onTrial,
   onUpgradeHpPotion,
@@ -525,6 +541,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
     const localNpc=REGIONS[hud.regionId]?.npcs.find(n=>n.id===shopRole);
     const title=localNpc?localNpc.name+' · '+localNpc.title:activeModal==='NPC_SHEN'?'Shen · Vũ khí phòng thủ':activeModal==='NPC_IRELIA'?'Irelia · Vũ khí tấn công':activeModal==='NPC_HAYUN'?'Hayun · Người Buôn Cổ Vật':'Karma · Cửa hàng bình hồi phục';
     return <ModalShell title={title} onClose={onCloseModal} merchant>
+      {!hud.isDevMode&&hud.regionId==='rest_zaun'&&shopRole==='merchant_arelia'&&<HextechExchange hud={hud} trade={onTradeHextechAnomaly}/>}
       <ShopTradeTabs key={hud.regionId+':'+activeModal} hud={hud} onSell={onSellShopItem} offers={offers}/>
     </ModalShell>;
   }

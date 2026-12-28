@@ -124,6 +124,7 @@ import {
   tickManaPotion,
   useManaPotion,
   canOpenAreliaShop,
+  tradeHextechAnomaly,
   canOpenShenShop,
   canOpenHayunShop,
   buyTrialCard,
@@ -435,6 +436,8 @@ export class YasuoGameEngine {
   }
 
   public canOpenShenShop() { return !this.inputPaused && this.state.player.hp > 0 && canOpenShenShop(this.state); }
+
+  public tradeHextechAnomaly() { return tradeHextechAnomaly(this.state); }
 
   public buyIoniaGear(key: IoniaGear) { return buyIoniaGear(this.state, key); }
 

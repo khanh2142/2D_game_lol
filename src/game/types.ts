@@ -142,6 +142,7 @@ export interface PlayerSaveData {
   scytheGoldEarned?: number;
   stardust?: number;
   hextechCores?: number;
+  hextechAnomalies?: number;
   targonStarGateOpened?: boolean;
   hpPotions: number;
   manaPotions?: number;
@@ -472,6 +473,7 @@ export interface HudSnapshot {
   scytheGoldEarned?: number;
   stardust?: number;
   hextechCores?: number;
+  hextechAnomalies?: number;
   targonStarGateOpened?: boolean;
   hpPotions: number;
   manaPotions?: number;

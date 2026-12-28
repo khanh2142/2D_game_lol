@@ -501,6 +501,7 @@ export default function App() {
         onBuyPotion={(type)=>trade(engine=>engine.buyPotion(type))}
         onSellShopItem={(item,quantity)=>trade(engine=>engine.sellShopItem(item,quantity))}
         onBuyTrial={()=>trade(engine=>engine.buyTrialCard())}
+        onTradeHextechAnomaly={()=>trade(engine=>engine.tradeHextechAnomaly())}
         onTrial={(champion)=>{
           const result=engineRef.current?.startChampionTrial(champion)??{ok:false,message:'Chưa sẵn sàng.'};
           if (result.ok) setActiveModal(null);
