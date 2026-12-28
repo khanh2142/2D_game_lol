@@ -18,3 +18,16 @@ test('ITEMS.md includes all gear once in the correct tier and ascending code pri
   assert.ok(ids.every((id,j)=>j===0||IONIA_GEAR[ids[j-1]].cost<=IONIA_GEAR[id].cost));
  }
 });
+
+test('ITEMS.md presents a compact four-column type grid with item-specific hover details and valid anchors',()=>{
+ const doc=readFileSync('ITEMS.md','utf8'),grid=doc.split('<!-- ITEMS_GRID_START -->')[1].split('<!-- ITEMS_GRID_END -->')[0];
+ const links=[...grid.matchAll(/<a href="#(item-[^"]+)" title="([^"]+)">/g)];
+ const expected=[...IONIA_GEAR_IDS,'hp','mp','trial','hextechCore','arcaneOrb','stardust'].map(id=>'item-'+id.toLowerCase());
+ assert.deepEqual(links.map(m=>m[1]).sort(),expected.sort());
+ for(const [,anchor,detail] of links){assert.ok(detail.length>40);assert.equal(doc.split('<a name="'+anchor+'"></a>').length,2,anchor);}
+ for(const row of grid.matchAll(/<tr>(.*?)<\/tr>/g))assert.ok((row[1].match(/<td /g)||[]).length<=4);
+ const hex=grid.split('### Hextech')[1].split('### Arcane')[0],arcane=grid.split('### Arcane')[1].split('### Khởi đầu')[0];
+ assert.equal((hex.match(/<a href="#item-/g)||[]).length,5);
+ assert.equal((arcane.match(/<a href="#item-/g)||[]).length,2);
+ assert.match(arcane,/16s/);
+});

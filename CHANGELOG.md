@@ -15,6 +15,7 @@
 | Cơ chế | 🔴 **Nerf** | Giới hạn trang bị Arcane | Tối đa 1 món Arcane và 1 món Hextech độc lập; trang bị món cùng nhóm trả món cũ vào ba lô, save cũ giữ đủ vật phẩm. |
 | Hình ảnh & cơ chế | 🟢 **Buff** | Khối Cầu Ori | Hồi Bùng Nổ **25 → 16s**; lá chắn kích hoạt cả khi khiên khác chặn đòn, số khiên và vòng sáng rõ kể cả khi khiên bị tiêu hết ngay. Cầu xoay 2.5D sau/trước sprite, nửa sau bị thân che tự nhiên. |
 | Campaign & bản đồ | 🔵 **Cập nhật** | Trạm Zaun | Chỉ giữ Viktor và Ekko, bỏ ba NPC shop còn lại và hai lều bạt. Giữ nhiệm vụ, chế tạo Arcane, bình và bù nhìn. |
+| Tài liệu | 🔵 **Cập nhật** | ITEMS.md | Thêm lưới 4 cột theo loại, Hextech/Arcane riêng, hover xem chỉ số/nội tại và bấm nhảy tới chi tiết. Giữ bảng tier đầy đủ. |
 
 ## 28/12/2026 · v0.6.47
 
