@@ -56,7 +56,7 @@
 
 - T2 hiệu ứng dùng chung đúng 1 ô (Lưỡi hái, Phong ấn hắc ám, Mũ Doran). Sách Cũ, Sách Quỷ, Giáp Lụa, Áo Vải, Giáp Lưới và Áo Choàng Bạc là ngoại lệ: mỗi bản chiếm một ô thường, được đeo nhiều bản trong giới hạn 5 ô thường; số lượng trong ba lô cộng dồn. Mũ Doran stack chống chịu theo trận, không lưu save; đổi/gỡ/chết xóa stack, chỉ mất HP thực mới tích.
 
-- Giày nâng cấp tại Hayun tiêu thụ Giày thường + phí nâng (hoặc mua thẳng tổng giá); giữ nguyên một ô Giày. Buff tạm thời xóa khi gỡ, đổi hoặc chết.
+- Giày nâng cấp tại Kennen tiêu thụ Giày thường + phí nâng (hoặc mua thẳng tổng giá); giữ nguyên một ô Giày. Buff tạm thời xóa khi gỡ, đổi hoặc chết.
 
 - Tối đa 6 ô trang bị trên người (5 ô linh hoạt + 1 ô Giày riêng); vẫn giữ giới hạn nhóm. Ba lô hiển thị 2 trang × 64 ô, vật phẩm cùng loại xếp chồng.
 

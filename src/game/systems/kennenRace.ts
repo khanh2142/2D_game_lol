@@ -16,7 +16,7 @@ export function raceEligible(s:RaceSave):boolean{
 }
 export function raceDialogue(s:RaceSave,npc:NpcId):string|undefined{
  if(npc!=='merchant_hayun'||!raceEligible(s))return;
- return 'Có một thử thách cho đôi giày mới của ngươi. Kennen đang chờ ở Đường Đua Lôi Ảnh. Qua lối bên cạnh ta; đua miễn phí, đừng dùng kỹ năng chiến đấu nhé!';
+ return 'Có một thử thách cho đôi giày mới của ngươi! Ta sẽ chờ ngươi tại Đường Đua Lôi Ảnh. Qua lối bên cạnh ta; đua miễn phí, đừng dùng kỹ năng chiến đấu nhé!';
 }
 export function acceptKennenRace(ctx:GameEngineContext,npc:NpcId):void{
  if(ctx.dev.isDevMode||!raceDialogue(ctx.save,npc))return;

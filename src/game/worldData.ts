@@ -18,7 +18,6 @@ import { ChampionKind, EnemyKind, EnemySpawn, Platform, QuestDef, RegionDef, Reg
 
 export const CRITICAL_HIT_ICON_SRC = '/assets/aistudio/criticon.png';
 export const PORO_POTION_ICON_SRC = '/assets/icon/poro_health_potion.png';
-export const HAYUN_NPC_SRC = '/assets/npc/hayun.webp';
 export const PORO_POTION_BASE_HEAL_PERCENT = 8;
 export const PORO_POTION_MAX_HEAL_PERCENT = 20;
 
@@ -695,11 +694,11 @@ const BASE_REGIONS: Record<Exclude<RegionId,RestHubId>, RegionDef> = {
     npcs: [
       {
         id: 'merchant_hayun',
-        name: 'Hayun',
-        title: 'Người Buôn Cổ Vật',
+        name: 'Kennen',
+        title: 'Trái Tim Sấm Sét · Giày & thử thách',
         x: 420,
         y: 700,
-        dialog: 'Ta không bán đồ thường. Món đáng giá thì hiếm, mà món hiếm thì chẳng có giá rẻ đâu.',
+        dialog: 'Hé, kiếm một đôi giày tốt đi! Tốc độ giúp ngươi tránh nguy hiểm. Khi sẵn sàng, ta sẽ cùng ngươi thử sức trên Đường Đua Lôi Ảnh.',
       },
       {
         id: 'merchant_arelia',

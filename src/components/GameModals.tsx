@@ -549,7 +549,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
     const regionalOffers=regionalShopGear(hud.regionId,shopRole).map(gearOffer);
     const offers:ShopOffer[]=[...regionalOffers.filter(o=>o.currency),...(shopRole==='merchant_arelia'?[hpOffer,mpOffer]:[]),...regionalOffers.filter(o=>!o.currency)];
     const localNpc=REGIONS[hud.regionId]?.npcs.find(n=>n.id===shopRole);
-    const title=localNpc?localNpc.name+' · '+localNpc.title:activeModal==='NPC_SHEN'?'Shen · Vũ khí phòng thủ':activeModal==='NPC_IRELIA'?'Irelia · Vũ khí tấn công':activeModal==='NPC_HAYUN'?'Hayun · Người Buôn Cổ Vật':'Karma · Cửa hàng bình hồi phục';
+    const title=localNpc?localNpc.name+' · '+localNpc.title:activeModal==='NPC_SHEN'?'Shen · Vũ khí phòng thủ':activeModal==='NPC_IRELIA'?'Irelia · Vũ khí tấn công':activeModal==='NPC_HAYUN'?'Kennen · Giày & thử thách':'Karma · Cửa hàng bình hồi phục';
     return <ModalShell title={title} onClose={onCloseModal} merchant>
       <ShopTradeTabs key={hud.regionId+':'+activeModal} hud={hud} onSell={onSellShopItem} offers={offers}/>
       {!hud.isDevMode&&hud.regionId==='rest_zaun'&&shopRole==='merchant_arelia'&&<HextechExchange hud={hud} trade={onTradeHextechAnomaly}/>}

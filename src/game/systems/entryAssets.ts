@@ -20,7 +20,7 @@ import { getCampaignTerrainMaterial } from './campaignTerrainDepth';
 import { REFERENCE_RAVINE_ASSETS } from './referenceRavine';
 import type { RegionId } from '../types';
 import { yasuoSprites } from '../sprites';
-import { CHAMPION_PORTRAITS, HAYUN_NPC_SRC, REGIONS } from '../worldData';
+import { CHAMPION_PORTRAITS, REGIONS } from '../worldData';
 import { prepareImage } from './imageCache';
 import { REFERENCE_BRIDGE_ASSETS } from './referenceBridge';
 import type { EntryAsset } from './entryPreparation';
@@ -65,7 +65,6 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     images.add('/assets/dummy/dummy_chibi_transparent.webp');
     images.add('/assets/dummy/dummy_hit_spritesheet.webp');
   }
-  if(dev || region==='ionia_village')images.add(HAYUN_NPC_SRC);
   return [
     ...[...images].map((src): EntryAsset => signal => prepareImage(src, signal)),
     ...(['idle', 'run', 'basic_attack_1', 'q_skill'] as const)

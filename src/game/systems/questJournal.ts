@@ -120,7 +120,7 @@ export function buildQuestJournal(hud: JournalState): { pending: QuestJournalEnt
       regionHint:'Làng Cổ Ionia',giver:q.giver,rewardGold:STARTER_QUEST_GOLD,rewardExp:STARTER_QUEST_EXP,
       routeOrder:6+index,status:starterDone.has(q.id)?'done':'active',progress:starterDone.has(q.id)?undefined:'0/1'});
   }
-  if(hud.kennenRaceAccepted||hud.kennenRaceCompleted) entries.push({id:RACE_QUEST,title:"Nhiệm vụ phụ · Đường Đua Lôi Ảnh",giver:"Hayun",regionHint:"Làng Cổ Ionia",description:"Hoàn thành một lượt đua với Kennen; thắng nhận thưởng riêng một lần, có thể thử lại miễn phí.",rewardGold:FIRST_FINISH_GOLD,rewardExp:FIRST_FINISH_EXP,routeOrder:66,status:hud.kennenRaceCompleted?"done":"active",progress:hud.kennenRaceCompleted?undefined:"0/1"});
+  if(hud.kennenRaceAccepted||hud.kennenRaceCompleted) entries.push({id:RACE_QUEST,title:"Nhiệm vụ phụ · Đường Đua Lôi Ảnh",giver:"Kennen",regionHint:"Làng Cổ Ionia",description:"Hoàn thành một lượt đua với Kennen; thắng nhận thưởng riêng một lần, có thể thử lại miễn phí.",rewardGold:FIRST_FINISH_GOLD,rewardExp:FIRST_FINISH_EXP,routeOrder:66,status:hud.kennenRaceCompleted?"done":"active",progress:hud.kennenRaceCompleted?undefined:"0/1"});
   if(hud.shadowQuestAccepted||hud.shadowQuestCompleted){
     const n=cleanShadowClues(hud.shadowClues).length;
     entries.push({id:SHADOW_QUEST_ID,title:'Nhiệm vụ phụ · Dấu Vết Hội Bóng Tối',giver:'Shen',regionHint:n<10?'Ionia → đầu Noxus':'Phế Tích Hội Bóng Tối',

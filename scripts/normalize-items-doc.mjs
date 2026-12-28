@@ -24,7 +24,7 @@ const money=currencyIcon('gold');
 const fmt=n=>n.toLocaleString('vi-VN');
 const currency=(amount,key)=>fmt(amount)+'&nbsp;&#8288;'+currencyIcon(key);
 const gold=n=>currency(n,'gold');
-const merchantNames={merchant_arelia:'Karma',merchant_irelia:'Irelia',merchant_shen:'Shen',merchant_hayun:'Hayun'};
+const merchantNames={merchant_arelia:'Karma',merchant_irelia:'Irelia',merchant_shen:'Shen',merchant_hayun:'Kennen'};
 const merchantName=gear=>gear.shopRegion==='ionia_village'?merchantNames[gear.merchant]:REST_NPC_ROSTERS[gear.shopRegion][REST_NPC_SLOTS.indexOf(gear.merchant)]+' ('+gear.shopRegion.slice(5)+')';
 export function documentationTier(id){
  const gear=IONIA_GEAR[id];

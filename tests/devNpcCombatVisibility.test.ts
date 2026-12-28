@@ -28,13 +28,13 @@ test('all map NPCs disappear in a live Dev bot duel, including panel pauses, the
     engine.startDevMode();
     const s=engine.state,p=s.player;
     const map=REGIONS.ionia_village,npcs=map.npcs.slice(),names=npcs.map(n=>n.name);
-    const nearHayun=()=>Object.assign(p,{x:npcs[0].x-p.w/2,y:npcs[0].y-p.h,onGround:true});
-    const drawn=()=>{labels.length=0;engine.render();return names.filter(name=>labels.includes(name));};
-    nearHayun();
+    const nearKennen=()=>Object.assign(p,{x:npcs[0].x-p.w/2,y:npcs[0].y-p.h,onGround:true});
+    const drawn=()=>{labels.length=0;const x=s.cameraX;try{for(const camera of [0,Math.max(0,map.width-s.getViewportSize().viewW)]){s.cameraX=camera;engine.render();}}finally{s.cameraX=x;}return names.filter(name=>labels.includes(name));};
+    nearKennen();
     assert.deepEqual(drawn(),names);
     assert.equal(hideDevCombatNpcs(s),false);
     assert.equal(getNearbyInteraction(s).npcId,npcs[0].id);
-    engine.selectDevUnit('irelia_bot');nearHayun();
+    engine.selectDevUnit('irelia_bot');nearKennen();
     const bot=s.enemies.find((x:any)=>x.bot);
     assert.ok(bot);
     assert.equal(s.dev.enemyAiActive,true);

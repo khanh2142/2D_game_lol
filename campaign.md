@@ -2,6 +2,45 @@
 
 > **Tài liệu nội bộ kiểm tra kịch bản (có spoiler).** Đối chiếu ngày 26/12/2026 với bản v0.6.1. Các chương tương lai ở [roadmap](docs/campaign-expansion-roadmap.md).
 
+## Thiết kế cốt truyện đã chốt tạm thời — 28/12/2026
+
+> **Roadmap, chưa triển khai:** các tuyến dưới đây là ý tưởng Khánh đã thống nhất, chưa thay đổi luồng `QUESTS`, save Campaign, item hay boss đang chạy. Phần “Hiện trạng” bên dưới vẫn mô tả game hiện tại. Các chỉ số ghi “đề xuất” sẽ cân lại khi triển khai.
+
+### Ionia — Cầu Gió, quá khứ của hai anh em và Hoa Hồng Đen
+
+1. Atakhan bị đẩy lùi ở Cầu Gió (không phải lần đối đầu cuối). Người chơi khám phá những map đầu, làm nhiệm vụ tân thủ; Kennen thay người buôn cổ vật cũ tại Làng Ionia, phụ trách giày và Đường Đua Lôi Ảnh.
+2. Gặp Yone; đối thoại về quá khứ của Yasuo và Yone, sau đó giao đấu. Mỗi lần thua Yone, hắn tăng 1% sức mạnh. Đề xuất +1% HP tối đa và sát thương mỗi lần, giới hạn +10%, lưu theo Campaign; không tăng giáp/hồi chiêu.
+3. Hạ Yone rồi đi qua một vài cánh rừng, gặp Yunara để trao đổi về Atakhan và sự bất thường tại Ionia.
+4. Cuộc đối đầu cuối với Atakhan có Yasuo, Yunara và Xin Zhao. Ba người gần như không có khả năng thắng, mục tiêu kịch bản là sống sót chứ không phải farm sức mạnh để solo hạ boss.
+5. Atakhan bị trói bằng nhiều sợi xích của Hội Hoa Hồng Đen quấn quanh thân, tay và cổ; xích phát sáng xanh tím khi hắn nổi cơn thịnh nộ. Gợi bí ẩn và sự thao túng, không tiết lộ ngay kẻ đứng sau; nối manh mối sang Noxus.
+6. Xin Zhao hy sinh, hóa thành Zaahen, tạo cơ hội để người chơi và Yunara thoát; Zaahen sau đó bỏ đi, Yunara trở về Demacia. Chương Ionia tạm khép. Không thay cảnh Cầu Gió cũ cho tới khi triển khai trọn chuỗi.
+
+### Piltover – Zaun — Viktor, Tiến Hóa Huy Hoàng và Ekko
+
+- Viktor đổi 500 Lõi Hextech lấy 1 Arcane Orb. Lần đầu trao đổi Arcane Orb kích hoạt nhiệm vụ **Tiến Hóa Huy Hoàng**. Toàn bộ quái vùng Zaun trở nên mạnh hơn, có hào quang xanh tím/vết nứt Arcane để nhận biết. Đề xuất +60% HP, +40% sát thương, +25% giáp/kháng phép; 70% rơi 5–8 Lõi Hextech từ quái thường, giữ vàng/EXP như cũ.
+- Khi Tiến Hóa Huy Hoàng hoạt động, nói chuyện với Ekko mở chuỗi nhiệm vụ bí mật điều tra lời nguyền Arcane. Hoàn thành các nhiệm vụ chuẩn bị, nhận **Z-Drive** rồi mới đối đầu Viktor ở trạng thái Huy Hoàng.
+- Z-Drive giữ vĩnh viễn; kích hoạt hồi lại HP theo mốc 4 giây trước (chỉ HP, không đổi vị trí, MP, thời gian hồi chiêu hay tài nguyên). Đề xuất 25 Lõi Hextech/lần, hồi riêng 60 giây, không hoàn tài nguyên đã tiêu.
+- Trước trận cuối, Ekko cảnh báo rõ hậu quả vĩnh viễn để người chơi tự lựa chọn: nếu giết Viktor, toàn bộ đồ Hextech và Arcane đã sở hữu bị hỏng (icon nứt/vỡ), không thể trang bị. Arcane không phục hồi được nữa. Muốn dùng Hextech, gặp Jayce và farm Lõi để đổi/phục hồi; Hextech phục hồi chỉ còn 60% sức mạnh ban đầu (nerf 40% chỉ số và sức mạnh hiệu ứng, giữ hồi chiêu; chi phí phục hồi chưa chốt).
+- Viktor chết đồng nghĩa bonus tiến hóa của toàn bộ quái Zaun biến mất: mất luôn hào quang Arcane, chỉ số vượt trội và lợi ích farm Lõi tăng thêm. Tuyến này có cái giá thật, không phải nhận tất cả phần thưởng.
+- Zaun là thành phố ngầm: các hầm mỏ thiết kế theo trục dọc, đi từ trên xuống các tầng sâu thay vì đi ngang như vùng khác; khí độc gây mất máu định kỳ, càng xuống càng nặng. Đề xuất mỗi 5 giây mất 1% / 2% / 3% HP tối đa theo tầng, cảnh báo trước; trạm nghỉ không có khí độc. Chưa chốt bố cục từng map.
+
+### Piltover – Zaun — Caitlyn, Vi, Jinx và Warwick
+
+- Gặp Caitlyn trên một map Piltover, nghe về Vi và Jinx; lần theo tung tích để gặp Vi, rồi truy bắt Jinx.
+- Cuộc gặp giữa hai chị em bắt đầu bằng xung đột, sau đó là rượt đuổi. Có hai kết thúc: bắt Jinx hoặc chủ động thả / để Jinx thoát. Hội thoại và phần thưởng khác nhau; không được vô tình khóa chính tuyến.
+- **Bắt Jinx:** Pháo Xương Cá (chỉ tướng đánh xa, đánh thường lan quanh mục tiêu; đề xuất lan 40% sát thương) và Tên Lửa Đạn Đạo (chỉ đánh xa, tấn công liên hoàn khi liên tiếp đánh một mục tiêu; đề xuất mỗi đòn thứ ba thêm hai tên lửa). Đề xuất không đeo cả hai đồng thời.
+- **Thả / để Jinx thoát:** Găng Tay Hextech của Vi, đòn thường cường hóa trừ nhiều giáp địch; đề xuất giảm 40% giáp trong 4 giây, hồi 12 giây, dành cho cận chiến.
+- **Nhánh giao nhau bí mật:** làm tuyến Vi/Jinx khi Viktor còn sống và Tiến Hóa Huy Hoàng đang hoạt động sẽ mở cuộc đối đầu Warwick bị Arcane biến đổi. Đây là quái vật thực sự, truy đuổi mạnh khi người chơi thấp máu; đề xuất hồi máu mạnh, phá địa hình. Nếu Viktor đã chết, Warwick không xuất hiện; tuyến Vi/Jinx bình thường vẫn tiếp tục. Thứ tự làm nhiệm vụ tạo khác biệt.
+
+### Heimerdinger — cổng bí mật Hành Lang Bandle
+
+- Nếu người chơi **chưa từng sở hữu Arcane Orb hoặc trang bị Arcane**, Heimerdinger ở Piltover ngỏ ý mời đến phòng thí nghiệm. Người chơi quan tâm Yordle có thể tìm cánh cổng đến Bandle City tại đây.
+- Bandle City là khu giải trí phi chiến đấu, không đánh quái. Nhiệm vụ arcade: Teemo né nấm/chướng ngại, Tristana nhảy bệ tính giờ, Lulu tìm Pix/giải đố.
+- **Xưởng Bom Ziggs** kiểu Gunny: mini-game hoạt họa canh góc/lực, bia ở các độ cao, gió đổi chiều; đề xuất 5 lượt, điểm 1–3 sao, vé Bandle, có thể thách đấu Ziggs theo lượt. Thưởng vé để đổi skin/hiệu ứng/phụ kiện, không bắt farm.
+- Nếu đã mở cổng nhưng sau đó kích hoạt Arcane lần đầu, cổng Bandle tự đóng (Heimer muốn bảo vệ thành phố khỏi năng lượng mất kiểm soát). Chỉ khi hoàn thành tuyến Ekko, đánh bại Viktor và chấm dứt Tiến Hóa Huy Hoàng mới mở lại; giữ toàn bộ vé, kỷ lục và phần thưởng đã nhận. Trường hợp chưa từng được mời trước khi kích hoạt Arcane chưa chốt.
+
+---
+
 ## 1. Tổng quan
 
 | Thông số | Hiện trạng |
@@ -11,7 +50,7 @@
 | Tổng số bản đồ | **56 chính tuyến (45 map cũ + 11 trạm nghỉ) + 2 khu tùy chọn** |
 | Nhiệm vụ chính có ID trong `QUESTS` | **45** |
 | Mốc bắt buộc ngoài danh sách chính | Dọn cầu, đẩy lùi Atakhan, nhận bình Poro của Karma |
-| Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **2** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện; **1** nhiệm vụ ẩn Shen–Zed; **1** thử thách đua Kennen của Hayun |
+| Nhiệm vụ phụ hiện có | **1** nhiệm vụ nhận bình Poro (bắt buộc để vào rừng); **2** nhiệm vụ Starter ở Làng Ionia; **1** dấu vết Atakhan cho save cũ, có điều kiện; **1** nhiệm vụ ẩn Shen–Zed; **1** thử thách đua với Kennen |
 | Boss Campaign | Atakhan, Yone, Darius, Rồng Công Nghệ, Rồng Hóa Kỹ, Nautilus, Hecarim, Qiyana, Bel’Veth, Azir, Galio, Lissandra, Aurelion Sol (Atakhan là trận hỗ trợ bắt buộc, không phải boss rừng của tuyến hiện tại). |
 | Hồi sinh boss/tướng | Các boss/tướng đã bị hạ vĩnh viễn không spawn lại, không lặp thưởng. Atakhan cầu giữ cảnh rút lui; nếu thoát giữa cảnh vẫn nhận thưởng một lần khi tải lại, không đấu lại. Zed nhiệm vụ phụ giữ luật kết thúc kịch bản riêng; quái thường vẫn respawn. |
 | Độ khó boss | Atakhan/Yone HP ≥3× player, Darius/Azir ≥3,5×, Các boss từ Piltover trở về sau (trừ Azir) ≥4×; giữ sàn gốc nếu cao hơn. Snapshot lúc spawn. Giáp/KP +20–30%; AD/AP theo vai trò, tốc chạy +5–8%. Đoạn Zed kịch bản không đổi. |
@@ -231,7 +270,7 @@ Các mốc này điều khiển luồng Campaign, dù chưa có thẻ quest riê
 
 | NPC | Chức năng đã có | Có quest riêng không? |
 | :--- | :--- | :--- |
-| Hayun · Người Buôn Cổ Vật | Không bán Thẻ Biến Đổi Champion; chỉ nhận sau thắng Atakhan. Bán Giày thường 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> (Lv3); 5 giày nâng cấp Lv10: nâng 1.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> hoặc mua thẳng 1.400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. | Có nhiệm vụ Giày thường. |
+| Kennen · Trái Tim Sấm Sét | Không bán Thẻ Biến Đổi Champion; chỉ nhận sau thắng Atakhan. Bán Giày thường 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> (Lv3); 5 giày nâng cấp Lv10: nâng 1.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> hoặc mua thẳng 1.400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. | Có nhiệm vụ Giày thường. |
 | Karma · Làng | Tặng bình Poro (P01); bán bình HP **35&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, MP **40&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**; nâng % hồi độc lập; bình hồi trong 6 giây; Nhẫn Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+; bán Phong ấn hắc ám **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có P01 và cùng nhiệm vụ chọn 1 trong 3 món Doran. |
 | Shen · Làng | Bán Khiên Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+; bán Mũ Doran **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có cùng nhiệm vụ chọn 1 trong 3 món Doran; giao Q04 ở đền. |
 | Irelia · Làng | Bán Kiếm Doran **450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 3+, +10 Công và +2,5% hút máu toàn phần; bán Lưỡi hái **650&nbsp;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">**, cấp 10+. | Có cùng nhiệm vụ chọn 1 trong 3 món Doran; giao Q06 ở cổng biên. |
@@ -281,11 +320,11 @@ Các mục dưới đây là **nhận xét kiểm tra kịch bản / đề xuấ
 
 ## Nhiệm vụ tân thủ Starter tại Làng Cổ Ionia (v0.2.4)
 
-Hai nhiệm vụ phụ độc lập, chỉ xuất hiện khi **nói chuyện với NPC tương ứng**: giày tại Hayun và một nhiệm vụ Doran chung của Karma/Shen/Irelia. Hội thoại giới thiệu lựa chọn, giá và cấp yêu cầu, có nút mở cửa hàng. Nhận nhiệm vụ Doran từ bất kỳ ai trong ba NPC rồi mua một món phù hợp tại NPC bán món đó; nếu đã sở hữu từ trước (kể cả đồ trong ba lô hoặc giày đã nâng cấp), nói chuyện sẽ ghi nhận ngay. Không phải mua đủ ba món, không chặn cổng đi rừng, không tính trong Dev.
+Hai nhiệm vụ phụ độc lập, chỉ xuất hiện khi **nói chuyện với NPC tương ứng**: giày tại Kennen và một nhiệm vụ Doran chung của Karma/Shen/Irelia. Hội thoại giới thiệu lựa chọn, giá và cấp yêu cầu, có nút mở cửa hàng. Nhận nhiệm vụ Doran từ bất kỳ ai trong ba NPC rồi mua một món phù hợp tại NPC bán món đó; nếu đã sở hữu từ trước (kể cả đồ trong ba lô hoặc giày đã nâng cấp), nói chuyện sẽ ghi nhận ngay. Không phải mua đủ ba món, không chặn cổng đi rừng, không tính trong Dev.
 
 | ID | NPC / Tên nhiệm vụ | Mục tiêu | Giá mua / Cấp yêu cầu | Thưởng một lần |
 | :--- | :--- | :--- | :--- | :--- |
-| `q_starter_hayun` | Hayun · Bước chân tân thủ | Mua Giày thường | 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> · cấp 3+ | 100&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> + 100 EXP |
+| `q_starter_hayun` | Kennen · Bước chân tân thủ | Mua Giày thường | 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> · cấp 3+ | 100&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> + 100 EXP |
 | `q_starter_doran` | Karma / Shen / Irelia · Trang bị khởi hành | **Chọn 1 trong 3**: Kiếm Doran (Irelia), Nhẫn Doran (Karma), Khiên Doran (Shen) | 450&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> · cấp 3+ | 100&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> + 100 EXP |
 
 
@@ -305,12 +344,12 @@ Tổng thưởng tối đa cho save mới 200 vàng + 200 EXP. Save cũ đã ho�
 | Lưu / quay lại | Không thay đổi nhiệm vụ chính, không thêm vào danh sách cổng chính tuyến. Thoát game giữa trận thì lần sau về Noxus, giữ 10 phi tiêu và quyền vào lại, không tự hoàn thành. Hoàn tất một lần thì đóng cửa phế tích và ghi nhật ký hoàn thành. Dev Mode không thu thập hoặc kích hoạt. |
 
 
-## Nhiệm vụ phụ · Đường Đua Lôi Ảnh (Hayun–Kennen)
+## Nhiệm vụ phụ · Đường Đua Lôi Ảnh (Kennen)
 
 | Bước | Luật |
 | :--- | :--- |
-| Nhận | Cấp 10 trở lên, sở hữu ít nhất một đôi giày nâng cấp (không tính Giày thường), nói chuyện với Hayun. Cửa tùy chọn xuất hiện cạnh ông tại Làng Cổ Ionia. |
+| Nhận | Cấp 10 trở lên, sở hữu ít nhất một đôi giày nâng cấp (không tính Giày thường), nói chuyện với Kennen. Cửa tùy chọn xuất hiện cạnh ông tại Làng Cổ Ionia. |
 | Đường đua | Map riêng 3.300 px, với đường đất thấp chậm hơn (76% tốc chạy), các bậc đá lên mái đền, hai khoảng nhảy ở đường cao, rơi xuống đường thấp không mất HP. Terrain 2.5D dùng vật liệu mặt trên, gờ và mặt vách; nền tái sử dụng Đền Ba Chuông Gió. |
 | Thi đấu | F bắt đầu, đếm ngược 3s. Chỉ chạy trái/phải, nhảy/nhảy đôi, xuống bục; không đánh, dùng chiêu hay đổi trang bị. Kennen chạy đường dưới, nhảy và dùng E tăng tốc theo chu kỳ 3,2s (0,65s tăng 42%); không gây sát thương. Model chibi ninja tím là hình vẽ vector gốc, không phải model trích xuất LoL. |
 | Thưởng | Lần hoàn thành đầu tiên (dù thắng/thua): 150 vàng +100 EXP. Lần thắng đầu tiên thêm 100 vàng. Lưu kỷ lục ms; thử lại miễn phí, thưởng không lặp. Hết 90s thì cho thử lại nhưng chưa tính hoàn thành. |
-| Thoát | P hoặc nút Rời đường đua về cạnh Hayun; tải lại giữa lượt về làng, giữ nhiệm vụ/kỷ lục đã có, không tự nhận thưởng. Không liên quan chính tuyến, Dev Mode hoặc trận bot tập. |
+| Thoát | P hoặc nút Rời đường đua về cạnh Kennen; tải lại giữa lượt về làng, giữ nhiệm vụ/kỷ lục đã có, không tự nhận thưởng. Không liên quan chính tuyến, Dev Mode hoặc trận bot tập. |

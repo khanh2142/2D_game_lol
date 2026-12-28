@@ -1,3 +1,4 @@
+import {drawKennenModel} from './kennenModel';
 import {RACE_GATE,RACE_START,RACE_FINISH,RACE_GROUND,RACE_REGION,type KennenRace} from './kennenRace';
 function flag(ctx:CanvasRenderingContext2D,x:number,y:number,label:string,color:string){
  ctx.save();ctx.fillStyle='#403a32';ctx.fillRect(x-3,y-110,6,110);
@@ -24,18 +25,9 @@ export function drawKennenRacer(ctx:CanvasRenderingContext2D,race:KennenRace,tim
  const isBoost=race.phase==='racing'&&race.opponentTime===undefined&&race.elapsed%3.2<.65;
  const moving=race.phase==='racing'&&race.opponentTime===undefined;
  ctx.save();ctx.translate(cx,foot);if(isBoost){ctx.strokeStyle='#fde047';ctx.shadowColor='#facc15';ctx.shadowBlur=8;ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(-15-i*5,-32+i*4);ctx.lineTo(-28-i*8,-26+i*4);ctx.lineTo(-16-i*9,-20+i*4);ctx.stroke();}ctx.shadowBlur=0;}
- {
-  // Hand-authored vector fallback, clearly distinct purple masked ninja with alternating run pose.
-  const stride=moving?Math.sin(time*15)*9:0;
-  ctx.lineJoin='round';ctx.strokeStyle='#1c1034';ctx.lineWidth=2.3;
-  ctx.fillStyle='#38245e';ctx.beginPath();ctx.ellipse(0,-19,13,18,.12,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#70469b';ctx.beginPath();ctx.moveTo(-8,-24);ctx.lineTo(-23,-9+stride);ctx.lineTo(-30,-13+stride);ctx.lineTo(-15,-35);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#36204e';for(const n of [-1,1]){ctx.beginPath();ctx.ellipse(n*8+n*stride,-4,8,4,.18*n,0,Math.PI*2);ctx.fill();ctx.stroke();}
-  ctx.fillStyle='#8d65cb';ctx.beginPath();ctx.moveTo(-17,-33);ctx.quadraticCurveTo(-26,-49,-15,-61);ctx.lineTo(-24,-67);ctx.lineTo(-7,-64);ctx.quadraticCurveTo(8,-72,19,-54);ctx.quadraticCurveTo(29,-38,13,-29);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#221730';ctx.beginPath();ctx.ellipse(7,-48,13,7,.05,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fef08a';ctx.fillRect(6,-51,3,6);ctx.fillRect(15,-51,3,6);
-  ctx.fillStyle='#b592e4';ctx.beginPath();ctx.moveTo(-16,-36);ctx.lineTo(20,-36);ctx.lineTo(14,-28);ctx.lineTo(-16,-30);ctx.lineTo(-35,-23+stride/2);ctx.lineTo(-31,-33);ctx.closePath();ctx.fill();ctx.stroke();
- }
+ ctx.restore();
+ drawKennenModel(ctx,cx,foot,k.facing,time,moving);
+ ctx.save();ctx.translate(cx,foot);
  ctx.fillStyle='#e9d5ff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('Kennen',0,-76);
  ctx.restore();
 }

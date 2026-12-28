@@ -1,5 +1,4 @@
-import { HAYUN_NPC_SRC } from '../worldData';
-import { drawHayunIdle } from './hayunIdle';
+import {drawKennenModel} from './kennenModel';
 import { ATAKHAN_PHASE_LINES, BRIDGE_PHASE_SCENE_SECONDS } from './bridgeBossPhases';
 import { shenWeaponPose, type ShenWeaponPose } from './shenWeaponPose';
 import { drawShenRefuge, SHEN_W_DOME_SRC } from './shenRefugeVisual';
@@ -388,24 +387,14 @@ function speech(ctx: CanvasRenderingContext2D, x: number, y: number, speaker: st
 
 export function drawVillageShopkeeper(ctx: CanvasRenderingContext2D, npc: NpcDef, playerX: number, time = 0) {
   if (npc.id === 'merchant_hayun') {
-    const image = getCachedImage(HAYUN_NPC_SRC);
-    if (image) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,.27)';
-      ctx.beginPath();
-      ctx.ellipse(npc.x, npc.y, 24, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      const height = 97;
-      ctx.translate(npc.x, npc.y);
-      ctx.scale(playerX >= npc.x ? -1 : 1, 1);
-      drawHayunIdle(ctx, image, height, time);
-      ctx.restore();
-    }
+    ctx.save();
+    ctx.fillStyle='rgba(0,0,0,.27)';ctx.beginPath();ctx.ellipse(npc.x,npc.y,23,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    drawKennenModel(ctx,npc.x,npc.y,playerX>=npc.x?1:-1,time);
   } else {
     const ally = (npc.id === 'merchant_shen' || npc.id === 'temple_shen') ? 'shen' : (npc.id === 'merchant_irelia' || npc.id === 'border_irelia') ? 'irelia' : 'karma';
     drawIonianModel(ctx, ally, npc.x, npc.y, ally === 'irelia' ? IRELIA_BODY_SIZE : 94, playerX >= npc.x ? 1 : -1, false, 0, false, time, undefined, undefined, { owner: npc });
   }
-  ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 13px "Beaufort for LoL", Georgia, serif'; ctx.fillStyle = '#aeeadf'; ctx.fillText(npc.name, npc.x, npc.y - 102); ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 13px "Beaufort for LoL", Georgia, serif'; ctx.fillStyle = '#aeeadf'; ctx.fillText(npc.name, npc.x, npc.y - (npc.id==='merchant_hayun'?80:102)); ctx.restore();
   return true;
 }
 

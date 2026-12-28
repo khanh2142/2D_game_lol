@@ -16,7 +16,7 @@ interface StarterQuestDef {
   guide:string;
 }
 export const STARTER_QUESTS = [
-  { id: 'q_starter_hayun', npcs: ['merchant_hayun'], giver: 'Hayun', items: ['boots'], title: 'Bước chân tân thủ', guide: 'Giày thường giúp ngươi di chuyển nhanh hơn; chỉ dùng một ô Giày.' },
+  { id: 'q_starter_hayun', npcs: ['merchant_hayun'], giver: 'Kennen', items: ['boots'], title: 'Bước chân tân thủ', guide: 'Giày thường giúp ngươi di chuyển nhanh hơn; chỉ dùng một ô Giày.' },
   { id: DORAN_STARTER_QUEST_ID, npcs: ['merchant_arelia','merchant_shen','merchant_irelia'], giver: 'Karma / Shen / Irelia', items: DORAN_STARTER_ITEMS, title: 'Trang bị khởi hành', guide: 'Chọn một món Starter phù hợp với tướng của ngươi.' },
 ] as const satisfies readonly StarterQuestDef[];
 
