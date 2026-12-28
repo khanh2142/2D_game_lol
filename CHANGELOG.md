@@ -6,6 +6,16 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.48
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Ba lô điện thoại | **64 → 32 ô/trang** (8×4), nút ‹ và ›, có số trang hiện tại/tổng. Campaign 4 trang, Dev 8 trang; sức chứa và PC giữ nguyên. |
+| Cơ chế | 🟠 **Sửa lỗi** | Đai Tên Lửa Hextech | Lướt thấy rõ trong 0,18s, gây sát thương khi đi qua địch, tới điểm dừng mới nổ và bung 7 tên lửa hình quạt. Không tự bay viên đạn vào mục tiêu trước khi lướt. Kiếm Súng chỉ đánh địch phía trước; GLP và Đai bắn/lướt theo hướng mặt, có khóa target thì quay mặt về target trước; không khóa thì giữ hướng hiện tại. |
+| Cơ chế | 🔴 **Nerf** | Giới hạn trang bị Arcane | Tối đa 1 món Arcane và 1 món Hextech độc lập; trang bị món cùng nhóm trả món cũ vào ba lô, save cũ giữ đủ vật phẩm. |
+| Hình ảnh & cơ chế | 🟢 **Buff** | Khối Cầu Ori | Hồi Bùng Nổ **25 → 16s**; lá chắn kích hoạt cả khi khiên khác chặn đòn, số khiên và vòng sáng rõ kể cả khi khiên bị tiêu hết ngay. Cầu xoay 2.5D sau/trước sprite, nửa sau bị thân che tự nhiên. |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Trạm Zaun | Chỉ giữ Viktor và Ekko, bỏ ba NPC shop còn lại và hai lều bạt. Giữ nhiệm vụ, chế tạo Arcane, bình và bù nhìn. |
+
 ## 28/12/2026 · v0.6.47
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

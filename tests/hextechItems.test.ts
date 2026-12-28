@@ -26,7 +26,7 @@ function withGame(dev:boolean,fn:(eng:any,s:any)=>void){
 const position=(s:any,x:number,y:number)=>Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});
 function campaignTarget(eng:any,s:any,id:string,dist=100){
  s.save.level=95;s.save.ioniaGear={[id]:true};s.recalcPlayerStats(true);eng.loadRegion('piltover_harbor');s.dev.panelOpen=false;
- const e=s.enemies[0],p=s.player;s.enemies=[e];position(s,250,715);Object.assign(e,{x:p.x+p.w/2+dist-e.w/2,y:p.y+p.h/2-e.h/2,hp:5000,maxHp:5000,armor:0,magicResist:0});s.time=10;
+ const e=s.enemies[0],p=s.player;s.enemies=[e];position(s,250,715);p.facing=1;Object.assign(e,{x:p.x+p.w/2+dist-e.w/2,y:p.y+p.h/2-e.h/2,hp:5000,maxHp:5000,armor:0,magicResist:0});s.time=10;
  return {p,e};
 }
 test('Heimerdinger owns all five Hextech recipes, no duplicate or gold purchase, one slot and saved old items',()=>withGame(false,(eng,s)=>{
@@ -79,11 +79,13 @@ test('Revolver and Alternator proc once on their proper hit types, magic separat
  s.save.ioniaGear={hextechAlternator:true};before=e.hp;damageEnemy(s,e,100,false,false,'skill','skill','physical',undefined,false,{allowRandomCrit:false});assert.equal(before-e.hp,100);
  s.time=30;before=e.hp;damageEnemy(s,e,100,false,false,'skill','skill','physical',undefined,false,{allowRandomCrit:false});assert.equal(before-e.hp,165);assert.equal(hextechRemaining(p,30),20);
 }));
-test('Protobelt travels safely, resets basic attack, and all seven same-target follow-up rockets deal 10%',()=>withGame(false,(eng,s)=>{
+test('Protobelt visibly dashes before launching its seven rockets; path damage only once and repeat rockets deal 10%',()=>withGame(false,(eng,s)=>{
  const {p,e}=campaignTarget(eng,s,'hextechProtobelt',65);p.basicAttackCooldown=1;
  const start=p.x,raw=Math.round(150+.25*computeChampionStats(s.save.level,s.getChampion(),s.save.ioniaGear).magicPower),hp=e.hp;
- assert.equal(eng.activateHextechItem(),true);assert.equal(p.x-start,140);assert.equal(p.basicAttackCooldown,0);assert.equal(hextechRemaining(p,10),20);
- assert.equal(hp-e.hp,raw);tickHextechVolleys(s);assert.equal(s.projectiles.length,7);
+ assert.equal(eng.activateHextechItem(),true);assert.equal(p.x,start);assert.equal(p.basicAttackCooldown,1);assert.equal(hextechRemaining(p,10),20);assert.equal(s.projectiles.length,0);assert.equal(e.hp,hp);
+ s.time=10.09;tickHextechVolleys(s);assert.ok(p.x>start&&p.x<start+140);assert.equal(s.projectiles.length,0);assert.equal(hp-e.hp,raw);
+ s.time=10.18;tickHextechVolleys(s);assert.ok(Math.abs(p.x-start-140)<1e-6);assert.equal(p.basicAttackCooldown,0);assert.equal(hp-e.hp,raw);assert.equal(s.projectiles.length,7);
+ assert.equal(new Set(s.projectiles.map((shot:any)=>shot.vy)).size,7);assert.ok(s.projectiles.every((shot:any)=>shot.x>=p.x+p.w/2));
  const before=e.hp;for(const shot of s.projectiles)Object.assign(shot,{x:e.x+e.w/2,y:e.y+e.h/2,vx:0,vy:0});
  updateProjectiles(s,1/60);assert.equal(before-e.hp,7*Math.round((150+.25*computeChampionStats(s.save.level,s.getChampion(),s.save.ioniaGear).magicPower)*.1));
 }));
@@ -164,4 +166,36 @@ test('Dev 0s CD clears existing Hextech cooldown and allows repeat active/passiv
  }
  eng.setDevConfig({noCooldown:false});s.save.ioniaGear={hextechAlternator:true};
  damageEnemy(s,e,100,false,false,'Test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(hextechRemaining(p,s.time),20);
+}));
+
+test('Protobelt interrupted during dash never launches rockets; bot also moves before firing',()=>withGame(true,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'hextechProtobelt',100);
+ assert.equal(eng.activateHextechItem(),true);s.time+=.06;tickHextechVolleys(s);const pos=p.x;
+ s.duelStunTimer=1;s.time+=.06;tickHextechVolleys(s);assert.equal(p.x,pos);assert.equal(s.projectiles.length,0);assert.equal(p.hextechVolley,undefined);
+ s.duelStunTimer=0;eng.selectDevUnit('yone_bot');s.dev.panelOpen=false;s.dev.enemyAiActive=true;s.time=15;
+ const bot=s.enemies.find((e:any)=>e.bot);s.enemies=[bot];bot.bot.devGear.gear={hextechProtobelt:true};bot.bot.action=null;
+ Object.assign(p,{x:1000,y:700-p.h,hp:5000,maxHp:5000,invulnTimer:0});Object.assign(bot,{x:1250,y:700-bot.h,onGround:false});
+ const start=bot.x;tryBotHextech(s,bot);assert.equal(bot.x,start);assert.equal(s.projectiles.length,0);
+ s.time+=.09;tickHextechVolleys(s);assert.ok(bot.x<start);assert.equal(s.projectiles.length,0);
+ s.time+=.10;tickHextechVolleys(s);assert.equal(s.projectiles.length,7);assert.ok(s.projectiles.every((shot:any)=>shot.owner===bot&&shot.vx<0));
+}));
+
+
+test('manual Hextech follows player facing even with enemies behind; passives are unchanged',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'hextechGunblade',100);p.facing=-1;
+ assert.equal(eng.activateHextechItem(),false);p.facing=1;assert.equal(eng.activateHextechItem(),true);
+ p.hextechReadyAt=s.time;p.facing=-1;s.save.ioniaGear={hextechGlp:true};
+ assert.equal(eng.activateHextechItem(),true);s.time+=.5;tickHextechVolleys(s);
+ assert.equal(s.projectiles.length,5);assert.ok(s.projectiles.every((shot:any)=>shot.vx<0));assert.equal(p.facing,-1);
+ p.hextechReadyAt=s.time;s.projectiles=[];s.save.ioniaGear={hextechProtobelt:true};const from=p.x;
+ assert.equal(eng.activateHextechItem(),true);s.time+=.2;tickHextechVolleys(s);assert.ok(p.x<from);assert.equal(s.projectiles.length,7);assert.ok(s.projectiles.every((shot:any)=>shot.vx<0));
+}));
+
+test('a locked target turns the player before manual Hextech but the projectile fan stays horizontal',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'hextechGlp',100);
+ s.cameraX=0;s.cameraY=350;s.rangedBasicTargetUid=e.uid;p.facing=-1;
+ assert.equal(eng.activateHextechItem(),true);assert.equal(p.facing,1);
+ s.time+=.5;tickHextechVolleys(s);assert.equal(s.projectiles.length,5);assert.ok(s.projectiles.every((shot:any)=>shot.vx>0));assert.equal(s.projectiles[2].vy,0);
+ p.hextechReadyAt=s.time;s.projectiles=[];s.save.ioniaGear={hextechProtobelt:true};p.facing=-1;const from=p.x;
+ assert.equal(eng.activateHextechItem(),true);assert.equal(p.facing,1);s.time+=.2;tickHextechVolleys(s);assert.ok(p.x>from);assert.ok(s.projectiles.every((shot:any)=>shot.vx>0));
 }));

@@ -1,4 +1,4 @@
-import {oriRemaining,oriShieldRemaining,ORI_FLIGHT,ORI_RADIUS,HAND_FLIGHT,type ArcaneCarrier} from './arcaneItemRules';
+import {oriRemaining,oriShieldRemaining,oriOrbitPose,ORI_FLIGHT,ORI_RADIUS,HAND_FLIGHT,type ArcaneCarrier} from './arcaneItemRules';
 type VisualBody=ArcaneCarrier&{x:number;y:number;w:number;h:number;hp?:number};
 function orb(ctx:CanvasRenderingContext2D,x:number,y:number,r:number){
  ctx.save();ctx.translate(x,y);
@@ -10,10 +10,11 @@ function orb(ctx:CanvasRenderingContext2D,x:number,y:number,r:number){
  ctx.strokeStyle='#68dbf9';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(-r*.14,-r);ctx.lineTo(-r*.23,-r*.36);ctx.moveTo(r*.14,r);ctx.lineTo(r*.23,r*.36);ctx.stroke();
  ctx.fillStyle='#d5fcff';ctx.shadowColor='#43d9ff';ctx.shadowBlur=5;ctx.beginPath();ctx.arc(0,0,r*.24,0,Math.PI*2);ctx.fill();ctx.restore();
 }
-export function drawArcaneOri(ctx:CanvasRenderingContext2D,body:VisualBody,equipped:boolean,time:number){
+export function drawArcaneOri(ctx:CanvasRenderingContext2D,body:VisualBody,equipped:boolean,time:number,layer:'back'|'front'|'all'='all'){
  if(!equipped||(body.hp??1)<=0)return;
  const f=body.arcaneOri?.flight;
  if(f){
+  if(layer==='back')return;
   const elapsed=time-f.start;
   if(elapsed<ORI_FLIGHT){const t=Math.max(0,Math.min(1,elapsed/ORI_FLIGHT));const x=f.fromX+(f.toX-f.fromX)*t,y=f.fromY+(f.toY-f.fromY)*t;
    ctx.save();ctx.strokeStyle='rgba(98,223,255,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-(f.toX-f.fromX)*.15,y-(f.toY-f.fromY)*.15);ctx.lineTo(x,y);ctx.stroke();ctx.restore();orb(ctx,x,y,10);
@@ -25,9 +26,23 @@ export function drawArcaneOri(ctx:CanvasRenderingContext2D,body:VisualBody,equip
   return;
  }
  if(oriRemaining(body,time)>0)return;
- const x=body.x+body.w/2,y=body.y+body.h*.45,phase=time*2.2;
- if(oriShieldRemaining(body,time)>0){ctx.save();ctx.strokeStyle='rgba(112,224,255,.65)';ctx.lineWidth=1.5;ctx.shadowColor='#4fdfff';ctx.shadowBlur=7;ctx.beginPath();ctx.ellipse(x,y+body.h*.05,body.w*.67,body.h*.54,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
- orb(ctx,x+Math.cos(phase)*(body.w*.65+9),y+Math.sin(phase)*body.h*.16,Math.max(7,Math.min(11,body.w*.18)));
+ const pose=oriOrbitPose(body,time),x=body.x+body.w/2;
+ if(layer==='back'){if(!pose.front)orb(ctx,pose.x,pose.y,Math.max(10,Math.min(14,body.w*.23))*pose.scale);return;}
+ const shield=oriShieldRemaining(body,time),flash=Math.max(0,Math.min(1,((body.arcaneOri?.shieldFlashUntil??0)-time)/.38));
+ if(shield>0||flash>0){
+  const cx=x,cy=body.y+body.h*.48,rx=body.w*.8+4,ry=body.h*.59+3;
+  ctx.save();ctx.globalAlpha=shield>0?1:Math.max(.05,flash);
+  const aura=ctx.createRadialGradient(cx,cy,rx*.4,cx,cy,Math.max(rx,ry));
+  aura.addColorStop(0,'rgba(52,211,255,0)');aura.addColorStop(.7,'rgba(38,187,255,.07)');aura.addColorStop(1,'rgba(68,221,255,.23)');
+  ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#40ccf8';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle='#e6fbff';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle='#edc66e';ctx.lineWidth=2.5;
+  for(let i=0;i<4;i++){const a=time*1.6+i*Math.PI/2;ctx.beginPath();ctx.ellipse(cx,cy,rx+2,ry+2,0,a,a+.45);ctx.stroke();}
+  if(flash>0){ctx.globalAlpha=flash*.8;ctx.strokeStyle='#b7f7ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,rx+8*(1-flash),ry+8*(1-flash),0,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
+ }
+ if(layer==='all'||pose.front)orb(ctx,pose.x,pose.y,Math.max(10,Math.min(14,body.w*.23))*pose.scale);
 }
 export function drawArcaneHand(ctx:CanvasRenderingContext2D,body:VisualBody,time:number){
  const f=body.arcaneHandFlight;if(!f)return;

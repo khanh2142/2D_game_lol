@@ -537,7 +537,9 @@ export function damageEnemy(
     e.bot.shield -= champAbsorbed;
   }
   if(!bypassShield&&e.bot&&!e.dead&&e.hp>0){
-    const absorbed=absorbOriShield(e,e.bot.devGear?.gear,ctx.time,e.maxHp,result.finalDamage);
+    const oldShieldUntil=e.arcaneOri?.shieldUntil;
+    const absorbed=absorbOriShield(e,e.bot.devGear?.gear,ctx.time,e.maxHp,result.finalDamage,true,false,result.finalDamage+result.shieldAbsorbed);
+    if(e.arcaneOri?.shieldUntil!==oldShieldUntil&&e.arcaneOri?.shieldUntil!>ctx.time){ctx.hudVitalDirty=true;spawnFloatingText(ctx,e.x+e.w/2,e.y-34,`ORI +${Math.round(e.maxHp*.08)} KHIÊN`,'#67e8f9',.85,false,'status');}
     if(absorbed>0){result.finalDamage-=absorbed;result.shieldAbsorbed+=absorbed;result.note+=' · Cầu Ori -'+absorbed;ctx.hudVitalDirty=true;if(result.damageSplit)result.damageSplit=splitMixedBasicDamage(result.finalDamage,(result.damageSplit.physical)/(Math.max(1,result.finalDamage+absorbed)));}
   }
   const hpFloor = e.bridgeSkirmish && ctx.bridgeAssist?.enemy === e ? bridgePhaseHpFloor(ctx.bridgeAssist) : 0;
@@ -886,7 +888,9 @@ export function damagePlayer(
   }
 
   if(mode!=='execute'){
-    const absorbed=absorbOriShield(p,ctx.save.ioniaGear,ctx.time,p.maxHp,result.finalDamage,true,ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.dev.noCooldown);
+    const oldShieldUntil=p.arcaneOri?.shieldUntil;
+    const absorbed=absorbOriShield(p,ctx.save.ioniaGear,ctx.time,p.maxHp,result.finalDamage,true,ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.dev.noCooldown,result.finalDamage+result.shieldAbsorbed);
+    if(p.arcaneOri?.shieldUntil!==oldShieldUntil&&p.arcaneOri?.shieldUntil!>ctx.time){ctx.hudVitalDirty=true;spawnFloatingText(ctx,p.x+p.w/2,p.y-34,`ORI +${Math.round(p.maxHp*.08)} KHIÊN`,'#67e8f9',.85,false,'status');}
     if(absorbed>0){result.finalDamage-=absorbed;result.shieldAbsorbed+=absorbed;result.note+=' · Cầu Ori -'+absorbed;ctx.hudVitalDirty=true;if(result.damageSplit)result.damageSplit=splitMixedBasicDamage(result.finalDamage,result.damageSplit.physical/Math.max(1,result.finalDamage+absorbed));}
   }
   const vow=deferVowDamage(p,ctx.save.ioniaGear,result.finalDamage,{name:sourceName,champion:source?.bot?.champion??ionianAudio?.champion},mode!=='execute');

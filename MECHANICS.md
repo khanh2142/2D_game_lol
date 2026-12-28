@@ -81,7 +81,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Vàng thêm từ trang bị | Khi hạ quái/boss trong Campaign, cộng vàng đúng một lần vào số dư nếu đang đeo trang bị có hiệu ứng tương ứng. Vàng thưởng trang bị theo chênh cấp player với cấp gốc quái, không lấy cấp quái đã tự scale theo player; không làm tròn theo số đồng rơi; không thưởng từ bù nhìn, bot tập hoặc Dev Mode. |
 | Chỉ số tích lũy từ trang bị | Chỉ tích khi đang đeo và hạ quái/boss thật hoặc bot đối thủ trong Dev Mode; tính cả Campaign, tính một lần mỗi lượt hạ. Tháo giữ lượng tích nhưng không cộng chỉ số; đeo lại khôi phục. Tử vong giảm hoặc xóa stack theo luật riêng; bán/thả xóa lượng tích. Có giới hạn riêng từng vật phẩm. |
 | Vật phẩm tiêu hao | Dùng trừ số lượng; quà tặng miễn phí không bán lại. |
-| Ba lô | 2 trang, mỗi trang 64 ô vuông (8×8, khoảng cách đều; 128 ô hiển thị tổng), nút trang ở dưới; vật phẩm cùng loại xếp chồng. Cho xem, dùng, trang bị, tháo hoặc thả vật phẩm theo điều kiện phù hợp. |
+| Ba lô | PC 2 trang × 64 ô (8×8); mobile 4 trang × 32 ô (8×4), nút ‹/› và số trang hiện tại, tổng đều 128 ô; vật phẩm cùng loại xếp chồng. Cho xem, dùng, trang bị, tháo hoặc thả vật phẩm theo điều kiện phù hợp. |
 | Cửa hàng | Tab Mua/Bán dạng lưới; không tạm dừng game; rời phạm vi hoặc giao tranh tự đóng, hủy giao dịch chưa xác nhận. |
 
 Giá, loại, tier và hiệu ứng của từng món được quản lý riêng tại [ITEMS.md](ITEMS.md).
@@ -177,13 +177,13 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 ### Trang bị Hextech
 Dev Mode: bật 0s CD xóa ngay hồi chiêu Hextech và Arcane của người chơi, kể cả khi vừa dùng món. Các điều kiện trúng đòn, tầm, ngưỡng HP và thời gian thực hiện vẫn giữ nguyên; bot, Campaign và Luyện tập không được bỏ hồi chiêu. Tắt 0s CD thì lần kích hoạt kế tiếp áp dụng hồi chiêu gốc.
 Shop Hiện đầy đủ trang bị Hextech/Arcane ở đầu tab Mua, ghi đúng loại nguyên liệu, kể cả chưa đủ. Dev được nhận thử và trang bị miễn phí tại đúng NPC; ví Campaign không đổi. Luyện tập có nhóm Hextech và Arcane riêng.
-Tại Heimerdinger ở Bến Nghỉ Nhật Tiến, đổi bằng Lõi Hextech, không dùng vàng, không bán lại. Một ô Hextech dùng chung; khi thay món, món cũ vào ba lô. Hồi chiêu chung theo món đã kích hoạt, không reset khi tháo/đổi đồ. Sát thương theo cấp nội suy Lv1–30 và giới hạn ngoài khoảng. Bấm nút vật phẩm số 3 cạnh QWER (hoặc phím 3 trên PC) để kích hoạt Kiếm Súng, GLP và Đai Tên Lửa; icon status chỉ hiển thị trạng thái; Súng Lục/Máy Phát tự kích hoạt một lần trên đòn hợp lệ.
+Tại Heimerdinger ở Bến Nghỉ Nhật Tiến, đổi bằng Lõi Hextech, không dùng vàng, không bán lại. Một ô Hextech dùng chung; khi thay món, món cũ vào ba lô. Hồi chiêu chung theo món đã kích hoạt, không reset khi tháo/đổi đồ. Sát thương theo cấp nội suy Lv1–30 và giới hạn ngoài khoảng. Bấm nút vật phẩm số 3 cạnh QWER (hoặc phím 3 trên PC) để kích hoạt Kiếm Súng, GLP và Đai Tên Lửa; icon status chỉ hiển thị trạng thái; Súng Lục/Máy Phát tự kích hoạt một lần trên đòn hợp lệ. Kiếm Súng chỉ chọn địch phía trước; GLP và Đai Tên Lửa đi theo hướng mặt người chơi, nếu đang khóa mục tiêu hợp lệ thì quay mặt về mục tiêu trước khi bắn/lướt ngang; nếu không có mục tiêu khóa, giữ nguyên hướng mặt.
 | Trang bị | Giá / NPC | Hiệu ứng |
 | :--- | :--- | :--- |
 | Kiếm Súng Hextech | 300 Lõi / Heimerdinger | +45 AD, +90 AP, +15% hút máu toàn phần; Sốc Điện 175–253 +30% AD cộng thêm +30% AP phép, chậm 40% trong 2s, tầm 350px, hồi 10s. |
 | Súng Băng Hextech GLP-800 | 300 Lõi / Heimerdinger | +80 AP, +10 AH, +600 MP (chỉ hệ Mana). Sau 0,25s phóng 5 đạn hình quạt trong 0,2s, mỗi mục tiêu trúng một lần 100–200 +20% AP phép, chậm 65% giảm dần trong 2s; tầm 400px, hồi 20s. |
 | Súng Lục Hextech | 100 Lõi / Heimerdinger | +40 AP; đòn thường trúng thêm 50–125 phép, hồi 20s. |
-| Đai Tên Lửa Hextech | 300 Lõi / Heimerdinger | +60 AP, +10 AH, +300 HP; lướt an toàn tối đa 140px, gây 75–150 +25% AP phép dọc đường và bắn 7 tên lửa tầm 350px, lần trúng thêm cùng mục tiêu chỉ 10% sát thương; reset đòn thường, hồi 20s. |
+| Đai Tên Lửa Hextech | 300 Lõi / Heimerdinger | +60 AP, +10 AH, +300 HP; lướt an toàn tối đa 140px trong 0,18s, gây 75–150 +25% AP phép dọc đường; tới điểm dừng mới bung 7 tên lửa hình quạt tầm 350px, lần trúng thêm cùng mục tiêu chỉ 10% sát thương; reset đòn thường, hồi 20s. |
 | Máy Phát Hextech | 100 Lõi / Heimerdinger | +45 AP; đòn thường hoặc kỹ năng trúng gây thêm 65 phép, hồi 20s. |
 Tất cả áp dụng quái, boss, tướng; Dev/Luyện tập chọn trang bị được, bot sử dụng hiệu ứng thực khi được trang bị. Sát thương cộng thêm không chí mạng, Đạn Băng/Tên Lửa bị Tường Gió chặn.
 
@@ -208,7 +208,7 @@ Hiệu ứng viền cường hóa bình HP/MP **đang tạm tắt từ v0.4.6**,
 ### Kho trang bị Dev
 Khi vào Dev, ba lô có sẵn tất cả trang bị; không tự trang bị. Vật phẩm độc nhất có 1 bản, vật phẩm cộng dồn có 6 bản. Reset/đấu lại cấp bù số lượng thiếu, giữ nguyên món đang đeo và giới hạn ô; bình HP/MP theo quy tắc Dev hiện tại. Không cấp thẻ biến đổi Campaign và không ghi vào save Campaign.
 
-Ba lô Dev tối đa 4 trang × 64 ô (256 ô); Campaign giữ 2 trang × 64 ô.
+Ba lô Dev 4 trang × 64 ô trên PC hoặc 8 trang × 32 ô trên mobile (256 ô); Campaign 128 ô.
 
 ### Luyện tập PvE
 
@@ -252,10 +252,11 @@ Khi đòn thường trúng và kích hoạt, bộ đếm lập tức về 0; kh�
 
 
 ### Trang bị Arcane tại Viktor
+Mỗi nhân vật chỉ đeo tối đa một Arcane, độc lập với một Hextech; đổi món cùng nhóm trả món cũ vào ba lô. Save cũ đeo cả hai Arcane được tự chuyển món dư vào ba lô, không mất vật phẩm.
 
 | Món | Giá | Hiệu ứng |
 | --- | --- | --- |
 | Bàn Tay Hỏa Tiễn | 1 Arcane Orb · Lv20 | Magnet tự thu vàng, tài nguyên quái rơi và vật phẩm đủ điều kiện trên map hiện tại; +20% vàng rơi nền, x1,25 xác suất Lõi Hextech/Bụi Sao (không tăng thưởng nhiệm vụ, Lưỡi Hái hoặc vật phẩm độc nhất); kéo quái thường dưới 10% HP, tầm 350px và cùng tầng gần, kết liễu khi kéo tới, hồi 5s. Không kết liễu boss/tướng/dummy. |
-| Khối Cầu Ori | 1 Arcane Orb · Lv20 | Cầu bay quanh chủ; nhận sát thương tạo khiên 8% HP tối đa, 2s, hồi 8s. Sát thương HP nhận trong 6s đạt 30% max HP thì cầu lao tới địch gần nhất trong 450px, xoáy tầm 150px, gây 150 + 40% AP phép và choáng 1,25s; hồi 25s, không có cầu/khiên trong lúc hồi. Player và bot dùng chung. |
+| Khối Cầu Ori | 1 Arcane Orb · Lv20 | Cầu bay theo quỹ đạo 2.5D, nửa vòng ở lớp sau thân, nửa vòng ở trước; nhận đòn sát thương hợp lệ tạo khiên 8% HP tối đa, 2s, hồi 8s, kể cả khi lớp khiên khác đã hấp thụ đòn. Hiện số khiên và vòng sáng ngay khi kích hoạt; nếu mất hết trong một đòn, vòng sáng vẫn hiện thoáng qua. Sát thương HP nhận trong 6s đạt 30% max HP thì cầu lao tới địch gần nhất trong 450px, xoáy tầm 150px, gây 150 + 40% AP phép và choáng 1,25s; hồi 16s, không có cầu/khiên trong lúc hồi. Player và bot dùng chung. |
 
 Mỗi món là một trang bị duy nhất, chiếm một ô thường, không bán lấy vàng. Chế tạo chỉ tại Viktor ở Trạm An Toàn Zaun, không trừ vàng và không cấp miễn phí vào Campaign từ Dev/Luyện tập. Targon vẫn không rơi vàng nền.

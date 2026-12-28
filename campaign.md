@@ -36,7 +36,7 @@
 | Trại Lửa Avarosan | 201 | 213 |
 | Làng Chân Núi Targon | 225 | 237 |
 
-Mỗi trạm có một sprite atlas WebP gồm 5 NPC, tải theo map; lều và terrain dùng lại. Ví dụ Piltover: Camille, Heimerdinger, Vi, Jayce, Caitlyn; Ixtal: Zyra, Neeko, Milio, Rengar, Nidalee. Trại Icathia sử dụng các champion có liên hệ với Icathia/Hư Không.
+Mỗi trạm có một sprite atlas WebP dùng lại, tải theo map. Riêng Zaun chỉ còn Viktor (chế tạo Arcane và bình) và Ekko (nhận nhiệm vụ), bỏ các lều shop; giữ bù nhìn và cổng. Ví dụ Piltover: Camille, Heimerdinger, Vi, Jayce, Caitlyn; Ixtal: Zyra, Neeko, Milio, Rengar, Nidalee. Trại Icathia sử dụng các champion có liên hệ với Icathia/Hư Không.
 
 Bảng dưới giữ số thứ tự **45 map cũ** để dễ đối chiếu nhiệm vụ; trạm nghỉ nằm giữa các chương và không cấp thêm EXP/vàng.
 

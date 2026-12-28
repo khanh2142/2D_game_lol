@@ -1,3 +1,4 @@
+import {isRocketDashing} from '../systems/hextechItemRules';
 import {spawnJumpDust} from '../systems/jumpDust';
 import {tickBaseHealthRegen} from '../systems/healthRegen';
 import {healingScale} from '../systems/grievousWounds';
@@ -112,6 +113,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
   if (bot.champion === 'yone' && previousShieldTimer > 0 && bot.shieldTimer <= 0) soundFX.playYoneGameSfx('wShieldEnd');
   if (bot.spirit) bot.spirit.remaining = Math.max(0, bot.spirit.remaining - dt);
 
+  if(isRocketDashing(e)){e.vx=0;return true;}
   const smartZed=bot.champion==='zed'&&!bot.zedPolicy?.legacy;
   if(smartZed)tickZedBot(ctx,e,bot,dt);
   if (followingPlatformRoute) return false;

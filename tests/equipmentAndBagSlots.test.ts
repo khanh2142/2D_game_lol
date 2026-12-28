@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {BAG_PAGE_SIZE,BAG_PAGE_COUNT,DEV_BAG_PAGE_COUNT,bagPageSlots,PlayerInventory,quickEquipmentAction,equipmentDropAction,outsideBagDropAction,touchDragMoved,mobileVisibleBagSlots} from '../src/components/PlayerInventory';
-import {IONIA_EQUIPMENT_CAPACITY,IONIA_GEAR_IDS,equipmentDisplaySlots,normalizeIoniaGearLoadout,equippedGearCount,equipIoniaGear} from '../src/game/systems/ioniaGear';
+import {BAG_PAGE_SIZE,BAG_PAGE_COUNT,DEV_BAG_PAGE_COUNT,bagPageSlots,PlayerInventory,quickEquipmentAction,equipmentDropAction,outsideBagDropAction,touchDragMoved,bagPagination,MOBILE_BAG_PAGE_SIZE} from '../src/components/PlayerInventory';
+import {IONIA_EQUIPMENT_CAPACITY,IONIA_GEAR_IDS,equipmentDisplaySlots,normalizeIoniaGearLoadout,equippedGearCount,equipIoniaGear,equippedGearIds,isIoniaGearEquipped,ownedGearCount} from '../src/game/systems/ioniaGear';
 import type {HudSnapshot,PlayerSaveData} from '../src/game/types';
 
 test('six equipment slots include boots and respect starter/T2 exclusivity without losing stored gear',()=>{
@@ -85,17 +85,21 @@ test('Inventory help is compact and does not expose a discard button',()=>{
  assert.match(html,/data-bag-help=""/);assert.match(html,/aria-label="Hướng dẫn sử dụng ba lô"/);assert.doesNotMatch(html,/>Vứt ra đất<\/button>/);
 });
 
-test('mobile inventory starts on bag tab, has compact detail area and retains 64 slots and separate info tabs',()=>{
+test('mobile inventory has 32 visible slots and arrow pagination for touch portrait and landscape',()=>{
  const hud={gold:0,level:30,champion:'yasuo',hpPotions:1,isDevMode:true,ioniaGearStored:{oldBook:6}} as HudSnapshot;
+ const previous=globalThis.window;
+ try{for(const width of [390,844]){Object.assign(globalThis,{window:{innerWidth:width,matchMedia:()=>({matches:true})}});
  const html=renderToStaticMarkup(createElement(PlayerInventory,{hud,left:null}));
  assert.match(html,/data-mobile-bag-tab="bag" aria-pressed="true"/);
  assert.match(html,/data-mobile-bag-tab="stats" aria-pressed="false"/);
  assert.match(html,/data-mobile-bag-tab="skills" aria-pressed="false"/);
  assert.match(html,/data-mobile-item-detail="" class="hidden md:hidden"/);
- assert.equal((html.match(/data-bag-slot=[^>]+hidden md:block/g)||[]).length,40);
- assert.equal((html.match(/data-bag-slot=/g)||[]).length,64);
+ assert.equal((html.match(/data-bag-slot=/g)||[]).length,32);
+ assert.match(html,/data-bag-prev="" disabled=""/);assert.match(html,/data-bag-next=""/);assert.match(html,/>1\/8<\/span>/);assert.doesNotMatch(html,/data-bag-page=/);
  assert.doesNotMatch(html,/data-touch-discard/);
  assert.match(html,/touch-none/);
+ const campaign=renderToStaticMarkup(createElement(PlayerInventory,{hud:{...hud,isDevMode:false},left:null}));assert.match(campaign,/>1\/4<\/span>/);assert.match(campaign,/2\/128/);
+ }}finally{Object.assign(globalThis,{window:previous});}
 });
 test('touch drag requires a deliberate movement rather than a tap',()=>{
  assert.equal(touchDragMoved(100,100,102,104),false);
@@ -103,10 +107,28 @@ test('touch drag requires a deliberate movement rather than a tap',()=>{
  assert.equal(touchDragMoved(100,100,85,100),true);
 });
 
-test('mobile collapses empty rows but never hides any occupied item or reduces capacity',()=>{
- assert.equal(mobileVisibleBagSlots(0),24);
- assert.equal(mobileVisibleBagSlots(2),24);
- assert.equal(mobileVisibleBagSlots(24),32);
- assert.equal(mobileVisibleBagSlots(33),40);
- assert.equal(mobileVisibleBagSlots(64),64);
+test('mobile pages reach every slot; rotation preserves the current item range and total capacity',()=>{
+ for(const dev of [false,true]){
+  const capacity=dev?256:128,items=Array.from({length:capacity},(_,i)=>i+1);
+  const layout=bagPagination(dev,true,0);assert.equal(layout.pageSize,MOBILE_BAG_PAGE_SIZE);assert.equal(layout.pageCount,capacity/32);
+  const all=Array.from({length:layout.pageCount},(_,i)=>bagPageSlots(items,i,layout.pageCount,layout.pageSize)).flat();
+  assert.deepEqual(all,items);assert.equal(bagPagination(dev,false,96).activePage,1);assert.equal(bagPagination(dev,true,96).activePage,3);
+  assert.equal(bagPagination(dev,true,999).activePage,layout.pageCount-1);
+ }
+});
+
+import {changePracticeGear,legalPracticeGear} from '../src/game/systems/practiceMode';
+test('one Arcane and one Hextech are independent unique groups, including old saves and practice',()=>{
+ const saved={ioniaGear:{arcaneHand:true,arcaneOri:true,hextechGunblade:true,hextechGlp:true},ioniaGearStored:{}} as PlayerSaveData;
+ normalizeIoniaGearLoadout(saved);
+ assert.deepEqual(equippedGearIds(saved.ioniaGear),['arcaneHand','hextechGunblade']);
+ for(const id of ['arcaneHand','arcaneOri','hextechGunblade','hextechGlp'] as const)assert.equal(ownedGearCount(saved,id),1);
+ assert.equal(saved.ioniaGearStored?.arcaneOri,true);assert.equal(saved.ioniaGearStored?.hextechGlp,true);
+ assert.equal(equipIoniaGear(saved,'arcaneOri'),'arcaneHand');assert.equal(equipIoniaGear(saved,'hextechGlp'),'hextechGunblade');
+ assert.deepEqual(equippedGearIds(saved.ioniaGear),['arcaneOri','hextechGlp']);
+ assert.equal(isIoniaGearEquipped(saved.ioniaGear,'arcaneHand'),false);
+ let gear=legalPracticeGear({arcaneHand:true,arcaneOri:true,hextechRevolver:true,hextechAlternator:true},30);
+ assert.deepEqual(equippedGearIds(gear),['arcaneHand','hextechRevolver']);
+ gear=changePracticeGear(gear,'arcaneOri',30);gear=changePracticeGear(gear,'hextechAlternator',30);
+ assert.deepEqual(equippedGearIds(gear),['arcaneOri','hextechAlternator']);
 });

@@ -1,7 +1,7 @@
 import {tickArcaneItems} from './systems/arcaneItems';
 import {oriEquipped,handEquipped,clearOriTransient} from './systems/arcaneItemRules';
 import {activatePlayerHextech} from './systems/hextechActive';
-import {hextechSlowScale} from './systems/hextechItemRules';
+import {hextechSlowScale,isRocketDashing} from './systems/hextechItemRules';
 import {isIoniaGearEquipped} from './systems/ioniaGear';
 import {spawnDeadMansDust} from './systems/deadMansDust';
 import {spawnJumpDust} from './systems/jumpDust';
@@ -931,6 +931,7 @@ export class YasuoGameEngine {
 
   public triggerSkillFromUi(skill: CombatSkill | 'HP' | 'MP' | 'INTERACT', holdIreliaW = false): void {
     if(this.state.dev.bossScenarioId&&(skill==='INTERACT'||this.state.dev.panelOpen))return;
+    if(isRocketDashing(this.state.player)&&skill!=='HP'&&skill!=='MP')return;
     if(inRace(this.state)){if(skill==='INTERACT'&&this.state.gameState==='PLAYING')tryInteract(this.state);return;}
     if (skill !== 'HP' && skill !== 'MP' && skill !== 'INTERACT') { this.cancelMeleeOrder(); this.state.dev.animationOverride='auto'; }
     if (this.state.gameState !== 'PLAYING' || this.state.dev.practiceEnding || this.state.player.hp<=0 || this.state.fallsClimb || shadowSceneLocked(this.state) || bridgeCinematicLocked(this.state.bridgeAssist)) return;
@@ -974,7 +975,7 @@ export class YasuoGameEngine {
   // Start the target order immediately instead of relying on a held keyboard key.
   private startMobileBasicAttack(): void {
     const s=this.state;
-    if(this.inputPaused||s.gameState!=='PLAYING'||s.player.hp<=0||s.fallsClimb||
+    if(this.inputPaused||s.gameState!=='PLAYING'||s.player.hp<=0||s.fallsClimb||isRocketDashing(s.player)||
       (s.dev.isDevMode&&s.dev.panelOpen)||bridgeCinematicLocked(s.bridgeAssist))return;
     if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','MobileDrop'].some(key=>this.heldKeys.has(key)))return;
     const {viewW,viewH}=s.getViewportSize();
@@ -1408,6 +1409,7 @@ export class YasuoGameEngine {
 
   private handleInputs(dt: number): void {
     const p = this.state.player;
+    if(isRocketDashing(p)){this.cancelMeleeOrder();p.vx=0;return;}
     if (this.state.getChampion() === 'irelia' && this.state.allyChampion.ireliaWHold !== undefined) return;
     if (bridgeCinematicLocked(this.state.bridgeAssist) || p.ultTimer > 0 || this.state.yone.action?.kind === 'eBack' || this.state.duelKnockup > 0 || this.state.duelStunnedUntilLanding || (this.state.duelStunTimer ?? 0) > 0) {
       return;

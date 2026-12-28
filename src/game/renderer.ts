@@ -433,10 +433,11 @@ export function renderGameWorld(
     if (enemy.bot?.champion === 'yasuo') drawYasuoFlowShield(ctx,enemy,enemy.bot.shield,enemy.bot.shieldTimer??0,time,'bot:'+enemy.uid,region.id);
     if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape"){ctx.save();ctx.globalAlpha=Math.max(0,1-world.shadowEncounter.elapsed/.8);}
+    drawArcaneOri(ctx,enemy,oriEquipped(enemy.bot?.devGear?.gear),time,'back');
     drawEnemy(ctx, enemy, time, isYoneExecuteReady(enemy, world.yone?.spirit), relativeDeck(offset));
     drawAdaptiveShell(ctx,enemy,adaptiveShellActive(enemy.bot?.devGear?.gear,enemy.adaptiveShell),time);
     drawVowRain(ctx,enemy,time);
-    drawArcaneOri(ctx,enemy,oriEquipped(enemy.bot?.devGear?.gear),time);
+    drawArcaneOri(ctx,enemy,oriEquipped(enemy.bot?.devGear?.gear),time,'front');
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape")ctx.restore();
     const allyMark = world.bridgeAssist?.enemy === enemy ? (world.bridgeAssist.allies?.irelia.brain?.markedUntil ?? 0) - time : 0;
     if (allyMark > 0 && (enemy.ireliaMarkTimer ?? 0) <= 0) drawIreliaMark(ctx, { ...enemy, ireliaMarkTimer: allyMark });
@@ -514,6 +515,7 @@ export function renderGameWorld(
   }
 
   if(world.ixtalBrushHidden){ctx.save();ctx.globalAlpha*=.42;}
+  drawArcaneOri(ctx,world.player,!!world.player.arcaneOriEquipped,time,'back');
   if (world.player.devAnimationOverride && world.player.devAnimationOverride !== 'auto' && world.player.hp > 0 && drawDevAnimation(ctx, world.champion ?? 'yasuo', world.player.devAnimationOverride,time,world.player)) {
     // Preview replaces the player render in the existing game canvas.
   } else if (world.champion === 'zed' && world.zed) {
@@ -536,7 +538,7 @@ export function renderGameWorld(
 
   drawAdaptiveShell(ctx,world.player,Boolean(world.player.adaptiveShellActive),time);
   drawVowRain(ctx,world.player,time);
-  drawArcaneOri(ctx,world.player,!!world.player.arcaneOriEquipped,time);
+  drawArcaneOri(ctx,world.player,!!world.player.arcaneOriEquipped,time,'front');
   drawArcaneHand(ctx,world.player,time);
   if(world.ixtalBrushHidden)ctx.restore();
   if(region.id.startsWith('ixtal_'))drawIxtalBrushes(ctx,region.id,time,true);

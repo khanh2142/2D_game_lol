@@ -60,7 +60,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     for (const asset of REFERENCE_BRIDGE_ASSETS) images.add(asset);
   }
   for(const platform of REGIONS[region].platforms){const material=getCampaignTerrainMaterial(region,platform.style);if(material)images.add(material);}
-  if(isRestHub(region)){images.add(REST_CAMP_IMAGE);images.add(restNpcAtlasSrc(region));}
+  if(isRestHub(region)){if(region!=='rest_zaun')images.add(REST_CAMP_IMAGE);images.add(restNpcAtlasSrc(region));}
   if (dev || REGIONS[region].spawns.some(s=>s.kind==='dummy')) {
     images.add('/assets/dummy/dummy_chibi_transparent.webp');
     images.add('/assets/dummy/dummy_hit_spritesheet.webp');

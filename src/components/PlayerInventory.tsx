@@ -7,6 +7,7 @@ import {listShopSales} from '../game/systems/shopResale';
 import { TRIAL_ITEM_ICON, TRIAL_CHAMPIONS, type TrialChampion } from '../game/systems/championTrial';
 import { useEffect,useRef,useState,type DragEvent,type PointerEvent as ReactPointerEvent } from 'react';
 import {createPortal} from 'react-dom';
+import {useShowTouchControls} from './MobileControls';
 import type { HudSnapshot } from '../game/types';
 import { BAG_ITEM_LABELS,MANA_POTION_ICON_SRC,isGear,itemRarity,itemBorderClass,type BagAction,type BagItemId } from '../game/systems/bagItems';
 import { IONIA_GEAR, isStackableGear,gearCount,canEquipIoniaGear, IONIA_GEAR_IDS, IONIA_EQUIPMENT_CAPACITY, equipmentDisplaySlots, equippedGearCount, IONIA_GEAR_SLOT_LABELS, equippedGearInSlot, isIoniaGearEquipped, getIoniaGearIcon,type IoniaGear,type IoniaGearSlot } from '../game/systems/ioniaGear';
@@ -16,13 +17,17 @@ export type BagItemAction = (item:BagItemId,action:BagAction)=>{ok:boolean;messa
 const icons:Record<BagItemId,string>={hp:PORO_POTION_ICON_SRC,mp:MANA_POTION_ICON_SRC,trial:TRIAL_ITEM_ICON,...Object.fromEntries(IONIA_GEAR_IDS.map(id=>[id,getIoniaGearIcon(id)])) as Record<import('../game/systems/ioniaGear').IoniaGear,string>};
 const itemIds:BagItemId[]=['hp','mp','trial',...IONIA_GEAR_IDS];
 export const BAG_PAGE_SIZE=64;
+export const MOBILE_BAG_PAGE_SIZE=32;
 export const BAG_PAGE_COUNT=2;
 export const DEV_BAG_PAGE_COUNT=4;
-export function bagPageSlots<T>(items:readonly T[],page:number,pageCount=BAG_PAGE_COUNT):(T|undefined)[]{
+export function bagPageSlots<T>(items:readonly T[],page:number,pageCount=BAG_PAGE_COUNT,pageSize=BAG_PAGE_SIZE):(T|undefined)[]{
   const normalized=Math.max(0,Math.min(pageCount-1,Math.floor(page)||0));
-  return Array.from({length:BAG_PAGE_SIZE},(_,i)=>items[normalized*BAG_PAGE_SIZE+i]);
+  return Array.from({length:pageSize},(_,i)=>items[normalized*pageSize+i]);
 }
-export function mobileVisibleBagSlots(occupied:number){return Math.min(BAG_PAGE_SIZE,Math.max(24,Math.ceil((Math.max(0,occupied)+1)/8)*8));}
+export function bagPagination(dev:boolean,mobile:boolean,offset:number){
+ const capacity=BAG_PAGE_SIZE*(dev?DEV_BAG_PAGE_COUNT:BAG_PAGE_COUNT),pageSize=mobile?MOBILE_BAG_PAGE_SIZE:BAG_PAGE_SIZE,pageCount=capacity/pageSize;
+ return {capacity,pageSize,pageCount,activePage:Math.max(0,Math.min(pageCount-1,Math.floor(offset/pageSize)))};
+}
 const SLOT_SIZE = 'block w-full aspect-square shrink-0';
 const EQUIP_SLOT_SIZE='size-[min(9.5vw,38px)] md:size-9 shrink-0';
 const button = 'min-h-9 rounded border border-slate-600 px-3 py-1 text-xs font-semibold text-slate-100 cursor-pointer hover:border-teal-400 focus-visible:ring-2 focus-visible:ring-teal-300 disabled:opacity-40 disabled:cursor-not-allowed';
@@ -91,7 +96,8 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
   const touchRef=useRef<TouchDragState|undefined>(undefined);
   const [touchGhost,setTouchGhost]=useState<{id:BagItemId;x:number;y:number}>();
   const [helpOpen,setHelpOpen]=useState(false);
-  const [bagPage,setBagPage]=useState(0);
+  const [bagOffset,setBagOffset]=useState(0);
+  const mobile=useShowTouchControls();
   const [feedback,setFeedback]=useState('');
   useEffect(()=>{if(!feedback)return;const timer=setTimeout(()=>setFeedback(''),2200);return ()=>clearTimeout(timer);},[feedback]);
   const [trialPicker,setTrialPicker]=useState(false);
@@ -101,12 +107,9 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
   const equipped=(id:BagItemId)=>isGear(id)&&isIoniaGearEquipped(hud.ioniaGear,id);
   const present=(id:BagItemId)=>id==='hp'?hud.hpPotions:id==='mp'?(hud.manaPotions??0):id==='trial'?(hud.trialCards??0):gearCount(hud.ioniaGearStored,id);
   const items=itemIds.filter(id=>present(id)>0);
-  const pageCount=hud.isDevMode?DEV_BAG_PAGE_COUNT:BAG_PAGE_COUNT;
-  const activePage=Math.min(bagPage,pageCount-1);
-  const pageItems=bagPageSlots(items,activePage,pageCount);
-  const mobileSlotCount=mobileVisibleBagSlots(pageItems.filter(Boolean).length);
-  const bagScrollRef=useRef<HTMLDivElement>(null);
-  const changeBagPage=(page:number)=>{setBagPage(page);setSelection(undefined);setTrialPicker(false);setFeedback('');};
+  const {capacity,pageSize,pageCount,activePage}=bagPagination(Boolean(hud.isDevMode),mobile,bagOffset);
+  const pageItems=bagPageSlots(items,activePage,pageCount,pageSize);
+  const changeBagPage=(page:number)=>{setBagOffset(Math.max(0,Math.min(pageCount-1,page))*pageSize);setSelection(undefined);setTrialPicker(false);setFeedback('');};
   const selected=selection&&(selection.source==='equip'?equipped(selection.id):present(selection.id)>0)?selection.id:undefined;
   const choose=(id:BagItemId,source:GearDrag['source']='bag')=>{setTrialPicker(false);setFeedback('');setSelection({id,source});setMobileView('bag');};
   const perform=(id:BagItemId,action:BagAction)=>{
@@ -185,7 +188,7 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
     </div>
     <section aria-label="Ba lô" className={`w-full min-w-0 md:max-w-[382px] justify-self-center rounded border border-amber-800/70 bg-[#141b2c] p-1.5 md:p-2 ${mobileView!=='bag'?'hidden md:block':'block'}`}>
       <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-bold md:mb-2 md:text-sm">
-        <div className="flex min-w-0 items-center gap-1.5"><h3 className="text-amber-200">Ba lô <span className="text-[10px] font-normal text-slate-400">{items.length}/{BAG_PAGE_SIZE*pageCount}</span></h3>
+        <div className="flex min-w-0 items-center gap-1.5"><h3 className="text-amber-200">Ba lô <span className="text-[10px] font-normal text-slate-400">{items.length}/{capacity}</span></h3>
           <div className="group relative">
             <button type="button" aria-label="Hướng dẫn sử dụng ba lô" aria-describedby="bag-help-tip" aria-expanded={helpOpen} onClick={()=>setHelpOpen(v=>!v)} onBlur={()=>setHelpOpen(false)} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();setHelpOpen(false);e.currentTarget.blur();}}} className="flex size-6 md:size-5 shrink-0 items-center justify-center rounded-full border border-slate-500 text-[11px] font-bold text-slate-300 hover:border-teal-300 hover:text-teal-200">?</button>
             <div id="bag-help-tip" role="tooltip" data-bag-help="" className={`pointer-events-none absolute left-0 top-full z-30 mt-1 w-56 max-w-[70vw] rounded border border-teal-600 bg-[#090f1c] p-2 text-left text-[11px] font-normal leading-snug text-slate-200 shadow-xl ${helpOpen?'block':'hidden group-hover:block group-focus-within:block'}`}>
@@ -203,25 +206,29 @@ export function PlayerInventory({hud,onAction,onTrial,left,onInfoTabChange}:{
       {!hud.isDevMode&&showHextechWallet(hud.regionId,hud.hextechCores)&&<div data-hextech-wallet className="mb-1.5 flex items-center gap-1.5 rounded border border-cyan-700/60 bg-cyan-950/30 px-2 py-1 text-[11px] text-cyan-200"><img src={HEXTECH_CORE_ICON} alt="" className="size-5"/><span className="font-semibold">Lõi Hextech: {hud.hextechCores??0}</span><span className="text-slate-400">Tài nguyên Piltover</span></div>}
       {!hud.isDevMode&&((hud.hextechAnomalies??0)>0||hud.regionId==='rest_zaun')&&<div data-hextech-anomaly-wallet className="mb-1.5 flex items-center gap-1.5 rounded border border-violet-700/60 bg-violet-950/30 px-2 py-1 text-[11px] text-violet-200"><img src={HEXTECH_ANOMALY_ICON} alt="" className="size-5"/><span className="font-semibold">Arcane Orb: {hud.hextechAnomalies??0}</span><span className="text-slate-400">Viktor · {HEXTECH_ANOMALY_COST_LABEL} Lõi / 1 Arcane Orb</span></div>}
       {!hud.isDevMode&&(isTargonRegion(hud.regionId)||(hud.stardust??0)>0)&&<div data-stardust-wallet className="mb-1.5 flex items-center gap-1.5 rounded border border-violet-700/60 bg-violet-950/30 px-2 py-1 text-[11px] text-violet-200"><img src={STARDUST_ICON} alt="" className="size-5"/><span className="font-semibold">Bụi Sao: {hud.stardust??0}</span><span className="text-slate-400">{hud.targonStarGateOpened||hud.bossesDefeated?.includes('boss_targon_guardian')?'Đã mở đường thiên giới':`${TARGON_STARDUST_REQUIRED} để mở Đỉnh Targon`}</span></div>}
-      <div ref={bagScrollRef} data-mobile-bag-scroll="" className="w-full max-h-[min(50vw,220px)] overflow-y-auto overscroll-contain md:max-h-none md:overflow-visible" key={bagPage}>
+      <div data-mobile-bag-scroll="" className="w-full" key={activePage*pageSize}>
         <div data-bag-grid data-gear-drop-target="bag" onDragOver={event=>dragOver(event,'bag')} onDrop={event=>dropGear(event,'bag')} className={`grid w-full grid-cols-8 gap-1 ${dragged&&equipmentDropAction(hud,dragged,'bag')?'ring-2 ring-teal-400':''}`}>
-          {pageItems.map((id,i)=><div data-bag-slot={activePage*BAG_PAGE_SIZE+i+1} key={id??i} className={`min-w-0 aspect-square [&>span]:flex [&>span]:w-full ${i>=mobileSlotCount?'hidden md:block':''}`}>
+          {pageItems.map((id,i)=><div data-bag-slot={activePage*pageSize+i+1} key={id??i} className="min-w-0 aspect-square [&>span]:flex [&>span]:w-full">
             {id ? <ItemSlot id={id} potionTier={itemPotionTier(id,hud)} description={description(id)} price={sellPrice(id)} count={present(id)} selected={selected===id&&selection?.source==='bag'} onSelect={()=>choose(id)} onTouchDrag={touchDrag} onQuickAction={isGear(id)?()=>perform(id,'equip'):undefined} onDragStart={(event,gear)=>beginDrag(event,gear,'bag')} onDragEnd={endDrag} />
               : <div aria-hidden="true" className={`${SLOT_SIZE} rounded border border-amber-800/35 bg-slate-950/60`}/>}
           </div>)}
         </div>
       </div>
-      {mobileSlotCount>32&&<div className="mt-1 flex justify-end gap-1 md:hidden"><button type="button" aria-label="Cuộn đồ lên" className="min-h-8 min-w-10 rounded border border-slate-700 text-slate-200" onClick={()=>bagScrollRef.current?.scrollBy({top:-150,behavior:'smooth'})}>▲</button><button type="button" aria-label="Cuộn đồ xuống" className="min-h-8 min-w-10 rounded border border-slate-700 text-slate-200" onClick={()=>bagScrollRef.current?.scrollBy({top:150,behavior:'smooth'})}>▼</button></div>}
+
       <div data-mobile-item-detail="" className={`${selected?'mt-1.5 flex h-[68px] items-stretch gap-2 rounded border border-slate-700 bg-[#0d1524] p-1.5':'hidden'} md:hidden`}>
         {selected?<><div className="min-w-0 flex-1 overflow-y-auto overscroll-contain text-[10px] leading-snug text-slate-300"><p className="font-semibold text-[11px] text-amber-200">{BAG_ITEM_LABELS[selected]} {selection?.source==='equip'&&<span className="text-teal-300">· Đang mang</span>}</p><ItemDescription description={description(selected)}/>{itemLevelLabel(selected)&&<p className="text-slate-400">{itemLevelLabel(selected)}</p>}<p className="text-amber-300">{sellPrice(selected)}</p></div><button type="button" data-mobile-item-action="" className="self-center min-h-10 shrink-0 rounded border border-teal-500 bg-teal-950/60 px-2 text-[11px] font-semibold text-teal-200 disabled:opacity-40" disabled={(selected==='mp'&&hud.resource?.kind!=='mana')||(selected==='trial'&&(hud.isDevMode||hud.regionId!=='ionia_village'))} title={selected==='trial'&&hud.regionId!=='ionia_village'?'Chỉ sử dụng tại Làng Ionia':undefined} onClick={()=>isGear(selected)?perform(selected,selection?.source==='equip'?'unequip':'equip'):selected==='trial'?setTrialPicker(true):perform(selected,'use')}>{isGear(selected)?selection?.source==='equip'?'Gỡ':'Trang bị':'Sử dụng'}</button></>:null}
       </div>
       <div className="relative mt-1.5 flex h-9 items-center justify-between gap-1 text-xs md:mt-2 md:h-8" role="group" aria-label="Trang ba lô">
-        {selected&&!isGear(selected)?<button type="button" className="hidden md:block h-8 shrink-0 rounded border border-teal-600 px-2 text-[11px] font-semibold text-teal-200" disabled={(selected==='mp'&&hud.resource?.kind!=='mana')||(selected==='trial'&&(hud.isDevMode||hud.regionId!=='ionia_village'))} title={selected==='trial'&&hud.regionId!=='ionia_village'?'Chỉ sử dụng tại Làng Ionia':undefined} onClick={()=>selected==='trial'?setTrialPicker(true):perform(selected,'use')}>Sử dụng</button>:<span className="text-slate-400">64 ô / trang</span>}
+        {selected&&!isGear(selected)?<button type="button" className="hidden md:block h-8 shrink-0 rounded border border-teal-600 px-2 text-[11px] font-semibold text-teal-200" disabled={(selected==='mp'&&hud.resource?.kind!=='mana')||(selected==='trial'&&(hud.isDevMode||hud.regionId!=='ionia_village'))} title={selected==='trial'&&hud.regionId!=='ionia_village'?'Chỉ sử dụng tại Làng Ionia':undefined} onClick={()=>selected==='trial'?setTrialPicker(true):perform(selected,'use')}>Sử dụng</button>:<span className="text-slate-400">{pageSize} ô / trang</span>}
         {feedback&&<p role="status" data-bag-feedback="" className="pointer-events-none absolute bottom-full left-0 z-10 mb-1 max-w-full rounded bg-slate-950/95 px-2 py-1 text-[11px] text-teal-200 shadow-md">{feedback}</p>}
-        <div className="flex gap-1">
+        {mobile?<div className="flex items-center gap-2" data-mobile-bag-pagination="">
+          <button type="button" aria-label="Trang trước" data-bag-prev="" disabled={activePage===0} className="min-h-9 min-w-10 rounded border border-slate-600 text-lg text-slate-200 disabled:opacity-35" onClick={()=>changeBagPage(activePage-1)}>‹</button>
+          <span aria-live="polite" className="min-w-[3ch] text-center font-mono-num text-amber-100">{activePage+1}/{pageCount}</span>
+          <button type="button" aria-label="Trang sau" data-bag-next="" disabled={activePage===pageCount-1} className="min-h-9 min-w-10 rounded border border-slate-600 text-lg text-slate-200 disabled:opacity-35" onClick={()=>changeBagPage(activePage+1)}>›</button>
+        </div>:<div className="flex gap-1">
           {Array.from({length:pageCount},(_,i)=><button type="button" key={i} data-bag-page={i+1} aria-label={`Trang ${i+1}`} aria-pressed={activePage===i}
             className={`min-h-9 min-w-9 md:min-h-8 md:min-w-8 rounded border px-2 text-xs ${activePage===i?'border-amber-400 bg-amber-900/40 text-amber-100':'border-slate-600 text-slate-300'}`} onClick={()=>changeBagPage(i)}>{i+1}</button>)}
-        </div>
+        </div>}
       </div>
         {trialPicker && selected==='trial' && <TrialChampionDialog hud={hud} onCancel={()=>setTrialPicker(false)}
           onConfirm={champion=>{

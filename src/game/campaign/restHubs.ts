@@ -55,5 +55,5 @@ export function createRestHub(h:typeof REST_HUBS[number],next:RegionDef):RegionD
     {id:'merchant_shen',name:names[2],title:'Trang bị phòng thủ',x:760,y,dialog:'Ta phụ trách trang bị phòng thủ của vùng này. Ngươi cũng có thể bán lại đồ cũ.'},
     {id:'merchant_irelia',name:names[3],title:'Trang bị tấn công',x:1000,y,dialog:'Ta phụ trách trang bị tấn công của vùng này. Ngươi cũng có thể bán lại đồ cũ.'},
     {id:'rest_guide',name:names[4],title:'Nhiệm vụ chính · '+h.guide,x:REST_HUB_GUIDE_X,y,dialog:'Đã tới trạm an toàn. Nhận nhiệm vụ trước khi lên đường.'}
-  ]};
+  ].filter(n=>h.id!=='rest_zaun'||n.id==='merchant_arelia'||n.id==='rest_guide') as RegionDef['npcs']};
 }

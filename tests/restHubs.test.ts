@@ -19,15 +19,15 @@ function withGame(fn:(e:any,s:any)=>void){
  try{e.startNewGame();fn(e,e.state);}finally{e.destroy();soundFX.setMuted(mute);Object.assign(globalThis,old);}
 }
 const position=(s:any,x:number,y:number)=>Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});
-test('all eleven camp maps are safe walkable connectors with shared art, five NPCs, unchanged 45 quests',()=>{
+test('all eleven camp maps are safe walkable connectors with shared art, regional NPCs, unchanged 45 quests',()=>{
  assert.equal(REST_HUBS.length,11);assert.equal(QUESTS.length,45);assert.equal(new Set(Object.values(REST_NPC_ROSTERS).flat()).size,55);
  for(const h of REST_HUBS){
   const r=REGIONS[h.id],a=REGIONS[h.previous],b=REGIONS[h.next];assert.equal(r.isSafeZone,true);assert.deepEqual(r.spawns.map(s=>s.kind),['dummy']);
   const dummy=r.spawns[0];assert.ok(r.platforms.some(p=>dummy.x>=p.x&&dummy.x<p.x+p.w&&dummy.y===p.y));
   assert.ok([...r.npcs,...r.portals].every(n=>Math.abs(n.x-dummy.x)>95));
   for(const src of ['/assets/dummy/dummy_chibi_transparent.webp','/assets/dummy/dummy_hit_spritesheet.webp'])assert.ok(regionImageSources(h.id).has(src));
-  assert.equal(r.npcs.length,5);assert.equal(new Set(r.npcs.map(n=>n.id)).size,5);assert.deepEqual(r.npcs.map(n=>n.name),[...REST_NPC_ROSTERS[h.id]]);
-  assert.equal(r.bgImage,b.bgImage);assert.ok(regionImageSources(h.id).has(REST_CAMP_IMAGE));assert.ok(regionImageSources(h.id).has(restNpcAtlasSrc(h.id)));
+  const expected=h.id==='rest_zaun'?['Viktor','Ekko']:[...REST_NPC_ROSTERS[h.id]];assert.equal(r.npcs.length,expected.length);assert.equal(new Set(r.npcs.map(n=>n.id)).size,expected.length);assert.deepEqual(r.npcs.map(n=>n.name),expected);
+  assert.equal(r.bgImage,b.bgImage);assert.equal(regionImageSources(h.id).has(REST_CAMP_IMAGE),h.id!=='rest_zaun');assert.ok(regionImageSources(h.id).has(restNpcAtlasSrc(h.id)));
   assert.equal(getCampaignTerrainMaterial(h.id,r.platforms[0].style),getCampaignTerrainMaterial(h.next,r.platforms[0].style));
   const i=REGION_ORDER.indexOf(h.id);assert.equal(REGION_ORDER[i-1],h.previous);assert.equal(REGION_ORDER[i+1],h.next);
   assert.equal(REGION_MIN_LEVEL[h.id],REGION_MIN_LEVEL[h.previous]);

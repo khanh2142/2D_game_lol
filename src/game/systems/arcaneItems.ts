@@ -1,6 +1,6 @@
 import type {GameEngineContext,PlayerCombatState} from './context';
 import type {EnemyEntity} from '../types';
-import {handEquipped,oriEquipped,oriCharged,oriState,oriRemaining,clearOriTransient,handRemaining,ORI_RANGE,ORI_RADIUS,ORI_CD,ORI_FLIGHT,ORI_STUN,HAND_THRESHOLD,HAND_RANGE,HAND_CD,HAND_FLIGHT} from './arcaneItemRules';
+import {handEquipped,oriEquipped,oriCharged,oriState,oriRemaining,oriOrbitPose,clearOriTransient,handRemaining,ORI_RANGE,ORI_RADIUS,ORI_CD,ORI_FLIGHT,ORI_STUN,HAND_THRESHOLD,HAND_RANGE,HAND_CD,HAND_FLIGHT} from './arcaneItemRules';
 import {damageEnemy,damagePlayer,computeChampionStats,spawnBurst,spawnFloatingText} from './combat';
 import {handleEnemyDeath,pickUpBagDrop} from './quests';
 import {isBasicTargetable} from './meleeTargeting';
@@ -40,7 +40,7 @@ function oriTick(ctx:GameEngineContext,body:Body,owner?:EnemyEntity){
  if(!oriCharged(body,gear,ctx.time,body.maxHp))return;
  const target=owner?(distance(owner,ctx.player)<=ORI_RANGE?ctx.player:undefined):nearest(ctx,body,ORI_RANGE,e=>live(ctx,e));
  if(!target)return;
- const c=center(body),t=center(target);s.flight={start:ctx.time,fromX:c.x+body.w*.7,fromY:c.y,toX:t.x,toY:t.y,targetUid:owner?-1:(target as EnemyEntity).uid};
+ const c=oriOrbitPose(body,ctx.time),t=center(target);s.flight={start:ctx.time,fromX:c.x,fromY:c.y,toX:t.x,toY:t.y,targetUid:owner?-1:(target as EnemyEntity).uid};
  s.shield=0;s.shieldUntil=0;s.hits=[];s.readyAt=ctx.time+(!owner&&ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.dev.noCooldown?0:ORI_CD);ctx.hudVitalDirty=true;
 }
 export function tickArcaneItems(ctx:GameEngineContext,dt:number){

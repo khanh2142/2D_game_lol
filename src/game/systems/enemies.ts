@@ -1,4 +1,5 @@
 import {tryBotHextech} from './hextechActive';
+import {isRocketDashing} from './hextechItemRules';
 import {hextechSlowScale} from './hextechItemRules';
 import {spawnDeadMansDust} from './deadMansDust';
 import {tickAdaptiveShell} from './adaptiveShell';
@@ -176,8 +177,8 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
         Math.abs(py-(e.y+e.h/2))>76&&ireliaQInRange(e,ctx.player)&&
         planIreliaQDash(ctx,e,ctx.player,e.facing,20,false).contact));
     if(ireliaQTraversal||dariusSkillTraversal)cancelBotPlatformRoute(e);
-    const followingPlatformRoute = !ireliaQTraversal&&!dariusSkillTraversal&&updateBotPlatformPursuit(ctx, e, dt);
-    const controlledDevDescent = !ireliaQTraversal&&!dariusSkillTraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
+    const followingPlatformRoute = !isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&updateBotPlatformPursuit(ctx, e, dt);
+    const controlledDevDescent = !isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
     const controlledPlatformRoute = followingPlatformRoute || controlledDevDescent;
     if(!obscured&&!controlledDevDescent&&e.bot)tryBotHextech(ctx,e);
     if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)) continue;

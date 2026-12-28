@@ -60,7 +60,7 @@ export function normalizeItemsMarkdown(md){
  }
  const format=(title,notes,rows)=>'### '+title+'\n\n'+(notes?notes+'\n\n':'')+tableHeader+'\n'+rows.join('\n')+'\n\n';
  const tables=
-  format('T1 – Cơ bản','Trang bị mở đầu và nguyên liệu chỉ số thuần Lv10 chưa qua ghép. Tối đa **6 ô trang bị**: 5 ô linh hoạt, 1 ô Giày riêng. Ba lô Campaign 2 trang × 64 ô, Dev 4 trang × 64 ô; bình cùng loại xếp chồng. Kiếm Doran, Khiên Doran và Nhẫn Doran dùng chung ô Starter; đổi món tự trả món cũ vào ba lô.',rowsByTier.t1)+
+  format('T1 – Cơ bản','Trang bị mở đầu và nguyên liệu chỉ số thuần Lv10 chưa qua ghép. Tối đa **6 ô trang bị**: 5 ô linh hoạt, 1 ô Giày riêng. Ba lô Campaign 128 ô, Dev 256 ô; PC 64 ô/trang, mobile 32 ô/trang với nút ‹/›; bình cùng loại xếp chồng. Kiếm Doran, Khiên Doran và Nhẫn Doran dùng chung ô Starter; đổi món tự trả món cũ vào ba lô.',rowsByTier.t1)+
   format('T2 – Nâng cao','Giày nâng cấp, món đặc thù Lv10, trang bị ghép Lv10–15. Lưỡi hái, Phong ấn hắc ám và Mũ Doran dùng chung đúng một ô T2 hiệu ứng; các món chỉ số tự do có thể đeo nhiều bản nếu còn ô.',rowsByTier.t2)+
   format('T3 – Cao cấp','Trang bị hoàn chỉnh Lv20 trở lên. Mỗi món có nội tại riêng và giới hạn tương ứng.',rowsByTier.t3)+
   format('Tạm khóa','Các món chưa mở lại: không mua/trang bị được; vật phẩm cũ vẫn giữ và có thể bán.',rowsByTier.inactive)+

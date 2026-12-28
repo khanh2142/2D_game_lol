@@ -2,10 +2,12 @@ import {isIoniaGearEquipped,type IoniaGear} from './ioniaGear';
 import type {PlayerSaveData} from '../types';
 export type HextechItem='hextechGunblade'|'hextechGlp'|'hextechRevolver'|'hextechProtobelt'|'hextechAlternator';
 export type HextechSlow={start:number;end:number;strength:number;decay:boolean};
-export type HextechVolley={kind:'frost'|'rocket';started:number;fired:number;angle:number;damage:number;hitIds:Set<number>};
+export type HextechVolley={kind:'frost'|'rocket';started:number;fired:number;angle:number;damage:number;hitIds:Set<number>;rocketDash?:{fromX:number;toX:number}};
 export type HextechCarrier={hextechReadyAt?:number;hextechCooldownMax?:number;hextechSlow?:HextechSlow;hextechVolley?:HextechVolley};
 export const HEXTECH_GUNBLADE_RANGE=350,HEXTECH_GLP_RANGE=400;
 export const HEXTECH_GUNBLADE_CD=10,HEXTECH_SHARED_CD=20;
+export const HEXTECH_ROCKET_DASH_TIME=.18;
+export const isRocketDashing=(body:HextechCarrier)=>Boolean(body.hextechVolley?.rocketDash);
 export const HEXTECH_GLP_DELAY=.25,HEXTECH_GLP_INTERVAL=.05;
 export function isHextechItem(id:IoniaGear):id is HextechItem{return id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator';}
 export function isManualHextech(id:IoniaGear|undefined):id is Extract<HextechItem,'hextechGunblade'|'hextechGlp'|'hextechProtobelt'>{return id==='hextechGunblade'||id==='hextechGlp'||id==='hextechProtobelt';}

@@ -45,6 +45,8 @@ test('Viktor crafts both Arcane items for one orb each, no gold, no duplication,
  assert.equal(eng.buyIoniaGear('arcaneHand').ok,false);
  assert.equal(eng.buyIoniaGear('arcaneOri').ok,true);assert.equal(s.save.hextechAnomalies,0);assert.equal(s.save.gold,250);
  assert.equal(ownedGearCount(s.save,'arcaneHand'),1);assert.equal(ownedGearCount(s.save,'arcaneOri'),1);
+ assert.deepEqual(equippedGearIds(s.save.ioniaGear),['arcaneOri']);assert.equal(s.save.ioniaGearStored.arcaneHand,true);
+ assert.equal(eng.actOnBag('arcaneHand','equip').ok,true);assert.deepEqual(equippedGearIds(s.save.ioniaGear),['arcaneHand']);assert.equal(s.save.ioniaGearStored.arcaneOri,true);
  assert.equal(listShopSales(s.save).some(x=>x.id==='arcaneHand'||x.id==='arcaneOri'),false);
  const hud=buildHudSnapshot(s),shop=renderToStaticMarkup(createElement(GameModals,{hud,activeModal:'NPC_MERCHANT',gameState:'PLAYING'} as any));
  assert.match(shop,/data-shop-wallet="Arcane Orb"/);assert.match(shop,/data-shop-item="arcaneHand"/);assert.match(shop,/data-shop-item="arcaneOri"/);
@@ -71,10 +73,10 @@ test('Ori shield protects 8%, rolling damage triggers blast, then no shield duri
  p.invulnTimer=0;const taken=damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);
  assert.equal(taken,20);assert.equal(p.hp,980);assert.equal(oriShieldCooldown(p,s.time),8);assert.equal(oriShieldRemaining(p,s.time),0);
  p.invulnTimer=0;s.time+=1;damagePlayer(s,310,'skill','Test','normal','true',false,false,undefined,false,e);
- const hp=e.hp;tickArcaneItems(s,1/60);assert.equal(oriRemaining(p,s.time),25);assert.ok(p.arcaneOri.flight);
+ const hp=e.hp;tickArcaneItems(s,1/60);assert.equal(oriRemaining(p,s.time),16);assert.ok(p.arcaneOri.flight);
  s.time+=.3;tickArcaneItems(s,.3);assert.ok(e.hp<hp);assert.ok(e.stunTimer>=1.2);
  p.invulnTimer=0;const before=p.hp;damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);assert.equal(p.hp,before-100);
- s.time+=25;p.invulnTimer=0;const before2=p.hp;damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);assert.equal(p.hp,before2-20);
+ s.time+=16;p.invulnTimer=0;const before2=p.hp;damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);assert.equal(p.hp,before2-20);
 }));
 test('Ori old damage expires and the shield itself does not lose champion shield resources',()=>withGame(false,(eng,s)=>{
  const {p,e}=campaignTarget(eng,s,'arcaneOri',100);p.hp=p.maxHp=1000;
@@ -101,7 +103,7 @@ test('bot Ori shield and shockwave use real damage and stun player, not shared c
  damageEnemy(s,e,100,false,false,'Test','skill','true',undefined,false,{allowRandomCrit:false});
  assert.equal(e.hp,980);assert.equal(e.bot.shield,0);assert.equal(oriShieldCooldown(e,s.time),8);
  s.time+=1;damageEnemy(s,e,310,false,false,'Test','skill','true',undefined,false,{allowRandomCrit:false});
- tickArcaneItems(s,.02);assert.equal(oriRemaining(e,s.time),25);
+ tickArcaneItems(s,.02);assert.equal(oriRemaining(e,s.time),16);
  const before=p.hp;p.invulnTimer=0;s.time+=.3;tickArcaneItems(s,.3);assert.ok(p.hp<before);assert.ok(s.duelStunTimer>=1);
 }));
 
@@ -122,3 +124,21 @@ test('Dev 0s CD resets existing Arcane timers, preserves flight and real activat
  e.hp=9;e.maxHp=100;e.isBoss=false;e.isDummy=false;
  tickArcaneItems(s,.02);assert.ok(p.arcaneHandFlight);assert.equal(handRemaining(p,s.time),0);
 }));
+
+
+test('Ori shield flashes even if depleted immediately, and triggers on a landed hit absorbed by another shield',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'arcaneOri',100);p.hp=p.maxHp=1000;p.invulnTimer=0;
+ damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);
+ assert.equal(oriShieldRemaining(p,s.time),0);assert.ok(p.arcaneOri.shieldFlashUntil>s.time);
+ assert.ok(s.floatingTexts.some((f:any)=>f.text.includes('ORI +80')));
+ s.time+=9;p.invulnTimer=0;s.yone.shield=150;s.yone.shieldTimer=2;
+ damagePlayer(s,50,'skill','Test','normal','true',false,false,undefined,false,e);
+ assert.equal(oriShieldRemaining(p,s.time),80);assert.equal(oriShieldCooldown(p,s.time),8);
+}));
+
+import {oriOrbitPose} from '../src/game/systems/arcaneItemRules';
+test('Ori orbit uses continuous projected depth with far and near sprite layers',()=>{
+ const b={x:100,y:100,w:56,h:90},front=oriOrbitPose(b,Math.PI/2/2.2),back=oriOrbitPose(b,Math.PI*1.5/2.2);
+ assert.equal(front.front,true);assert.equal(back.front,false);assert.ok(front.y>back.y);assert.ok(front.scale>back.scale);
+ assert.ok(Math.abs(front.x-back.x)<.001);
+});
