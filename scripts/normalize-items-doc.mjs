@@ -13,7 +13,7 @@ const fmt=n=>n.toLocaleString('vi-VN');
 const gold=n=>fmt(n)+'&nbsp;&#8288;'+money;
 const merchantNames={merchant_arelia:'Karma',merchant_irelia:'Irelia',merchant_shen:'Shen',merchant_hayun:'Hayun'};
 const merchantName=gear=>gear.shopRegion==='ionia_village'?merchantNames[gear.merchant]:REST_NPC_ROSTERS[gear.shopRegion][REST_NPC_SLOTS.indexOf(gear.merchant)]+' ('+gear.shopRegion.slice(5)+')';
-const tableHeader='| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua&nbsp;&#8288;(vàng) | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |\n| :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |';
+const tableHeader='| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |\n| :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |';
 export function documentationTier(id){
  const gear=IONIA_GEAR[id];
  if(!isIoniaGearActive(id))return 'inactive';
@@ -25,6 +25,7 @@ function purchase(id){
  if(!isIoniaGearActive(id))return 'Không bán';
  const gear=IONIA_GEAR[id],recipe=GEAR_RECIPES[id];
  if(UPGRADED_BOOTS.includes(id))return '1 Giày thường + '+gold(BOOTS_UPGRADE_COST)+' (tổng '+gold(gear.cost)+')';
+ if('hextechCost' in gear)return fmt(gear.hextechCost)+' Lõi Hextech';
  if(!recipe)return gold(gear.cost);
  const parts=recipe.materials.map(m=>m.count+' '+IONIA_GEAR[m.id].title);
  const actual=recipe.materials.reduce((sum,m)=>sum+IONIA_GEAR[m.id].cost*m.count,recipe.gold);
@@ -53,14 +54,14 @@ export function normalizeItemsMarkdown(md){
   // Keep detailed player-facing effect reference when present; trade metadata and grouping are generated from code.
   const detail=active?(old?.[7]??getGearDescription(id)):getGearDescription(id);
   const cells=['<img src="'+icon+'" width="40" alt="'+gear.title+'">',gear.title+(active?'':' (tạm khóa)'),old?.[2]??category(id),
-   purchase(id),gold(Math.floor(gear.cost/3)),'Lv'+gear.minLevel,merchantName(gear)+(active?'':' (đã ẩn)'),detail];
+   purchase(id),'hextechCost' in gear?'Không bán lại':gold(Math.floor(gear.cost/3)),'Lv'+gear.minLevel,merchantName(gear)+(active?'':' (đã ẩn)'),detail];
   rowsByTier[documentationTier(id)].push('| '+cells.join(' | ')+' |');
  }
  const format=(title,notes,rows)=>'### '+title+'\n\n'+(notes?notes+'\n\n':'')+tableHeader+'\n'+rows.join('\n')+'\n\n';
  const tables=
   format('T1 – Cơ bản','Trang bị mở đầu và nguyên liệu chỉ số thuần Lv10 chưa qua ghép. Tối đa **6 ô trang bị**: 5 ô linh hoạt, 1 ô Giày riêng. Ba lô Campaign 2 trang × 64 ô, Dev 4 trang × 64 ô; bình cùng loại xếp chồng. Kiếm Doran, Khiên Doran và Nhẫn Doran dùng chung ô Starter; đổi món tự trả món cũ vào ba lô.',rowsByTier.t1)+
   format('T2 – Nâng cao','Giày nâng cấp, món đặc thù Lv10, trang bị ghép Lv10–15. Lưỡi hái, Phong ấn hắc ám và Mũ Doran dùng chung đúng một ô T2 hiệu ứng; các món chỉ số tự do có thể đeo nhiều bản nếu còn ô.',rowsByTier.t2)+
-  format('T3 – Cao cấp','Trang bị hoàn chỉnh Lv20. Mỗi món có nội tại riêng và giới hạn tương ứng.',rowsByTier.t3)+
+  format('T3 – Cao cấp','Trang bị hoàn chỉnh Lv20 trở lên. Mỗi món có nội tại riêng và giới hạn tương ứng.',rowsByTier.t3)+
   format('Tạm khóa','Các món chưa mở lại: không mua/trang bị được; vật phẩm cũ vẫn giữ và có thể bán.',rowsByTier.inactive)+
   'Ghép nhanh dùng nguyên liệu có sẵn trong ba lô trước, sau đó đồ đang đeo. Có thể mua thẳng thành phẩm tại NPC tương ứng, chỉ trả phần nguyên liệu còn thiếu và phí ghép. Nếu đủ ô thì tự trang bị; nếu không, đưa vào ba lô.\n\n';
  let result=md.slice(0,start)+tables+md.slice(end);

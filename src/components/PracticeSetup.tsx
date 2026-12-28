@@ -1,3 +1,4 @@
+import {HEXTECH_CORE_ICON,HEXTECH_GUNBLADE_COST} from '../game/campaign/piltoverHextech';
 import { useEffect, useState } from 'react';
 import { Sword, X } from 'lucide-react';
 import type { ChampionKind } from '../game/types';
@@ -23,7 +24,7 @@ export function GearPicker({side,level,onChange}:{side:PracticeSide;level:number
   <div className="grid grid-cols-6 gap-1">
    {Array.from({length:6},(_,i)=>{
     const id=i===5?ids.find(i=>IONIA_GEAR[i].slot==='boots'):ids.filter(i=>IONIA_GEAR[i].slot!=='boots')[i];
-    return id?<ItemTooltip key={i} id={id} description={getGearDescription(id)} price={itemPriceLabel('buy',IONIA_GEAR[id].cost)} recipe={getItemRecipe(id)} detail='Đang trang bị · Luyện tập miễn phí' touchReveal><button type="button" disabled={side.preset!=='custom'} title={side.preset==='custom'?'Gỡ '+IONIA_GEAR[id].title:IONIA_GEAR[id].title} aria-label={'Trang bị '+IONIA_GEAR[id].title}
+    return id?<ItemTooltip key={i} id={id} description={getGearDescription(id)} price={(id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator')?((id==='hextechRevolver'||id==='hextechAlternator')?'100 Lõi Hextech':'300 Lõi Hextech'):itemPriceLabel('buy',IONIA_GEAR[id].cost)} recipe={getItemRecipe(id)} detail='Đang trang bị · Luyện tập miễn phí' touchReveal><button type="button" disabled={side.preset!=='custom'} title={side.preset==='custom'?'Gỡ '+IONIA_GEAR[id].title:IONIA_GEAR[id].title} aria-label={'Trang bị '+IONIA_GEAR[id].title}
       className="aspect-square w-full rounded border border-teal-500/60 bg-slate-950 p-0.5"
       onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level,true)})}><img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/></button></ItemTooltip>:
       <div key={i} className="flex aspect-square items-center justify-center rounded border border-dashed border-slate-700 bg-slate-950/50 text-[9px] text-slate-500">{i===5?'Giày':''}</div>;
@@ -35,13 +36,13 @@ export function GearPicker({side,level,onChange}:{side:PracticeSide;level:number
    </div>
    {groups.map(group=><section key={group.id} data-practice-gear-group={group.id} aria-label={group.label}>
     <div className="mb-1 flex items-center justify-between text-[10px] font-semibold text-slate-300"><span>{group.label}</span><span className="text-slate-500">{group.items.length}</span></div>
-    <div className="grid grid-cols-6 gap-1">{group.items.map(id=><ItemTooltip key={id} id={id} description={getGearDescription(id)} price={itemPriceLabel('buy',IONIA_GEAR[id].cost)} recipe={getItemRecipe(id)} detail='Luyện tập: không tốn vàng' touchReveal><button type="button" data-practice-item={id} title={`${IONIA_GEAR[id].title} · ${IONIA_GEAR[id].cost.toLocaleString('vi-VN')} vàng`} aria-label={'Thêm '+IONIA_GEAR[id].title}
+    <div className="grid grid-cols-6 gap-1">{group.items.map(id=><ItemTooltip key={id} id={id} description={getGearDescription(id)} price={(id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator')?((id==='hextechRevolver'||id==='hextechAlternator')?'100 Lõi Hextech':'300 Lõi Hextech'):itemPriceLabel('buy',IONIA_GEAR[id].cost)} recipe={getItemRecipe(id)} detail='Luyện tập: không tốn vàng' touchReveal><button type="button" data-practice-item={id} title={`${IONIA_GEAR[id].title} · ${(id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator')?((id==='hextechRevolver'||id==='hextechAlternator')?'100 Lõi Hextech':'300 Lõi Hextech'):IONIA_GEAR[id].cost.toLocaleString('vi-VN')+' vàng'}`} aria-label={'Thêm '+IONIA_GEAR[id].title}
      className="min-w-0 w-full rounded focus-visible:ring-2 focus-visible:ring-teal-400" onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level)})}>
      <span className={`relative block aspect-square overflow-hidden rounded border p-0.5 hover:border-teal-400 ${itemBorderClass(id)}`}>
       <img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/>
       {gearCount(side.gear,id)>0&&<span className="absolute bottom-0 right-0 rounded bg-teal-900 px-1 text-[10px] text-white">{gearCount(side.gear,id)}</span>}
      </span>
-     <span className="flex items-center justify-center gap-0.5 text-[9px] leading-tight text-amber-200">{IONIA_GEAR[id].cost.toLocaleString('vi-VN')}<img className="size-2.5" src="/assets/icons/money_icon.svg" alt="vàng"/></span>
+     <span className="flex items-center justify-center gap-0.5 text-[9px] leading-tight text-amber-200">{(id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator')?((id==='hextechRevolver'||id==='hextechAlternator')?100:HEXTECH_GUNBLADE_COST):IONIA_GEAR[id].cost.toLocaleString('vi-VN')}<img className="size-2.5" src={(id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator')?HEXTECH_CORE_ICON:'/assets/icons/money_icon.svg'} alt={(id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator')?'Lõi Hextech':'vàng'}/></span>
     </button></ItemTooltip>)}</div>
    </section>)}
    {!groups.length&&<p className="py-2 text-center text-[11px] text-slate-400">Chưa có trang bị ở cấp này.</p>}

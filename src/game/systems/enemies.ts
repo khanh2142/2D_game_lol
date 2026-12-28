@@ -1,3 +1,5 @@
+import {tryBotHextech} from './hextechActive';
+import {hextechSlowScale} from './hextechItemRules';
 import {spawnDeadMansDust} from './deadMansDust';
 import {tickAdaptiveShell} from './adaptiveShell';
 import {tickEnemyVowDebt,tickEnemyImmolate,tickEnemyDespair} from './combat';
@@ -177,6 +179,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     const followingPlatformRoute = !ireliaQTraversal&&!dariusSkillTraversal&&updateBotPlatformPursuit(ctx, e, dt);
     const controlledDevDescent = !ireliaQTraversal&&!dariusSkillTraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
     const controlledPlatformRoute = followingPlatformRoute || controlledDevDescent;
+    if(!obscured&&!controlledDevDescent&&e.bot)tryBotHextech(ctx,e);
     if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)) continue;
     if (consumeBotClimbFrame(e)) continue;
 
@@ -301,7 +304,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     const wallSlow = getIreliaRMoveScale(ctx.slashArcs, e, e.x + e.w / 2, e.y + e.h, false);
     const walkX=e.x;
     const intentionalWalk=!!e.bot&&e.onGround&&!controlledDevDescent&&!stunned&&!shenTaunt&&!e.bot.action&&!e.bot.ionian?.cast&&!e.bot.zed?.animation&&e.bot.q3Recovery<=0;
-    const nextX=e.x+e.vx*dt*reduceSlow(Math.min(slow,wallSlow,(e.slingshotSlowUntil??0)>ctx.time?.1:1,(e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1),e.bot?.devGear?.gear);
+    const nextX=e.x+e.vx*dt*reduceSlow(Math.min(slow,wallSlow,hextechSlowScale(e,ctx.time),(e.slingshotSlowUntil??0)>ctx.time?.1:1,(e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1),e.bot?.devGear?.gear);
     e.x=controlledPlatformRoute||shenTaunt?limitSolidHorizontalTravel(region,e,nextX):nextX;
     e.x = Math.max(20, Math.min(region.width - e.w - 20, e.x));
     if (!stunned && groundedSpan && !controlledPlatformRoute && e.onGround) {

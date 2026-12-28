@@ -1,3 +1,4 @@
+import type {HextechCarrier} from './systems/hextechItemRules';
 import type { IoniaGear } from './systems/ioniaGear';
 import type { TrialChampion } from './systems/championTrial';
 import type { BagGroundDrop } from './systems/bagItems';
@@ -217,7 +218,7 @@ export interface AtakhanAction {
   targetRef?: { kind: 'player' } | { kind: 'ally'; id: 'irelia' | 'shen' | 'karma' };
 }
 
-export interface EnemyEntity {
+export interface EnemyEntity extends HextechCarrier {
   grievousUntil?:number;
   grievousThornmailUntil?:number;
   thornReaction?:import('./systems/thornReactionVisual').ThornReaction;
@@ -305,6 +306,8 @@ export interface EnemyEntity {
 }
 
 export interface Projectile {
+  hextechFrost?:boolean;
+  hextechRocketHits?:Set<number>;
   /** Friendly campaign carrier; never attributed to the player’s combat stats. */
   bridgeAlly?: 'irelia'|'shen'|'karma';
   bridgeAllyMove?: 'basic'|'q'|'r';
@@ -369,7 +372,8 @@ export interface SlashArcEffect {
   life: number;
   maxLife: number;
   color: string;
-  kind: 'q_thrust' | 'q_spin' | 'e_dash' | 'r_slash' | 'yone_w_hit' | 'irelia_r_wall';
+  kind: 'q_thrust' | 'q_spin' | 'e_dash' | 'r_slash' | 'yone_w_hit' | 'irelia_r_wall' | 'hextech_shock';
+  hextechEnd?:{x:number;y:number};
   /** Contact height of Vanguard’s Edge before the wall fans out. */
   ireliaRImpactY?: number;
   ireliaRSlow?: { hostile: boolean; hitTarget: object };
@@ -498,6 +502,8 @@ export interface HudSnapshot {
   vowDebtRemaining?:number;
   eclipseShield?:number;
   eclipseCooldown?:number;
+  hextechCooldown?:number;
+  hextechCooldownMax?:number;
   slingshotCooldown?:number;
   adaptiveShellRemaining?:number;
   adaptiveShellActive?:boolean;
@@ -576,6 +582,8 @@ export interface HudSnapshot {
     shield: number;
     eclipseShield?:number;
     eclipseCooldown?:number;
+  hextechCooldown?:number;
+  hextechCooldownMax?:number;
   slingshotCooldown?:number;
   adaptiveShellRemaining?:number;
   adaptiveShellActive?:boolean;

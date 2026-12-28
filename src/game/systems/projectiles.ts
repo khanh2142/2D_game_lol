@@ -1,3 +1,6 @@
+import {tickHextechVolleys} from './hextechActive';
+import {applyHextechSlow} from './hextechItemRules';
+import {crowdControlScale} from './bootEffects';
 import {grantHextechCores} from '../campaign/piltoverHextech';
 import {grantStardust} from '../campaign/targonStardust';
 import {getEquippedCritChanceBonus} from './ioniaGear';
@@ -91,6 +94,7 @@ export function updateWindWalls(ctx: GameEngineContext, dt: number): void {
 
 export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
   updateKarmaBlasts(ctx, dt);
+  tickHextechVolleys(ctx);
   const p = ctx.player;
   // A hit can synchronously reset combat on defeat/rescue or clear encounter
   // projectiles. Iterate a frame snapshot and remove by identity, not an index
@@ -214,7 +218,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       const kind = proj.damageKind ?? (proj.style === 'orb' || proj.style === 'sunbolt' ? 'magic' : 'physical');
       const ordered = rVolley ? [...ctx.enemies].sort((a,b) => rVolley.facing > 0 ? a.x - b.x : b.x + b.w - a.x - a.w) : ctx.enemies;
       for (const e of ordered) {
-        if (e.dead || isYoneBotUntargetable(e) || proj.hitIds?.has(e.uid) || (lock?.kind === 'enemy' && e.uid !== lock.uid)) continue;
+        if (e.dead || isYoneBotUntargetable(e) || ((proj.hextechFrost||proj.hextechRocketHits)&&((e.bot?.zed?.invulnerableUntil??0)>ctx.time||e.bridgeSkirmish&&!ctx.bridgeAssist?.opened)) || proj.hitIds?.has(e.uid) || (lock?.kind === 'enemy' && e.uid !== lock.uid)) continue;
         if (rVolley && e.bridgeSkirmish && !ctx.bridgeAssist?.opened) continue;
         if (
           (rVolley ? Math.max(previousX,proj.x) : proj.x) + proj.radius >= e.x &&
@@ -248,11 +252,13 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
           if (rVolley) placeIreliaRVisual(ctx.slashArcs, rVolley, e, { x:rVolley.facing > 0 ? Math.max(previousX,e.x) : Math.min(previousX,e.x+e.w), y:proj.y });
           const rBladeHits = rVolley ? ctx.projectiles.filter(candidate => candidate.ireliaRVolleyVisual === rVolley &&
             candidate.life > 0 && candidate.y + candidate.radius >= e.y && candidate.y - candidate.radius <= e.y + e.h).length : 1;
+          const rocketFactor=proj.hextechRocketHits?.has(e.uid)?.1:1;proj.hextechRocketHits?.add(e.uid);
           damageEnemy(
-            ctx, e, proj.damage * Math.max(1,rBladeHits), false, Boolean(proj.isSkill),
+            ctx, e, proj.damage * rocketFactor * Math.max(1,rBladeHits), false, Boolean(proj.isSkill),
             proj.sourceName || 'Kỹ năng', proj.isSkill ? 'skill' : 'basic', kind,
-            (deadEnemy) => handleEnemyDeath(ctx, deadEnemy), false, {ireliaPassive:proj.ireliaPassiveCast}
+            (deadEnemy) => handleEnemyDeath(ctx, deadEnemy), false, {ireliaPassive:proj.ireliaPassiveCast,itemActive:proj.hextechFrost||!!proj.hextechRocketHits,allowRandomCrit:!proj.hextechFrost&&!proj.hextechRocketHits,applyArmorPenBonus:!proj.hextechFrost&&!proj.hextechRocketHits}
           );
+          if(proj.hextechFrost&&!e.dead)applyHextechSlow(e,ctx.time,.65,2*crowdControlScale(e.bot?.devGear?.gear),true);
           if (ctx.getChampion() === 'zed' && proj.sourceName === 'Zed') {
             (e.zedHitSources ??= new Set<string>()).add('Zed');
           }
@@ -284,8 +290,12 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         const zedSameStrike=ownerChampion==='zed'&&Boolean(proj.isSkill&&proj.hitIds?.has(-1));
         const extraCrit=ownerChampion==='karma'&&!proj.isSkill?getEquippedCritChanceBonus(proj.owner?.bot?.devGear?.gear):0;
         const critical=extraCrit>0&&Math.random()<extraCrit;
-        const hit = damagePlayer(ctx, proj.damage * (critical?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&kind==='physical'?'crit':kind,
-          critical||undefined, zedSameStrike, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner);
+        if(proj.hextechFrost&&proj.hitIds?.has(-1)){removeProjectile(proj);continue;}
+        const rocketRepeat=!!proj.hextechRocketHits?.has(-1);
+        const hit = damagePlayer(ctx, proj.damage * (rocketRepeat?.1:1) * (critical?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&kind==='physical'?'crit':kind,
+          critical||undefined, zedSameStrike||rocketRepeat, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner,undefined,false,false,undefined,proj.hextechFrost||!!proj.hextechRocketHits);
+        if(proj.hextechRocketHits&&hit!==null)proj.hextechRocketHits.add(-1);
+        if(proj.hextechFrost&&hit!==null){proj.hitIds?.add(-1);applyHextechSlow(p,ctx.time,.65,2*crowdControlScale(ctx.save.ioniaGear),true);}
         if(hit!==null&&ownerChampion==='zed'&&proj.isSkill)proj.hitIds?.add(-1);
         const bot = proj.owner?.bot;
         if (hit !== null && hit > 0 && proj.ireliaPassiveCast && bot?.champion === 'irelia' && bot.ionian) {

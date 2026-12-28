@@ -221,7 +221,7 @@ export function switchDevChampion(ctx: GameEngineContext, champion: ChampionKind
   ctx.slashArcs = [];
 
   const p = ctx.player;
-  p.resource = newCombatResource(CHAMPION_RESOURCE[champion], ctx.save.level);
+  p.resource = newCombatResource(CHAMPION_RESOURCE[champion], ctx.save.level,ctx.save.ioniaGear?.hextechGlp?600:0);
   if (ctx.dev.isDevMode) {ctx.save.shopPurchased={...ctx.save.shopPurchased,mp:0};ctx.save.shopPurchasedPrices={...ctx.save.shopPurchasedPrices,mp:{}};ctx.save.manaPotions=p.resource?.kind==='mana'?DEV_MANA_POTION_STARTING_STOCK:0;p.manaPotionRegen=p.manaPotionCooldown=p.manaPotionRegenTickTimer=p.manaPotionRegenMaxDuration=0;}
   const cooldowns = champion === 'yone'
     ? { ...YONE_COOLDOWNS, Q: getChampionQCooldown(champion, ctx.save.level) }
@@ -274,7 +274,7 @@ function applyDevEnemyEquipment(ctx:GameEngineContext,enemy:EnemyEntity):void{
  enemy.hp=enemy.maxHp=base.maxHp+gear.maxHp;
  enemy.atk=Math.round(base.attack*.84)+gear.attack;
  enemy.magicPower=base.magicPower+gear.magicPower;
- enemy.resource=newCombatResource(CHAMPION_RESOURCE[bot.champion],level);
+ enemy.resource=newCombatResource(CHAMPION_RESOURCE[bot.champion],level,bot.devGear.gear.hextechGlp?600:0);
  bot.hpPotions=ctx.dev.practice||ctx.dev.botGearPreset==='none'?0:DEV_POTION_STOCK;bot.hpPotionCooldown=bot.hpPotionRegenTimer=bot.hpPotionRegenTickTimer=bot.hpPotionRegenMaxDuration=0;
  bot.shield=bot.shieldTimer=0;
 }

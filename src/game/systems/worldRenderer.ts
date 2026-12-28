@@ -339,6 +339,13 @@ export function drawProjectile(ctx: CanvasRenderingContext2D, proj: Projectile, 
   ctx.arc(0, 0, proj.radius * 2.2, 0, Math.PI * 2);
   ctx.fill();
 
+  if(proj.hextechFrost||proj.hextechRocketHits){
+    ctx.rotate(Math.atan2(proj.vy,proj.vx));
+    const rocket=!!proj.hextechRocketHits;
+    ctx.fillStyle=rocket?'#ff812f':'#77d9ff';ctx.beginPath();ctx.moveTo(-19,0);ctx.lineTo(-5,-4);ctx.lineTo(-5,4);ctx.closePath();ctx.fill();
+    ctx.fillStyle=rocket?'#ffe6a2':'#e6fbff';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(1,-6);ctx.lineTo(-8,-3);ctx.lineTo(-8,3);ctx.lineTo(1,6);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=rocket?'#f59e0b':'#38bdf8';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();return;
+  }
   if (proj.style === 'arrow') {
     const ang = Math.atan2(proj.vy, proj.vx);
     ctx.rotate(ang);
@@ -366,6 +373,13 @@ export function drawProjectile(ctx: CanvasRenderingContext2D, proj: Projectile, 
 }
 
 export function drawSlashArc(ctx: CanvasRenderingContext2D, arc: SlashArcEffect): void {
+  if(arc.kind==='hextech_shock'&&arc.hextechEnd){
+    const dx=arc.hextechEnd.x-arc.x,dy=arc.hextechEnd.y-arc.y,len=Math.max(1,Math.hypot(dx,dy));
+    ctx.save();ctx.globalAlpha*=Math.max(0,arc.life/arc.maxLife);ctx.strokeStyle='#38bdf8';ctx.lineWidth=5;ctx.shadowBlur=8;ctx.shadowColor='#67e8f9';
+    ctx.beginPath();ctx.moveTo(arc.x,arc.y);
+    for(let i=1;i<7;i++){const f=i/7,off=Math.sin(i*7.3)*8;ctx.lineTo(arc.x+dx*f-dy/len*off,arc.y+dy*f+dx/len*off);}
+    ctx.lineTo(arc.hextechEnd.x,arc.hextechEnd.y);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='#e0faff';ctx.stroke();ctx.restore();return;
+  }
   if (arc.kind === 'irelia_r_wall') return;
   if (arc.kind === 'yone_w_hit') {
     drawYoneWHitEffect(ctx, arc);

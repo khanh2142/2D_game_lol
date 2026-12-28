@@ -18,6 +18,7 @@ const styleGroups:GroupDef[]=[
  {id:'vip',label:'VIP · viền tím',match:id=>itemRarity(id)==='vip'},
 ];
 const priceGroups:GroupDef[]=[
+ {id:'hextech',label:'Lõi Hextech',match:id=>id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator'},
  {id:'low',label:'Dưới 1.000 vàng',match:id=>IONIA_GEAR[id].cost<1000},
  {id:'mid',label:'1.000 – 1.999 vàng',match:id=>IONIA_GEAR[id].cost>=1000&&IONIA_GEAR[id].cost<2000},
  {id:'high',label:'2.000 – 3.999 vàng',match:id=>IONIA_GEAR[id].cost>=2000&&IONIA_GEAR[id].cost<4000},
@@ -26,7 +27,7 @@ const priceGroups:GroupDef[]=[
 /** Group all legal items exactly once, sorted by actual purchase price within each group. */
 export function getPracticeGearGroups(level:number,mode:PracticeGearGroupMode):Group[]{
  const items=IONIA_GEAR_IDS.filter(id=>isIoniaGearActive(id)&&IONIA_GEAR[id].minLevel<=level)
-  .sort((a,b)=>IONIA_GEAR[a].cost-IONIA_GEAR[b].cost||IONIA_GEAR[a].title.localeCompare(IONIA_GEAR[b].title,'vi'));
+  .sort((a,b)=>('hextechCost' in IONIA_GEAR[a]&&'hextechCost' in IONIA_GEAR[b]?(IONIA_GEAR[a] as {hextechCost:number}).hextechCost-(IONIA_GEAR[b] as {hextechCost:number}).hextechCost:IONIA_GEAR[a].cost-IONIA_GEAR[b].cost)||IONIA_GEAR[a].title.localeCompare(IONIA_GEAR[b].title,'vi'));
  const definitions=mode==='type'?typeGroups:mode==='style'?styleGroups:priceGroups;
  const remaining=new Set(items), result:Group[]=[];
  for(const group of definitions){

@@ -23,10 +23,10 @@ test('every active equipment item has exactly one regional vendor and all existi
  assert.deepEqual(stock.map(s=>s.id).sort(),active.slice().sort());
  assert.equal(new Set(stock.map(s=>s.id)).size,stock.length);
  for(const {region,npc,id} of stock){
-  assert.equal(region,'ionia_village');assert.equal(gearShopRegion(id),region);assert.equal(npc,IONIA_GEAR[id].merchant);
+  assert.equal(region,id.startsWith('hextech')?'rest_piltover':'ionia_village');assert.equal(gearShopRegion(id),region);assert.equal(npc,IONIA_GEAR[id].merchant);
   assert.equal(isGearSoldAt(region,npc,id),true);
   assert.equal(isGearSoldAt('ionia_forest',npc,id),false);
-  for(const hub of REST_HUBS)assert.equal(isGearSoldAt(hub.id,npc,id),false);
+  for(const hub of REST_HUBS)assert.equal(isGearSoldAt(hub.id,npc,id),hub.id===region);
  }
  assert.equal(isGearSoldAt('ionia_village','merchant_irelia','eclipse'),false);
 });
@@ -35,8 +35,9 @@ test('real shop UI has only local gear, regional potion merchants retain HP/MP, 
  for(const region of allHubs)for(const [i,modal] of modals.entries()){
   const actual=renderToStaticMarkup(createElement(GameModals,{hud:{...hud,regionId:region},gameState:'PLAYING',activeModal:modal} as any));
   const ids=[...actual.matchAll(/data-shop-item="([^"]+)"/g)].map(m=>m[1]);
-  const expected=[...(i===1?['hp','mp']:[]),...regionalShopGear(region,roles[i])];
+  const expected=[...(i===1?['hp','mp']:[]),...regionalShopGear(region,roles[i]).filter(id=>!id.startsWith('hextech'))];
   assert.deepEqual(ids,expected,region+' '+modal);
+  assert.deepEqual([...actual.matchAll(/data-hextech-offer="([^"]+)"/g)].map(m=>m[1]).sort(),regionalShopGear(region,roles[i]).filter(id=>id.startsWith('hextech')).sort());
   assert.match(actual,/Bán \(/);
   if(!ids.length)assert.match(actual,/Hiện không có vật phẩm đang bán/);
   const npc=REGIONS[region].npcs.find(n=>n.id===roles[i])!;

@@ -1,3 +1,4 @@
+import {hextechRemaining} from './hextechItemRules';
 import {deadMansDisplayCharge} from './deadMansPlate';
 import {adaptiveShellActive,adaptiveShellCharge,playerBonusDefense} from './adaptiveShell';
 import {vowDebtRemaining} from './knightsVow';
@@ -227,6 +228,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           twilightRemaining:twilightRemaining(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow,ctx.time),
           twilightNext:twilightPhase(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow),
           slingshotCooldown:slingshotCooldown(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.slingshotReadyAt,ctx.time),
+          hextechCooldown:hextechRemaining(activeBossEntity,ctx.time),
+          hextechCooldownMax:activeBossEntity.hextechCooldownMax,
           eclipseCooldown:eclipseCooldown(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
           champion: activeBossEntity.bot?.champion,
           level: activeBossEntity.bot?.level ?? activeBossEntity.level,
@@ -277,6 +280,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     twilightRemaining:twilightRemaining(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),
     twilightNext:twilightPhase(ctx.save.ioniaGear,ctx.twilightBow),
     slingshotCooldown:slingshotCooldown(ctx.save.ioniaGear,ctx.slingshotReadyAt,ctx.time),
+    hextechCooldown:hextechRemaining(ctx.player,ctx.time),
+    hextechCooldownMax:ctx.player.hextechCooldownMax,
     eclipseCooldown:eclipseCooldown(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
     yoneWShieldTimer: ctx.getChampion() === 'yone' && ctx.yone.shield > 0 ? ctx.yone.shieldTimer : 0,
     yoneSpiritTimer: ctx.yone.spirit?.remaining ?? null,

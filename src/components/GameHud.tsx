@@ -1,3 +1,4 @@
+import {isHextechItem,type HextechItem} from '../game/systems/hextechItemRules';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../game/campaign/piltoverHextech';
 import {STARDUST_ICON,TARGON_STARDUST_REQUIRED} from '../game/campaign/targonStardust';
 import {isTargonRegion} from '../game/campaign/targon';
@@ -31,7 +32,7 @@ import { YONE_W_SHIELD_DURATION } from '../game/champions/yoneWShield';
 import { KARMA_MANTRA_MAX_STACKS } from '../game/champions/karmaPassive';
 import { MobileMovePad, useShowTouchControls, WildRiftCombatCluster } from './MobileControls';
 
-const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['jaksho','unendingDespair','bamisCinder','sunfireAegis','deadMansPlate','brambleVest','thornmail','doran','doranRing','doranHelmet','scythe','darkSeal','mejai','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
+const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['hextechGunblade','hextechGlp','hextechRevolver','hextechProtobelt','hextechAlternator','jaksho','unendingDespair','bamisCinder','sunfireAegis','deadMansPlate','brambleVest','thornmail','doran','doranRing','doranHelmet','scythe','darkSeal','mejai','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
 export const hasStatusEffect=(id:IoniaGear)=>STATUS_EFFECT_ITEMS.has(id);
 /** Lower-tier copies with the same passive remain equipped but do not duplicate HUD status. */
 export function statusEffectGearIds(ids:readonly IoniaGear[],vowDebtRemaining=0):IoniaGear[]{
@@ -55,6 +56,7 @@ interface GameHudProps {
   onOpenNearbyShop: () => void;
   onTriggerSkill: (skill: 'Q' | 'W' | 'E' | 'R' | 'HP' | 'MP' | 'INTERACT') => void;
   onCycleTarget?: () => void;
+  onActivateHextech?:()=>void;
   onTouchKey: (code: string, down: boolean) => void;
 }
 
@@ -69,6 +71,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   onOpenNearbyShop,
   onTriggerSkill,
   onCycleTarget,
+  onActivateHextech,
   onTouchKey,
 }) => {
   const mantraStacks = hud.champion === 'karma' ? hud.allyChampion?.karmaMantraStacks ?? 0 : 0;
@@ -198,7 +201,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 </div>
               )}
                 {!!enemyGear.length && <div data-dev-bot-gear="" data-status-items="enemy" aria-label="Trang bị kẻ địch" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(enemyGear.length)}`}>
-                  {enemyGear.map((id,i)=>id==='knightsVow'?<VowDebtStatus key={id+i} debt={activeBoss.vowDebtRemaining!}/>:id==='jaksho'&&activeBoss.adaptiveShellActive?<AdaptiveShellStatus key={id+i}/>:id==='jaksho'&&(activeBoss.adaptiveShellRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.adaptiveShellRemaining!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Vỏ Bọc Hư Không · Đang tích tụ'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='unendingDespair'&&(activeBoss.despairNext??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.despairNext!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Đau Đớn · Thời gian đến nhịp kế'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='guinsoo'?<GuinsooStatus key={id+i} stacks={activeBoss.guinsoo?.stacks??0} fullHits={activeBoss.guinsoo?.fullHits??0}/>:id==='deadMansPlate'?<DeadMansStatus key={id+i} charge={activeBoss.deadMansCharge??0}/>:id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
+                  {enemyGear.map((id,i)=>isHextechItem(id)?<HextechItemStatus key={id+i} id={id} remaining={activeBoss.hextechCooldown??0} max={activeBoss.hextechCooldownMax??20}/>:id==='knightsVow'?<VowDebtStatus key={id+i} debt={activeBoss.vowDebtRemaining!}/>:id==='jaksho'&&activeBoss.adaptiveShellActive?<AdaptiveShellStatus key={id+i}/>:id==='jaksho'&&(activeBoss.adaptiveShellRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.adaptiveShellRemaining!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Vỏ Bọc Hư Không · Đang tích tụ'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='unendingDespair'&&(activeBoss.despairNext??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.despairNext!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Đau Đớn · Thời gian đến nhịp kế'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='guinsoo'?<GuinsooStatus key={id+i} stacks={activeBoss.guinsoo?.stacks??0} fullHits={activeBoss.guinsoo?.fullHits??0}/>:id==='deadMansPlate'?<DeadMansStatus key={id+i} charge={activeBoss.deadMansCharge??0}/>:id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
                 </div>}
               </div>
             </div>
@@ -345,6 +348,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             </div>
             {playerGear.length > 0 && <div data-status-items="player" aria-label="Trang bị đang mang" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(playerGear.length)}`}>
               {playerGear.map((id,i)=>{
+                if(isHextechItem(id))return <HextechItemStatus key={id} id={id} remaining={hud.hextechCooldown??0} max={hud.hextechCooldownMax??20} onActivate={onActivateHextech}/>;
                 if (id==='knightsVow') return <VowDebtStatus key={id} debt={hud.vowDebtRemaining!}/>;
                 if (id==='guinsoo') return <GuinsooStatus key={id} stacks={hud.guinsoo?.stacks??0} fullHits={hud.guinsoo?.fullHits??0}/>;
                 if (id==='jaksho'&&hud.adaptiveShellActive)return <AdaptiveShellStatus key={id}/>;
@@ -859,6 +863,12 @@ function GuinsooStatus({stacks,fullHits}:{stacks:number;fullHits:number}) {
       <span className="absolute bottom-0 right-0 bg-slate-950/90 px-0.5 text-[8px] font-bold text-amber-200">{stacks}/4</span>
     </span>
   </StatusTooltip>;
+}
+function HextechItemStatus({id,remaining,max,onActivate}:{id:HextechItem;remaining:number;max:number;onActivate?:()=>void}){
+ const active=id!=='hextechRevolver'&&id!=='hextechAlternator'&&!!onActivate,detail=id==='hextechRevolver'?'Đạn Ma Thuật · kích hoạt khi đánh thường trúng.':id==='hextechAlternator'?'Tăng Áp · kích hoạt khi gây sát thương.':'Chạm icon để kích hoạt.';
+ return <StatusTooltip label={IONIA_GEAR[id].title} detail={detail+(remaining>0?` Hồi chung Hextech: ${Math.ceil(remaining)}s.`:' Sẵn sàng.')}>
+  {active?<button type="button" data-hextech-active={id} aria-label={'Kích hoạt '+IONIA_GEAR[id].title} disabled={remaining>0} onClick={onActivate} className={`pointer-events-auto relative block size-7 border ${itemBorderClass(id)} disabled:cursor-not-allowed`}><img src={IONIA_GEAR[id].icon} alt="" className="size-full object-cover"/><CooldownClock cd={remaining} maxCd={max}/><StatusCountdownBadge remaining={remaining}/></button>:<span data-hextech-passive={id} className={`relative block size-6 border ${itemBorderClass(id)}`}><img src={IONIA_GEAR[id].icon} alt="" className="size-full object-cover"/><CooldownClock cd={remaining} maxCd={max}/><StatusCountdownBadge remaining={remaining}/></span>}
+ </StatusTooltip>;
 }
 function VowDebtStatus({debt}:{debt:number}){
  return <StatusTooltip label="Hy Sinh Xứng Đáng" detail={`Còn ${Math.ceil(debt)} sát thương đang được chuyển hoá thành các tick sát thương chuẩn.`}><span data-vow-debt-status="" className="relative grid size-6 place-items-center border border-rose-400 bg-slate-950"><img src={IONIA_GEAR.knightsVow.icon} alt="" className="absolute inset-0 size-full opacity-60"/><b className="relative bg-black/70 px-0.5 text-[9px] font-bold text-white">{Math.ceil(debt)}</b></span></StatusTooltip>;

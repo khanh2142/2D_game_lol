@@ -1,3 +1,5 @@
+import {activatePlayerHextech} from './systems/hextechActive';
+import {hextechSlowScale} from './systems/hextechItemRules';
 import {isIoniaGearEquipped} from './systems/ioniaGear';
 import {spawnDeadMansDust} from './systems/deadMansDust';
 import {spawnJumpDust} from './systems/jumpDust';
@@ -617,7 +619,7 @@ export class YasuoGameEngine {
   public setGameState(state: GameScreenState): void {
     if(state==='PAUSED'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
-    if(state==='GAME_OVER'){this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
+    if(state==='GAME_OVER'){this.state.player.hextechReadyAt=undefined;this.state.player.hextechCooldownMax=undefined;this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
@@ -777,7 +779,7 @@ export class YasuoGameEngine {
   private recalcPlayerStats(restoreFull = false): void {
     const stats = computeChampionStats(this.state.save.level, this.state.getChampion(),this.state.save.ioniaGear,this.state.save.darkSealStacks,this.state.save.mejaiStacks);
     const p = this.state.player;
-    const resource = newCombatResource(CHAMPION_RESOURCE[this.state.getChampion()], this.state.save.level);
+    const resource = newCombatResource(CHAMPION_RESOURCE[this.state.getChampion()], this.state.save.level,isIoniaGearEquipped(this.state.save.ioniaGear,'hextechGlp')?600:0);
     if (!restoreFull && resource && p.resource?.kind === resource.kind) resource.current = Math.min(resource.max, p.resource.current);
     p.resource = resource;
     p.maxHp = stats.maxHp;
@@ -854,6 +856,7 @@ export class YasuoGameEngine {
     if (yasuoDefense) Object.assign(this.state.yone, yasuoDefense);
     this.state.duelKnockup = 0;
     this.state.duelRoot = 0;
+    this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;
     this.state.dariusSlowUntil=0;
     this.state.shenQSlowUntil = undefined;this.state.slingshotSlowUntil=undefined;
     this.state.shenTaunt = undefined;
@@ -920,6 +923,8 @@ export class YasuoGameEngine {
   }
 
   public exitKennenRace():void {this.cancelMeleeOrder();leaveRace(this.state);this.heldKeys.clear();this.justPressedKeys.clear();}
+
+  public activateHextechItem(){if(this.inputPaused)return false;const ok=activatePlayerHextech(this.state);if(!ok)this.state.showBanner('Hextech chưa sẵn sàng hoặc mục tiêu ngoài tầm.');return ok;}
 
   public triggerSkillFromUi(skill: CombatSkill | 'HP' | 'MP' | 'INTERACT', holdIreliaW = false): void {
     if(this.state.dev.bossScenarioId&&(skill==='INTERACT'||this.state.dev.panelOpen))return;
@@ -1145,6 +1150,7 @@ export class YasuoGameEngine {
     const flowSpeed = p.dashingTimer>0 ? Math.abs(p.dashVx) : getChampionMoveSpeed('yasuo',this.state.save.ioniaGear);
     const approachSpeed = this.windBridge && !wasGrounded ? Math.max(0, p.vy) : 0;
     if ((this.state.shenQSlowUntil ?? 0) > this.state.time && p.dashingTimer <= 0) p.vx *= reduceSlow(SHEN_Q_SLOW_MOVE_SCALE,this.state.save.ioniaGear);
+    if(p.dashingTimer<=0)p.vx*=reduceSlow(hextechSlowScale(p,this.state.time),this.state.save.ioniaGear);
     if ((this.state.slingshotSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=reduceSlow(.1,this.state.save.ioniaGear);
     if ((this.state.dariusSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=reduceSlow(DARIUS.w.slowScale,this.state.save.ioniaGear);
     const intentionalWalk=wasGrounded&&p.dashingTimer<=0&&p.ultTimer<=0&&!this.state.yone.action&&!this.state.allyChampion.shenR&&!this.state.fallsClimb&&!this.state.shenTaunt&&!this.state.duelStunnedUntilLanding&&this.state.duelKnockup<=0&&(this.state.duelStunTimer??0)<=0&&(this.state.duelRoot??0)<=0&&(this.heldKeys.has('ArrowLeft')!==this.heldKeys.has('ArrowRight')||!!this.meleeAttackOrder);

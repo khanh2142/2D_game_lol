@@ -444,6 +444,7 @@ export default function App() {
           onOpenQuestLog={() => setActiveModal((prev) => (prev === 'QUEST_LOG' ? null : 'QUEST_LOG'))}
           onTriggerSkill={handleTriggerSkill}
           onCycleTarget={() => engineRef.current?.cycleBasicTarget()}
+          onActivateHextech={()=>engineRef.current?.activateHextechItem()}
           onTouchKey={handleTouchKey}
         />
       )}

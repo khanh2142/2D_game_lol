@@ -95,6 +95,7 @@ export function listShopSales(s:Inventory):ShopSale[] {
   const paid=normalizePurchasedStock(s,true);
   const ids:BagItemId[]=[...consumables,...Object.keys(IONIA_GEAR) as IoniaGear[]];
   return ids.flatMap(id=>{
+    if(id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator')return []; // Currency-exclusive gear cannot be sold for gold.
     const equipped=isGear(id)&&isIoniaGearEquipped(s.ioniaGear,id);
     const count=isGear(id)?ownedGearCount(s,id):paid[id]??0;
     if(!count)return [];

@@ -186,12 +186,12 @@ test('Viktor exchange card appears only in his shop and anomaly count migrates s
  const renderShop=(hud:any,modal:string)=>renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:modal,onTradeHextechAnomaly:()=>eng.tradeHextechAnomaly()} as any));
  let hud=buildHudSnapshot(s);
  assert.match(renderShop(hud,'NPC_MERCHANT'),/data-viktor-exchange/);
- assert.match(renderShop(hud,'NPC_MERCHANT'),/Đổi 300 Lõi lấy 1 Dị Thể/);
+ assert.match(renderShop(hud,'NPC_MERCHANT'),/Đổi 300 Lõi lấy 1 Arcane Orb/);
  assert.doesNotMatch(renderShop(hud,'NPC_MERCHANT'),/data-trade-hextech-anomaly="" disabled/);
  s.save.hextechCores=299;hud=buildHudSnapshot(s);
  assert.match(renderShop(hud,'NPC_MERCHANT'),/data-trade-hextech-anomaly="true" disabled/);
  assert.doesNotMatch(renderShop(hud,'NPC_SHEN'),/data-viktor-exchange/);
- assert.match(renderShop(hud,'PLAYER_STATS'),/Dị Thể Hextech: 3/);
+ assert.match(renderShop(hud,'PLAYER_STATS'),/Arcane Orb: 3/);
  eng.loadRegion('rest_piltover');assert.doesNotMatch(renderShop(buildHudSnapshot(s),'NPC_MERCHANT'),/data-viktor-exchange/);
  const original=globalThis.localStorage,data=new Map<string,string>();
  Object.assign(globalThis,{localStorage:{getItem:(key:string)=>data.get(key)??null,setItem:(key:string,val:string)=>data.set(key,val),removeItem:(key:string)=>data.delete(key)}});

@@ -1,6 +1,6 @@
 # ITEMS – Danh sách vật phẩm Runeterra
 
-> Bản v0.6.17 · ngày 27/12/2026. Toàn bộ trang bị hiện tại chỉ bán tại Làng Ionia, đúng NPC từng món; giày nâng cấp tại Hayun. Mỗi vật phẩm trang bị có đúng một vùng bán. 11 trạm nghỉ có kho trang bị riêng, hiện chưa thêm item mới; bình hồi phục HP/MP và mua lại đồ người chơi vẫn có ở các trạm nghỉ. Giá tính bằng vàng.
+> Bản v0.6.42 · ngày 28/12/2026. Trang bị cũ bán tại Làng Ionia, đồ Hextech đổi Lõi riêng tại Piltover, đúng NPC từng món; giày nâng cấp tại Hayun. Mỗi vật phẩm trang bị có đúng một vùng bán. 11 trạm nghỉ có kho trang bị riêng; bình hồi phục HP/MP và mua lại đồ người chơi vẫn có ở các trạm nghỉ. Giá tính bằng vàng trừ trang bị đổi Lõi Hextech.
 
 ## 1. Danh sách vật phẩm
 
@@ -21,7 +21,7 @@ Các mục trong mỗi tier được sắp xếp theo **tổng giá mua tăng d�
 
 Trang bị mở đầu và nguyên liệu chỉ số thuần Lv10 chưa qua ghép. Tối đa **6 ô trang bị**: 5 ô linh hoạt, 1 ô Giày riêng. Ba lô Campaign 2 trang × 64 ô, Dev 4 trang × 64 ô; bình cùng loại xếp chồng. Kiếm Doran, Khiên Doran và Nhẫn Doran dùng chung ô Starter; đổi món tự trả món cũ vào ba lô.
 
-| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua&nbsp;&#8288;(vàng) | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
+| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
 | :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |
 | <img src="public/assets/items/glowing-dust.png" width="40" alt="Bụi Lấp Lánh"> | Bụi Lấp Lánh | Hồi kỹ năng | 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 133&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Karma | +5 điểm hồi kỹ năng mỗi món, đeo nhiều món, không nội tại. |
 | <img src="public/assets/items/boots.png" width="40" alt="Giày thường"> | Giày thường | Giày / di chuyển | 400&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 133&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv3 | Hayun | +10 tốc độ di chuyển. Không hiệu ứng khác; chỉ một đôi được trang bị trong ô Giày. |
@@ -41,8 +41,10 @@ Trang bị mở đầu và nguyên liệu chỉ số thuần Lv10 chưa qua ghé
 
 Giày nâng cấp, món đặc thù Lv10, trang bị ghép Lv10–15. Lưỡi hái, Phong ấn hắc ám và Mũ Doran dùng chung đúng một ô T2 hiệu ứng; các món chỉ số tự do có thể đeo nhiều bản nếu còn ô.
 
-| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua&nbsp;&#8288;(vàng) | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
+| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
 | :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |
+| <img src="public/assets/items/hextech-alternator.png" width="40" alt="Máy Phát Hextech"> | Máy Phát Hextech | Phép / hồi kỹ năng | 100 Lõi Hextech | Không bán lại | Lv15 | Heimerdinger (piltover) | +45 SMPT. Tăng Áp: đòn thường hoặc kỹ năng gây thêm 65 sát thương phép, hồi 20s chung Hextech. Đổi 100 Lõi tại Heimerdinger. |
+| <img src="public/assets/items/hextech-revolver.png" width="40" alt="Súng Lục Hextech"> | Súng Lục Hextech | Phép / hồi kỹ năng | 100 Lõi Hextech | Không bán lại | Lv15 | Heimerdinger (piltover) | +40 SMPT. Đạn Ma Thuật: đòn thường trúng thêm 50–125 sát thương phép (Lv1–30), hồi 20s chung Hextech. Đổi 100 Lõi tại Heimerdinger. |
 | <img src="public/assets/items/scythe.png" width="40" alt="Lưỡi hái"> | Lưỡi hái | Tấn công / farm | 650&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 216&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Irelia | +15 Công vật lý. Hạ quái +1–4&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">, hạ boss +3–12&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. Theo chênh cấp player với cấp gốc quái: 0–1 cấp +4, 2–3 +3, 4–5 +2, từ 6 +1; boss gấp ba. Dùng chung ô T2. Không thưởng vàng trong Dev Mode. Status bar lóe icon và số vàng thưởng trong 1,5 giây. Tooltip hiển thị tổng vàng đã kiếm thêm từ v0.6.17, lưu theo save, không tính nguồn vàng khác. |
 | <img src="public/assets/items/doran-helmet.png" width="40" alt="Mũ Doran"> | Mũ Doran | Phòng thủ | 650&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 216&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Shen | +10 Giáp, +10 Kháng phép, +100 HP. Mỗi lần thực sự mất HP +0,5 Giáp/Kháng phép, tối đa +15 mỗi loại, hồi nội tại 0,5s. Sau 6s không nhận đòn, stack giảm nhanh dần về 0 trong 2s. Tử vong hoặc gỡ mất stack. Sát thương chuẩn kích hoạt nhưng không bị giảm bởi chống chịu. Dùng chung ô T2. Status bar hiện số stack 0–30 khi đeo. |
 | <img src="public/assets/items/dark-seal.png" width="40" alt="Phong ấn hắc ám"> | Phong ấn hắc ám | Phép / tích lũy | 650&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | 216&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv10 | Karma | +15 SMPT, +50 HP. Hạ quái +0,5 SMPT; boss +1,5 SMPT. Tối đa +30 SMPT thêm. Dùng chung ô T2. Tháo giữ stack; lắp lại khôi phục; chết, bán hoặc thả mất toàn bộ. Tích trong Campaign và Dev Mode (save thử riêng). Status bar hiện số stack 0–60 khi đeo. |
@@ -70,10 +72,13 @@ Giày nâng cấp, món đặc thù Lv10, trang bị ghép Lv10–15. Lưỡi h�
 
 ### T3 – Cao cấp
 
-Trang bị hoàn chỉnh Lv20. Mỗi món có nội tại riêng và giới hạn tương ứng.
+Trang bị hoàn chỉnh Lv20 trở lên. Mỗi món có nội tại riêng và giới hạn tương ứng.
 
-| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua&nbsp;&#8288;(vàng) | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
+| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
 | :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |
+| <img src="public/assets/items/hextech-protobelt.png" width="40" alt="Đai Tên Lửa Hextech"> | Đai Tên Lửa Hextech | Phép / hồi kỹ năng | 300 Lõi Hextech | Không bán lại | Lv20 | Heimerdinger (piltover) | +60 SMPT · +10 điểm hồi kỹ năng · +300 HP. Hỏa Tiễn: lướt tối đa 140px theo hướng mục tiêu, gây 75–150 (Lv1–30) +25% SMPT phép trên đường, bắn 7 tên lửa hình quạt tầm 350px; mỗi lần trúng thêm cùng mục tiêu chỉ gây 10% sát thương. Reset đòn thường; hồi 20s chung Hextech. Đổi 300 Lõi tại Heimerdinger. |
+| <img src="public/assets/items/hextech-gunblade.png" width="40" alt="Kiếm Súng Hextech"> | Kiếm Súng Hextech | Phép / hồi kỹ năng | 300 Lõi Hextech | Không bán lại | Lv20 | Heimerdinger (piltover) | +45 Công kích · +90 SMPT · +15% hút máu toàn phần. Kích hoạt: Sốc Điện gây 175–253 (Lv1–30) +30% AD cộng thêm +30% SMPT sát thương phép; làm chậm 40% trong 2s, tầm 350px, hồi 10s. Bấm icon trang bị để dùng. Đổi 300 Lõi Hextech tại Heimerdinger; một món. |
+| <img src="public/assets/items/hextech-glp.png" width="40" alt="Súng Băng Hextech GLP-800"> | Súng Băng Hextech GLP-800 | Phép / hồi kỹ năng | 300 Lõi Hextech | Không bán lại | Lv20 | Heimerdinger (piltover) | +80 SMPT · +10 điểm hồi kỹ năng · +600 Mana (chỉ tướng dùng Mana). Đạn Băng: sau 0,25s phóng 5 viên băng hình quạt trong 0,2s; mỗi mục tiêu trúng một lần 100–200 (Lv1–30) +20% SMPT sát thương phép, làm chậm 65% giảm dần trong 2s. Hồi 20s chung Hextech. Đổi 300 Lõi tại Heimerdinger. |
 | <img src="public/assets/items/twilight-bow.png" width="40" alt="Cung Chạng Vạng"> | Cung Chạng Vạng | Công kích / tốc đánh / phòng thủ | 1 Rìu Nhanh Nhẹn + 1 Cung Gỗ + 750&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> (tổng 4.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">) | 1.333&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv20 | Irelia | +30 Công kích, +35% tốc độ đánh; Song Hành Sáng Tối luân phiên đòn thường: Bóng Tối thêm 30 phép, Ánh Sáng +15 giáp và +15 kháng phép 3,5 giây. Không cộng dồn; một món. |
 | <img src="public/assets/items/guinsoo-rageblade.png" width="40" alt="Cuồng Đao Guinsoo"> | Cuồng Đao Guinsoo | Công kích / phép / tốc đánh | 1 Sách Cũ + 1 Cuốc Chim + 1 Cung Gỗ + 1.650&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> (tổng 4.500&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">) | 1.500&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv20 | Irelia | +30 AD, +30 SMPT, +25% tốc đánh; Thịnh Nộ mỗi đòn thường thêm 30 phép không chí mạng và +8% tốc đánh trong 3s (tối đa 4, làm mới). Đủ 4 stack, mỗi đòn thứ 3 tiếp theo chỉ nhân đôi sát thương Thịnh Nộ. Một món. |
 | <img src="public/assets/items/dead-mans-plate.png" width="40" alt="Giáp Liệt Sĩ"> | Giáp Liệt Sĩ | HP / giáp / tốc chạy | 1 Đai Thanh Thoát + 1 Hồng Ngọc + 1 Giáp Lưới + 1.600&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> (tổng 4.500&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">) | 1.500&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv20 | Shen | +350 HP, +55 giáp, +4% tốc chạy. Nhịp Độ Đáy Sâu: 600px đi/chạy tích đủ 100, đòn thường trúng kế tiếp thêm 40 + 10% giáp cộng thêm sát thương vật lý không chí mạng, tiêu hao 100; giảm 15% cường độ làm chậm. Một món. |
@@ -91,7 +96,7 @@ Trang bị hoàn chỉnh Lv20. Mỗi món có nội tại riêng và giới hạ
 
 Các món chưa mở lại: không mua/trang bị được; vật phẩm cũ vẫn giữ và có thể bán.
 
-| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua&nbsp;&#8288;(vàng) | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
+| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |
 | :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |
 | <img src="public/assets/items/eclipse.png" width="40" alt="Nguyệt Đao"> | Nguyệt Đao (tạm khóa) | Đấu sĩ | Không bán | 1.800&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> | Lv20 | Irelia (đã ẩn) | Tạm khóa: không thể mua hoặc trang bị, không có chỉ số hay nội tại. Vật phẩm cũ vẫn được giữ trong ba lô và có thể bán. |
 
@@ -103,7 +108,7 @@ Ghép nhanh dùng nguyên liệu có sẵn trong ba lô trước, sau đó đồ
 | :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |
 | <img src="public/assets/items/champion-trial.png" width="40" alt="Thẻ Biến Đổi Champion"> | Thẻ Biến Đổi Champion | Đặc biệt / tái sử dụng | Không bán | Không bán lại | Không | Thắng Atakhan | Một thẻ duy nhất, dùng vô hạn. Đổi giữa 6 champion (kể cả Yasuo) tại Làng Ionia, ngoài giao chiến, giữ form đến lần đổi tiếp; EXP theo mức gốc từ lần đổi đầu. Không bán/thả, không hồi tài nguyên khi đổi. |
 | <img src="public/assets/items/hextech-core.webp" width="40" alt="Lõi Hextech"> | Lõi Hextech | Tài nguyên Piltover | Không bán | Không bán lại | Không | Quái/boss Campaign Piltover | Quái thường 25% rơi 1; Rồng Công Nghệ 50% rơi 3. Nhặt để tích lũy, đổi 300 lõi tại Viktor. Không chiếm ô trang bị, lưu riêng. |
-| <img src="public/assets/items/hextech-anomaly.svg" width="40" alt="Dị Thể Hextech"> | Dị Thể Hextech | Tài nguyên đặc biệt | 300 Lõi Hextech | Không bán lại | Không | Viktor · Trạm An Toàn Zaun | Đổi mỗi lần nhận 1 Dị Thể, không mất vàng, lưu riêng; chưa có công dụng khác. |
+| <img src="public/assets/items/hextech-anomaly.svg" width="40" alt="Arcane Orb"> | Arcane Orb | Tài nguyên đặc biệt | 300 Lõi Hextech | Không bán lại | Không | Viktor · Trạm An Toàn Zaun | Đổi mỗi lần nhận 1 Arcane Orb, không mất vàng, lưu riêng; chưa có công dụng khác. |
 | <img src="public/assets/icons/stardust.svg" width="40" alt="Bụi Sao"> | Bụi Sao | Tài nguyên Targon | Không bán | Không bán lại | Không | Quái/boss Campaign Targon | Quái thường 20% rơi 5–10; boss 40% rơi 15–25. Dâng 75 để mở Đỉnh Targon một lần; phần dư dành cho trang bị thiên giới bổ sung sau. Không chiếm ô trang bị, lưu riêng. |
 
 *Save cũ đã qua Cầu Gió nhận tối đa một thẻ nếu chưa biến đổi. Không còn biến hình 90 giây.

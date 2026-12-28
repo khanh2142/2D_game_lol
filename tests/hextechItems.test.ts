@@ -1,0 +1,98 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {YasuoGameEngine} from '../src/game/engine';
+import {soundFX} from '../src/game/audio';
+import {REGIONS} from '../src/game/worldData';
+import {IONIA_GEAR,ioniaGearBonus,equippedGearIds,equipIoniaGear,ownedGearCount,normalizeIoniaGearLoadout} from '../src/game/systems/ioniaGear';
+import {skillHaste} from '../src/game/systems/bootEffects';
+import {listShopSales} from '../src/game/systems/shopResale';
+import {damageEnemy,damagePlayer,computeChampionStats,damageAfterResistance} from '../src/game/systems/combat';
+import {hextechRemaining,hextechSlowScale,activeHextech,levelDamage} from '../src/game/systems/hextechItemRules';
+import {tickHextechVolleys,tryBotHextech} from '../src/game/systems/hextechActive';
+import {updateProjectiles} from '../src/game/systems/projectiles';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {createElement} from 'react';
+import {GameHud} from '../src/components/GameHud';
+import {GameModals} from '../src/components/GameModals';
+import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
+const gearIds=['hextechGunblade','hextechGlp','hextechRevolver','hextechProtobelt','hextechAlternator'] as const;
+function withGame(dev:boolean,fn:(eng:any,s:any)=>void){
+ const old={window:globalThis.window,Image:globalThis.Image},muted=soundFX.isMuted(),noop=()=>{};
+ Object.assign(globalThis,{window:{innerWidth:844,innerHeight:390,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false})},Image:class{}});
+ soundFX.setMuted(true);
+ const eng:any=new YasuoGameEngine({clientWidth:844,clientHeight:390,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+ try{if(dev)eng.startDevMode();else eng.startNewGame();fn(eng,eng.state);}finally{eng.destroy();soundFX.setMuted(muted);Object.assign(globalThis,old);}
+}
+const position=(s:any,x:number,y:number)=>Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});
+function campaignTarget(eng:any,s:any,id:string,dist=100){
+ s.save.level=95;s.save.ioniaGear={[id]:true};s.recalcPlayerStats(true);eng.loadRegion('piltover_harbor');s.dev.panelOpen=false;
+ const e=s.enemies[0],p=s.player;s.enemies=[e];position(s,250,715);Object.assign(e,{x:p.x+p.w/2+dist-e.w/2,y:p.y+p.h/2-e.h/2,hp:5000,maxHp:5000,armor:0,magicResist:0});s.time=10;
+ return {p,e};
+}
+test('Heimerdinger owns all five Hextech recipes, no duplicate or gold purchase, one slot and saved old items',()=>withGame(false,(eng,s)=>{
+ s.save.level=95;s.save.gold=250;s.save.firstPotionGranted=true;s.save.hextechCores=1100;eng.loadRegion('rest_piltover');
+ const heimer=REGIONS.rest_piltover.npcs.find(n=>n.name==='Heimerdinger')!;
+ const jayce=REGIONS.rest_piltover.npcs.find(n=>n.name==='Jayce')!;
+ position(s,jayce.x,jayce.y);assert.equal(eng.buyIoniaGear('hextechGunblade').ok,false);
+ position(s,heimer.x,heimer.y);
+ for(const id of gearIds){assert.equal(IONIA_GEAR[id].merchant,'merchant_arelia');assert.equal(eng.buyIoniaGear(id).ok,true);assert.deepEqual(equippedGearIds(s.save.ioniaGear),[id]);}
+ assert.equal(s.save.gold,250);assert.equal(s.save.hextechCores,0);for(const id of gearIds)assert.equal(ownedGearCount(s.save,id),1);
+ assert.equal(eng.buyIoniaGear('hextechGunblade').ok,false);assert.ok(!listShopSales(s.save).some(x=>gearIds.includes(x.id as any)));
+ const hud=buildHudSnapshot(s);
+ const shop=renderToStaticMarkup(createElement(GameModals,{hud,activeModal:'NPC_MERCHANT',gameState:'PLAYING'} as any));for(const id of gearIds)assert.ok(shop.includes('data-hextech-offer="'+id+'"'));
+}));
+test('Hextech stats and Mana are real and mutually exclusive; equip never fills the extra mana',()=>withGame(true,(eng,s)=>{
+ const gb=ioniaGearBonus({hextechGunblade:true});assert.equal(gb.attack,45);assert.equal(gb.magicPower,90);assert.equal(gb.omnivamp,.15);
+ assert.equal(ioniaGearBonus({hextechProtobelt:true}).maxHp,300);assert.equal(skillHaste({hextechGlp:true}),10);
+ eng.selectDevUnit('karma');s.save.ioniaGear={};s.recalcPlayerStats(true);const before=s.player.resource.max;
+ s.save.ioniaGear={hextechGlp:true};s.recalcPlayerStats(false);assert.equal(s.player.resource.max,before+600);assert.equal(s.player.resource.current,before);
+ eng.selectDevUnit('shen');s.save.ioniaGear={hextechGlp:true};s.recalcPlayerStats(true);assert.equal(s.player.resource.max,100);
+ const gear={ioniaGear:{hextechGunblade:true,hextechGlp:true},ioniaGearStored:{}};normalizeIoniaGearLoadout(gear);assert.equal(equippedGearIds(gear.ioniaGear).length,1);
+}));
+test('Gunblade player active targets within 350px, uses bonus AD and total AP, applies slow and shared 10s cooldown',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'hextechGunblade',100);
+ const stats=computeChampionStats(s.save.level,s.getChampion(),s.save.ioniaGear);const raw=Math.round(253+.3*45+.3*stats.magicPower);
+ p.hp=p.maxHp-1000;const before=p.hp,hp=e.hp;
+ assert.equal(eng.activateHextechItem(),true);assert.equal(hp-e.hp,raw);assert.ok(p.hp>before);
+ assert.equal(hextechSlowScale(e,10),.6);assert.equal(hextechSlowScale(e,12),1);
+ assert.equal(hextechRemaining(p,10),10);
+ s.save.ioniaGear={hextechGlp:true};assert.equal(eng.activateHextechItem(),false);
+ s.time=20;s.save.ioniaGear={hextechGunblade:true};e.x=p.x+p.w/2+351-e.w/2;
+ assert.equal(eng.activateHextechItem(),false);assert.equal(hextechRemaining(p,20),0);
+ const h=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateHextech:()=>{}} as any));assert.match(h,/data-hextech-active="hextechGunblade"/);
+}));
+test('GLP launches exactly five delayed bolts; a shared cast hits each enemy once and slows with 2s linear decay',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'hextechGlp',140);
+ assert.equal(eng.activateHextechItem(),true);assert.equal(hextechRemaining(p,10),20);
+ s.time=10.24;tickHextechVolleys(s);assert.equal(s.projectiles.length,0);
+ s.time=10.25;tickHextechVolleys(s);assert.equal(s.projectiles.length,1);
+ s.time=10.45;tickHextechVolleys(s);assert.equal(s.projectiles.length,5);
+ const raw=Math.round(200+.2*computeChampionStats(s.save.level,s.getChampion(),s.save.ioniaGear).magicPower),hp=e.hp;
+ for(const shot of s.projectiles)Object.assign(shot,{x:e.x+e.w/2,y:e.y+e.h/2,vx:0,vy:0});
+ updateProjectiles(s,1/60);assert.equal(hp-e.hp,raw);assert.ok(Math.abs(hextechSlowScale(e,s.time)-.35)<1e-8);
+ assert.ok(Math.abs(hextechSlowScale(e,s.time+1)-.675)<1e-8);assert.equal(hextechSlowScale(e,s.time+2),1);
+}));
+test('Revolver and Alternator proc once on their proper hit types, magic separate from physical, shared CD',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'hextechRevolver',40);
+ let before=e.hp;damageEnemy(s,e,100,false,false,'skill','skill','physical',undefined,false,{allowRandomCrit:false});assert.equal(before-e.hp,100);
+ before=e.hp;damageEnemy(s,e,100,false,false,'basic','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(before-e.hp,225);assert.equal(hextechRemaining(p,10),20);
+ s.save.ioniaGear={hextechAlternator:true};before=e.hp;damageEnemy(s,e,100,false,false,'skill','skill','physical',undefined,false,{allowRandomCrit:false});assert.equal(before-e.hp,100);
+ s.time=30;before=e.hp;damageEnemy(s,e,100,false,false,'skill','skill','physical',undefined,false,{allowRandomCrit:false});assert.equal(before-e.hp,165);assert.equal(hextechRemaining(p,30),20);
+}));
+test('Protobelt travels safely, resets basic attack, and all seven same-target follow-up rockets deal 10%',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'hextechProtobelt',65);p.basicAttackCooldown=1;
+ const start=p.x,raw=Math.round(150+.25*computeChampionStats(s.save.level,s.getChampion(),s.save.ioniaGear).magicPower),hp=e.hp;
+ assert.equal(eng.activateHextechItem(),true);assert.equal(p.x-start,140);assert.equal(p.basicAttackCooldown,0);assert.equal(hextechRemaining(p,10),20);
+ assert.equal(hp-e.hp,raw);tickHextechVolleys(s);assert.equal(s.projectiles.length,7);
+ const before=e.hp;for(const shot of s.projectiles)Object.assign(shot,{x:e.x+e.w/2,y:e.y+e.h/2,vx:0,vy:0});
+ updateProjectiles(s,1/60);assert.equal(before-e.hp,7*Math.round((150+.25*computeChampionStats(s.save.level,s.getChampion(),s.save.ioniaGear).magicPower)*.1));
+}));
+test('Bot Hextech real cooldown and item proc, no player manual active required',()=>withGame(true,(eng,s)=>{
+ eng.selectDevUnit('yone_bot');s.dev.panelOpen=false;s.dev.enemyAiActive=true;s.dev.godMode=false;s.time=10;
+ const p=s.player,e=s.enemies.find((e:any)=>e.bot);s.enemies=[e];e.bot.devGear.gear={hextechGunblade:true};p.invulnTimer=0;
+ Object.assign(p,{x:1000,y:700-p.h,hp:5000,maxHp:5000});Object.assign(e,{x:1100,y:700-e.h});
+ tryBotHextech(s,e);assert.equal(hextechRemaining(e,10),10);assert.ok(s.dev.damageLogs.some((hit:any)=>hit.sourceName.includes('Kiếm Súng Hextech')&&(hit.hpDamage>0||hit.shieldAbsorbed>0)));assert.equal(hextechSlowScale(p,10),.6);
+ s.time=20;e.bot.devGear.gear={hextechRevolver:true};p.invulnTimer=0;
+ damagePlayer(s,100,'basic','Yone','normal','physical',false,false,undefined,false,e);
+ assert.equal(hextechRemaining(e,20),20);
+}));

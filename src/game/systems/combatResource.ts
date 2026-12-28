@@ -49,9 +49,9 @@ export function championSkillCost(champ: ChampionKind, skill: CombatSkill, recas
   return MANA_COST[champ]?.[skill] ?? 0;
 }
 
-export function newCombatResource(config: CombatResourceConfig | undefined, level = 1): CombatResource | undefined {
+export function newCombatResource(config: CombatResourceConfig | undefined, level = 1,bonusMana=0): CombatResource | undefined {
   if (!config || config.kind === 'none' || !(config.max > 0)) return;
-  const max = config.max + Math.max(0, level - 1) * (config.perLevel ?? 0);
+  const max = config.max + Math.max(0, level - 1) * (config.perLevel ?? 0)+(config.kind==='mana'?Math.max(0,bonusMana):0);
   const empty = config.initial ? config.initial === 'empty' : config.kind === 'rage';
   return { kind: config.kind, current: empty ? 0 : max, max, perSecond: config.perSecond ?? 0 };
 }

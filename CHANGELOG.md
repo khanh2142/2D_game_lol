@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.42
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Lò chế tạo Hextech Heimerdinger | Kiếm Súng, GLP-800 và Đai Tên Lửa 300 Lõi/món; Súng Lục và Máy Phát 100 Lõi/món. Chỉ một món Hextech được đeo; chung hồi chiêu. Ba kích hoạt dùng icon trang bị, hai nội tại tự proc đòn hợp lệ. |
+| Cân bằng | 🟢 **Buff** | Hồi chiêu Hextech | Kiếm Súng **20 → 10s**, các món còn lại **40 → 20s**. |
+| Giao diện | 🔵 **Cập nhật** | Arcane Orb | Đổi tên Dị Thể Hextech thành Arcane Orb, không đổi số lượng hoặc tỉ lệ Viktor 300:1. |
+
 ## 28/12/2026 · v0.6.41
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

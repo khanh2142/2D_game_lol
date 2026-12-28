@@ -1,4 +1,4 @@
-import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS,exchangeHextechAnomaly,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL,cleanHextechCores} from '../campaign/piltoverHextech';
+import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS,exchangeHextechAnomaly,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL,HEXTECH_GUNBLADE_COST,cleanHextechCores} from '../campaign/piltoverHextech';
 import {grantStardust,hasTargonStarGate,openTargonStarGate,rollTargonStardust,targonStarGateReason,STARDUST_LIFE_SECONDS,TARGON_STARDUST_REQUIRED} from '../campaign/targonStardust';
 import {isWorldMapDestination} from './worldMapDestination';
 import {gearShopRegion,isGearSoldAt} from './regionalShopStock';
@@ -207,6 +207,18 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
   }
   if (item.merchant==='merchant_arelia'&&!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng gần '+potionMerchantName(ctx)+' và hoàn thành trò chuyện đầu tiên.'};
   if (ctx.save.level < item.minLevel) return { ok: false, message: `Cần cấp ${item.minLevel} để mua trang bị.` };
+  if(key==='hextechGunblade'||key==='hextechGlp'||key==='hextechRevolver'||key==='hextechProtobelt'||key==='hextechAlternator'){
+    const s=ctx.save;
+    if(ctx.dev.isDevMode||ctx.dev.practice)return {ok:false,message:'Trang bị Hextech chỉ đổi bằng Lõi trong Campaign; Dev tự chọn trang bị.'};
+    if(ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
+    const cores=IONIA_GEAR[key].hextechCost;
+    if(cleanHextechCores(s.hextechCores)<cores)return {ok:false,message:'Cần đủ '+cores+' Lõi Hextech.'};
+    s.hextechCores=cleanHextechCores(s.hextechCores)-cores;
+    const equipped=canEquipIoniaGear(s.ioniaGear,key);
+    if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,[key]:true};
+    ctx.recalcPlayerStats();soundFX.playCoin();ctx.persistSave();ctx.emitHud();
+    return {ok:true,message:'Đã đổi '+cores+' Lõi lấy '+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
+  }
   if(key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||key==='witsEnd'||key==='guinsoo'||key==='brambleVest'||key==='thornmail'||key==='deadMansPlate'||key==='bamisCinder'||key==='sunfireAegis'||key==='unendingDespair'||key==='jaksho'||isStackableGear(key)){
     const s=ctx.save;
     if(!isStackableGear(key)&&ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
@@ -341,9 +353,9 @@ export function tradeHextechAnomaly(ctx:GameEngineContext):{ok:boolean;message:s
  if(ctx.dev.isDevMode||ctx.dev.practice||ctx.save.currentRegion!=='rest_zaun'||ctx.player.hp<=0||!canOpenAreliaShop(ctx))
   return {ok:false,message:'Hãy gặp Viktor tại Trạm An Toàn Zaun trong Campaign.'};
  if(cleanHextechCores(ctx.save.hextechCores)<HEXTECH_ANOMALY_COST)return {ok:false,message:`Cần đủ ${HEXTECH_ANOMALY_COST_LABEL} Lõi Hextech.`};
- if(!exchangeHextechAnomaly(ctx.save))return {ok:false,message:'Không thể đổi thêm Dị Thể Hextech.'};
+ if(!exchangeHextechAnomaly(ctx.save))return {ok:false,message:'Không thể đổi thêm Arcane Orb.'};
  ctx.persistSave();ctx.emitHud();
- return {ok:true,message:`Đã đổi ${HEXTECH_ANOMALY_COST_LABEL} Lõi Hextech lấy 1 Dị Thể Hextech.`};
+ return {ok:true,message:`Đã đổi ${HEXTECH_ANOMALY_COST_LABEL} Lõi Hextech lấy 1 Arcane Orb.`};
 }
 
 export function finishAreliaIntro(ctx: GameEngineContext): boolean {

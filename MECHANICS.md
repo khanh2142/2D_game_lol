@@ -65,7 +65,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Nâng cấp hồi phục | Từng nhánh HP và MP độc lập; mỗi bậc +1 điểm %, tối đa 12 bậc. Giá từng bậc 1.000&#8288;–&#8288;12.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">; tổng 78.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> mỗi nhánh. |
 | Vàng quái và quest | Sau mở đầu: Ionia −20%, Noxus −35%, từ Piltover −60% so với giá gốc và cap quái thường 150, boss 650, quest thường 600, quest boss 900 vàng. Đồng rơi chia nguyên chính xác, không phát sinh vàng do làm tròn; Lưỡi Hái vẫn thưởng riêng; tổng vàng nội tại đã tạo được đếm và lưu từ v0.6.17, không trừ khi gỡ/bán hoặc chết. |
 | Lõi Hextech | Tài nguyên riêng Piltover: quái thường 25% rơi 1 lõi, Rồng Công Nghệ 50% rơi 3 lõi; nhặt ở gần trong 30s. Không mất khi chết, không bán, lưu riêng, đổi ở Viktor; không đổi vàng hoặc EXP. Dev/Luyện tập không nhận lõi. |
-| Dị Thể Hextech | Viktor tại Trạm An Toàn Zaun đổi 300 Lõi Hextech lấy 1 Dị Thể, không mất vàng. Đổi nhiều lần khi đủ lõi, lưu số lượng riêng, không bán/thả, chưa có công dụng khác. Chỉ khi đứng cạnh Viktor trong Campaign. |
+| Arcane Orb | Viktor tại Trạm An Toàn Zaun đổi 300 Lõi Hextech lấy 1 Arcane Orb, không mất vàng. Đổi nhiều lần khi đủ lõi, lưu số lượng riêng, không bán/thả, chưa có công dụng khác. Chỉ khi đứng cạnh Viktor trong Campaign. |
 | Bụi Sao | Chỉ rơi từ quái/boss Campaign Targon (20% × 5–10 / 40% × 15–25), nhặt khi đến gần trong 30s; boss cuối tự cộng phần trúng tỉ lệ. Lưu số lượng riêng và giữ dư sau khi dâng 75 một lần; không bán, không mất khi chết. Vàng rơi cơ bản Targon bằng 0, giữ vàng nội tại Lưỡi Hái, thưởng nhiệm vụ và EXP. |
 | Vàng bắt đầu | 120&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> trong save mới. |
 | Giá bình theo bậc | HP: 35 + 10 × bậc HP; MP: 40 + 10 × bậc MP. Bậc gốc 0, tối đa 12; giá mua tối đa HP 155&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">, MP 160&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. |
@@ -172,6 +172,17 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 
 ### Lời Thề Hiệp Sĩ
 +200 HP, +40 giáp, +10 AH và +100% hồi HP cơ bản. Lv20, duy nhất một món, ghép Hoả Ngọc + Giáp Lưới + Ngọc Lục Bảo +1.800 vàng (tổng 5.000). Hy Sinh Xứng Đáng: sau chống chịu/khiên, giữ 70% sát thương HP nhận ngay, hoãn 30% thành 3 tick sát thương chuẩn cách nhau 1 giây; làm tròn phần hoãn một lần, tick cuối bù phần dư. Mỗi đòn có nhịp tick riêng. Không hoãn đòn kết liễu. Nợ không mất khi tháo đồ hay chuyển map, chỉ chết/reset. Tick nợ không chịu khiên/chống chịu, không kích hoạt hiệu ứng trúng đòn, hút máu, phản đòn, Vết Thương Sâu, thêm nợ hoặc dấu ấn. HUD chỉ có icon khi còn nợ và hiện số sát thương còn hoãn; hiệu ứng giọt xanh quanh người cũng chỉ hiện khi còn nợ, mất khi trả hết hoặc chết. Log tick nợ ghi riêng HP mất thực tế, không tăng raw damage lần nữa.
+
+### Trang bị Hextech
+Tại Heimerdinger ở Bến Nghỉ Nhật Tiến, đổi bằng Lõi Hextech, không dùng vàng, không bán lại. Một ô Hextech dùng chung; khi thay món, món cũ vào ba lô. Hồi chiêu chung theo món đã kích hoạt, không reset khi tháo/đổi đồ. Sát thương theo cấp nội suy Lv1–30 và giới hạn ngoài khoảng. Bấm icon trang bị để kích hoạt Kiếm Súng, GLP và Đai Tên Lửa; Súng Lục/Máy Phát tự kích hoạt một lần trên đòn hợp lệ.
+| Trang bị | Giá / NPC | Hiệu ứng |
+| :--- | :--- | :--- |
+| Kiếm Súng Hextech | 300 Lõi / Heimerdinger | +45 AD, +90 AP, +15% hút máu toàn phần; Sốc Điện 175–253 +30% AD cộng thêm +30% AP phép, chậm 40% trong 2s, tầm 350px, hồi 10s. |
+| Súng Băng Hextech GLP-800 | 300 Lõi / Heimerdinger | +80 AP, +10 AH, +600 MP (chỉ hệ Mana). Sau 0,25s phóng 5 đạn hình quạt trong 0,2s, mỗi mục tiêu trúng một lần 100–200 +20% AP phép, chậm 65% giảm dần trong 2s; tầm 400px, hồi 20s. |
+| Súng Lục Hextech | 100 Lõi / Heimerdinger | +40 AP; đòn thường trúng thêm 50–125 phép, hồi 20s. |
+| Đai Tên Lửa Hextech | 300 Lõi / Heimerdinger | +60 AP, +10 AH, +300 HP; lướt an toàn tối đa 140px, gây 75–150 +25% AP phép dọc đường và bắn 7 tên lửa tầm 350px, lần trúng thêm cùng mục tiêu chỉ 10% sát thương; reset đòn thường, hồi 20s. |
+| Máy Phát Hextech | 100 Lõi / Heimerdinger | +45 AP; đòn thường hoặc kỹ năng trúng gây thêm 65 phép, hồi 20s. |
+Tất cả áp dụng quái, boss, tướng; Dev/Luyện tập chọn trang bị được, bot sử dụng hiệu ứng thực khi được trang bị. Sát thương cộng thêm không chí mạng, Đạn Băng/Tên Lửa bị Tường Gió chặn.
 
 ### Trang bị bot Dev
 Có 3 preset: 0 item (không trang bị, không bình); Trung bình (bộ đồ tiêu chuẩn cũ); Cao (tối đa 5 ô thường + 1 giày, theo cấp và vai trò). Chọn preset cập nhật bot hiện tại và giữ khi đổi tướng, đổi cấp, đấu lại hoặc triệu hồi. Campaign không thay đổi. Dev bỏ nút hất tung thử R.
