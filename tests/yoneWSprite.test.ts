@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
+import {spriteImageHeader} from './helpers/spriteImageHeader';
 import { drawYoneWSprite, getYoneWFrameIndex, YONE_W_CELL, YONE_W_DISPLAY_SCALE, YONE_W_FRAME_COUNT } from '../src/game/champions/yoneWSprite';
 import { YONE_MOVES } from '../src/game/yone';
 
@@ -31,14 +32,10 @@ test('the W sheet draws one cell with the same pivot mirrored for left and right
   }
 });
 
-test('the shipped W sheet is a lossless 3×2 WebP atlas', () => {
-  const image = fs.readFileSync('public/assets/yone/w-diagonal.webp');
-  assert.equal(image.toString('ascii', 0, 4), 'RIFF');
-  assert.equal(image.toString('ascii', 8, 16), 'WEBPVP8L');
-  assert.equal(image[20], 0x2f);
-  const size = image.readUInt32LE(21);
-  assert.equal(1 + (size & 0x3fff), YONE_W_CELL.columns * YONE_W_CELL.width);
-  assert.equal(1 + ((size >> 14) & 0x3fff), YONE_W_FRAME_COUNT / YONE_W_CELL.columns * YONE_W_CELL.height);
+test('the shipped W sheet is a transparent compact 3×2 WebP atlas', () => {
+  const image=fs.readFileSync('public/assets/yone/w-diagonal.webp');
+  assert.deepEqual(spriteImageHeader(image),{width:YONE_W_CELL.columns*YONE_W_CELL.width,height:YONE_W_FRAME_COUNT/YONE_W_CELL.columns*YONE_W_CELL.height,alpha:true,lossless:false,format:'webp'});
+  assert.ok(image.length<500_000);
 });
 
 import { drawYoneWIdleRig } from '../src/game/champions/yoneWIdleRig';

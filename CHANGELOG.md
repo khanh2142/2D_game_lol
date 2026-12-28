@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.54
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Tối ưu & kiểm thử | 🔵 **Cập nhật** | Dung lượng hình ảnh | Nén 27 atlas Yone/Irelia/Karma/Shen và VFX bằng WebP chất lượng cao, giảm hơn 9 MB tải/lưu trữ. Giữ kích thước, từng giá trị alpha, bố cục frame, đường dẫn, thời điểm hoạt ảnh và âm thanh Safari/Android. Đối chiếu ảnh ở tỷ lệ game; đây là giảm dung lượng tải, không phải giảm RAM đã giải mã. |
+
 ## 28/12/2026 · v0.6.53
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

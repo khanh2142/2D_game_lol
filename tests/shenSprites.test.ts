@@ -11,11 +11,12 @@ import { drawDevAnimation, previewPlayer } from '../src/game/systems/animationPr
 import { ANIMATION_CLIPS } from '../src/game/systems/devAnimationCatalog';
 import { createInitialAllyChampionState } from '../src/game/champions/ioniaAlliesCombat';
 const hdr=(src:string)=>spriteImageHeader(readFileSync(new URL('../public'+src,import.meta.url)));
-test('Shen remodel: all 16 transparent lossless assets and per-frame pivots',()=>{
+test('Shen remodel: all 16 transparent assets and per-frame pivots',()=>{
   assert.equal(new Set(Object.values(SHEN_SHEETS).map(s=>s.src)).size,14);
   for(const kind of Object.keys(SHEN_SHEETS) as ShenAnimation[]){
     const sheet=SHEN_SHEETS[kind];
-    assert.deepEqual(hdr(sheet.src),{width:sheet.count*440,height:400,alpha:true,lossless:true,format:'webp'});
+    const compressed=['attack-q-2.webp','w.webp','attack-2.webp','e.webp','attack-q-1.webp','q.webp'].includes(sheet.src.split('/').at(-1)!);
+    assert.deepEqual(hdr(sheet.src),{width:sheet.count*440,height:400,alpha:true,lossless:!compressed,format:'webp'});
     for(let i=0;i<(sheet.sequence?.length??sheet.count);i++){
       const frame=getShenFrame({kind,frame:i},0);
       assert.ok(frame.sx>=0&&frame.sx+frame.sw<=sheet.count*440);
