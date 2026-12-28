@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.39
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Vỏ Bọc Thích Nghi | Chỉ giữ hai cụm tinh thể tím sát vai, bỏ giáp quanh bụng và chân; giảm sương, dùng atlas nhỏ hơn, không đổi nội tại 4 giây. |
+
 ## 28/12/2026 · v0.6.38
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
