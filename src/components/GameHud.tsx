@@ -33,8 +33,11 @@ import { MobileMovePad, useShowTouchControls, WildRiftCombatCluster } from './Mo
 const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['jaksho','unendingDespair','bamisCinder','sunfireAegis','deadMansPlate','brambleVest','thornmail','doran','doranRing','doranHelmet','scythe','darkSeal','mejai','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
 export const hasStatusEffect=(id:IoniaGear)=>STATUS_EFFECT_ITEMS.has(id);
 /** Lower-tier copies with the same passive remain equipped but do not duplicate HUD status. */
-export function statusEffectGearIds(ids:readonly IoniaGear[]):IoniaGear[]{
- return ids.filter(id=>hasStatusEffect(id)&&!(id==='bamisCinder'&&ids.includes('sunfireAegis'))&&!(id==='brambleVest'&&ids.includes('thornmail')));
+export function statusEffectGearIds(ids:readonly IoniaGear[],vowDebtRemaining=0):IoniaGear[]{
+ const items=ids.filter(id=>hasStatusEffect(id)&&!(id==='bamisCinder'&&ids.includes('sunfireAegis'))&&!(id==='brambleVest'&&ids.includes('thornmail')));
+ // Vow is an item status, visible only while debt exists (even after unequipping).
+ if(vowDebtRemaining>0)items.push('knightsVow');
+ return items;
 }
 const NPC_PROMPT_BUTTON = "pointer-events-auto min-h-11 border border-amber-400/80 bg-[#090f1c]/95 px-4 py-2 text-center text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20 cursor-pointer";
 const YASUO_Q3_ICON = '/assets/aistudio/image_748dc827.png';
@@ -86,8 +89,8 @@ export const GameHud: React.FC<GameHudProps> = ({
   const expPct = Math.max(0, Math.min(100, (hud.exp / Math.max(1, hud.expToNext)) * 100));
   const statusTimer = hud.yoneRecallTimer ?? hud.yoneSpiritTimer;
   const activeBoss = hud.activeBoss;
-  const playerGear = statusEffectGearIds(equippedGearIds(hud.ioniaGear));
-  const enemyGear=statusEffectGearIds(activeBoss?.devGear??[]);
+  const playerGear = statusEffectGearIds(equippedGearIds(hud.ioniaGear),hud.vowDebtRemaining);
+  const enemyGear=statusEffectGearIds(activeBoss?.devGear??[],activeBoss?.vowDebtRemaining);
   const showTouchControls = useShowTouchControls();
   const pendingQuests=buildQuestJournal(hud).pending.length;
 
@@ -100,10 +103,9 @@ export const GameHud: React.FC<GameHudProps> = ({
               <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} itemShield={activeBoss.eclipseShield??0} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
               {activeBoss.resource && <CombatResourceBar boss champion={activeBoss.champion} resource={activeBoss.resource} />}
               <div data-status-layout="enemy" className="mt-1 flex items-start justify-between gap-1">
-              {((activeBoss.vowDebtRemaining??0)>0 || (activeBoss.grievousRemaining??0)>0 || activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
+              {((activeBoss.grievousRemaining??0)>0 || activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
                 activeBoss.dariusBloodrage || activeBoss.yoneSpiritTimer !== null || activeBoss.markedByETimer > 0 || (activeBoss.tauntRemaining??0)>0 || activeBoss.crowdControl) && (
                 <div data-status-effects="enemy" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái kẻ địch">
-                  {(activeBoss.vowDebtRemaining??0)>0&&<VowDebtStatus debt={activeBoss.vowDebtRemaining!}/>}
                   {(activeBoss.grievousRemaining??0)>0&&<GrievousStatus source={activeBoss.grievousSource} remaining={activeBoss.grievousRemaining!}/>}
                   {activeBoss.dariusBloodrage&&<StatusTooltip label="Huyết Nộ" detail="Darius đủ 5 cộng dồn, tăng 25% công vật lý."><span className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/></span></StatusTooltip>}
                   {activeBoss.isDummy && (
@@ -195,7 +197,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 </div>
               )}
                 {!!enemyGear.length && <div data-dev-bot-gear="" data-status-items="enemy" aria-label="Trang bị kẻ địch" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(enemyGear.length)}`}>
-                  {enemyGear.map((id,i)=>id==='jaksho'&&activeBoss.adaptiveShellActive?<AdaptiveShellStatus key={id+i}/>:id==='jaksho'&&(activeBoss.adaptiveShellRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.adaptiveShellRemaining!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Vỏ Bọc Hư Không · Đang tích tụ'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='unendingDespair'&&(activeBoss.despairNext??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.despairNext!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Đau Đớn · Thời gian đến nhịp kế'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='guinsoo'?<GuinsooStatus key={id+i} stacks={activeBoss.guinsoo?.stacks??0} fullHits={activeBoss.guinsoo?.fullHits??0}/>:id==='deadMansPlate'?<DeadMansStatus key={id+i} charge={activeBoss.deadMansCharge??0}/>:id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
+                  {enemyGear.map((id,i)=>id==='knightsVow'?<VowDebtStatus key={id+i} debt={activeBoss.vowDebtRemaining!}/>:id==='jaksho'&&activeBoss.adaptiveShellActive?<AdaptiveShellStatus key={id+i}/>:id==='jaksho'&&(activeBoss.adaptiveShellRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.adaptiveShellRemaining!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Vỏ Bọc Hư Không · Đang tích tụ'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='unendingDespair'&&(activeBoss.despairNext??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.despairNext!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Đau Đớn · Thời gian đến nhịp kế'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='guinsoo'?<GuinsooStatus key={id+i} stacks={activeBoss.guinsoo?.stacks??0} fullHits={activeBoss.guinsoo?.fullHits??0}/>:id==='deadMansPlate'?<DeadMansStatus key={id+i} charge={activeBoss.deadMansCharge??0}/>:id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
                 </div>}
               </div>
             </div>
@@ -274,7 +276,6 @@ export const GameHud: React.FC<GameHudProps> = ({
           </div>
           <div data-status-layout="player" className="col-span-2 flex items-start justify-between gap-1">
             <div data-status-effects="player" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái">
-              {(hud.vowDebtRemaining??0)>0&&<VowDebtStatus debt={hud.vowDebtRemaining!}/>}
               {(hud.grievousRemaining??0)>0&&<GrievousStatus source={hud.grievousSource} remaining={hud.grievousRemaining!}/>}
               {(hud.dariusBleedStacks??0)>0&&<StatusTooltip label="Xuất Huyết" detail={`${hud.dariusBleedStacks}/5 cộng dồn · sát thương vật lý mỗi giây.`}><span data-darius-bleed-stacks={hud.dariusBleedStacks} className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/><span className="absolute bottom-0 right-0 bg-black text-[10px] text-white">{hud.dariusBleedStacks}</span></span></StatusTooltip>}
               <PassiveStatus karmaStacks={mantraStacks} champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
@@ -342,6 +343,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             </div>
             {playerGear.length > 0 && <div data-status-items="player" aria-label="Trang bị đang mang" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(playerGear.length)}`}>
               {playerGear.map((id,i)=>{
+                if (id==='knightsVow') return <VowDebtStatus key={id} debt={hud.vowDebtRemaining!}/>;
                 if (id==='guinsoo') return <GuinsooStatus key={id} stacks={hud.guinsoo?.stacks??0} fullHits={hud.guinsoo?.fullHits??0}/>;
                 if (id==='jaksho'&&hud.adaptiveShellActive)return <AdaptiveShellStatus key={id}/>;
                 if (id==='jaksho'&&(hud.adaptiveShellRemaining??0)>0)return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.adaptiveShellRemaining!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Vỏ Bọc Hư Không · Đang tích tụ'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;

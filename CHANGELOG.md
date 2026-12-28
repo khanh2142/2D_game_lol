@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.38
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Vỏ Bọc Thích Nghi | VFX giáp tinh thể tím 6 frame từ ảnh Khánh gửi, hiện khi đủ 4 giây giao tranh và duy trì đúng thời gian nội tại của player/bot; một WebP dùng chung, không đổi chỉ số. |
+| Giao diện | 🟠 **Sửa lỗi** | Lời Thề Hiệp Sĩ | Chuyển số sát thương hoãn còn lại từ nhóm nội tại sang nhóm trang bị bên phải HUD (cả player và mục tiêu). Chỉ hiện khi còn nợ, kể cả sau khi tháo đồ; không đổi cơ chế. |
+
 ## 27/12/2026 · v0.6.37
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

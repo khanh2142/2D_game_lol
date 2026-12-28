@@ -34,7 +34,7 @@ import { getEngagedForestYone } from './systems/yoneForestEncounter';
 import type { BagAction,BagItemId } from './systems/bagItems';
 import { bridgeCinematicLocked, clampBridgeCombatant } from './systems/bridgeBossPhases';
 import { DARIUS } from './champions/dariusKit';
-import {tickAdaptiveShell} from './systems/adaptiveShell';
+import {tickAdaptiveShell,adaptiveShellActive} from './systems/adaptiveShell';
 import {chargeDeadMansPlate,reduceSlow,hasDeadMansPlate} from './systems/deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from './champions/shenKit';
 import { CHAMPION_RESOURCE, newCombatResource, updateResource } from './systems/combatResource';
@@ -1624,6 +1624,8 @@ export class YasuoGameEngine {
         deadMansCharge:p.deadMansCharge,
         thornReaction:p.thornReaction,
         vowDebt:p.vowDebt,
+        adaptiveShell:p.adaptiveShell,
+        adaptiveShellActive:adaptiveShellActive(this.state.save.ioniaGear,p.adaptiveShell),
         despairPulseAt:p.despairPulseAt,
         despairEquipped:isIoniaGearEquipped(this.state.save.ioniaGear,'unendingDespair'),
         hpPotionRegenTimer: p.hpPotionRegenTimer,

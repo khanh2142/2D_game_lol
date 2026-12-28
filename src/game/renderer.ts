@@ -1,3 +1,5 @@
+import {drawAdaptiveShell} from './systems/adaptiveShellVisual';
+import {adaptiveShellActive,type AdaptiveShellState} from './systems/adaptiveShell';
 import {drawVowRain} from './systems/knightsVowVisual';
 import {isIoniaGearEquipped} from './systems/ioniaGear';
 import {drawDespairPulse} from './systems/despairVisual';
@@ -130,6 +132,8 @@ export interface RenderPlayerState {
   vowDebt?:import('./systems/knightsVow').VowDamageDebt[];
   despairPulseAt?:number;
   despairEquipped?:boolean;
+  adaptiveShell?:AdaptiveShellState;
+  adaptiveShellActive?:boolean;
   thornReaction?:import('./systems/thornReactionVisual').ThornReaction;
   hpPotionRegenTimer: number;
   defeatTimer: number;
@@ -426,6 +430,7 @@ export function renderGameWorld(
     if(eclipseShield(enemy.bot?.devGear?.gear,enemy.bot?.devGear?.eclipse,time)>0)drawEclipseBarrier(ctx,enemy);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape"){ctx.save();ctx.globalAlpha=Math.max(0,1-world.shadowEncounter.elapsed/.8);}
     drawEnemy(ctx, enemy, time, isYoneExecuteReady(enemy, world.yone?.spirit), relativeDeck(offset));
+    drawAdaptiveShell(ctx,enemy,adaptiveShellActive(enemy.bot?.devGear?.gear,enemy.adaptiveShell),time);
     drawVowRain(ctx,enemy,time);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape")ctx.restore();
     const allyMark = world.bridgeAssist?.enemy === enemy ? (world.bridgeAssist.allies?.irelia.brain?.markedUntil ?? 0) - time : 0;
@@ -524,6 +529,7 @@ export function renderGameWorld(
     drawYasuo(ctx, world.player, time);
   }
 
+  drawAdaptiveShell(ctx,world.player,Boolean(world.player.adaptiveShellActive),time);
   drawVowRain(ctx,world.player,time);
   if(world.ixtalBrushHidden)ctx.restore();
   if(region.id.startsWith('ixtal_'))drawIxtalBrushes(ctx,region.id,time,true);

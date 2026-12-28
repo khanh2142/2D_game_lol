@@ -196,14 +196,36 @@ test('Darius and Galio inspection uses actual boss kit, current cooldown and exi
  assert.ok(hud.activeBoss?.inspection?.skills.some(x=>x.name==='Xuất Huyết'));assert.ok(existsSync('public'+hud.activeBoss?.inspection?.portrait.src));
  eng.selectDevUnit('boss_demacia_galio');hud=buildHudSnapshot(s);assert.equal(hud.activeBoss?.inspection?.skills.length,1);assert.match(hud.activeBoss?.inspection?.skills[0].detail??'',/3 đạn phép/);
 }));
-test('Vow status appears only with pending debt, including unequipped player and bot',()=>withEngine((eng,s)=>{
+test('Vow debt belongs to the item grid only while pending, including after unequipping',()=>withEngine((eng,s)=>{
  const e=spawn(eng,s,'karma');e.bot.devGear.gear={knightsVow:true};s.save.ioniaGear={knightsVow:true};
- let html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
- assert.doesNotMatch(html,/data-vow-debt-status|data-equipped-status-item="knightsVow"/);
- s.save.ioniaGear={};s.player.vowDebt=[{amount:30,nextIn:1,ticks:3,source:{name:'Karma'}}];
- e.bot.devGear.gear={};e.vowDebt=[{amount:45,nextIn:1,ticks:3,source:{name:'Yasuo'}}];
- html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
- assert.match(html,/data-vow-debt-status/);assert.match(html,/Còn 30 sát thương/);assert.match(html,/Còn 45 sát thương/);
+ const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
+ assert.doesNotMatch(render(),/data-vow-debt-status|data-equipped-status-item="knightsVow"/);
+ assert.deepEqual(statusEffectGearIds(['knightsVow'],30),['knightsVow']);
+ assert.deepEqual(statusEffectGearIds([],30),['knightsVow']);
+ assert.deepEqual(statusEffectGearIds(['knightsVow'],0),[]);
+ s.player.vowDebt=[{amount:30,nextIn:1,ticks:3,source:{name:'Karma'}}];
+ e.vowDebt=[{amount:45,nextIn:1,ticks:3,source:{name:'Yasuo'}}];
+ const check=(html:string)=>{
+   for(const side of ['player','enemy']){
+     const rows=html.split('data-status-layout="'+side+'"').slice(1);
+     assert.equal(rows.length,side==='player'?1:2);
+     for(const row of rows){
+       const items=row.indexOf('data-status-items="'+side+'"');
+       const effects=row.indexOf('data-status-effects="'+side+'"');
+       const vow=row.indexOf('data-vow-debt-status');
+       assert.ok(effects>=0&&items>effects&&vow>items,'Vow should be in gear grid after effects');
+       assert.match(row.slice(items,vow+100),/grid-cols-1/);
+       assert.doesNotMatch(row.slice(effects,items),/data-vow-debt-status/);
+     }
+   }
+   assert.equal([...html.matchAll(/data-vow-debt-status/g)].length,3);
+   assert.match(html,/Còn 30 sát thương/);assert.match(html,/Còn 45 sát thương/);
+ };
+ check(render());
+ s.save.ioniaGear={};e.bot.devGear.gear={};
+ check(render());
+ s.player.vowDebt=[];e.vowDebt=[];
+ assert.doesNotMatch(render(),/data-vow-debt-status/);
 }));
 
 test('Thornmail hides its lower bramble status for player and bot without deleting either item',()=>withEngine((eng,s)=>{
