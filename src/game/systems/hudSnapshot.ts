@@ -128,6 +128,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     gold: ctx.save.gold,
     scytheGoldEarned:ctx.dev.isDevMode?0:ctx.save.scytheGoldEarned??0,
     stardust:ctx.dev.isDevMode?0:ctx.save.stardust??0,
+    hextechCores:ctx.dev.isDevMode||ctx.dev.practice?0:ctx.save.hextechCores??0,
     targonStarGateOpened:ctx.save.targonStarGateOpened,
     deathGoldAmount: ctx.dev.isDevMode ? undefined : ctx.save.deathGoldPouch?.amount,
     hpPotions: ctx.save.hpPotions,

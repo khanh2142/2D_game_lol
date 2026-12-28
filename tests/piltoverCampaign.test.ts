@@ -1,3 +1,11 @@
+import {rollHextechCore,HEXTECH_CORE_ICON} from '../src/game/campaign/piltoverHextech';
+import {regionImageSources} from '../src/game/systems/regionImageCache';
+import {updateDrops} from '../src/game/systems/projectiles';
+import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {createElement} from 'react';
+import {GameHud} from '../src/components/GameHud';
+import {GameModals} from '../src/components/GameModals';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -99,4 +107,61 @@ test('all four Piltover routes have a normal walking/jumping path',()=>withGame(
   for(let i=1;i<floor.length;i++){const a=floor[i-1],b=floor[i];if(b.y<a.y){walk(b.x-95);e.setTouchKey('ArrowRight',true);e.setTouchKey('Space',true);e.update(dt);e.setTouchKey('Space',false);for(let j=0;j<180&&!(p.onGround&&Math.abs(p.y+p.h-b.y)<2&&p.x+p.w/2>b.x);j++)e.update(dt);e.setTouchKey('ArrowRight',false);assert.ok(p.x+p.w/2>b.x,id+' ascend');}else walk(b.x+95);}
   walk(r.width-110);assert.equal(s.gameState,'PLAYING');
  }
+}));
+
+test('Lõi Hextech: distinct regional drop rates, no test or foreign-region sources',()=>{
+ const e={isBoss:false,isDummy:false,spawnIndex:0};
+ for(const id of PILTOVER_REGIONS){
+  assert.equal(rollHextechCore(id,e,()=>.2499),1);assert.equal(rollHextechCore(id,e,()=>.25),0);
+ }
+ assert.equal(rollHextechCore('piltover_council',{...e,isBoss:true},()=>.49),3);
+ assert.equal(rollHextechCore('piltover_council',{...e,isBoss:true},()=>.5),0);
+ assert.equal(rollHextechCore('piltover_harbor',{...e,isDummy:true},()=>0),0);
+ assert.equal(rollHextechCore('piltover_harbor',{...e,spawnIndex:-1},()=>0),0);
+ assert.equal(rollHextechCore('noxus_bastion',e,()=>0),0);
+ assert.equal(rollHextechCore('rest_piltover',e,()=>0),0);
+ assert.ok(regionImageSources('piltover_harbor').has(HEXTECH_CORE_ICON));
+ assert.equal(readFileSync('public'+HEXTECH_CORE_ICON).subarray(8,12).toString(),'WEBP');
+});
+
+test('Lõi Hextech: real campaign monster drops one, physical pickup once, gold and EXP preserved; no Dev rewards',()=>withGame((eng,s)=>{
+ const random=Math.random;
+ try{
+  s.save.level=95;s.save.expToNext=getExpToNext(95);eng.loadRegion('piltover_harbor');
+  const e=s.enemies[0];s.player.x=16;s.player.y=16;s.drops=[];const gold=s.save.gold,exp=s.save.exp;
+  Math.random=()=>0;handleEnemyDeath(s,e);
+  const orb=s.drops.find((d:any)=>d.kind==='hextechCore');assert.ok(orb);assert.equal(orb.amount,1);
+  assert.ok(s.drops.some((d:any)=>d.kind==='gold'));assert.ok(s.save.exp!==exp||s.save.level>95);
+  handleEnemyDeath(s,e);assert.equal(s.drops.filter((d:any)=>d.kind==='hextechCore').length,1);
+  s.drops=[orb];assert.equal(s.save.hextechCores,0);
+  for(let i=0;i<120;i++)updateDrops(s,1/60);
+  s.player.x=orb.x-s.player.w/2;s.player.y=orb.y-s.player.h;
+  updateDrops(s,1/60);assert.equal(s.save.hextechCores,1);assert.equal(s.drops.length,0);assert.equal(s.save.gold,gold);
+  Math.random=()=>.999;handleEnemyDeath(s,s.enemies[1]);assert.ok(!s.drops.some((d:any)=>d.kind==='hextechCore'));
+  Math.random=()=>0;s.dev.isDevMode=true;handleEnemyDeath(s,s.enemies[2]);assert.ok(!s.drops.some((d:any)=>d.kind==='hextechCore'));assert.equal(s.save.hextechCores,1);
+  s.dev.isDevMode=false;eng.loadRegion('piltover_council');
+  const boss=s.enemies.find((e:any)=>e.kind==='boss_hextech_drake');handleEnemyDeath(s,boss);
+  const bossLoot=s.drops.filter((d:any)=>d.kind==='hextechCore');assert.equal(bossLoot.length,1);assert.equal(bossLoot[0].amount,3);
+  handleEnemyDeath(s,boss);assert.equal(s.drops.filter((d:any)=>d.kind==='hextechCore').length,1);
+  assert.equal(buildHudSnapshot(s).hextechCores,1);
+  s.dev.practice=true;s.drops=[{...bossLoot[0],x:s.player.x+s.player.w/2,y:s.player.y+s.player.h,vx:0,vy:0}];
+  updateDrops(s,1/60);assert.equal(s.save.hextechCores,1);
+ }finally{Math.random=random;}
+}));
+
+test('Lõi Hextech wallet persists separately in campaign saves and appears in HUD/bag, not Dev',()=>withGame((eng,s)=>{
+ const original=globalThis.localStorage,data=new Map<string,string>();
+ Object.assign(globalThis,{localStorage:{getItem:(key:string)=>data.get(key)??null,setItem:(key:string,val:string)=>data.set(key,val),removeItem:(key:string)=>data.delete(key)}});
+ try{
+  const save=createInitialSave();save.hextechCores=7;save.stardust=75;writeSaveData(save);
+  const loaded=loadSaveData()!;assert.equal(loaded.hextechCores,7);assert.equal(loaded.stardust,75);
+  delete save.hextechCores;writeSaveData(save);assert.equal(loadSaveData()!.hextechCores,0);
+  save.hextechCores=-1;writeSaveData(save);assert.equal(loadSaveData()!.hextechCores,0);
+ }finally{Object.assign(globalThis,{localStorage:original});}
+ s.save.hextechCores=7;eng.loadRegion('piltover_harbor');
+ const hud=buildHudSnapshot(s);assert.match(renderToStaticMarkup(createElement(GameHud,{hud} as any)),/Lõi Hextech: 7/);
+ assert.match(renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:'PLAYER_STATS'} as any)),/Lõi Hextech: 7/);
+ eng.loadRegion('ionia_village');const ionia=buildHudSnapshot(s);
+ assert.doesNotMatch(renderToStaticMarkup(createElement(GameHud,{hud:ionia} as any)),/Lõi Hextech: 7/);
+ assert.match(renderToStaticMarkup(createElement(GameModals,{hud:ionia,gameState:'PLAYING',activeModal:'PLAYER_STATS'} as any)),/Lõi Hextech: 7/);
 }));

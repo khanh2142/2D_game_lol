@@ -141,6 +141,7 @@ export interface PlayerSaveData {
   /** Lifetime gold actually awarded by the Scythe passive in this Campaign save. */
   scytheGoldEarned?: number;
   stardust?: number;
+  hextechCores?: number;
   targonStarGateOpened?: boolean;
   hpPotions: number;
   manaPotions?: number;
@@ -380,7 +381,7 @@ export interface DropItem {
   y: number;
   vx: number;
   vy: number;
-  kind: 'gold' | 'stardust';
+  kind: 'gold' | 'stardust' | 'hextechCore';
   amount: number;
   life: number;
   floorY?: number;
@@ -470,6 +471,7 @@ export interface HudSnapshot {
   /** Lifetime gold actually awarded by the Scythe passive in this Campaign save. */
   scytheGoldEarned?: number;
   stardust?: number;
+  hextechCores?: number;
   targonStarGateOpened?: boolean;
   hpPotions: number;
   manaPotions?: number;

@@ -1,3 +1,4 @@
+import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS} from '../campaign/piltoverHextech';
 import {grantStardust,hasTargonStarGate,openTargonStarGate,rollTargonStardust,targonStarGateReason,STARDUST_LIFE_SECONDS,TARGON_STARDUST_REQUIRED} from '../campaign/targonStardust';
 import {isWorldMapDestination} from './worldMapDestination';
 import {gearShopRegion,isGearSoldAt} from './regionalShopStock';
@@ -1028,6 +1029,10 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
     }else ctx.drops.push({x:clampedStartX,y:startY,vx:0,vy:-230,kind:'stardust',amount:dust,
       life:STARDUST_LIFE_SECONDS,floorY:supportFloor,minX:span?dropMinX:undefined,maxX:span?dropMaxX:undefined});
   }
+
+  const cores=spawnDef?.kind===e.kind&&!ctx.dev.practice?rollHextechCore(region.id,e):0;
+  if(cores>0)ctx.drops.push({x:clampedStartX,y:startY,vx:0,vy:-230,kind:'hextechCore',amount:cores,
+    life:HEXTECH_CORE_LIFE_SECONDS,floorY:supportFloor,minX:span?dropMinX:undefined,maxX:span?dropMaxX:undefined});
 
   spawnBurst(ctx, e.x + e.w / 2, e.y + e.h / 2, e.isBoss ? '#fbbf24' : '#5eead4', e.isBoss ? 32 : 14, 240);
 

@@ -1,3 +1,4 @@
+import {HEXTECH_CORE_ICON,showHextechWallet} from '../campaign/piltoverHextech';
 import {ADAPTIVE_SHELL_SRC} from './adaptiveShellVisual';
 import {VOW_RAIN_SRC} from './knightsVowVisual';
 import {DESPAIR_PULSE_SRC} from './despairVisual';
@@ -39,6 +40,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
   images.add(DESPAIR_PULSE_SRC);
   images.add(VOW_RAIN_SRC);
   images.add(ADAPTIVE_SHELL_SRC);
+  if(showHextechWallet(region))images.add(HEXTECH_CORE_ICON);
   images.add(DEAD_MANS_DUST_SRC);
   images.add(DEAD_MANS_BACK_SMOKE_SRC);
   images.add(YASUO_FLOW_SHIELD_SRC);

@@ -1,3 +1,4 @@
+import {HEXTECH_CORE_ICON,showHextechWallet} from '../game/campaign/piltoverHextech';
 import {STARDUST_ICON,TARGON_STARDUST_REQUIRED} from '../game/campaign/targonStardust';
 import {isTargonRegion} from '../game/campaign/targon';
 import { itemPotionTier, PotionTierFrame, hasPotionTierFrame } from './PotionTierFrame';
@@ -266,11 +267,12 @@ export const GameHud: React.FC<GameHudProps> = ({
               <HealthBar hp={hud.hp} maxHp={hud.maxHp} shield={hud.yoneShield} itemShield={hud.eclipseShield??0} executeReady={hud.duelPlayerExecuteReady} />
             </div>
             {hud.resource && <CombatResourceBar champion={hud.champion} resource={hud.resource} />}
-            {!hud.isPracticeMode&&<div className="flex items-center justify-between gap-1 text-[10px] text-slate-300 font-mono-num whitespace-nowrap">
+            {!hud.isPracticeMode&&<div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-300 font-mono-num whitespace-nowrap">
               <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
                 <img src="/assets/icons/money_icon.svg" alt="" className="h-4 w-4" />
                 {hud.gold}
               </span>
+              {!hud.isDevMode&&showHextechWallet(hud.regionId)&&<span data-hextech-wallet aria-label={`Lõi Hextech: ${hud.hextechCores??0}`} title="Lõi Hextech" className="inline-flex items-center gap-0.5 text-cyan-200 font-semibold"><img src={HEXTECH_CORE_ICON} alt="" className="size-4"/>{hud.hextechCores??0}</span>}
               {!hud.isDevMode&&(isTargonRegion(hud.regionId)||(hud.stardust??0)>0)&&<span aria-label={`Bụi Sao: ${hud.stardust??0}`} title={hud.targonStarGateOpened?'Bụi Sao thiên giới':`Bụi Sao mở phong ấn: ${hud.stardust??0}/${TARGON_STARDUST_REQUIRED}`} className="inline-flex items-center gap-0.5 text-violet-200 font-semibold"><img src={STARDUST_ICON} alt="" className="size-4"/>{hud.stardust??0}</span>}
             </div>}
           </div>

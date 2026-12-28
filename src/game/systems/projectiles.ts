@@ -1,3 +1,4 @@
+import {grantHextechCores} from '../campaign/piltoverHextech';
 import {grantStardust} from '../campaign/targonStardust';
 import {getEquippedCritChanceBonus} from './ioniaGear';
 import { onBridgeAllyProjectileHit } from './bridgeAllyCombat';
@@ -381,6 +382,9 @@ export function updateDrops(ctx: GameEngineContext, dt: number): void {
       if(d.kind==='stardust'){
         if(!ctx.dev.isDevMode&&!ctx.dev.practice){grantStardust(ctx.save,d.amount);
           spawnFloatingText(ctx,d.x,d.y-10,`+${d.amount} Bụi Sao`,'#c4b5fd',.85);}
+      }else if(d.kind==='hextechCore'){
+        if(!ctx.dev.isDevMode&&!ctx.dev.practice){grantHextechCores(ctx.save,d.amount);
+          spawnFloatingText(ctx,d.x,d.y-10,`+${d.amount} Lõi Hextech`,'#67e8f9',.85);}
       }else{
         ctx.save.gold+=d.amount;
         spawnFloatingText(ctx,d.x,d.y-10,`+${d.amount} Vàng`,'#fbbf24',.85);

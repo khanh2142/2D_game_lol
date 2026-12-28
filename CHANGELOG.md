@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.40
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Lõi Hextech | Tài nguyên riêng Piltover: Cảnh Binh, Robot, Ụ Súng và Vệ Binh có 25% rơi 1 lõi; Rồng Công Nghệ 50% rơi 3. Nhặt lõi xanh rơi trên đường, lưu trong ví tài nguyên. Vàng/EXP giữ nguyên; Dev/Luyện tập không nhận lõi. |
+
 ## 28/12/2026 · v0.6.39
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
