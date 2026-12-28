@@ -37,18 +37,16 @@ import {resolvePracticeConfig,type PracticeConfig} from './practiceMode';
 import {getDevBossScenario} from './devBossScenarios';
 import {BRIDGE_FIGHT_X,updateBridgeEncounter} from './bridgeEncounter';
 
-/** The village prop is part of the map, not one of the manually spawned sparring targets. */
+/** The permanent map dummy is not one of the manually spawned sparring targets. */
 function replaceSandboxTargets(ctx: GameEngineContext, kind?: EnemyKind): void {
-  const fixedDummy = ctx.save.currentRegion === 'ionia_village'
-    ? ctx.enemies.find(enemy => enemy.kind === 'dummy' && enemy.spawnIndex >= 0 && !enemy.dead)
-    : undefined;
+  const spawns = REGIONS[ctx.save.currentRegion].spawns;
+  const fixedDummy = ctx.enemies.find(enemy => enemy.kind === 'dummy' && enemy.spawnIndex >= 0 && !enemy.dead);
   ctx.enemies = [];
   ctx.respawnTimers = [];
   if (kind) spawnDevEnemyAtFront(ctx, kind);
   if (fixedDummy) {
     ctx.enemies.push(fixedDummy);
-  } else if (ctx.save.currentRegion === 'ionia_village') {
-    const spawns = REGIONS.ionia_village.spawns;
+  } else {
     const index = spawns.findIndex(spawn => spawn.kind === 'dummy');
     if (index >= 0) {
       const spawn = spawns[index];

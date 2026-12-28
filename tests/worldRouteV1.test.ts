@@ -31,7 +31,7 @@ test('correct 12-land order, cross-chapter connectors, all 24 added maps and ass
  for(const [i,id] of route.entries()){
   const map=REGIONS[id],next=route[i+1];
   assert.ok(existsSync('public'+map.bgImage),id+' background');
-  for(const spawn of map.spawns)if(!ENEMY_TEMPLATES[spawn.kind].botChampion)assert.ok(existsSync('public'+monsterModelSrc(spawn.kind)),spawn.kind);
+  for(const spawn of map.spawns)if(spawn.kind==='dummy')assert.ok(existsSync('public/assets/dummy/dummy_chibi_transparent.webp'));else if(!ENEMY_TEMPLATES[spawn.kind].botChampion)assert.ok(existsSync('public'+monsterModelSrc(spawn.kind)),spawn.kind);
   if(!next)continue;
   const out=map.portals.find(p=>p.targetRegion===next),back=REGIONS[next].portals.find(p=>p.targetRegion===id);
   assert.ok(out&&back,id+' -> '+next);
@@ -50,7 +50,7 @@ test('new Campaign at high level still must finish every map objective in order;
   assert.equal(s.save.currentRegion,id);const next=route[i+1],out=next&&REGIONS[id].portals.find(p=>p.targetRegion===next);
   if(out){assert.ok(getPortalLockReason(s,out),id+' must finish quest');assert.equal(e.travelToRegion(next),false);}
   if(isRestHub(id)){
-   assert.equal(s.enemies.length,0);
+   assert.deepEqual(s.enemies.map((e:any)=>e.kind),['dummy']);
    const guide=REGIONS[id].npcs.find(n=>n.id==='rest_guide')!;position(s,guide.x,guide.y);e.triggerSkillFromUi('INTERACT');
    assert.ok(s.save.restBriefings.includes(id));
   }
@@ -67,6 +67,7 @@ test('new Campaign at high level still must finish every map objective in order;
   for(const x of REGIONS[id].spawns.filter(sp=>ENEMY_TEMPLATES[sp.kind].isBoss))assert.ok(s.save.bossesDefeated.includes(x.kind),x.kind);
   if(next){
    assert.equal(s.gameState,'PLAYING');assert.ok(s.save.unlockedRegions.includes(next));assert.ok(!s.save.visitedRegions.includes(next));
+   if(next==='targon_summit'){assert.match(getPortalLockReason(s,out!)!,/Bụi Sao/);s.save.stardust=75;}
    assert.equal(getPortalLockReason(s,out!),undefined,id+' completed gate');
    position(s,out!.x,out!.y);e.triggerSkillFromUi('INTERACT');
   }

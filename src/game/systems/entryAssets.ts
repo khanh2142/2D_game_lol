@@ -61,10 +61,11 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
   }
   for(const platform of REGIONS[region].platforms){const material=getCampaignTerrainMaterial(region,platform.style);if(material)images.add(material);}
   if(isRestHub(region)){images.add(REST_CAMP_IMAGE);images.add(restNpcAtlasSrc(region));}
-  if (dev || region === 'ionia_village') {
+  if (dev || REGIONS[region].spawns.some(s=>s.kind==='dummy')) {
     images.add('/assets/dummy/dummy_chibi_transparent.webp');
-    images.add(HAYUN_NPC_SRC);
+    images.add('/assets/dummy/dummy_hit_spritesheet.webp');
   }
+  if(dev || region==='ionia_village')images.add(HAYUN_NPC_SRC);
   return [
     ...[...images].map((src): EntryAsset => signal => prepareImage(src, signal)),
     ...(['idle', 'run', 'basic_attack_1', 'q_skill'] as const)

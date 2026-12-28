@@ -44,11 +44,12 @@ export const REST_CAMP_IMAGE='/assets/terrain/painted/rest-camp.webp';
 export const REST_HUB_WIDTH=1600;
 export const REST_HUB_GROUND=720;
 export const REST_HUB_GUIDE_X=1260;
+export const REST_HUB_DUMMY_X=1390;
 export function createRestHub(h:typeof REST_HUBS[number],next:RegionDef):RegionDef{
  const y=REST_HUB_GROUND;const names=REST_NPC_ROSTERS[h.id];
  return {id:h.id,name:h.name,subtitle:'Khu An Toàn · Trạm nghỉ',bgImage:next.bgImage,width:REST_HUB_WIDTH,height:1000,groundY:y,ambientColor:next.ambientColor,skyTop:next.skyTop,skyBottom:next.skyBottom,particleType:next.particleType,isSafeZone:true,spawnX:150,spawnY:y,
   platforms:[{x:0,y,w:REST_HUB_WIDTH,h:280,style:h.style}],
-  portals:[],spawns:[],npcs:[
+  portals:[],spawns:[{kind:'dummy',x:REST_HUB_DUMMY_X,y,patrolMinX:REST_HUB_DUMMY_X,patrolMaxX:REST_HUB_DUMMY_X,respawnSec:2}],npcs:[
     {id:'merchant_hayun',name:names[0],title:'Giày & cổ vật',x:280,y,dialog:'Ta phụ trách giày và cổ vật ở vùng này. Kho hàng địa phương có thể bổ sung sau.'},
     {id:'merchant_arelia',name:names[1],title:h.id==='rest_zaun'?'Chế tạo Arcane & bình hồi phục':h.id==='rest_piltover'?'Chế tạo Hextech & bình hồi phục':'Bình hồi phục & phép thuật',x:520,y,dialog:h.id==='rest_zaun'?`Hãy mang tới ta ${HEXTECH_ANOMALY_COST_LABEL} Lõi Hextech thu thập từ Piltover. Ta có thể chuyển hóa thành một Arcane Orb, hoặc dùng Orb chế tạo trang bị Arcane.`:h.id==='rest_piltover'?'Mang Lõi Hextech từ Piltover đến đây. Ta sẽ chế tạo trang bị Hextech; mỗi lúc chỉ đeo một món.':'Nghỉ ngơi đi. Ta có bình hồi phục cho chuyến đi; trang bị phép sẽ theo kho hàng địa phương.'},
     {id:'merchant_shen',name:names[2],title:'Trang bị phòng thủ',x:760,y,dialog:'Ta phụ trách trang bị phòng thủ của vùng này. Ngươi cũng có thể bán lại đồ cũ.'},

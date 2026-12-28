@@ -54,6 +54,7 @@ export function KeyboardControlsGuide({ champion }: { champion: ChampionKind }) 
           ['`', 'Đổi mục tiêu (phím dưới Esc)'],
           ...skills,
           ['1', 'Dùng bình máu Poro'],
+          ['3', 'Kích hoạt trang bị chủ động (nếu đang đeo)'],
           ...(champion === 'karma' || champion === 'irelia' ? [['2','Dùng bình hồi năng lượng'] as const] : []),
         ]}/>
       </div>

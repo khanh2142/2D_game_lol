@@ -36,6 +36,7 @@ export function regionImageSources(id:RegionId):Set<string>{
  if(IXTAL_BRUSHES.some(b=>b.region===id))sources.add(IXTAL_BRUSH_IMAGE);
  const alternate=CAMPAIGN_SCENES[id]?.fallback;
  if(alternate)sources.add(alternate);for(const platform of r.platforms){const material=getCampaignTerrainMaterial(id,platform.style);if(material)sources.add(material);}
+ if(r.spawns.some(s=>s.kind==='dummy')){sources.add('/assets/dummy/dummy_chibi_transparent.webp');sources.add('/assets/dummy/dummy_hit_spritesheet.webp');}
  for(const spawn of r.spawns){const animation=monsterAnimationSrc(spawn.kind),model=monsterModelSrc(spawn.kind);if(animation)sources.add(animation);if(model)sources.add(model);}
  if(id==='ionia_bridge')for(const asset of REFERENCE_BRIDGE_ASSETS)sources.add(asset);
  if(id==='wasteland_prologue')for(const asset of REFERENCE_RAVINE_ASSETS)sources.add(asset);

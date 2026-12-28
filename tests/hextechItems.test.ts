@@ -59,7 +59,7 @@ test('Gunblade player active targets within 350px, uses bonus AD and total AP, a
  s.save.ioniaGear={hextechGlp:true};assert.equal(eng.activateHextechItem(),false);
  s.time=20;s.save.ioniaGear={hextechGunblade:true};e.x=p.x+p.w/2+351-e.w/2;
  assert.equal(eng.activateHextechItem(),false);assert.equal(hextechRemaining(p,20),0);
- const h=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateHextech:()=>{}} as any));assert.match(h,/data-hextech-active="hextechGunblade"/);
+ const h=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateHextech:()=>{}} as any));assert.match(h,/data-hextech-status="hextechGunblade"/);assert.match(h,/data-skill-hotkey="3"/);
 }));
 test('GLP launches exactly five delayed bolts; a shared cast hits each enemy once and slows with 2s linear decay',()=>withGame(false,(eng,s)=>{
  const {p,e}=campaignTarget(eng,s,'hextechGlp',140);
@@ -120,4 +120,21 @@ test('Dev bag and both real NPC shops expose all seven material items; test equi
  eng.loadRegion('rest_piltover');const n=REGIONS.rest_piltover.npcs.find(n=>n.name==='Heimerdinger')!;position(s,n.x,n.y);
  s.save.ioniaGearStored.hextechGunblade=false;assert.equal(eng.buyIoniaGear('hextechGunblade').ok,true);
  assert.equal(s.save.hextechCores,0);assert.equal(s.save.hextechAnomalies,0);assert.equal(s.save.gold,prevGold);
+}));
+
+test('only three manual active items get dedicated slot 3 on desktop/mobile; status remains non-clickable and cooldown disables slot',()=>withGame(false,(eng,s)=>{
+ const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateHextech:()=>{}} as any));
+ for(const width of [844,710]){
+  window.innerWidth=width;
+  for(const id of gearIds){
+   s.save.ioniaGear={[id]:true};const html=render(),manual=id!=='hextechRevolver'&&id!=='hextechAlternator';
+   assert.match(html,new RegExp('<span data-hextech-status="'+id+'"'));
+   assert.equal(html.includes(width===844?'data-skill-hotkey="3"':'data-mobile-skill="3"'),manual);
+   assert.doesNotMatch(html,/button[^>]*data-hextech-status/);
+   if(manual){assert.ok(html.includes('Kích hoạt '+IONIA_GEAR[id].title));s.player.hextechReadyAt=s.time+5;s.player.hextechCooldownMax=20;const cooling=render();assert.match(cooling,width===844?/data-skill-hotkey="3" disabled=""/:/data-mobile-skill="3"[^>]*><button[^>]*disabled=""/);s.player.hextechReadyAt=undefined;}
+  }
+ }
+ const {p,e}=campaignTarget(eng,s,'hextechGunblade',100),before=e.hp;
+ eng.handleKeyDown({code:'Digit3',preventDefault(){}});
+ eng.update(1/60);assert.ok(e.hp<before);assert.ok(hextechRemaining(p,s.time)>0);
 }));

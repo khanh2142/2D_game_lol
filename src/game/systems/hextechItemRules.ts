@@ -8,6 +8,7 @@ export const HEXTECH_GUNBLADE_RANGE=350,HEXTECH_GLP_RANGE=400;
 export const HEXTECH_GUNBLADE_CD=10,HEXTECH_SHARED_CD=20;
 export const HEXTECH_GLP_DELAY=.25,HEXTECH_GLP_INTERVAL=.05;
 export function isHextechItem(id:IoniaGear):id is HextechItem{return id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator';}
+export function isManualHextech(id:IoniaGear|undefined):id is Extract<HextechItem,'hextechGunblade'|'hextechGlp'|'hextechProtobelt'>{return id==='hextechGunblade'||id==='hextechGlp'||id==='hextechProtobelt';}
 export function activeHextech(gear:PlayerSaveData['ioniaGear']):HextechItem|undefined{return (['hextechGunblade','hextechGlp','hextechRevolver','hextechProtobelt','hextechAlternator'] as const).find(id=>isIoniaGearEquipped(gear,id));}
 export function hextechRemaining(body:HextechCarrier,time:number){return Math.max(0,(body.hextechReadyAt??0)-time);}
 export function armHextech(body:HextechCarrier,time:number,cd:number){body.hextechReadyAt=time+cd;body.hextechCooldownMax=cd;}

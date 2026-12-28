@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.46
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Bù nhìn tập kiếm | Thêm một bù nhìn bất tử tại 11 trạm nghỉ; cùng Làng Ionia là 12 điểm thử đồ. Không gây sát thương, không thưởng vàng/EXP hay tiến độ nhiệm vụ. |
+| Giao diện | 🟠 **Sửa lỗi** | Trang bị kích hoạt | Kiếm Súng, GLP và Đai Tên Lửa có nút số 3 cạnh QWER, hiển thị hồi chiêu và hỗ trợ phím 3 trên PC. Icon status chỉ xem trạng thái, không dùng để kích hoạt. |
+
 ## 28/12/2026 · v0.6.45
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -32,6 +32,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Thiếu tài nguyên | Không thể tung kỹ năng nếu không đủ chi phí. | Không trừ tài nguyên cho lượt tung không hợp lệ. |
 | Dùng lại / vận chiêu | Một số kỹ năng có lần nhấn thứ hai hoặc gồng/thả. | Chi phí và thời điểm bắt đầu CD tùy luật kỹ năng; không mặc định trừ hai lần. |
 | Hồi chiêu | Hồi chiêu thường tính bằng giây. Một số chiêu có thể giảm theo tốc đánh. | CD Q cơ sở tối thiểu theo hệ thống: 1,25s. Điểm hồi kỹ năng H cộng dồn: CD thực tế = CD gốc × 100/(100+H). Giày Khai Sáng và Bụi Lấp Lánh +5; Sách Quỷ, Hoả Ngọc, Mejai và Kiếm Vệ Quân +10. % giảm hồi kỹ năng trực tiếp tạm khóa. Không giảm hồi đánh thường hoặc bình. |
+| Bù nhìn tập kiếm | Làng Ionia và 11 trạm nghỉ đều có một bù nhìn bất tử dùng thử đòn đánh và trang bị, hồi đầy thanh máu giả sau 1s không bị đánh. Bù nhìn không tấn công, không rơi vàng/EXP/tài nguyên hay tính nhiệm vụ. | Không khóa NPC hoặc dịch chuyển. |
 | Hồi tài nguyên tại làng | Dịch chuyển qua bản đồ thế giới từ vùng khác về Làng Ionia hồi đầy HP và Mana/nội năng; 11 trạm nghỉ mới cũng hồi đầy khi đi bộ hoặc dịch chuyển từ vùng khác. Không tự hồi Mana tại làng. | Không nạp Nộ, không hồi sinh, không hồi chiêu. |
 
 ## 3. Sát thương và phòng thủ
@@ -175,7 +176,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 
 ### Trang bị Hextech
 Shop Hiện đầy đủ trang bị Hextech/Arcane ở đầu tab Mua, ghi đúng loại nguyên liệu, kể cả chưa đủ. Dev được nhận thử và trang bị miễn phí tại đúng NPC; ví Campaign không đổi. Luyện tập có nhóm Hextech và Arcane riêng.
-Tại Heimerdinger ở Bến Nghỉ Nhật Tiến, đổi bằng Lõi Hextech, không dùng vàng, không bán lại. Một ô Hextech dùng chung; khi thay món, món cũ vào ba lô. Hồi chiêu chung theo món đã kích hoạt, không reset khi tháo/đổi đồ. Sát thương theo cấp nội suy Lv1–30 và giới hạn ngoài khoảng. Bấm icon trang bị để kích hoạt Kiếm Súng, GLP và Đai Tên Lửa; Súng Lục/Máy Phát tự kích hoạt một lần trên đòn hợp lệ.
+Tại Heimerdinger ở Bến Nghỉ Nhật Tiến, đổi bằng Lõi Hextech, không dùng vàng, không bán lại. Một ô Hextech dùng chung; khi thay món, món cũ vào ba lô. Hồi chiêu chung theo món đã kích hoạt, không reset khi tháo/đổi đồ. Sát thương theo cấp nội suy Lv1–30 và giới hạn ngoài khoảng. Bấm nút vật phẩm số 3 cạnh QWER (hoặc phím 3 trên PC) để kích hoạt Kiếm Súng, GLP và Đai Tên Lửa; icon status chỉ hiển thị trạng thái; Súng Lục/Máy Phát tự kích hoạt một lần trên đòn hợp lệ.
 | Trang bị | Giá / NPC | Hiệu ứng |
 | :--- | :--- | :--- |
 | Kiếm Súng Hextech | 300 Lõi / Heimerdinger | +45 AD, +90 AP, +15% hút máu toàn phần; Sốc Điện 175–253 +30% AD cộng thêm +30% AP phép, chậm 40% trong 2s, tầm 350px, hồi 10s. |

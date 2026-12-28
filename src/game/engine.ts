@@ -1501,6 +1501,7 @@ export class YasuoGameEngine {
     this.handleBasicAttackInput(dt, manualMove || rooted, skillPressed, manualMove && !rooted);
     if (this.justPressedKeys.has('Digit1')) useHpPotion(this.state);
     if (this.justPressedKeys.has('Digit2')) useManaPotion(this.state);
+    if (this.justPressedKeys.has('Digit3')) this.activateHextechItem();
     if (!this.state.dev.bossScenarioId&&(this.justPressedKeys.has('KeyF') || this.justPressedKeys.has('Enter'))) tryInteract(this.state);
   }
 

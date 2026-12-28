@@ -1,5 +1,5 @@
 import {getGearDescription} from '../game/systems/ioniaGear';
-import {isHextechItem,type HextechItem} from '../game/systems/hextechItemRules';
+import {activeHextech,isManualHextech,isHextechItem,type HextechItem} from '../game/systems/hextechItemRules';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../game/campaign/piltoverHextech';
 import {STARDUST_ICON,TARGON_STARDUST_REQUIRED} from '../game/campaign/targonStardust';
 import {isTargonRegion} from '../game/campaign/targon';
@@ -94,6 +94,9 @@ export const GameHud: React.FC<GameHudProps> = ({
   const expPct = Math.max(0, Math.min(100, (hud.exp / Math.max(1, hud.expToNext)) * 100));
   const statusTimer = hud.yoneRecallTimer ?? hud.yoneSpiritTimer;
   const activeBoss = hud.activeBoss;
+  const hextechItem=activeHextech(hud.ioniaGear);
+  const manualItem=isManualHextech(hextechItem)?hextechItem:undefined;
+  const manualItemCd=hud.hextechCooldown??0,manualItemMax=hud.hextechCooldownMax??(manualItem==='hextechGunblade'?10:20);
   const playerGear = statusEffectGearIds(equippedGearIds(hud.ioniaGear),hud.vowDebtRemaining);
   const enemyGear=statusEffectGearIds(activeBoss?.devGear??[],activeBoss?.vowDebtRemaining);
   const showTouchControls = useShowTouchControls();
@@ -350,7 +353,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             {playerGear.length > 0 && <div data-status-items="player" aria-label="Trang bị đang mang" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(playerGear.length)}`}>
               {playerGear.map((id,i)=>{
                 if(id==='arcaneHand'||id==='arcaneOri')return <ArcaneStatus key={id} id={id} remaining={id==='arcaneHand'?hud.arcaneHandCooldown??0:(hud.oriCooldown||hud.oriShieldCooldown||0)} max={id==='arcaneHand'?5:hud.oriCooldown?25:8}/>;
-                if(isHextechItem(id))return <HextechItemStatus key={id} id={id} remaining={hud.hextechCooldown??0} max={hud.hextechCooldownMax??20} onActivate={onActivateHextech}/>;
+                if(isHextechItem(id))return <HextechItemStatus key={id} id={id} remaining={hud.hextechCooldown??0} max={hud.hextechCooldownMax??20}/>;
                 if (id==='knightsVow') return <VowDebtStatus key={id} debt={hud.vowDebtRemaining!}/>;
                 if (id==='guinsoo') return <GuinsooStatus key={id} stacks={hud.guinsoo?.stacks??0} fullHits={hud.guinsoo?.fullHits??0}/>;
                 if (id==='jaksho'&&hud.adaptiveShellActive)return <AdaptiveShellStatus key={id}/>;
@@ -602,6 +605,11 @@ export const GameHud: React.FC<GameHudProps> = ({
                       bottom: 26,
                       onClick: () => onTriggerSkill('HP'),
                     }]:[]),
+                    ...(manualItem?[{
+                      hotkey:'3',label:'Kích hoạt '+IONIA_GEAR[manualItem].title,cd:manualItemCd,maxCd:manualItemMax,
+                      disabled:manualItemCd>0,iconSrc:IONIA_GEAR[manualItem].icon,
+                      size:44,right:76,bottom:-48,onClick:()=>onActivateHextech?.(),
+                    }]:[]),
                     ...(canUseMp ? [{
                       hotkey:'2',label:'Bình hồi năng lượng',potionTier:mpTier,titleText:`Bình hồi năng lượng +${mpTier}`,cd:hud.manaPotionCooldown??0,maxCd:hud.maxPotionCooldown,
                       quantity:hud.manaPotions??0,disabled:mpDisabled,iconSrc:MANA_POTION_ICON_SRC,
@@ -689,6 +697,8 @@ export const GameHud: React.FC<GameHudProps> = ({
                 {canUseMp && <SkillSlot hotkey="2" label="" potionTier={mpTier} titleText={`Bình hồi năng lượng +${mpTier}`}
                   cd={hud.manaPotionCooldown??0} maxCd={hud.maxPotionCooldown} quantity={hud.manaPotions??0}
                   disabled={mpDisabled} iconSrc={MANA_POTION_ICON_SRC} onClick={()=>onTriggerSkill('MP')} />}
+                {manualItem&&<SkillSlot hotkey="3" label="" titleText={'Kích hoạt '+IONIA_GEAR[manualItem].title+' (3)'}
+                  cd={manualItemCd} maxCd={manualItemMax} disabled={manualItemCd>0} iconSrc={IONIA_GEAR[manualItem].icon} onClick={()=>onActivateHextech?.()}/>}
               </div>
             </div>
           );
@@ -869,10 +879,10 @@ function GuinsooStatus({stacks,fullHits}:{stacks:number;fullHits:number}) {
 function ArcaneStatus({id,remaining,max}:{id:'arcaneHand'|'arcaneOri';remaining:number;max:number}){
  return remaining>0?<TimedStatusIcon src={IONIA_GEAR[id].icon} remaining={remaining} maxDuration={max} title={IONIA_GEAR[id].title} description={getGearDescription(id)} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon id={id}/>;
 }
-function HextechItemStatus({id,remaining,max,onActivate}:{id:HextechItem;remaining:number;max:number;onActivate?:()=>void}){
- const active=id!=='hextechRevolver'&&id!=='hextechAlternator'&&!!onActivate,detail=id==='hextechRevolver'?'Đạn Ma Thuật · kích hoạt khi đánh thường trúng.':id==='hextechAlternator'?'Tăng Áp · kích hoạt khi gây sát thương.':'Chạm icon để kích hoạt.';
+function HextechItemStatus({id,remaining,max}:{id:HextechItem;remaining:number;max:number}){
+ const detail=id==='hextechRevolver'?'Đạn Ma Thuật · kích hoạt khi đánh thường trúng.':id==='hextechAlternator'?'Tăng Áp · kích hoạt khi gây sát thương.':'Trang bị kích hoạt · dùng nút 3 cạnh kỹ năng.';
  return <StatusTooltip label={IONIA_GEAR[id].title} detail={detail+(remaining>0?` Hồi chung Hextech: ${Math.ceil(remaining)}s.`:' Sẵn sàng.')}>
-  {active?<button type="button" data-hextech-active={id} aria-label={'Kích hoạt '+IONIA_GEAR[id].title} disabled={remaining>0} onClick={onActivate} className={`pointer-events-auto relative block size-7 border ${itemBorderClass(id)} disabled:cursor-not-allowed`}><img src={IONIA_GEAR[id].icon} alt="" className="size-full object-cover"/><CooldownClock cd={remaining} maxCd={max}/><StatusCountdownBadge remaining={remaining}/></button>:<span data-hextech-passive={id} className={`relative block size-6 border ${itemBorderClass(id)}`}><img src={IONIA_GEAR[id].icon} alt="" className="size-full object-cover"/><CooldownClock cd={remaining} maxCd={max}/><StatusCountdownBadge remaining={remaining}/></span>}
+  <span data-hextech-status={id} className={`relative block size-6 border ${itemBorderClass(id)}`}><img src={IONIA_GEAR[id].icon} alt="" className="size-full object-cover"/><CooldownClock cd={remaining} maxCd={max}/><StatusCountdownBadge remaining={remaining}/></span>
  </StatusTooltip>;
 }
 function VowDebtStatus({debt}:{debt:number}){
@@ -1012,6 +1022,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
   return (
     <button
       type="button"
+      data-skill-hotkey={hotkey}
       onPointerDown={onHoldChange ? event => {
         if (disabled || event.button !== 0 || activePointer.current !== null) return;
         event.preventDefault();

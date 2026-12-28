@@ -22,7 +22,10 @@ const position=(s:any,x:number,y:number)=>Object.assign(s.player,{x:x-s.player.w
 test('all eleven camp maps are safe walkable connectors with shared art, five NPCs, unchanged 45 quests',()=>{
  assert.equal(REST_HUBS.length,11);assert.equal(QUESTS.length,45);assert.equal(new Set(Object.values(REST_NPC_ROSTERS).flat()).size,55);
  for(const h of REST_HUBS){
-  const r=REGIONS[h.id],a=REGIONS[h.previous],b=REGIONS[h.next];assert.equal(r.isSafeZone,true);assert.equal(r.spawns.length,0);
+  const r=REGIONS[h.id],a=REGIONS[h.previous],b=REGIONS[h.next];assert.equal(r.isSafeZone,true);assert.deepEqual(r.spawns.map(s=>s.kind),['dummy']);
+  const dummy=r.spawns[0];assert.ok(r.platforms.some(p=>dummy.x>=p.x&&dummy.x<p.x+p.w&&dummy.y===p.y));
+  assert.ok([...r.npcs,...r.portals].every(n=>Math.abs(n.x-dummy.x)>95));
+  for(const src of ['/assets/dummy/dummy_chibi_transparent.webp','/assets/dummy/dummy_hit_spritesheet.webp'])assert.ok(regionImageSources(h.id).has(src));
   assert.equal(r.npcs.length,5);assert.equal(new Set(r.npcs.map(n=>n.id)).size,5);assert.deepEqual(r.npcs.map(n=>n.name),[...REST_NPC_ROSTERS[h.id]]);
   assert.equal(r.bgImage,b.bgImage);assert.ok(regionImageSources(h.id).has(REST_CAMP_IMAGE));assert.ok(regionImageSources(h.id).has(restNpcAtlasSrc(h.id)));
   assert.equal(getCampaignTerrainMaterial(h.id,r.platforms[0].style),getCampaignTerrainMaterial(h.next,r.platforms[0].style));
@@ -39,7 +42,7 @@ test('new save visits camp, heals, receives existing quest once, shops, obeys le
  Object.assign(s.save,{level:30,expToNext:getExpToNext(30),gold:5000,questIndex:8,questKills:0,firstPotionGranted:true,borderSkirmishCleared:true,unlockedRegions:['noxus_bastion',h.id],visitedRegions:['noxus_bastion'],campaignChampion:'karma',restBriefings:[]});
  s.recalcPlayerStats(true);e.loadRegion('noxus_bastion');s.enemies=[];s.player.hp=1;s.player.resource.current=1;
  const entry=REGIONS.noxus_bastion.portals.find(p=>p.targetRegion===h.id)!;position(s,entry.x,entry.y);e.triggerSkillFromUi('INTERACT');
- assert.equal(s.save.currentRegion,h.id);assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.player.resource.current,s.player.resource.max);assert.equal(s.enemies.length,0);
+ assert.equal(s.save.currentRegion,h.id);assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.player.resource.current,s.player.resource.max);assert.deepEqual(s.enemies.map((e:any)=>e.kind),['dummy']);
  assert.equal(s.save.questIndex,8);assert.equal(s.save.questKills,0);assert.ok(!s.save.unlockedRegions.includes(h.next));assert.equal(e.travelToRegion(h.next),false);
  const gold=s.save.gold,exp=s.save.exp;const guide=r.npcs.find(n=>n.id==='rest_guide')!;position(s,guide.x,guide.y);e.triggerSkillFromUi('INTERACT');e.triggerSkillFromUi('INTERACT');
  assert.ok(s.save.restBriefings.includes(h.id));assert.equal(s.save.restBriefings.length,1);assert.equal(s.save.gold,gold);assert.equal(s.save.exp,exp);
@@ -56,4 +59,24 @@ test('pre-camp save keeps progress and gear, camps unlock without fabricated vis
  const fresh=createInitialSave();Object.assign(fresh,{currentRegion:'rest_noxus',questIndex:6,level:21,firstPotionGranted:true,borderSkirmishCleared:true,unlockedRegions:['ionia_village','ionia_border_gate','rest_noxus']});writeSaveData(fresh);
  const reload=loadSaveData()!;assert.ok(!reload.restBriefings?.includes('rest_noxus'));assert.ok(!reload.unlockedRegions.includes('noxus_bastion'));
  s.save=reload;assert.match(getPortalLockReason(s,REGIONS.rest_noxus.portals[1])!,/người dẫn đường/);
+}));
+
+import {damageEnemy} from '../src/game/systems/combat';
+import {updateEnemies} from '../src/game/systems/enemies';
+test('all twelve safe points have an immortal practice target, no reward, no shop combat lock, and Dev clear retains it',()=>withGame((e,s)=>{
+ s.save.level=250;s.save.firstPotionGranted=true;s.recalcPlayerStats(true);
+ for(const id of ['ionia_village',...REST_HUBS.map(h=>h.id)] as const){
+  e.loadRegion(id);const target=s.enemies.find((x:any)=>x.isDummy);
+  assert.ok(target&&target.onGround,id);assert.equal(target.hp,Infinity);assert.equal(target.atk,0);
+  const before={gold:s.save.gold,exp:s.save.exp,kills:s.save.totalKills,quest:s.save.questKills,cores:s.save.hextechCores,dust:s.save.stardust};
+  damageEnemy(s,target,999999,false,false,'test','basic','true',()=>assert.fail('dummy must never die'),false,{allowRandomCrit:false});
+  assert.equal(target.dead,false);assert.equal(target.dummyHealth.hp,0);
+  assert.deepEqual({gold:s.save.gold,exp:s.save.exp,kills:s.save.totalKills,quest:s.save.questKills,cores:s.save.hextechCores,dust:s.save.stardust},before);
+  assert.equal(s.drops.length,0);
+  updateEnemies(s,1.1);assert.equal(target.dummyHealth.hp,target.dummyHealth.maxHp);
+  const merchant=REGIONS[id].npcs.find(n=>n.id==='merchant_arelia')!;
+  position(s,merchant.x,merchant.y);assert.equal(canOpenAreliaShop(s),true);
+ }
+ e.startDevMode();
+ for(const h of REST_HUBS){e.loadRegion(h.id);e.clearDevEnemies();assert.equal(s.enemies.length,1);assert.equal(s.enemies[0].isDummy,true);assert.ok(s.enemies[0].spawnIndex>=0);}
 }));
