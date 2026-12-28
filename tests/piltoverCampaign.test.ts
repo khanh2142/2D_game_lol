@@ -166,29 +166,29 @@ test('Lõi Hextech wallet persists separately in campaign saves and appears in H
  assert.match(renderToStaticMarkup(createElement(GameModals,{hud:ionia,gameState:'PLAYING',activeModal:'PLAYER_STATS'} as any)),/Lõi Hextech: 7/);
 }));
 
-test('Viktor exchanges exactly 300 cores for one anomaly, repeatable and no gold cost',()=>withGame((eng,s)=>{
- s.save.firstPotionGranted=true;s.save.hextechCores=299;s.save.gold=333;s.save.hextechAnomalies=0;
+test('Viktor exchanges exactly 500 cores for one anomaly, repeatable and no gold cost',()=>withGame((eng,s)=>{
+ s.save.firstPotionGranted=true;s.save.hextechCores=499;s.save.gold=333;s.save.hextechAnomalies=0;
  eng.loadRegion('rest_zaun');const viktor=REGIONS.rest_zaun.npcs.find(n=>n.name==='Viktor')!;assert.equal(viktor.id,'merchant_arelia');
  position(s,viktor.x,viktor.y);
- assert.equal(eng.canOpenAreliaShop(),true);assert.match(eng.getNpcDialogue(viktor.id,true)!.line,/300 Lõi Hextech/);
- assert.equal(eng.tradeHextechAnomaly().ok,false);assert.equal(s.save.hextechCores,299);assert.equal(s.save.hextechAnomalies,0);
- s.save.hextechCores=650;assert.equal(eng.tradeHextechAnomaly().ok,true);assert.equal(s.save.hextechCores,350);assert.equal(s.save.hextechAnomalies,1);
+ assert.equal(eng.canOpenAreliaShop(),true);assert.match(eng.getNpcDialogue(viktor.id,true)!.line,/500 Lõi Hextech/);
+ assert.equal(eng.tradeHextechAnomaly().ok,false);assert.equal(s.save.hextechCores,499);assert.equal(s.save.hextechAnomalies,0);
+ s.save.hextechCores=1050;assert.equal(eng.tradeHextechAnomaly().ok,true);assert.equal(s.save.hextechCores,550);assert.equal(s.save.hextechAnomalies,1);
  assert.equal(eng.tradeHextechAnomaly().ok,true);assert.equal(s.save.hextechCores,50);assert.equal(s.save.hextechAnomalies,2);assert.equal(s.save.gold,333);
  assert.equal(eng.tradeHextechAnomaly().ok,false);assert.equal(s.save.hextechAnomalies,2);
- s.save.hextechCores=300;position(s,viktor.x+200,viktor.y);assert.equal(eng.tradeHextechAnomaly().ok,false);
+ s.save.hextechCores=500;position(s,viktor.x+200,viktor.y);assert.equal(eng.tradeHextechAnomaly().ok,false);
  position(s,viktor.x,viktor.y);s.dev.isDevMode=true;assert.equal(eng.tradeHextechAnomaly().ok,false);s.dev.isDevMode=false;
  eng.loadRegion('rest_piltover');const heimer=REGIONS.rest_piltover.npcs.find(n=>n.id==='merchant_arelia')!;position(s,heimer.x,heimer.y);assert.equal(eng.tradeHextechAnomaly().ok,false);
- assert.equal(s.save.hextechCores,300);assert.equal(s.save.hextechAnomalies,2);
+ assert.equal(s.save.hextechCores,500);assert.equal(s.save.hextechAnomalies,2);
 }));
 
 test('Viktor exchange card appears only in his shop and anomaly count migrates safely',()=>withGame((eng,s)=>{
- s.save.firstPotionGranted=true;s.save.hextechCores=300;s.save.hextechAnomalies=3;eng.loadRegion('rest_zaun');
+ s.save.firstPotionGranted=true;s.save.hextechCores=500;s.save.hextechAnomalies=3;eng.loadRegion('rest_zaun');
  const renderShop=(hud:any,modal:string)=>renderToStaticMarkup(createElement(GameModals,{hud,gameState:'PLAYING',activeModal:modal,onTradeHextechAnomaly:()=>eng.tradeHextechAnomaly()} as any));
  let hud=buildHudSnapshot(s);
  assert.match(renderShop(hud,'NPC_MERCHANT'),/data-viktor-exchange/);
- assert.match(renderShop(hud,'NPC_MERCHANT'),/Đổi 300 Lõi lấy 1 Arcane Orb/);
+ assert.match(renderShop(hud,'NPC_MERCHANT'),/Đổi 500 Lõi lấy 1 Arcane Orb/);
  assert.doesNotMatch(renderShop(hud,'NPC_MERCHANT'),/data-trade-hextech-anomaly="" disabled/);
- s.save.hextechCores=299;hud=buildHudSnapshot(s);
+ s.save.hextechCores=499;hud=buildHudSnapshot(s);
  assert.match(renderShop(hud,'NPC_MERCHANT'),/data-trade-hextech-anomaly="true" disabled/);
  assert.doesNotMatch(renderShop(hud,'NPC_SHEN'),/data-viktor-exchange/);
  assert.match(renderShop(hud,'PLAYER_STATS'),/Arcane Orb: 3/);

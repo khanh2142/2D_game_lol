@@ -3,7 +3,7 @@ import {isPiltoverRegion} from './piltover';
 
 export const HEXTECH_CORE_ICON='/assets/items/hextech-core.webp';
 export const HEXTECH_ANOMALY_ICON='/assets/items/hextech-anomaly.svg';
-export const HEXTECH_ANOMALY_COST=300;
+export const HEXTECH_ANOMALY_COST=500;
 export const HEXTECH_GUNBLADE_COST=300;
 export const HEXTECH_ANOMALY_COST_LABEL=HEXTECH_ANOMALY_COST.toLocaleString('vi-VN');
 export const HEXTECH_CORE_LIFE_SECONDS=30;

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.43
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Arcane Orb | Viktor đổi **300 → 500 Lõi Hextech / 1 Arcane Orb**; các Orb đã sở hữu giữ nguyên. Giá chế tạo đồ Hextech tại Heimerdinger không đổi. |
+
 ## 28/12/2026 · v0.6.42
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
