@@ -7,6 +7,7 @@ type GroupDef={id:string;label:string;match:(id:IoniaGear)=>boolean};
 
 const typeGroups:GroupDef[]=[
  {id:'arcane',label:'Arcane',match:id=>id==='arcaneHand'||id==='arcaneOri'},
+ {id:'hextech',label:'Hextech',match:id=>IONIA_GEAR[id].slot==='hextech'},
  {id:'starter',label:'Khởi đầu',match:id=>IONIA_GEAR[id].slot==='starter'},
  {id:'attack',label:'Tấn công / tốc đánh',match:id=>IONIA_GEAR[id].slot!=='starter'&&IONIA_GEAR[id].merchant==='merchant_irelia'},
  {id:'magic',label:'Phép thuật / hồi kỹ năng',match:id=>IONIA_GEAR[id].slot!=='starter'&&IONIA_GEAR[id].merchant==='merchant_arelia'},

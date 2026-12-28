@@ -1,6 +1,6 @@
 # ITEMS – Danh sách vật phẩm Runeterra
 
-> Bản v0.6.42 · ngày 28/12/2026. Trang bị cũ bán tại Làng Ionia, đồ Hextech đổi Lõi riêng tại Piltover, đúng NPC từng món; giày nâng cấp tại Hayun. Mỗi vật phẩm trang bị có đúng một vùng bán. 11 trạm nghỉ có kho trang bị riêng; bình hồi phục HP/MP và mua lại đồ người chơi vẫn có ở các trạm nghỉ. Giá tính bằng vàng trừ trang bị đổi Lõi Hextech.
+> Bản v0.6.45 · ngày 28/12/2026. Trang bị cũ bán tại Làng Ionia, đồ Hextech đổi Lõi riêng tại Piltover, đúng NPC từng món; giày nâng cấp tại Hayun. Mỗi vật phẩm trang bị có đúng một vùng bán. 11 trạm nghỉ có kho trang bị riêng; bình hồi phục HP/MP và mua lại đồ người chơi vẫn có ở các trạm nghỉ. Giá tính bằng vàng trừ trang bị đổi Lõi Hextech/Arcane Orb. Heimerdinger và Viktor hiện đủ đồ ở đầu tab Mua dù chưa đủ nguyên liệu; Dev thử miễn phí.
 
 ## 1. Danh sách vật phẩm
 

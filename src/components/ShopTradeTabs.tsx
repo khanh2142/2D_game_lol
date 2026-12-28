@@ -11,7 +11,8 @@ import { PORO_POTION_ICON_SRC } from '../game/worldData';
 
 export type ShopSellAction=(item:BagItemId,quantity:number)=>{ok:boolean;message:string};
 type ShopResult={ok:boolean;message:string};
-export type ShopOffer={id:BagItemId;description:string;count:number;disabledReason?:string;buy:()=>ShopResult;actionLabel?:string;
+type MaterialCurrency={amount:number;balance:number;label:string;icon:string;free?:boolean};
+export type ShopOffer={id:BagItemId;description:string;count:number;disabledReason?:string;buy:()=>ShopResult;actionLabel?:string;currency?:MaterialCurrency;
   upgrade?:{label:string;disabled:boolean;run:()=>ShopResult};level?:number};
 function itemIcon(id:BagItemId):string {
   if(id==='hp')return PORO_POTION_ICON_SRC;
@@ -46,17 +47,18 @@ function PurchaseClock({at}:{at:number}) {
   return <span data-purchase-sweep="" aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded"
     style={{background:`conic-gradient(from 0deg, transparent 0deg ${360-angle}deg, rgba(2,6,23,0.86) ${360-angle}deg 360deg)`}}/>;
 }
-function ShopSlot({id,price,maxPrice=price,count,selected,onSelect,mode,description,detail,unavailable,receipt,potionTier=0}:{id:BagItemId;potionTier?:number;price:number;maxPrice?:number;count:number;selected:boolean;onSelect:()=>void;mode:'buy'|'sell';description:string;detail?:string;unavailable?:boolean;receipt?:PurchaseReceipt}){
+function ShopSlot({id,price,maxPrice=price,count,selected,onSelect,mode,description,detail,unavailable,receipt,currency,potionTier=0}:{id:BagItemId;currency?:MaterialCurrency;potionTier?:number;price:number;maxPrice?:number;count:number;selected:boolean;onSelect:()=>void;mode:'buy'|'sell';description:string;detail?:string;unavailable?:boolean;receipt?:PurchaseReceipt}){
  const recipe=mode==='buy'?getItemRecipe(id):undefined;
  const directPrice=!recipe?.only;
- return <ItemTooltip id={id} description={description} price={directPrice?itemPriceLabel(mode,price,maxPrice):undefined} recipe={recipe} detail={detail}><button type="button" data-shop-item={id} data-shop-mode={mode} aria-label={BAG_ITEM_LABELS[id]+' · '+(directPrice?(price+(maxPrice>price?'–'+maxPrice:'')+' vàng'):'Nâng cấp bằng nguyên liệu')} aria-pressed={selected}
+ const costLabel=currency?(currency.free?'Dev · miễn phí':currency.amount+' '+currency.label):itemPriceLabel(mode,price,maxPrice);
+ return <ItemTooltip id={id} description={description} price={directPrice?costLabel:undefined} recipe={recipe} detail={detail}><button type="button" data-shop-item={id} data-shop-mode={mode} aria-label={BAG_ITEM_LABELS[id]+' · '+(currency?costLabel:directPrice?(price+(maxPrice>price?'–'+maxPrice:'')+' vàng'):'Nâng cấp bằng nguyên liệu')} data-shop-currency={currency?.label} aria-pressed={selected}
    onClick={onSelect} data-unavailable={unavailable||undefined} className={`flex min-w-0 flex-col items-center gap-0.5 text-[11px] leading-tight ${unavailable?'opacity-45 grayscale-[35%]':''}`}>
    <span data-item-rarity={itemRarity(id)} className={`relative size-[42px] shrink-0 rounded border p-0.5 sm:size-[40px] ${hasPotionTierFrame(potionTier)?'border-transparent':itemBorderClass(id)} ${selected?'bg-amber-900/35 ring-1 ring-teal-300':'bg-gradient-to-b from-[#202034] to-[#111726] hover:brightness-125'}`}>
     <img src={itemIcon(id)} alt="" className="h-full w-full rounded-sm object-contain"/>
     {receipt&&<PurchaseClock key={receipt.serial} at={receipt.at}/>}
     <PotionTierFrame tier={potionTier}/>
     {mode==='sell'&&count>0&&<span data-shop-quantity="" className="absolute bottom-0 right-0 z-10 rounded bg-black/85 px-0.5 text-[9px] leading-none font-bold text-amber-100">{count}</span>}
-   </span>{directPrice?<Price value={price} max={maxPrice}/>:<span aria-hidden="true" className="h-[14px]"/>}
+   </span>{currency?<span className="inline-flex items-center gap-0.5 font-bold text-cyan-200">{currency.free?'Dev':<>{currency.amount}<img src={currency.icon} alt={currency.label} className="size-3"/></>}</span>:directPrice?<Price value={price} max={maxPrice}/>:<span aria-hidden="true" className="h-[14px]"/>}
  </button></ItemTooltip>;
 }
 
@@ -76,6 +78,7 @@ export function ShopTradeTabs({hud,onSell,offers}:{hud:HudSnapshot;onSell?:ShopS
   };
   const sales=listShopSales(hud);
   const offer=offers.find(o=>o.id===selected);
+  const currencies=[...new Map(offers.filter(o=>o.currency).map(o=>[o.currency!.label,o.currency!])).values()];
   const selectedRecipe=offer?getItemRecipe(offer.id):undefined;
   const sale=sales.find(o=>o.id===selected);
   const select=(id:BagItemId)=>{setSelected(id);setQuantity(1);setMessage(undefined);};
@@ -93,8 +96,9 @@ export function ShopTradeTabs({hud,onSell,offers}:{hud:HudSnapshot;onSell?:ShopS
       <span className="shrink-0" aria-label="Vàng hiện có"><Price value={hud.gold}/></span>
     </div>
     {tab==='buy'?<section aria-label="Vật phẩm có thể mua">
+      {currencies.map(c=><div key={c.label} className="mb-1 flex items-center gap-1 text-xs text-cyan-100" data-shop-wallet={c.label}><img src={c.icon} alt="" className="size-4"/>{c.label}: {c.free?'Dev · thử miễn phí':c.balance.toLocaleString('vi-VN')}</div>)}
       {offers.length===0&&<p className="border border-slate-800 p-3 text-center text-xs text-slate-400">Hiện không có vật phẩm đang bán.</p>}
-      <div data-shop-grid="buy" className={grid}>{offers.map(o=><ShopSlot key={o.id} id={o.id} potionTier={itemPotionTier(o.id,hud)} mode="buy" description={o.description} detail={o.disabledReason} unavailable={!!o.disabledReason} receipt={receipts[o.id]} price={shopBuyPrice(o.id,hud)} count={o.count} selected={o.id===selected} onSelect={()=>select(o.id)}/>)}</div>
+      <div data-shop-grid="buy" className={grid}>{offers.map(o=><ShopSlot key={o.id} id={o.id} potionTier={itemPotionTier(o.id,hud)} mode="buy" description={o.description} detail={o.disabledReason} currency={o.currency} unavailable={!!o.disabledReason} receipt={receipts[o.id]} price={shopBuyPrice(o.id,hud)} count={o.count} selected={o.id===selected} onSelect={()=>select(o.id)}/>)}</div>
       {offer&&<section className="mt-2 space-y-1.5 rounded border border-slate-700 bg-slate-950/55 p-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
           <h3 className="text-xs font-bold text-amber-200">{BAG_ITEM_LABELS[offer.id]}</h3>
@@ -103,7 +107,7 @@ export function ShopTradeTabs({hud,onSell,offers}:{hud:HudSnapshot;onSell?:ShopS
         <p className="text-[11px] leading-snug text-slate-300"><ItemDescription description={offer.description}/></p>
         {selectedRecipe&&<ItemRecipeDetails recipe={selectedRecipe}/>}
         <div className="flex flex-wrap gap-1">
-          <button type="button" disabled={!!offer.disabledReason} onClick={()=>buyWithFeedback(offer.id,offer.buy)} className={primary+' flex-1'}>{offer.disabledReason??(offer.actionLabel??'Mua')+(selectedRecipe?.only?(selectedRecipe.gold?' · '+gold(selectedRecipe.gold)+' vàng':''):' · '+gold(shopBuyPrice(offer.id,hud))+' vàng')}</button>
+          <button type="button" disabled={!!offer.disabledReason} onClick={()=>buyWithFeedback(offer.id,offer.buy)} className={primary+' flex-1'}>{offer.disabledReason??(offer.actionLabel??'Mua')+(offer.currency?(offer.currency.free?' · miễn phí':' · '+offer.currency.amount+' '+offer.currency.label):selectedRecipe?.only?(selectedRecipe.gold?' · '+gold(selectedRecipe.gold)+' vàng':''):' · '+gold(shopBuyPrice(offer.id,hud))+' vàng')}</button>
           {offer.upgrade&&<button type="button" disabled={offer.upgrade.disabled} onClick={()=>buyWithFeedback(offer.id,offer.upgrade!.run)} className={primary+' flex-1 border-teal-600 bg-teal-950/45 text-teal-100'}>{offer.upgrade.label}</button>}
         </div>
       </section>}

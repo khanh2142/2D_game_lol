@@ -47,7 +47,7 @@ test('Viktor crafts both Arcane items for one orb each, no gold, no duplication,
  assert.equal(ownedGearCount(s.save,'arcaneHand'),1);assert.equal(ownedGearCount(s.save,'arcaneOri'),1);
  assert.equal(listShopSales(s.save).some(x=>x.id==='arcaneHand'||x.id==='arcaneOri'),false);
  const hud=buildHudSnapshot(s),shop=renderToStaticMarkup(createElement(GameModals,{hud,activeModal:'NPC_MERCHANT',gameState:'PLAYING'} as any));
- assert.match(shop,/data-arcane-forge/);assert.match(shop,/data-arcane-offer="arcaneHand"/);assert.match(shop,/data-arcane-offer="arcaneOri"/);
+ assert.match(shop,/data-shop-wallet="Arcane Orb"/);assert.match(shop,/data-shop-item="arcaneHand"/);assert.match(shop,/data-shop-item="arcaneOri"/);
 }));
 test('hand magnet draws distant drops from current map and processes each once; boosts actual drop chances relatively',()=>withGame(false,(eng,s)=>{
  const {p,e}=campaignTarget(eng,s,'arcaneHand',100);const gold=s.save.gold;

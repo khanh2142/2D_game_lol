@@ -35,10 +35,10 @@ test('real shop UI has only local gear, regional potion merchants retain HP/MP, 
  for(const region of allHubs)for(const [i,modal] of modals.entries()){
   const actual=renderToStaticMarkup(createElement(GameModals,{hud:{...hud,regionId:region},gameState:'PLAYING',activeModal:modal} as any));
   const ids=[...actual.matchAll(/data-shop-item="([^"]+)"/g)].map(m=>m[1]);
-  const expected=[...(i===1?['hp','mp']:[]),...regionalShopGear(region,roles[i]).filter(id=>!id.startsWith('hextech')&&!id.startsWith('arcane'))];
+  const stock=regionalShopGear(region,roles[i]),special=stock.filter(id=>id.startsWith('hextech')||id.startsWith('arcane'));
+  const expected=[...special,...(i===1?['hp','mp']:[]),...stock.filter(id=>!special.includes(id))];
   assert.deepEqual(ids,expected,region+' '+modal);
-  assert.deepEqual([...actual.matchAll(/data-hextech-offer="([^"]+)"/g)].map(m=>m[1]).sort(),regionalShopGear(region,roles[i]).filter(id=>id.startsWith('hextech')).sort());
-  assert.deepEqual([...actual.matchAll(/data-arcane-offer="([^"]+)"/g)].map(m=>m[1]).sort(),regionalShopGear(region,roles[i]).filter(id=>id.startsWith('arcane')).sort());
+  for(const id of special)assert.match(actual,new RegExp('data-shop-item="'+id+'"[^>]*data-shop-currency="'+(id.startsWith('hextech')?'Lõi Hextech':'Arcane Orb')+'"'));
   assert.match(actual,/Bán \(/);
   if(!ids.length)assert.match(actual,/Hiện không có vật phẩm đang bán/);
   const npc=REGIONS[region].npcs.find(n=>n.id===roles[i])!;

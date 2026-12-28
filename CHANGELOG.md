@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.45
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện & trang bị | 🟠 **Sửa lỗi** | Shop Heimerdinger / Viktor | Hiện đủ 5 Hextech và 2 Arcane ngay đầu tab Mua, kèm giá nguyên liệu kể cả chưa đủ; Dev được thử miễn phí. |
+| Dev & Luyện tập | 🟠 **Sửa lỗi** | Danh mục Hextech / Arcane | Nhóm riêng trong chọn đồ, Dev có đủ 7 món trong ba lô; lắp/gỡ cập nhật chỉ số tức thì. Không thay đổi giá Campaign. |
+
 ## 28/12/2026 · v0.6.44
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

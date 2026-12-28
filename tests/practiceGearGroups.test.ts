@@ -28,6 +28,9 @@ test('custom practice picker exposes all 3 grouping controls, category labels an
  assert.match(html,/data-practice-gear-list="type"/);
  assert.match(html,/data-practice-gear-group="attack"/);
  assert.match(html,/data-practice-item="dagger"/);
+ assert.match(html,/data-practice-gear-group="hextech"/);
+ assert.match(html,/data-practice-gear-group="arcane"/);
+ for(const id of ['arcaneHand','arcaneOri','hextechGunblade','hextechGlp','hextechRevolver','hextechProtobelt','hextechAlternator'])assert.ok(html.includes('data-practice-item="'+id+'"'));
  assert.match(html,/Dao Găm · 500 vàng/);
  assert.doesNotMatch(html,/data-practice-item="eclipse"/);
  assert.doesNotMatch(renderToStaticMarkup(createElement(GearPicker,{...props,side:{...props.side,preset:'high'}})),/data-practice-group-mode/);

@@ -210,26 +210,26 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
   if (ctx.save.level < item.minLevel) return { ok: false, message: `Cần cấp ${item.minLevel} để mua trang bị.` };
   if(key==='arcaneHand'||key==='arcaneOri'){
     const s=ctx.save;
-    if(ctx.dev.isDevMode||ctx.dev.practice)return {ok:false,message:'Arcane chỉ đổi tại Viktor trong Campaign.'};
+    if(ctx.dev.practice)return {ok:false,message:'Không giao dịch trong Luyện tập.'};
     if(ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
-    if(cleanHextechCores(s.hextechAnomalies)<1)return {ok:false,message:'Cần 1 Arcane Orb.'};
-    s.hextechAnomalies=cleanHextechCores(s.hextechAnomalies)-1;
+    if(!ctx.dev.isDevMode&&cleanHextechCores(s.hextechAnomalies)<1)return {ok:false,message:'Cần 1 Arcane Orb.'};
+    if(!ctx.dev.isDevMode)s.hextechAnomalies=cleanHextechCores(s.hextechAnomalies)-1;
     const equipped=canEquipIoniaGear(s.ioniaGear,key);
     if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,[key]:true};
     ctx.recalcPlayerStats();soundFX.playCoin();ctx.persistSave();ctx.emitHud();
-    return {ok:true,message:'Đã đổi 1 Arcane Orb lấy '+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
+    return {ok:true,message:(ctx.dev.isDevMode?'Đã nhận thử ':'Đã đổi 1 Arcane Orb lấy ')+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
   }
   if(key==='hextechGunblade'||key==='hextechGlp'||key==='hextechRevolver'||key==='hextechProtobelt'||key==='hextechAlternator'){
     const s=ctx.save;
-    if(ctx.dev.isDevMode||ctx.dev.practice)return {ok:false,message:'Trang bị Hextech chỉ đổi bằng Lõi trong Campaign; Dev tự chọn trang bị.'};
+    if(ctx.dev.practice)return {ok:false,message:'Không giao dịch trong Luyện tập.'};
     if(ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
     const cores=IONIA_GEAR[key].hextechCost;
-    if(cleanHextechCores(s.hextechCores)<cores)return {ok:false,message:'Cần đủ '+cores+' Lõi Hextech.'};
-    s.hextechCores=cleanHextechCores(s.hextechCores)-cores;
+    if(!ctx.dev.isDevMode&&cleanHextechCores(s.hextechCores)<cores)return {ok:false,message:'Cần đủ '+cores+' Lõi Hextech.'};
+    if(!ctx.dev.isDevMode)s.hextechCores=cleanHextechCores(s.hextechCores)-cores;
     const equipped=canEquipIoniaGear(s.ioniaGear,key);
     if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,[key]:true};
     ctx.recalcPlayerStats();soundFX.playCoin();ctx.persistSave();ctx.emitHud();
-    return {ok:true,message:'Đã đổi '+cores+' Lõi lấy '+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
+    return {ok:true,message:(ctx.dev.isDevMode?'Đã nhận thử ':'Đã đổi '+cores+' Lõi lấy ')+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
   }
   if(key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||key==='witsEnd'||key==='guinsoo'||key==='brambleVest'||key==='thornmail'||key==='deadMansPlate'||key==='bamisCinder'||key==='sunfireAegis'||key==='unendingDespair'||key==='jaksho'||isStackableGear(key)){
     const s=ctx.save;
@@ -538,8 +538,8 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
     if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair')){ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;}if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate')){ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;
     if(!oriEquipped(ctx.save.ioniaGear))clearOriTransient(ctx.player);
     if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;
-    if(IONIA_GEAR[item].slot==='advanced'){ctx.doranHelmet=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
-    if(isStackableGear(item)||item==='mejai'||item==='knightsVow'||item==='guardianSword'||item==='eclipse'||item==='twilightBow'||item==='nashorsTooth'||item==='krakenSlayer'||item==='witsEnd'||item==='guinsoo'||item==='brambleVest'||item==='thornmail'||item==='deadMansPlate'||item==='bamisCinder'||item==='sunfireAegis'||item==='unendingDespair'||item==='jaksho')ctx.recalcPlayerStats();
+    if(IONIA_GEAR[item].slot==='advanced'){ctx.doranHelmet=undefined;ctx.scytheProc=undefined;}
+    ctx.recalcPlayerStats();
     ctx.persistSave();ctx.emitHud();
     return {ok:true,message:equip?(previous?`Đã đổi trang bị; ${IONIA_GEAR[previous].title} về ba lô.`:'Đã trang bị.'):'Đã gỡ vào ba lô.'};
   }

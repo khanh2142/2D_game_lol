@@ -1,4 +1,4 @@
-import {HEXTECH_CORE_ICON,HEXTECH_ANOMALY_ICON,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL,HEXTECH_GUNBLADE_COST} from '../game/campaign/piltoverHextech';
+import {HEXTECH_CORE_ICON,HEXTECH_ANOMALY_ICON,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL} from '../game/campaign/piltoverHextech';
 import {isWorldMapDestination} from '../game/systems/worldMapDestination';
 import {regionalShopGear} from '../game/systems/regionalShopStock';
 import {REST_HUBS,isRestHub} from '../game/campaign/restHubs';
@@ -108,42 +108,6 @@ interface GameModalsProps {
   onTravelRegion: (regionId: RegionId) => boolean;
 }
 
-type ForgeItem='hextechGunblade'|'hextechGlp'|'hextechRevolver'|'hextechProtobelt'|'hextechAlternator';
-const FORGE_ITEMS:ForgeItem[]=['hextechRevolver','hextechAlternator','hextechGunblade','hextechGlp','hextechProtobelt'];
-function HextechForge({hud,trade}:{hud:HudSnapshot;trade:(id:ForgeItem)=>{ok:boolean;message:string}}){
- const [selected,setSelected]=useState<ForgeItem>('hextechRevolver');
- return <section data-hextech-forge className="mb-2 rounded border border-cyan-700/60 bg-cyan-950/20 p-2">
-  <div className="mb-1 flex items-center justify-between text-xs font-bold text-cyan-100"><span>Lò Chế Tạo Hextech</span><span className="flex items-center gap-1"><img src={HEXTECH_CORE_ICON} alt="" className="size-4"/>{hud.hextechCores??0}</span></div>
-  <div className="mb-2 grid grid-cols-5 gap-1">{FORGE_ITEMS.map(id=><button type="button" key={id} data-hextech-offer={id} aria-label={IONIA_GEAR[id].title} aria-pressed={selected===id} onClick={()=>setSelected(id)} className={`flex flex-col items-center rounded p-0.5 text-[10px] text-cyan-200 ${selected===id?'border border-cyan-300':'border border-slate-700'}`}><img src={IONIA_GEAR[id].icon} alt="" className="size-9 object-contain"/><span>{IONIA_GEAR[id].hextechCost} <img src={HEXTECH_CORE_ICON} alt="Lõi" className="inline size-3"/></span></button>)}</div>
-  <GunbladeExchange key={selected} id={selected} hud={hud} trade={()=>trade(selected)}/>
- </section>
-}
-function GunbladeExchange({hud,trade,id}:{hud:HudSnapshot;trade:()=>{ok:boolean;message:string};id:'hextechGunblade'|'hextechGlp'|'hextechRevolver'|'hextechProtobelt'|'hextechAlternator'}){
- const [receipt,setReceipt]=useState<{ok:boolean;message:string}>();
- const cores=hud.hextechCores??0,owned=ownedGearCount(hud,id)>0,cost=IONIA_GEAR[id].hextechCost,minLevel=IONIA_GEAR[id].minLevel;
- return <section data-hextech-exchange={id} className="mb-2 space-y-1.5 rounded border border-violet-500/70 bg-violet-950/40 p-2 text-xs">
-  <div className="flex items-center gap-2"><img src={IONIA_GEAR[id].icon} alt="" className="size-10 shrink-0 rounded border border-violet-400"/>
-   <div className="flex-1"><h3 className="font-bold text-violet-200">{IONIA_GEAR[id].title}</h3><p className="text-[10px] text-slate-300">{id==='hextechGunblade'?'45 AD · 90 AP · 15% hút máu toàn phần':id==='hextechGlp'?'80 AP · 10 AH · 600 MP':id==='hextechProtobelt'?'60 AP · 10 AH · 300 HP':id==='hextechAlternator'?'45 AP':'40 AP'}</p></div>
-   <span className="flex shrink-0 items-center gap-1 text-cyan-200"><img src={HEXTECH_CORE_ICON} alt="" className="size-5"/>{cores} / {cost}</span>
-  </div>
-  <p className="text-[10px] leading-snug text-slate-300">{getGearDescription(id)}</p>
-  <button type="button" data-trade-gunblade disabled={owned||hud.level<minLevel||cores<cost} onClick={()=>setReceipt(trade())} className="w-full min-h-8 rounded border border-violet-500 bg-violet-900/40 px-2 py-1 font-bold text-violet-100 disabled:opacity-40">{owned?'Đã sở hữu':hud.level<minLevel?'Cần cấp '+minLevel:'Đổi '+cost+' Lõi Hextech'}</button>
-  {receipt&&<p role="status" className={receipt.ok?'text-emerald-300':'text-rose-300'}>{receipt.message}</p>}
- </section>;
-}
-
-function ArcaneForge({hud,trade}:{hud:HudSnapshot;trade:(id:'arcaneHand'|'arcaneOri')=>{ok:boolean;message:string}}){
- const [selected,setSelected]=useState<'arcaneHand'|'arcaneOri'>('arcaneHand');
- const [receipt,setReceipt]=useState<{ok:boolean;message:string}>();
- const gear=IONIA_GEAR[selected],owned=ownedGearCount(hud,selected)>0,orbs=hud.hextechAnomalies??0;
- return <section data-arcane-forge className="mb-2 space-y-1.5 rounded border border-violet-500/70 bg-violet-950/40 p-2 text-xs">
-  <div className="flex items-center justify-between font-bold text-violet-200"><span>Chế Tạo Arcane</span><span className="flex items-center gap-1"><img src={HEXTECH_ANOMALY_ICON} alt="" className="size-5"/>{orbs}</span></div>
-  <div className="flex gap-2">{(['arcaneHand','arcaneOri'] as const).map(id=><button key={id} data-arcane-offer={id} aria-label={IONIA_GEAR[id].title} aria-pressed={id===selected} onClick={()=>{setSelected(id);setReceipt(undefined)}} className={'rounded border p-0.5 '+(id===selected?'border-cyan-200':'border-slate-700')}><img src={IONIA_GEAR[id].icon} alt="" className="size-12"/></button>)}</div>
-  <h3 className="font-bold text-violet-100">{gear.title} · 1 Arcane Orb</h3><p className="text-[10px] leading-snug text-slate-300">{getGearDescription(selected)}</p>
-  <button data-trade-arcane={selected} disabled={owned||orbs<1||hud.level<gear.minLevel} onClick={()=>setReceipt(trade(selected))} className="w-full min-h-8 rounded border border-violet-500 bg-violet-900/40 px-2 py-1 font-bold text-violet-100 disabled:opacity-40">{owned?'Đã sở hữu':hud.level<gear.minLevel?'Cần cấp '+gear.minLevel:'Đổi 1 Arcane Orb'}</button>
-  {receipt&&<p role="status" className={receipt.ok?'text-emerald-300':'text-rose-300'}>{receipt.message}</p>}
- </section>;
-}
 function HextechExchange({hud,trade}:{hud:HudSnapshot;trade?:()=>{ok:boolean;message:string}}){
  const [receipt,setReceipt]=useState<{ok:boolean;message:string}>();
  const cores=hud.hextechCores??0,count=hud.hextechAnomalies??0;
@@ -531,6 +495,15 @@ export const GameModals: React.FC<GameModalsProps> = ({
     const unavailable = () => ({ok:false,message:'Cửa hàng chưa sẵn sàng.'});
     const gearOffer = (id:IoniaGear):ShopOffer => {
       const gear=IONIA_GEAR[id], upgrading=isUpgradedBoots(id)&&ownsBasicBoots(hud), price=gearPurchasePrice(id,hud), equipped=isIoniaGearEquipped(hud.ioniaGear,id), stored=!!hud.ioniaGearStored?.[id];
+      if('hextechCost' in gear||'arcaneCost' in gear){
+        const hextech='hextechCost' in gear,amount=hextech?gear.hextechCost:gear.arcaneCost;
+        const balance=hextech?(hud.hextechCores??0):(hud.hextechAnomalies??0);
+        const currency={amount,balance,label:hextech?'Lõi Hextech':'Arcane Orb',icon:hextech?HEXTECH_CORE_ICON:HEXTECH_ANOMALY_ICON,free:hud.isDevMode};
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,currency,description:getGearDescription(id),
+          actionLabel:hud.isDevMode?(stored?'Trang bị':'Nhận thử'):'Chế tạo',
+          disabledReason:equipped?'Đã trang bị':!hud.isDevMode&&stored?'Đã có trong ba lô':hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:!hud.isDevMode&&balance<amount?'Cần '+amount+' '+currency.label:undefined,
+          buy:()=>hud.isDevMode&&stored?(onBagAction?.(id,'equip')??unavailable()):(onBuyIoniaGear?.(id)??unavailable())};
+      }
       if(id==='recurveBow'||id==='scoutSlingshot'||id==='twilightBow'||id==='nashorsTooth'||id==='krakenSlayer'||id==='witsEnd'||id==='guinsoo'||id==='brambleVest'||id==='thornmail'||id==='deadMansPlate'||id==='bamisCinder'||id==='sunfireAegis'||id==='unendingDespair'||id==='jaksho'){
         return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:equipped||stored?'Đã sở hữu '+gear.title:hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
       }
@@ -573,13 +546,13 @@ export const GameModals: React.FC<GameModalsProps> = ({
       upgrade:mpUpgrade?{label:`Nâng lên ${mpUpgrade.healPercent}% · ${mpUpgrade.cost.toLocaleString('vi-VN')} vàng`,disabled:!mayBuyMana||hud.gold<mpUpgrade.cost||!onUpgradeManaPotion,run:()=>onUpgradeManaPotion?.()??unavailable()}
         :{label:`Đã tối đa: ${MANA_POTION_MAX_HEAL_PERCENT}% MP`,disabled:true,run:unavailable}};
     const shopRole=activeModal==='NPC_SHEN'?'merchant_shen':activeModal==='NPC_IRELIA'?'merchant_irelia':activeModal==='NPC_HAYUN'?'merchant_hayun':'merchant_arelia';
-    const offers:ShopOffer[]=[...(shopRole==='merchant_arelia'?[hpOffer,mpOffer]:[]),...regionalShopGear(hud.regionId,shopRole).filter(id=>id!=='arcaneHand'&&id!=='arcaneOri'&&id!=='hextechGunblade'&&id!=='hextechGlp'&&id!=='hextechRevolver'&&id!=='hextechProtobelt'&&id!=='hextechAlternator').map(gearOffer)];
+    const regionalOffers=regionalShopGear(hud.regionId,shopRole).map(gearOffer);
+    const offers:ShopOffer[]=[...regionalOffers.filter(o=>o.currency),...(shopRole==='merchant_arelia'?[hpOffer,mpOffer]:[]),...regionalOffers.filter(o=>!o.currency)];
     const localNpc=REGIONS[hud.regionId]?.npcs.find(n=>n.id===shopRole);
     const title=localNpc?localNpc.name+' · '+localNpc.title:activeModal==='NPC_SHEN'?'Shen · Vũ khí phòng thủ':activeModal==='NPC_IRELIA'?'Irelia · Vũ khí tấn công':activeModal==='NPC_HAYUN'?'Hayun · Người Buôn Cổ Vật':'Karma · Cửa hàng bình hồi phục';
     return <ModalShell title={title} onClose={onCloseModal} merchant>
-      {!hud.isDevMode&&hud.regionId==='rest_zaun'&&shopRole==='merchant_arelia'&&<><HextechExchange hud={hud} trade={onTradeHextechAnomaly}/><ArcaneForge hud={hud} trade={id=>onBuyIoniaGear?.(id)??unavailable()}/></>}
-      {!hud.isDevMode&&hud.regionId==='rest_piltover'&&shopRole==='merchant_arelia'&&<HextechForge hud={hud} trade={id=>onBuyIoniaGear?.(id)??unavailable()}/>}
       <ShopTradeTabs key={hud.regionId+':'+activeModal} hud={hud} onSell={onSellShopItem} offers={offers}/>
+      {!hud.isDevMode&&hud.regionId==='rest_zaun'&&shopRole==='merchant_arelia'&&<HextechExchange hud={hud} trade={onTradeHextechAnomaly}/>}
     </ModalShell>;
   }
 

@@ -39,7 +39,7 @@ test('Heimerdinger owns all five Hextech recipes, no duplicate or gold purchase,
  assert.equal(s.save.gold,250);assert.equal(s.save.hextechCores,0);for(const id of gearIds)assert.equal(ownedGearCount(s.save,id),1);
  assert.equal(eng.buyIoniaGear('hextechGunblade').ok,false);assert.ok(!listShopSales(s.save).some(x=>gearIds.includes(x.id as any)));
  const hud=buildHudSnapshot(s);
- const shop=renderToStaticMarkup(createElement(GameModals,{hud,activeModal:'NPC_MERCHANT',gameState:'PLAYING'} as any));for(const id of gearIds)assert.ok(shop.includes('data-hextech-offer="'+id+'"'));
+ const shop=renderToStaticMarkup(createElement(GameModals,{hud,activeModal:'NPC_MERCHANT',gameState:'PLAYING'} as any));for(const id of gearIds)assert.ok(shop.includes('data-shop-item="'+id+'"'));
 }));
 test('Hextech stats and Mana are real and mutually exclusive; equip never fills the extra mana',()=>withGame(true,(eng,s)=>{
  const gb=ioniaGearBonus({hextechGunblade:true});assert.equal(gb.attack,45);assert.equal(gb.magicPower,90);assert.equal(gb.omnivamp,.15);
@@ -95,4 +95,29 @@ test('Bot Hextech real cooldown and item proc, no player manual active required'
  s.time=20;e.bot.devGear.gear={hextechRevolver:true};p.invulnTimer=0;
  damagePlayer(s,100,'basic','Yone','normal','physical',false,false,undefined,false,e);
  assert.equal(hextechRemaining(e,20),20);
+}));
+
+import {nearbyShopModal} from '../src/game/systems/liveShopModal';
+test('Dev bag and both real NPC shops expose all seven material items; test equip updates stats without charging',()=>withGame(true,(eng,s)=>{
+ const ids=[...gearIds,'arcaneHand','arcaneOri'] as const;
+ const hud=buildHudSnapshot(s);
+ const bag=renderToStaticMarkup(createElement(GameModals,{hud,activeModal:'PLAYER_STATS',gameState:'PLAYING'} as any));
+ for(const id of ids){assert.equal(ownedGearCount(s.save,id),1);assert.ok(bag.includes('data-item-tooltip="'+id+'"'),id+' in Dev bag');}
+ const prevGold=s.save.gold;
+ for(const [region,npc,items] of [['rest_piltover','Heimerdinger',gearIds],['rest_zaun','Viktor',['arcaneHand','arcaneOri']]] as const){
+  eng.loadRegion(region);const n=REGIONS[region].npcs.find(n=>n.name===npc)!;position(s,n.x,n.y);
+  assert.equal(nearbyShopModal(eng),'NPC_MERCHANT');
+  const shop=renderToStaticMarkup(createElement(GameModals,{hud:buildHudSnapshot(s),activeModal:'NPC_MERCHANT',gameState:'PLAYING'} as any));
+  for(const id of items)assert.ok(shop.includes('data-shop-item="'+id+'"'),id+' in Dev NPC shop');
+  assert.match(shop,/Dev · thử miễn phí/);
+ }
+ eng.selectDevUnit('karma');s.save.ioniaGear={};s.recalcPlayerStats(true);
+ const base=s.player.resource.max;
+ assert.equal(eng.actOnBag('hextechGlp','equip').ok,true);
+ assert.equal(s.player.resource.max,base+600);
+ assert.equal(eng.actOnBag('hextechGlp','unequip').ok,true);
+ assert.equal(s.player.resource.max,base);
+ eng.loadRegion('rest_piltover');const n=REGIONS.rest_piltover.npcs.find(n=>n.name==='Heimerdinger')!;position(s,n.x,n.y);
+ s.save.ioniaGearStored.hextechGunblade=false;assert.equal(eng.buyIoniaGear('hextechGunblade').ok,true);
+ assert.equal(s.save.hextechCores,0);assert.equal(s.save.hextechAnomalies,0);assert.equal(s.save.gold,prevGold);
 }));
