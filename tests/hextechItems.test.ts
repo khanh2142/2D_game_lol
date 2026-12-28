@@ -124,17 +124,19 @@ test('Dev bag and both real NPC shops expose all seven material items; test equi
  assert.equal(s.save.hextechCores,0);assert.equal(s.save.hextechAnomalies,0);assert.equal(s.save.gold,prevGold);
 }));
 
-test('six numbered slots on desktop/mobile activate only manual items, cooldown and status separate',()=>withGame(false,(eng,s)=>{
+test('six stable slots on desktop/mobile show numbers only on manual items, cooldown and status separate',()=>withGame(false,(eng,s)=>{
  const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateQuickItem:()=>{}} as any));
  for(const width of [844,710]){
   window.innerWidth=width;
   for(const id of gearIds){
    s.save.ioniaGear={[id]:true};s.save.quickSlots=[null,null,null,null,null,id];const html=render(),manual=id!=='hextechRevolver'&&id!=='hextechAlternator';
    assert.match(html,new RegExp('<span data-hextech-status="'+id+'"'));
-   assert.equal([...html.matchAll(/data-skill-hotkey="[1-6]"/g)].length,6);
+   assert.equal([...html.matchAll(/data-quick-item-state=/g)].length,6);
+   assert.equal([...html.matchAll(/data-skill-hotkey="[1-6]"/g)].length,manual?1:0);
    assert.doesNotMatch(html,/button[^>]*data-hextech-status/);
-   assert.equal(/data-skill-hotkey="6" disabled=""/.test(html),!manual);
-   if(manual){s.player.hextechReadyAt=s.time+5;s.player.hextechCooldownMax=20;assert.match(render(),/data-skill-hotkey="6" disabled=""/);s.player.hextechReadyAt=undefined;}
+   assert.equal(/data-skill-hotkey="6" data-quick-item-state="ready"/.test(html),manual);
+   if(!manual)assert.match(html,/data-quick-item-state="passive" data-quick-item-index="6" role="img"/);
+   if(manual){s.player.hextechReadyAt=s.time+5;s.player.hextechCooldownMax=20;assert.match(render(),/data-skill-hotkey="6" data-quick-item-state="cooldown" disabled=""/);s.player.hextechReadyAt=undefined;}
   }
  }
  const {p,e}=campaignTarget(eng,s,'hextechGunblade',100),before=e.hp;s.save.quickSlots=[null,null,null,null,null,'hextechGunblade'];
@@ -152,7 +154,7 @@ test('Dev 0s CD clears existing Hextech cooldown and allows repeat active/passiv
  for(const width of [844,710]){
   window.innerWidth=width;
   const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateQuickItem:()=>{}} as any));
-  assert.doesNotMatch(html,/data-skill-hotkey="1" disabled=""/);
+  assert.doesNotMatch(html,/data-skill-hotkey="1" data-quick-item-state="[^"]+" disabled=""/);
  }
  for(const id of ['hextechGlp','hextechProtobelt']){
   s.save.ioniaGear={[id]:true};
@@ -226,4 +228,25 @@ test('mana must be assigned to use a numbered slot; consumes directly from bag w
  assert.equal(eng.actOnBag('hp','equip',0).ok,true);assert.equal(getQuickItemSlots(s.save)[5],'mp');
  assert.equal(eng.actOnBag('oldBook','equip',2).ok,true);assert.deepEqual(getQuickItemSlots(s.save),['hp',null,'oldBook',null,null,'mp']);
  assert.equal(eng.actOnBag('oldBook','unequip',2).ok,true);assert.deepEqual(getQuickItemSlots(s.save),['hp',null,null,null,null,'mp']);
+}));
+
+test('mixed loadout keeps passive Ori and stats visible without hotkeys; active and potions retain exact slot numbers',()=>withGame(false,(eng,s)=>{
+ s.save.level=30;s.save.hpPotions=4;s.save.ioniaGear={longSword:2,arcaneOri:true,hextechGunblade:true};
+ s.save.quickSlots=['longSword','longSword','arcaneOri','hp',null,'hextechGunblade'];s.recalcPlayerStats(true);s.player.hp=s.player.maxHp-200;
+ for(const width of [1333,390]){
+  window.innerWidth=width;
+  const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateQuickItem:()=>{}} as any));
+  let html=render();assert.match(html,new RegExp(width===390?'data-mobile-quick-items':'data-desktop-quick-items'));
+  assert.deepEqual([...html.matchAll(/data-skill-hotkey="([1-6])"/g)].map(x=>x[1]),['4','6']);
+  assert.match(html,/<span data-quick-item-state="passive" data-quick-item-index="3" role="img"[^>]*Nội tại tự động/);
+  assert.match(html,/<span data-quick-item-state="empty" data-quick-item-index="5" role="img"/);
+  assert.match(html,/data-skill-hotkey="4" data-quick-item-state="ready"/);
+  assert.match(html,/data-skill-hotkey="6" data-quick-item-state="ready"/);
+  s.player.hextechReadyAt=s.time+5;s.player.hextechCooldownMax=10;s.player.hp=s.player.maxHp;
+  html=render();assert.match(html,/data-skill-hotkey="4" data-quick-item-state="unavailable" disabled=""/);
+  assert.match(html,/data-skill-hotkey="6" data-quick-item-state="cooldown" disabled=""/);
+  s.player.hextechReadyAt=undefined;s.player.hp=s.player.maxHp-200;
+ }
+ assert.equal(eng.activateQuickItem(2),false);assert.equal(eng.activateQuickItem(4),false);
+ assert.equal(eng.activateQuickItem(3),true);assert.equal(s.save.hpPotions,3);
 }));

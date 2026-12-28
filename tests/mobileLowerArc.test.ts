@@ -10,7 +10,7 @@ test('portrait radial arc reaches the bottom and icon-only target keeps clear 44
   assert.match(css,/right: 7px; bottom: 172px; width: 44px; height: 44px/);
   assert.match(css,/button\[aria-label="Đổi mục tiêu"\] > span \{ display: none; \}/);
   assert.match(css,/data-mobile-quick-items\] \{ bottom: 116px/);
-  assert.match(css,/data-mobile-quick-items\] > button \{ width: 38px; height: 38px/);
+  assert.match(css,/data-mobile-quick-items\] > \[data-quick-item-state\] \{ width: 38px; height: 38px/);
   const circles=[
     ['Q',208-116-24,4+24,24],['W',208-100-24,60+24,24],
     ['E',208-62-24,102+24,24],['R',208-4-25,116+25,25],

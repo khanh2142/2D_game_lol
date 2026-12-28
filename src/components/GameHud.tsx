@@ -499,10 +499,14 @@ export const GameHud: React.FC<GameHudProps> = ({
             const cd=hp?hud.hpPotionCooldown:mp?hud.manaPotionCooldown??0:manual?hud.hextechCooldown??0:0;
             const maxCd=potion?hud.maxPotionCooldown:manual?hud.hextechCooldownMax??(id==='hextechGunblade'?10:20):0;
             const quantity=hp?hud.hpPotions:mp?hud.manaPotions??0:undefined;
-            const disabled=(!potion&&!manual)||cd>0||(hp&&(!quantity||hud.hp>=hud.maxHp))||(mp&&(!quantity||hud.resource?.kind!=='mana'||hud.resource.current>=hud.resource.max));
+            const disabled=cd>0||(hp&&(!quantity||hud.hp>=hud.maxHp))||(mp&&(!quantity||hud.resource?.kind!=='mana'||hud.resource.current>=hud.resource.max));
+            if (!potion && !manual) {
+              return <QuickDisplaySlot key={index} index={index} title={title} iconSrc={id?IONIA_GEAR[id].icon:undefined}/>;
+            }
             return <SkillSlot key={index} hotkey={String(index+1)} cd={cd} maxCd={maxCd} disabled={disabled} quantity={quantity}
+              quickItemState={cd>0?'cooldown':disabled?'unavailable':'ready'}
               potionTier={potion?itemPotionTier(hp?'hp':'mp',hud):undefined}
-              titleText={title+' ('+(index+1)+')'+(id&&!potion&&!manual?' · Nội tại tự động':'')}
+              titleText={title+' ('+(index+1)+')'+(disabled&&cd<=0?' · Chưa thể sử dụng':'')}
               iconSrc={hp?PORO_POTION_ICON_SRC:mp?MANA_POTION_ICON_SRC:id?IONIA_GEAR[id].icon:undefined} onClick={()=>onActivateQuickItem?.(index)}/>;
           });
           const costBadge = (skill: CombatSkill): SkillResourceCostValue | undefined => {
@@ -931,6 +935,24 @@ function PassiveStatus({ champion, cd, maxCd, shieldWindow = 0, shield = 0, irel
   );
 }
 
+/** Display-only item slots retain the physical slot but cannot be activated. */
+function QuickDisplaySlot({index,title,iconSrc}:{index:number;title:string;iconSrc?:string}) {
+  const detail=iconSrc?'Nội tại tự động · Không cần bấm':'Ô nhanh trống';
+  return <span data-quick-item-state={iconSrc?'passive':'empty'} data-quick-item-index={index+1}
+    role="img" aria-label={iconSrc?title+'. '+detail:detail} title={iconSrc?title+' · '+detail:detail}
+    tabIndex={iconSrc?0:undefined}
+    className="group/quick relative flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 select-none items-center justify-center border border-slate-700/80 bg-slate-900 cursor-default">
+    {iconSrc&&<>
+      <img src={iconSrc} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover"/>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 border border-slate-950/55"/>
+      <span role="tooltip" className="pointer-events-none absolute bottom-full left-0 sm:left-auto sm:right-0 z-50 mb-1 hidden w-max max-w-44 border border-slate-600 bg-[#090f1c]/98 px-2 py-1 text-left text-[10px] leading-tight text-slate-200 shadow-md group-hover/quick:block group-focus/quick:block">
+        <span className="block font-semibold text-amber-200">{title}</span>
+        <span>{detail}</span>
+      </span>
+    </>}
+  </span>;
+}
+
 interface SkillSlotProps {
   hotkey: string;
   label?: string;
@@ -950,6 +972,7 @@ interface SkillSlotProps {
   onHoldChange?: (down: boolean) => void;
   iconSrc?: string;
   twoLineLabel?: boolean;
+  quickItemState?: 'ready'|'cooldown'|'unavailable';
 }
 
 const SkillSlot: React.FC<SkillSlotProps> = ({
@@ -971,6 +994,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
   onHoldChange,
   iconSrc,
   twoLineLabel,
+  quickItemState,
 }) => {
   const onCd = cd > 0;
   const activePointer = useRef<number | null>(null);
@@ -984,6 +1008,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
     <button
       type="button"
       data-skill-hotkey={hotkey}
+      data-quick-item-state={quickItemState}
       onPointerDown={onHoldChange ? event => {
         if (disabled || event.button !== 0 || activePointer.current !== null) return;
         event.preventDefault();
@@ -1006,6 +1031,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
       className={`relative flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 touch-manipulation select-none flex-col items-center justify-end overflow-hidden border transition-all duration-100 cursor-pointer active:scale-95 disabled:cursor-default disabled:active:scale-100 ${
         highlight
           ? 'border-teal-300 shadow-[0_0_12px_rgba(94,234,212,0.45)]'
+          : quickItemState==='ready' ? 'border-teal-400/90 shadow-[0_0_5px_rgba(45,212,191,0.28)]'
           : hasPotionTierFrame(potionTier) ? 'border-transparent' : 'border-slate-700 hover:border-teal-500/70'
       }`}
     >
@@ -1041,6 +1067,7 @@ const SkillSlot: React.FC<SkillSlotProps> = ({
 
       <SkillResourceCost cost={resourceCost} />
       <CooldownClock cd={cd} maxCd={maxCd} />
+      {quickItemState==='unavailable'&&<span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-slate-950/35"/>}
       <PotionTierFrame tier={potionTier}/>
       {lockReason && (
         <span aria-hidden="true" className="absolute inset-0 z-30 grid place-items-center bg-slate-950/70 text-xl font-black text-rose-300">×</span>

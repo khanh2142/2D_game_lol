@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.55
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Ô nhanh trang bị | Chỉ bình và đồ có kích hoạt thủ công hiển thị số phím 1–6; viền xanh khi sẵn sàng, tối và đếm ngược khi hồi chiêu. Đồ tự động và ô trống không có số phím, không bấm kích hoạt, icon trang bị giữ màu. Tooltip giải thích nội tại tự động; giữ vị trí 6 ô trên PC/mobile và mọi công dụng trang bị. |
+
 ## 28/12/2026 · v0.6.54
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
