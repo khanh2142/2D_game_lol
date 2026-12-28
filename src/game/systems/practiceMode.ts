@@ -17,7 +17,7 @@ export function legalPracticeGear(gear:PracticeGear,level:number):PracticeGear{
  const result:PracticeGear={};
  for(const id of IONIA_GEAR_IDS){
   if(IONIA_GEAR[id].minLevel>level)continue;
-  const count=Math.floor(Math.min(5,Math.max(0,gearCount(gear,id))));
+  const count=Math.floor(Math.min(6,Math.max(0,gearCount(gear,id))));
   for(let i=0;i<count;i++){
    if(!canEquipIoniaGear(result,id)||!isStackableGear(id)&&equippedGearInSlot(result,IONIA_GEAR[id].slot))break;
    result[id]=isStackableGear(id)?gearCount(result,id)+1:true;
@@ -38,7 +38,7 @@ export function resolvePracticeConfig(config:PracticeConfig):PracticeConfig{
  return {level,player:side(config.player,'yasuo'),opponent:side(config.opponent,'irelia')};
 }
 /** Append another copy or replace the conflicting unique-slot/boot item; preserve
- * the five general slots, separate footwear slot and required item levels. */
+ * the six general slots, separate footwear slot and required item levels. */
 export function changePracticeGear(gear:PracticeGear,id:IoniaGear,level:number,remove=false):PracticeGear{
  const next={...legalPracticeGear(gear,level)};
  if(remove){if(gearCount(next,id)>1)next[id]=gearCount(next,id)-1;else delete next[id];return next;}

@@ -100,7 +100,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
    if(left==='yasuo'&&style.combo&&p.dashingTimer>.02&&p.cdQ<=0&&distance<155&&aligned){action('KeyQ',t);next=t+style.think;}
    else if(t>=next){
     next=t+style.think+random()*.045;
-    if(p.hp<p.maxHp*.76&&c.save.hpPotions>0&&p.hpPotionRegenTimer<=0)tap('Digit1');
+    if(p.hp<p.maxHp*.76&&c.save.hpPotions>0&&p.hpPotionRegenTimer<=0)engine.actOnBag('hp','use');
     if(p.resource?.kind==='mana'&&p.resource.current<p.resource.max*.45&&(c.save.manaPotions??0)>0&&(p.manaPotionRegen??0)<=0)engine.triggerSkillFromUi('MP');
     const projectile=c.projectiles.some(x=>!x.fromPlayer&&x.life>0&&(p.x-x.x)*x.vx>0&&Math.abs(p.x-x.x)<210&&Math.abs(p.y+p.h/2-x.y)<95);
     const tornado=c.tornadoes.some(x=>x.owner&&(p.x-x.x)*x.vx>0&&Math.abs(p.x-x.x)<255);

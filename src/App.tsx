@@ -444,7 +444,7 @@ export default function App() {
           onOpenQuestLog={() => setActiveModal((prev) => (prev === 'QUEST_LOG' ? null : 'QUEST_LOG'))}
           onTriggerSkill={handleTriggerSkill}
           onCycleTarget={() => engineRef.current?.cycleBasicTarget()}
-          onActivateHextech={()=>engineRef.current?.activateHextechItem()}
+          onActivateQuickItem={index=>engineRef.current?.activateQuickItem(index)}
           onTouchKey={handleTouchKey}
         />
       )}
@@ -508,7 +508,7 @@ export default function App() {
           if (result.ok) setActiveModal(null);
           return result;
         }}
-        onBagAction={(id,action)=>engineRef.current?.actOnBag(id,action)??{ok:false,message:'Ba lô chưa sẵn sàng.'}}
+        onBagAction={(id,action,index)=>engineRef.current?.actOnBag(id,action,index)??{ok:false,message:'Ba lô chưa sẵn sàng.'}}
         onBuyIoniaGear={(key)=>trade(engine=>engine.buyIoniaGear(key))}
         onUpgradeHpPotion={()=>trade(engine=>engine.upgradeHpPotion())}
         onUpgradeManaPotion={()=>trade(engine=>engine.upgradeManaPotion())}

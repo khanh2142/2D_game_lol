@@ -20,14 +20,14 @@ export function GearPicker({side,level,onChange}:{side:PracticeSide;level:number
    {presets.map(p=><button type="button" data-practice-preset={p.id} key={p.id} aria-pressed={side.preset===p.id}
     onClick={()=>onChange(selectPracticePreset(side,p.id))} className={`min-h-9 rounded border px-1 text-xs ${side.preset===p.id?'border-teal-400 bg-teal-950 text-teal-100':'border-slate-700 text-slate-300'}`}>{p.label}</button>)}
   </div>
-  <div data-practice-equipment-count className="flex items-center justify-between text-[11px] text-slate-300"><span>Trang bị {ids.length}/6</span><span>5 ô thường + 1 giày</span></div>
-  <div className="grid grid-cols-6 gap-1">
-   {Array.from({length:6},(_,i)=>{
-    const id=i===5?ids.find(i=>IONIA_GEAR[i].slot==='boots'):ids.filter(i=>IONIA_GEAR[i].slot!=='boots')[i];
+  <div data-practice-equipment-count className="flex items-center justify-between text-[11px] text-slate-300"><span>Trang bị {ids.length}/7</span><span>6 ô thường + 1 giày</span></div>
+  <div className="grid grid-cols-7 gap-1">
+   {Array.from({length:7},(_,i)=>{
+    const id=i===6?ids.find(i=>IONIA_GEAR[i].slot==='boots'):ids.filter(i=>IONIA_GEAR[i].slot!=='boots')[i];
     return id?<ItemTooltip key={i} id={id} description={getGearDescription(id)} price={(id==='arcaneHand'||id==='arcaneOri')?'1 Arcane Orb':(id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator')?((id==='hextechRevolver'||id==='hextechAlternator')?'100 Lõi Hextech':'300 Lõi Hextech'):itemPriceLabel('buy',IONIA_GEAR[id].cost)} recipe={getItemRecipe(id)} detail='Đang trang bị · Luyện tập miễn phí' touchReveal><button type="button" disabled={side.preset!=='custom'} title={side.preset==='custom'?'Gỡ '+IONIA_GEAR[id].title:IONIA_GEAR[id].title} aria-label={'Trang bị '+IONIA_GEAR[id].title}
       className="aspect-square w-full rounded border border-teal-500/60 bg-slate-950 p-0.5"
       onClick={()=>onChange({...side,gear:changePracticeGear(side.gear,id,level,true)})}><img className="h-full w-full rounded object-contain" src={IONIA_GEAR[id].icon} alt=""/></button></ItemTooltip>:
-      <div key={i} className="flex aspect-square items-center justify-center rounded border border-dashed border-slate-700 bg-slate-950/50 text-[9px] text-slate-500">{i===5?'Giày':''}</div>;
+      <div key={i} className="flex aspect-square items-center justify-center rounded border border-dashed border-slate-700 bg-slate-950/50 text-[9px] text-slate-500">{i===6?'Giày':''}</div>;
    })}
   </div>
   {side.preset==='custom'&&<div className="space-y-2 rounded border border-slate-700 bg-slate-950/50 p-1.5" data-practice-gear-list={groupMode}>

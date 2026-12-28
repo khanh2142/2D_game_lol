@@ -80,7 +80,7 @@ function duel(policy: Readonly<YoneBotPolicy>, scenario: Scenario, seed: number)
           tap('KeyE'); move = 0;
         } else if (t >= next) {
           next = t + .15 + inputNoise() * .12;
-          if (p.hp < p.maxHp * 0.76 && ctx.save.hpPotions > 0) tap('Digit1');
+          if (p.hp < p.maxHp * 0.76 && ctx.save.hpPotions > 0) engine.actOnBag('hp','use');
           if (p.facing !== face) move = face;
           else if (aligned && p.cdQ <= 0 && distance < 235) { tap('KeyQ'); move = 0; }
           else if (aligned && p.basicAttackCooldown <= 0 && distance < 90) { tap('KeyA'); move = 0; }
@@ -88,7 +88,7 @@ function duel(policy: Readonly<YoneBotPolicy>, scenario: Scenario, seed: number)
       } else if (t >= next) {
         next = t + 0.12 + inputNoise() * 0.12;
         // Turning uses the same movement input as the game. Cast the next tick if not facing the bot.
-        if (p.hp < p.maxHp * 0.76 && ctx.save.hpPotions > 0) tap('Digit1');
+        if (p.hp < p.maxHp * 0.76 && ctx.save.hpPotions > 0) engine.actOnBag('hp','use');
         if (p.facing !== face) {
           if (!kite || !onCooldown || distance > 260) move = face;
         } else if (aligned) {

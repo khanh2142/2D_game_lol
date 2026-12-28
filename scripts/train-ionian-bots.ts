@@ -66,7 +66,7 @@ function duel(champion: PlayableIonianAlly, policy: Readonly<IonianBotPolicy>, s
       if (t >= next) {
         next = t + 0.12 + inputNoise() * 0.12;
         // Turning uses the same movement input as the game. Cast the next tick if not facing the bot.
-        if (p.hp < p.maxHp * 0.76 && ctx.save.hpPotions > 0) tap('Digit1');
+        if (p.hp < p.maxHp * 0.76 && ctx.save.hpPotions > 0) engine.actOnBag('hp','use');
         if (p.facing !== face) {
           if (!kite || !onCooldown || distance > 260) move = face;
         } else if (aligned) {

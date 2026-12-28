@@ -533,7 +533,7 @@ export const WildRiftCombatCluster: React.FC<WildRiftCombatClusterProps> = ({
 }) => {
   return (
     <div data-mobile-combat-cluster className="relative h-[214px] w-[208px] shrink-0 select-none touch-none">
-      {/* Radial skills (Q, W, E, R) + HP potion (1) positioned tightly around Attack like Wild Rift */}
+      {/* Radial skills (Q, W, E, R) positioned tightly around Attack */}
       {skills.map((skill) => (
         <RadialSkillButton key={skill.hotkey} skill={{...skill,bottom:skill.bottom+48}} />
       ))}

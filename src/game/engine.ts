@@ -1,8 +1,8 @@
 import {tickArcaneItems} from './systems/arcaneItems';
 import {oriEquipped,handEquipped,clearOriTransient} from './systems/arcaneItemRules';
 import {activatePlayerHextech} from './systems/hextechActive';
-import {hextechSlowScale,isRocketDashing} from './systems/hextechItemRules';
-import {isIoniaGearEquipped} from './systems/ioniaGear';
+import {hextechSlowScale,isRocketDashing,isManualHextech} from './systems/hextechItemRules';
+import {isIoniaGearEquipped,getQuickItemSlots} from './systems/ioniaGear';
 import {spawnDeadMansDust} from './systems/deadMansDust';
 import {spawnJumpDust} from './systems/jumpDust';
 import {isRestHub,restHubForRegion} from './campaign/restHubs';
@@ -276,6 +276,7 @@ export class YasuoGameEngine {
         return body?windBridgeBodyOffset(bridge,body):windBridgeEffectOffset(bridge,x,y);
       },
       persistSave: () => {
+        this.state.save.quickSlots=getQuickItemSlots(this.state.save);
         if (!this.state.dev.isDevMode) {
           writeSaveData(this.state.save);
         }
@@ -927,6 +928,14 @@ export class YasuoGameEngine {
 
   public exitKennenRace():void {this.cancelMeleeOrder();leaveRace(this.state);this.heldKeys.clear();this.justPressedKeys.clear();}
 
+  public activateQuickItem(index:number){
+    const s=this.state;if(this.inputPaused||s.gameState!=='PLAYING'||s.player.hp<=0||s.dev.panelOpen||s.dev.practiceEnding||inRace(s)||shadowSceneLocked(s)||bridgeCinematicLocked(s.bridgeAssist))return false;
+    const item=getQuickItemSlots(s.save)[index];
+    if(item==='hp'){const before=s.save.hpPotions;useHpPotion(s);return s.save.hpPotions<before;}
+    if(item==='mp')return useManaPotion(s);
+    if(isManualHextech(item??undefined))return this.activateHextechItem();
+    return false;
+  }
   public activateHextechItem(){if(this.inputPaused)return false;const ok=activatePlayerHextech(this.state);if(!ok)this.state.showBanner('Hextech chưa sẵn sàng hoặc mục tiêu ngoài tầm.');return ok;}
 
   public triggerSkillFromUi(skill: CombatSkill | 'HP' | 'MP' | 'INTERACT', holdIreliaW = false): void {
@@ -1028,7 +1037,7 @@ export class YasuoGameEngine {
 
   public sellShopItem(item:BagItemId,quantity:number){return sellShopItem(this.state,item,quantity);}
 
-  public actOnBag(item:BagItemId,action:BagAction) {if(inRace(this.state))return {ok:false,message:"Không đổi đồ trong đường đua."};return actOnBagItem(this.state,item,action);}
+  public actOnBag(item:BagItemId,action:BagAction,index?:number) {if(inRace(this.state))return {ok:false,message:"Không đổi đồ trong đường đua."};return actOnBagItem(this.state,item,action,index);}
 
   public buyPotion(type: 'hp'|'mp'): { ok: boolean; message: string } {
     return buyPotion(this.state, type);
@@ -1501,9 +1510,7 @@ export class YasuoGameEngine {
     const manualMove = left || right || down || jumpPressed || this.justPressedKeys.has('MobileDrop');
     const skillPressed = ['KeyQ', 'KeyW', 'IreliaPointerW', 'KeyE', 'KeyR'].some(code => this.justPressedKeys.has(code));
     this.handleBasicAttackInput(dt, manualMove || rooted, skillPressed, manualMove && !rooted);
-    if (this.justPressedKeys.has('Digit1')) useHpPotion(this.state);
-    if (this.justPressedKeys.has('Digit2')) useManaPotion(this.state);
-    if (this.justPressedKeys.has('Digit3')) this.activateHextechItem();
+    for(let i=0;i<6;i++)if(this.justPressedKeys.has('Digit'+(i+1)))this.activateQuickItem(i);
     if (!this.state.dev.bossScenarioId&&(this.justPressedKeys.has('KeyF') || this.justPressedKeys.has('Enter'))) tryInteract(this.state);
   }
 

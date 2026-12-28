@@ -5,7 +5,7 @@ export const BASE_HP_REGEN_PER_SEC=1;
 type Gear=PlayerSaveData['ioniaGear'];
 type Vital={hp:number;maxHp:number;grievousUntil?:number;hpRegenTickTimer?:number};
 export function baseHealthRegen(gear?:Gear):number{
- return BASE_HP_REGEN_PER_SEC*(1+(isIoniaGearEquipped(gear,'knightsVow')?IONIA_GEAR.knightsVow.baseHealthRegenBonus:0)+Math.min(5,gearCount(gear,'rejuvenationBead'))*IONIA_GEAR.rejuvenationBead.baseHealthRegenBonus);
+ return BASE_HP_REGEN_PER_SEC*(1+(isIoniaGearEquipped(gear,'knightsVow')?IONIA_GEAR.knightsVow.baseHealthRegenBonus:0)+Math.min(6,gearCount(gear,'rejuvenationBead'))*IONIA_GEAR.rejuvenationBead.baseHealthRegenBonus);
 }
 export function tickBaseHealthRegen(target:Vital,gear:Gear,dt:number,time:number):number{
  if(!Number.isFinite(dt)||dt<=0)return 0;

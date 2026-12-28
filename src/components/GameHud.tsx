@@ -1,4 +1,4 @@
-import {getGearDescription} from '../game/systems/ioniaGear';
+import {getGearDescription,getQuickItemSlots} from '../game/systems/ioniaGear';
 import {activeHextech,isManualHextech,isHextechItem,type HextechItem} from '../game/systems/hextechItemRules';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../game/campaign/piltoverHextech';
 import {STARDUST_ICON,TARGON_STARDUST_REQUIRED} from '../game/campaign/targonStardust';
@@ -57,7 +57,7 @@ interface GameHudProps {
   onOpenNearbyShop: () => void;
   onTriggerSkill: (skill: 'Q' | 'W' | 'E' | 'R' | 'HP' | 'MP' | 'INTERACT') => void;
   onCycleTarget?: () => void;
-  onActivateHextech?:()=>void;
+  onActivateQuickItem?:(index:number)=>void;
   onTouchKey: (code: string, down: boolean) => void;
 }
 
@@ -72,7 +72,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   onOpenNearbyShop,
   onTriggerSkill,
   onCycleTarget,
-  onActivateHextech,
+  onActivateQuickItem,
   onTouchKey,
 }) => {
   const mantraStacks = hud.champion === 'karma' ? hud.allyChampion?.karmaMantraStacks ?? 0 : 0;
@@ -88,15 +88,12 @@ export const GameHud: React.FC<GameHudProps> = ({
   const portraitRingColor = allyChamp
     ? ALLY_CHAMPION_SKILLS[allyChamp].accent
     : isYone ? '#fb7185' : '#2dd4bf';
-  const potionUnlocked = !hud.isPracticeMode&&(hud.firstPotionGranted || hud.isDevMode);
   const spiritActive = hud.yoneSpiritTimer !== null;
   const recallActive = hud.yoneRecallTimer !== null;
   const expPct = Math.max(0, Math.min(100, (hud.exp / Math.max(1, hud.expToNext)) * 100));
   const statusTimer = hud.yoneRecallTimer ?? hud.yoneSpiritTimer;
   const activeBoss = hud.activeBoss;
-  const hextechItem=activeHextech(hud.ioniaGear);
-  const manualItem=isManualHextech(hextechItem)?hextechItem:undefined;
-  const manualItemCd=hud.hextechCooldown??0,manualItemMax=hud.hextechCooldownMax??(manualItem==='hextechGunblade'?10:20);
+  const quickSlots=getQuickItemSlots(hud);
   const playerGear = statusEffectGearIds(equippedGearIds(hud.ioniaGear),hud.vowDebtRemaining);
   const enemyGear=statusEffectGearIds(activeBoss?.devGear??[],activeBoss?.vowDebtRemaining);
   const showTouchControls = useShowTouchControls();
@@ -496,13 +493,18 @@ export const GameHud: React.FC<GameHudProps> = ({
           const wHighlight = mantraActive || (hud.champion === 'shen' && (hud.allyChampion?.shenDomeTimer ?? 0) > 0);
           const eHighlight = mantraActive || (isYone && spiritActive) || (hud.champion === 'irelia' && (hud.allyChampion?.ireliaERecastRemaining ?? 0) > 0);
           const rHighlight = hud.rReadyAirborne;
-          const hpTier = itemPotionTier('hp',hud), mpTier = itemPotionTier('mp',hud);
-          const hpTitle = potionUnlocked
-            ? `Bình máu Poro +${hpTier} · Hồi tổng ${hud.hpPotionHealPercent}% HP trong 6 giây · ${hud.hpPotions} bình`
-            : 'Ô vật phẩm trống · Gặp Karma ở Làng Cổ Ionia';
-
-          const canUseMp = !hud.isPracticeMode&&hud.resource?.kind === 'mana';
-          const mpDisabled = !hud.resource || hud.resource.current>=hud.resource.max || !(hud.manaPotions??0) || (hud.manaPotionCooldown??0)>0;
+          const quickButtons=quickSlots.map((id,index)=>{
+            const hp=id==='hp',mp=id==='mp',potion=hp||mp,manual=id!=='hp'&&id!=='mp'&&isManualHextech(id??undefined);
+            const title=id===null?'Ô nhanh trống':hp?'Bình máu Poro':mp?'Bình hồi năng lượng':IONIA_GEAR[id].title;
+            const cd=hp?hud.hpPotionCooldown:mp?hud.manaPotionCooldown??0:manual?hud.hextechCooldown??0:0;
+            const maxCd=potion?hud.maxPotionCooldown:manual?hud.hextechCooldownMax??(id==='hextechGunblade'?10:20):0;
+            const quantity=hp?hud.hpPotions:mp?hud.manaPotions??0:undefined;
+            const disabled=(!potion&&!manual)||cd>0||(hp&&(!quantity||hud.hp>=hud.maxHp))||(mp&&(!quantity||hud.resource?.kind!=='mana'||hud.resource.current>=hud.resource.max));
+            return <SkillSlot key={index} hotkey={String(index+1)} cd={cd} maxCd={maxCd} disabled={disabled} quantity={quantity}
+              potionTier={potion?itemPotionTier(hp?'hp':'mp',hud):undefined}
+              titleText={title+' ('+(index+1)+')'+(id&&!potion&&!manual?' · Nội tại tự động':'')}
+              iconSrc={hp?PORO_POTION_ICON_SRC:mp?MANA_POTION_ICON_SRC:id?IONIA_GEAR[id].icon:undefined} onClick={()=>onActivateQuickItem?.(index)}/>;
+          });
           const costBadge = (skill: CombatSkill): SkillResourceCostValue | undefined => {
             if (!hud.resource || (skill === 'W' && ireliaWRemaining > 0)) return;
             const amount = championSkillCost(hud.champion, skill, (hud.allyChampion?.ireliaERecastRemaining ?? 0) > 0);
@@ -517,7 +519,8 @@ export const GameHud: React.FC<GameHudProps> = ({
           const rLock = resourceLock(rCost);
           if (showTouchControls) {
             return (
-              <div data-touch-control-row className="flex w-full items-end justify-between gap-2">
+              <div data-touch-control-row className="relative flex w-full items-end justify-between gap-2">
+                <div data-mobile-quick-items="" className="pointer-events-auto absolute bottom-[120px] left-0 grid grid-cols-3 gap-1 rounded border border-slate-700/60 bg-slate-950/50 p-0.5">{quickButtons}</div>
                 {/* Left thumb zone: joystick (drag left/right, swipe up to jump, pull down + Jump to drop) */}
                 <MobileMovePad isYone={isYone} onTouchKey={onTouchKey} />
 
@@ -590,31 +593,6 @@ export const GameHud: React.FC<GameHudProps> = ({
                       bottom: 116,
                       onClick: () => onTriggerSkill('R'),
                     },
-                    ...(!hud.isPracticeMode?[{
-                      hotkey: '1',
-                      label: 'Bình máu',
-                      potionTier: potionUnlocked?hpTier:0,
-                      cd: potionUnlocked ? hud.hpPotionCooldown : 0,
-                      maxCd: hud.maxPotionCooldown,
-                      quantity: potionUnlocked ? hud.hpPotions : undefined,
-                      disabled: !potionUnlocked,
-                      titleText: hpTitle,
-                      iconSrc: potionUnlocked ? PORO_POTION_ICON_SRC : undefined,
-                      size: 44,
-                      right: 164,
-                      bottom: 26,
-                      onClick: () => onTriggerSkill('HP'),
-                    }]:[]),
-                    ...(manualItem?[{
-                      hotkey:'3',label:'Kích hoạt '+IONIA_GEAR[manualItem].title,cd:manualItemCd,maxCd:manualItemMax,
-                      disabled:manualItemCd>0,iconSrc:IONIA_GEAR[manualItem].icon,
-                      size:44,right:76,bottom:-48,onClick:()=>onActivateHextech?.(),
-                    }]:[]),
-                    ...(canUseMp ? [{
-                      hotkey:'2',label:'Bình hồi năng lượng',potionTier:mpTier,titleText:`Bình hồi năng lượng +${mpTier}`,cd:hud.manaPotionCooldown??0,maxCd:hud.maxPotionCooldown,
-                      quantity:hud.manaPotions??0,disabled:mpDisabled,iconSrc:MANA_POTION_ICON_SRC,
-                      size:40,right:151,bottom:75,onClick:()=>onTriggerSkill('MP'),
-                    }] : []),
                   ]}
                 />
               </div>
@@ -680,25 +658,8 @@ export const GameHud: React.FC<GameHudProps> = ({
                   iconSrc={rIcon}
                   twoLineLabel={hud.champion === 'zed'}
                 />
-                {!hud.isPracticeMode&&<>
                 <div className="h-8 w-px bg-slate-700 sm:mx-1 sm:h-10" />
-                <SkillSlot
-                  hotkey="1"
-                  potionTier={potionUnlocked?hpTier:0}
-                  label=""
-                  cd={potionUnlocked ? hud.hpPotionCooldown : 0}
-                  maxCd={hud.maxPotionCooldown}
-                  quantity={potionUnlocked ? hud.hpPotions : undefined}
-                  disabled={!potionUnlocked}
-                  titleText={hpTitle}
-                  onClick={() => onTriggerSkill('HP')}
-                  iconSrc={potionUnlocked ? PORO_POTION_ICON_SRC : undefined}
-                /></>}
-                {canUseMp && <SkillSlot hotkey="2" label="" potionTier={mpTier} titleText={`Bình hồi năng lượng +${mpTier}`}
-                  cd={hud.manaPotionCooldown??0} maxCd={hud.maxPotionCooldown} quantity={hud.manaPotions??0}
-                  disabled={mpDisabled} iconSrc={MANA_POTION_ICON_SRC} onClick={()=>onTriggerSkill('MP')} />}
-                {manualItem&&<SkillSlot hotkey="3" label="" titleText={'Kích hoạt '+IONIA_GEAR[manualItem].title+' (3)'}
-                  cd={manualItemCd} maxCd={manualItemMax} disabled={manualItemCd>0} iconSrc={IONIA_GEAR[manualItem].icon} onClick={()=>onActivateHextech?.()}/>}
+                <div data-desktop-quick-items="" className="flex items-center gap-1">{quickButtons}</div>
               </div>
             </div>
           );
@@ -880,7 +841,7 @@ function ArcaneStatus({id,remaining,max}:{id:'arcaneHand'|'arcaneOri';remaining:
  return remaining>0?<TimedStatusIcon src={IONIA_GEAR[id].icon} remaining={remaining} maxDuration={max} title={IONIA_GEAR[id].title} description={getGearDescription(id)} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon id={id}/>;
 }
 function HextechItemStatus({id,remaining,max}:{id:HextechItem;remaining:number;max:number}){
- const detail=id==='hextechRevolver'?'Đạn Ma Thuật · kích hoạt khi đánh thường trúng.':id==='hextechAlternator'?'Tăng Áp · kích hoạt khi gây sát thương.':'Trang bị kích hoạt · dùng nút 3 cạnh kỹ năng.';
+ const detail=id==='hextechRevolver'?'Đạn Ma Thuật · kích hoạt khi đánh thường trúng.':id==='hextechAlternator'?'Tăng Áp · kích hoạt khi gây sát thương.':'Trang bị kích hoạt · dùng ô nhanh 1–6 tương ứng.';
  return <StatusTooltip label={IONIA_GEAR[id].title} detail={detail+(remaining>0?` Hồi chung Hextech: ${Math.ceil(remaining)}s.`:' Sẵn sàng.')}>
   <span data-hextech-status={id} className={`relative block size-6 border ${itemBorderClass(id)}`}><img src={IONIA_GEAR[id].icon} alt="" className="size-full object-cover"/><CooldownClock cd={remaining} maxCd={max}/><StatusCountdownBadge remaining={remaining}/></span>
  </StatusTooltip>;

@@ -74,9 +74,12 @@ export const IONIA_GEAR_IDS = Object.keys(IONIA_GEAR) as IoniaGear[];
 export const isIoniaGearActive=(id:IoniaGear):boolean=>id!=='eclipse';
 export type IoniaGearSlot = typeof IONIA_GEAR[IoniaGear]['slot'];
 export const IONIA_GEAR_SLOT_LABELS:Record<IoniaGearSlot,string>={arcane:'Arcane',hextech:'Hextech',starter:'Starter',boots:'Giày',advanced:'T2',oldBook:'Ô thường',blastingWand:'Ô thường',glowingDust:'Ô thường',demonBook:'Ô thường',silkArmor:'Ô thường',clothRobe:'Ô thường',chainVest:'Ô thường',brambleVest:'Áo Choàng Gai',rubyCrystal:'Ô thường',kindlegem:'Ô thường',rejuvenationBead:'Ô thường',swiftBelt:'Ô thường',deadMansPlate:'Giáp Liệt Sĩ',giantsBelt:'Ô thường',jaksho:'Vỏ Bọc Thích Nghi',unendingDespair:'Áo Choàng Diệt Vong',bamisCinder:'Tàn Tích Bami',sunfireAegis:'Khiên Thái Dương',thornmail:'Giáp Gai',silverCloak:'Ô thường',mejai:'Mejai',knightsVow:'Lời Thề Hiệp Sĩ',guardianSword:'Kiếm Vệ Quân',longSword:'Ô thường',dagger:'Ô thường',critCloak:'Ô thường',songSwords:'Ô thường',tailFeather:'Ô thường',pickaxe:'Ô thường',agileAxe:'Ô thường',recurveBow:'Cung Gỗ',scoutSlingshot:'Ná Cao Su Trinh Sát',twilightBow:'Cung Chạng Vạng',nashorsTooth:'Nanh Nashor',krakenSlayer:'Móc Diệt Thủy Quái',witsEnd:'Đao Tím',guinsoo:'Cuồng Đao Guinsoo',eclipse:'Nguyệt Đao'};
-export const IONIA_EQUIPMENT_CAPACITY=6;
+export const QUICK_ITEM_CAPACITY=6;
+export const IONIA_EQUIPMENT_CAPACITY=QUICK_ITEM_CAPACITY+1;
+export type QuickItemId=IoniaGear|'hp'|'mp';
+export type QuickItemSlots=(QuickItemId|null)[];
 export const IONIA_GEAR_SLOTS=[...new Set(IONIA_GEAR_IDS.map(id=>IONIA_GEAR[id].slot))];
-type GearLoadout=Pick<PlayerSaveData,'ioniaGear'|'ioniaGearStored'|'darkSealStacks'|'mejaiStacks'>;
+type GearLoadout=Pick<PlayerSaveData,'ioniaGear'|'ioniaGearStored'|'darkSealStacks'|'mejaiStacks'|'quickSlots'>;
 export type StackableGear='giantsBelt'|'swiftBelt'|'rejuvenationBead'|'kindlegem'|'rubyCrystal'|'pickaxe'|'tailFeather'|'glowingDust'|'blastingWand'|'agileAxe'|'songSwords'|'critCloak'|'dagger'|'longSword'|'oldBook'|'demonBook'|'silkArmor'|'clothRobe'|'chainVest'|'silverCloak';
 export const DEMON_BOOK_RECIPE=1;
 export const MEJAI_UPGRADE_COST=3950;
@@ -149,15 +152,38 @@ export function equippedGearInSlot(owned:GearLoadout['ioniaGear'],slot:IoniaGear
 export function equippedGearIds(owned:GearLoadout['ioniaGear']):IoniaGear[]{
   return IONIA_GEAR_SLOTS.flatMap(slot=>{
     const id=equippedGearInSlot(owned,slot);
-    return id?Array.from({length:isStackableGear(id)?Math.min(5,gearCount(owned,id)):1},()=>id):[];
+    return id?Array.from({length:isStackableGear(id)?Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,id)):1},()=>id):[];
   });
 }
 export function equippedGearCount(owned:GearLoadout['ioniaGear']):number {return equippedGearIds(owned).length;}
-export function canEquipIoniaGear(owned:GearLoadout['ioniaGear'],id:IoniaGear):boolean{
+export function canEquipIoniaGear(owned:GearLoadout['ioniaGear'],id:IoniaGear,quickSlots?:QuickItemSlots):boolean{
   if(!isIoniaGearActive(id))return false;
   const slot=IONIA_GEAR[id].slot;
   if(slot==='boots'||(!isStackableGear(id)&&equippedGearInSlot(owned,slot)))return true;
-  return equippedGearIds(owned).filter(i=>IONIA_GEAR[i].slot!=='boots').length<IONIA_EQUIPMENT_CAPACITY-1;
+  return getQuickItemSlots({ioniaGear:owned,quickSlots}).some(id=>id===null);
+}
+/** Preserve numbered locations; equipment counts remain authoritative. Old
+ * saves get gear slots but no automatic potion binding. */
+export function getQuickItemSlots(s:Pick<GearLoadout,'ioniaGear'|'quickSlots'>):QuickItemSlots{
+ const gear=equippedGearIds(s.ioniaGear).filter(id=>IONIA_GEAR[id].slot!=='boots').slice(0,QUICK_ITEM_CAPACITY);
+ const slots:QuickItemSlots=Array(QUICK_ITEM_CAPACITY).fill(null);
+ const raw=Array.isArray(s.quickSlots)?s.quickSlots:[];
+ let potionCapacity=QUICK_ITEM_CAPACITY-gear.length;
+ for(let i=0;i<QUICK_ITEM_CAPACITY;i++){
+  const id=raw[i];
+  if(id==='hp'||id==='mp'){if(potionCapacity>0&&!slots.includes(id)){slots[i]=id;potionCapacity--;}}
+  else if(id){const index=gear.indexOf(id);if(index>=0){slots[i]=id;gear.splice(index,1);}}
+ }
+ for(const id of gear){const index=slots.indexOf(null);if(index>=0)slots[index]=id;}
+ return slots;
+}
+export function bindQuickPotion(s:Pick<GearLoadout,'ioniaGear'|'quickSlots'>,id:'hp'|'mp',equip:boolean,index?:number):boolean{
+ const slots=getQuickItemSlots(s),old=slots.indexOf(id);
+ if(!equip){if(old<0)return false;slots[old]=null;s.quickSlots=slots;return true;}
+ if(old>=0){if(index===undefined||index===old)return true;if(!Number.isInteger(index)||index<0||index>=QUICK_ITEM_CAPACITY||slots[index]!==null)return false;slots[old]=null;}
+ const free=index??slots.indexOf(null);
+ if(!Number.isInteger(free)||free<0||free>=QUICK_ITEM_CAPACITY||slots[free]!==null)return false;
+ slots[free]=id;s.quickSlots=slots;return true;
 }
 export function equipmentDisplaySlots(owned:GearLoadout['ioniaGear']):(IoniaGearSlot|undefined)[]{
   const active=equippedGearIds(owned).filter(id=>IONIA_GEAR[id].slot!=='boots').map(id=>IONIA_GEAR[id].slot);
@@ -171,22 +197,22 @@ export function normalizeIoniaGearLoadout(s:GearLoadout):void {
   if(!s.ioniaGear?.darkSeal&&!s.ioniaGearStored?.darkSeal)delete s.darkSealStacks;
   else s.darkSealStacks=sanitizeDarkSealStacks(s.darkSealStacks);
   if(!ownedGearCount(s,'mejai'))delete s.mejaiStacks;else s.mejaiStacks=sanitizeMejaiStacks(s.mejaiStacks);
-  if(!s.ioniaGear&&!s.ioniaGearStored)return;
+  if(!s.ioniaGear&&!s.ioniaGearStored){s.quickSlots=getQuickItemSlots(s);return;}
   const equipped={...s.ioniaGear},stored={...s.ioniaGearStored};
   const used=new Set<IoniaGearSlot>();let general=0;
   for(const id of IONIA_GEAR_IDS.filter(id=>!isStackableGear(id))){
     const slot=IONIA_GEAR[id].slot;
     if(equipped[id]!==undefined)equipped[id]=equipped[id]===true;if(stored[id]!==undefined)stored[id]=stored[id]===true;
     if(!equipped[id])continue;
-    if(!isIoniaGearActive(id)||used.has(slot)||(slot!=='boots'&&general>=5)){equipped[id]=false;stored[id]=true;}
+    if(!isIoniaGearActive(id)||used.has(slot)||(slot!=='boots'&&general>=QUICK_ITEM_CAPACITY)){equipped[id]=false;stored[id]=true;}
     else{used.add(slot);stored[id]=false;if(slot!=='boots')general++;}
   }
   for(const id of ['oldBook','blastingWand','glowingDust','demonBook','silkArmor','clothRobe','chainVest','silverCloak','longSword','dagger','critCloak','songSwords','agileAxe','tailFeather','pickaxe','rubyCrystal','kindlegem','rejuvenationBead','swiftBelt','giantsBelt'] as const){
     if(equipped[id]===undefined&&stored[id]===undefined)continue;
-    const count=gearCount(equipped,id),bag=gearCount(stored,id),keep=Math.min(count,Math.max(0,5-general));
+    const count=gearCount(equipped,id),bag=gearCount(stored,id),keep=Math.min(count,Math.max(0,QUICK_ITEM_CAPACITY-general));
     equipped[id]=keep;stored[id]=Math.min(Number.MAX_SAFE_INTEGER-6,bag+count-keep);general+=keep;
   }
-  s.ioniaGear=equipped;s.ioniaGearStored=stored;
+  s.ioniaGear=equipped;s.ioniaGearStored=stored;s.quickSlots=getQuickItemSlots(s);
 }
 /** Remove copies from the bag first, consuming equipped copies only if needed. */
 export function removeStackableCopies(s:GearLoadout,id:StackableGear,count:number):boolean{
@@ -198,18 +224,20 @@ export function removeStackableCopies(s:GearLoadout,id:StackableGear,count:numbe
 }
 export function addStackableCopy(s:GearLoadout,id:StackableGear,autoEquip:boolean):boolean{
   if(ownedGearCount(s,id)>=Number.MAX_SAFE_INTEGER-6)return false;
-  const where=autoEquip&&canEquipIoniaGear(s.ioniaGear,id)?'ioniaGear':'ioniaGearStored';
+  const where=autoEquip&&canEquipIoniaGear(s.ioniaGear,id,s.quickSlots)?'ioniaGear':'ioniaGearStored';
   setStackableCount(s,id,where,gearCount(s[where],id)+1);
   return true;
 }
 /** Purchase/explicit equip replaces the same slot only; books occupy independent slots. */
-export function equipIoniaGear(s:GearLoadout,id:IoniaGear):IoniaGear|undefined {
+export function equipIoniaGear(s:GearLoadout,id:IoniaGear,index?:number):IoniaGear|undefined {
   normalizeIoniaGearLoadout(s);
-  if(!canEquipIoniaGear(s.ioniaGear,id))return undefined;
+  if(!canEquipIoniaGear(s.ioniaGear,id,s.quickSlots))return undefined;
+  const slots=getQuickItemSlots(s);
   if(isStackableGear(id)){
     if(!gearCount(s.ioniaGearStored,id))return undefined;
     setStackableCount(s,id,'ioniaGearStored',gearCount(s.ioniaGearStored,id)-1);
     setStackableCount(s,id,'ioniaGear',gearCount(s.ioniaGear,id)+1);
+    slots[index??slots.indexOf(null)]=id;s.quickSlots=getQuickItemSlots({...s,quickSlots:slots});
     return undefined;
   }
   const slot=IONIA_GEAR[id].slot,previous=equippedGearInSlot(s.ioniaGear,slot);
@@ -219,6 +247,8 @@ export function equipIoniaGear(s:GearLoadout,id:IoniaGear):IoniaGear|undefined {
   }
   s.ioniaGear={...s.ioniaGear,[id]:true};
   s.ioniaGearStored={...s.ioniaGearStored,[id]:false};
+  if(slot!=='boots'){const prevIndex=previous?slots.indexOf(previous):-1;if(prevIndex>=0)slots[prevIndex]=null;const dest=index??(prevIndex>=0?prevIndex:slots.indexOf(null));if(dest>=0&&dest<QUICK_ITEM_CAPACITY)slots[dest]=id;}
+  s.quickSlots=getQuickItemSlots({...s,quickSlots:slots});
   return previous===id?undefined:previous;
 }
 export const DORAN_BLADE_DESCRIPTION = '+10 Công kích · +2,5% Hút máu toàn phần. Tính cả sát thương vào khiên, bù nhìn và sát thương dư, không tính kết liễu tức thì.';
@@ -248,11 +278,11 @@ export function getGearDescription(id:IoniaGear):string {
   switch(id){
     case 'arcaneHand':return 'Thu Thập: hút toàn bộ vàng và vật phẩm rơi từ quái trên map. Kết Liễu: kéo quái thường dưới 10% HP trong 350px và kết liễu, hồi 5s. Bàn Tay Vàng: +20% vàng rơi, +25% tỉ lệ rơi tài nguyên thường (nhân 1,25); không áp dụng thưởng nhiệm vụ độc nhất. Đổi 1 Arcane Orb tại Viktor.';
     case 'arcaneOri':return 'Bảo Vệ: cầu bay quanh chủ nhân; khi nhận sát thương tạo khiên 8% HP tối đa trong 2s, hồi 8s. Bùng Nổ: nhận sát thương HP bằng 30% máu tối đa trong 6s, cầu lao tới địch gần nhất trong 450px, gây 150 +40% SMPT sát thương phép trong 150px và choáng 1,25s. Hồi 16s, cầu biến mất trong lúc hồi. Đổi 1 Arcane Orb tại Viktor.';
-    case 'hextechProtobelt':return '+60 SMPT · +10 điểm hồi kỹ năng · +300 HP. Hỏa Tiễn: lướt tối đa 140px trong 0,18s theo hướng mặt nhân vật, gây 75–150 (Lv1–30) +25% SMPT phép trên đường; tới điểm dừng mới bung 7 tên lửa hình quạt tầm 350px; mỗi lần trúng thêm cùng mục tiêu chỉ gây 10% sát thương. Reset đòn thường; hồi 20s chung Hextech. Bấm nút 3 cạnh kỹ năng. Đổi 300 Lõi tại Heimerdinger.';
+    case 'hextechProtobelt':return '+60 SMPT · +10 điểm hồi kỹ năng · +300 HP. Hỏa Tiễn: lướt tối đa 140px trong 0,18s theo hướng mặt nhân vật, gây 75–150 (Lv1–30) +25% SMPT phép trên đường; tới điểm dừng mới bung 7 tên lửa hình quạt tầm 350px; mỗi lần trúng thêm cùng mục tiêu chỉ gây 10% sát thương. Reset đòn thường; hồi 20s chung Hextech. Bấm phím ô nhanh 1–6 tương ứng. Đổi 300 Lõi tại Heimerdinger.';
     case 'hextechAlternator':return '+45 SMPT. Tăng Áp: đòn thường hoặc kỹ năng gây thêm 65 sát thương phép, hồi 20s chung Hextech. Đổi 100 Lõi tại Heimerdinger.';
     case 'hextechRevolver':return '+40 SMPT. Đạn Ma Thuật: đòn thường trúng thêm 50–125 sát thương phép (Lv1–30), hồi 20s chung Hextech. Đổi 100 Lõi tại Heimerdinger.';
-    case 'hextechGlp':return '+80 SMPT · +10 điểm hồi kỹ năng · +600 Mana (chỉ tướng dùng Mana). Đạn Băng: sau 0,25s phóng 5 viên băng hình quạt theo hướng mặt trong 0,2s; mỗi mục tiêu trúng một lần 100–200 (Lv1–30) +20% SMPT sát thương phép, làm chậm 65% giảm dần trong 2s. Hồi 20s chung Hextech. Bấm nút 3 cạnh kỹ năng. Đổi 300 Lõi tại Heimerdinger.';
-    case 'hextechGunblade':return '+45 Công kích · +90 SMPT · +15% hút máu toàn phần. Kích hoạt: Sốc Điện mục tiêu phía trước gây 175–253 (Lv1–30) +30% AD cộng thêm +30% SMPT sát thương phép; làm chậm 40% trong 2s, tầm 350px, hồi 10s. Bấm nút 3 cạnh kỹ năng để dùng. Đổi 300 Lõi Hextech tại Heimerdinger; một món.';
+    case 'hextechGlp':return '+80 SMPT · +10 điểm hồi kỹ năng · +600 Mana (chỉ tướng dùng Mana). Đạn Băng: sau 0,25s phóng 5 viên băng hình quạt theo hướng mặt trong 0,2s; mỗi mục tiêu trúng một lần 100–200 (Lv1–30) +20% SMPT sát thương phép, làm chậm 65% giảm dần trong 2s. Hồi 20s chung Hextech. Bấm phím ô nhanh 1–6 tương ứng. Đổi 300 Lõi tại Heimerdinger.';
+    case 'hextechGunblade':return '+45 Công kích · +90 SMPT · +15% hút máu toàn phần. Kích hoạt: Sốc Điện mục tiêu phía trước gây 175–253 (Lv1–30) +30% AD cộng thêm +30% SMPT sát thương phép; làm chậm 40% trong 2s, tầm 350px, hồi 10s. Bấm phím ô nhanh 1–6 tương ứng để dùng. Đổi 300 Lõi Hextech tại Heimerdinger; một món.';
     case 'doran':return DORAN_SHIELD_DESCRIPTION;
     case 'doranBlade':return DORAN_BLADE_DESCRIPTION;
     case 'doranRing':return DORAN_RING_DESCRIPTION;
@@ -312,10 +342,10 @@ export function getEquippedMoveSpeedBonus(owned?:PlayerSaveData['ioniaGear']):nu
   return gear&&'moveSpeed' in gear?gear.moveSpeed:0;
 }
 export function getEquippedAttackSpeedBonus(owned?:PlayerSaveData['ioniaGear']):number {
-  return (isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.attackSpeed:0)+(isIoniaGearEquipped(owned,'witsEnd')?IONIA_GEAR.witsEnd.attackSpeed:0)+(isIoniaGearEquipped(owned,'krakenSlayer')?IONIA_GEAR.krakenSlayer.attackSpeed:0)+(isIoniaGearEquipped(owned,'nashorsTooth')?IONIA_GEAR.nashorsTooth.attackSpeed:0)+(isIoniaGearEquipped(owned,'twilightBow')?IONIA_GEAR.twilightBow.attackSpeed:0)+(isIoniaGearEquipped(owned,'scoutSlingshot')?IONIA_GEAR.scoutSlingshot.attackSpeed:0)+Math.min(5,gearCount(owned,'agileAxe'))*IONIA_GEAR.agileAxe.attackSpeed+Math.min(5,gearCount(owned,'songSwords'))*IONIA_GEAR.songSwords.attackSpeed+Math.min(5,gearCount(owned,'dagger'))*IONIA_GEAR.dagger.attackSpeed+(isIoniaGearEquipped(owned,'recurveBow')?IONIA_GEAR.recurveBow.attackSpeed:0);
+  return (isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.attackSpeed:0)+(isIoniaGearEquipped(owned,'witsEnd')?IONIA_GEAR.witsEnd.attackSpeed:0)+(isIoniaGearEquipped(owned,'krakenSlayer')?IONIA_GEAR.krakenSlayer.attackSpeed:0)+(isIoniaGearEquipped(owned,'nashorsTooth')?IONIA_GEAR.nashorsTooth.attackSpeed:0)+(isIoniaGearEquipped(owned,'twilightBow')?IONIA_GEAR.twilightBow.attackSpeed:0)+(isIoniaGearEquipped(owned,'scoutSlingshot')?IONIA_GEAR.scoutSlingshot.attackSpeed:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'agileAxe'))*IONIA_GEAR.agileAxe.attackSpeed+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'songSwords'))*IONIA_GEAR.songSwords.attackSpeed+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'dagger'))*IONIA_GEAR.dagger.attackSpeed+(isIoniaGearEquipped(owned,'recurveBow')?IONIA_GEAR.recurveBow.attackSpeed:0);
 }
 export function getEquippedCritChanceBonus(owned?:PlayerSaveData['ioniaGear']):number {
-  return Math.min(5,gearCount(owned,'songSwords'))*IONIA_GEAR.songSwords.critChance+Math.min(5,gearCount(owned,'critCloak'))*IONIA_GEAR.critCloak.critChance;
+  return Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'songSwords'))*IONIA_GEAR.songSwords.critChance+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'critCloak'))*IONIA_GEAR.critCloak.critChance;
 }
 export function getWitsEndHitDamage(owned:PlayerSaveData['ioniaGear'],ap:number):number {
   return isIoniaGearEquipped(owned,'witsEnd')?30+.10*Math.max(0,ap):0;
@@ -345,7 +375,7 @@ export function scytheKillGold(owned:PlayerSaveData['ioniaGear'],boss:boolean,pl
 export function ioniaGearBonus(owned?: PlayerSaveData['ioniaGear'],darkSealStacks=0,mejaiStacks=0) {
   const sealEquipped=isIoniaGearEquipped(owned,'darkSeal');
   const helmetEquipped=isIoniaGearEquipped(owned,'doranHelmet');
-  return { armor:(isIoniaGearEquipped(owned,'jaksho')?IONIA_GEAR.jaksho.armor:0)+(isIoniaGearEquipped(owned,'unendingDespair')?IONIA_GEAR.unendingDespair.armor:0)+(isIoniaGearEquipped(owned,'sunfireAegis')?IONIA_GEAR.sunfireAegis.armor:0)+(isIoniaGearEquipped(owned,'deadMansPlate')?IONIA_GEAR.deadMansPlate.armor:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.armor:0)+(isIoniaGearEquipped(owned,'thornmail')?IONIA_GEAR.thornmail.armor:0)+(isIoniaGearEquipped(owned,'brambleVest')?IONIA_GEAR.brambleVest.armor:0)+Math.min(5,gearCount(owned,'silkArmor'))*IONIA_GEAR.silkArmor.armor+Math.min(5,gearCount(owned,'chainVest'))*IONIA_GEAR.chainVest.armor, magicResist:(isIoniaGearEquipped(owned,'jaksho')?IONIA_GEAR.jaksho.magicResist:0)+(isIoniaGearEquipped(owned,'witsEnd')?IONIA_GEAR.witsEnd.magicResist:0)+Math.min(5,gearCount(owned,'clothRobe'))*IONIA_GEAR.clothRobe.magicResist+Math.min(5,gearCount(owned,'silverCloak'))*IONIA_GEAR.silverCloak.magicResist, attack: (isIoniaGearEquipped(owned,'hextechGunblade')?45:0)+(isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.attack:0)+(isIoniaGearEquipped(owned,'krakenSlayer')?IONIA_GEAR.krakenSlayer.attack:0)+(isIoniaGearEquipped(owned,'twilightBow')?IONIA_GEAR.twilightBow.attack:0)+(isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.attack : 0)+(isIoniaGearEquipped(owned,'scythe')?IONIA_GEAR.scythe.attack:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.attack:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.attack:0)+Math.min(5,gearCount(owned,'longSword'))*IONIA_GEAR.longSword.attack+Math.min(5,gearCount(owned,'agileAxe'))*IONIA_GEAR.agileAxe.attack+Math.min(5,gearCount(owned,'tailFeather'))*IONIA_GEAR.tailFeather.attack+Math.min(5,gearCount(owned,'pickaxe'))*IONIA_GEAR.pickaxe.attack, defense: (isIoniaGearEquipped(owned,'doran') ? IONIA_GEAR.doran.defense : 0)+(helmetEquipped?IONIA_GEAR.doranHelmet.defense:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.defense:0), magicPower: (isIoniaGearEquipped(owned,'hextechAlternator')?45:0)+(isIoniaGearEquipped(owned,'hextechProtobelt')?60:0)+(isIoniaGearEquipped(owned,'hextechRevolver')?40:0)+(isIoniaGearEquipped(owned,'hextechGunblade')?90:0)+(isIoniaGearEquipped(owned,'hextechGlp')?80:0)+(isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.magicPower:0)+(isIoniaGearEquipped(owned,'nashorsTooth')?IONIA_GEAR.nashorsTooth.magicPower:0)+(isIoniaGearEquipped(owned,'doranRing') ? IONIA_GEAR.doranRing.magicPower : 0)+(sealEquipped?IONIA_GEAR.darkSeal.magicPower+sanitizeDarkSealStacks(darkSealStacks)/2:0)+Math.min(5,gearCount(owned,'oldBook'))*IONIA_GEAR.oldBook.magicPower+Math.min(5,gearCount(owned,'blastingWand'))*IONIA_GEAR.blastingWand.magicPower+Math.min(5,gearCount(owned,'demonBook'))*IONIA_GEAR.demonBook.magicPower+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.magicPower+3*sanitizeMejaiStacks(mejaiStacks):0), maxHp:(isIoniaGearEquipped(owned,'hextechProtobelt')?300:0)+Math.min(5,gearCount(owned,'giantsBelt'))*IONIA_GEAR.giantsBelt.maxHp+(isIoniaGearEquipped(owned,'jaksho')?IONIA_GEAR.jaksho.maxHp:0)+(isIoniaGearEquipped(owned,'unendingDespair')?IONIA_GEAR.unendingDespair.maxHp:0)+(isIoniaGearEquipped(owned,'bamisCinder')?IONIA_GEAR.bamisCinder.maxHp:0)+(isIoniaGearEquipped(owned,'sunfireAegis')?IONIA_GEAR.sunfireAegis.maxHp:0)+(isIoniaGearEquipped(owned,'deadMansPlate')?IONIA_GEAR.deadMansPlate.maxHp:0)+(isIoniaGearEquipped(owned,'thornmail')?IONIA_GEAR.thornmail.maxHp:0)+Math.min(5,gearCount(owned,'rubyCrystal'))*IONIA_GEAR.rubyCrystal.maxHp+Math.min(5,gearCount(owned,'kindlegem'))*IONIA_GEAR.kindlegem.maxHp+Math.min(5,gearCount(owned,'swiftBelt'))*IONIA_GEAR.swiftBelt.maxHp+(sealEquipped?IONIA_GEAR.darkSeal.maxHp:0)+(helmetEquipped?IONIA_GEAR.doranHelmet.maxHp:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.maxHp:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.maxHp:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.maxHp:0)+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.maxHp:0), omnivamp: (isIoniaGearEquipped(owned,'hextechGunblade')?.15:0)+(isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.omnivamp : 0)+(isIoniaGearEquipped(owned,'bootsImmortal')?.03:0) };
+  return { armor:(isIoniaGearEquipped(owned,'jaksho')?IONIA_GEAR.jaksho.armor:0)+(isIoniaGearEquipped(owned,'unendingDespair')?IONIA_GEAR.unendingDespair.armor:0)+(isIoniaGearEquipped(owned,'sunfireAegis')?IONIA_GEAR.sunfireAegis.armor:0)+(isIoniaGearEquipped(owned,'deadMansPlate')?IONIA_GEAR.deadMansPlate.armor:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.armor:0)+(isIoniaGearEquipped(owned,'thornmail')?IONIA_GEAR.thornmail.armor:0)+(isIoniaGearEquipped(owned,'brambleVest')?IONIA_GEAR.brambleVest.armor:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'silkArmor'))*IONIA_GEAR.silkArmor.armor+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'chainVest'))*IONIA_GEAR.chainVest.armor, magicResist:(isIoniaGearEquipped(owned,'jaksho')?IONIA_GEAR.jaksho.magicResist:0)+(isIoniaGearEquipped(owned,'witsEnd')?IONIA_GEAR.witsEnd.magicResist:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'clothRobe'))*IONIA_GEAR.clothRobe.magicResist+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'silverCloak'))*IONIA_GEAR.silverCloak.magicResist, attack: (isIoniaGearEquipped(owned,'hextechGunblade')?45:0)+(isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.attack:0)+(isIoniaGearEquipped(owned,'krakenSlayer')?IONIA_GEAR.krakenSlayer.attack:0)+(isIoniaGearEquipped(owned,'twilightBow')?IONIA_GEAR.twilightBow.attack:0)+(isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.attack : 0)+(isIoniaGearEquipped(owned,'scythe')?IONIA_GEAR.scythe.attack:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.attack:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.attack:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'longSword'))*IONIA_GEAR.longSword.attack+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'agileAxe'))*IONIA_GEAR.agileAxe.attack+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'tailFeather'))*IONIA_GEAR.tailFeather.attack+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'pickaxe'))*IONIA_GEAR.pickaxe.attack, defense: (isIoniaGearEquipped(owned,'doran') ? IONIA_GEAR.doran.defense : 0)+(helmetEquipped?IONIA_GEAR.doranHelmet.defense:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.defense:0), magicPower: (isIoniaGearEquipped(owned,'hextechAlternator')?45:0)+(isIoniaGearEquipped(owned,'hextechProtobelt')?60:0)+(isIoniaGearEquipped(owned,'hextechRevolver')?40:0)+(isIoniaGearEquipped(owned,'hextechGunblade')?90:0)+(isIoniaGearEquipped(owned,'hextechGlp')?80:0)+(isIoniaGearEquipped(owned,'guinsoo')?IONIA_GEAR.guinsoo.magicPower:0)+(isIoniaGearEquipped(owned,'nashorsTooth')?IONIA_GEAR.nashorsTooth.magicPower:0)+(isIoniaGearEquipped(owned,'doranRing') ? IONIA_GEAR.doranRing.magicPower : 0)+(sealEquipped?IONIA_GEAR.darkSeal.magicPower+sanitizeDarkSealStacks(darkSealStacks)/2:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'oldBook'))*IONIA_GEAR.oldBook.magicPower+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'blastingWand'))*IONIA_GEAR.blastingWand.magicPower+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'demonBook'))*IONIA_GEAR.demonBook.magicPower+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.magicPower+3*sanitizeMejaiStacks(mejaiStacks):0), maxHp:(isIoniaGearEquipped(owned,'hextechProtobelt')?300:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'giantsBelt'))*IONIA_GEAR.giantsBelt.maxHp+(isIoniaGearEquipped(owned,'jaksho')?IONIA_GEAR.jaksho.maxHp:0)+(isIoniaGearEquipped(owned,'unendingDespair')?IONIA_GEAR.unendingDespair.maxHp:0)+(isIoniaGearEquipped(owned,'bamisCinder')?IONIA_GEAR.bamisCinder.maxHp:0)+(isIoniaGearEquipped(owned,'sunfireAegis')?IONIA_GEAR.sunfireAegis.maxHp:0)+(isIoniaGearEquipped(owned,'deadMansPlate')?IONIA_GEAR.deadMansPlate.maxHp:0)+(isIoniaGearEquipped(owned,'thornmail')?IONIA_GEAR.thornmail.maxHp:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'rubyCrystal'))*IONIA_GEAR.rubyCrystal.maxHp+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'kindlegem'))*IONIA_GEAR.kindlegem.maxHp+Math.min(QUICK_ITEM_CAPACITY,gearCount(owned,'swiftBelt'))*IONIA_GEAR.swiftBelt.maxHp+(sealEquipped?IONIA_GEAR.darkSeal.maxHp:0)+(helmetEquipped?IONIA_GEAR.doranHelmet.maxHp:0)+(isIoniaGearEquipped(owned,'knightsVow')?IONIA_GEAR.knightsVow.maxHp:0)+(isIoniaGearEquipped(owned,'guardianSword')?IONIA_GEAR.guardianSword.maxHp:0)+(isIoniaGearEquipped(owned,'eclipse')?IONIA_GEAR.eclipse.maxHp:0)+(isIoniaGearEquipped(owned,'mejai')?IONIA_GEAR.mejai.maxHp:0), omnivamp: (isIoniaGearEquipped(owned,'hextechGunblade')?.15:0)+(isIoniaGearEquipped(owned,'doranBlade') ? IONIA_GEAR.doranBlade.omnivamp : 0)+(isIoniaGearEquipped(owned,'bootsImmortal')?.03:0) };
 }
 
 export function ioniaGearResistance(gear:PlayerSaveData['ioniaGear'],kind:'physical'|'magic'|'true'):number{

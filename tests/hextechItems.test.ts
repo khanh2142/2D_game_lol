@@ -59,7 +59,7 @@ test('Gunblade player active targets within 350px, uses bonus AD and total AP, a
  s.save.ioniaGear={hextechGlp:true};assert.equal(eng.activateHextechItem(),false);
  s.time=20;s.save.ioniaGear={hextechGunblade:true};e.x=p.x+p.w/2+351-e.w/2;
  assert.equal(eng.activateHextechItem(),false);assert.equal(hextechRemaining(p,20),0);
- const h=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateHextech:()=>{}} as any));assert.match(h,/data-hextech-status="hextechGunblade"/);assert.match(h,/data-skill-hotkey="3"/);
+ const h=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateQuickItem:()=>{}} as any));assert.match(h,/data-hextech-status="hextechGunblade"/);assert.match(h,/data-skill-hotkey="1"/);
 }));
 test('GLP launches exactly five delayed bolts; a shared cast hits each enemy once and slows with 2s linear decay',()=>withGame(false,(eng,s)=>{
  const {p,e}=campaignTarget(eng,s,'hextechGlp',140);
@@ -124,20 +124,21 @@ test('Dev bag and both real NPC shops expose all seven material items; test equi
  assert.equal(s.save.hextechCores,0);assert.equal(s.save.hextechAnomalies,0);assert.equal(s.save.gold,prevGold);
 }));
 
-test('only three manual active items get dedicated slot 3 on desktop/mobile; status remains non-clickable and cooldown disables slot',()=>withGame(false,(eng,s)=>{
- const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateHextech:()=>{}} as any));
+test('six numbered slots on desktop/mobile activate only manual items, cooldown and status separate',()=>withGame(false,(eng,s)=>{
+ const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateQuickItem:()=>{}} as any));
  for(const width of [844,710]){
   window.innerWidth=width;
   for(const id of gearIds){
-   s.save.ioniaGear={[id]:true};const html=render(),manual=id!=='hextechRevolver'&&id!=='hextechAlternator';
+   s.save.ioniaGear={[id]:true};s.save.quickSlots=[null,null,null,null,null,id];const html=render(),manual=id!=='hextechRevolver'&&id!=='hextechAlternator';
    assert.match(html,new RegExp('<span data-hextech-status="'+id+'"'));
-   assert.equal(html.includes(width===844?'data-skill-hotkey="3"':'data-mobile-skill="3"'),manual);
+   assert.equal([...html.matchAll(/data-skill-hotkey="[1-6]"/g)].length,6);
    assert.doesNotMatch(html,/button[^>]*data-hextech-status/);
-   if(manual){assert.ok(html.includes('Kích hoạt '+IONIA_GEAR[id].title));s.player.hextechReadyAt=s.time+5;s.player.hextechCooldownMax=20;const cooling=render();assert.match(cooling,width===844?/data-skill-hotkey="3" disabled=""/:/data-mobile-skill="3"[^>]*><button[^>]*disabled=""/);s.player.hextechReadyAt=undefined;}
+   assert.equal(/data-skill-hotkey="6" disabled=""/.test(html),!manual);
+   if(manual){s.player.hextechReadyAt=s.time+5;s.player.hextechCooldownMax=20;assert.match(render(),/data-skill-hotkey="6" disabled=""/);s.player.hextechReadyAt=undefined;}
   }
  }
- const {p,e}=campaignTarget(eng,s,'hextechGunblade',100),before=e.hp;
- eng.handleKeyDown({code:'Digit3',preventDefault(){}});
+ const {p,e}=campaignTarget(eng,s,'hextechGunblade',100),before=e.hp;s.save.quickSlots=[null,null,null,null,null,'hextechGunblade'];
+ eng.handleKeyDown({code:'Digit6',preventDefault(){}});
  eng.update(1/60);assert.ok(e.hp<before);assert.ok(hextechRemaining(p,s.time)>0);
 }));
 
@@ -150,8 +151,8 @@ test('Dev 0s CD clears existing Hextech cooldown and allows repeat active/passiv
  assert.equal(eng.activateHextechItem(),true);assert.equal(eng.activateHextechItem(),true);
  for(const width of [844,710]){
   window.innerWidth=width;
-  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateHextech:()=>{}} as any));
-  assert.doesNotMatch(html,width===844?/data-skill-hotkey="3" disabled=""/:/data-mobile-skill="3"[^>]*><button[^>]*disabled=""/);
+  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateQuickItem:()=>{}} as any));
+  assert.doesNotMatch(html,/data-skill-hotkey="1" disabled=""/);
  }
  for(const id of ['hextechGlp','hextechProtobelt']){
   s.save.ioniaGear={[id]:true};
@@ -198,4 +199,31 @@ test('a locked target turns the player before manual Hextech but the projectile 
  s.time+=.5;tickHextechVolleys(s);assert.equal(s.projectiles.length,5);assert.ok(s.projectiles.every((shot:any)=>shot.vx>0));assert.equal(s.projectiles[2].vy,0);
  p.hextechReadyAt=s.time;s.projectiles=[];s.save.ioniaGear={hextechProtobelt:true};p.facing=-1;const from=p.x;
  assert.equal(eng.activateHextechItem(),true);assert.equal(p.facing,1);s.time+=.2;tickHextechVolleys(s);assert.ok(p.x>from);assert.ok(s.projectiles.every((shot:any)=>shot.vx>0));
+}));
+
+import {getQuickItemSlots,bindQuickPotion,equippedGearCount} from '../src/game/systems/ioniaGear';
+test('six general slots plus boots, bound potion stacks consume one slot; direct bag use works with full gear',()=>withGame(false,(eng,s)=>{
+ s.save.level=30;s.save.hpPotions=4;s.save.manaPotions=3;s.save.firstPotionGranted=true;
+ s.save.ioniaGear={longSword:6,boots:true};s.save.ioniaGearStored={};s.save.quickSlots=undefined;s.recalcPlayerStats(true);
+ eng.loadRegion('ionia_village');s.enemies=[];s.player.hp=s.player.maxHp-200;
+ assert.equal(equippedGearCount(s.save.ioniaGear),7);assert.equal(getQuickItemSlots(s.save).length,6);
+ assert.equal(eng.actOnBag('hp','equip').ok,false);assert.equal(eng.activateQuickItem(0),false);assert.equal(s.save.hpPotions,4);
+ assert.equal(eng.actOnBag('hp','use').ok,true);assert.equal(s.save.hpPotions,3);
+ assert.equal(eng.actOnBag('longSword','unequip',4).ok,true);assert.equal(getQuickItemSlots(s.save)[4],null);
+ assert.equal(eng.actOnBag('hp','equip',4).ok,true);assert.equal(getQuickItemSlots(s.save)[4],'hp');
+ assert.equal(eng.actOnBag('longSword','equip').ok,false);
+ s.player.hpPotionCooldown=0;const before=s.save.hpPotions;eng.handleKeyDown({code:'Digit5',preventDefault(){}});eng.update(1/60);
+ assert.equal(s.save.hpPotions,before-1);assert.equal(getQuickItemSlots(s.save)[4],'hp');
+ assert.equal(eng.actOnBag('hp','unequip',4).ok,true);assert.equal(getQuickItemSlots(s.save)[4],null);
+ assert.equal(eng.actOnBag('longSword','equip',4).ok,true);assert.equal(getQuickItemSlots(s.save)[4],'longSword');assert.equal(equippedGearCount(s.save.ioniaGear),7);
+}));
+test('mana must be assigned to use a numbered slot; consumes directly from bag without one and hotkeys stay put',()=>withGame(true,(eng,s)=>{
+ eng.selectDevUnit('karma');s.dev.panelOpen=false;s.enemies=[];s.save.ioniaGear={};s.save.quickSlots=undefined;s.save.manaPotions=5;s.recalcPlayerStats(true);s.player.resource.current=0;
+ assert.equal(eng.activateQuickItem(1),false);assert.equal(s.save.manaPotions,5);
+ assert.equal(eng.actOnBag('mp','use').ok,true);assert.equal(s.save.manaPotions,4);
+ s.player.manaPotionCooldown=0;assert.equal(eng.actOnBag('mp','equip',5).ok,true);assert.equal(eng.activateQuickItem(5),true);assert.equal(s.save.manaPotions,3);
+ assert.equal(getQuickItemSlots(s.save)[5],'mp');
+ assert.equal(eng.actOnBag('hp','equip',0).ok,true);assert.equal(getQuickItemSlots(s.save)[5],'mp');
+ assert.equal(eng.actOnBag('oldBook','equip',2).ok,true);assert.deepEqual(getQuickItemSlots(s.save),['hp',null,'oldBook',null,null,'mp']);
+ assert.equal(eng.actOnBag('oldBook','unequip',2).ok,true);assert.deepEqual(getQuickItemSlots(s.save),['hp',null,null,null,null,'mp']);
 }));

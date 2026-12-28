@@ -4,7 +4,7 @@ import {twilightDefense} from './twilightBow';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import {procEclipse,type EclipseState} from './eclipse';
 import type {ChampionKind,EnemyEntity,PlayerSaveData} from '../types';
-import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,canEquipIoniaGear,equippedGearInSlot,isStackableGear,gearCount,type IoniaGear} from './ioniaGear';
+import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,canEquipIoniaGear,equippedGearIds,equippedGearInSlot,isStackableGear,gearCount,type IoniaGear} from './ioniaGear';
 import {helmetDefense,recordHelmetHit,type DoranHelmetState} from './doranHelmet';
 import {skillCooldownScale,crowdControlScale,jumpSpeedScale} from './bootEffects';
 import {changeResource} from './combatResource';
@@ -57,6 +57,8 @@ export function createDevBotGear(champion:ChampionKind,level:number,preset:DevBo
    const items=preset==='high'?[...HIGH_BUILDS[champion],...BUILDS[champion].filter(id=>IONIA_GEAR[id].slot==='boots')]:BUILDS[champion];
    for(const id of items){
      if(level<IONIA_GEAR[id].minLevel||!canEquipIoniaGear(gear,id))continue;
+     // Preserve existing preset balance; the extra general slot is available to custom builds.
+     if(IONIA_GEAR[id].slot!=='boots'&&equippedGearIds(gear).filter(item=>IONIA_GEAR[item].slot!=='boots').length>=5)continue;
      if(isStackableGear(id))gear[id]=gearCount(gear,id)+1;
      else if(!equippedGearInSlot(gear,IONIA_GEAR[id].slot))gear[id]=true;
    }

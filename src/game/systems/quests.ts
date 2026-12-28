@@ -1,3 +1,4 @@
+import {getQuickItemSlots,bindQuickPotion,QUICK_ITEM_CAPACITY} from './ioniaGear';
 import {clearOriTransient,oriEquipped} from './arcaneItemRules';
 import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS,exchangeHextechAnomaly,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL,HEXTECH_GUNBLADE_COST,cleanHextechCores} from '../campaign/piltoverHextech';
 import {grantStardust,hasTargonStarGate,openTargonStarGate,rollTargonStardust,targonStarGateReason,STARDUST_LIFE_SECONDS,TARGON_STARDUST_REQUIRED} from '../campaign/targonStardust';
@@ -214,7 +215,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     if(ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
     if(!ctx.dev.isDevMode&&cleanHextechCores(s.hextechAnomalies)<1)return {ok:false,message:'Cần 1 Arcane Orb.'};
     if(!ctx.dev.isDevMode)s.hextechAnomalies=cleanHextechCores(s.hextechAnomalies)-1;
-    const equipped=canEquipIoniaGear(s.ioniaGear,key);
+    const equipped=canEquipIoniaGear(s.ioniaGear,key,s.quickSlots);
     if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,[key]:true};
     ctx.recalcPlayerStats();soundFX.playCoin();ctx.persistSave();ctx.emitHud();
     return {ok:true,message:(ctx.dev.isDevMode?'Đã nhận thử ':'Đã đổi 1 Arcane Orb lấy ')+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
@@ -226,7 +227,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     const cores=IONIA_GEAR[key].hextechCost;
     if(!ctx.dev.isDevMode&&cleanHextechCores(s.hextechCores)<cores)return {ok:false,message:'Cần đủ '+cores+' Lõi Hextech.'};
     if(!ctx.dev.isDevMode)s.hextechCores=cleanHextechCores(s.hextechCores)-cores;
-    const equipped=canEquipIoniaGear(s.ioniaGear,key);
+    const equipped=canEquipIoniaGear(s.ioniaGear,key,s.quickSlots);
     if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,[key]:true};
     ctx.recalcPlayerStats();soundFX.playCoin();ctx.persistSave();ctx.emitHud();
     return {ok:true,message:(ctx.dev.isDevMode?'Đã nhận thử ':'Đã đổi '+cores+' Lõi lấy ')+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
@@ -259,7 +260,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
       }
     }
     s.gold-=cost;
-    const equipped=canEquipIoniaGear(s.ioniaGear,key);
+    const equipped=canEquipIoniaGear(s.ioniaGear,key,s.quickSlots);
     if(key==='mejai'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,mejai:true};
       s.mejaiStacks=0;
@@ -299,7 +300,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     return {ok:true,message:'Đã '+(plan?'ghép ':'mua ')+item.title+' · '+cost.toLocaleString('vi-VN')+' vàng.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
   }
   if (ctx.save.ioniaGear?.[key] || ctx.save.ioniaGearStored?.[key]) return { ok: false, message: 'Đã sở hữu trang bị này.' };
-  if(!canEquipIoniaGear(ctx.save.ioniaGear,key))return {ok:false,message:'Đã đủ 6 trang bị; hãy gỡ một món trước.'};
+  if(!canEquipIoniaGear(ctx.save.ioniaGear,key,ctx.save.quickSlots))return {ok:false,message:'Đã đầy 6 ô thường; hãy gỡ một món hoặc bình trước.'};
   const cost=gearPurchasePrice(key,ctx.save);
   if (ctx.save.gold < cost) return { ok: false, message: 'Không đủ vàng.' };
   ctx.save.gold -= cost;
@@ -511,7 +512,7 @@ export function tickManaPotion(ctx:GameEngineContext,dt:number):void {
   if((p.manaPotionRegen??0)<=1e-8)p.manaPotionRegen=p.manaPotionRegenTickTimer=p.manaPotionRegenMaxDuration=0;
 }
 
-export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagAction):{ok:boolean;message:string} {
+export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagAction,index?:number):{ok:boolean;message:string} {
   if(ctx.dev.practice)return {ok:false,message:'Trang bị Luyện tập được chọn trước trận.'};
   if (!isBagItem(item)||ctx.gameState!=='PLAYING'||ctx.player.hp<=0) return {ok:false,message:'Chưa thể thao tác.'};
   if (action==='use' && item==='mp') return useManaPotion(ctx)?{ok:true,message:'Đang hồi năng lượng.'}:{ok:false,message:'Không thể dùng bình lúc này.'};
@@ -521,13 +522,24 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
   }
   const locked=getNpcCombatLockReason(ctx);
   if (locked) return {ok:false,message:'Không thể đổi hoặc thả đồ khi đang giao chiến.'};
+  if((item==='hp'||item==='mp')&&(action==='equip'||action==='unequip')){
+    if(action==='equip'&&(item==='hp'?ctx.save.hpPotions:ctx.save.manaPotions??0)<=0)return {ok:false,message:'Không có bình để gắn.'};
+    if(!bindQuickPotion(ctx.save,item,action==='equip',index))return {ok:false,message:'Ô nhanh không phù hợp hoặc đã đầy.'};
+    ctx.persistSave();ctx.emitHud();return {ok:true,message:action==='equip'?'Đã gắn bình vào ô nhanh.':'Đã gỡ bình khỏi ô nhanh.'};
+  }
   if ((action==='equip'||action==='unequip') && isGear(item)) {
     const equip=action==='equip';
     if(equip&&!isIoniaGearActive(item))return {ok:false,message:'Trang bị đang tạm khóa.'};
     if (equip && ctx.save.level < IONIA_GEAR[item].minLevel) return {ok:false,message:`Cần cấp ${IONIA_GEAR[item].minLevel} để trang bị.`};
     if (equip ? !ctx.save.ioniaGearStored?.[item] : !ctx.save.ioniaGear?.[item]) return {ok:false,message:'Không có trang bị phù hợp.'};
-    if(equip&&!canEquipIoniaGear(ctx.save.ioniaGear,item))return {ok:false,message:'Đã đủ 6 trang bị; hãy gỡ một món trước.'};
-    const previous=equip?equipIoniaGear(ctx.save,item):undefined;
+    if(equip&&!canEquipIoniaGear(ctx.save.ioniaGear,item,ctx.save.quickSlots))return {ok:false,message:'Đã đầy 6 ô thường; hãy gỡ một món hoặc bình trước.'};
+    const quick=getQuickItemSlots(ctx.save);
+    if(equip&&index!==undefined&&IONIA_GEAR[item].slot!=='boots'){
+      if(!Number.isInteger(index)||index<0||index>=QUICK_ITEM_CAPACITY)return {ok:false,message:'Ô nhanh không hợp lệ.'};
+      const existing=quick[index];
+      if(existing&&(!isGear(existing)||isStackableGear(item)||IONIA_GEAR[existing].slot!==IONIA_GEAR[item].slot))return {ok:false,message:'Hãy chọn ô trống hoặc ô cùng nhóm.'};
+    }
+    const previous=equip?equipIoniaGear(ctx.save,item,index):undefined;
     if(!equip&&isStackableGear(item)){
       setStackableCount(ctx.save,item,'ioniaGear',gearCount(ctx.save.ioniaGear,item)-1);
       setStackableCount(ctx.save,item,'ioniaGearStored',gearCount(ctx.save.ioniaGearStored,item)+1);
@@ -535,6 +547,7 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
       ctx.save.ioniaGear={...ctx.save.ioniaGear,[item]:false};
       ctx.save.ioniaGearStored={...ctx.save.ioniaGearStored,[item]:true};
     }
+    if(!equip&&IONIA_GEAR[item].slot!=='boots'){const slot=index!==undefined&&quick[index]===item?index:quick.lastIndexOf(item);if(slot>=0)quick[slot]=null;ctx.save.quickSlots=getQuickItemSlots({...ctx.save,quickSlots:quick});}
     if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair')){ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;}if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate')){ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;
     if(!oriEquipped(ctx.save.ioniaGear))clearOriTransient(ctx.player);
     if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;

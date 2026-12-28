@@ -164,3 +164,15 @@ test('returned Yasuo form persists with reusable card and original EXP cost',()=
  const save=createInitialSave();Object.assign(save,{unlockedRegions:['wasteland_prologue','ionia_bridge','ionia_village'],bridgeAtakhanCleared:true,campaignChampion:'yasuo',championTransformGranted:true,trialCards:1});
  writeSaveData(save);const loaded=loadSaveData()!;assert.equal(loaded.campaignChampion,'yasuo');assert.equal(loaded.trialCards,1);
 });
+
+test('quick slot positions persist, legacy equipment maps without binding potions, malformed bindings do not duplicate items',()=>{
+ const s=createInitialSave();s.hpPotions=5;s.manaPotions=3;s.ioniaGear={oldBook:2,boots:true,hextechGunblade:true};
+ s.quickSlots=['hp','oldBook',null,'hextechGunblade','oldBook','mp'];
+ writeSaveData(s);assert.deepEqual(loadSaveData()?.quickSlots,s.quickSlots);
+ delete s.quickSlots;writeSaveData(s);
+ const legacy=loadSaveData()!;assert.equal(legacy.quickSlots?.includes('hp'),false);assert.equal(legacy.quickSlots?.includes('mp'),false);
+ assert.equal(legacy.quickSlots?.filter(id=>id==='oldBook').length,2);
+ s.quickSlots=['hp','hp','oldBook','oldBook','oldBook','mp'];writeSaveData(s);
+ const clean=loadSaveData()!;assert.equal(clean.quickSlots?.filter(id=>id==='hp').length,1);assert.equal(clean.quickSlots?.filter(id=>id==='oldBook').length,2);
+ assert.equal(clean.quickSlots?.includes('hextechGunblade'),true);assert.equal(clean.hpPotions,5);
+});

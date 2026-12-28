@@ -26,11 +26,11 @@ function withEngine(run:(e:any,s:any,stored:Map<string,string>)=>void){
   {onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
  try{run(e,e.state,stored);}finally{e.destroy();soundFX.setMuted(muted);Object.assign(globalThis,before);}
 }
-test('practice config validates level, one footwear slot, five general slots, and custom stackable items',()=>{
+test('practice config validates level, one footwear slot, six general slots, and custom stackable items',()=>{
  const cfg=resolvePracticeConfig({...PRACTICE_DEFAULT_CONFIG,level:30});
  assert.equal(equippedGearIds(cfg.player.gear).length,6);assert.equal(equippedGearIds(cfg.opponent.gear).length,6);
  const invalid=legalPracticeGear({longSword:99,mejai:true,bootsSilver:true,bootsImmortal:true},30);
- assert.equal(equippedGearIds(invalid).length<=6,true);
+ assert.equal(equippedGearIds(invalid).length<=7,true);
  assert.equal(Object.keys(legalPracticeGear({mejai:true,longSword:2},1)).length,0);
  let g=changePracticeGear({},'longSword',30);g=changePracticeGear(g,'longSword',30);assert.equal(gearCount(g,'longSword'),2);
  g=changePracticeGear(g,'longSword',30,true);assert.equal(gearCount(g,'longSword'),1);

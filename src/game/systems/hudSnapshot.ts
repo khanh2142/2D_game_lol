@@ -1,3 +1,4 @@
+import {getQuickItemSlots} from './ioniaGear';
 import {oriRemaining,oriShieldRemaining,oriShieldCooldown,handRemaining,oriEquipped} from './arcaneItemRules';
 import {hextechRemaining} from './hextechItemRules';
 import {deadMansDisplayCharge} from './deadMansPlate';
@@ -147,6 +148,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     manaPotionCooldown:p.manaPotionCooldown??0,
     manaPotionRegenMaxDuration:p.manaPotionRegenMaxDuration??0,
     ioniaGearStored:ctx.save.ioniaGearStored,
+    quickSlots:getQuickItemSlots(ctx.save),
     darkSealStacks:ctx.save.darkSealStacks,
     mejaiStacks:ctx.save.mejaiStacks,
     bootBuff:bootProc(ctx)>0&&ctx.bootProc?{id:ctx.bootProc.id,bonus:ctx.bootProc.bonus,remaining:ctx.bootProc.until-ctx.time}:undefined,

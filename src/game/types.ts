@@ -172,6 +172,7 @@ export interface PlayerSaveData {
   metChampions?: TrialChampion[];
   bagDrops?: BagGroundDrop[];
   ioniaGearStored?: Partial<Record<IoniaGear, boolean | number>>;
+  quickSlots?: import("./systems/ioniaGear").QuickItemSlots;
   /** Dark Seal stack count in half-AP units (0–60). */
   darkSealStacks?: number;
   mejaiStacks?: number;
@@ -493,6 +494,7 @@ export interface HudSnapshot {
   manaPotionCooldown?: number;
   manaPotionRegenMaxDuration?: number;
   ioniaGearStored?: PlayerSaveData['ioniaGearStored'];
+  quickSlots?: PlayerSaveData['quickSlots'];
   darkSealStacks?: number;
   mejaiStacks?: number;
   doranHelmetStacks?: number;

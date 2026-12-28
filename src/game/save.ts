@@ -37,6 +37,7 @@ export function createInitialSave(): PlayerSaveData {
     hextechAnomalies:0,
     targonStarGateOpened:false,
     hpPotions: 0,
+    quickSlots: [null,null,null,null,null,null],
     shopPurchased:{},
     shopPurchasedPrices:{},
     manaPotionHealPercent:MANA_POTION_BASE_HEAL_PERCENT,

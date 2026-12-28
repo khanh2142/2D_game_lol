@@ -16,7 +16,7 @@ test('five demon books stack 125 AP and 50 haste, boots independently add 5 hast
  assert.equal(computeChampionStats(10,'karma',s.ioniaGear).magicPower,computeChampionStats(10,'karma').magicPower+125);
  assert.equal(skillCooldownScale(s.ioniaGear),100/155);
  assert.equal(skillCooldownScale({demonBook:5}),100/150);
- assert.equal(canEquipIoniaGear(s.ioniaGear,'oldBook'),false);
+ assert.equal(canEquipIoniaGear(s.ioniaGear,'oldBook'),true);
  const html=renderToStaticMarkup(createElement(PlayerInventory,{hud:{...s,champion:'karma'} as unknown as HudSnapshot,left:null}));
  assert.equal((html.match(/Sách Quỷ, đang trang bị/g)||[]).length,5);
  assert.equal(listShopSales(s).find(x=>x.id==='demonBook')?.count,7);
@@ -28,8 +28,8 @@ test('five demon books stack 125 AP and 50 haste, boots independently add 5 hast
 });
 test('legacy and overfilled saves preserve books but move overflow to bag',()=>{
  const s=createInitialSave();s.ioniaGear={oldBook:4,demonBook:4,doran:true,boots:true};s.ioniaGearStored={oldBook:true};
- normalizeIoniaGearLoadout(s);assert.equal(equippedGearCount(s.ioniaGear),6);
- assert.equal(gearCount(s.ioniaGear,'oldBook'),4);assert.equal(gearCount(s.ioniaGear,'demonBook'),0);
+ normalizeIoniaGearLoadout(s);assert.equal(equippedGearCount(s.ioniaGear),7);
+ assert.equal(gearCount(s.ioniaGear,'oldBook'),4);assert.equal(gearCount(s.ioniaGear,'demonBook'),1);
  assert.equal(ownedGearCount(s,'oldBook'),5);assert.equal(ownedGearCount(s,'demonBook'),4);
 });
 

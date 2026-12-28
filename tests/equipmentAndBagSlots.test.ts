@@ -6,13 +6,13 @@ import {BAG_PAGE_SIZE,BAG_PAGE_COUNT,DEV_BAG_PAGE_COUNT,bagPageSlots,PlayerInven
 import {IONIA_EQUIPMENT_CAPACITY,IONIA_GEAR_IDS,equipmentDisplaySlots,normalizeIoniaGearLoadout,equippedGearCount,equipIoniaGear,equippedGearIds,isIoniaGearEquipped,ownedGearCount} from '../src/game/systems/ioniaGear';
 import type {HudSnapshot,PlayerSaveData} from '../src/game/types';
 
-test('six equipment slots include boots and respect starter/T2 exclusivity without losing stored gear',()=>{
+test('seven equipment slots include boots and respect starter/T2 exclusivity without losing stored gear',()=>{
  const save={ioniaGear:Object.fromEntries(IONIA_GEAR_IDS.map(id=>[id,true]))} as PlayerSaveData;
  normalizeIoniaGearLoadout(save);
- assert.equal(IONIA_EQUIPMENT_CAPACITY,6);
- assert.equal(equipmentDisplaySlots(save.ioniaGear).length,6);
- assert.equal(equippedGearCount(save.ioniaGear),6);
- assert.equal(Object.values(save.ioniaGearStored??{}).filter(Boolean).length,IONIA_GEAR_IDS.length-6);
+ assert.equal(IONIA_EQUIPMENT_CAPACITY,7);
+ assert.equal(equipmentDisplaySlots(save.ioniaGear).length,7);
+ assert.equal(equippedGearCount(save.ioniaGear),7);
+ assert.equal(Object.values(save.ioniaGearStored??{}).filter(Boolean).length,IONIA_GEAR_IDS.length-7);
  const before=equippedGearCount(save.ioniaGear);
  equipIoniaGear(save,'bootsSilver');assert.equal(equippedGearCount(save.ioniaGear),before);
  assert.equal(save.ioniaGear?.bootsSilver,true);assert.equal(save.ioniaGearStored?.boots,true);
@@ -27,27 +27,27 @@ test('bag has exactly two distinct 64-slot pages with no overlap and pads empty 
  assert.equal(bagPageSlots(['hp'],1).filter(Boolean).length,0);
 });
 
-test('inventory markup shows six equipment squares, 64 bag squares, two page buttons and all owned types',()=>{
+test('inventory markup shows seven equipment squares, 64 bag squares, two page buttons and all owned types',()=>{
  const hud={gold:99,level:10,champion:'yasuo',hpPotions:99,manaPotions:99,trialCards:1,firstPotionGranted:true,hpPotionHealPercent:8,manaPotionHealPercent:10,ioniaGear:{doran:true,bootsSilver:true,scythe:true},ioniaGearStored:Object.fromEntries(IONIA_GEAR_IDS.filter(i=>!['doran','bootsSilver','scythe'].includes(i)).map(id=>[id,true]))} as unknown as HudSnapshot;
  const html=renderToStaticMarkup(createElement(PlayerInventory,{hud,left:null}));
- assert.equal((html.match(/data-equipment-slot=/g)||[]).length,6);
+ assert.equal((html.match(/data-equipment-slot=/g)||[]).length,7);
  assert.equal((html.match(/data-bag-slot=/g)||[]).length,64);
  assert.equal((html.match(/data-bag-page=/g)||[]).length,2);
- assert.match(html,/data-equipment-count=""[^>]*>3\/6/);
+ assert.match(html,/data-equipment-count=""[^>]*>3\/7/);
  assert.match(html,/Giày Bạc, đang trang bị/);
  assert.match(html,/Giày Bất Tử/);
  assert.match(html,/Bình máu Poro/);
 });
 
-test('bag double-click equips and equipped double-click unequips one item; consumables stay unchanged',()=>{
+test('bag double-click equips or binds potion stacks and double-click unequips one item',()=>{
  assert.equal(quickEquipmentAction('oldBook',false),'equip');
  assert.equal(quickEquipmentAction('oldBook',true),'unequip');
  assert.equal(quickEquipmentAction('doran',true),'unequip');
- assert.equal(quickEquipmentAction('hp',false),undefined);
+ assert.equal(quickEquipmentAction('hp',false),'equip');
  const hud={gold:50,level:20,champion:'yasuo',hpPotions:3,manaPotions:0,hpPotionHealPercent:8,ioniaGear:{oldBook:2},ioniaGearStored:{oldBook:3}} as unknown as HudSnapshot;
  const html=renderToStaticMarkup(createElement(PlayerInventory,{hud,left:null}));
  assert.equal((html.match(/data-quick-action="unequip"/g)||[]).length,2);
- assert.equal((html.match(/data-quick-action="equip"/g)||[]).length,1);
+ assert.equal((html.match(/data-quick-action="equip"/g)||[]).length,2);
 });
 
 test('gear drag and drop respects reserved boots, unique groups and inventory',()=>{

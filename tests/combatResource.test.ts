@@ -225,7 +225,7 @@ test('Ionia Village does not automatically heal the Story player; respawn still 
   const p = s.player;
   p.hp = 40;
   for (let i = 0; i < 62; i++) engine.update(1 / 60);
-  assert.equal(p.hp, 40);
+  assert.equal(p.hp, 41,'only the existing base HP regeneration tick');
   engine.respawnInVillage();
   assert.equal(s.save.currentRegion, 'ionia_village');
   assert.equal(p.hp, p.maxHp);
@@ -305,6 +305,7 @@ test('Atakhan card permanently transforms a campaign champion and restores the o
   assert.equal(s.save.trialCards,1); assert.equal(s.save.expToNext,3624); assert.equal(s.save.exp,900);
   assert.equal(s.trialRemaining,undefined);
   assert.ok(Math.abs(s.player.hp/s.player.maxHp-.5)<.01); assert.equal(s.player.cdQ,1);
+  assert.equal(engine.actOnBag('mp','equip',1).ok,true);
   const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as ComponentProps<typeof GameHud>));
   assert.match(html,/mana-potion\.png/);assert.doesNotMatch(html,/data-trial-timer/);
   s.player.resource.current=0;engine.triggerSkillFromUi('MP');

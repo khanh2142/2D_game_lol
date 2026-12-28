@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.49
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🟢 **Buff** | Trang bị | **5 → 6 ô thường**, thêm 1 ô giày độc lập, tổng 7 ô. Mỗi chồng bình HP/MP có thể gắn vào một ô thường. Giữ giới hạn 1 Hextech và 1 Arcane. |
+| Giao diện | 🔵 **Cập nhật** | Ô nhanh 1–6 | Dùng phím/chạm đúng số ô đã gắn bình hoặc đồ kích hoạt, giữ vị trí các ô khi lắp/gỡ. Nội tại không cần bấm. Ba lô vẫn có nút Sử dụng bình trực tiếp dù đầy đồ. Preset bot giữ nguyên để không thay cân bằng ngoài yêu cầu. |
+
 ## 28/12/2026 · v0.6.48
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
