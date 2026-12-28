@@ -8,13 +8,24 @@ import {
 
 import {getPracticeGearGroups} from '../src/game/systems/practiceGearGroups.ts';
 import {REST_NPC_ROSTERS,REST_NPC_SLOTS} from '../src/game/campaign/restHubs.ts';
+import {HEXTECH_CORE_ICON,HEXTECH_ANOMALY_ICON,HEXTECH_ANOMALY_COST,HEXTECH_CORE_LOOT} from '../src/game/campaign/piltoverHextech.ts';
+import {STARDUST_ICON,TARGON_STARDUST_REQUIRED,STARDUST_LOOT} from '../src/game/campaign/targonStardust.ts';
+import {potionBuyPrice, MANA_POTION_BASE_HEAL_PERCENT,MANA_POTION_MAX_HEAL_PERCENT,MANA_POTION_ICON_SRC} from '../src/game/systems/bagItems.ts';
+import {PORO_POTION_BASE_HEAL_PERCENT,PORO_POTION_MAX_HEAL_PERCENT,PORO_POTION_ICON_SRC} from '../src/game/worldData.ts';
 
-const money='<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">';
+const currencyIcons={
+ gold:{path:'public/assets/icons/money_icon.svg',label:'vàng'},
+ hextech:{path:'public'+HEXTECH_CORE_ICON,label:'Lõi Hextech'},
+ arcane:{path:'public'+HEXTECH_ANOMALY_ICON,label:'Arcane Orb'},
+ stardust:{path:'public'+STARDUST_ICON,label:'Bụi Sao'}
+};
+const currencyIcon=key=>'<img src="'+currencyIcons[key].path+'" width="14" height="14" alt="'+currencyIcons[key].label+'" title="'+currencyIcons[key].label+'">';
+const money=currencyIcon('gold');
 const fmt=n=>n.toLocaleString('vi-VN');
-const gold=n=>fmt(n)+'&nbsp;&#8288;'+money;
+const currency=(amount,key)=>fmt(amount)+'&nbsp;&#8288;'+currencyIcon(key);
+const gold=n=>currency(n,'gold');
 const merchantNames={merchant_arelia:'Karma',merchant_irelia:'Irelia',merchant_shen:'Shen',merchant_hayun:'Hayun'};
 const merchantName=gear=>gear.shopRegion==='ionia_village'?merchantNames[gear.merchant]:REST_NPC_ROSTERS[gear.shopRegion][REST_NPC_SLOTS.indexOf(gear.merchant)]+' ('+gear.shopRegion.slice(5)+')';
-const tableHeader='| Icon | Vật phẩm | Loại | Giá&nbsp;&#8288;mua | Giá&nbsp;&#8288;bán&nbsp;&#8288;(vàng) | Cấp yêu cầu | NPC / nguồn | Chỉ số và hiệu ứng |\n| :---: | :--- | :--- | ---: | ---: | :--- | :--- | :--- |';
 export function documentationTier(id){
  const gear=IONIA_GEAR[id];
  if(!isIoniaGearActive(id))return 'inactive';
@@ -26,8 +37,8 @@ function purchase(id){
  if(!isIoniaGearActive(id))return 'Không bán';
  const gear=IONIA_GEAR[id],recipe=GEAR_RECIPES[id];
  if(UPGRADED_BOOTS.includes(id))return '1 Giày thường + '+gold(BOOTS_UPGRADE_COST)+' (tổng '+gold(gear.cost)+')';
- if('arcaneCost' in gear)return fmt(gear.arcaneCost)+' Arcane Orb';
- if('hextechCost' in gear)return fmt(gear.hextechCost)+' Lõi Hextech';
+ if('arcaneCost' in gear)return currency(gear.arcaneCost,'arcane');
+ if('hextechCost' in gear)return currency(gear.hextechCost,'hextech');
  if(!recipe)return gold(gear.cost);
  const parts=recipe.materials.map(m=>m.count+' '+IONIA_GEAR[m.id].title);
  const actual=recipe.materials.reduce((sum,m)=>sum+IONIA_GEAR[m.id].cost*m.count,recipe.gold);
@@ -35,25 +46,31 @@ function purchase(id){
  if(recipe.gold)parts.push(gold(recipe.gold));
  return parts.join(' + ')+' (tổng '+gold(gear.cost)+')';
 }
-function category(id){
- const gear=IONIA_GEAR[id];
- return 'arcaneCost' in gear?'Arcane':'hextechCost' in gear?'Hextech':gear.slot==='boots'?'Giày / di chuyển':gear.merchant==='merchant_irelia'?'Công kích / tốc đánh':gear.merchant==='merchant_arelia'?'Phép / hồi kỹ năng':'Phòng thủ / sinh lực';
-}
 const GRID_START='<!-- ITEMS_GRID_START -->',GRID_END='<!-- ITEMS_GRID_END -->';
 const itemAnchor=id=>'item-'+id.toLowerCase();
-const plain=value=>value.replace(/<img[^>]*alt="([^"]*)"[^>]*>/g,'$1').replace(/<[^>]*>/g,'').replace(/&nbsp;|&#8288;/g,' ').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
+const plain=value=>String(value).replace(/<img[^>]*alt="([^"]*)"[^>]*>/g,'$1').replace(/<[^>]*>/g,'').replace(/&nbsp;|&#8288;/g,' ').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
 const escape=value=>String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/** Native HTML tooltip text is plain, while expanded details use currency icons. */
+function richText(text){
+ return escape(text).replace(/(\d[\d.,–-]*)\s+(Lõi Hextech|Arcane Orb|Bụi Sao|vàng|Lõi)(?![a-zA-Z])/gu,
+  (_,amount,unit)=>amount+'&nbsp;&#8288;'+currencyIcon(unit==='vàng'?'gold':unit==='Arcane Orb'?'arcane':unit==='Bụi Sao'?'stardust':'hextech'));
+}
+function potionDoc(id,title,icon,base,max){
+ const lo=potionBuyPrice(id,base),hi=potionBuyPrice(id,max),heal=id==='hp'?'HP':'MP';
+ return {id,title,icon:'public'+icon,group:'consumables',price:fmt(lo)+'–'+fmt(hi)+'&nbsp;&#8288;'+money,level:'Không',vendor:'Karma / NPC bình tại trạm nghỉ',
+  sell:fmt(Math.floor(lo/3))+'–'+fmt(Math.floor(hi/3))+'&nbsp;&#8288;'+money,detail:'Hồi '+base+'% '+heal+' tối đa trong 6 giây; nâng cấp tối đa '+max+'%. '+(id==='hp'?'Karma tặng 2 bình lần đầu.':'Chỉ dùng khi tướng có mana.')+' Có thể gắn vào một ô nhanh hoặc dùng trực tiếp trong ba lô.'};
+}
 const SPECIAL_ITEMS=[
- {id:'hp',icon:'public/assets/icon/poro_health_potion.png',group:'consumables'},
- {id:'mp',icon:'public/assets/items/mana-potion.png',group:'consumables'},
- {id:'trial',icon:'public/assets/items/champion-trial.png',group:'resources'},
- {id:'hextechCore',icon:'public/assets/items/hextech-core.webp',group:'resources'},
- {id:'arcaneOrb',icon:'public/assets/items/hextech-anomaly.svg',group:'resources'},
- {id:'stardust',icon:'public/assets/icons/stardust.svg',group:'resources'},
+ potionDoc('hp','Bình máu Poro',PORO_POTION_ICON_SRC,PORO_POTION_BASE_HEAL_PERCENT,PORO_POTION_MAX_HEAL_PERCENT),
+ potionDoc('mp','Bình hồi năng lượng',MANA_POTION_ICON_SRC,MANA_POTION_BASE_HEAL_PERCENT,MANA_POTION_MAX_HEAL_PERCENT),
+ {id:'trial',title:'Thẻ Biến Đổi Champion',icon:'public/assets/items/champion-trial.png',group:'resources',price:'Không bán',sell:'Không bán lại',level:'Không',vendor:'Thắng Atakhan',detail:'Một thẻ duy nhất, dùng vô hạn. Đổi giữa các champion tại Làng Ionia, ngoài giao chiến; giữ form đến lần đổi tiếp. EXP theo mức gốc từ lần đổi đầu. Không bán/thả, không hồi tài nguyên khi đổi.'},
+ {id:'hextechCore',title:'Lõi Hextech',icon:'public'+HEXTECH_CORE_ICON,group:'resources',price:'Không bán',sell:'Không bán lại',level:'Không',vendor:'Quái/boss Campaign Piltover',detail:'Quái thường '+Math.round(HEXTECH_CORE_LOOT.normal.chance*100)+'% rơi '+HEXTECH_CORE_LOOT.normal.amount+' Lõi Hextech; Rồng Công Nghệ '+Math.round(HEXTECH_CORE_LOOT.boss.chance*100)+'% rơi '+HEXTECH_CORE_LOOT.boss.amount+' Lõi Hextech. Đổi '+HEXTECH_ANOMALY_COST+' Lõi Hextech tại Viktor. Không chiếm ô trang bị, lưu riêng.'},
+ {id:'arcaneOrb',title:'Arcane Orb',icon:'public'+HEXTECH_ANOMALY_ICON,group:'resources',price:currency(HEXTECH_ANOMALY_COST,'hextech'),sell:'Không bán lại',level:'Không',vendor:'Viktor · Trạm An Toàn Zaun',detail:'Đổi mỗi lần nhận 1 Arcane Orb, không mất vàng, lưu riêng; 1 Arcane Orb đổi trang bị Arcane tại Viktor.'},
+ {id:'stardust',title:'Bụi Sao',icon:'public'+STARDUST_ICON,group:'resources',price:'Không bán',sell:'Không bán lại',level:'Không',vendor:'Quái/boss Campaign Targon',detail:'Quái thường '+Math.round(STARDUST_LOOT.normal.chance*100)+'% rơi '+STARDUST_LOOT.normal.min+'–'+STARDUST_LOOT.normal.max+' Bụi Sao; boss '+Math.round(STARDUST_LOOT.boss.chance*100)+'% rơi '+STARDUST_LOOT.boss.min+'–'+STARDUST_LOOT.boss.max+' Bụi Sao. Dâng '+TARGON_STARDUST_REQUIRED+' Bụi Sao mở Đỉnh Targon một lần; phần dư dành cho trang bị thiên giới bổ sung sau. Không chiếm ô trang bị, lưu riêng.'},
 ];
 function gridCard(item){
- const tip=escape(item.title+' · '+item.price+' · '+item.level+' · '+item.vendor+' · '+item.detail);
- return '<td align="center" width="120"><a href="#'+itemAnchor(item.id)+'" title="'+tip+'"><img src="'+item.icon+'" width="48" alt="'+escape(item.title)+'" title="'+tip+'"><br><b>'+escape(item.title)+'</b></a><br><sub>'+escape(item.price)+'</sub></td>';
+ const tip=escape(item.title+' · '+plain(item.price)+' · '+item.level+' · '+item.vendor+' · '+item.detail);
+ return '<td align="center" valign="top" width="120"><details><summary title="'+tip+'"><a name="'+itemAnchor(item.id)+'"></a><img src="'+item.icon+'" width="48" alt="'+escape(item.title)+'" title="'+tip+'"><br><b>'+escape(item.title)+'</b><br><sub>'+item.price+'</sub></summary><p align="left"><b>'+escape(item.level)+'</b> · '+escape(item.vendor)+'<br><b>Chỉ số &amp; nội tại:</b> '+richText(item.detail)+'<br><b>Mua / ghép:</b> '+(item.recipe??item.price)+'<br><b>Bán lại:</b> '+item.sell+'</p></details></td>';
 }
 function gridGroup(label,items){
  if(!items.length)return '';
@@ -61,62 +78,29 @@ function gridGroup(label,items){
  for(let i=0;i<items.length;i+=4)rows.push('<tr>'+items.slice(i,i+4).map(gridCard).join('')+'</tr>');
  return '### '+label+'\n\n<table>\n'+rows.join('\n')+'\n</table>\n\n';
 }
-function itemGrid(gearDetails,specialDetails){
+function itemGrid(){
+ const gearDetails=new Map(IONIA_GEAR_IDS.map(id=>{
+  const gear=IONIA_GEAR[id],active=isIoniaGearActive(id),special='hextechCost' in gear||'arcaneCost' in gear;
+  return [id,{id,title:gear.title,icon:'public'+gear.icon,price:active?('hextechCost' in gear?currency(gear.hextechCost,'hextech'):'arcaneCost' in gear?currency(gear.arcaneCost,'arcane'):gold(gear.cost)):'Tạm khóa',recipe:purchase(id),sell:special?'Không bán lại':gold(Math.floor(gear.cost/3)),level:'Lv'+gear.minLevel,vendor:merchantName(gear),detail:getGearDescription(id)}];
+ }));
  const groups=getPracticeGearGroups(1000,'type'),byId=new Map(groups.map(g=>[g.id,g]));
  const order=['hextech','arcane','starter','attack','magic','defense','boots','other'];
  const groupCards=order.map(id=>byId.get(id)).filter(Boolean).map(g=>gridGroup(g.label,g.items.map(id=>gearDetails.get(id))));
- return GRID_START+'\n## Lưới vật phẩm theo loại\n\nDi chuột lên icon hoặc tên để xem chỉ số, nguồn mua và nội tại. Trên điện thoại, chạm icon hoặc tên để nhảy đúng dòng chi tiết.\n\n'+
-   '**Nhóm:** [Hextech](#hextech) · [Arcane](#arcane) · [Khởi đầu](#khởi-đầu) · [Tấn công](#tấn-công--tốc-đánh) · [Phép](#phép-thuật--hồi-kỹ-năng) · [Phòng thủ](#phòng-thủ--sinh-lực) · [Giày](#giày--di-chuyển) · [Tiêu hao](#bình-hồi-phục) · [Tài nguyên](#tài-nguyên-và-đặc-biệt)\n\n'+
-   groupCards.join('')+gridGroup('Bình hồi phục',specialDetails.filter(x=>x.group==='consumables'))+gridGroup('Tài nguyên và đặc biệt',specialDetails.filter(x=>x.group==='resources'))+gridGroup('Trang bị tạm khóa',IONIA_GEAR_IDS.filter(id=>!isIoniaGearActive(id)).map(id=>gearDetails.get(id)))+
-   GRID_END+'\n\n';
+ return GRID_START+'\n## 1. Lưới vật phẩm theo loại\n\nDi chuột lên icon để xem nhanh chỉ số và nội tại; bấm icon hoặc tên để mở chi tiết ngay trong ô.\n\n'+
+  '**Đơn vị:** '+Object.keys(currencyIcons).map(key=>currencyIcon(key)+' '+currencyIcons[key].label).join(' · ')+'\n\n'+
+  '**Nhóm:** [Hextech](#hextech) · [Arcane](#arcane) · [Khởi đầu](#khởi-đầu) · [Tấn công](#tấn-công--tốc-đánh) · [Phép](#phép-thuật--hồi-kỹ-năng) · [Phòng thủ](#phòng-thủ--sinh-lực) · [Giày](#giày--di-chuyển) · [Tiêu hao](#bình-hồi-phục) · [Tài nguyên](#tài-nguyên-và-đặc-biệt)\n\n'+
+  groupCards.join('')+gridGroup('Bình hồi phục',SPECIAL_ITEMS.filter(x=>x.group==='consumables'))+gridGroup('Tài nguyên và đặc biệt',SPECIAL_ITEMS.filter(x=>x.group==='resources'))+gridGroup('Trang bị tạm khóa',IONIA_GEAR_IDS.filter(id=>!isIoniaGearActive(id)).map(id=>gearDetails.get(id)))+
+  'Tối đa **7 ô trang bị**: 6 ô linh hoạt (đồ hoặc bình HP/MP) và 1 ô Giày riêng. Ô nhanh 1–6 dùng đồ đã gắn; ba lô vẫn có Sử dụng bình trực tiếp dù đầy ô. Ba lô Campaign 128 ô, Dev 256 ô; PC 64 ô/trang, mobile 32 ô/trang. Kiếm Doran, Khiên Doran và Nhẫn Doran dùng chung ô Starter; Lưỡi hái, Phong Ấn Hắc Ám và Mũ Doran dùng chung ô T2 hiệu ứng. Ghép nhanh dùng nguyên liệu trong ba lô trước, sau đó đồ đang đeo.\n\n'+
+  GRID_END+'\n\n';
 }
 export function normalizeItemsMarkdown(md){
- const previousGridStart=md.indexOf(GRID_START),previousGridEnd=md.indexOf(GRID_END);
- if(previousGridStart>=0&&previousGridEnd>=0)md=md.slice(0,previousGridStart)+md.slice(previousGridEnd+GRID_END.length).replace(/^\n\n/,'');
- const start=md.indexOf('### T1 – Cơ bản');
- const end=md.indexOf('### Đặc biệt',start);
- if(start<0||end<0)throw new Error('Không tìm thấy các bảng trang bị');
- const existing=new Map();
- for(const row of md.slice(start,end).split('\n')){
-  if(!row.startsWith('| <img '))continue;
-  const cells=row.split('|').slice(1,-1).map(s=>s.trim());
-  const icon=cells[0].match(/src="([^"]+)"/)?.[1];
-  if(icon){if(cells.length!==8)throw new Error('Sai cấu trúc dòng: '+icon);existing.set(icon,cells);}
- }
- const rowsByTier={t1:[],t2:[],t3:[],inactive:[]},gearDetails=new Map();
- for(const id of [...IONIA_GEAR_IDS].sort((a,b)=>IONIA_GEAR[a].cost-IONIA_GEAR[b].cost||IONIA_GEAR[a].title.localeCompare(IONIA_GEAR[b].title,'vi'))){
-  const gear=IONIA_GEAR[id],icon='public'+gear.icon,old=existing.get(icon),active=isIoniaGearActive(id);
-  // Keep detailed player-facing effect reference when present; trade metadata and grouping are generated from code.
-  const detail=active?(old?.[7]??getGearDescription(id)):getGearDescription(id);
-  const cells=['<img src="'+icon+'" width="40" alt="'+gear.title+'">','<a name="'+itemAnchor(id)+'"></a>'+gear.title+(active?'':' (tạm khóa)'),('hextechCost' in gear||'arcaneCost' in gear)?category(id):old?.[2]??category(id),
-   purchase(id),('hextechCost' in gear||'arcaneCost' in gear)?'Không bán lại':gold(Math.floor(gear.cost/3)),'Lv'+gear.minLevel,merchantName(gear)+(active?'':' (đã ẩn)'),detail];
-  gearDetails.set(id,{id,title:gear.title,icon,price:active?('hextechCost' in gear?fmt(gear.hextechCost)+' Lõi Hextech':'arcaneCost' in gear?fmt(gear.arcaneCost)+' Arcane Orb':fmt(gear.cost)+' vàng'):'Tạm khóa',level:'Lv'+gear.minLevel,vendor:merchantName(gear),detail:plain(detail)});
-  rowsByTier[documentationTier(id)].push('| '+cells.join(' | ')+' |');
- }
- const format=(title,notes,rows)=>'### '+title+'\n\n'+(notes?notes+'\n\n':'')+tableHeader+'\n'+rows.join('\n')+'\n\n';
- const tables=
-  format('T1 – Cơ bản','Trang bị mở đầu và nguyên liệu chỉ số thuần Lv10 chưa qua ghép. Tối đa **7 ô trang bị**: 6 ô linh hoạt (đồ hoặc bình HP/MP) và 1 ô Giày riêng. Ô nhanh 1–6 dùng bình hoặc trang bị kích hoạt đã gắn; ba lô vẫn có Sử dụng bình trực tiếp dù đầy ô. Ba lô Campaign 128 ô, Dev 256 ô; PC 64 ô/trang, mobile 32 ô/trang với nút ‹/›; bình cùng loại xếp chồng. Kiếm Doran, Khiên Doran và Nhẫn Doran dùng chung ô Starter; đổi món tự trả món cũ vào ba lô.',rowsByTier.t1)+
-  format('T2 – Nâng cao','Giày nâng cấp, món đặc thù Lv10, trang bị ghép Lv10–15. Lưỡi hái, Phong ấn hắc ám và Mũ Doran dùng chung đúng một ô T2 hiệu ứng; các món chỉ số tự do có thể đeo nhiều bản nếu còn ô.',rowsByTier.t2)+
-  format('T3 – Cao cấp','Trang bị hoàn chỉnh Lv20 trở lên. Mỗi món có nội tại riêng và giới hạn tương ứng.',rowsByTier.t3)+
-  format('Tạm khóa','Các món chưa mở lại: không mua/trang bị được; vật phẩm cũ vẫn giữ và có thể bán.',rowsByTier.inactive)+
-  'Ghép nhanh dùng nguyên liệu có sẵn trong ba lô trước, sau đó đồ đang đeo. Có thể mua thẳng thành phẩm tại NPC tương ứng, chỉ trả phần nguyên liệu còn thiếu và phí ghép. Nếu đủ ô thì tự trang bị; nếu không, đưa vào ba lô.\n\n';
- let result=md.slice(0,start)+tables+md.slice(end);
- const specialDetails=[];
- result=result.split('\n').map(row=>{
-  if(!row.startsWith('| <img '))return row;
-  const cells=row.split('|').slice(1,-1).map(s=>s.trim()),icon=cells[0].match(/src="([^"]+)"/)?.[1];
-  const item=SPECIAL_ITEMS.find(x=>x.icon===icon);if(!item)return row;
-  const title=plain(cells[1]);specialDetails.push({...item,title,price:plain(cells[3]),level:plain(cells[5]),vendor:plain(cells[6]),detail:plain(cells[7])});
-  cells[1]='<a name="'+itemAnchor(item.id)+'"></a>'+title;
-  return '| '+cells.join(' | ')+' |';
- }).join('\n');
- const grid=itemGrid(gearDetails,specialDetails);
- result=result.replace('## 1. Danh sách vật phẩm',grid+'## 1. Danh sách vật phẩm');
- result=result.replace(/Các mục trong mỗi tier được sắp xếp theo giá mua tăng dần\./,'Các mục trong mỗi tier được sắp xếp theo **tổng giá mua tăng dần** (cùng giá xếp theo tên). Giá, nguyên liệu, cấp yêu cầu và NPC lấy từ danh mục game; Vật phẩm tạm khóa được tách riêng.');
- result=result.replace(' · [Đặc biệt](#đặc-biệt)',' · [Tạm khóa](#tạm-khóa) · [Đặc biệt](#đặc-biệt)');
- result=result.replace(' · [Tạm khóa](#tạm-khóa) · [Tạm khóa](#tạm-khóa)',' · [Tạm khóa](#tạm-khóa)');
- result=result.replace('Chỉ 6 vật phẩm hiện hành. Khi thêm/xóa/đổi giá hoặc hiệu ứng vật phẩm cần cập nhật ITEMS.md, MECHANICS.md và CHANGELOG.md.','Danh mục trang bị được chuẩn hóa theo IONIA_GEAR, công thức ghép và tier/cấp; khi thêm/xóa/đổi giá hoặc hiệu ứng vật phẩm cần cập nhật ITEMS.md, MECHANICS.md và CHANGELOG.md.');
- return result;
+ const gridStart=md.indexOf(GRID_START),end=md.indexOf('## 2. Nâng cấp bình hồi phục');
+ if(gridStart<0||end<0)throw new Error('Không tìm thấy phần lưới hoặc nâng cấp bình');
+ let rest=md.slice(end);
+ rest=rest.replace('**Giá mua mỗi bình tăng 10 vàng mỗi bậc nâng cấp của loại bình đó.**','**Giá mua mỗi bình tăng '+gold(10)+' mỗi bậc nâng cấp của loại bình đó.**');
+ rest=rest.replace('| Gốc | 8% | 10% | 0 | 0 |','| Gốc | 8% | 10% | '+gold(0)+' | '+gold(0)+' |');
+ rest=rest.replace('công thức ghép và tier/cấp','công thức ghép, loại và cấp');
+ return md.slice(0,gridStart)+itemGrid()+rest;
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
  const path=fileURLToPath(new URL('../ITEMS.md',import.meta.url)),old=readFileSync(path,'utf8'),next=normalizeItemsMarkdown(old);
