@@ -41,7 +41,7 @@ function oriTick(ctx:GameEngineContext,body:Body,owner?:EnemyEntity){
  const target=owner?(distance(owner,ctx.player)<=ORI_RANGE?ctx.player:undefined):nearest(ctx,body,ORI_RANGE,e=>live(ctx,e));
  if(!target)return;
  const c=center(body),t=center(target);s.flight={start:ctx.time,fromX:c.x+body.w*.7,fromY:c.y,toX:t.x,toY:t.y,targetUid:owner?-1:(target as EnemyEntity).uid};
- s.shield=0;s.shieldUntil=0;s.hits=[];s.readyAt=ctx.time+ORI_CD;ctx.hudVitalDirty=true;
+ s.shield=0;s.shieldUntil=0;s.hits=[];s.readyAt=ctx.time+(!owner&&ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.dev.noCooldown?0:ORI_CD);ctx.hudVitalDirty=true;
 }
 export function tickArcaneItems(ctx:GameEngineContext,dt:number){
  const p=ctx.player;
@@ -71,7 +71,7 @@ export function tickArcaneItems(ctx:GameEngineContext,dt:number){
  }
  if(!p.arcaneHandFlight&&handRemaining(p,ctx.time)<=0){
   const e=nearest(ctx,p,HAND_RANGE,e=>handTarget(ctx,e)&&Math.abs(center(e).y-center(p).y)<=70);
-  if(e){const a=center(p),b=center(e);p.arcaneHandReadyAt=ctx.time+HAND_CD;p.arcaneHandFlight={start:ctx.time,fromX:a.x,fromY:a.y,toX:b.x,toY:b.y,targetUid:e.uid};ctx.hudVitalDirty=true;}
+  if(e){const a=center(p),b=center(e);p.arcaneHandReadyAt=ctx.time+(ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.dev.noCooldown?0:HAND_CD);p.arcaneHandFlight={start:ctx.time,fromX:a.x,fromY:a.y,toX:b.x,toY:b.y,targetUid:e.uid};ctx.hudVitalDirty=true;}
  }
  // Map-wide loot magnet includes eligible dropped inventory, with a short grace
  // period for intentional dropping. Unique/invalid inventory items stay put.

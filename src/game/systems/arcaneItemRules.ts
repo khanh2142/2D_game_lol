@@ -11,22 +11,23 @@ export function oriRemaining(body:ArcaneCarrier,time:number){return Math.max(0,(
 export function oriShieldRemaining(body:ArcaneCarrier,time:number){const v=body.arcaneOri;return v&&v.shieldUntil>time&&v.readyAt<=time?v.shield:0;}
 export function oriShieldCooldown(body:ArcaneCarrier,time:number){return Math.max(0,(body.arcaneOri?.shieldReadyAt??0)-time);}
 export function handRemaining(body:ArcaneCarrier,time:number){return Math.max(0,(body.arcaneHandReadyAt??0)-time);}
+const oriInFlight=(body:ArcaneCarrier,time:number)=>Boolean(body.arcaneOri?.flight&&time-body.arcaneOri.flight.start<=ORI_FLIGHT+.45);
 export function oriState(body:ArcaneCarrier){return body.arcaneOri??={shield:0,shieldUntil:0,shieldReadyAt:0,readyAt:0,hits:[]};}
 /** Separate item shield, after ordinary shields and before HP/deferred damage. */
-export function absorbOriShield(body:ArcaneCarrier,gear:Gear,time:number,maxHp:number,incoming:number,canShield=true):number{
- if(!canShield||incoming<=0||!oriEquipped(gear)||oriRemaining(body,time)>0)return 0;
+export function absorbOriShield(body:ArcaneCarrier,gear:Gear,time:number,maxHp:number,incoming:number,canShield=true,noCooldown=false):number{
+ if(!canShield||incoming<=0||!oriEquipped(gear)||oriRemaining(body,time)>0||oriInFlight(body,time))return 0;
  const s=oriState(body);
  if(s.shieldUntil<=time)s.shield=0;
- if(s.shieldReadyAt<=time){s.shield=Math.max(1,Math.round(maxHp*ORI_SHIELD_RATIO));s.shieldUntil=time+ORI_SHIELD_TIME;s.shieldReadyAt=time+ORI_SHIELD_CD;}
+ if(s.shieldReadyAt<=time&&(!noCooldown||s.shield<=0)){s.shield=Math.max(1,Math.round(maxHp*ORI_SHIELD_RATIO));s.shieldUntil=time+ORI_SHIELD_TIME;s.shieldReadyAt=time+(noCooldown?0:ORI_SHIELD_CD);}
  const consumed=Math.min(incoming,s.shield);s.shield-=consumed;return consumed;
 }
 export function recordOriHit(body:ArcaneCarrier,gear:Gear,time:number,actualHpDamage:number){
- if(!oriEquipped(gear)||oriRemaining(body,time)>0||actualHpDamage<=0)return;
+ if(!oriEquipped(gear)||oriRemaining(body,time)>0||oriInFlight(body,time)||actualHpDamage<=0)return;
  const s=oriState(body);s.hits=s.hits.filter(h=>time-h.at<=ORI_WINDOW);const previous=s.hits.at(-1);
  if(previous?.at===time)previous.amount+=actualHpDamage;else s.hits.push({at:time,amount:actualHpDamage});
 }
 export function oriCharged(body:ArcaneCarrier,gear:Gear,time:number,maxHp:number){
- if(!oriEquipped(gear)||oriRemaining(body,time)>0||!body.arcaneOri)return false;
+ if(!oriEquipped(gear)||oriRemaining(body,time)>0||!body.arcaneOri||oriInFlight(body,time))return false;
  const s=body.arcaneOri;s.hits=s.hits.filter(h=>time-h.at<=ORI_WINDOW);
  return s.hits.reduce((a,h)=>a+h.amount,0)>=maxHp*ORI_TRIGGER_RATIO;
 }

@@ -457,6 +457,12 @@ export function setDevConfig(
       ctx.player.cdW = 0;
       ctx.player.cdE = 0;
       ctx.player.cdR = 0;
+      ctx.player.hextechReadyAt = ctx.time;
+      ctx.player.arcaneHandReadyAt = ctx.time;
+      if (ctx.player.arcaneOri) {
+        ctx.player.arcaneOri.readyAt = ctx.time;
+        ctx.player.arcaneOri.shieldReadyAt = ctx.time;
+      }
     }
   }
   if (typeof opts.enemyAiActive === 'boolean') {

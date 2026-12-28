@@ -138,3 +138,30 @@ test('only three manual active items get dedicated slot 3 on desktop/mobile; sta
  eng.handleKeyDown({code:'Digit3',preventDefault(){}});
  eng.update(1/60);assert.ok(e.hp<before);assert.ok(hextechRemaining(p,s.time)>0);
 }));
+
+test('Dev 0s CD clears existing Hextech cooldown and allows repeat active/passive use only for player',()=>withGame(true,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'hextechGunblade',100);
+ eng.setDevConfig({noCooldown:false});
+ assert.equal(eng.activateHextechItem(),true);assert.equal(hextechRemaining(p,s.time),10);
+ eng.setDevConfig({noCooldown:true});
+ assert.equal(buildHudSnapshot(s).hextechCooldown,0);
+ assert.equal(eng.activateHextechItem(),true);assert.equal(eng.activateHextechItem(),true);
+ for(const width of [844,710]){
+  window.innerWidth=width;
+  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s),onActivateHextech:()=>{}} as any));
+  assert.doesNotMatch(html,width===844?/data-skill-hotkey="3" disabled=""/:/data-mobile-skill="3"[^>]*><button[^>]*disabled=""/);
+ }
+ for(const id of ['hextechGlp','hextechProtobelt']){
+  s.save.ioniaGear={[id]:true};
+  assert.equal(eng.activateHextechItem(),true);assert.equal(hextechRemaining(p,s.time),0);
+  assert.equal(eng.activateHextechItem(),false,'do not overwrite unfinished volley');
+  s.time+=.5;tickHextechVolleys(s);
+  assert.equal(eng.activateHextechItem(),true);s.time+=.5;tickHextechVolleys(s);
+ }
+ for(const id of ['hextechRevolver','hextechAlternator']){
+  s.save.ioniaGear={[id]:true};
+  for(let i=0;i<2;i++){e.hp=5000;damageEnemy(s,e,100,false,false,'Test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(5000-e.hp,id==='hextechRevolver'?225:165);assert.equal(hextechRemaining(p,s.time),0);}
+ }
+ eng.setDevConfig({noCooldown:false});s.save.ioniaGear={hextechAlternator:true};
+ damageEnemy(s,e,100,false,false,'Test','basic','physical',undefined,false,{allowRandomCrit:false});assert.equal(hextechRemaining(p,s.time),20);
+}));

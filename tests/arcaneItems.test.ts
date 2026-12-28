@@ -104,3 +104,21 @@ test('bot Ori shield and shockwave use real damage and stun player, not shared c
  tickArcaneItems(s,.02);assert.equal(oriRemaining(e,s.time),25);
  const before=p.hp;p.invulnTimer=0;s.time+=.3;tickArcaneItems(s,.3);assert.ok(p.hp<before);assert.ok(s.duelStunTimer>=1);
 }));
+
+test('Dev 0s CD resets existing Arcane timers, preserves flight and real activation conditions',()=>withGame(true,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'arcaneOri',100);p.hp=p.maxHp=1000;p.invulnTimer=0;
+ eng.setDevConfig({noCooldown:false});damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);
+ assert.equal(oriShieldCooldown(p,s.time),8);
+ eng.setDevConfig({noCooldown:true});assert.equal(oriShieldCooldown(p,s.time),0);
+ p.invulnTimer=0;const before=p.hp;damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);assert.equal(before-p.hp,20);
+ p.hp=1000;p.invulnTimer=0;damagePlayer(s,400,'skill','Test','normal','true',false,false,undefined,false,e);
+ tickArcaneItems(s,.02);assert.ok(p.arcaneOri.flight);assert.equal(oriRemaining(p,s.time),0);
+ const flight=p.arcaneOri.flight;tickArcaneItems(s,.02);assert.equal(p.arcaneOri.flight,flight);
+ s.time+=.8;tickArcaneItems(s,.8);assert.equal(p.arcaneOri.flight,undefined);
+ p.invulnTimer=0;p.hp=1000;damagePlayer(s,400,'skill','Test','normal','true',false,false,undefined,false,e);
+ tickArcaneItems(s,.02);assert.ok(p.arcaneOri.flight);assert.equal(buildHudSnapshot(s).oriCooldown,0);
+ s.save.ioniaGear={arcaneHand:true};p.arcaneHandReadyAt=s.time+5;
+ eng.setDevConfig({noCooldown:true});assert.equal(handRemaining(p,s.time),0);
+ e.hp=9;e.maxHp=100;e.isBoss=false;e.isDummy=false;
+ tickArcaneItems(s,.02);assert.ok(p.arcaneHandFlight);assert.equal(handRemaining(p,s.time),0);
+}));

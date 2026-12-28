@@ -19,12 +19,13 @@ const usable=(ctx:GameEngineContext)=>ctx.gameState==='PLAYING'&&ctx.player.hp>0
 function targetable(ctx:GameEngineContext,e:EnemyEntity){return e.hp>0&&isBasicTargetable(ctx,e)&&!((e.bot?.zed?.invulnerableUntil??0)>ctx.time);}
 function fire(ctx:GameEngineContext,body:Body,target:Body|undefined,owner?:EnemyEntity):boolean{
  const gear=owner?.bot?.devGear?.gear??ctx.save.ioniaGear,id=activeHextech(gear);
- if(!id||(id==='hextechRevolver'||id==='hextechAlternator')||hextechRemaining(body,ctx.time)>0||!usable(ctx)||body.hp<=0)return false;
+ if(!id||(id==='hextechRevolver'||id==='hextechAlternator')||hextechRemaining(body,ctx.time)>0||body.hextechVolley||!usable(ctx)||body.hp<=0)return false;
+ const noCd=!owner&&ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.dev.noCooldown;
  const level=owner?.bot?.level??ctx.save.level,stats=computeChampionStats(level,owner?.bot?.champion??ctx.getChampion(),gear,owner?0:ctx.save.darkSealStacks,owner?0:ctx.save.mejaiStacks);
  const ap=owner?.magicPower??stats.magicPower;
  if(id==='hextechGunblade'){
   if(!target||dist(body,target)>HEXTECH_GUNBLADE_RANGE)return false;
-  armHextech(body,ctx.time,HEXTECH_GUNBLADE_CD);
+  armHextech(body,ctx.time,noCd?0:HEXTECH_GUNBLADE_CD);
   const raw=levelDamage(level,175,253)+.3*ioniaGearBonus(gear).attack+.3*ap;
   if(owner){const dealt=damagePlayer(ctx,raw,'skill',owner.name+' · Kiếm Súng Hextech','normal','magic',false,false,undefined,false,owner,undefined,false,false,undefined,true);
    if(dealt!==null)applyHextechSlow(ctx.player,ctx.time,.40,2*crowdControlScale(ctx.save.ioniaGear),false);
@@ -34,7 +35,7 @@ function fire(ctx:GameEngineContext,body:Body,target:Body|undefined,owner?:Enemy
   }
   const c=center(target),origin=center(body);ctx.slashArcs.push({x:origin.x,y:origin.y,facing:body.facing,angle:0,radius:1,life:.18,maxLife:.18,color:'#67e8f9',kind:'hextech_shock',hextechEnd:c});spawnBurst(ctx,c.x,c.y,'#67e8f9',12,175);
  }else if(id==='hextechProtobelt'){
-  armHextech(body,ctx.time,HEXTECH_SHARED_CD);
+  armHextech(body,ctx.time,noCd?0:HEXTECH_SHARED_CD);
   const start=body.x,dir=target&&center(target).x!==center(body).x?Math.sign(center(target).x-center(body).x):body.facing;
   const region=REGIONS[ctx.save.currentRegion];
   let dest=limitSkillTravelX(ctx,body,body.x+dir*140);
@@ -53,7 +54,7 @@ function fire(ctx:GameEngineContext,body:Body,target:Body|undefined,owner?:Enemy
   }
   body.hextechVolley={kind:'rocket',started:ctx.time,fired:0,angle:dir===1?0:Math.PI,damage:raw,hitIds};
  }else{
-  armHextech(body,ctx.time,HEXTECH_SHARED_CD);
+  armHextech(body,ctx.time,noCd?0:HEXTECH_SHARED_CD);
   const c=center(body),t=target?center(target):{x:c.x+body.facing*100,y:c.y};
   body.hextechVolley={kind:'frost',started:ctx.time,fired:0,angle:Math.atan2(t.y-c.y,t.x-c.x),damage:levelDamage(level,100,200)+.2*ap,hitIds:new Set()};
  }

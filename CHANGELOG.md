@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.47
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Dev & trang bị | 🟠 **Sửa lỗi** | 0s CD | Bật 0s CD xóa hồi chiêu đang chạy và bỏ hồi chiêu của cả 5 Hextech và 2 Arcane cho người chơi. Giữ điều kiện kích hoạt, đợi loạt đạn/cầu/tay hoàn tất; bot, Campaign và Luyện tập giữ hồi chiêu thường. |
+
 ## 28/12/2026 · v0.6.46
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
