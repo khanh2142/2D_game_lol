@@ -65,7 +65,7 @@ Các giá trị là **mốc cơ sở chung**, chưa tính ngoại lệ lớp nh�
 | Nâng cấp hồi phục | Từng nhánh HP và MP độc lập; mỗi bậc +1 điểm %, tối đa 12 bậc. Giá từng bậc 1.000&#8288;–&#8288;12.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">; tổng 78.000&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> mỗi nhánh. |
 | Vàng quái và quest | Sau mở đầu: Ionia −20%, Noxus −35%, từ Piltover −60% so với giá gốc và cap quái thường 150, boss 650, quest thường 600, quest boss 900 vàng. Đồng rơi chia nguyên chính xác, không phát sinh vàng do làm tròn; Lưỡi Hái vẫn thưởng riêng; tổng vàng nội tại đã tạo được đếm và lưu từ v0.6.17, không trừ khi gỡ/bán hoặc chết. |
 | Lõi Hextech | Tài nguyên riêng Piltover: quái thường 25% rơi 1 lõi, Rồng Công Nghệ 50% rơi 3 lõi; nhặt ở gần trong 30s. Không mất khi chết, không bán, lưu riêng, đổi ở Viktor; không đổi vàng hoặc EXP. Dev/Luyện tập không nhận lõi. |
-| Arcane Orb | Viktor tại Trạm An Toàn Zaun đổi 500 Lõi Hextech lấy 1 Arcane Orb, không mất vàng. Đổi nhiều lần khi đủ lõi, lưu số lượng riêng, không bán/thả, chưa có công dụng khác. Chỉ khi đứng cạnh Viktor trong Campaign. |
+| Arcane Orb | Viktor tại Trạm An Toàn Zaun đổi 500 Lõi Hextech lấy 1 Arcane Orb, không mất vàng. Đổi nhiều lần khi đủ lõi, lưu số lượng riêng, không bán/thả; 1 Orb dùng chế tạo trang bị Arcane tại Viktor. Chỉ khi đứng cạnh Viktor trong Campaign. |
 | Bụi Sao | Chỉ rơi từ quái/boss Campaign Targon (20% × 5–10 / 40% × 15–25), nhặt khi đến gần trong 30s; boss cuối tự cộng phần trúng tỉ lệ. Lưu số lượng riêng và giữ dư sau khi dâng 75 một lần; không bán, không mất khi chết. Vàng rơi cơ bản Targon bằng 0, giữ vàng nội tại Lưỡi Hái, thưởng nhiệm vụ và EXP. |
 | Vàng bắt đầu | 120&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng"> trong save mới. |
 | Giá bình theo bậc | HP: 35 + 10 × bậc HP; MP: 40 + 10 × bậc MP. Bậc gốc 0, tối đa 12; giá mua tối đa HP 155&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">, MP 160&nbsp;&#8288;<img src="public/assets/icons/money_icon.svg" width="14" alt="vàng">. |
@@ -246,3 +246,13 @@ Khi đòn thường trúng và kích hoạt, bộ đếm lập tức về 0; kh�
 ### Vỏ Bọc Hư Không (Vỏ Bọc Thích Nghi)
 - Gây hoặc nhận sát thương trực tiếp hợp lệ với kẻ địch thật kích hoạt giao tranh 5s (không tính bù nhìn, môi trường hoặc các nhịp aura/đòn phản). Đòn tiếp theo làm mới cửa sổ 5s, không khởi động lại tích tụ. Sau 4s mô phỏng liên tục trong giao tranh, tăng 30% giáp và kháng phép cộng thêm (đồ, cộng dồn Mũ Doran và hiệu ứng Ánh Sáng của Cung Chạng Vạng); không nhân chỉ số cơ bản.
 - Người chơi và bot cùng luật, áp dụng giảm sát thương thực và tính sát thương theo giáp cộng thêm; HUD/chi tiết đối thủ đọc giá trị hiện tại. Hết giao tranh, chết hoặc tháo món xóa tích tụ.
+
+
+### Trang bị Arcane tại Viktor
+
+| Món | Giá | Hiệu ứng |
+| --- | --- | --- |
+| Bàn Tay Hỏa Tiễn | 1 Arcane Orb · Lv20 | Magnet tự thu vàng, tài nguyên quái rơi và vật phẩm đủ điều kiện trên map hiện tại; +20% vàng rơi nền, x1,25 xác suất Lõi Hextech/Bụi Sao (không tăng thưởng nhiệm vụ, Lưỡi Hái hoặc vật phẩm độc nhất); kéo quái thường dưới 10% HP, tầm 350px và cùng tầng gần, kết liễu khi kéo tới, hồi 5s. Không kết liễu boss/tướng/dummy. |
+| Khối Cầu Ori | 1 Arcane Orb · Lv20 | Cầu bay quanh chủ; nhận sát thương tạo khiên 8% HP tối đa, 2s, hồi 8s. Sát thương HP nhận trong 6s đạt 30% max HP thì cầu lao tới địch gần nhất trong 450px, xoáy tầm 150px, gây 150 + 40% AP phép và choáng 1,25s; hồi 25s, không có cầu/khiên trong lúc hồi. Player và bot dùng chung. |
+
+Mỗi món là một trang bị duy nhất, chiếm một ô thường, không bán lấy vàng. Chế tạo chỉ tại Viktor ở Trạm An Toàn Zaun, không trừ vàng và không cấp miễn phí vào Campaign từ Dev/Luyện tập. Targon vẫn không rơi vàng nền.

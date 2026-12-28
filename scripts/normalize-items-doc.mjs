@@ -25,6 +25,7 @@ function purchase(id){
  if(!isIoniaGearActive(id))return 'Không bán';
  const gear=IONIA_GEAR[id],recipe=GEAR_RECIPES[id];
  if(UPGRADED_BOOTS.includes(id))return '1 Giày thường + '+gold(BOOTS_UPGRADE_COST)+' (tổng '+gold(gear.cost)+')';
+ if('arcaneCost' in gear)return fmt(gear.arcaneCost)+' Arcane Orb';
  if('hextechCost' in gear)return fmt(gear.hextechCost)+' Lõi Hextech';
  if(!recipe)return gold(gear.cost);
  const parts=recipe.materials.map(m=>m.count+' '+IONIA_GEAR[m.id].title);
@@ -35,7 +36,7 @@ function purchase(id){
 }
 function category(id){
  const gear=IONIA_GEAR[id];
- return gear.slot==='boots'?'Giày / di chuyển':gear.merchant==='merchant_irelia'?'Công kích / tốc đánh':gear.merchant==='merchant_arelia'?'Phép / hồi kỹ năng':'Phòng thủ / sinh lực';
+ return 'arcaneCost' in gear?'Arcane':gear.slot==='boots'?'Giày / di chuyển':gear.merchant==='merchant_irelia'?'Công kích / tốc đánh':gear.merchant==='merchant_arelia'?'Phép / hồi kỹ năng':'Phòng thủ / sinh lực';
 }
 export function normalizeItemsMarkdown(md){
  const start=md.indexOf('### T1 – Cơ bản');
@@ -54,7 +55,7 @@ export function normalizeItemsMarkdown(md){
   // Keep detailed player-facing effect reference when present; trade metadata and grouping are generated from code.
   const detail=active?(old?.[7]??getGearDescription(id)):getGearDescription(id);
   const cells=['<img src="'+icon+'" width="40" alt="'+gear.title+'">',gear.title+(active?'':' (tạm khóa)'),old?.[2]??category(id),
-   purchase(id),'hextechCost' in gear?'Không bán lại':gold(Math.floor(gear.cost/3)),'Lv'+gear.minLevel,merchantName(gear)+(active?'':' (đã ẩn)'),detail];
+   purchase(id),('hextechCost' in gear||'arcaneCost' in gear)?'Không bán lại':gold(Math.floor(gear.cost/3)),'Lv'+gear.minLevel,merchantName(gear)+(active?'':' (đã ẩn)'),detail];
   rowsByTier[documentationTier(id)].push('| '+cells.join(' | ')+' |');
  }
  const format=(title,notes,rows)=>'### '+title+'\n\n'+(notes?notes+'\n\n':'')+tableHeader+'\n'+rows.join('\n')+'\n\n';

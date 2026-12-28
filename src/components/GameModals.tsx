@@ -132,6 +132,18 @@ function GunbladeExchange({hud,trade,id}:{hud:HudSnapshot;trade:()=>{ok:boolean;
  </section>;
 }
 
+function ArcaneForge({hud,trade}:{hud:HudSnapshot;trade:(id:'arcaneHand'|'arcaneOri')=>{ok:boolean;message:string}}){
+ const [selected,setSelected]=useState<'arcaneHand'|'arcaneOri'>('arcaneHand');
+ const [receipt,setReceipt]=useState<{ok:boolean;message:string}>();
+ const gear=IONIA_GEAR[selected],owned=ownedGearCount(hud,selected)>0,orbs=hud.hextechAnomalies??0;
+ return <section data-arcane-forge className="mb-2 space-y-1.5 rounded border border-violet-500/70 bg-violet-950/40 p-2 text-xs">
+  <div className="flex items-center justify-between font-bold text-violet-200"><span>Chế Tạo Arcane</span><span className="flex items-center gap-1"><img src={HEXTECH_ANOMALY_ICON} alt="" className="size-5"/>{orbs}</span></div>
+  <div className="flex gap-2">{(['arcaneHand','arcaneOri'] as const).map(id=><button key={id} data-arcane-offer={id} aria-label={IONIA_GEAR[id].title} aria-pressed={id===selected} onClick={()=>{setSelected(id);setReceipt(undefined)}} className={'rounded border p-0.5 '+(id===selected?'border-cyan-200':'border-slate-700')}><img src={IONIA_GEAR[id].icon} alt="" className="size-12"/></button>)}</div>
+  <h3 className="font-bold text-violet-100">{gear.title} · 1 Arcane Orb</h3><p className="text-[10px] leading-snug text-slate-300">{getGearDescription(selected)}</p>
+  <button data-trade-arcane={selected} disabled={owned||orbs<1||hud.level<gear.minLevel} onClick={()=>setReceipt(trade(selected))} className="w-full min-h-8 rounded border border-violet-500 bg-violet-900/40 px-2 py-1 font-bold text-violet-100 disabled:opacity-40">{owned?'Đã sở hữu':hud.level<gear.minLevel?'Cần cấp '+gear.minLevel:'Đổi 1 Arcane Orb'}</button>
+  {receipt&&<p role="status" className={receipt.ok?'text-emerald-300':'text-rose-300'}>{receipt.message}</p>}
+ </section>;
+}
 function HextechExchange({hud,trade}:{hud:HudSnapshot;trade?:()=>{ok:boolean;message:string}}){
  const [receipt,setReceipt]=useState<{ok:boolean;message:string}>();
  const cores=hud.hextechCores??0,count=hud.hextechAnomalies??0;
@@ -561,11 +573,11 @@ export const GameModals: React.FC<GameModalsProps> = ({
       upgrade:mpUpgrade?{label:`Nâng lên ${mpUpgrade.healPercent}% · ${mpUpgrade.cost.toLocaleString('vi-VN')} vàng`,disabled:!mayBuyMana||hud.gold<mpUpgrade.cost||!onUpgradeManaPotion,run:()=>onUpgradeManaPotion?.()??unavailable()}
         :{label:`Đã tối đa: ${MANA_POTION_MAX_HEAL_PERCENT}% MP`,disabled:true,run:unavailable}};
     const shopRole=activeModal==='NPC_SHEN'?'merchant_shen':activeModal==='NPC_IRELIA'?'merchant_irelia':activeModal==='NPC_HAYUN'?'merchant_hayun':'merchant_arelia';
-    const offers:ShopOffer[]=[...(shopRole==='merchant_arelia'?[hpOffer,mpOffer]:[]),...regionalShopGear(hud.regionId,shopRole).filter(id=>id!=='hextechGunblade'&&id!=='hextechGlp'&&id!=='hextechRevolver'&&id!=='hextechProtobelt'&&id!=='hextechAlternator').map(gearOffer)];
+    const offers:ShopOffer[]=[...(shopRole==='merchant_arelia'?[hpOffer,mpOffer]:[]),...regionalShopGear(hud.regionId,shopRole).filter(id=>id!=='arcaneHand'&&id!=='arcaneOri'&&id!=='hextechGunblade'&&id!=='hextechGlp'&&id!=='hextechRevolver'&&id!=='hextechProtobelt'&&id!=='hextechAlternator').map(gearOffer)];
     const localNpc=REGIONS[hud.regionId]?.npcs.find(n=>n.id===shopRole);
     const title=localNpc?localNpc.name+' · '+localNpc.title:activeModal==='NPC_SHEN'?'Shen · Vũ khí phòng thủ':activeModal==='NPC_IRELIA'?'Irelia · Vũ khí tấn công':activeModal==='NPC_HAYUN'?'Hayun · Người Buôn Cổ Vật':'Karma · Cửa hàng bình hồi phục';
     return <ModalShell title={title} onClose={onCloseModal} merchant>
-      {!hud.isDevMode&&hud.regionId==='rest_zaun'&&shopRole==='merchant_arelia'&&<HextechExchange hud={hud} trade={onTradeHextechAnomaly}/>}
+      {!hud.isDevMode&&hud.regionId==='rest_zaun'&&shopRole==='merchant_arelia'&&<><HextechExchange hud={hud} trade={onTradeHextechAnomaly}/><ArcaneForge hud={hud} trade={id=>onBuyIoniaGear?.(id)??unavailable()}/></>}
       {!hud.isDevMode&&hud.regionId==='rest_piltover'&&shopRole==='merchant_arelia'&&<HextechForge hud={hud} trade={id=>onBuyIoniaGear?.(id)??unavailable()}/>}
       <ShopTradeTabs key={hud.regionId+':'+activeModal} hud={hud} onSell={onSellShopItem} offers={offers}/>
     </ModalShell>;

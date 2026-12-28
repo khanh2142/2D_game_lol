@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.44
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & trang bị | 🔵 **Cập nhật** | Bàn Tay Hỏa Tiễn | 1 Arcane Orb tại Viktor. Hút loot toàn map, +20% vàng nền và +25% tỉ lệ rơi tài nguyên; kéo/kết liễu quái thường dưới 10% HP, hồi 5s. |
+| Campaign & trang bị | 🔵 **Cập nhật** | Khối Cầu Ori | 1 Arcane Orb tại Viktor. Cầu theo chủ, khiên 8% HP/2s (hồi 8s); nhận 30% HP trong 6s kích hoạt xoáy phép và choáng, hồi 25s. |
+| Giao diện | 🔵 **Cập nhật** | Arcane | Icon viền Arcane theo mẫu, lò chế tạo Viktor, HUD hồi nội tại, thực thể cầu và kéo tay. |
+
 ## 28/12/2026 · v0.6.43
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

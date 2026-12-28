@@ -1,3 +1,6 @@
+import type {ArcaneCarrier} from './systems/arcaneItemRules';
+import {oriEquipped} from './systems/arcaneItemRules';
+import {drawArcaneOri,drawArcaneHand} from './systems/arcaneVisuals';
 import {drawAdaptiveShell} from './systems/adaptiveShellVisual';
 import {adaptiveShellActive,type AdaptiveShellState} from './systems/adaptiveShell';
 import {drawVowRain} from './systems/knightsVowVisual';
@@ -116,7 +119,8 @@ export { selectYasuoAnimFrame };
 function drawEclipseBarrier(ctx:CanvasRenderingContext2D,body:{x:number;y:number;w:number;h:number}):void {
  ctx.save();ctx.strokeStyle='rgba(244,114,182,.85)';ctx.fillStyle='rgba(251,113,133,.08)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(body.x+body.w/2,body.y+body.h/2,body.w*.85,body.h*.67,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
 }
-export interface RenderPlayerState {
+export interface RenderPlayerState extends ArcaneCarrier {
+  arcaneOriEquipped?:boolean;
   x: number;
   y: number;
   w: number;
@@ -432,6 +436,7 @@ export function renderGameWorld(
     drawEnemy(ctx, enemy, time, isYoneExecuteReady(enemy, world.yone?.spirit), relativeDeck(offset));
     drawAdaptiveShell(ctx,enemy,adaptiveShellActive(enemy.bot?.devGear?.gear,enemy.adaptiveShell),time);
     drawVowRain(ctx,enemy,time);
+    drawArcaneOri(ctx,enemy,oriEquipped(enemy.bot?.devGear?.gear),time);
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape")ctx.restore();
     const allyMark = world.bridgeAssist?.enemy === enemy ? (world.bridgeAssist.allies?.irelia.brain?.markedUntil ?? 0) - time : 0;
     if (allyMark > 0 && (enemy.ireliaMarkTimer ?? 0) <= 0) drawIreliaMark(ctx, { ...enemy, ireliaMarkTimer: allyMark });
@@ -531,6 +536,8 @@ export function renderGameWorld(
 
   drawAdaptiveShell(ctx,world.player,Boolean(world.player.adaptiveShellActive),time);
   drawVowRain(ctx,world.player,time);
+  drawArcaneOri(ctx,world.player,!!world.player.arcaneOriEquipped,time);
+  drawArcaneHand(ctx,world.player,time);
   if(world.ixtalBrushHidden)ctx.restore();
   if(region.id.startsWith('ixtal_'))drawIxtalBrushes(ctx,region.id,time,true);
   if((world.eclipseShield??0)>0&&world.player.hp>0)drawEclipseBarrier(ctx,world.player);

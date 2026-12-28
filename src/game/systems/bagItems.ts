@@ -52,7 +52,7 @@ export function isGear(id:unknown):id is IoniaGear {return typeof id==='string' 
 export type ItemRarity='normal'|'expensive'|'vip';
 export const ITEM_BORDER_COLORS={normal:'#64748b',expensive:'#eab308',vip:'#a855f7'} as const;
 export function itemRarity(id:BagItemId):ItemRarity {
- if(id==='hextechAlternator'||id==='hextechProtobelt'||id==='hextechRevolver'||id==='hextechGlp'||id==='hextechGunblade'||id==='trial'||id==='mejai'||id==='knightsVow'||id==='eclipse')return 'vip';
+ if(id==='arcaneHand'||id==='arcaneOri'||id==='hextechAlternator'||id==='hextechProtobelt'||id==='hextechRevolver'||id==='hextechGlp'||id==='hextechGunblade'||id==='trial'||id==='mejai'||id==='knightsVow'||id==='eclipse')return 'vip';
  return isGear(id)&&IONIA_GEAR[id].cost>=2400?'expensive':'normal';
 }
 export function itemBorderClass(id:BagItemId):string{

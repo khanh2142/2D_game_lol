@@ -1,3 +1,4 @@
+import {absorbOriShield,recordOriHit,clearOriTransient} from './arcaneItemRules';
 import {hextechProcDamage,armHextech,HEXTECH_SHARED_CD} from './hextechItemRules';
 import {armThornReaction} from './thornReactionVisual';
 import {armAdaptiveShell,playerBonusDefense} from './adaptiveShell';
@@ -535,10 +536,15 @@ export function damageEnemy(
     }
     e.bot.shield -= champAbsorbed;
   }
+  if(!bypassShield&&e.bot&&!e.dead&&e.hp>0){
+    const absorbed=absorbOriShield(e,e.bot.devGear?.gear,ctx.time,e.maxHp,result.finalDamage);
+    if(absorbed>0){result.finalDamage-=absorbed;result.shieldAbsorbed+=absorbed;result.note+=' · Cầu Ori -'+absorbed;ctx.hudVitalDirty=true;if(result.damageSplit)result.damageSplit=splitMixedBasicDamage(result.finalDamage,(result.damageSplit.physical)/(Math.max(1,result.finalDamage+absorbed)));}
+  }
   const hpFloor = e.bridgeSkirmish && ctx.bridgeAssist?.enemy === e ? bridgePhaseHpFloor(ctx.bridgeAssist) : 0;
   const postShieldDamage = hpFloor > 0 ? Math.min(result.finalDamage, Math.max(0,e.hp-hpFloor)) : result.finalDamage;
   const vow=deferVowDamage(e,e.bot?.devGear?.gear,postShieldDamage,{name:CHAMPION_NAMES[ctx.getChampion()]+' ('+skillLabel+')',champion:ctx.getChampion()},!(hitType==='echo'&&bypassShield)&&!e.isDummy);
   const dmg=vow.immediate;
+  if(e.bot&&!e.dead&&!bypassShield)recordOriHit(e,e.bot.devGear?.gear,ctx.time,Math.min(dmg,e.hp));
   if((vow.deferred>0||mixedBasicMagic||slingshotMagic||revolverMagic||twilightMagic||nashorMagic||witsMagic||guinsooMagic||bonusPhysicalDamage)&&result.damageSplit&&dmg!==result.finalDamage){
     result.damageSplit=splitMixedBasicDamage(dmg,result.finalDamage>0?result.damageSplit.physical/result.finalDamage:1);
   }
@@ -708,6 +714,7 @@ export function resetPlayerCombatState(
 
   ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.krakenHits=0;ctx.guinsoo=undefined;ctx.player.grievousUntil=undefined;ctx.player.grievousThornmailUntil=undefined;ctx.player.hpRegenTickTimer=0;ctx.player.vowDebt=undefined;ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;ctx.player.immolate=undefined;ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;ctx.player.adaptiveShell=undefined;ctx.slingshotSlowUntil=undefined;
   ctx.bootProc=undefined;
+  clearOriTransient(p);p.arcaneHandFlight=undefined;if(!keepDefeatTimer){p.arcaneOri=undefined;p.arcaneHandReadyAt=undefined;}
   p.hextechVolley=undefined;p.hextechSlow=undefined;if(!keepDefeatTimer){p.hextechReadyAt=undefined;p.hextechCooldownMax=undefined;}
   p.vx = 0;
   if (!keepVy) p.vy = 0;
@@ -878,8 +885,13 @@ export function damagePlayer(
     ctx.hudVitalDirty = true;
   }
 
+  if(mode!=='execute'){
+    const absorbed=absorbOriShield(p,ctx.save.ioniaGear,ctx.time,p.maxHp,result.finalDamage);
+    if(absorbed>0){result.finalDamage-=absorbed;result.shieldAbsorbed+=absorbed;result.note+=' · Cầu Ori -'+absorbed;ctx.hudVitalDirty=true;if(result.damageSplit)result.damageSplit=splitMixedBasicDamage(result.finalDamage,result.damageSplit.physical/Math.max(1,result.finalDamage+absorbed));}
+  }
   const vow=deferVowDamage(p,ctx.save.ioniaGear,result.finalDamage,{name:sourceName,champion:source?.bot?.champion??ionianAudio?.champion},mode!=='execute');
   const remaining=vow.immediate;
+  if(mode!=='execute')recordOriHit(p,ctx.save.ioniaGear,ctx.time,Math.min(remaining,p.hp));
   let thornProc:ThornItem|undefined;
   if(vow.deferred>0&&result.damageSplit)result.damageSplit=splitMixedBasicDamage(remaining,result.finalDamage>0?result.damageSplit.physical/result.finalDamage:1);
   if(remaining+result.shieldAbsorbed+(result.bridgeShieldAbsorbed??0)>0){if(!reflected&&!aura){if(source&&!source.isDummy&&!source.dead&&source.hp>0){const shellP=armAdaptiveShell(p,ctx.save.ioniaGear,ctx.time),shellE=armAdaptiveShell(source,source.bot?.devGear?.gear,ctx.time);if(shellP||shellE)ctx.hudVitalDirty=true;}if(isDespairTarget(source)){const pDespair=armDespair(p,ctx.save.ioniaGear,ctx.time),eDespair=armDespair(source,source.bot?.devGear?.gear,ctx.time);if(pDespair||eDespair)ctx.hudVitalDirty=true;}}if(!reflected&&!aura&&source&&!source.dead&&source.hp>0&&remaining+result.shieldAbsorbed>0){if((thornProc=claimThornProc(ctx.save.ioniaGear,p,thornStrike))){applyGrievousWounds(ctx.save.ioniaGear,source,ctx.time,source.isBoss||Boolean(source.bot));armThornReaction(p,ctx.save.ioniaGear,ctx.time);ctx.hudVitalDirty=true;}}mixedBasicMagic?.onResolved?.();if(revolverMagic&&source){armHextech(source,ctx.time,HEXTECH_SHARED_CD);ctx.hudVitalDirty=true;}if(deadMansBonus&&source){consumeDeadMansPlate(source,ctx.time);ctx.hudVitalDirty=true;}if(guinsooAttack&&slingshotState){slingshotState.guinsoo=guinsooLanded(slingshotState.gear,slingshotState.guinsoo,ctx.time);ctx.hudVitalDirty=true;}if(krakenAttack&&slingshotState){slingshotState.krakenHits=krakenNextCount(slingshotState.krakenHits);ctx.hudVitalDirty=true;}if(twilightAttack&&slingshotState){slingshotState.twilightBow=twilightHit(slingshotState.gear,slingshotState.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic&&slingshotState){slingshotState.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;ctx.slingshotSlowUntil=Math.max(ctx.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear));ctx.hudVitalDirty=true;}}

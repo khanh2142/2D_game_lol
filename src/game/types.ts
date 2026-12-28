@@ -1,3 +1,4 @@
+import type {ArcaneCarrier} from './systems/arcaneItemRules';
 import type {HextechCarrier} from './systems/hextechItemRules';
 import type { IoniaGear } from './systems/ioniaGear';
 import type { TrialChampion } from './systems/championTrial';
@@ -218,7 +219,7 @@ export interface AtakhanAction {
   targetRef?: { kind: 'player' } | { kind: 'ally'; id: 'irelia' | 'shen' | 'karma' };
 }
 
-export interface EnemyEntity extends HextechCarrier {
+export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
   grievousUntil?:number;
   grievousThornmailUntil?:number;
   thornReaction?:import('./systems/thornReactionVisual').ThornReaction;
@@ -504,6 +505,10 @@ export interface HudSnapshot {
   eclipseCooldown?:number;
   hextechCooldown?:number;
   hextechCooldownMax?:number;
+  oriCooldown?:number;
+  oriShieldCooldown?:number;
+  oriShield?:number;
+  arcaneHandCooldown?:number;
   slingshotCooldown?:number;
   adaptiveShellRemaining?:number;
   adaptiveShellActive?:boolean;
@@ -584,6 +589,10 @@ export interface HudSnapshot {
     eclipseCooldown?:number;
   hextechCooldown?:number;
   hextechCooldownMax?:number;
+  oriCooldown?:number;
+  oriShieldCooldown?:number;
+  oriShield?:number;
+  arcaneHandCooldown?:number;
   slingshotCooldown?:number;
   adaptiveShellRemaining?:number;
   adaptiveShellActive?:boolean;

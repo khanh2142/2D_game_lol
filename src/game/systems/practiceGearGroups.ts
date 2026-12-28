@@ -6,6 +6,7 @@ type Group={id:string;label:string;items:IoniaGear[]};
 type GroupDef={id:string;label:string;match:(id:IoniaGear)=>boolean};
 
 const typeGroups:GroupDef[]=[
+ {id:'arcane',label:'Arcane',match:id=>id==='arcaneHand'||id==='arcaneOri'},
  {id:'starter',label:'Khởi đầu',match:id=>IONIA_GEAR[id].slot==='starter'},
  {id:'attack',label:'Tấn công / tốc đánh',match:id=>IONIA_GEAR[id].slot!=='starter'&&IONIA_GEAR[id].merchant==='merchant_irelia'},
  {id:'magic',label:'Phép thuật / hồi kỹ năng',match:id=>IONIA_GEAR[id].slot!=='starter'&&IONIA_GEAR[id].merchant==='merchant_arelia'},
@@ -18,6 +19,7 @@ const styleGroups:GroupDef[]=[
  {id:'vip',label:'VIP · viền tím',match:id=>itemRarity(id)==='vip'},
 ];
 const priceGroups:GroupDef[]=[
+ {id:'arcane',label:'Arcane Orb',match:id=>id==='arcaneHand'||id==='arcaneOri'},
  {id:'hextech',label:'Lõi Hextech',match:id=>id==='hextechGunblade'||id==='hextechGlp'||id==='hextechRevolver'||id==='hextechProtobelt'||id==='hextechAlternator'},
  {id:'low',label:'Dưới 1.000 vàng',match:id=>IONIA_GEAR[id].cost<1000},
  {id:'mid',label:'1.000 – 1.999 vàng',match:id=>IONIA_GEAR[id].cost>=1000&&IONIA_GEAR[id].cost<2000},

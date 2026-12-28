@@ -1,3 +1,4 @@
+import {isIoniaGearEquipped} from './ioniaGear';
 import {tickHextechVolleys} from './hextechActive';
 import {applyHextechSlow} from './hextechItemRules';
 import {crowdControlScale} from './bootEffects';
@@ -348,10 +349,17 @@ export function updateDrops(ctx: GameEngineContext, dt: number): void {
   const px = ctx.player.x + ctx.player.w / 2;
   const py = ctx.player.y + ctx.player.h;
   let collectedAny = false;
+  const magnet=ctx.player.hp>0&&!ctx.dev.isDevMode&&!ctx.dev.practice&&isIoniaGearEquipped(ctx.save.ioniaGear,'arcaneHand');
 
   for (let i = ctx.drops.length - 1; i >= 0; i--) {
     const d = ctx.drops[i];
     d.life -= dt;
+    if(magnet){
+      const dx=px-d.x,dy=py-d.y,dist=Math.hypot(dx,dy);
+      const step=Math.min(dist,Math.max(600,dist*3)*dt);
+      if(dist>0){d.x+=dx/dist*step;d.y+=dy/dist*step;}
+      d.life=Math.max(d.life,.5);
+    }else{
     const prevY = d.y;
     d.vy = Math.min(720, d.vy + GRAVITY * 0.7 * dt);
     d.x += d.vx * dt;
@@ -388,6 +396,7 @@ export function updateDrops(ctx: GameEngineContext, dt: number): void {
       }
     }
 
+    }
     if (Math.hypot(px - d.x, py - d.y) <= 42) {
       if(d.kind==='stardust'){
         if(!ctx.dev.isDevMode&&!ctx.dev.practice){grantStardust(ctx.save,d.amount);

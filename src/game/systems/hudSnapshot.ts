@@ -1,3 +1,4 @@
+import {oriRemaining,oriShieldRemaining,oriShieldCooldown,handRemaining,oriEquipped} from './arcaneItemRules';
 import {hextechRemaining} from './hextechItemRules';
 import {deadMansDisplayCharge} from './deadMansPlate';
 import {adaptiveShellActive,adaptiveShellCharge,playerBonusDefense} from './adaptiveShell';
@@ -229,6 +230,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           twilightNext:twilightPhase(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow),
           slingshotCooldown:slingshotCooldown(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.slingshotReadyAt,ctx.time),
           hextechCooldown:hextechRemaining(activeBossEntity,ctx.time),
+          oriCooldown:oriRemaining(activeBossEntity,ctx.time),oriShieldCooldown:oriShieldCooldown(activeBossEntity,ctx.time),oriShield:oriEquipped(activeBossEntity.bot?.devGear?.gear)?oriShieldRemaining(activeBossEntity,ctx.time):0,
+          arcaneHandCooldown:handRemaining(activeBossEntity,ctx.time),
           hextechCooldownMax:activeBossEntity.hextechCooldownMax,
           eclipseCooldown:eclipseCooldown(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
           champion: activeBossEntity.bot?.champion,
@@ -281,6 +284,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     twilightNext:twilightPhase(ctx.save.ioniaGear,ctx.twilightBow),
     slingshotCooldown:slingshotCooldown(ctx.save.ioniaGear,ctx.slingshotReadyAt,ctx.time),
     hextechCooldown:hextechRemaining(ctx.player,ctx.time),
+    oriCooldown:oriRemaining(ctx.player,ctx.time),oriShieldCooldown:oriShieldCooldown(ctx.player,ctx.time),oriShield:oriEquipped(ctx.save.ioniaGear)?oriShieldRemaining(ctx.player,ctx.time):0,
+    arcaneHandCooldown:handRemaining(ctx.player,ctx.time),
     hextechCooldownMax:ctx.player.hextechCooldownMax,
     eclipseCooldown:eclipseCooldown(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
     yoneWShieldTimer: ctx.getChampion() === 'yone' && ctx.yone.shield > 0 ? ctx.yone.shieldTimer : 0,

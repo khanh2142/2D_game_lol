@@ -1,3 +1,4 @@
+import type {ArcaneCarrier} from './arcaneItemRules';
 import type {HextechCarrier} from './hextechItemRules';
 import type { FallsClimb } from './spiritFalls';
 import type { CombatResource } from './combatResource';
@@ -28,7 +29,7 @@ import type { YoneAction, YoneSpirit } from '../yone';
 import type { AllyChampionState } from '../champions/ioniaAlliesCombat';
 import type { ZedState } from '../champions/zedCombat';
 
-export interface PlayerCombatState extends HextechCarrier {
+export interface PlayerCombatState extends HextechCarrier, ArcaneCarrier {
   grievousUntil?:number;
   grievousThornmailUntil?:number;
   thornReaction?:import('./thornReactionVisual').ThornReaction;

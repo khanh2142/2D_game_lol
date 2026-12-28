@@ -1,3 +1,4 @@
+import {clearOriTransient,oriEquipped} from './arcaneItemRules';
 import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS,exchangeHextechAnomaly,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL,HEXTECH_GUNBLADE_COST,cleanHextechCores} from '../campaign/piltoverHextech';
 import {grantStardust,hasTargonStarGate,openTargonStarGate,rollTargonStardust,targonStarGateReason,STARDUST_LIFE_SECONDS,TARGON_STARDUST_REQUIRED} from '../campaign/targonStardust';
 import {isWorldMapDestination} from './worldMapDestination';
@@ -207,6 +208,17 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
   }
   if (item.merchant==='merchant_arelia'&&!canOpenAreliaShop(ctx)) return {ok:false,message:'Hãy đứng gần '+potionMerchantName(ctx)+' và hoàn thành trò chuyện đầu tiên.'};
   if (ctx.save.level < item.minLevel) return { ok: false, message: `Cần cấp ${item.minLevel} để mua trang bị.` };
+  if(key==='arcaneHand'||key==='arcaneOri'){
+    const s=ctx.save;
+    if(ctx.dev.isDevMode||ctx.dev.practice)return {ok:false,message:'Arcane chỉ đổi tại Viktor trong Campaign.'};
+    if(ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
+    if(cleanHextechCores(s.hextechAnomalies)<1)return {ok:false,message:'Cần 1 Arcane Orb.'};
+    s.hextechAnomalies=cleanHextechCores(s.hextechAnomalies)-1;
+    const equipped=canEquipIoniaGear(s.ioniaGear,key);
+    if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,[key]:true};
+    ctx.recalcPlayerStats();soundFX.playCoin();ctx.persistSave();ctx.emitHud();
+    return {ok:true,message:'Đã đổi 1 Arcane Orb lấy '+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
+  }
   if(key==='hextechGunblade'||key==='hextechGlp'||key==='hextechRevolver'||key==='hextechProtobelt'||key==='hextechAlternator'){
     const s=ctx.save;
     if(ctx.dev.isDevMode||ctx.dev.practice)return {ok:false,message:'Trang bị Hextech chỉ đổi bằng Lõi trong Campaign; Dev tự chọn trang bị.'};
@@ -524,6 +536,7 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
       ctx.save.ioniaGearStored={...ctx.save.ioniaGearStored,[item]:true};
     }
     if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair')){ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;}if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate')){ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;
+    if(!oriEquipped(ctx.save.ioniaGear))clearOriTransient(ctx.player);
     if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;
     if(IONIA_GEAR[item].slot==='advanced'){ctx.doranHelmet=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
     if(isStackableGear(item)||item==='mejai'||item==='knightsVow'||item==='guardianSword'||item==='eclipse'||item==='twilightBow'||item==='nashorsTooth'||item==='krakenSlayer'||item==='witsEnd'||item==='guinsoo'||item==='brambleVest'||item==='thornmail'||item==='deadMansPlate'||item==='bamisCinder'||item==='sunfireAegis'||item==='unendingDespair'||item==='jaksho')ctx.recalcPlayerStats();
@@ -548,6 +561,7 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
     else if (item==='mp' && (ctx.save.manaPotions??0)>0) {shopPrice=spendShopStockPrice(ctx.save,item);shopPurchased=shopPrice!==undefined;ctx.save.manaPotions=(ctx.save.manaPotions??0)-1;}
     else return {ok:false,message:'Không có vật phẩm.'};
     const at=Math.max(span.minCenter,Math.min(span.maxCenter,x+p.facing*25));
+    ctx.player.arcaneBagPauseUntil=ctx.time+3;
     (ctx.save.bagDrops??=[]).push({item,regionId:region.id,x:at,y:span.y,shopPurchased,...(shopPrice!==undefined?{shopPrice}:{})});
     ctx.persistSave();ctx.emitHud();
     return {ok:true,message:`Đã thả ${BAG_ITEM_LABELS[item]}. Đến gần và bấm F để nhặt.`};
@@ -561,8 +575,8 @@ export function nearbyBagDrop(ctx:GameEngineContext):number {
     Math.hypot(d.x-p.x-p.w/2,d.y-p.y-p.h)<=64) ?? -1;
 }
 
-export function pickUpBagDrop(ctx:GameEngineContext):boolean {
-  const index=nearbyBagDrop(ctx),d=ctx.save.bagDrops?.[index];
+export function pickUpBagDrop(ctx:GameEngineContext,index=nearbyBagDrop(ctx)):boolean {
+  const d=ctx.save.bagDrops?.[index];
   if (!d) return false;
   const item=d.item;
   if (item==='mp') {
@@ -1004,7 +1018,8 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   ctx.save.totalKills += 1;
   grantExp(ctx,getCampaignEnemyExperience(region.id,e.kind,e.expReward));
 
-  const goldReward=getCampaignEnemyGold(region.id,e.kind,e.goldReward);
+  const magnet=isIoniaGearEquipped(ctx.save.ioniaGear,'arcaneHand');
+  const goldReward=Math.round(getCampaignEnemyGold(region.id,e.kind,e.goldReward)*(magnet?1.2:1));
   const coinCount = Math.min(goldReward,e.isBoss ? 8 : 3);
   const goldPerCoin = coinCount>0?Math.floor(goldReward/coinCount):0;
   const goldRemainder=coinCount>0?goldReward%coinCount:0;
@@ -1040,7 +1055,7 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
     });
   }
 
-  const dust=spawnDef?.kind===e.kind&&!ctx.dev.practice?rollTargonStardust(region.id,e):0;
+  const dust=spawnDef?.kind===e.kind&&!ctx.dev.practice?rollTargonStardust(region.id,e,Math.random,magnet?1.25:1):0;
   if(dust>0){
     // Final victory stops world simulation. Credit the rolled boss reward
     // directly so the unique kill never loses loot behind the victory modal.
@@ -1051,7 +1066,7 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
       life:STARDUST_LIFE_SECONDS,floorY:supportFloor,minX:span?dropMinX:undefined,maxX:span?dropMaxX:undefined});
   }
 
-  const cores=spawnDef?.kind===e.kind&&!ctx.dev.practice?rollHextechCore(region.id,e):0;
+  const cores=spawnDef?.kind===e.kind&&!ctx.dev.practice?rollHextechCore(region.id,e,Math.random,magnet?1.25:1):0;
   if(cores>0)ctx.drops.push({x:clampedStartX,y:startY,vx:0,vy:-230,kind:'hextechCore',amount:cores,
     life:HEXTECH_CORE_LIFE_SECONDS,floorY:supportFloor,minX:span?dropMinX:undefined,maxX:span?dropMaxX:undefined});
 

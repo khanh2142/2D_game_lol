@@ -15,10 +15,10 @@ export function showHextechWallet(region:RegionId,count?:number):boolean{
  return isPiltoverRegion(region)||region==='rest_piltover'||region==='rest_zaun'||cleanHextechCores(count)>0;
 }
 /** The caller also checks that the source matches a real map spawn in Campaign. */
-export function rollHextechCore(region:RegionId,enemy:Pick<EnemyEntity,'isBoss'|'isDummy'|'spawnIndex'|'bot'>,random:()=>number=Math.random):number{
+export function rollHextechCore(region:RegionId,enemy:Pick<EnemyEntity,'isBoss'|'isDummy'|'spawnIndex'|'bot'>,random:()=>number=Math.random,chanceScale=1):number{
  if(!isPiltoverRegion(region)||enemy.isDummy||enemy.bot||enemy.spawnIndex<0)return 0;
  const loot=enemy.isBoss?HEXTECH_CORE_LOOT.boss:HEXTECH_CORE_LOOT.normal;
- return random()<loot.chance?loot.amount:0;
+ return random()<Math.min(1,loot.chance*chanceScale)?loot.amount:0;
 }
 export function grantHextechCores(save:Pick<PlayerSaveData,'hextechCores'>,amount:number):void{
  if(Number.isSafeInteger(amount)&&amount>0)save.hextechCores=Math.min(Number.MAX_SAFE_INTEGER,cleanHextechCores(save.hextechCores)+amount);

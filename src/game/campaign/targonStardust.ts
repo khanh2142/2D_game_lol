@@ -11,10 +11,10 @@ export function cleanStardust(value:unknown):number{
  return typeof value==='number'&&Number.isSafeInteger(value)&&value>=0?value:0;
 }
 /** Independent roll once per real authored campaign kill, not test targets. */
-export function rollTargonStardust(region:RegionId,enemy:Pick<EnemyEntity,'isBoss'|'isDummy'|'spawnIndex'|'bot'>,random:()=>number=Math.random):number{
+export function rollTargonStardust(region:RegionId,enemy:Pick<EnemyEntity,'isBoss'|'isDummy'|'spawnIndex'|'bot'>,random:()=>number=Math.random,chanceScale=1):number{
  if(!isTargonRegion(region)||enemy.isDummy||enemy.bot||enemy.spawnIndex<0)return 0;
  const loot=enemy.isBoss?STARDUST_LOOT.boss:STARDUST_LOOT.normal;
- if(random()>=loot.chance)return 0;
+ if(random()>=Math.min(1,loot.chance*chanceScale))return 0;
  return loot.min+Math.min(loot.max-loot.min,Math.floor(random()*(loot.max-loot.min+1)));
 }
 export function hasTargonStarGate(save:DustSave):boolean{

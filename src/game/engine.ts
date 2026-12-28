@@ -1,3 +1,5 @@
+import {tickArcaneItems} from './systems/arcaneItems';
+import {oriEquipped,handEquipped,clearOriTransient} from './systems/arcaneItemRules';
 import {activatePlayerHextech} from './systems/hextechActive';
 import {hextechSlowScale} from './systems/hextechItemRules';
 import {isIoniaGearEquipped} from './systems/ioniaGear';
@@ -619,7 +621,7 @@ export class YasuoGameEngine {
   public setGameState(state: GameScreenState): void {
     if(state==='PAUSED'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
-    if(state==='GAME_OVER'){this.state.player.hextechReadyAt=undefined;this.state.player.hextechCooldownMax=undefined;this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
+    if(state==='GAME_OVER'){this.state.player.arcaneOri=undefined;this.state.player.arcaneHandReadyAt=undefined;this.state.player.arcaneHandFlight=undefined;this.state.player.hextechReadyAt=undefined;this.state.player.hextechCooldownMax=undefined;this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
@@ -823,6 +825,7 @@ export class YasuoGameEngine {
   }
 
   public loadRegion(regionId: RegionId, spawnOverride?: { x: number; y: number }): void {
+    clearOriTransient(this.state.player);this.state.player.arcaneHandFlight=undefined;
     this.cancelMeleeOrder();
     const region = REGIONS[regionId];
     const previousRegion=this.state.save.currentRegion;
@@ -1322,6 +1325,7 @@ export class YasuoGameEngine {
       wall.y + wall.h >= cy && wall.y <= cy + view.viewH
     ));
     updateProjectiles(this.state, dt);
+    tickArcaneItems(this.state,dt);
     updateDrops(this.state, dt);
     updateEffects(this.state, dt);
     updateCamera(this.state, dt);
@@ -1629,6 +1633,9 @@ export class YasuoGameEngine {
         onGround: p.onGround,
         hp: p.hp,
         immolate:p.immolate,
+        arcaneOri:oriEquipped(this.state.save.ioniaGear)?p.arcaneOri:undefined,
+        arcaneOriEquipped:oriEquipped(this.state.save.ioniaGear),
+        arcaneHandFlight:handEquipped(this.state.save.ioniaGear)?p.arcaneHandFlight:undefined,
         deadMansEquipped:hasDeadMansPlate(this.state.save.ioniaGear),
         deadMansCharge:p.deadMansCharge,
         thornReaction:p.thornReaction,

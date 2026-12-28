@@ -1,0 +1,106 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {YasuoGameEngine} from '../src/game/engine';
+import {soundFX} from '../src/game/audio';
+import {REGIONS,getCampaignEnemyGold} from '../src/game/worldData';
+import {IONIA_GEAR,ioniaGearBonus,equippedGearIds,equipIoniaGear,ownedGearCount,normalizeIoniaGearLoadout} from '../src/game/systems/ioniaGear';
+import {skillHaste} from '../src/game/systems/bootEffects';
+import {listShopSales} from '../src/game/systems/shopResale';
+import {damageEnemy,damagePlayer,computeChampionStats,damageAfterResistance} from '../src/game/systems/combat';
+import {hextechRemaining,hextechSlowScale,activeHextech,levelDamage} from '../src/game/systems/hextechItemRules';
+import {tickHextechVolleys,tryBotHextech} from '../src/game/systems/hextechActive';
+import {updateProjectiles} from '../src/game/systems/projectiles';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {createElement} from 'react';
+import {GameHud} from '../src/components/GameHud';
+import {GameModals} from '../src/components/GameModals';
+import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
+
+function withGame(dev:boolean,fn:(eng:any,s:any)=>void){
+ const old={window:globalThis.window,Image:globalThis.Image},muted=soundFX.isMuted(),noop=()=>{};
+ Object.assign(globalThis,{window:{innerWidth:844,innerHeight:390,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false})},Image:class{}});
+ soundFX.setMuted(true);
+ const eng:any=new YasuoGameEngine({clientWidth:844,clientHeight:390,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+ try{if(dev)eng.startDevMode();else eng.startNewGame();fn(eng,eng.state);}finally{eng.destroy();soundFX.setMuted(muted);Object.assign(globalThis,old);}
+}
+const position=(s:any,x:number,y:number)=>Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});
+function campaignTarget(eng:any,s:any,id:string,dist=100){
+ s.save.level=95;s.save.ioniaGear={[id]:true};s.recalcPlayerStats(true);eng.loadRegion('piltover_harbor');s.dev.panelOpen=false;
+ const e=s.enemies[0],p=s.player;s.enemies=[e];position(s,250,715);Object.assign(e,{x:p.x+p.w/2+dist-e.w/2,y:p.y+p.h/2-e.h/2,hp:5000,maxHp:5000,armor:0,magicResist:0});s.time=10;
+ return {p,e};
+}
+import {tickArcaneItems} from '../src/game/systems/arcaneItems';
+import {oriRemaining,oriShieldRemaining,oriShieldCooldown,handRemaining,oriState,recordOriHit} from '../src/game/systems/arcaneItemRules';
+import {updateDrops} from '../src/game/systems/projectiles';
+import {rollHextechCore} from '../src/game/campaign/piltoverHextech';
+import {rollTargonStardust} from '../src/game/campaign/targonStardust';
+import {handleEnemyDeath} from '../src/game/systems/quests';
+test('Viktor crafts both Arcane items for one orb each, no gold, no duplication, proper shop and bag',()=>withGame(false,(eng,s)=>{
+ s.save.level=95;s.save.gold=250;s.save.firstPotionGranted=true;s.save.hextechAnomalies=2;
+ eng.loadRegion('rest_piltover');const heimer=REGIONS.rest_piltover.npcs.find(n=>n.name==='Heimerdinger')!;
+ position(s,heimer.x,heimer.y);assert.equal(eng.buyIoniaGear('arcaneHand').ok,false);
+ eng.loadRegion('rest_zaun');const viktor=REGIONS.rest_zaun.npcs.find(n=>n.name==='Viktor')!;
+ position(s,viktor.x,viktor.y);
+ assert.equal(eng.buyIoniaGear('arcaneHand').ok,true);assert.equal(s.save.hextechAnomalies,1);
+ assert.equal(eng.buyIoniaGear('arcaneHand').ok,false);
+ assert.equal(eng.buyIoniaGear('arcaneOri').ok,true);assert.equal(s.save.hextechAnomalies,0);assert.equal(s.save.gold,250);
+ assert.equal(ownedGearCount(s.save,'arcaneHand'),1);assert.equal(ownedGearCount(s.save,'arcaneOri'),1);
+ assert.equal(listShopSales(s.save).some(x=>x.id==='arcaneHand'||x.id==='arcaneOri'),false);
+ const hud=buildHudSnapshot(s),shop=renderToStaticMarkup(createElement(GameModals,{hud,activeModal:'NPC_MERCHANT',gameState:'PLAYING'} as any));
+ assert.match(shop,/data-arcane-forge/);assert.match(shop,/data-arcane-offer="arcaneHand"/);assert.match(shop,/data-arcane-offer="arcaneOri"/);
+}));
+test('hand magnet draws distant drops from current map and processes each once; boosts actual drop chances relatively',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'arcaneHand',100);const gold=s.save.gold;
+ s.drops=[{x:1600,y:200,vx:0,vy:0,kind:'gold',amount:12,life:1},{x:1400,y:200,vx:0,vy:0,kind:'hextechCore',amount:2,life:1}];
+ for(let i=0;i<180;i++)updateDrops(s,1/60);
+ assert.equal(s.drops.length,0);assert.equal(s.save.gold,gold+12);assert.equal(s.save.hextechCores,2);
+ const normal={isBoss:false,isDummy:false,spawnIndex:0,bot:undefined};
+ assert.equal(rollHextechCore('piltover_harbor',normal,()=>.28),0);assert.equal(rollHextechCore('piltover_harbor',normal,()=>.28,1.25),1);
+ assert.equal(rollTargonStardust('targon_rakkor',normal,()=>.23),0);assert.ok(rollTargonStardust('targon_rakkor',normal,()=>.23,1.25)>0);
+}));
+test('hand pulls and executes only below ten percent, one kill per cooldown',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'arcaneHand',120);e.maxHp=100;e.hp=10;
+ tickArcaneItems(s,1/60);assert.equal(p.arcaneHandFlight,undefined);
+ e.hp=9;const before=s.save.totalKills;tickArcaneItems(s,1/60);assert.ok(p.arcaneHandFlight);assert.equal(handRemaining(p,s.time),5);
+ for(let i=0;i<20;i++){s.time+=1/60;tickArcaneItems(s,1/60);}
+ assert.equal(e.dead,true);assert.equal(s.save.totalKills,before+1);
+ const e2={...e,uid:e.uid+10,dead:false,hp:9,maxHp:100,isBoss:true};s.enemies=[e2];s.time+=6;tickArcaneItems(s,1/60);assert.equal(e2.dead,false);assert.equal(p.arcaneHandFlight,undefined);
+}));
+test('Ori shield protects 8%, rolling damage triggers blast, then no shield during cooldown',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'arcaneOri',100);p.maxHp=p.hp=1000;
+ p.invulnTimer=0;const taken=damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);
+ assert.equal(taken,20);assert.equal(p.hp,980);assert.equal(oriShieldCooldown(p,s.time),8);assert.equal(oriShieldRemaining(p,s.time),0);
+ p.invulnTimer=0;s.time+=1;damagePlayer(s,310,'skill','Test','normal','true',false,false,undefined,false,e);
+ const hp=e.hp;tickArcaneItems(s,1/60);assert.equal(oriRemaining(p,s.time),25);assert.ok(p.arcaneOri.flight);
+ s.time+=.3;tickArcaneItems(s,.3);assert.ok(e.hp<hp);assert.ok(e.stunTimer>=1.2);
+ p.invulnTimer=0;const before=p.hp;damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);assert.equal(p.hp,before-100);
+ s.time+=25;p.invulnTimer=0;const before2=p.hp;damagePlayer(s,100,'skill','Test','normal','true',false,false,undefined,false,e);assert.equal(p.hp,before2-20);
+}));
+test('Ori old damage expires and the shield itself does not lose champion shield resources',()=>withGame(false,(eng,s)=>{
+ const {p,e}=campaignTarget(eng,s,'arcaneOri',100);p.hp=p.maxHp=1000;
+ recordOriHit(p,s.save.ioniaGear,s.time,280);s.time+=7;recordOriHit(p,s.save.ioniaGear,s.time,40);
+ tickArcaneItems(s,.02);assert.equal(oriRemaining(p,s.time),0);
+ p.invulnTimer=0;damagePlayer(s,30,'skill','Test','normal','true',false,false,undefined,false,e);
+ assert.equal(oriShieldRemaining(p,s.time),50);
+ s.time+=3;assert.equal(oriShieldRemaining(p,s.time),0);
+}));
+
+test('hand gold bonus applies to real mob drop; no bonus to Targon base gold',()=>withGame(false,(eng,s)=>{
+ let {e}=campaignTarget(eng,s,'arcaneHand',100);
+ const base=getCampaignEnemyGold(s.save.currentRegion,e.kind,e.goldReward);
+ e.hp=1;damageEnemy(s,e,1,false,false,'Test','skill','true',dead=>handleEnemyDeath(s,dead),true,{allowRandomCrit:false});
+ assert.equal(s.drops.filter((d:any)=>d.kind==='gold').reduce((a:number,d:any)=>a+d.amount,0),Math.round(base*1.2));
+ eng.loadRegion('targon_rakkor');e=s.enemies[0];s.drops=[];e.hp=1;
+ damageEnemy(s,e,1,false,false,'Test','skill','true',dead=>handleEnemyDeath(s,dead),true,{allowRandomCrit:false});
+ assert.equal(s.drops.filter((d:any)=>d.kind==='gold').length,0);
+}));
+test('bot Ori shield and shockwave use real damage and stun player, not shared champion shield',()=>withGame(true,(eng,s)=>{
+ eng.selectDevUnit('yone_bot');s.dev.panelOpen=false;s.dev.enemyAiActive=true;s.dev.godMode=false;s.time=10;
+ const p=s.player,e=s.enemies.find((e:any)=>e.bot);s.enemies=[e];e.bot.devGear.gear={arcaneOri:true};e.bot.shield=0;
+ Object.assign(p,{x:1000,y:700-p.h,hp:5000,maxHp:5000});Object.assign(e,{x:1100,y:700-e.h,hp:1000,maxHp:1000});
+ damageEnemy(s,e,100,false,false,'Test','skill','true',undefined,false,{allowRandomCrit:false});
+ assert.equal(e.hp,980);assert.equal(e.bot.shield,0);assert.equal(oriShieldCooldown(e,s.time),8);
+ s.time+=1;damageEnemy(s,e,310,false,false,'Test','skill','true',undefined,false,{allowRandomCrit:false});
+ tickArcaneItems(s,.02);assert.equal(oriRemaining(e,s.time),25);
+ const before=p.hp;p.invulnTimer=0;s.time+=.3;tickArcaneItems(s,.3);assert.ok(p.hp<before);assert.ok(s.duelStunTimer>=1);
+}));
