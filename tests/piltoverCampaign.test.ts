@@ -111,11 +111,16 @@ test('all four Piltover routes have a normal walking/jumping path',()=>withGame(
 
 test('Lõi Hextech: distinct regional drop rates, no test or foreign-region sources',()=>{
  const e={isBoss:false,isDummy:false,spawnIndex:0};
+ const seq=(...values:number[])=>()=>values.shift()!;
  for(const id of PILTOVER_REGIONS){
-  assert.equal(rollHextechCore(id,e,()=>.2499),1);assert.equal(rollHextechCore(id,e,()=>.25),0);
+  assert.equal(rollHextechCore(id,e,seq(.5999,0)),4);
+  assert.equal(rollHextechCore(id,e,seq(.5999,.5)),5);
+  assert.equal(rollHextechCore(id,e,seq(.5999,.9999)),6);
+  assert.equal(rollHextechCore(id,e,()=>.60),0);
  }
- assert.equal(rollHextechCore('piltover_council',{...e,isBoss:true},()=>.49),3);
- assert.equal(rollHextechCore('piltover_council',{...e,isBoss:true},()=>.5),0);
+ assert.equal(rollHextechCore('piltover_council',{...e,isBoss:true},seq(.7999,0)),15);
+ assert.equal(rollHextechCore('piltover_council',{...e,isBoss:true},seq(.7999,.9999)),25);
+ assert.equal(rollHextechCore('piltover_council',{...e,isBoss:true},()=>.8),0);
  assert.equal(rollHextechCore('piltover_harbor',{...e,isDummy:true},()=>0),0);
  assert.equal(rollHextechCore('piltover_harbor',{...e,spawnIndex:-1},()=>0),0);
  assert.equal(rollHextechCore('noxus_bastion',e,()=>0),0);
@@ -124,28 +129,28 @@ test('Lõi Hextech: distinct regional drop rates, no test or foreign-region sour
  assert.equal(readFileSync('public'+HEXTECH_CORE_ICON).subarray(8,12).toString(),'WEBP');
 });
 
-test('Lõi Hextech: real campaign monster drops one, physical pickup once, gold and EXP preserved; no Dev rewards',()=>withGame((eng,s)=>{
+test('Lõi Hextech: real campaign monster drops a bundle, physical pickup once, gold and EXP preserved; no Dev rewards',()=>withGame((eng,s)=>{
  const random=Math.random;
  try{
   s.save.level=95;s.save.expToNext=getExpToNext(95);eng.loadRegion('piltover_harbor');
   const e=s.enemies[0];s.player.x=16;s.player.y=16;s.drops=[];const gold=s.save.gold,exp=s.save.exp;
   Math.random=()=>0;handleEnemyDeath(s,e);
-  const orb=s.drops.find((d:any)=>d.kind==='hextechCore');assert.ok(orb);assert.equal(orb.amount,1);
+  const orb=s.drops.find((d:any)=>d.kind==='hextechCore');assert.ok(orb);assert.equal(orb.amount,4);
   assert.ok(s.drops.some((d:any)=>d.kind==='gold'));assert.ok(s.save.exp!==exp||s.save.level>95);
   handleEnemyDeath(s,e);assert.equal(s.drops.filter((d:any)=>d.kind==='hextechCore').length,1);
   s.drops=[orb];assert.equal(s.save.hextechCores,0);
   for(let i=0;i<120;i++)updateDrops(s,1/60);
   s.player.x=orb.x-s.player.w/2;s.player.y=orb.y-s.player.h;
-  updateDrops(s,1/60);assert.equal(s.save.hextechCores,1);assert.equal(s.drops.length,0);assert.equal(s.save.gold,gold);
+  updateDrops(s,1/60);assert.equal(s.save.hextechCores,4);assert.equal(s.drops.length,0);assert.equal(s.save.gold,gold);
   Math.random=()=>.999;handleEnemyDeath(s,s.enemies[1]);assert.ok(!s.drops.some((d:any)=>d.kind==='hextechCore'));
-  Math.random=()=>0;s.dev.isDevMode=true;handleEnemyDeath(s,s.enemies[2]);assert.ok(!s.drops.some((d:any)=>d.kind==='hextechCore'));assert.equal(s.save.hextechCores,1);
+  Math.random=()=>0;s.dev.isDevMode=true;handleEnemyDeath(s,s.enemies[2]);assert.ok(!s.drops.some((d:any)=>d.kind==='hextechCore'));assert.equal(s.save.hextechCores,4);
   s.dev.isDevMode=false;eng.loadRegion('piltover_council');
   const boss=s.enemies.find((e:any)=>e.kind==='boss_hextech_drake');handleEnemyDeath(s,boss);
-  const bossLoot=s.drops.filter((d:any)=>d.kind==='hextechCore');assert.equal(bossLoot.length,1);assert.equal(bossLoot[0].amount,3);
+  const bossLoot=s.drops.filter((d:any)=>d.kind==='hextechCore');assert.equal(bossLoot.length,1);assert.equal(bossLoot[0].amount,15);
   handleEnemyDeath(s,boss);assert.equal(s.drops.filter((d:any)=>d.kind==='hextechCore').length,1);
-  assert.equal(buildHudSnapshot(s).hextechCores,1);
+  assert.equal(buildHudSnapshot(s).hextechCores,4);
   s.dev.practice=true;s.drops=[{...bossLoot[0],x:s.player.x+s.player.w/2,y:s.player.y+s.player.h,vx:0,vy:0}];
-  updateDrops(s,1/60);assert.equal(s.save.hextechCores,1);
+  updateDrops(s,1/60);assert.equal(s.save.hextechCores,4);
  }finally{Math.random=random;}
 }));
 

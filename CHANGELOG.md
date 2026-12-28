@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
 
+## 28/12/2026 · v0.6.56
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🟢 **Buff** | Farm Lõi Hextech | Quái Piltover **25% × 1 → 60% × 4–6 Lõi**; Rồng Công Nghệ **50% × 3 → 80% × 15–25 Lõi**. Trung bình 0,25 → 3 lõi/quái (12 lần), khoảng 167 quái để tích đủ 500 Lõi nếu chỉ đánh quái thường và nhặt hết. Giữ giá vật phẩm, đổi Arcane Orb 500 Lõi, vàng/EXP và nội tại Bàn Tay Vàng. |
+
 ## 28/12/2026 · v0.6.55
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -57,7 +57,7 @@ test('hand magnet draws distant drops from current map and processes each once; 
  for(let i=0;i<180;i++)updateDrops(s,1/60);
  assert.equal(s.drops.length,0);assert.equal(s.save.gold,gold+12);assert.equal(s.save.hextechCores,2);
  const normal={isBoss:false,isDummy:false,spawnIndex:0,bot:undefined};
- assert.equal(rollHextechCore('piltover_harbor',normal,()=>.28),0);assert.equal(rollHextechCore('piltover_harbor',normal,()=>.28,1.25),1);
+ assert.equal(rollHextechCore('piltover_harbor',normal,()=>.70),0);assert.equal(rollHextechCore('piltover_harbor',normal,()=>.70,1.25),6);assert.equal(rollHextechCore('piltover_harbor',normal,()=>.75,1.25),0);
  assert.equal(rollTargonStardust('targon_rakkor',normal,()=>.23),0);assert.ok(rollTargonStardust('targon_rakkor',normal,()=>.23,1.25)>0);
 }));
 test('hand pulls and executes only below ten percent, one kill per cooldown',()=>withGame(false,(eng,s)=>{
