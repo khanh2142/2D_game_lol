@@ -8,6 +8,8 @@
 
 ## 28/12/2026 · v0.6.52
 
+> Bổ sung thiết kế roadmap: Rừng Linh Hồn có đường chính đi ngang để khám phá và nhánh hủm sâu mới gặp Yone; chưa thay gameplay.
+
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
 | :--- | :--- | :--- | :--- |
 | Hình ảnh & âm thanh | 🔵 **Cập nhật** | VFX trang bị phòng thủ | Tạm tắt VFX riêng của Tàn Tích Bami, Khiên Thái Dương, Áo Choàng Gai, Giáp Gai, Giáp Liệt Sĩ, Áo Choàng Diệt Vong, Lời Thề Hiệp Sĩ và Vỏ Bọc Thích Nghi trên cả player/bot. Không đổi sát thương, phạm vi, nội tại, chỉ số, icon trạng thái. Giữ asset để bật lại; Hextech và Arcane không đổi. |

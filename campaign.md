@@ -9,8 +9,8 @@
 ### Ionia — Cầu Gió, quá khứ của hai anh em và Hoa Hồng Đen
 
 1. Atakhan bị đẩy lùi ở Cầu Gió (không phải lần đối đầu cuối). Người chơi khám phá những map đầu, làm nhiệm vụ tân thủ; Kennen thay người buôn cổ vật cũ tại Làng Ionia, phụ trách giày và Đường Đua Lôi Ảnh.
-2. Gặp Yone; đối thoại về quá khứ của Yasuo và Yone, sau đó giao đấu. Mỗi lần thua Yone, hắn tăng 1% sức mạnh. Đề xuất +1% HP tối đa và sát thương mỗi lần, giới hạn +10%, lưu theo Campaign; không tăng giáp/hồi chiêu.
-3. Hạ Yone rồi đi qua một vài cánh rừng, gặp Yunara để trao đổi về Atakhan và sự bất thường tại Ionia.
+2. Rừng Linh Hồn có hai tuyến địa hình: đường chính chạy ngang trên cao vẫn nối sang phía bên kia để người chơi tự do khám phá; một nhánh đi xuống hủm sâu trong rừng dẫn tới đấu trường Yone. Đi ngang trên đường chính không gặp, không kích hoạt giao chiến với Yone; chỉ chủ động đi xuống mới gặp và đối thoại về quá khứ của Yasuo và Yone, sau đó giao đấu. Có lối leo ra khỏi hủm trở lại đường chính. Cho phép khám phá tiếp kể cả chưa gặp Yone, nhưng nhiệm vụ đối mặt Yone vẫn chưa hoàn thành; cần rà lại khóa cổng và trình tự nhiệm vụ khi triển khai để không tự ghi nhận chiến thắng. Mỗi lần thua Yone, hắn tăng 1% sức mạnh. Đề xuất +1% HP tối đa và sát thương mỗi lần, giới hạn +10%, lưu theo Campaign; không tăng giáp/hồi chiêu.
+3. Sau khi hoàn thành trận Yone, tuyến cốt truyện chính dẫn qua một vài cánh rừng, gặp Yunara để trao đổi về Atakhan và sự bất thường tại Ionia.
 4. Cuộc đối đầu cuối với Atakhan có Yasuo, Yunara và Xin Zhao. Ba người gần như không có khả năng thắng, mục tiêu kịch bản là sống sót chứ không phải farm sức mạnh để solo hạ boss.
 5. Atakhan bị trói bằng nhiều sợi xích của Hội Hoa Hồng Đen quấn quanh thân, tay và cổ; xích phát sáng xanh tím khi hắn nổi cơn thịnh nộ. Gợi bí ẩn và sự thao túng, không tiết lộ ngay kẻ đứng sau; nối manh mối sang Noxus.
 6. Xin Zhao hy sinh, hóa thành Zaahen, tạo cơ hội để người chơi và Yunara thoát; Zaahen sau đó bỏ đi, Yunara trở về Demacia. Chương Ionia tạm khép. Không thay cảnh Cầu Gió cũ cho tới khi triển khai trọn chuỗi.
