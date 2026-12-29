@@ -12,7 +12,7 @@ import {createDevBotGear} from '../src/game/systems/devBotGear';
 import {computeChampionStats} from '../src/game/systems/combat';
 import {ioniaGearBonus} from '../src/game/systems/ioniaGear';
 import type {PlayerSaveData} from '../src/game/types';
-export const CHAMPS=['yasuo','yone','karma','shen','irelia','zed'] as const;
+export const CHAMPS=['yasuo','yone','karma','shen','irelia','zed','yunara'] as const;
 export type Style={name:string;range:number;retreat:number;think:number;defend:boolean;combo:boolean};
 export const STYLES:Style[]=[
  {name:'rush',range:72,retreat:0,think:.12,defend:false,combo:false},
@@ -29,6 +29,7 @@ export function variants(champ:ChampionKind,base:Defense):Defense[]{
  if(champ==='zed')return [base,HARD_DEV_ZED_BOT_POLICY,{...HARD_DEV_ZED_BOT_POLICY,pursuitSpacing:72,thinkPeriod:.06},{...HARD_DEV_ZED_BOT_POLICY,pursuitSpacing:125,retreatBefore:.32},{...LEGACY_ZED_BOT_POLICY}].filter((p,i,a)=>a.findIndex(q=>JSON.stringify(q)===JSON.stringify(p))===i);
  if(champ==='yasuo')return [base,{...base,pursuitSpacing:60,closeGap:280,punishOpening:true,readMotion:true,thinkPeriod:.055},{...base,pursuitSpacing:90,retreatBefore:45,closeGap:210,punishOpening:true,thinkPeriod:.09}];
  if(champ==='yone')return [base,{...base,pursuitSpacing:55,reactR:true,earlyQ:true,prioritizeW:true,thinkPeriod:.055},{...base,pursuitSpacing:85,retreatBefore:44,reactR:true,lowHpRecall:.35,thinkPeriod:.09}];
+ if(champ==='yunara')return [base,{...base,approach:380,retreat:235,think:.065},{...base,approach:300,retreat:170,think:.1}];
  if(champ==='karma')return [base,{...base,approach:390,retreat:265,think:.075,smartWindows:true},{...base,approach:265,retreat:150,think:.08,pursueTether:true,preferShieldPunch:true}];
  if(champ==='shen')return [base,{...base,approach:43,think:.06,prioritizeGapClose:true,smartWindows:true,shenDomeRange:170,shenHoldR:true},{...base,approach:68,think:.095,preferShieldPunch:true,nearSkill:98,shenDomeRange:112}];
  return [base,{...base,approach:48,think:.065,prioritizeGapClose:true,ireliaCombo:true,holdWForThreat:true,predictCut:true,smartWindows:true},{...base,approach:64,think:.095,ireliaCombo:true,nearSkill:42}];
@@ -92,7 +93,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
    const t=tick*dt;elapsed=t;
    const dx=e.x+e.w/2-p.x-p.w/2,face=dx>=0?1:-1,distance=Math.abs(dx),aligned=Math.abs(p.y+p.h-e.y-e.h)<65;
    if(distance<140&&aligned)close+=dt;
-   const ranged=left==='karma',zed=left==='zed',ideal=ranged?Math.max(230,style.range):zed&&style.name==='kite'?215:Math.min(style.range,155);
+   const ranged=left==='karma'||left==='yunara',zed=left==='zed',ideal=ranged?Math.max(230,style.range):zed&&style.name==='kite'?215:Math.min(style.range,155);
    const danger=Boolean(b.action||b.ionian?.cast),opening=(e.stunTimer??0)>0||e.airborneTimer>0||b.cooldowns.q>.3&&b.cooldowns.e>.3;
    move=distance>ideal+20?face:distance<Math.min(ideal-18,style.retreat)&&(ranged||p.cdQ>.15&&danger)?-face:0;
    const width=REGIONS[c.save.currentRegion].width;if(p.x<105&&move<0||p.x>width-155&&move>0)move=face;
@@ -127,6 +128,10 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
      else if(left==='irelia'&&style.combo&&p.cdW<=0&&danger&&distance<160){engine.setTouchKey('KeyW',true);hold=t+.36;move=0;}
      else if(left==='irelia'&&style.combo&&p.cdR<=0&&distance>=45&&distance<390&&!c.windWalls.length)action('KeyR',t);
      else if(left==='irelia'&&style.combo&&p.cdE<=0&&!c.allyChampion.ireliaEPlacement&&distance<180){action('KeyE',t);lastE=t;}
+     else if(left==='yunara'&&p.cdR<=0&&distance<480&&(c.allyChampion.yunaraRRemaining??0)<=0)action('KeyR',t);
+     else if(left==='yunara'&&p.cdQ<=0&&(c.allyChampion.yunaraStacks??0)>=8)action('KeyQ',t);
+     else if(left==='yunara'&&p.cdW<=0&&distance<500)action('KeyW',t);
+     else if(left==='yunara'&&p.cdE<=0&&distance<170){action('KeyE',t);move=-face;}
      else if(left==='karma'&&p.cdR<=0&&distance<490&&(opening||danger||Math.abs(e.vx)<80))action('KeyR',t);
      else if(left==='yasuo'&&p.cdR<=0&&e.airborneTimer>0&&distance<350)action('KeyR',t);
      else if(left==='yone'&&p.cdR<=0&&distance<280&&(opening||danger))action('KeyR',t);
@@ -137,7 +142,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
      else if(left==='yone'&&p.cdE<=0&&!c.yone.spirit&&distance>70&&distance<220&&style.combo)action('KeyE',t);
      else if(left==='karma'&&p.cdE<=0&&distance<190&&(danger||p.hp<p.maxHp*.8))action('KeyE',t);
      else if(left==='karma'&&p.cdW<=0&&distance<185)action('KeyW',t);
-     else if(p.cdQ<=0&&distance<(ranged?480:p.qStacks>=2?325:left==='irelia'?260:140))action('KeyQ',t);
+     else if(left!=='yunara'&&p.cdQ<=0&&distance<(ranged?480:p.qStacks>=2?325:left==='irelia'?260:140))action('KeyQ',t);
      else if(left==='yone'&&p.cdW<=0&&distance<145)action('KeyW',t);
      else if(left==='shen'&&p.cdW<=0&&distance<100&&danger)action('KeyW',t);
      else if(p.basicAttackCooldown<=0&&distance<(ranged?400:80))action('KeyA',t);
@@ -147,7 +152,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
    engine.setTouchKey('ArrowLeft',move<0);engine.setTouchKey('ArrowRight',move>0);
    update.call(engine,dt);
    if(attempted){const accepted=(cooldowns()[attempted.slot]??0)>attempted.before+.005||special()!==attempted.special;if(record)events.push({ms:attempted.ms,side:'challenger',action:attempted.key,accepted});attempted=undefined;}
-   const botAction=b.action?.move||b.ionian?.cast?.move||b.zed?.animation?.move||'';
+   const botAction=b.action?.move||b.ionian?.cast?.move||b.zed?.animation?.move||(right==='yunara'&&b.ionian?.visual.actionTimer?b.ionian.visual.actionKind:'');
    if(record&&botAction!==lastBot&&botAction)events.push({ms:Math.round(t*1000),side:'defender',action:botAction.toUpperCase()});
    lastBot=botAction;
    if((tick+1)%12===0)snap((tick+1)*dt);

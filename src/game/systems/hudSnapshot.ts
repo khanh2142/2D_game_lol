@@ -296,6 +296,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     allyChampion: {
       karmaMantra: ctx.allyChampion.karmaMantra,
       karmaMantraStacks: ctx.allyChampion.karmaMantraStacks,
+      yunaraStacks:ctx.allyChampion.yunaraStacks,yunaraQRemaining:ctx.allyChampion.yunaraQRemaining,yunaraRRemaining:ctx.allyChampion.yunaraRRemaining,
       ireliaERecastRemaining: champion === 'irelia' ? ctx.allyChampion.ireliaEPlacement?.remaining : undefined,
       ireliaPassiveStacks: ireliaStacks,
       ireliaPassiveRemaining: ireliaStacks > 0 ? ctx.allyChampion.ireliaPassiveRemaining : undefined,

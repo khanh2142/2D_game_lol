@@ -4,7 +4,16 @@
 
 **Ký hiệu:** 🟢 **Buff** = mạnh hơn · 🔴 **Nerf** = yếu hơn · 🔵 **Cập nhật** = tính năng/thay đổi · 🟠 **Sửa lỗi** · 🟣 **Thử nghiệm** (chưa phải kết quả chính thức). Con số **cũ → mới** được in đậm.
 
-**Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md).
+**Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md).
+
+## 29/12/2026 · v0.6.57
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Yunara | Thêm xạ thủ Yunara chơi được trong Campaign qua Thẻ Biến Đổi Champion, Dev và Luyện Tập. P chí mạng cộng sát thương phép, Q tích 8 Niệm Châu để tăng tốc đánh/lan, W bắn châu làm chậm, E tăng tốc, R Siêu Phàm 15s cường hóa Q/W/E; thông số cân bằng riêng cho 2D. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Yunara | Dùng sprite 4 frame do người chơi gửi, tách nền/giảm dung lượng; icon P/Q/W/E/R và avatar gốc Riot Data Dragon 16.24.1. Tạm dùng cùng sprite cho tư thế chiến đấu, chưa có atlas động tác riêng. |
+| AI & bot | 🔵 **Cập nhật** | Bot Yunara | Bot đánh xa, tích Q, kích hoạt R, W và E giữ khoảng cách. Build Cao thiên tốc đánh/chí mạng; đưa Yunara vào roster tự đấu offline, không thu dữ liệu người chơi. |
+| Giao diện | 🔵 **Cập nhật** | Yunara HUD | Hiện tích Q, thời gian Q/R, biểu tượng, mô tả kỹ năng, log giao tranh và mana riêng. |
 
 ## 28/12/2026 · v0.6.56
 

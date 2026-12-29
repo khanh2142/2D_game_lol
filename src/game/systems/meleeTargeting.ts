@@ -23,8 +23,8 @@ export function isMeleeBasicInRange(champion: ChampionKind, p: Body, e: Body): b
 }
 
 export function isApproachAttackInRange(champion: ChampionKind, p: Body, e: Body): boolean {
-  if (champion !== 'karma') return isMeleeBasicInRange(champion, p, e);
-  return Math.hypot(centerX(e) - centerX(p), e.y + e.h / 2 - (p.y + p.h / 2)) <= KARMA_TARGET_RANGE.basic;
+  if (champion !== 'karma' && champion !== 'yunara') return isMeleeBasicInRange(champion, p, e);
+  return Math.hypot(centerX(e) - centerX(p), e.y + e.h / 2 - (p.y + p.h / 2)) <= (champion==='yunara'?420:KARMA_TARGET_RANGE.basic);
 }
 
 /** A locked melee approach aims for the target's footing, not a hit from
@@ -33,7 +33,7 @@ export function isApproachAttackInRange(champion: ChampionKind, p: Body, e: Body
 export function canAttackFromApproach(ctx: GameEngineContext, p: Body, target: EnemyEntity): boolean {
   const champion = ctx.getChampion();
   if (!isApproachAttackInRange(champion, p, target)) return false;
-  if (champion === 'karma') return true;
+  if (champion === 'karma' || champion === 'yunara') return true;
   const region = REGIONS[ctx.save.currentRegion];
   const targetSpan = getWalkableSpanAt(region, centerX(target), target.y + target.h, target.w);
   if (!targetSpan) return true;

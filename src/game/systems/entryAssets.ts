@@ -29,6 +29,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     ZED_ICONS.passive,
     ZED_SPRITE_SHEET_PACKED,
   ]);
+  if(dev){images.add(CHAMPION_PORTRAITS.yunara);images.add('/assets/yunara/idle.webp');}
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);

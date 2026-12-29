@@ -69,7 +69,7 @@ test('practice title exposes player-facing menu and only discreet icon for Dev; 
  const title=renderToStaticMarkup(createElement(TitleScreen,{existingSave:null,muted:true} as ComponentProps<typeof TitleScreen>));
  assert.match(title,/>Luyện Tập<\/button>/);assert.doesNotMatch(title,/>Chế Độ Dev<\/button>/);assert.match(title,/data-title-dev-icon=""[^>]*aria-label="Dev"/);
  const html=renderToStaticMarkup(createElement(PracticeSetup,{onStart:()=>{},onClose:()=>{}}));
- assert.equal((html.match(/data-practice-champion=/g)||[]).length,12);
+ assert.equal((html.match(/data-practice-champion=/g)||[]).length,14);
  assert.equal((html.match(/data-practice-preset=/g)||[]).length,6);
  assert.match(html,/aria-label="Cấp độ chung"[^>]*value="30"/);
 });

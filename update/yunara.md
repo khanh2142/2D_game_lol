@@ -1,0 +1,12 @@
+# Yunara · Bất Phá Tín Niệm
+
+Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueoflegends.com/en-us/champions/yunara/). Avatar và 5 icon cơ bản: Riot Data Dragon 16.24.1. Sprite 4 frame do người chơi cung cấp; chưa có sprite di chuyển, đánh hoặc biến hình độc lập. Các con số sau là cân bằng thử nghiệm trong game 2D, không sao chép thông số LMHT PC.
+
+| Ngày | Trạng thái | Loại | Mục | Thay đổi |
+| :--- | :--- | :--- | :--- | :--- |
+| 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | Đánh thường / P Thệ Ước Khởi Nguyên | Tầm 420px, 100% AD vật lý; cộng 8 + 8% AP phép mỗi đòn và thêm 22% AD phép nếu chí mạng. Một đòn kích hoạt on-hit một lần; trúng mới tích 1 Niệm Châu, tối đa 8 khi chưa cường hóa. |
+| 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | Q Kết Linh Thành Châu | Đủ 8 điểm, tiêu 30 MP, cường hóa 4s: +45% tốc đánh, thêm 18 + 12% AP phép/đòn; lan 38% AD vật lý lên mục tiêu trong 85px quanh địch trúng. Q R không stack thêm. |
+| 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | W Niệm Châu Phán Quyết / Hồ Quang Hủy Diệt | 50 MP, hồi 8s, tầm 510px; 35 + 55% AD + 35% AP phép, chậm 35% trong 1,5s. Siêu Phàm: miễn MP, tia xuyên tầm 570px, 65 + 85% AD + 35% AP, chậm 50%. |
+| 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | E Tịnh Hồn Vũ Ảnh / Cực Tốc Di Hình | 40 MP, hồi 7s; +28% tốc chạy 2s. Siêu Phàm miễn MP, lướt 150px trong 0,18s, không vượt tường/cổng. |
+| 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | R Phá Ngã Đăng Thần | 100 MP, hồi 35s. Siêu Phàm 15s, Q tự cường hóa liên tục, W/E đổi dạng; giảm 80% CD W/E còn lại khi vào/ra. |
+| 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | Build Cao | Móc Diệt Thủy Quái, Cuồng Đao Guinsoo, Cung Chạng Vạng, Song Kiếm, Đao Tím, Giày Bất Tử; mana gốc 360 + 35/cấp, giáp/kháng phép 16 + 0,75/cấp. |

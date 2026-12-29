@@ -538,7 +538,7 @@ function drawShenQBlades(
 
 export function drawPlayableIonianChampion(
   ctx: CanvasRenderingContext2D,
-  ally: IonianAlly,
+  ally: IonianAlly|'yunara',
   player: {
     x: number;
     y: number;
@@ -552,6 +552,7 @@ export function drawPlayableIonianChampion(
     defeatTimer: number;
   },
   allyState: {
+    yunaraQRemaining?:number;yunaraRRemaining?:number;
     actionTimer: number;
     actionDuration: number;
     actionKind: 'none' | 'basic' | 'q' | 'w' | 'e' | 'r';
@@ -594,6 +595,15 @@ export function drawPlayableIonianChampion(
   const floor = player.y + player.h;
   const running = player.onGround && Math.abs(player.vx) > 22;
   const active = allyState.actionTimer > 0;
+  if(ally==='yunara'){
+    const sprite=getCachedImage('/assets/yunara/idle.webp'), empowered=(allyState.yunaraRRemaining??0)>0||(allyState.yunaraQRemaining??0)>0;
+    const f=player.defeatTimer>0?2:Math.floor(time*(running?10:5))%4;
+    ctx.save();ctx.translate(cx,floor);ctx.scale(player.facing,1);
+    if(player.defeatTimer>0){ctx.rotate(-Math.min(1,player.defeatTimer/.6)*Math.PI/2);ctx.globalAlpha=Math.max(.2,1-player.defeatTimer*.4);}
+    if(empowered){ctx.strokeStyle='#d8b4fe';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-42,35,42,0,0,Math.PI*2);ctx.stroke();}
+    if(sprite?.complete&&sprite.naturalWidth){const h=94,w=h*192/232;ctx.drawImage(sprite,f*192,0,192,232,-w/2,-h,w,h);}
+    ctx.restore();return;
+  }
   const size = ally === 'karma' ? 91 : ally === 'shen' ? 90 : IRELIA_BODY_SIZE;
   if (ally === 'karma') prewarmKarmaEShield();
   const logicalWFinish = ally === 'irelia' && player.defeatTimer <= 0 ? allyState.ireliaWFinish : undefined;

@@ -30,6 +30,7 @@ import { CRITICAL_DAMAGE_MULTIPLIER, damageDevBotPlayer, pushDevLog, spawnBurst,
 import { getWalkableSpanAt, canStepInDirection } from '../systems/terrainAwareness';
 import { getEnemyOffense } from '../systems/encounterBalance';
 import { RANGED_BASIC_TURN_RATE,KARMA_BOT_BASIC_BOLT_SPEED,KARMA_BOT_BASIC_BOLT_LIFETIME } from '../systems/rangedBasicTarget';
+import {updateYunaraBot} from './yunaraCombat';
 import { createInitialAllyChampionState, getAllyChampionCooldowns, type AllyChampionState, type PlayableIonianAlly } from './ioniaAlliesCombat';
 import { KARMA_BLAST_POWER,KARMA_R_TARGET_RANGE,queueKarmaR } from './karmaMantraBlast';
 import { makeKarmaEShieldVisual, healFromKarmaE, KARMA_E, KARMA_MANTRA_E_RADIUS, KARMA_MANTRA_E } from './karmaShield';
@@ -52,18 +53,21 @@ export interface IonianBotPolicy {
   shenHoldR?: boolean;
 }
 export const BASE_IONIAN_BOT_POLICIES: Record<PlayableIonianAlly, Readonly<IonianBotPolicy>> = {
+  yunara:{approach:350,retreat:210,think:.09,prioritizeGapClose:false},
   karma: { approach: 345, retreat: 235, think: .10, prioritizeGapClose: false },
   shen: { approach: 76, retreat: 0, think: .10, prioritizeGapClose: false },
   irelia: { approach: Math.min(76, IRELIA_BOT_BASIC_CAST_REACH - 6), retreat: 0, think: .10, prioritizeGapClose: false },
 };
 // Selected on Dev sparring seeds and checked against a separate holdout set.
 export const DEV_IONIAN_BOT_POLICIES: Readonly<typeof BASE_IONIAN_BOT_POLICIES> = {
+  yunara:BASE_IONIAN_BOT_POLICIES.yunara,
   karma: { ...BASE_IONIAN_BOT_POLICIES.karma, retreat: 160, think: .065 },
   shen: { ...BASE_IONIAN_BOT_POLICIES.shen, approach: 48, think: .065, prioritizeGapClose: true },
   irelia: BASE_IONIAN_BOT_POLICIES.irelia,
 };
 // Held-out Dev-only policies. Shen uses the normal policy until a candidate beats it.
 export const CHALLENGE_IONIAN_BOT_POLICIES: Readonly<typeof BASE_IONIAN_BOT_POLICIES> = {
+  yunara:DEV_IONIAN_BOT_POLICIES.yunara,
   karma: { ...DEV_IONIAN_BOT_POLICIES.karma, nearSkill: 140 },
   shen: DEV_IONIAN_BOT_POLICIES.shen,
   irelia: { ...DEV_IONIAN_BOT_POLICIES.irelia, approach:64, think: .095, nearSkill: 42, smartWindows: true, holdWForThreat: true, ireliaCombo:true },
@@ -91,6 +95,7 @@ export const IONIAN_BOT_WINDUP: Record<Move, number> = { basic: 0.19, q: 0.25, w
 const windup=IONIAN_BOT_WINDUP;
 
 export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotState, champ: PlayableIonianAlly, dt: number): boolean {
+  if(champ==='yunara')return updateYunaraBot(ctx,e,bot,dt);
   const brain = bot.ionian ??= { visual: createInitialAllyChampionState(), marked: 0, tether: 0 };
   const policy = brain.policy ?? getIonianBotPolicy(champ,ctx.getChampion(),ctx.dev.isDevMode);
   const v = brain.visual, p = ctx.player;
@@ -390,7 +395,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       const critical=move==='basic'&&extraCrit>0&&Math.random()<extraCrit;
       const dealt = y <= height && x <= range && (omnidirectional || dx * dir >= -p.w / 2)
         ? damageDevBotPlayer(ctx,e, (magic ? ap : attack) * power * (critical?CRITICAL_DAMAGE_MULTIPLIER:1), move === 'basic' ? 'basic' : 'skill', e.name + ' · ' + move.toUpperCase(), 'normal', magic ? 'magic' : critical?'crit':'physical', critical, false,
-          { champion: champ, impact: move === 'basic'
+          { champion: champ as Exclude<PlayableIonianAlly,'yunara'>, impact: move === 'basic'
             ? (champ === 'shen' && v.shenEmpowerStacks > 0 ? 'empoweredBasicHit' : 'basicHit')
             : ionianImpactCue(move.toUpperCase(), false) as IonianImpactCue },false,undefined,thornStrike) : null;
       if (dealt !== null && dealt > 0 && castToken) recordIreliaPassiveHit(v,move === 'basic' ? 'basic' : castToken,true);
@@ -414,7 +419,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       ? move === 'r' || move === 'e' || (move === 'w' && d <= 360) || move === 'q' || (move === 'basic' && d <= 480)
       : champ !== 'irelia' || move !== 'q' || qCanDash;
     if(champ==='karma'&&resolves&&(move==='q'||move==='w'||move==='e')) {advanceKarmaMantra(v);ctx.hudVitalDirty=true;}
-    if (resolves && !(champ === 'irelia' && move === 'e')) soundFX.playIonianCue(champ, champ === 'shen' && move === 'basic' && v.shenEmpowerStacks > 0 ? 'empoweredBasic' : champ === 'karma' && mantra && move === 'q' ? 'mantraQ'
+    if (resolves && !(champ === 'irelia' && move === 'e')) soundFX.playIonianCue(champ as Exclude<PlayableIonianAlly,'yunara'>, champ === 'shen' && move === 'basic' && v.shenEmpowerStacks > 0 ? 'empoweredBasic' : champ === 'karma' && mantra && move === 'q' ? 'mantraQ'
       : champ === 'karma' && mantra && move === 'e' ? 'mantraE' : move, undefined, 'bot');
     if (champ === 'karma') {
       if (move === 'e') {

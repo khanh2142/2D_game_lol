@@ -1,0 +1,64 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {YasuoGameEngine} from '../src/game/engine';
+import {soundFX} from '../src/game/audio';
+import {fireYunaraBasic,castYunaraSkill,tickYunara,updateYunaraBot} from '../src/game/champions/yunaraCombat';
+import {updateProjectiles} from '../src/game/systems/projectiles';
+import {spawnEnemyFromTemplate} from '../src/game/systems/enemies';
+import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
+import {GameHud} from '../src/components/GameHud';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {createElement} from 'react';
+import {getChampionCritChance} from '../src/game/systems/combat';
+import {CHAMPION_NAMES,YUNARA_ICONS,CHAMPION_PORTRAITS} from '../src/game/worldData';
+import {readFileSync} from 'node:fs';
+const noop=()=>{};
+function game(fn:(e:any,s:any)=>void){
+ const old={window:globalThis.window,Image:globalThis.Image};const muted=soundFX.isMuted();
+ Object.assign(globalThis,{window:{innerWidth:1333,innerHeight:869,matchMedia:()=>({matches:false}),addEventListener:noop,removeEventListener:noop},Image:class{}});soundFX.setMuted(true);
+ const e:any=new YasuoGameEngine({clientWidth:1333,clientHeight:869,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+ try{e.startDevMode();e.selectDevUnit('yunara');e.selectDevUnit('yasuo_bot');e.setDevConfig({noCooldown:false,godMode:false,enemyAiActive:false});const s=e.state;s.dev.panelOpen=false;s.player.invulnTimer=0;s.enemies=s.enemies.filter((x:any)=>x.bot);s.save.ioniaGear={};s.recalcPlayerStats(true);fn(e,s);}finally{e.destroy();soundFX.setMuted(muted);Object.assign(globalThis,old);}
+}
+function place(p:any,x:number){Object.assign(p,{x,y:700-p.h,vx:0,vy:0,onGround:true,facing:1})}
+function land(s:any){for(let i=0;i<65&&s.projectiles.length;i++)updateProjectiles(s,1/60)}
+test('Yunara uses real ranged basic, obtains stacks on impact, Q gated then splashes one time',()=>game((eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,900);place(e,1100);e.hp=e.maxHp=100000;s.rangedBasicTargetUid=e.uid;
+ castYunaraSkill(s,'Q');assert.equal(s.allyChampion.yunaraQRemaining??0,0);
+ for(let i=0;i<8;i++){p.basicAttackCooldown=0;fireYunaraBasic(s);assert.equal(s.projectiles.length,1);land(s);}
+ assert.equal(s.allyChampion.yunaraStacks,8);
+ castYunaraSkill(s,'Q');assert.equal(s.allyChampion.yunaraQRemaining,4);assert.equal(s.allyChampion.yunaraStacks,0);
+ spawnEnemyFromTemplate(s,-1,'wasteland_stalker',1120,700,0,2000);const other=s.enemies.at(-1);other.hp=other.maxHp=100000;place(other,1120);
+ const old=other.hp;p.basicAttackCooldown=0;fireYunaraBasic(s);land(s);assert.ok(other.hp<old);
+ assert.equal(s.allyChampion.yunaraStacks,0);tickYunara(s,4);assert.equal(s.allyChampion.yunaraQRemaining,0);
+}));
+test('Yunara W slow and R transforms W/E and reduces existing cooldowns',()=>game((eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,900);place(e,1100);e.hp=e.maxHp=100000;s.rangedBasicTargetUid=e.uid;
+ castYunaraSkill(s,'W');assert.equal(s.projectiles[0].yunaraSlow,.35);land(s);assert.equal(e.hextechSlow.strength,.35);
+ castYunaraSkill(s,'E');assert.equal(s.allyChampion.moveBoostTimer,2);
+ castYunaraSkill(s,'R');assert.equal(s.allyChampion.yunaraRRemaining,15);assert.equal(p.cdW,1.6);assert.ok(Math.abs(p.cdE-1.4)<1e-6);
+ p.cdW=0;castYunaraSkill(s,'W');assert.equal(s.projectiles[0].piercing,true);assert.equal(s.projectiles[0].yunaraSlow,.5);
+ p.cdE=0;castYunaraSkill(s,'E');assert.equal(p.dashingTimer,.18);assert.ok(Math.abs(p.dashVx*.18)<=150);
+ p.cdW=5;tickYunara(s,15);assert.equal(s.allyChampion.yunaraRRemaining,0);assert.equal(p.cdW,1);
+}));
+test('Yunara bot spawns, real abilities fire, High loadout mana and official icons are available',()=>game((eng,s)=>{
+ eng.selectDevUnit('yunara_bot');const bot=s.enemies.find((e:any)=>e.bot);const b=bot.bot;p(s.player,900);p(bot,1100);
+ function p(b:any,x:number){place(b,x)}
+ s.dev.panelOpen=false;s.dev.enemyAiActive=true;assert.equal(b.champion,'yunara');assert.equal(bot.resource.kind,'mana');
+ b.thinkDelay=0;updateYunaraBot(s,bot,b,1/60);assert.equal(b.ionian.visual.yunaraRRemaining,15);
+ b.thinkDelay=0;b.cooldowns.w=0;updateYunaraBot(s,bot,b,1/60);assert.equal(s.projectiles.at(-1).yunaraSlow,.5);
+ assert.equal(CHAMPION_NAMES.yunara,'Yunara');for(const src of [...Object.values(YUNARA_ICONS),CHAMPION_PORTRAITS.yunara])assert.equal(readFileSync('public'+src).subarray(1,4).toString(),'PNG');
+ const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));assert.ok(html.includes(YUNARA_ICONS.q));
+}));
+
+test('Yunara crit bonus is one physical plus magic strike; Wind Wall blocks and cannot grant stacks',()=>game((eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,900);place(e,1100);e.hp=e.maxHp=100000;s.rangedBasicTargetUid=e.uid;
+ const rand=Math.random;try{Math.random=()=>0;fireYunaraBasic(s);const proj=s.projectiles[0];assert.equal(proj.yunaraBasic.critical,true);assert.ok(proj.yunaraBasic.magic>proj.damage*.2);
+ s.windWalls.push({x:1000,y:550,w:30,h:160,facing:-1,life:5,maxLife:5,owner:e});land(s);assert.equal(s.allyChampion.yunaraStacks??0,0);
+ s.windWalls=[];p.basicAttackCooldown=0;fireYunaraBasic(s);land(s);assert.equal(s.allyChampion.yunaraStacks,1);
+ }finally{Math.random=rand;}
+}));
+test('empowered Yunara E cannot cross temple uphill wall using real physics',()=>game((eng,s)=>{
+ eng.loadRegion('ionia_wind_temple');s.enemies=[];s.dev.panelOpen=false;
+ const p=s.player;place(p,650);castYunaraSkill(s,'R');castYunaraSkill(s,'E');for(let i=0;i<20;i++)eng.update(1/60);
+ assert.ok(p.x+p.w<=715+.01);assert.equal(p.y+p.h,700);
+}));

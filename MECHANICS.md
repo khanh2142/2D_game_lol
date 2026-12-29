@@ -1,8 +1,10 @@
 # MECHANICS – Cơ chế chung của Runeterra
 
-> Bản v0.4.3 · 25/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
+> Bản v0.6.57 · 29/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
 
 VFX riêng của Tàn Tích Bami, Khiên Thái Dương, Áo Choàng Gai, Giáp Gai, Giáp Liệt Sĩ, Áo Choàng Diệt Vong, Lời Thề Hiệp Sĩ và Vỏ Bọc Thích Nghi tạm tắt từ v0.6.52 trên cả người chơi và bot; toàn bộ nội tại, sát thương, chỉ số, phạm vi và icon trạng thái hoạt động bình thường. VFX Hextech/Arcane giữ nguyên.
+
+Thẻ Biến Đổi Champion, Dev và Luyện Tập hỗ trợ 7 tướng. Xạ thủ dùng ngắm mục tiêu tầm xa; sát thương hỗn hợp trên một đòn chỉ kích hoạt hiệu ứng đòn đánh một lần. Chi tiết Yunara: [update/yunara.md](update/yunara.md).
 
 ## 1. Chỉ số cơ bản và tăng trưởng
 

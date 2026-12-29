@@ -502,7 +502,7 @@ export class YasuoGameEngine {
     const s = this.state;
     const touch=e.pointerType==='touch'||e.pointerType==='pen';
     if (e.button !== 0 || !e.isPrimary || this.inputPaused || s.gameState !== 'PLAYING' ||
-        (!touch && (!s.meleeTargetingEnabled || s.getChampion() === 'karma')) || (s.dev.isDevMode && s.dev.panelOpen) ||
+        (!touch && (!s.meleeTargetingEnabled || (s.getChampion() === 'karma'||s.getChampion()==='yunara'))) || (s.dev.isDevMode && s.dev.panelOpen) ||
         bridgeCinematicLocked(s.bridgeAssist)) return;
     const rect = this.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -916,7 +916,7 @@ export class YasuoGameEngine {
 
   public setMeleeTargetingEnabled(enabled: boolean): void {
     this.state.meleeTargetingEnabled = enabled;
-    if (!enabled && this.state.getChampion() !== 'karma') {
+    if (!enabled && (this.state.getChampion() !== 'karma'&&this.state.getChampion()!=='yunara')) {
       this.cancelMeleeOrder();
       this.state.rangedBasicTargetUid = undefined;
     }
@@ -1186,7 +1186,7 @@ export class YasuoGameEngine {
       if (cue === 'move') soundFX.playYasuoVoice(cue);
     }
     const movementChampion = this.state.getChampion();
-    if (isPlayableIonianAlly(movementChampion)) {
+    if (isPlayableIonianAlly(movementChampion) && movementChampion !== 'yunara') {
       if (movementChampion !== this.ionianMoveChampion) this.ionianMoveAudio = createIonianMoveAudio();
       this.ionianMoveChampion = movementChampion;
       if (advanceIonianMoveAudio(this.ionianMoveAudio, dt,
@@ -1533,9 +1533,9 @@ export class YasuoGameEngine {
     if (skillPressed) { this.cancelMeleeOrder(); return; }
     if (manualMove) this.meleeAttackOrder = undefined;
     const target = getLockedBasicTarget(s);
-    const directional = directionalMove && champ !== 'karma';
+    const directional = directionalMove && champ !== 'karma' && champ !== 'yunara';
     if (target && pressed && !directional) this.faceBasicTarget(target);
-    if ((champ !== 'karma' || s.autoAttackOnFocus) && target && pressed && !manualMove && this.meleeAttackOrder?.uid !== target.uid) {
+    if (((champ !== 'karma' && champ !== 'yunara') || s.autoAttackOnFocus) && target && pressed && !manualMove && this.meleeAttackOrder?.uid !== target.uid) {
       this.meleeAttackOrder = { uid: target.uid, repeat:s.autoAttackOnFocus };
     }
 
@@ -1591,7 +1591,7 @@ export class YasuoGameEngine {
       return;
     }
 
-    if ((held || pressed) && (directional || champ === 'karma' || !target || isMeleeBasicInRange(champ, p, target))) {
+    if ((held || pressed) && (directional || (champ === 'karma' || champ === 'yunara') || !target || isMeleeBasicInRange(champ, p, target))) {
       this.fireBasicAttack(directional);
     }
   }

@@ -1,3 +1,4 @@
+import {yunaraBasicResolved} from '../champions/yunaraCombat';
 import {isIoniaGearEquipped} from './ioniaGear';
 import {tickHextechVolleys} from './hextechActive';
 import {applyHextechSlow} from './hextechItemRules';
@@ -254,11 +255,16 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
           const rBladeHits = rVolley ? ctx.projectiles.filter(candidate => candidate.ireliaRVolleyVisual === rVolley &&
             candidate.life > 0 && candidate.y + candidate.radius >= e.y && candidate.y - candidate.radius <= e.y + e.h).length : 1;
           const rocketFactor=proj.hextechRocketHits?.has(e.uid)?.1:1;proj.hextechRocketHits?.add(e.uid);
-          damageEnemy(
-            ctx, e, proj.damage * rocketFactor * Math.max(1,rBladeHits), false, Boolean(proj.isSkill),
+          const yunara=proj.yunaraBasic;let yunaraLanded=false;
+          const dealt=damageEnemy(
+            ctx, e, proj.damage * rocketFactor * Math.max(1,rBladeHits), yunara?.critical??false, Boolean(proj.isSkill),
             proj.sourceName || 'Kỹ năng', proj.isSkill ? 'skill' : 'basic', kind,
-            (deadEnemy) => handleEnemyDeath(ctx, deadEnemy), false, {ireliaPassive:proj.ireliaPassiveCast,itemActive:proj.hextechFrost||!!proj.hextechRocketHits,allowRandomCrit:!proj.hextechFrost&&!proj.hextechRocketHits,applyArmorPenBonus:!proj.hextechFrost&&!proj.hextechRocketHits}
+            (deadEnemy) => handleEnemyDeath(ctx, deadEnemy), false, {ireliaPassive:proj.ireliaPassiveCast,itemActive:proj.hextechFrost||!!proj.hextechRocketHits,mixedBasicMagic:yunara?{damage:yunara.magic,onResolved:()=>{yunaraLanded=true;yunaraBasicResolved(ctx.allyChampion);ctx.hudVitalDirty=true;}}:undefined,allowRandomCrit:!yunara&&!proj.hextechFrost&&!proj.hextechRocketHits&&!proj.yunaraSlow,applyArmorPenBonus:!proj.hextechFrost&&!proj.hextechRocketHits}
           );
+          if(yunaraLanded&&yunara?.empowered)for(const other of ctx.enemies.slice()){
+            if(other!==e&&!other.dead&&Math.hypot(other.x+other.w/2-e.x-e.w/2,other.y+other.h/2-e.y-e.h/2)<85)damageEnemy(ctx,other,proj.damage*.38,false,false,'Q Kết Linh Thành Châu (lan)','skill','physical',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,itemActive:true});
+          }
+          if(proj.yunaraSlow&&dealt>0&&!e.dead)applyHextechSlow(e,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(e.bot?.devGear?.gear),false);
           if(proj.hextechFrost&&!e.dead)applyHextechSlow(e,ctx.time,.65,2*crowdControlScale(e.bot?.devGear?.gear),true);
           if (ctx.getChampion() === 'zed' && proj.sourceName === 'Zed') {
             (e.zedHitSources ??= new Set<string>()).add('Zed');
@@ -290,11 +296,12 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         // is accepted, the remaining shadows may land as part of that same strike.
         const zedSameStrike=ownerChampion==='zed'&&Boolean(proj.isSkill&&proj.hitIds?.has(-1));
         const extraCrit=ownerChampion==='karma'&&!proj.isSkill?getEquippedCritChanceBonus(proj.owner?.bot?.devGear?.gear):0;
-        const critical=extraCrit>0&&Math.random()<extraCrit;
+        const critical=proj.yunaraBasic?.critical??(extraCrit>0&&Math.random()<extraCrit);
         if(proj.hextechFrost&&proj.hitIds?.has(-1)){removeProjectile(proj);continue;}
         const rocketRepeat=!!proj.hextechRocketHits?.has(-1);
         const hit = damagePlayer(ctx, proj.damage * (rocketRepeat?.1:1) * (critical?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&kind==='physical'?'crit':kind,
-          critical||undefined, zedSameStrike||rocketRepeat, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner,undefined,false,false,undefined,proj.hextechFrost||!!proj.hextechRocketHits);
+          critical||undefined, zedSameStrike||rocketRepeat, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner,proj.yunaraBasic?{damage:proj.yunaraBasic.magic,onResolved:()=>{if(proj.owner?.bot?.ionian)yunaraBasicResolved(proj.owner.bot.ionian.visual);}}:undefined,false,false,undefined,proj.hextechFrost||!!proj.hextechRocketHits);
+        if(proj.yunaraSlow&&hit!==null)applyHextechSlow(p,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(ctx.save.ioniaGear),false);
         if(proj.hextechRocketHits&&hit!==null)proj.hextechRocketHits.add(-1);
         if(proj.hextechFrost&&hit!==null){proj.hitIds?.add(-1);applyHextechSlow(p,ctx.time,.65,2*crowdControlScale(ctx.save.ioniaGear),true);}
         if(hit!==null&&ownerChampion==='zed'&&proj.isSkill)proj.hitIds?.add(-1);

@@ -5,8 +5,8 @@ import { bridgeCleared } from './bridgeWave';
 export const TRIAL_ITEM_ICON = '/assets/items/champion-trial.png';
 export const TRIAL_COST = 0;
 export const TRIAL_CAPACITY = 1;
-// The permanent card can switch freely among all six playable champions.
-export const TRIAL_CHAMPIONS = ['yasuo', 'karma', 'shen', 'irelia', 'yone', 'zed'] as const;
+// The permanent card can switch freely among all playable champions.
+export const TRIAL_CHAMPIONS = ['yasuo', 'karma', 'shen', 'irelia', 'yone', 'zed', 'yunara'] as const;
 export type TrialChampion = typeof TRIAL_CHAMPIONS[number];
 
 export function isTrialChampion(value: unknown): value is TrialChampion {

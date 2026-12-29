@@ -90,7 +90,7 @@ export function computePlayerDefense(level: number, kind: DamageKind = 'physical
   const safeLevel = Math.max(1, level);
   // Karma is the current ranged mage on the playable roster. Her range
   // trades off against both base resistance and resistance growth.
-  if (champion === 'karma') return Math.round(16 + (safeLevel - 1) * 0.75);
+  if (champion === 'karma' || champion === 'yunara') return Math.round(16 + (safeLevel - 1) * 0.75);
   const magic = kind === 'magic';
   const base = magic ? CHAMPION_BASE_STATS.magicResist : CHAMPION_BASE_STATS.armor;
   const perLevel = magic ? CHAMPION_BASE_STATS.magicResistPerLevel : CHAMPION_BASE_STATS.armorPerLevel;

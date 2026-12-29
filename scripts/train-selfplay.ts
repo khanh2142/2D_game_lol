@@ -19,7 +19,7 @@ mkdirSync(replayDir,{recursive:true});
 const statePath=join(root,'population.json');
 type State={schema:1;revision:string;generation:number;styles:Record<ChampionKind,Style>;defense:Record<ChampionKind,Defense>;history:{generation:number;baseline:number;candidate:number;accepted:number}[]};
 const state:State=existsSync(statePath)?JSON.parse(readFileSync(statePath,'utf8')):{schema:1,revision:key,generation:0,
- styles:Object.fromEntries(CHAMPS.map(c=>[c,STYLES[c==='karma'?2:c==='zed'?3:0]])) as State['styles'],
+ styles:Object.fromEntries(CHAMPS.map(c=>[c,STYLES[(c==='karma'||c==='yunara')?2:c==='zed'?3:0]])) as State['styles'],
  defense:Object.fromEntries(CHAMPS.map(c=>[c,baseline(c)])) as State['defense'],history:[]};
 if(state.schema!==1||state.revision!==key)throw Error('Incompatible saved state');
 const mean=(values:number[])=>values.reduce((s,v)=>s+v,0)/Math.max(1,values.length);

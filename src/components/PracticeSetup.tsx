@@ -9,7 +9,7 @@ import {ItemTooltip,getItemRecipe,itemPriceLabel} from './ItemTooltip';
 import {itemBorderClass} from '../game/systems/bagItems';
 import { PRACTICE_DEFAULT_CONFIG,PRACTICE_MAX_LEVEL,changePracticeGear,practiceLevel,resolvePracticeConfig,selectPracticePreset,type PracticeConfig,type PracticeSide,type PracticePreset } from '../game/systems/practiceMode';
 
-const champions:ChampionKind[]=['yasuo','yone','karma','shen','irelia','zed'];
+const champions:ChampionKind[]=['yasuo','yone','karma','shen','irelia','zed','yunara'];
 const presets:{id:PracticePreset;label:string}[]=[{id:'none',label:'Không đồ'},{id:'high',label:'Đồ cao'},{id:'custom',label:'Tự chọn'}];
 export function GearPicker({side,level,onChange}:{side:PracticeSide;level:number;onChange:(side:PracticeSide)=>void}){
  const [groupMode,setGroupMode]=useState<PracticeGearGroupMode>('type');

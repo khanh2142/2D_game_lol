@@ -339,6 +339,10 @@ export function drawProjectile(ctx: CanvasRenderingContext2D, proj: Projectile, 
   ctx.arc(0, 0, proj.radius * 2.2, 0, Math.PI * 2);
   ctx.fill();
 
+  if(proj.yunaraSlow&&proj.piercing){
+    ctx.rotate(Math.atan2(proj.vy,proj.vx));ctx.strokeStyle='#c084fc';ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-55,0);ctx.lineTo(15,0);ctx.stroke();ctx.strokeStyle='#fff0ff';ctx.lineWidth=4;ctx.stroke();ctx.restore();return;
+  }
+  if(proj.yunaraSlow){ctx.rotate(time*12);ctx.strokeStyle='#c084fc';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,21,10,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#f1d1ff';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.restore();return;}
   if(proj.hextechFrost||proj.hextechRocketHits){
     ctx.rotate(Math.atan2(proj.vy,proj.vx));
     const rocket=!!proj.hextechRocketHits;
