@@ -2,16 +2,16 @@ import { championClipUrl, gameAudioUrl } from './audioAssets';
 import type { ChampionKind } from './types';
 
 export type IonianAudioChampion = Extract<ChampionKind, 'karma' | 'shen' | 'irelia' | 'yunara'>;
-export type IonianImpactCue = 'basicHit' | 'empoweredBasicHit' | 'qHit' | 'mantraQHit' | 'wHit' | 'eHit' | 'rHit';
-export type IonianAudioCue = IonianImpactCue | 'mantraQ' | 'mantraE' | 'move' | 'basic' | 'empoweredBasic' | 'q' | 'w' | 'wcharge' | 'eplace' | 'e' | 'r' | 'death';
+export type IonianImpactCue = 'basicHit' | 'empoweredBasicHit' | 'qHit' | 'mantraQHit' | 'wHit' | 'eHit' | 'rHit' | 'yunaraW2Hit';
+export type IonianAudioCue = IonianImpactCue | 'mantraQ' | 'mantraE' | 'move' | 'basic' | 'empoweredBasic' | 'q' | 'w' | 'wcharge' | 'eplace' | 'e' | 'r' | 'death' | 'yunaraW2' | 'yunaraE2';
 type LocalChannel = 'sfx' | 'voice';
 const mapVoice = (cue: IonianAudioCue): IonianAudioCue =>
-  cue === 'empoweredBasic' ? 'basic' : cue === 'mantraQ' ? 'q' : cue === 'mantraE' ? 'e' : cue;
+  cue === 'empoweredBasic' ? 'basic' : cue === 'mantraQ' ? 'q' : cue === 'mantraE' || cue === 'yunaraE2' ? 'e' : cue === 'yunaraW2' ? 'w' : cue;
 
 const packs = {
   karma: { sfx: ['basic', 'basicHit', 'q', 'w', 'e', 'r', 'qHit', 'wHit', 'mantraQ', 'mantraQHit', 'mantraE'], voice: ['move', 'basic', 'q', 'w', 'e', 'r'] },
   shen: { sfx: ['basic', 'basicHit', 'empoweredBasic', 'empoweredBasicHit', 'q', 'w', 'wHit', 'e', 'r'], voice: ['move', 'basic', 'w', 'e', 'r'] },
-  yunara: { sfx: [], voice: ['move', 'basic', 'q', 'w', 'e', 'r', 'death'] },
+  yunara: { sfx: ['basic','basicHit','empoweredBasic','empoweredBasicHit','q','qHit','w','wHit','yunaraW2','yunaraW2Hit','e','yunaraE2','r','death'], voice: ['move', 'basic', 'q', 'w', 'e', 'r', 'death'] },
   irelia: { sfx: ['basic', 'basicHit', 'q', 'qHit', 'wcharge', 'w', 'wHit', 'eplace', 'e', 'eHit', 'r', 'rHit'], voice: ['move', 'basic', 'q', 'wcharge', 'w', 'e', 'r'] },
 } as const satisfies Record<IonianAudioChampion, Record<LocalChannel, readonly IonianAudioCue[]>>;
 
@@ -41,7 +41,8 @@ export function ionianLocalPreload(champion: IonianAudioChampion): string[] {
 
 /** Convert combat source labels to local impact clips, not cast or voice cues. */
 export function ionianImpactCue(label: string, basic: boolean): IonianImpactCue | undefined {
-  if (basic) return label.startsWith('Q Kiếm Hồn') ? 'empoweredBasicHit' : 'basicHit';
+  if (basic) return (label.startsWith('Q Kiếm Hồn') || label === 'Đánh thường Yunara (Cường hóa)') ? 'empoweredBasicHit' : 'basicHit';
+  if (label === 'W Hồ Quang Hủy Diệt') return 'yunaraW2Hit';
   if (label.startsWith('Q Nội Hỏa (Mantra)') || label.includes(' · Q (Mantra)')) return 'mantraQHit';
   const move = label.match(/^([QWER])(?: |$)/)?.[1] ?? label.match(/ · ([QWER])$/)?.[1];
   switch (move) {

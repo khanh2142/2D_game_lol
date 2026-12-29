@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md).
 
+## 29/12/2026 · v0.6.60
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Yunara SFX | Thay tiếng hiệu ứng tổng hợp bằng 14 cue từ sound bank SFX gốc Riot: phóng/trúng Linh Châu thường và cường hóa, Q/W/E/R, W/E Siêu Phàm, châu lan và ngã gục. Tách voice/SFX, nén Ogg/AAC cho PC/mobile; giữ gameplay. |
+
 ## 29/12/2026 · v0.6.59
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

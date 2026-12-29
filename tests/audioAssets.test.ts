@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { GAME_AUDIO_ROOT, championClipUrl, yoneREffectUrl, yoneVoiceUrl } from '../src/game/audioAssets';
-import { ionianLocalClip, ionianLocalPreload } from '../src/game/ionianGameAudio';
+import { ionianLocalClip, ionianLocalPreload, ionianImpactCue } from '../src/game/ionianGameAudio';
 import { YONE_E_LINES } from '../src/game/yoneEVoice';
 import { YONE_R_VOICE_LINES } from '../src/game/yoneRVoice';
 
@@ -42,4 +42,13 @@ test('shared resolver preserves original cue aliases and published preload paths
     ...['charge','charge-alt','dash','hit','gust'].map(yoneREffectUrl),
   ];
   for (const url of urls) assert.ok(existsSync('public' + url), url);
+});
+
+test('Yunara original SFX cues include normal, empowered, hit, and all cast events',()=>{
+ for(const cue of ['basic','basicHit','empoweredBasic','empoweredBasicHit','q','qHit','w','wHit','yunaraW2','yunaraW2Hit','e','yunaraE2','r','death'] as const){
+  const url=ionianLocalClip('yunara',cue,'sfx');assert.ok(url);assert.ok(existsSync('public'+url));assert.ok(existsSync('public'+url.replace('.ogg','.m4a')));
+ }
+ assert.equal(ionianImpactCue('Đánh thường Yunara (Cường hóa)',true),'empoweredBasicHit');
+ assert.equal(ionianImpactCue('W Hồ Quang Hủy Diệt',false),'yunaraW2Hit');
+ assert.equal(ionianLocalClip('yunara','yunaraW2','voice'),ionianLocalClip('yunara','w','voice'));
 });

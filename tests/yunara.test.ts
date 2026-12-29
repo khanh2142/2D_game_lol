@@ -102,5 +102,6 @@ test('Yunara voices play on legal skill cast and projectile release, not windup'
   castYunaraSkill(s,'Q');assert.deepEqual(calls,[]);
   fireYunaraBasic(s);assert.deepEqual(calls,[]);updateProjectiles(s,.12);assert.deepEqual(calls,['basic']);
   s.allyChampion.yunaraStacks=4;castYunaraSkill(s,'Q');castYunaraSkill(s,'W');castYunaraSkill(s,'E');castYunaraSkill(s,'R');assert.deepEqual(calls,['basic','q','w','e','r']);
+  p.cdW=0;p.cdE=0;castYunaraSkill(s,'W');castYunaraSkill(s,'E');assert.deepEqual(calls,['basic','q','w','e','r','yunaraW2','yunaraE2']);
  }finally{soundFX.playIonianCue=old;}
 }));

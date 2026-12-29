@@ -23,7 +23,7 @@ const pose=(v:AllyChampionState,kind:AllyChampionState['actionKind'],duration=.2
 export function yunaraBasicResolved(v:AllyChampionState){if(!active(v))v.yunaraStacks=Math.min(YUNARA_MAX_STACKS,(v.yunaraStacks??0)+1);}
 function basicProjectile(body:Body,target:Body,v:AllyChampionState,damage:number,ap:number,crit:boolean,owner?:EnemyEntity):Projectile {
  const o=center(body);o.x+=body.facing*20;o.y-=body.h*.07;const t=center(target),angle=Math.atan2(t.y-o.y,t.x-o.x),empowered=active(v);
- return {x:o.x,y:o.y,vx:Math.cos(angle)*720,vy:Math.sin(angle)*720,homing:{target:owner?{kind:'player'}:{kind:'enemy',uid:(target as EnemyEntity).uid},turnRate:RANGED_BASIC_TURN_RATE},lockedTargetOnly:!owner,radius:9,damage,color:'#dac4ff',glowColor:'#b16eff',style:'orb',fromPlayer:!owner,owner,life:.85,isSkill:false,damageKind:'physical',sourceName:'Đánh thường Yunara',yunaraLaunchDelay:v.actionDuration/3,yunaraBasic:{critical:crit,magic:8+.08*ap+(crit?damage*.22:0)+(empowered?18+.12*ap:0),empowered},hitIds:new Set()};
+ return {x:o.x,y:o.y,vx:Math.cos(angle)*720,vy:Math.sin(angle)*720,homing:{target:owner?{kind:'player'}:{kind:'enemy',uid:(target as EnemyEntity).uid},turnRate:RANGED_BASIC_TURN_RATE},lockedTargetOnly:!owner,radius:9,damage,color:'#dac4ff',glowColor:'#b16eff',style:'orb',fromPlayer:!owner,owner,life:.85,isSkill:false,damageKind:'physical',sourceName:empowered?'Đánh thường Yunara (Cường hóa)':'Đánh thường Yunara',yunaraLaunchDelay:v.actionDuration/3,yunaraBasic:{critical:crit,magic:8+.08*ap+(crit?damage*.22:0)+(empowered?18+.12*ap:0),empowered},hitIds:new Set()};
 }
 function wProjectile(body:Body,target:Body|undefined,v:AllyChampionState,ad:number,ap:number,owner?:EnemyEntity):Projectile{
  const o=center(body),superMode=transcendent(v),angle=target?Math.atan2(center(target).y-o.y,center(target).x-o.x):body.facing===1?0:Math.PI;
@@ -53,7 +53,7 @@ export function castYunaraSkill(ctx:GameEngineContext,skill:CombatSkill){
  if(skill==='W'){const target=selectRangedBasicTarget('yunara',p,ctx.enemies.filter(e=>isBasicTargetable(ctx,e)),ctx.rangedBasicTargetUid,s?570:510,true);if(target)p.facing=center(target).x<o.x?-1:1;ctx.projectiles.push(wProjectile(p,target,v,stats.attack,stats.magicPower));pose(v,'w',.4);}
  if(skill==='E'){pose(v,'e');if(s){const end=limitSkillTravelX(ctx,p,p.x+150*p.facing);p.dashingTimer=.18;p.dashVx=(end-p.x)/.18;p.vx=p.dashVx;}else v.moveBoostTimer=2;}
  if(skill==='R'){v.yunaraRRemaining=YUNARA_R_DURATION;v.yunaraQRemaining=0;v.yunaraStacks=0;p.cdW*=.2;p.cdE*=.2;pose(v,'r',.5);spawnBurst(ctx,o.x,o.y,'#f0abfc',24,180);}
- soundFX.playIonianCue('yunara',skill.toLowerCase() as 'q'|'w'|'e'|'r',()=>skill==='E'?soundFX.playDash():skill==='R'?soundFX.playLevelUp():soundFX.playWindWall());ctx.emitHud();
+ soundFX.playIonianCue('yunara',s&&skill==='W'?'yunaraW2':s&&skill==='E'?'yunaraE2':skill.toLowerCase() as 'q'|'w'|'e'|'r',()=>skill==='E'?soundFX.playDash():skill==='R'?soundFX.playLevelUp():soundFX.playWindWall());ctx.emitHud();
 }
 export function updateYunaraBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotState,dt:number):boolean{
  const brain=b.ionian??={visual:createInitialAllyChampionState(),marked:0,tether:0},v=brain.visual,p=ctx.player,cd=b.cooldowns;
@@ -69,8 +69,8 @@ export function updateYunaraBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBo
  if(!taunted&&cd.r<=0&&!superMode&&d<530&&pay('R')){v.yunaraRRemaining=15;v.yunaraStacks=0;v.yunaraQRemaining=0;cd.r=35;cd.w*=.2;cd.e*=.2;pose(v,'r');soundFX.playIonianCue('yunara','r',()=>soundFX.playLevelUp(),'bot');return false;}
  if(!taunted&&!active(v)&&(v.yunaraStacks??0)>=YUNARA_MAX_STACKS&&cd.q<=0&&pay('Q')){v.yunaraStacks=0;v.yunaraQRemaining=4;cd.q=getChampionQCooldown('yunara',b.level);pose(v,'q');soundFX.playIonianCue('yunara','q',()=>soundFX.playWindWall(),'bot');return false;}
  const ap=e.magicPower??computeChampionStats(b.level,'yunara').magicPower,ad=e.atk;
- if(!taunted&&cd.w<=0&&d<(superMode?570:510)&&pay('W')){ctx.projectiles.push(wProjectile(e,p,v,ad,ap,e));cd.w=8;pose(v,'w');soundFX.playIonianCue('yunara','w',()=>soundFX.playWindWall(),'bot');return false;}
- if(!taunted&&cd.e<=0&&d<180&&pay('E')){cd.e=7;pose(v,'e');if(superMode){const dir=f===1?-1:1;if(span){const dest=Math.max(span.minCenter-e.w/2,Math.min(span.maxCenter-e.w/2,e.x+dir*150));e.x=limitSkillTravelX(ctx,e,dest);}}else v.moveBoostTimer=2;soundFX.playIonianCue('yunara','e',()=>soundFX.playDash(),'bot');return false;}
+ if(!taunted&&cd.w<=0&&d<(superMode?570:510)&&pay('W')){ctx.projectiles.push(wProjectile(e,p,v,ad,ap,e));cd.w=8;pose(v,'w');soundFX.playIonianCue('yunara',superMode?'yunaraW2':'w',()=>soundFX.playWindWall(),'bot');return false;}
+ if(!taunted&&cd.e<=0&&d<180&&pay('E')){cd.e=7;pose(v,'e');if(superMode){const dir=f===1?-1:1;if(span){const dest=Math.max(span.minCenter-e.w/2,Math.min(span.maxCenter-e.w/2,e.x+dir*150));e.x=limitSkillTravelX(ctx,e,dest);}}else v.moveBoostTimer=2;soundFX.playIonianCue('yunara',superMode?'yunaraE2':'e',()=>soundFX.playDash(),'bot');return false;}
  if(cd.basic<=0&&d<=YUNARA_RANGE){cd.basic=getChampionBasicAttackTime('yunara',b.level,active(v)?1.45:1,b.devGear?.gear,guinsooAttackSpeed(b.devGear?.gear,b.devGear?.guinsoo,ctx.time));pose(v,'basic',Math.min(YUNARA_ATTACK_DURATION,cd.basic));ctx.projectiles.push(basicProjectile(e,p,v,ad,ap,Math.random()<getChampionCritChance(b.level,b.devGear?.gear),e));}
  return false;
 }

@@ -121,7 +121,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       proj.yunaraLaunchDelay=0;
       const body=proj.owner??p;
       proj.x=body.x+body.w/2+body.facing*20;proj.y=body.y+body.h*.41;
-      soundFX.playIonianCue('yunara','basic',()=>soundFX.playSlash(),proj.owner?'bot':'player');
+      soundFX.playIonianCue('yunara',proj.yunaraBasic?.empowered?'empoweredBasic':'basic',()=>soundFX.playSlash(),proj.owner?'bot':'player');
     }
     proj.life -= dt;
     const lock = proj.lockedTargetOnly ? proj.homing?.target : undefined;
