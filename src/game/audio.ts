@@ -259,7 +259,7 @@ export class SoundFXEngine {
 
     const basic = cue === 'basic' || cue === 'empoweredBasic';
     if (basic && Math.random() >= .28) return;
-    const priority = (cue === 'r' || (champion === 'irelia' && (cue === 'wcharge' || cue === 'w'))) &&
+    const priority = (cue === 'r' || cue === 'death' || (champion === 'irelia' && (cue === 'wcharge' || cue === 'w'))) &&
       (!this.localIonianChampion || this.localIonianChampion === champion);
     const clip = ionianVoiceCue(champion, cue) ??
       (!basic && (cue === 'q' || cue === 'w' || cue === 'e' || cue === 'r')

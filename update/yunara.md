@@ -1,9 +1,12 @@
 # Yunara · Bất Phá Tín Niệm
 
-Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueoflegends.com/en-us/champions/yunara/). Avatar và 5 icon cơ bản: Riot Data Dragon 16.24.1. Sprite do người chơi cung cấp; 4 idle, 6 chạy, 5 nhảy, 6 đánh thường, 4 trúng đòn, 5 ngã gục. Chưa có atlas riêng từng kỹ năng/biến hình. Các con số sau là cân bằng thử nghiệm trong game 2D, không sao chép thông số LMHT PC.
+Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueoflegends.com/en-us/champions/yunara/). Avatar do người chơi cung cấp; 5 icon cơ bản: Riot Data Dragon 16.24.1. Giọng gốc: [Yunara/Audio](https://wiki.leagueoflegends.com/en-us/Yunara/Audio) (Riot Games), 7 cue, Q dùng câu đánh chung; SFX vẫn dùng hiệu ứng game nội bộ. Sprite do người chơi cung cấp; 4 idle, 6 chạy, 5 nhảy, 6 đánh thường, 4 trúng đòn, 5 ngã gục. Chưa có atlas riêng từng kỹ năng/biến hình. Các con số sau là cân bằng thử nghiệm trong game 2D, không sao chép thông số LMHT PC.
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 29/12/2026 | v0.6.59 | 🔵 **Cập nhật** | Nội tại HUD | Hiện số Linh Châu 0–4 trên icon, viền sáng khi đủ. |
+| 29/12/2026 | v0.6.59 | 🟠 **Sửa lỗi** | Model chạy | Căn lại 6 frame chạy về kích cỡ idle, không đổi hitbox. |
+| 29/12/2026 | v0.6.59 | 🔵 **Cập nhật** | Avatar và audio | Avatar mới, 7 voice gốc (di chuyển, A, Q/W/E/R, ngã gục); Ogg/AAC, âm đòn ở lúc phóng châu. |
 | 29/12/2026 | v0.6.58 | 🟢 **Buff** | Linh Châu Q | Yêu cầu **8 → 4** lần đánh trúng; áp dụng cả người chơi, bot, HUD và tự đấu. |
 | 29/12/2026 | v0.6.58 | 🔵 **Cập nhật** | Animation | Thêm 26 frame chạy, nhảy, A, hurt, death; châu phóng ở frame A thứ 3. Giữ sát thương và chu kỳ A. |
 | 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | Đánh thường / P Thệ Ước Khởi Nguyên | Tầm 420px, 100% AD vật lý; cộng 8 + 8% AP phép mỗi đòn và thêm 22% AD phép nếu chí mạng. Một đòn kích hoạt on-hit một lần; trúng mới tích 1 Niệm Châu, tối đa 8 khi chưa cường hóa. |

@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md).
 
+## 29/12/2026 · v0.6.59
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Nội tại Yunara | Luôn hiện số Linh Châu 0–4 trên icon nội tại; viền sáng khi đủ 4. |
+| Hình ảnh & âm thanh | 🟠 **Sửa lỗi** | Yunara chạy | Cân lại kích cỡ 6 frame chạy bằng sprite gốc, giữ tỷ lệ và điểm neo chân; không còn thu nhỏ rõ khi chuyển từ đứng sang chạy. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Yunara avatar và giọng | Avatar do người chơi gửi; thêm 7 voice gốc Yunara cho di chuyển, đánh, Q/W/E/R và ngã gục, Q dùng câu đánh chung. Đòn đánh phát âm tại lúc phóng châu; SFX kỹ năng dùng âm hiệu ứng sẵn có, Ogg/AAC cho PC/mobile. |
+
 ## 29/12/2026 · v0.6.58
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

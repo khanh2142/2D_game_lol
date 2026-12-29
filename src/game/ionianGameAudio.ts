@@ -1,9 +1,9 @@
 import { championClipUrl, gameAudioUrl } from './audioAssets';
 import type { ChampionKind } from './types';
 
-export type IonianAudioChampion = Extract<ChampionKind, 'karma' | 'shen' | 'irelia'>;
+export type IonianAudioChampion = Extract<ChampionKind, 'karma' | 'shen' | 'irelia' | 'yunara'>;
 export type IonianImpactCue = 'basicHit' | 'empoweredBasicHit' | 'qHit' | 'mantraQHit' | 'wHit' | 'eHit' | 'rHit';
-export type IonianAudioCue = IonianImpactCue | 'mantraQ' | 'mantraE' | 'move' | 'basic' | 'empoweredBasic' | 'q' | 'w' | 'wcharge' | 'eplace' | 'e' | 'r';
+export type IonianAudioCue = IonianImpactCue | 'mantraQ' | 'mantraE' | 'move' | 'basic' | 'empoweredBasic' | 'q' | 'w' | 'wcharge' | 'eplace' | 'e' | 'r' | 'death';
 type LocalChannel = 'sfx' | 'voice';
 const mapVoice = (cue: IonianAudioCue): IonianAudioCue =>
   cue === 'empoweredBasic' ? 'basic' : cue === 'mantraQ' ? 'q' : cue === 'mantraE' ? 'e' : cue;
@@ -11,11 +11,12 @@ const mapVoice = (cue: IonianAudioCue): IonianAudioCue =>
 const packs = {
   karma: { sfx: ['basic', 'basicHit', 'q', 'w', 'e', 'r', 'qHit', 'wHit', 'mantraQ', 'mantraQHit', 'mantraE'], voice: ['move', 'basic', 'q', 'w', 'e', 'r'] },
   shen: { sfx: ['basic', 'basicHit', 'empoweredBasic', 'empoweredBasicHit', 'q', 'w', 'wHit', 'e', 'r'], voice: ['move', 'basic', 'w', 'e', 'r'] },
+  yunara: { sfx: [], voice: ['move', 'basic', 'q', 'w', 'e', 'r', 'death'] },
   irelia: { sfx: ['basic', 'basicHit', 'q', 'qHit', 'wcharge', 'w', 'wHit', 'eplace', 'e', 'eHit', 'r', 'rHit'], voice: ['move', 'basic', 'q', 'wcharge', 'w', 'e', 'r'] },
 } as const satisfies Record<IonianAudioChampion, Record<LocalChannel, readonly IonianAudioCue[]>>;
 
 export function isIonianAudioChampion(champion: ChampionKind): champion is IonianAudioChampion {
-  return champion === 'karma' || champion === 'shen' || champion === 'irelia';
+  return champion === 'karma' || champion === 'shen' || champion === 'irelia' || champion === 'yunara';
 }
 
 export function ionianLocalClip(champion: IonianAudioChampion, cue: IonianAudioCue, channel: LocalChannel): string | undefined {

@@ -36,7 +36,7 @@ test('shared resolver preserves original cue aliases and published preload paths
   assert.equal(ionianLocalClip('karma', 'mantraQ', 'voice'), ionianLocalClip('karma', 'q', 'voice'));
   assert.equal(ionianLocalClip('shen', 'empoweredBasic', 'voice'), ionianLocalClip('shen', 'basic', 'voice'));
   const urls = [
-    ...ionianLocalPreload('karma'), ...ionianLocalPreload('shen'), ...ionianLocalPreload('irelia'),
+    ...ionianLocalPreload('karma'), ...ionianLocalPreload('shen'), ...ionianLocalPreload('irelia'), ...ionianLocalPreload('yunara'),
     ...YONE_E_LINES.cast.map(clip => yoneVoiceUrl('e', clip)), ...YONE_E_LINES.recall.map(clip => yoneVoiceUrl('e', clip)),
     ...YONE_R_VOICE_LINES.map(clip => yoneVoiceUrl('r', clip)),
     ...['charge','charge-alt','dash','hit','gust'].map(yoneREffectUrl),

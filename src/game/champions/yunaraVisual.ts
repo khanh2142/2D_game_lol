@@ -3,7 +3,7 @@ export const YUNARA_HURT_DURATION=.36;
 export const YUNARA_ATTACK_DURATION=.30;
 export const YUNARA_SPRITES={
  idle:{src:'/assets/yunara/idle.webp',frames:4,w:192,h:232},
- run:{src:'/assets/yunara/run.webp',frames:6,w:224,h:232},
+ run:{src:'/assets/yunara/run.webp',frames:6,w:256,h:232},
  jump:{src:'/assets/yunara/jump.webp',frames:5,w:224,h:232},
  basic:{src:'/assets/yunara/basic.webp',frames:6,w:224,h:232},
  hurt:{src:'/assets/yunara/hurt.webp',frames:4,w:224,h:232},

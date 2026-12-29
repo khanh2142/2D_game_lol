@@ -86,3 +86,21 @@ test('Yunara basic releases at third animation frame rather than on first frame'
  updateProjectiles(s,.04);assert.equal(proj.x,x);assert.equal(proj.life,life);
  updateProjectiles(s,.12);assert.equal(proj.yunaraLaunchDelay,0);assert.ok(proj.x>x);
 }));
+
+test('Yunara passive icon displays actual 0 to 4 stacks in player HUD',()=>game((eng,s)=>{
+ for(const stacks of [0,1,2,3,4]){
+  s.allyChampion.yunaraStacks=stacks;
+  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
+  assert.ok(html.includes('data-yunara-passive-stacks="'+stacks+'"'));
+ }
+}));
+test('Yunara voices play on legal skill cast and projectile release, not windup',()=>game((eng,s)=>{
+ const old=soundFX.playIonianCue, calls:string[]=[];
+ soundFX.playIonianCue=(champ,cue)=>{if(champ==='yunara')calls.push(cue);};
+ try{
+  const p=s.player,e=s.enemies[0];place(p,900);place(e,1100);s.rangedBasicTargetUid=e.uid;
+  castYunaraSkill(s,'Q');assert.deepEqual(calls,[]);
+  fireYunaraBasic(s);assert.deepEqual(calls,[]);updateProjectiles(s,.12);assert.deepEqual(calls,['basic']);
+  s.allyChampion.yunaraStacks=4;castYunaraSkill(s,'Q');castYunaraSkill(s,'W');castYunaraSkill(s,'E');castYunaraSkill(s,'R');assert.deepEqual(calls,['basic','q','w','e','r']);
+ }finally{soundFX.playIonianCue=old;}
+}));

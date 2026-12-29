@@ -120,7 +120,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                     </StatusTooltip>
                   )}
                   {activeBoss.champion && (
-                  <PassiveStatus karmaStacks={activeBoss.karmaMantraStacks} champion={activeBoss.champion} cd={activeBoss.passiveCd} maxCd={activeBoss.champion === 'shen' ? 10 : 0} shieldWindow={activeBoss.yoneShieldTimer} shield={activeBoss.shield} />
+                  <PassiveStatus karmaStacks={activeBoss.karmaMantraStacks} yunaraStacks={activeBoss.yunaraStacks} champion={activeBoss.champion} cd={activeBoss.passiveCd} maxCd={activeBoss.champion === 'shen' ? 10 : 0} shieldWindow={activeBoss.yoneShieldTimer} shield={activeBoss.shield} />
                   )}
                   {(activeBoss.mpPotionRegen??0)>0&&<TimedStatusIcon src={MANA_POTION_ICON_SRC} remaining={activeBoss.mpPotionRegen!} maxDuration={6} title="Bình hồi năng lượng" description="Hồi MP trong 6 giây." borderClass="border-sky-500/70"/>}
                   {activeBoss.hpPotionRegenTimer > 0 && (
@@ -285,7 +285,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             <div data-status-effects="player" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái">
               {(hud.grievousRemaining??0)>0&&<GrievousStatus source={hud.grievousSource} remaining={hud.grievousRemaining!}/>}
               {(hud.dariusBleedStacks??0)>0&&<StatusTooltip label="Xuất Huyết" detail={`${hud.dariusBleedStacks}/5 cộng dồn · sát thương vật lý mỗi giây.`}><span data-darius-bleed-stacks={hud.dariusBleedStacks} className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/><span className="absolute bottom-0 right-0 bg-black text-[10px] text-white">{hud.dariusBleedStacks}</span></span></StatusTooltip>}
-              <PassiveStatus karmaStacks={mantraStacks} champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
+              <PassiveStatus karmaStacks={mantraStacks} yunaraStacks={hud.allyChampion?.yunaraStacks} champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
               {hud.champion==='yunara'&&(hud.allyChampion?.yunaraRRemaining??0)>0&&<TimedStatusIcon src={YUNARA_ICONS.r} remaining={hud.allyChampion!.yunaraRRemaining!} maxDuration={15} title="Siêu Phàm" description="Q cường hóa liên tục; W thành tia, E thành lướt." borderClass="border-fuchsia-400"/>}
               {hud.champion==='yunara'&&(hud.allyChampion?.yunaraQRemaining??0)>0&&<TimedStatusIcon src={YUNARA_ICONS.q} remaining={hud.allyChampion!.yunaraQRemaining!} maxDuration={4} title="Kết Linh Thành Châu" description="Tăng tốc đánh và lan sát thương." borderClass="border-violet-400"/>}
               {(hud.tauntRemaining??0)>0 && <TimedStatusIcon src={TAUNT_ICON} remaining={hud.tauntRemaining!} maxDuration={hud.tauntMaxDuration??SHEN_E_TAUNT_SECONDS} title="Khiêu khích" description="Bị buộc đánh thường vào Shen." borderClass="border-orange-500/70" precision={1} />}
@@ -909,12 +909,21 @@ function DarkSealStatus({stacks}: {stacks?: number}) {
   </StatusTooltip>;
 }
 
-function PassiveStatus({ champion, cd, maxCd, shieldWindow = 0, shield = 0, ireliaStacks = 0, ireliaRemaining = 0,karmaStacks=0 }: { karmaStacks?:number;champion: HudSnapshot['champion']; cd: number; maxCd: number; shieldWindow?: number; shield?:number; ireliaStacks?: number; ireliaRemaining?: number }) {
+function PassiveStatus({ champion, cd, maxCd, shieldWindow = 0, shield = 0, ireliaStacks = 0, ireliaRemaining = 0,karmaStacks=0,yunaraStacks=0 }: { karmaStacks?:number;yunaraStacks?:number;champion: HudSnapshot['champion']; cd: number; maxCd: number; shieldWindow?: number; shield?:number; ireliaStacks?: number; ireliaRemaining?: number }) {
   const passive = CHAMPION_PASSIVES[champion];
   if(champion==='karma'){
     const ready=karmaStacks>=KARMA_MANTRA_MAX_STACKS;
     return <StatusTooltip label={ready?'Mantra sẵn sàng':'Tụ Hỏa'} detail={ready?'Q/W/E tiếp theo cường hóa.':karmaStacks+'/'+KARMA_MANTRA_MAX_STACKS+' lần tung Q/W/E thường.'}>
     <span data-karma-mantra-stacks={karmaStacks} className={'relative block h-6 w-6 border '+(ready?'border-emerald-300':'border-slate-500')}><img src={ready?KARMA_ICONS.r:KARMA_ICONS.passive} alt="Mantra" className="h-full w-full object-cover"/>{!ready&&<span className="absolute bottom-0 right-0 bg-black/80 text-[10px] text-white px-0.5">{karmaStacks}</span>}</span>
+    </StatusTooltip>;
+  }
+  if(champion==='yunara'){
+    const stacks=Math.min(YUNARA_MAX_STACKS,Math.max(0,yunaraStacks)),ready=stacks===YUNARA_MAX_STACKS;
+    return <StatusTooltip label={passive.label} detail={`Linh Châu: ${stacks}/${YUNARA_MAX_STACKS}${ready?' · Đủ Linh Châu để dùng Q.':' · Đánh trúng để tích.'}`}>
+      <span data-yunara-passive-stacks={stacks} className={`relative block h-6 w-6 overflow-hidden border ${ready?'border-violet-300':'border-slate-600'}`}>
+        <img src={passive.icon} alt="" className="h-full w-full object-cover"/>
+        <span className="absolute bottom-0 right-0 bg-black/85 px-0.5 text-[10px] font-bold leading-none text-white">{stacks}</span>
+      </span>
     </StatusTooltip>;
   }
   const inShieldWindow = champion === 'yasuo' && shieldWindow > 0;
