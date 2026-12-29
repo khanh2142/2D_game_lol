@@ -1,3 +1,4 @@
+import {YUNARA_HURT_DURATION} from '../champions/yunaraVisual';
 import type { ChampionKind } from '../types';
 import type { RenderPlayerState } from '../renderer';
 import { drawYasuo, drawTornado, drawWindWall } from '../champions/yasuoRenderer';
@@ -62,7 +63,7 @@ export function drawDevAnimation(ctx:CanvasRenderingContext2D,champion:ChampionK
       state.actionDuration=clip.duration;
       state.actionTimer=clip.duration-t;
     }
-    if(id==='hurt')state.hurtAnimTimer=.48*(1-progress);
+    if(id==='hurt')state.hurtAnimTimer=(champion==='yunara'?YUNARA_HURT_DURATION:.48)*(1-progress);
     if(champion==='karma'&&id==='mantra'){state.karmaMantra=true;state.karmaMantraStacks=3;}
     if(champion==='shen'&&(id==='empowered'||id==='shenEmpowered2'||id==='shenIdleQ'||id==='shenRunQ')){state.shenEmpowerStacks=3;state.shenBasicEmpowered=true;}
     if(champion==='shen'&&(id==='run'||id==='shenRunQ'))state.shenRunDistance=(t*210)%98;

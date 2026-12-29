@@ -326,6 +326,7 @@ export function drawHealingEffect(
 }
 
 export function drawProjectile(ctx: CanvasRenderingContext2D, proj: Projectile, time: number): void {
+  if((proj.yunaraLaunchDelay??0)>1e-8)return;
   if (drawKarmaQFireball(ctx, proj, time)) return;
   if (proj.ireliaRVolleyVisual) { drawIreliaRProjectile(ctx, proj); return; }
   ctx.save();

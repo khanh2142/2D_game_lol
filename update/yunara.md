@@ -1,9 +1,11 @@
 # Yunara · Bất Phá Tín Niệm
 
-Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueoflegends.com/en-us/champions/yunara/). Avatar và 5 icon cơ bản: Riot Data Dragon 16.24.1. Sprite 4 frame do người chơi cung cấp; chưa có sprite di chuyển, đánh hoặc biến hình độc lập. Các con số sau là cân bằng thử nghiệm trong game 2D, không sao chép thông số LMHT PC.
+Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueoflegends.com/en-us/champions/yunara/). Avatar và 5 icon cơ bản: Riot Data Dragon 16.24.1. Sprite do người chơi cung cấp; 4 idle, 6 chạy, 5 nhảy, 6 đánh thường, 4 trúng đòn, 5 ngã gục. Chưa có atlas riêng từng kỹ năng/biến hình. Các con số sau là cân bằng thử nghiệm trong game 2D, không sao chép thông số LMHT PC.
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 29/12/2026 | v0.6.58 | 🟢 **Buff** | Linh Châu Q | Yêu cầu **8 → 4** lần đánh trúng; áp dụng cả người chơi, bot, HUD và tự đấu. |
+| 29/12/2026 | v0.6.58 | 🔵 **Cập nhật** | Animation | Thêm 26 frame chạy, nhảy, A, hurt, death; châu phóng ở frame A thứ 3. Giữ sát thương và chu kỳ A. |
 | 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | Đánh thường / P Thệ Ước Khởi Nguyên | Tầm 420px, 100% AD vật lý; cộng 8 + 8% AP phép mỗi đòn và thêm 22% AD phép nếu chí mạng. Một đòn kích hoạt on-hit một lần; trúng mới tích 1 Niệm Châu, tối đa 8 khi chưa cường hóa. |
 | 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | Q Kết Linh Thành Châu | Đủ 8 điểm, tiêu 30 MP, cường hóa 4s: +45% tốc đánh, thêm 18 + 12% AP phép/đòn; lan 38% AD vật lý lên mục tiêu trong 85px quanh địch trúng. Q R không stack thêm. |
 | 29/12/2026 | v0.6.57 | 🔵 **Cập nhật** | W Niệm Châu Phán Quyết / Hồ Quang Hủy Diệt | 50 MP, hồi 8s, tầm 510px; 35 + 55% AD + 35% AP phép, chậm 35% trong 1,5s. Siêu Phàm: miễn MP, tia xuyên tầm 570px, 65 + 85% AD + 35% AP, chậm 50%. |

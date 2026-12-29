@@ -114,6 +114,14 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       removeProjectile(proj);
       continue;
     }
+    if((proj.yunaraLaunchDelay??0)>0){
+      if(proj.owner?.dead||(!proj.owner&&p.hp<=0)){removeProjectile(proj);continue;}
+      proj.yunaraLaunchDelay=Math.max(0,proj.yunaraLaunchDelay!-dt);
+      if(proj.yunaraLaunchDelay>1e-8)continue;
+      proj.yunaraLaunchDelay=0;
+      const body=proj.owner??p;
+      proj.x=body.x+body.w/2+body.facing*20;proj.y=body.y+body.h*.41;
+    }
     proj.life -= dt;
     const lock = proj.lockedTargetOnly ? proj.homing?.target : undefined;
     if (lock?.kind === 'enemy' && !ctx.enemies.some(e => e.uid === lock.uid && !e.dead && e.hp > 0)) {

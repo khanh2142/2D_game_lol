@@ -1,3 +1,4 @@
+import {YUNARA_HURT_DURATION} from '../champions/yunaraVisual';
 import {absorbOriShield,recordOriHit,clearOriTransient} from './arcaneItemRules';
 import {hextechProcDamage,armHextech,HEXTECH_SHARED_CD} from './hextechItemRules';
 import {armThornReaction} from './thornReactionVisual';
@@ -589,6 +590,7 @@ export function damageEnemy(
   }
 
   e.hitFlashTimer = e.isDummy ? 0.46 : 0.12;
+  if(dmg>0&&e.bot?.champion==='yunara'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=YUNARA_HURT_DURATION;
   if (hitAudio) {
     const cue = ctx.getChampion() === 'yasuo' ? yasuoImpactCue(skillLabel, hitType, result.isCrit,
       e.kind === 'sand_sentinel' ? 'stone' : e.kind === 'noxus_trooper' ? 'metal' : 'flesh') : undefined;
@@ -925,6 +927,7 @@ export function damagePlayer(
     if(p.hp>0&&!aura)recordHelmetHit(ctx,remaining);
     ctx.hudVitalDirty = true;
     p.hitFlashTimer = 0.16;
+    if(champ==='yunara')ctx.allyChampion.hurtAnimTimer=YUNARA_HURT_DURATION;
     if (champ === 'karma') ctx.allyChampion.hurtAnimTimer = 0.48;
     if (champ === 'shen') ctx.allyChampion.hurtAnimTimer = SHEN_HURT_DURATION;
     if (!periodic) {

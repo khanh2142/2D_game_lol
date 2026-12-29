@@ -1,3 +1,4 @@
+import {YUNARA_MAX_STACKS} from '../src/game/champions/yunaraVisual';
 // Offline only. Both sides automated: challenger uses ordinary player controls,
 // defender uses the actual production Dev bot. They are not mechanically symmetric.
 import {YasuoGameEngine} from '../src/game/engine';
@@ -129,7 +130,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
      else if(left==='irelia'&&style.combo&&p.cdR<=0&&distance>=45&&distance<390&&!c.windWalls.length)action('KeyR',t);
      else if(left==='irelia'&&style.combo&&p.cdE<=0&&!c.allyChampion.ireliaEPlacement&&distance<180){action('KeyE',t);lastE=t;}
      else if(left==='yunara'&&p.cdR<=0&&distance<480&&(c.allyChampion.yunaraRRemaining??0)<=0)action('KeyR',t);
-     else if(left==='yunara'&&p.cdQ<=0&&(c.allyChampion.yunaraStacks??0)>=8)action('KeyQ',t);
+     else if(left==='yunara'&&p.cdQ<=0&&(c.allyChampion.yunaraStacks??0)>=YUNARA_MAX_STACKS)action('KeyQ',t);
      else if(left==='yunara'&&p.cdW<=0&&distance<500)action('KeyW',t);
      else if(left==='yunara'&&p.cdE<=0&&distance<170){action('KeyE',t);move=-face;}
      else if(left==='karma'&&p.cdR<=0&&distance<490&&(opening||danger||Math.abs(e.vx)<80))action('KeyR',t);

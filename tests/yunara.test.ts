@@ -24,8 +24,8 @@ function land(s:any){for(let i=0;i<65&&s.projectiles.length;i++)updateProjectile
 test('Yunara uses real ranged basic, obtains stacks on impact, Q gated then splashes one time',()=>game((eng,s)=>{
  const p=s.player,e=s.enemies[0];place(p,900);place(e,1100);e.hp=e.maxHp=100000;s.rangedBasicTargetUid=e.uid;
  castYunaraSkill(s,'Q');assert.equal(s.allyChampion.yunaraQRemaining??0,0);
- for(let i=0;i<8;i++){p.basicAttackCooldown=0;fireYunaraBasic(s);assert.equal(s.projectiles.length,1);land(s);}
- assert.equal(s.allyChampion.yunaraStacks,8);
+ for(let i=0;i<4;i++){p.basicAttackCooldown=0;fireYunaraBasic(s);assert.equal(s.projectiles.length,1);land(s);if(i===2){castYunaraSkill(s,'Q');assert.equal(s.allyChampion.yunaraQRemaining??0,0);}}
+ assert.equal(s.allyChampion.yunaraStacks,4);
  castYunaraSkill(s,'Q');assert.equal(s.allyChampion.yunaraQRemaining,4);assert.equal(s.allyChampion.yunaraStacks,0);
  spawnEnemyFromTemplate(s,-1,'wasteland_stalker',1120,700,0,2000);const other=s.enemies.at(-1);other.hp=other.maxHp=100000;place(other,1120);
  const old=other.hp;p.basicAttackCooldown=0;fireYunaraBasic(s);land(s);assert.ok(other.hp<old);
@@ -45,7 +45,7 @@ test('Yunara bot spawns, real abilities fire, High loadout mana and official ico
  function p(b:any,x:number){place(b,x)}
  s.dev.panelOpen=false;s.dev.enemyAiActive=true;assert.equal(b.champion,'yunara');assert.equal(bot.resource.kind,'mana');
  b.thinkDelay=0;updateYunaraBot(s,bot,b,1/60);assert.equal(b.ionian.visual.yunaraRRemaining,15);
- b.thinkDelay=0;b.cooldowns.w=0;updateYunaraBot(s,bot,b,1/60);assert.equal(s.projectiles.at(-1).yunaraSlow,.5);
+ b.thinkDelay=0;b.ionian.visual.actionTimer=0;b.cooldowns.w=0;updateYunaraBot(s,bot,b,1/60);assert.equal(s.projectiles.at(-1).yunaraSlow,.5);
  assert.equal(CHAMPION_NAMES.yunara,'Yunara');for(const src of [...Object.values(YUNARA_ICONS),CHAMPION_PORTRAITS.yunara])assert.equal(readFileSync('public'+src).subarray(1,4).toString(),'PNG');
  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));assert.ok(html.includes(YUNARA_ICONS.q));
 }));
@@ -61,4 +61,28 @@ test('empowered Yunara E cannot cross temple uphill wall using real physics',()=
  eng.loadRegion('ionia_wind_temple');s.enemies=[];s.dev.panelOpen=false;
  const p=s.player;place(p,650);castYunaraSkill(s,'R');castYunaraSkill(s,'E');for(let i=0;i<20;i++)eng.update(1/60);
  assert.ok(p.x+p.w<=715+.01);assert.equal(p.y+p.h,700);
+}));
+
+import {selectYunaraPose,YUNARA_SPRITES,YUNARA_MAX_STACKS,YUNARA_HURT_DURATION} from '../src/game/champions/yunaraVisual';
+import {spriteImageHeader} from './helpers/spriteImageHeader';
+test('all Yunara sheets select animation-specific frames; final death pose stays fixed',()=>{
+ const b={onGround:true,vx:0,vy:0,hitFlashTimer:0,defeatTimer:0},v={actionTimer:0,actionDuration:.3,actionKind:'none',hurtAnimTimer:0};
+ assert.deepEqual(selectYunaraPose(b,v,0),{pose:'idle',frame:0});
+ assert.deepEqual(selectYunaraPose({...b,vx:100},v,.2),{pose:'run',frame:2});
+ assert.deepEqual([-630,-400,-100,0,300].map(vy=>selectYunaraPose({...b,onGround:false,vy},v,0).frame),[0,1,2,3,4]);
+ assert.deepEqual(selectYunaraPose(b,{...v,actionKind:'basic',actionTimer:.18},0),{pose:'basic',frame:2});
+ assert.deepEqual(selectYunaraPose(b,{...v,hurtAnimTimer:YUNARA_HURT_DURATION/2},0),{pose:'hurt',frame:2});
+ assert.deepEqual(selectYunaraPose({...b,defeatTimer:5},v,0),{pose:'defeat',frame:4});
+ assert.equal(YUNARA_MAX_STACKS,4);
+ for(const s of Object.values(YUNARA_SPRITES)){
+  const data=readFileSync('public'+s.src);
+  const header=spriteImageHeader(data);
+  assert.equal(header.width,s.w*s.frames);assert.equal(header.height,s.h);assert.ok(header.alpha);
+ }
+});
+test('Yunara basic releases at third animation frame rather than on first frame',()=>game((eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,900);place(e,1100);s.rangedBasicTargetUid=e.uid;fireYunaraBasic(s);
+ const proj=s.projectiles[0],x=proj.x,life=proj.life;assert.ok(proj.yunaraLaunchDelay>0);
+ updateProjectiles(s,.04);assert.equal(proj.x,x);assert.equal(proj.life,life);
+ updateProjectiles(s,.12);assert.equal(proj.yunaraLaunchDelay,0);assert.ok(proj.x>x);
 }));

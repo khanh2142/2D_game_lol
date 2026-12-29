@@ -1,3 +1,4 @@
+import {YUNARA_MAX_STACKS} from '../game/champions/yunaraVisual';
 import {getGearDescription,getQuickItemSlots} from '../game/systems/ioniaGear';
 import {activeHextech,isManualHextech,isHextechItem,type HextechItem} from '../game/systems/hextechItemRules';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../game/campaign/piltoverHextech';
@@ -490,9 +491,9 @@ export const GameHud: React.FC<GameHudProps> = ({
           const rIcon = allySkills ? allySkills[3].icon : hud.champion === 'zed' ? ZED_ICONS.r : isYone ? `${YONE_ASSETS}/r.png` : LAST_BREATH_ICON_SRC;
           const rLabel = allySkills ? allySkills[3].label : hud.champion === 'zed' ? 'Dấu Ấn Tử Thần' : isYone ? 'Đoạt Mệnh' : 'Trăn Trối';
           const yunara=hud.champion==='yunara',yunaraR=(hud.allyChampion?.yunaraRRemaining??0)>0,yunaraQ=(hud.allyChampion?.yunaraQRemaining??0)>0,yunaraStacks=hud.allyChampion?.yunaraStacks??0;
-          const qHighlight = (yunara&&(yunaraR||yunaraQ||yunaraStacks>=8)) || mantraActive || hud.qStacks >= 2 || (hud.champion === 'shen' && (hud.allyChampion?.shenEmpowerStacks ?? 0) > 0);
+          const qHighlight = (yunara&&(yunaraR||yunaraQ||yunaraStacks>=YUNARA_MAX_STACKS)) || mantraActive || hud.qStacks >= 2 || (hud.champion === 'shen' && (hud.allyChampion?.shenEmpowerStacks ?? 0) > 0);
           const qStacks = yunara?yunaraStacks:hud.champion === 'shen' ? hud.allyChampion?.shenEmpowerStacks : hud.qStacks;
-          const maxQStacks = yunara?8:hud.champion === 'shen' ? SHEN_Q_EMPOWER_STACKS : 2;
+          const maxQStacks = yunara?YUNARA_MAX_STACKS:hud.champion === 'shen' ? SHEN_Q_EMPOWER_STACKS : 2;
           const wHighlight = yunaraR||mantraActive || (hud.champion === 'shen' && (hud.allyChampion?.shenDomeTimer ?? 0) > 0);
           const eHighlight = yunaraR||mantraActive || (isYone && spiritActive) || (hud.champion === 'irelia' && (hud.allyChampion?.ireliaERecastRemaining ?? 0) > 0);
           const rHighlight = yunaraR||hud.rReadyAirborne;
@@ -522,7 +523,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             if (!cost || !hud.resource || hud.resource.current >= cost.amount) return;
             return `Không đủ ${RESOURCE_STYLE[cost.kind].label} (${hud.resource.current}/${cost.amount})`;
           };
-          const qLock = yunara&&(yunaraR||yunaraQ||(!hud.devNoCooldown&&yunaraStacks<8))?(yunaraR||yunaraQ?'Q đang cường hóa':'Cần 8 Niệm Châu'):resourceLock(qCost), wLock = resourceLock(wCost), eLock = resourceLock(eCost);
+          const qLock = yunara&&(yunaraR||yunaraQ||(!hud.devNoCooldown&&yunaraStacks<YUNARA_MAX_STACKS))?(yunaraR||yunaraQ?'Q đang cường hóa':`Cần ${YUNARA_MAX_STACKS} Linh Châu`):resourceLock(qCost), wLock = resourceLock(wCost), eLock = resourceLock(eCost);
           const rLock = resourceLock(rCost);
           if (showTouchControls) {
             return (

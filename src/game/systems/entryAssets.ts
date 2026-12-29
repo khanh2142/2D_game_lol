@@ -1,3 +1,4 @@
+import {YUNARA_SPRITES} from '../champions/yunaraVisual';
 import {KENNEN_SPRITE_SRC} from './kennenModel';
 import {enabledItemVfxAssets} from './itemVfxAssets';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../campaign/piltoverHextech';
@@ -29,7 +30,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     ZED_ICONS.passive,
     ZED_SPRITE_SHEET_PACKED,
   ]);
-  if(dev){images.add(CHAMPION_PORTRAITS.yunara);images.add('/assets/yunara/idle.webp');}
+  if(dev){images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of Object.values(YUNARA_SPRITES))images.add(sprite.src);}
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);

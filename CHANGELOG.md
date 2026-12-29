@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md).
 
+## 29/12/2026 · v0.6.58
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🟢 **Buff** | Yunara Q | **8 → 4 Linh Châu** để dùng Q, áp dụng player/bot, HUD và AI tự đấu. Giữ sát thương, tốc đánh và thời lượng. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Yunara animation | Thêm 6 frame chạy, 5 nhảy, 6 đánh thường, 4 trúng đòn, 5 ngã gục từ ảnh người chơi. Cố định chân theo địa hình, nhảy theo vận tốc thực, ngã theo 5 frame thay xoay model. Đòn thường phóng châu tại frame thứ 3, không đổi chu kỳ tốc đánh. |
+
 ## 29/12/2026 · v0.6.57
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
