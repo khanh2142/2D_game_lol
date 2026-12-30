@@ -1,12 +1,12 @@
 import type {XinState} from './xinzhaoCombat';
 import {getCachedImage} from '../systems/imageCache';
 export const XIN_SPRITES={
- idle:{src:'/assets/xinzhao/idle.webp',frames:4,w:416,h:240},
- run:{src:'/assets/xinzhao/run.webp',frames:6,w:416,h:240},
- jump:{src:'/assets/xinzhao/jump.webp',frames:5,w:416,h:240},
- basic:{src:'/assets/xinzhao/basic.webp',frames:6,w:416,h:240},
- hurt:{src:'/assets/xinzhao/hurt.webp',frames:4,w:416,h:240},
- defeat:{src:'/assets/xinzhao/death.webp',frames:5,w:416,h:240},
+ idle:{src:'/assets/xinzhao/idle.webp',frames:16,cols:4,w:416,h:240},
+ run:{src:'/assets/xinzhao/run.webp',frames:6,cols:6,w:416,h:240},
+ jump:{src:'/assets/xinzhao/jump.webp',frames:5,cols:5,w:416,h:240},
+ basic:{src:'/assets/xinzhao/basic.webp',frames:6,cols:6,w:416,h:240},
+ hurt:{src:'/assets/xinzhao/hurt.webp',frames:4,cols:4,w:416,h:240},
+ defeat:{src:'/assets/xinzhao/death.webp',frames:5,cols:5,w:416,h:240},
 } as const;
 type Body={onGround:boolean;vx:number;vy?:number;hitFlashTimer:number;defeatTimer:number;facing:1|-1; x:number;y:number;w:number;h:number};
 type Visual={actionKind:string;actionTimer:number;actionDuration:number;hurtAnimTimer:number;xin?:XinState};
@@ -18,7 +18,7 @@ export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XI
  if(v.actionTimer>0&&v.actionKind==='e')return {pose:'run',frame:frame(6,1-v.actionTimer/Math.max(.001,v.actionDuration))};
  if(!b.onGround){const vy=b.vy??0;return {pose:'jump',frame:vy< -550?0:vy< -250?1:vy< -70?2:vy<100?3:4};}
  if(Math.abs(b.vx)>22)return {pose:'run',frame:Math.floor(Math.max(0,time)*12)%6};
- return {pose:'idle',frame:Math.floor(Math.max(0,time)*5)%4};
+ return {pose:'idle',frame:Math.floor(Math.max(0,time)*10)%XIN_SPRITES.idle.frames};
 }
 let last=-Infinity;
 export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:number){
@@ -34,6 +34,6 @@ export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:n
  }
  if(im?.complete&&im.naturalWidth){
   ctx.save();ctx.translate(x,y);ctx.scale(b.facing,1);const h=98,w=h*def.w/def.h;
-  ctx.drawImage(im,i*def.w,0,def.w,def.h,-w/2,-h+3,w,h);ctx.restore();
+  ctx.drawImage(im,(i%def.cols)*def.w,Math.floor(i/def.cols)*def.h,def.w,def.h,-w/2,-h+3,w,h);ctx.restore();
  }
 }

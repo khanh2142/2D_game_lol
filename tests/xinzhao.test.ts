@@ -25,11 +25,11 @@ function game(fn:(e:any,s:any)=>void){
 }
 function place(p:any,x:number,y=700){Object.assign(p,{x,y:y-p.h,vx:0,vy:0,onGround:true,facing:1});}
 function setup(s:any,dist=65){const p=s.player,e=s.enemies[0];place(p,900);place(e,900+dist);e.hp=e.maxHp=50000;s.rangedBasicTargetUid=e.uid;return {p,e,v:s.allyChampion};}
-test('Xin Zhao is playable, mana-based, transformable and has official five icons and 30 frames',()=>game((eng,s)=>{
+test('Xin Zhao is playable, mana-based, transformable and has official five icons and 42 frames',()=>game((eng,s)=>{
  assert.equal(s.getChampion(),'xinzhao');assert.equal(s.player.resource.kind,'mana');assert.ok(TRIAL_CHAMPIONS.includes('xinzhao'));assert.equal(CHAMPION_NAMES.xinzhao,'Xin Zhao');
  for(const path of [...Object.values(XIN_ICONS),CHAMPION_PORTRAITS.xinzhao])assert.equal(readFileSync('public'+path).subarray(1,4).toString(),'PNG');
- assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),30);
- for(const d of Object.values(XIN_SPRITES)){const h=spriteImageHeader(readFileSync('public'+d.src));assert.deepEqual([h.width,h.height,h.alpha],[d.w*d.frames,d.h,true]);}
+ assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),42);
+ for(const d of Object.values(XIN_SPRITES)){const h=spriteImageHeader(readFileSync('public'+d.src));assert.deepEqual([h.width,h.height,h.alpha],[d.w*d.cols,d.h*Math.ceil(d.frames/d.cols),true]);}
  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));assert.ok(html.includes(XIN_ICONS.q));assert.match(html,/data-xin-passive-stacks/);
 }));
 test('P stacks only on landed basics, third strike adds damage and heals',()=>game((eng,s)=>{
@@ -84,4 +84,26 @@ test('Xin bot uses R, W, E and Q and blocks ranged incoming when active',()=>gam
 test('animation atlas uses independent states and final death frame remains fixed',()=>{
  const b:any={onGround:true,vx:0,vy:0,hitFlashTimer:0,defeatTimer:0},v={actionKind:'none',actionTimer:0,actionDuration:.3,hurtAnimTimer:0};
  assert.deepEqual(selectXinPose(b,v,0),{pose:'idle',frame:0});assert.equal(selectXinPose({...b,vx:120},v,.3).pose,'run');assert.equal(selectXinPose({...b,onGround:false},v,.1).pose,'jump');assert.equal(selectXinPose(b,{...v,actionKind:'basic',actionTimer:.1},0).pose,'basic');assert.equal(selectXinPose(b,{...v,hurtAnimTimer:.2},0).pose,'hurt');assert.deepEqual(selectXinPose({...b,defeatTimer:8},v,0),{pose:'defeat',frame:4});
+});
+
+test('Xin Zhao idle cycles 16 distinct frames at 10 fps, then loops seamlessly',()=>{
+ const b:any={onGround:true,vx:0,vy:0,hitFlashTimer:0,defeatTimer:0},v={actionKind:'none',actionTimer:0,actionDuration:.3,hurtAnimTimer:0};
+ assert.deepEqual(Array.from({length:16},(_,i)=>selectXinPose(b,v,(i+.25)/10).frame),Array.from({length:16},(_,i)=>i));
+ assert.deepEqual(selectXinPose(b,v,1.625),{pose:'idle',frame:0});
+ assert.deepEqual(selectXinPose(b,v,1.725),{pose:'idle',frame:1});
+ assert.equal(XIN_SPRITES.idle.cols,4);
+});
+
+import {drawXinModel} from '../src/game/champions/xinzhaoVisual';
+import {releaseCachedImages} from '../src/game/systems/imageCache';
+test('Xin idle renderer reads the correct row of the new 4x4 atlas',()=>{
+ const old=globalThis.Image, paths=Object.values(XIN_SPRITES).map(x=>x.src);
+ releaseCachedImages(paths);
+ Object.assign(globalThis,{Image:class{complete=true;naturalWidth=1664;src=''}});
+ const calls:any[][]=[];const ctx={save:noop,restore:noop,translate:noop,scale:noop,drawImage:(...a:any[])=>calls.push(a)} as unknown as CanvasRenderingContext2D;
+ const b:any={x:100,y:100,w:42,h:94,onGround:true,vx:0,vy:0,facing:1,defeatTimer:0,hitFlashTimer:0},v={actionKind:'none',actionTimer:0,actionDuration:.3,hurtAnimTimer:0};
+ try{
+  drawXinModel(ctx,b,v,.725);drawXinModel(ctx,b,v,1.425);
+  assert.deepEqual(calls.map(c=>c.slice(1,5)),[[1248,240,416,240],[832,720,416,240]]);
+ }finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
 });

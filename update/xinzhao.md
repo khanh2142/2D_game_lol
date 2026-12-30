@@ -4,6 +4,7 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 30/12/2026 | v0.6.64 | 🟠 **Sửa lỗi** | Idle | **4 → 16 frame**, 10fps, vòng 1,6s. Cố định chân, thở nhẹ theo cùng dáng, giữ nguyên model và mọi thông số. |
 | 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | P Quyết Đoán | Đòn thường 95% SMCK vật lý, tầm 100px tính tới mép hitbox. Mỗi đòn trúng thứ ba thêm 20 + 15% SMCK, hồi 12 + 2% máu tối đa + 8% SMCK; tính Vết Thương Sâu. |
 | 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | Q Liên Hoàn Tam Kích | 30 MP, CD cơ sở 6s theo cấp; reset đánh thường, 3 đòn trúng trong 5s thêm 25 + 25% SMCK vật lý, mỗi đòn giảm W/E/R 1s, đòn thứ ba hất tung 0,75s. |
 | 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | W Phong Lôi Thương | 50 MP, CD 7s: quét 130px (25 + 45% SMCK), sau 0,19s đâm 320px (40 + 80% SMCK), làm chậm 50% 1s và Thách Thức 3s. |

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 30/12/2026 · v0.6.64
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🟠 **Sửa lỗi** | Idle Xin Zhao | **4 → 16 frame** idle, 10fps vòng lặp 1,6s. Thân/tóc/thương chuyển động nhẹ theo cùng một dáng, giữ chân cố định, bỏ nhảy dáng giữa các khung; cả player và bot. Giữ nguyên các animation khác và hitbox. |
+
 ## 30/12/2026 · v0.6.63
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
