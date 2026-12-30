@@ -1,0 +1,197 @@
+import type {GameEngineContext} from '../systems/context';
+import type {CombatSkill,EnemyEntity} from '../types';
+import type {ChampionBotState} from '../championBot';
+import type {AllyChampionState} from './ioniaAlliesCombat';
+import {createInitialAllyChampionState} from './ioniaAlliesCombat';
+import {CRITICAL_DAMAGE_MULTIPLIER,computeChampionStats,damageEnemy,damagePlayer,knockupEnemy,knockupDuelPlayer,spawnFloatingText,spawnBurst,getChampionCritChance} from '../systems/combat';
+import {handleEnemyDeath} from '../systems/quests';
+import {canSpendResource,championSkillCost,spendResource} from '../systems/combatResource';
+import {aimMeleeBasicAttack,isBasicTargetable,isMeleeBasicInRange} from '../systems/meleeTargeting';
+import {selectRangedBasicTarget} from '../systems/rangedBasicTarget';
+import {getChampionBasicAttackTime,getChampionQCooldown,REGIONS} from '../worldData';
+import {guinsooAttackSpeed} from '../systems/guinsoo';
+import {healingScale} from '../systems/grievousWounds';
+import {applyHextechSlow} from '../systems/hextechItemRules';
+import {crowdControlScale} from '../systems/bootEffects';
+import {limitSkillTravelX} from '../systems/skillTerrain';
+import {canStepInDirection,getWalkableSpanAt} from '../systems/terrainAwareness';
+import {botMoveSpeed} from '../systems/devBotGear';
+import {soundFX} from '../audio';
+
+export const XIN_R_RADIUS=150,XIN_R_DURATION=4,XIN_Q_DURATION=5,XIN_E_SPEED_DURATION=4;
+export const XIN_W_RANGE=320,XIN_E_RANGE=260,XIN_E_MARKED_RANGE=430;
+export const XIN_BASIC_REACH=100;
+type Body={x:number;y:number;w:number;h:number;hp:number;maxHp:number;facing:1|-1;vx:number;onGround:boolean;grievousUntil?:number};
+type Pending={kind:'w';remaining:number;facing:1|-1;firstHit?:boolean}|{kind:'e';remaining:number;targetUid:number;dest:number;facing:1|-1};
+export interface XinState {passive:number;qStacks:number;qRemaining:number;eSpeedRemaining:number;rRemaining:number;challengeUid?:number;challengeRemaining:number;pending?:Pending}
+export function xinState(v:AllyChampionState):XinState{return v.xin??={passive:0,qStacks:0,qRemaining:0,eSpeedRemaining:0,rRemaining:0,challengeRemaining:0};}
+const cx=(b:Body)=>b.x+b.w/2,cy=(b:Body)=>b.y+b.h/2;
+export const xinDistance=(a:Body,b:Body)=>Math.hypot(cx(a)-cx(b),cy(a)-cy(b));
+export function xinRBlocks(holder:Body,source:Body,remaining:number|undefined):boolean{return (remaining??0)>0&&xinDistance(holder,source)>XIN_R_RADIUS;}
+const pose=(v:AllyChampionState,kind:AllyChampionState['actionKind'],duration:number)=>{v.actionKind=kind;v.actionTimer=v.actionDuration=duration;};
+const challenge=(s:XinState,uid:number)=>{s.challengeUid=uid;s.challengeRemaining=3;};
+const marked=(s:XinState,uid:number)=>s.challengeRemaining>0&&s.challengeUid===uid;
+const line=(a:Body,b:Body,f:1|-1,range:number,halfHeight:number)=>((cx(b)-cx(a))*f>=-14)&&((cx(b)-cx(a))*f-b.w/2<=range)&&Math.abs(cy(b)-cy(a))<=halfHeight+b.h*.18;
+const qBonus=(ad:number)=>25+.25*ad;
+const pBonus=(ad:number)=>20+.15*ad;
+function heal(ctx:GameEngineContext,a:Body,amount:number){if(a.hp<=0)return;const hp=Math.min(a.maxHp-a.hp,Math.round(amount*healingScale(a,ctx.time)));if(hp>0){a.hp+=hp;spawnFloatingText(ctx,cx(a),a.y-20,'+'+hp,'#4ade80',.7);ctx.hudVitalDirty=true;}}
+function tick(s:XinState,dt:number){
+ s.qRemaining=Math.max(0,s.qRemaining-dt);if(!s.qRemaining)s.qStacks=0;
+ s.eSpeedRemaining=Math.max(0,s.eSpeedRemaining-dt);s.rRemaining=Math.max(0,s.rRemaining-dt);
+ s.challengeRemaining=Math.max(0,s.challengeRemaining-dt);if(!s.challengeRemaining)s.challengeUid=undefined;
+}
+function visual(ctx:GameEngineContext,a:Body,radius:number,kind:'q_thrust'|'q_spin'|'e_dash'|'r_slash',life=.22){ctx.slashArcs.push({x:cx(a),y:cy(a),facing:a.facing,angle:0,radius,life,maxLife:life,color:'#fde68a',kind});}
+const eligible=(ctx:GameEngineContext)=>ctx.enemies.filter(e=>isBasicTargetable(ctx,e));
+const damage=(ctx:GameEngineContext,e:EnemyEntity,raw:number,label:string,type:'basic'|'skill'='skill',kind:'physical'|'magic'='physical',landed?:()=>void)=>damageEnemy(ctx,e,raw,false,false,label,type,kind,dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:type==='basic',onLanded:landed});
+const skillCost=(skill:CombatSkill)=>championSkillCost('xinzhao',skill);
+const stats=(ctx:GameEngineContext)=>computeChampionStats(ctx.save.level,'xinzhao',ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
+function pushAway(ctx:GameEngineContext,holder:Body,target:Body){
+ const f=cx(target)>=cx(holder)?1:-1;let end=limitSkillTravelX(ctx,target,target.x+f*95);
+ const span=target.onGround?getWalkableSpanAt(REGIONS[ctx.save.currentRegion],cx(target),target.y+target.h,target.w):undefined;
+ if(span)end=Math.max(span.minCenter-target.w/2,Math.min(span.maxCenter-target.w/2,end));
+ target.x=end;target.vx=0;
+}
+export function fireXinBasic(ctx:GameEngineContext,directional=false){
+ const p=ctx.player,v=ctx.allyChampion,s=xinState(v);if(p.hp<=0||p.basicAttackCooldown>0||p.dashingTimer>0||s.pending)return;
+ const only=aimMeleeBasicAttack(ctx,directional);
+ const candidates=eligible(ctx).filter(e=>(only===undefined||e.uid===only)&&isMeleeBasicInRange('xinzhao',p,e)&&line(p,e,p.facing,XIN_BASIC_REACH,48));
+ const e=candidates.sort((a,b)=>xinDistance(p,a)-xinDistance(p,b))[0];
+ const ad=stats(ctx).attack,emp=s.qStacks>0,third=s.passive===2;
+ p.basicAttackCooldown=getChampionBasicAttackTime('xinzhao',ctx.save.level,s.eSpeedRemaining>0?1.4:1,ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time));
+ pose(v,'basic',Math.min(.32,p.basicAttackCooldown));p.attackAnimTimer=v.actionTimer;p.attackAnimKind='basic';soundFX.playSlash();
+ if(!e)return;
+ let hit=false;
+ damage(ctx,e,ad*.95+(third?pBonus(ad):0)+(emp?qBonus(ad):0),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic','physical',()=>{hit=true;});
+ if(!hit||p.hp<=0)return;
+ s.passive=third?0:s.passive+1;challenge(s,e.uid);
+ if(third)heal(ctx,p,12+.02*p.maxHp+.08*ad);
+ if(emp){s.qStacks--;p.cdW=Math.max(0,p.cdW-1);p.cdE=Math.max(0,p.cdE-1);p.cdR=Math.max(0,p.cdR-1);if(!s.qStacks&&!e.dead)knockupEnemy(ctx,e,.75);}
+ ctx.hudVitalDirty=true;visual(ctx,p,70,'q_thrust');
+}
+function playerWThrust(ctx:GameEngineContext,face:1|-1){
+ const p=ctx.player,s=xinState(ctx.allyChampion),ad=stats(ctx).attack;p.facing=face;visual(ctx,p,160,'q_thrust',.22);
+ let last:EnemyEntity|undefined;
+ for(const e of eligible(ctx))if(line(p,e,face,XIN_W_RANGE,31)){
+  let hit=false;damage(ctx,e,40+.8*ad,'W Phong Lôi Thương · Đâm','skill','physical',()=>{hit=true;});
+  if(hit&&!e.dead){applyHextechSlow(e,ctx.time,.5,1*crowdControlScale(e.bot?.devGear?.gear),false);if(!last||xinDistance(p,e)>xinDistance(p,last))last=e;}
+ }
+ if(last)challenge(s,last.uid);
+}
+function playerEHit(ctx:GameEngineContext,pending:Extract<Pending,{kind:'e'}>){
+ const p=ctx.player,s=xinState(ctx.allyChampion),target=eligible(ctx).find(e=>e.uid===pending.targetUid);
+ if(!target||xinDistance(p,target)>115)return;const {magicPower}=stats(ctx);
+ s.eSpeedRemaining=XIN_E_SPEED_DURATION;challenge(s,target.uid);
+ for(const e of eligible(ctx))if(xinDistance(p,e)<=100){
+  let hit=false;damage(ctx,e,40+.4*magicPower,'E Can Trường','skill','magic',()=>{hit=true;});
+  if(hit&&!e.dead)applyHextechSlow(e,ctx.time,.3,.6*crowdControlScale(e.bot?.devGear?.gear),false);
+ }
+ spawnBurst(ctx,cx(p),cy(p),'#fcd34d',12,120);
+}
+function rRaw(ad:number,hp:number,monster:boolean){return 90+.65*ad+(monster?Math.min(180,hp*.1):hp*.1);}
+export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
+ const p=ctx.player,v=ctx.allyChampion,s=xinState(v);
+ const cd=skill==='Q'?'cdQ':skill==='W'?'cdW':skill==='E'?'cdE':'cdR';
+ if(p.hp<=0||p[cd]>0||s.pending||p.dashingTimer>0||(skill==='Q'&&s.qStacks>0)||(skill==='R'&&s.rRemaining>0))return;
+ const targets=eligible(ctx);let target:EnemyEntity|undefined;
+ if(skill==='E'){
+  const valid=targets.filter(e=>Math.abs(cy(e)-cy(p))<=65&&xinDistance(p,e)<=(marked(s,e.uid)?XIN_E_MARKED_RANGE:XIN_E_RANGE));
+  target=selectRangedBasicTarget('xinzhao',p,valid,ctx.rangedBasicTargetUid,XIN_E_MARKED_RANGE,true);
+  if(!target)return;
+  const f=cx(target)>=cx(p)?1:-1;
+  const dest=limitSkillTravelX(ctx,p,cx(target)-p.w/2-f*48);
+  if(Math.abs(dest+p.w/2-cx(target))>105)return;
+ }
+ if(!canSpendResource(p.resource,skillCost(skill))){spawnFloatingText(ctx,cx(p),p.y-18,'THIẾU MANA','#7dd3fc',.7);return;}
+ spendResource(p.resource,skillCost(skill));
+ p[cd]=ctx.dev.isDevMode&&ctx.dev.noCooldown?0:skill==='Q'?getChampionQCooldown('xinzhao',ctx.save.level):skill==='W'?7:skill==='E'?9:24;
+ const ad=stats(ctx).attack;
+ if(skill==='Q'){s.qStacks=3;s.qRemaining=XIN_Q_DURATION;p.basicAttackCooldown=0;pose(v,'q',.2);soundFX.playSlash();}
+ if(skill==='W'){
+  const t=selectRangedBasicTarget('xinzhao',p,targets,ctx.rangedBasicTargetUid,XIN_W_RANGE,true);
+  if(t)p.facing=cx(t)>=cx(p)?1:-1;
+  pose(v,'w',.42);visual(ctx,p,84,'q_spin');
+  for(const e of targets)if(line(p,e,p.facing,130,48))damage(ctx,e,25+.45*ad,'W Phong Lôi Thương · Quét');
+  s.pending={kind:'w',remaining:.19,facing:p.facing};soundFX.playSlash();
+ }
+ if(skill==='E'&&target){
+  p.facing=cx(target)>=cx(p)?1:-1;const dest=limitSkillTravelX(ctx,p,cx(target)-p.w/2-p.facing*48);
+  p.dashingTimer=.18;p.dashVx=(dest-p.x)/.18;p.vx=p.dashVx;pose(v,'e',.32);
+  s.pending={kind:'e',remaining:.2,targetUid:target.uid,dest,facing:p.facing};soundFX.playDash();
+ }
+ if(skill==='R'){
+  const challenged=s.challengeUid;s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);soundFX.playSlash();visual(ctx,p,XIN_R_RADIUS,'r_slash',.32);
+  for(const e of targets)if(xinDistance(p,e)<=XIN_R_RADIUS){
+   let hit=false;damage(ctx,e,rRaw(ad,e.isDummy?(e.dummyHealth?.hp??0):e.hp,!e.bot&&!e.isDummy),'R Bán Nguyệt Thương','skill','physical',()=>{hit=true;});
+   if(hit&&!e.dead&&!e.isBoss&&e.uid!==challenged)pushAway(ctx,p,e);
+  }
+ }
+ ctx.emitHud();
+}
+export function tickXinPlayer(ctx:GameEngineContext,dt:number){
+ const s=xinState(ctx.allyChampion),p=ctx.player;tick(s,dt);
+ if(!s.pending)return;
+ if(p.hp<=0||ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0){s.pending=undefined;return;}
+ const pending=s.pending;pending.remaining-=dt;if(pending.remaining>1e-8)return;
+ if(pending.kind==='e'&&p.dashingTimer>0)return;
+ s.pending=undefined;if(pending.kind==='w')playerWThrust(ctx,pending.facing);else playerEHit(ctx,pending);
+ ctx.hudVitalDirty=true;
+}
+// The bot executes the same formulas and timers; only movement/target choice differ.
+export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotState,dt:number):boolean{
+ const brain=b.ionian??={visual:createInitialAllyChampionState(),marked:0,tether:0},v=brain.visual,s=xinState(v),p=ctx.player,cd=b.cooldowns;
+ tick(s,dt);v.actionTimer=Math.max(0,v.actionTimer-dt);v.hurtAnimTimer=Math.max(0,v.hurtAnimTimer-dt);
+ const taunted=(e.shenTauntedUntil??0)>ctx.time;
+ if(taunted&&s.pending){s.pending=undefined;v.actionTimer=0;}
+ const disabled=e.dead||p.hp<=0||e.airborneTimer>0||e.suspendedTimer>0||e.stunnedUntilLanding||(e.stunTimer??0)>0||ctx.dev.panelOpen;
+ if(disabled){e.vx=0;s.pending=undefined;return false;}
+ const f:1|-1=cx(p)>=cx(e)?1:-1,d=xinDistance(e,p),ad=e.atk,ap=e.magicPower??computeChampionStats(b.level,'xinzhao').magicPower;
+ const doHit=(raw:number,label:string,type:'basic'|'skill'='skill',kind:'physical'|'magic'='physical',sameStrike=false)=>{
+  const crit=type==='basic'&&Math.random()<getChampionCritChance(b.level,b.devGear?.gear);
+  let landed=false;damagePlayer(ctx,raw*(crit?CRITICAL_DAMAGE_MULTIPLIER:1),type,e.name+' · '+label,'normal',crit?'crit':kind,crit,sameStrike,undefined,false,e,undefined,false,false,undefined,false,()=>{landed=true;});return landed;
+ };
+ const slow=(strength:number,duration:number)=>applyHextechSlow(p,ctx.time,strength,duration*crowdControlScale(ctx.save.ioniaGear),false);
+ const pay=(k:CombatSkill)=>spendResource(e.resource,skillCost(k));
+ if(s.pending){
+  const task=s.pending;e.vx=0;e.facing=task.facing;
+  if(task.kind==='e'){
+   const frac=Math.min(1,dt/Math.max(dt,task.remaining));
+   e.x=limitSkillTravelX(ctx,e,e.x+(task.dest-e.x)*frac);
+  }
+  task.remaining-=dt;if(task.remaining>1e-8)return false;
+  s.pending=undefined;
+  if(task.kind==='w'){
+   visual(ctx,e,160,'q_thrust');
+   if(line(e,p,task.facing,XIN_W_RANGE,31)&&doHit(40+.8*ad,'W Phong Lôi Thương · Đâm','skill','physical',task.firstHit)){slow(.5,1);challenge(s,-1);}
+  }else if(xinDistance(e,p)<=115){
+   s.eSpeedRemaining=XIN_E_SPEED_DURATION;challenge(s,-1);
+   if(doHit(40+.4*ap,'E Can Trường','skill','magic'))slow(.3,.6);
+  }
+  return false;
+ }
+ e.facing=f;const policy=brain.policy??{approach:82,retreat:0,think:.09};
+ const span=e.onGround?getWalkableSpanAt(REGIONS[ctx.save.currentRegion],cx(e),e.y+e.h,e.w):null;
+ e.vx=span&&d>policy.approach&&canStepInDirection(REGIONS[ctx.save.currentRegion],cx(e),e.y+e.h,e.w,f,6)?f*botMoveSpeed(e):0;
+ if(v.actionTimer>0||b.thinkDelay>0)return false;b.thinkDelay=policy.think;
+ if(!taunted&&cd.r<=0&&!s.rRemaining&&(d<=XIN_R_RADIUS||e.hp<e.maxHp*.35&&d<400)&&pay('R')){
+  const challenged=marked(s,-1);soundFX.playSlash();cd.r=24;s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);visual(ctx,e,XIN_R_RADIUS,'r_slash',.32);
+  if(d<=XIN_R_RADIUS&&doHit(rRaw(ad,p.hp,false),'R Bán Nguyệt Thương')&&!challenged&&p.hp>0)pushAway(ctx,e,p);return false;
+ }
+ if(!taunted&&cd.w<=0&&d<XIN_W_RANGE&&Math.abs(cy(p)-cy(e))<62&&pay('W')){
+  soundFX.playSlash();cd.w=7;pose(v,'w',.42);visual(ctx,e,84,'q_spin');const firstHit=line(e,p,f,130,48)&&doHit(25+.45*ad,'W Phong Lôi Thương · Quét');
+  s.pending={kind:'w',remaining:.19,facing:f,firstHit};return false;
+ }
+ if(!taunted&&cd.e<=0&&d>100&&d<=(marked(s,-1)?XIN_E_MARKED_RANGE:XIN_E_RANGE)&&Math.abs(cy(p)-cy(e))<=65&&span){
+  const dest=limitSkillTravelX(ctx,e,cx(p)-e.w/2-f*48);
+  if(Math.abs(dest+e.w/2-cx(p))<=105&&pay('E')){soundFX.playDash();cd.e=9;pose(v,'e',.32);s.pending={kind:'e',remaining:.18,dest,facing:f,targetUid:-1};e.vx=0;return false;}
+ }
+ if(!taunted&&cd.q<=0&&!s.qStacks&&isMeleeBasicInRange('xinzhao',e,p)&&pay('Q')){cd.q=getChampionQCooldown('xinzhao',b.level);cd.basic=0;s.qStacks=3;s.qRemaining=XIN_Q_DURATION;pose(v,'q',.2);return false;}
+ if(cd.basic<=0&&isMeleeBasicInRange('xinzhao',e,p)){
+  const third=s.passive===2,emp=s.qStacks>0;cd.basic=getChampionBasicAttackTime('xinzhao',b.level,s.eSpeedRemaining>0?1.4:1,b.devGear?.gear,guinsooAttackSpeed(b.devGear?.gear,b.devGear?.guinsoo,ctx.time));
+  pose(v,'basic',Math.min(.32,cd.basic));visual(ctx,e,70,'q_thrust');
+  if(doHit(ad*.95+(third?pBonus(ad):0)+(emp?qBonus(ad):0),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic')&&!e.dead){
+   s.passive=third?0:s.passive+1;challenge(s,-1);if(third)heal(ctx,e,12+.02*e.maxHp+.08*ad);
+   if(emp){s.qStacks--;cd.w=Math.max(0,cd.w-1);cd.e=Math.max(0,cd.e-1);cd.r=Math.max(0,cd.r-1);if(!s.qStacks&&p.hp>0)knockupDuelPlayer(ctx,.75);}ctx.hudVitalDirty=true;
+  }
+ }
+ return false;
+}

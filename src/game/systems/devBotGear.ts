@@ -16,6 +16,7 @@ const BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
  zed:['doranBlade','scythe','bootsGlutton'],
  irelia:['doranBlade','doranHelmet','bootsImmortal'],
  yunara:['doranBlade','scythe','bootsImmortal'],
+ xinzhao:['doranBlade','doranHelmet','bootsImmortal'],
  karma:['doranRing','darkSeal','bootsInsight'],
  shen:['doran','doranHelmet','bootsAgility'],
 };
@@ -32,6 +33,7 @@ const HIGH_BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
  // Ability-led physical damage plus a durability/haste slot; no farm item.
  zed:['guardianSword','krakenSlayer','twilightBow','guinsoo','jaksho','pickaxe','kindlegem','longSword','doranBlade','glowingDust','silkArmor'],
  // On-hit fighter with enough resistance and self-heal to stay on targets.
+ xinzhao:['krakenSlayer','guardianSword','guinsoo','jaksho','unendingDespair','agileAxe','doranBlade','doranHelmet','dagger'],
  yunara:['krakenSlayer','guinsoo','twilightBow','songSwords','witsEnd','guardianSword','doranBlade','critCloak','dagger'],
  irelia:['krakenSlayer','guinsoo','witsEnd','jaksho','unendingDespair','agileAxe','recurveBow','scoutSlingshot','guardianSword','doranBlade','doranHelmet','dagger'],
  // AP/haste, Nashor ranged basics and one hybrid resistance slot.
@@ -66,7 +68,7 @@ export function createDevBotGear(champion:ChampionKind,level:number,preset:DevBo
    }
    if(level>=IONIA_GEAR.boots.minLevel&&!equippedGearInSlot(gear,'boots'))gear.boots=true;
  }
- return {gear,mpPotions:preset!=='none'&&(champion==='karma'||champion==='irelia'||champion==='yunara')?DEV_POTION_STOCK:0,mpCooldown:0,mpRegen:0,mpTick:0};
+ return {gear,mpPotions:preset!=='none'&&(champion==='karma'||champion==='irelia'||champion==='yunara'||champion==='xinzhao')?DEV_POTION_STOCK:0,mpCooldown:0,mpRegen:0,mpTick:0};
 }
 export const botGear=(e:EnemyEntity)=>e.bot?.devGear?.gear;
 export const botMoveSpeed=(e:EnemyEntity)=>(getEnemyMoveSpeed(e)+getEquippedMoveSpeedBonus(botGear(e)))*getGearMoveSpeedMultiplier(botGear(e));

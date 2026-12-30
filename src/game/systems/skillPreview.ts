@@ -57,6 +57,13 @@ export function getSkillPreview(hud:HudSnapshot,skill:string):SkillPreviewRow[]{
    const stacks=hud.allyChampion?.ireliaPassiveStacks??0;
    return [row('physical','Công cộng hiện tại / tối đa',stacks*IRELIA_PASSIVE_ATTACK+' / '+IRELIA_PASSIVE_MAX*IRELIA_PASSIVE_ATTACK),row('speed','Tốc đánh cộng hiện tại / tối đa',pct(stacks*IRELIA_PASSIVE_ATTACK_SPEED)+' / '+pct(IRELIA_PASSIVE_MAX*IRELIA_PASSIVE_ATTACK_SPEED))];
  }
+ if(hud.champion==='xinzhao'){
+   if(skill==='Q')return [row('physical','Mỗi đòn thêm',25+.25*ad),row('control','Đòn 3 hất tung','0,75s')];
+   if(skill==='W')return [row('physical','Quét / đâm',Math.round(25+.45*ad)+' / '+Math.round(40+.8*ad)),row('physical','Tổng',sum(25+.45*ad,40+.8*ad))];
+   if(skill==='E')return [row('magic','Sát thương phép',40+.4*ap),row('speed','Tốc đánh trong 4s','40%')];
+   if(skill==='R')return [row('physical','Sát thương cơ bản (chưa tính HP địch)',90+.65*ad),row('physical','Thêm máu hiện tại mục tiêu','10%'),row('time','Vòng miễn sát thương','4s')];
+   return [row('physical','Đòn 3 thêm',20+.15*ad),row('heal','Đòn 3 hồi',12+.02*hp+.08*ad)];
+ }
  if(hud.champion==='zed'){
    const base=hud.level*3+60; // Zed currently resolves these coefficients from level, not equipped AD.
    if(skill==='Q')return [row('physical','Mỗi phi tiêu · chỉ số theo cấp',base*.82)];

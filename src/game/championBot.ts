@@ -52,6 +52,7 @@ export const BOT_MOVES: Record<ChampionKind, Partial<Record<BotMoveId, BotMove>>
   shen: {},
   irelia: {},
   yunara: {},
+  xinzhao: {},
   zed: {
     basic: { duration: 0.39, at: 0.20, reach: 81, power: 0.78, slot: 'basic', cooldown: 0.9 },
     q1: { duration: 0.42, at: 0.20, reach: 132, power: 1.08, slot: 'q', cooldown: 4.2 },

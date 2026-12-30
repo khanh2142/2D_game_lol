@@ -10,7 +10,7 @@ import type { ProjectileHoming } from './systems/homingProjectile';
 import type { ChampionBotState } from './championBot';
 
 export type GameScreenState = 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'GAME_OVER' | 'VICTORY';
-export type ChampionKind = 'yasuo' | 'yone' | 'karma' | 'shen' | 'irelia' | 'zed' | 'yunara';
+export type ChampionKind = 'yasuo' | 'yone' | 'karma' | 'shen' | 'irelia' | 'zed' | 'yunara' | 'xinzhao';
 export type CombatSkill = 'Q' | 'W' | 'E' | 'R';
 export type AttackAnimKind = 'basic' | 'q1' | 'q2' | 'q3' | 'eq' | 'w' | 'e' | 'r';
 export type DevUnitKind = ChampionKind | EnemyKind;
@@ -26,6 +26,7 @@ export type EnemyKind =
   | 'shen_bot'
   | 'irelia_bot'
   | 'yunara_bot'
+  | 'xinzhao_bot'
   | 'wasteland_stalker'
   | 'wasteland_scout'
   | 'dummy'
@@ -612,7 +613,7 @@ export interface HudSnapshot {
     champion?: ChampionKind;
     level?: number;
     passiveCd: number;
-    karmaMantraStacks?:number; yunaraStacks?:number;
+    karmaMantraStacks?:number; yunaraStacks?:number; xinPassive?:number; xinQStacks?:number; xinRRemaining?:number;
     dariusBloodrage?:boolean;
     hpPotionRegenTimer: number;
     hpPotionRegenMaxDuration: number;
@@ -658,7 +659,7 @@ export interface HudSnapshot {
   allyChampion?: {
     karmaMantra: boolean;
     karmaMantraStacks: number;
-    yunaraStacks?: number; yunaraQRemaining?: number; yunaraRRemaining?: number;
+    yunaraStacks?: number; yunaraQRemaining?: number; yunaraRRemaining?: number; xinPassive?:number; xinQStacks?:number; xinQRemaining?:number; xinESpeedRemaining?:number; xinRRemaining?:number;
     ireliaWHoldRemaining?: number;
     ireliaERecastRemaining?: number;
     ireliaPassiveStacks?: number;

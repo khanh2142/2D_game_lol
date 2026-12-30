@@ -440,6 +440,9 @@ export function renderGameWorld(
     if(itemVfxEnabled('knightsVow'))drawVowRain(ctx,enemy,time);
     drawArcaneOri(ctx,enemy,oriEquipped(enemy.bot?.devGear?.gear),time,'front');
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape")ctx.restore();
+    if(world.champion==='xinzhao'&&world.allyChampion?.xin?.challengeUid===enemy.uid&&(world.allyChampion.xin.challengeRemaining??0)>0){
+      ctx.save();ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.arc(enemy.x+enemy.w/2,enemy.y+enemy.h*.45,Math.min(24,enemy.w*.5),0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
     const allyMark = world.bridgeAssist?.enemy === enemy ? (world.bridgeAssist.allies?.irelia.brain?.markedUntil ?? 0) - time : 0;
     if (allyMark > 0 && (enemy.ireliaMarkTimer ?? 0) <= 0) drawIreliaMark(ctx, { ...enemy, ireliaMarkTimer: allyMark });
     if (enemy.zedMark) {

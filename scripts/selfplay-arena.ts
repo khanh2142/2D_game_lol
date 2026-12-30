@@ -13,7 +13,7 @@ import {createDevBotGear} from '../src/game/systems/devBotGear';
 import {computeChampionStats} from '../src/game/systems/combat';
 import {ioniaGearBonus} from '../src/game/systems/ioniaGear';
 import type {PlayerSaveData} from '../src/game/types';
-export const CHAMPS=['yasuo','yone','karma','shen','irelia','zed','yunara'] as const;
+export const CHAMPS=['yasuo','yone','karma','shen','irelia','zed','yunara','xinzhao'] as const;
 export type Style={name:string;range:number;retreat:number;think:number;defend:boolean;combo:boolean};
 export const STYLES:Style[]=[
  {name:'rush',range:72,retreat:0,think:.12,defend:false,combo:false},
@@ -30,6 +30,7 @@ export function variants(champ:ChampionKind,base:Defense):Defense[]{
  if(champ==='zed')return [base,HARD_DEV_ZED_BOT_POLICY,{...HARD_DEV_ZED_BOT_POLICY,pursuitSpacing:72,thinkPeriod:.06},{...HARD_DEV_ZED_BOT_POLICY,pursuitSpacing:125,retreatBefore:.32},{...LEGACY_ZED_BOT_POLICY}].filter((p,i,a)=>a.findIndex(q=>JSON.stringify(q)===JSON.stringify(p))===i);
  if(champ==='yasuo')return [base,{...base,pursuitSpacing:60,closeGap:280,punishOpening:true,readMotion:true,thinkPeriod:.055},{...base,pursuitSpacing:90,retreatBefore:45,closeGap:210,punishOpening:true,thinkPeriod:.09}];
  if(champ==='yone')return [base,{...base,pursuitSpacing:55,reactR:true,earlyQ:true,prioritizeW:true,thinkPeriod:.055},{...base,pursuitSpacing:85,retreatBefore:44,reactR:true,lowHpRecall:.35,thinkPeriod:.09}];
+ if(champ==='xinzhao')return [base,{...base,approach:72,think:.065},{...base,approach:92,think:.11}];
  if(champ==='yunara')return [base,{...base,approach:380,retreat:235,think:.065},{...base,approach:300,retreat:170,think:.1}];
  if(champ==='karma')return [base,{...base,approach:390,retreat:265,think:.075,smartWindows:true},{...base,approach:265,retreat:150,think:.08,pursueTether:true,preferShieldPunch:true}];
  if(champ==='shen')return [base,{...base,approach:43,think:.06,prioritizeGapClose:true,smartWindows:true,shenDomeRange:170,shenHoldR:true},{...base,approach:68,think:.095,preferShieldPunch:true,nearSkill:98,shenDomeRange:112}];
@@ -129,6 +130,10 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
      else if(left==='irelia'&&style.combo&&p.cdW<=0&&danger&&distance<160){engine.setTouchKey('KeyW',true);hold=t+.36;move=0;}
      else if(left==='irelia'&&style.combo&&p.cdR<=0&&distance>=45&&distance<390&&!c.windWalls.length)action('KeyR',t);
      else if(left==='irelia'&&style.combo&&p.cdE<=0&&!c.allyChampion.ireliaEPlacement&&distance<180){action('KeyE',t);lastE=t;}
+     else if(left==='xinzhao'&&p.cdR<=0&&distance<150)action('KeyR',t);
+     else if(left==='xinzhao'&&p.cdW<=0&&distance<320)action('KeyW',t);
+     else if(left==='xinzhao'&&p.cdE<=0&&distance>110&&distance<430)action('KeyE',t);
+     else if(left==='xinzhao'&&p.cdQ<=0&&distance<115&&(c.allyChampion.xin?.qStacks??0)===0)action('KeyQ',t);
      else if(left==='yunara'&&p.cdR<=0&&distance<480&&(c.allyChampion.yunaraRRemaining??0)<=0)action('KeyR',t);
      else if(left==='yunara'&&p.cdQ<=0&&(c.allyChampion.yunaraStacks??0)>=YUNARA_MAX_STACKS)action('KeyQ',t);
      else if(left==='yunara'&&p.cdW<=0&&distance<500)action('KeyW',t);
@@ -153,7 +158,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
    engine.setTouchKey('ArrowLeft',move<0);engine.setTouchKey('ArrowRight',move>0);
    update.call(engine,dt);
    if(attempted){const accepted=(cooldowns()[attempted.slot]??0)>attempted.before+.005||special()!==attempted.special;if(record)events.push({ms:attempted.ms,side:'challenger',action:attempted.key,accepted});attempted=undefined;}
-   const botAction=b.action?.move||b.ionian?.cast?.move||b.zed?.animation?.move||(right==='yunara'&&b.ionian?.visual.actionTimer?b.ionian.visual.actionKind:'');
+   const botAction=b.action?.move||b.ionian?.cast?.move||b.zed?.animation?.move||((right==='yunara'||right==='xinzhao')&&b.ionian?.visual.actionTimer?b.ionian.visual.actionKind:'');
    if(record&&botAction!==lastBot&&botAction)events.push({ms:Math.round(t*1000),side:'defender',action:botAction.toUpperCase()});
    lastBot=botAction;
    if((tick+1)%12===0)snap((tick+1)*dt);

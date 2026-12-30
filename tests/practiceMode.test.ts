@@ -13,6 +13,7 @@ import {resolvePracticeConfig,PRACTICE_DEFAULT_CONFIG,changePracticeGear,legalPr
 import {getNearbyInteraction,handleEnemyDeath,hideDevCombatNpcs,tryInteract} from '../src/game/systems/quests';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 import {equippedGearIds,gearCount} from '../src/game/systems/ioniaGear';
+import {CHAMPION_NAMES} from '../src/game/worldData';
 import {computeChampionStats,damagePlayer,damageEnemy} from '../src/game/systems/combat';
 
 function withEngine(run:(e:any,s:any,stored:Map<string,string>)=>void){
@@ -69,7 +70,7 @@ test('practice title exposes player-facing menu and only discreet icon for Dev; 
  const title=renderToStaticMarkup(createElement(TitleScreen,{existingSave:null,muted:true} as ComponentProps<typeof TitleScreen>));
  assert.match(title,/>Luyện Tập<\/button>/);assert.doesNotMatch(title,/>Chế Độ Dev<\/button>/);assert.match(title,/data-title-dev-icon=""[^>]*aria-label="Dev"/);
  const html=renderToStaticMarkup(createElement(PracticeSetup,{onStart:()=>{},onClose:()=>{}}));
- assert.equal((html.match(/data-practice-champion=/g)||[]).length,14);
+ assert.equal((html.match(/data-practice-champion=/g)||[]).length,Object.keys(CHAMPION_NAMES).length*2);
  assert.equal((html.match(/data-practice-preset=/g)||[]).length,6);
  assert.match(html,/aria-label="Cấp độ chung"[^>]*value="30"/);
 });

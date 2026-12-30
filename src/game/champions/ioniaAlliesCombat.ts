@@ -1,3 +1,4 @@
+import {castXinSkill,fireXinBasic,tickXinPlayer,type XinState} from './xinzhaoCombat';
 import {YUNARA_MAX_STACKS} from './yunaraVisual';
 import {castYunaraSkill,fireYunaraBasic,tickYunara} from './yunaraCombat';
 import {healingScale,type ThornStrike} from '../systems/grievousWounds';
@@ -29,7 +30,7 @@ import { advanceKarmaW, advanceKarmaMantra, KARMA_MANTRA_W_BURST_RATIO, KARMA_MA
 import { KARMA_BASIC_BOLT_SPEED,KARMA_BASIC_BOLT_LIFETIME,KARMA_TARGET_RANGE, RANGED_BASIC_TURN_RATE, selectRangedBasicTarget } from '../systems/rangedBasicTarget';
 import { soundFX } from '../audio';
 import type { ChampionKind, CombatSkill, EnemyEntity } from '../types';
-import { getChampionBasicAttackTime, getChampionQCooldown, IRELIA_BASIC_REACH, IRELIA_ICONS, KARMA_ICONS, REGIONS, SHEN_ICONS,YUNARA_ICONS } from '../worldData';
+import { getChampionBasicAttackTime, getChampionQCooldown, IRELIA_BASIC_REACH, IRELIA_ICONS, KARMA_ICONS, REGIONS, SHEN_ICONS,YUNARA_ICONS,XIN_ICONS } from '../worldData';
 import {
   addShake,
   computeChampionStats,
@@ -50,7 +51,7 @@ export const SHEN_Q_EMPOWER_STACKS = 3;
 export { IRELIA_W_MAX_HOLD };
 const IRELIA_W_RECOVERY = .42;
 
-export type PlayableIonianAlly = 'karma' | 'shen' | 'irelia' | 'yunara';
+export type PlayableIonianAlly = 'karma' | 'shen' | 'irelia' | 'yunara' | 'xinzhao';
 
 export interface AllyChampionState extends ShenKitState {
   shenR?: { target: BridgeAllyId; until: number; soloRoll?: never } | { target?: never; until: number; soloRoll: number };
@@ -70,6 +71,7 @@ export interface AllyChampionState extends ShenKitState {
   shenRunDistance: number;
   shenDomeTimer: number;
   moveBoostTimer: number;
+  xin?: XinState;
   yunaraStacks?:number; yunaraQRemaining?:number; yunaraRRemaining?:number; yunaraEVisualFacing?:1|-1;
   ireliaPassiveStacks: number;
   ireliaPassiveRemaining: number;
@@ -132,6 +134,7 @@ export function resetAllyChampionState(state: AllyChampionState): void {
   state.shenDomeTimer = 0;
   state.moveBoostTimer = 0;
   state.yunaraStacks=state.yunaraQRemaining=state.yunaraRRemaining=0;
+  state.xin=undefined;
   state.ireliaPassiveStacks = state.ireliaPassiveRemaining = 0;
   state.ireliaDashTimer = 0;
   state.ireliaQVisual = undefined;
@@ -148,7 +151,7 @@ export function resetAllyChampionState(state: AllyChampionState): void {
 }
 
 export function isPlayableIonianAlly(champion: string): champion is PlayableIonianAlly {
-  return champion === 'karma' || champion === 'shen' || champion === 'irelia' || champion==='yunara';
+  return champion === 'karma' || champion === 'shen' || champion === 'irelia' || champion==='yunara'||champion==='xinzhao';
 }
 
 export const ALLY_CHAMPION_COOLDOWNS: Record<PlayableIonianAlly, Record<CombatSkill, number>> = {
@@ -156,6 +159,7 @@ export const ALLY_CHAMPION_COOLDOWNS: Record<PlayableIonianAlly, Record<CombatSk
   shen: { Q: 4.2, W: 7.5, E: 6.5, R: SHEN_R_SOLO_COOLDOWN },
   irelia: { Q: 3.8, W: IRELIA_W_COOLDOWN, E: 7.5, R: 18 },
   yunara: {Q:1,W:8,E:7,R:35},
+  xinzhao:{Q:6,W:7,E:9,R:24},
 };
 
 export interface AllySkillMeta {
@@ -172,6 +176,12 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
   accent: string;
   skills: AllySkillMeta[];
 }> = {
+  xinzhao:{accent:'#fbbf24',passiveDetail:'Quyết Đoán: mỗi đòn đánh trúng thứ 3 thêm 20 + 15% SMCK sát thương vật lý và hồi 12 + 2% máu tối đa + 8% SMCK.',skills:[
+    {key:'Q',name:'Liên Hoàn Tam Kích',label:'Tam Kích',icon:XIN_ICONS.q,detail:'Đặt lại đòn đánh; 3 đòn trúng kế tiếp trong 5s thêm 25 + 25% SMCK, giảm hồi W/E/R 1s mỗi đòn, đòn 3 hất tung 0,75s.'},
+    {key:'W',name:'Phong Lôi Thương',label:'Phong Lôi',icon:XIN_ICONS.w,detail:'Quét 130px: 25 + 45% SMCK; sau 0,19s đâm 320px: 40 + 80% SMCK vật lý. Đâm trúng làm chậm 50% trong 1s và đánh dấu Thách Thức 3s.'},
+    {key:'E',name:'Can Trường',label:'Can Trường',icon:XIN_ICONS.e,detail:'Lướt tới địch trong 260px (430px nếu Thách Thức), gây 40 + 40% SMPT phép trong 100px, chậm 30% trong 0,6s; tăng 40% tốc đánh 4s. Không xuyên tường/cổng.'},
+    {key:'R',name:'Bán Nguyệt Thương',label:'Bán Nguyệt',icon:XIN_ICONS.r,detail:'Quét 150px gây 90 + 65% SMCK + 10% máu hiện tại; đẩy lùi mục tiêu không bị thách thức. Trong 4s miễn sát thương từ tướng ngoài vòng.'},
+  ]},
   yunara:{
     accent:'#c084fc',passiveDetail:`Thệ Ước Khởi Nguyên: chí mạng gây thêm sát thương phép; đánh trúng tích 1 Linh Châu (tối đa ${YUNARA_MAX_STACKS}).`,
     skills:[
@@ -341,6 +351,7 @@ export function tryBasicAttackAllyChampion(ctx: GameEngineContext, directional =
   const champ = ctx.getChampion();
   if (!isPlayableIonianAlly(champ)) return;
   if(champ==='yunara'){fireYunaraBasic(ctx);return;}
+  if(champ==='xinzhao'){fireXinBasic(ctx,directional);return;}
   const p = ctx.player;
   const state = ctx.allyChampion;
   if (p.basicAttackCooldown > 0 || p.hp <= 0 || state.ireliaWHold !== undefined || state.ireliaRLaunch !== undefined || state.shenR !== undefined) return;
@@ -458,6 +469,7 @@ export function tryCastAllyChampionSkill(ctx: GameEngineContext, skill: CombatSk
   const champ = ctx.getChampion();
   if (!isPlayableIonianAlly(champ)) return;
   if(champ==='yunara'){castYunaraSkill(ctx,skill);return;}
+  if(champ==='xinzhao'){castXinSkill(ctx,skill);return;}
   const p = ctx.player;
   const state = ctx.allyChampion;
   if (p.hp <= 0 || state.ireliaWHold !== undefined || state.ireliaRLaunch !== undefined || state.shenR !== undefined) return;
@@ -958,6 +970,7 @@ export function updateAllyChampionCombat(ctx: GameEngineContext, dt: number, ire
   const champ = ctx.getChampion();
   const state = ctx.allyChampion;
   if(champ==='yunara')tickYunara(ctx,dt);
+  if(champ==='xinzhao')tickXinPlayer(ctx,dt);
   if (champ === 'irelia') {
     tickIreliaPassive(state,dt);
     tickIreliaRLaunch(ctx, dt);

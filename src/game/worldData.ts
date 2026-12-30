@@ -35,10 +35,11 @@ export const CHAMPION_NAMES: Record<ChampionKind, string> = {
   irelia: 'Irelia',
   zed: 'Zed',
   yunara: 'Yunara',
+  xinzhao: 'Xin Zhao',
 };
 
 export function isChampionKind(value: string): value is ChampionKind {
-  return value === 'yasuo' || value === 'yone' || value === 'karma' || value === 'shen' || value === 'irelia' || value === 'zed' || value === 'yunara';
+  return value === 'yasuo' || value === 'yone' || value === 'karma' || value === 'shen' || value === 'irelia' || value === 'zed' || value === 'yunara' || value === 'xinzhao';
 }
 
 // Official Riot Data Dragon icons, vendored for local/offline play.
@@ -67,6 +68,7 @@ export const IRELIA_ICONS = {
   r: `${IRELIA_ICON_ROOT}/r.png`,
 } as const;
 export const YUNARA_ICONS={passive:'/assets/yunara/icons/passive.png',q:'/assets/yunara/icons/q.png',w:'/assets/yunara/icons/w.png',e:'/assets/yunara/icons/e.png',r:'/assets/yunara/icons/r.png'} as const;
+export const XIN_ICONS={passive:'/assets/xinzhao/icons/passive.png',q:'/assets/xinzhao/icons/q.png',w:'/assets/xinzhao/icons/w.png',e:'/assets/xinzhao/icons/e.png',r:'/assets/xinzhao/icons/r.png'} as const;
 const STAT_ICON_ROOT = '/assets/stat-icons';
 export const CHAMPION_STAT_ICONS = {
   lifesteal: `${STAT_ICON_ROOT}/lifesteal.png`,
@@ -88,6 +90,7 @@ export const CHAMPION_PASSIVES: Record<ChampionKind, { icon: string; label: stri
   karma: { icon: KARMA_ICONS.passive, label: 'Tụ Hỏa' },
   shen: { icon: SHEN_ICONS.passive, label: 'Lá Chắn Kiếm Khí' },
   irelia: { icon: IRELIA_ICONS.passive, label: 'Tinh Thần Ionia' },
+  xinzhao:{icon:XIN_ICONS.passive,label:'Quyết Đoán'},
   yunara: { icon: YUNARA_ICONS.passive, label: 'Thệ Ước Khởi Nguyên' },
   zed: { icon: ZED_ICONS.passive, label: 'Khinh Thường Kẻ Yếu' },
 };
@@ -142,6 +145,7 @@ export function getChampionQCooldown(champion: ChampionKind, level: number): num
     : champion === 'yone' ? 0.8
     : champion === 'karma' ? 3.2
     : champion === 'shen' ? 4.2
+    : champion === 'xinzhao' ? 6
     : champion === 'yunara' ? 1
     : champion === 'irelia' ? 3.8
     : 0.65;
@@ -157,6 +161,7 @@ export const CHAMPION_PORTRAITS: Record<ChampionKind, string> = {
   irelia: '/assets/aistudio/image_a3e267bf.png',
   zed: ZED_AVATAR_SRC,
   yunara: '/assets/yunara/portrait.png',
+  xinzhao: '/assets/xinzhao/portrait.png',
 };
 export const DEV_CHAMPION_LEVEL = 30;
 export const DEV_LEVEL_LIMIT = 9999;
@@ -318,6 +323,7 @@ export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
   shen_bot: { ...DUEL_BOT, name: 'Bot Shen', botChampion: 'shen', accentColor: '#a5b4fc' },
   irelia_bot: { ...DUEL_BOT, name: 'Bot Irelia', botChampion: 'irelia', accentColor: '#7dd3fc' },
   yunara_bot: { ...DUEL_BOT, name: 'Bot Yunara', botChampion: 'yunara', accentColor: '#c084fc' },
+  xinzhao_bot: { ...DUEL_BOT, name: 'Bot Xin Zhao', botChampion: 'xinzhao', accentColor: '#fbbf24' },
   wasteland_stalker: {
     name: 'Kẻ Truy Sát Hoang Mạc',
     isBoss: false,

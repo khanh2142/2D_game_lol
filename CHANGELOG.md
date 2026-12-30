@@ -4,7 +4,16 @@
 
 **Ký hiệu:** 🟢 **Buff** = mạnh hơn · 🔴 **Nerf** = yếu hơn · 🔵 **Cập nhật** = tính năng/thay đổi · 🟠 **Sửa lỗi** · 🟣 **Thử nghiệm** (chưa phải kết quả chính thức). Con số **cũ → mới** được in đậm.
 
-**Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md).
+**Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
+
+## 30/12/2026 · v0.6.63
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Xin Zhao | Thêm đấu sĩ Xin Zhao trong Campaign qua Thẻ Biến Đổi Champion, Dev và Luyện Tập (8 tướng). Quyết Đoán đòn 3 hồi HP; Q tam kích hất tung; W quét/đâm, đánh dấu; E lao mục tiêu, tăng tốc đánh; R Bán Nguyệt Thương đẩy lùi và bảo vệ 4s trong bán kính 150px. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Xin Zhao model | 30 frame từ chat tạo ảnh: idle 4, chạy 6, nhảy 5, đâm 6, chịu đòn 4, gục 5. Tách nền, giảm quầng xám, cân kích thước; avatar, icon P/Q/W/E/R Riot; SFX/VFX kỹ năng tạm dùng hệ thống sẵn có. |
+| Giao diện | 🔵 **Cập nhật** | HUD Xin Zhao | Hiện số đòn nội tại, số đòn Q, trạng thái tăng tốc đánh E và vòng R; tooltip công thức theo chỉ số. |
+| AI & bot | 🔵 **Cập nhật** | Bot Xin Zhao | Bot dùng đủ bộ kỹ năng, High theo đấu sĩ, mana/bình MP và tự đấu offline trong roster 8 tướng; chưa công bố cân bằng thắng/thua. |
 
 ## 30/12/2026 · v0.6.62
 

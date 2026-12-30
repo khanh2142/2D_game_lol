@@ -1,0 +1,13 @@
+# Xin Zhao · Tể Tướng Demacia
+
+Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar và P/Q/W/E/R từ Data Dragon 16.24.1. Model 30 frame từ hai đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt. Chỉ số được cân bằng riêng cho game 2D; kỹ năng dùng animation đâm/chạy làm nền và VFX/SFX hiện có, chưa có bộ SFX gốc hoặc sheet Q/W/E/R riêng.
+
+| Ngày | Trạng thái | Loại | Mục | Thay đổi |
+| :--- | :--- | :--- | :--- | :--- |
+| 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | P Quyết Đoán | Đòn thường 95% SMCK vật lý, tầm 100px tính tới mép hitbox. Mỗi đòn trúng thứ ba thêm 20 + 15% SMCK, hồi 12 + 2% máu tối đa + 8% SMCK; tính Vết Thương Sâu. |
+| 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | Q Liên Hoàn Tam Kích | 30 MP, CD cơ sở 6s theo cấp; reset đánh thường, 3 đòn trúng trong 5s thêm 25 + 25% SMCK vật lý, mỗi đòn giảm W/E/R 1s, đòn thứ ba hất tung 0,75s. |
+| 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | W Phong Lôi Thương | 50 MP, CD 7s: quét 130px (25 + 45% SMCK), sau 0,19s đâm 320px (40 + 80% SMCK), làm chậm 50% 1s và Thách Thức 3s. |
+| 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | E Can Trường | 50 MP, CD 9s; lao mục tiêu tầm 260px, 430px nếu Thách Thức; không xuyên tường/cổng. Trúng: 40 + 40% SMPT phép quanh 100px, chậm 30% 0,6s, +40% tốc đánh 4s. |
+| 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | R Bán Nguyệt Thương | 100 MP, CD 24s, bán kính 150px, 90 + 65% SMCK + 10% HP hiện tại của mục tiêu (phần HP quái tối đa 180); đẩy lùi kẻ địch không Thách Thức, trừ boss. Vòng 4s chặn sát thương từ tướng ngoài vòng. |
+| 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | Tài nguyên và bot | Mana 300 + 32/cấp, 0 hồi tự nhiên. Bộ Cao ưu tiên Móc Diệt Thủy Quái, Kiếm Vệ Quân, Cuồng Đao Guinsoo, Vỏ Bọc Thích Nghi, Áo Choàng Diệt Vong; Giày Bất Tử. Bot biết đủ P/Q/W/E/R, hỗ trợ luyện tập và tự đấu. |
+| 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | Animation và HUD | Idle 4, chạy 6, nhảy 5, đâm thường 6, chịu đòn 4, hạ gục 5. Anchor chân chung, giữ hướng nhìn và tỷ lệ. HUD hiện đòn nội tại, số Q và thời lượng E/R. |

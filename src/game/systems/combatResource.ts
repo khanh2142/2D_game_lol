@@ -37,6 +37,7 @@ export const CHAMPION_RESOURCE: Record<ChampionKind, CombatResourceConfig> = {
   karma: { kind: 'mana', max: 420, perLevel: 35, perSecond: 0 },
   irelia: { kind: 'mana', max: 350, perLevel: 30, perSecond: 0 },
   yunara: { kind: 'mana', max: 360, perLevel: 35, perSecond: 0 },
+  xinzhao:{kind:'mana',max:300,perLevel:32,perSecond:0},
 };
 
 export const MANA_COST: Partial<Record<ChampionKind, Record<CombatSkill, number>>> = {
@@ -44,6 +45,7 @@ export const MANA_COST: Partial<Record<ChampionKind, Record<CombatSkill, number>
   karma: { Q: 45, W: 50, E: 55, R: 25 },
   irelia: { Q: 20, W: 55, E: 45, R: 80 },
   yunara: { Q: 30, W: 50, E: 40, R: 100 },
+  xinzhao:{Q:30,W:50,E:50,R:100},
 };
 
 export function championSkillCost(champ: ChampionKind, skill: CombatSkill, recast = false): number {

@@ -4,6 +4,7 @@ Chọn tướng để xem ngày trên từng dòng, xếp từ mới nhất đ�
 
 | Ngày mới nhất | Tướng | Điểm chính |
 | :--- | :--- | :--- |
+| 30/12/2026 | [Xin Zhao](xinzhao.md) | Đấu sĩ P/Q/W/E/R, bot và 30 frame |
 | 22/12/2026 | [Yasuo](yasuo.md) | E sát thương phép; R hồi khiên và Nộ; bot biết E+Q1/Q2/Q3 |
 | 22/12/2026 | [Yone](yone.md) | Bot truy đuổi qua các tầng, khóa trận ở Rừng Linh Hồn |
 | 22/12/2026 | [Karma](karma.md) | Đạn thường chậm nhẹ, Q bay thẳng, cửa hàng có nâng cấp MP |

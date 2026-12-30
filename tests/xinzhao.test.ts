@@ -1,0 +1,87 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {YasuoGameEngine} from '../src/game/engine';
+import {soundFX} from '../src/game/audio';
+import {castXinSkill,fireXinBasic,tickXinPlayer,updateXinBot,xinState,XIN_R_RADIUS} from '../src/game/champions/xinzhaoCombat';
+import {damageEnemy,damagePlayer} from '../src/game/systems/combat';
+import {updatePlayerPhysics} from '../src/game/systems/physics';
+import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
+import {GameHud} from '../src/components/GameHud';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {XIN_ICONS,CHAMPION_NAMES,CHAMPION_PORTRAITS} from '../src/game/worldData';
+import {XIN_SPRITES,selectXinPose} from '../src/game/champions/xinzhaoVisual';
+import {spriteImageHeader} from './helpers/spriteImageHeader';
+import {readFileSync} from 'node:fs';
+import {TRIAL_CHAMPIONS} from '../src/game/systems/championTrial';
+const noop=()=>{};
+function game(fn:(e:any,s:any)=>void){
+ const old={window:globalThis.window,Image:globalThis.Image};const muted=soundFX.isMuted();
+ Object.assign(globalThis,{window:{innerWidth:1333,innerHeight:869,matchMedia:()=>({matches:false}),addEventListener:noop,removeEventListener:noop},Image:class{}});
+ soundFX.setMuted(true);
+ const eng:any=new YasuoGameEngine({clientWidth:1333,clientHeight:869,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+ try{eng.startDevMode();eng.selectDevUnit('xinzhao');eng.selectDevUnit('yasuo_bot');eng.setDevConfig({noCooldown:false,godMode:false,enemyAiActive:false});const s=eng.state;s.dev.panelOpen=false;s.player.invulnTimer=0;s.enemies=s.enemies.filter((x:any)=>x.bot);s.save.ioniaGear={};s.recalcPlayerStats(true);fn(eng,s);}
+ finally{eng.destroy();soundFX.setMuted(muted);Object.assign(globalThis,old);}
+}
+function place(p:any,x:number,y=700){Object.assign(p,{x,y:y-p.h,vx:0,vy:0,onGround:true,facing:1});}
+function setup(s:any,dist=65){const p=s.player,e=s.enemies[0];place(p,900);place(e,900+dist);e.hp=e.maxHp=50000;s.rangedBasicTargetUid=e.uid;return {p,e,v:s.allyChampion};}
+test('Xin Zhao is playable, mana-based, transformable and has official five icons and 30 frames',()=>game((eng,s)=>{
+ assert.equal(s.getChampion(),'xinzhao');assert.equal(s.player.resource.kind,'mana');assert.ok(TRIAL_CHAMPIONS.includes('xinzhao'));assert.equal(CHAMPION_NAMES.xinzhao,'Xin Zhao');
+ for(const path of [...Object.values(XIN_ICONS),CHAMPION_PORTRAITS.xinzhao])assert.equal(readFileSync('public'+path).subarray(1,4).toString(),'PNG');
+ assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),30);
+ for(const d of Object.values(XIN_SPRITES)){const h=spriteImageHeader(readFileSync('public'+d.src));assert.deepEqual([h.width,h.height,h.alpha],[d.w*d.frames,d.h,true]);}
+ const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));assert.ok(html.includes(XIN_ICONS.q));assert.match(html,/data-xin-passive-stacks/);
+}));
+test('P stacks only on landed basics, third strike adds damage and heals',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s);p.hp=p.maxHp*.5;const oldHp=p.hp;
+ for(let i=0;i<2;i++){p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(xinState(v).passive,i+1);}
+ place(e,1250);p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(xinState(v).passive,2);
+ place(e,965);p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(xinState(v).passive,0);assert.ok(p.hp>oldHp);
+}));
+test('Q resets basic, consumes precisely three attacks and knocks up third; W/E/R cooldowns reduced',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s);p.basicAttackCooldown=.7;p.cdW=p.cdE=p.cdR=6;
+ castXinSkill(s,'Q');assert.equal(p.basicAttackCooldown,0);assert.equal(xinState(v).qStacks,3);
+ for(let i=0;i<3;i++){p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(xinState(v).qStacks,2-i);if(i<2)assert.equal(e.airborneTimer,0);}
+ assert.ok(e.airborneTimer>0);assert.deepEqual([p.cdW,p.cdE,p.cdR],[3,3,3]);
+}));
+test('W has separate sweep and delayed thrust that marks and slows; E extends only to marked target',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s,300);const before=e.hp;
+ castXinSkill(s,'E');assert.equal(p.cdE,0);assert.equal(p.dashingTimer,0);
+ castXinSkill(s,'W');assert.equal(e.hp,before);
+ tickXinPlayer(s,.2);assert.ok(e.hp<before);assert.equal(xinState(v).challengeUid,e.uid);assert.equal(e.hextechSlow.strength,.5);
+ place(e,1290);castXinSkill(s,'E');assert.ok(p.dashingTimer>0);
+ for(let i=0;i<20;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);}
+ assert.ok(p.x>1100);assert.ok(xinState(v).eSpeedRemaining>0);assert.equal(e.hextechSlow.strength,.3);
+}));
+test('E cannot dash through solid wall/locked temple gate, and does not spend mana on unreachable target',()=>game((eng,s)=>{
+ eng.loadRegion('ionia_wind_temple');
+ const p=s.player,e=s.enemies.find((x:any)=>!x.dead);assert.ok(e);place(p,650);place(e,820);s.rangedBasicTargetUid=e.uid;
+ const mp=p.resource.current;castXinSkill(s,'E');assert.equal(p.resource.current,mp);assert.equal(p.dashingTimer,0);
+}));
+test('R challenges, shoves unchallenged targets, blocks outside champion damage only and expires',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s,85);const start=e.x;castXinSkill(s,'R');assert.ok(e.x>start);assert.equal(xinState(v).rRemaining,4);
+ p.invulnTimer=0;place(e,p.x+XIN_R_RADIUS+80);const hp=p.hp;
+ assert.equal(damagePlayer(s,100,'skill','Bot Yasuo','normal','physical',false,false,undefined,false,e),null);assert.equal(p.hp,hp);
+ place(e,p.x+65);p.invulnTimer=0;assert.ok((damagePlayer(s,100,'skill','Bot Yasuo','normal','physical',false,false,undefined,false,e)??0)>0);
+ tickXinPlayer(s,4);place(e,p.x+300);p.invulnTimer=0;assert.ok((damagePlayer(s,100,'skill','Bot Yasuo','normal','physical',false,false,undefined,false,e)??0)>0);
+}));
+test('R preserves challenged target inside ring and Q/R expire/reset correctly',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s);fireXinBasic(s);const old=e.x;castXinSkill(s,'R');assert.equal(e.x,old);
+ castXinSkill(s,'Q');tickXinPlayer(s,5);assert.equal(xinState(v).qStacks,0);assert.equal(xinState(v).rRemaining,0);
+}));
+test('Xin bot uses R, W, E and Q and blocks ranged incoming when active',()=>game((eng,s)=>{
+ eng.selectDevUnit('xinzhao_bot');const e=s.enemies.find((x:any)=>x.bot?.champion==='xinzhao');assert.ok(e);const p=s.player,b=e.bot;
+ place(e,1100);place(p,1030);s.dev.enemyAiActive=true;s.dev.panelOpen=false;b.thinkDelay=0;
+ updateXinBot(s,e,b,1/60);const v=b.ionian.visual,st=xinState(v);assert.equal(st.rRemaining,4);
+ place(p,700);const hp=e.hp;assert.equal(damageEnemy(s,e,100,false,false),0);assert.equal(e.hp,hp);
+ place(p,1030);assert.ok(damageEnemy(s,e,100,false,false)>0);
+ p.invulnTimer=0;st.rRemaining=0;b.cooldowns.r=99;b.thinkDelay=0;v.actionTimer=0;b.cooldowns.w=0;
+ updateXinBot(s,e,b,1/60);assert.equal(st.pending?.kind,'w');updateXinBot(s,e,b,.2);assert.equal(st.challengeUid,-1);
+ p.invulnTimer=0;place(p,720);b.cooldowns.w=99;b.cooldowns.e=0;b.thinkDelay=0;v.actionTimer=0;
+ updateXinBot(s,e,b,1/60);assert.equal(st.pending?.kind,'e');for(let i=0;i<15;i++)updateXinBot(s,e,b,1/60);assert.ok(st.eSpeedRemaining>0);
+ b.cooldowns.e=99;b.cooldowns.q=0;b.thinkDelay=0;v.actionTimer=0;updateXinBot(s,e,b,1/60);assert.equal(st.qStacks,3);
+}));
+test('animation atlas uses independent states and final death frame remains fixed',()=>{
+ const b:any={onGround:true,vx:0,vy:0,hitFlashTimer:0,defeatTimer:0},v={actionKind:'none',actionTimer:0,actionDuration:.3,hurtAnimTimer:0};
+ assert.deepEqual(selectXinPose(b,v,0),{pose:'idle',frame:0});assert.equal(selectXinPose({...b,vx:120},v,.3).pose,'run');assert.equal(selectXinPose({...b,onGround:false},v,.1).pose,'jump');assert.equal(selectXinPose(b,{...v,actionKind:'basic',actionTimer:.1},0).pose,'basic');assert.equal(selectXinPose(b,{...v,hurtAnimTimer:.2},0).pose,'hurt');assert.deepEqual(selectXinPose({...b,defeatTimer:8},v,0),{pose:'defeat',frame:4});
+});

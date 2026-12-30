@@ -1,10 +1,10 @@
 # MECHANICS – Cơ chế chung của Runeterra
 
-> Bản v0.6.58 · 29/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
+> Bản v0.6.63 · 30/12/2026. Tài liệu quy định **luật chơi và thông số chung**. Không liệt kê kỹ năng từng tướng, chỉ số quái, boss hay nội dung nhiệm vụ. Danh sách trang bị: [ITEMS.md](ITEMS.md). Kịch bản: [campaign.md](campaign.md).
 
 VFX riêng của Tàn Tích Bami, Khiên Thái Dương, Áo Choàng Gai, Giáp Gai, Giáp Liệt Sĩ, Áo Choàng Diệt Vong, Lời Thề Hiệp Sĩ và Vỏ Bọc Thích Nghi tạm tắt từ v0.6.52 trên cả người chơi và bot; toàn bộ nội tại, sát thương, chỉ số, phạm vi và icon trạng thái hoạt động bình thường. VFX Hextech/Arcane giữ nguyên.
 
-Thẻ Biến Đổi Champion, Dev và Luyện Tập hỗ trợ 7 tướng. Xạ thủ dùng ngắm mục tiêu tầm xa; sát thương hỗn hợp trên một đòn chỉ kích hoạt hiệu ứng đòn đánh một lần. Chi tiết Yunara: [update/yunara.md](update/yunara.md).
+Thẻ Biến Đổi Champion, Dev và Luyện Tập hỗ trợ 8 tướng. Xạ thủ dùng ngắm mục tiêu tầm xa; sát thương hỗn hợp trên một đòn chỉ kích hoạt hiệu ứng đòn đánh một lần. Chi tiết: [Yunara](update/yunara.md), [Xin Zhao](update/xinzhao.md).
 
 ## 1. Chỉ số cơ bản và tăng trưởng
 
@@ -31,7 +31,7 @@ Cảnh báo thấp máu: HP còn tối đa 25% hiện viền đỏ nhịp tim (h
 
 | Loại | Cách hoạt động | Mức hiện hành |
 | :--- | :--- | :--- |
-| Mana (MP) | Tiêu hao khi dùng kỹ năng; không hồi theo thời gian, cần dùng bình/trang bị hoặc cơ chế hồi riêng. | Hai cấu hình hiện tại: 350–420 MP cơ sở, +30–35/cấp, **0 MP/s** cả player và bot. |
+| Mana (MP) | Tiêu hao khi dùng kỹ năng; không hồi theo thời gian, cần dùng bình/trang bị hoặc cơ chế hồi riêng. | Các cấu hình hiện tại: 300–420 MP cơ sở, +30–35/cấp, **0 MP/s** cả player và bot. |
 | Nội năng | Tiêu hao theo kỹ năng; hồi theo thời gian. | 100 tối đa, hồi 5/s. |
 | Nộ | Tích theo hành động phù hợp; không hồi tự động theo giây. Nộ dùng để chuẩn bị khiên giữ đầy đến lúc khiên thực sự hấp thụ sát thương. | 100 tối đa. |
 | Không tài nguyên | Không có thanh tài nguyên và không mất MP khi tung chiêu. | — |
