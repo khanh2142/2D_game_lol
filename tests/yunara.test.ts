@@ -135,3 +135,39 @@ test('Yunara halos use existing bead centers in every live atlas frame, and neve
  }
  drawYunaraOrbGlow({} as CanvasRenderingContext2D,'defeat',0,height,'r',0);
 });
+
+import {YUNARA_VFX,drawYunaraProjectile,yunaraProjectileVfx,yunaraCastVfx,drawYunaraCastVfx,yunaraVfxFrame} from '../src/game/systems/yunaraVfx';
+import {releaseCachedImages} from '../src/game/systems/imageCache';
+test('all six original VFX atlases have 3x2 transparent frames and a small transfer size',()=>{
+ let bytes=0;
+ for(const def of Object.values(YUNARA_VFX)){
+  const data=readFileSync('public'+def.src),h=spriteImageHeader(data);
+  assert.equal(h.width,def.w*3);assert.equal(h.height,def.h*2);assert.ok(h.alpha);bytes+=data.length;
+ }
+ assert.ok(bytes<400000); assert.deepEqual([0,.17,.34,.51,.67,.84,1].map(yunaraVfxFrame),[0,1,2,3,4,5,5]);
+});
+test('actual projectile renderer selects basic/W/W2 without changing travel or collision geometry',()=>game((eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,900);place(e,1100);s.rangedBasicTargetUid=e.uid;
+ fireYunaraBasic(s);const a=s.projectiles.at(-1);assert.equal(yunaraProjectileVfx(a),'basic');
+ assert.equal(drawYunaraProjectile({} as CanvasRenderingContext2D,a,0),true); // hidden windup
+ castYunaraSkill(s,'W');const w=s.projectiles.at(-1);assert.equal(yunaraProjectileVfx(w),'w');
+ castYunaraSkill(s,'R');p.cdW=0;castYunaraSkill(s,'W');const w2=s.projectiles.at(-1);assert.equal(yunaraProjectileVfx(w2),'w2');
+ assert.deepEqual([a.radius,w.radius,w2.radius],[9,16,18]);
+ const oldImage=globalThis.Image;
+ const calls:any[][]=[];
+ Object.assign(globalThis,{Image:class{complete=true;naturalWidth=720;src=''}});
+ releaseCachedImages(Object.values(YUNARA_VFX).map(v=>v.src));
+ const ctx={save:noop,restore:noop,translate:noop,rotate:noop,globalAlpha:1,drawImage:(...args:any[])=>calls.push(args)} as unknown as CanvasRenderingContext2D;
+ try{
+  for(const proj of [a,w,w2]){proj.yunaraLaunchDelay=0;const snapshot={...proj};assert.equal(drawYunaraProjectile(ctx,proj,.15),true);assert.deepEqual(proj,snapshot);}
+  assert.equal(calls.length,3);assert.deepEqual(calls.map(x=>x.slice(3,5)),[[112,112],[144,144],[240,112]]);
+ }finally{releaseCachedImages(Object.values(YUNARA_VFX).map(v=>v.src));Object.assign(globalThis,{Image:oldImage});}
+}));
+test('Q/E/R cast VFX is transient, follows real skill state, and never displays on defeat',()=>game((eng,s)=>{
+ const v=s.allyChampion,p=s.player;v.yunaraStacks=4;castYunaraSkill(s,'Q');assert.equal(yunaraCastVfx(v,0),'q');
+ assert.equal(yunaraCastVfx(v,1),undefined);
+ castYunaraSkill(s,'R');assert.equal(yunaraCastVfx(v,0),'r');
+ p.facing=-1;castYunaraSkill(s,'E');assert.equal(yunaraCastVfx(v,0),'e');assert.equal(v.yunaraEVisualFacing,-1);
+ v.actionTimer=0;assert.equal(yunaraCastVfx(v,0),undefined);
+ assert.equal(drawYunaraCastVfx({} as CanvasRenderingContext2D,v,1,1),false);
+}));

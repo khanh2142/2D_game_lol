@@ -1,3 +1,4 @@
+import {drawYunaraProjectile} from './yunaraVfx';
 import {HEXTECH_CORE_ICON} from '../campaign/piltoverHextech';
 import {drawJumpDust} from './jumpDust';
 import {STARDUST_ICON} from '../campaign/targonStardust';
@@ -327,6 +328,7 @@ export function drawHealingEffect(
 
 export function drawProjectile(ctx: CanvasRenderingContext2D, proj: Projectile, time: number): void {
   if((proj.yunaraLaunchDelay??0)>1e-8)return;
+  if(drawYunaraProjectile(ctx,proj,time))return;
   if (drawKarmaQFireball(ctx, proj, time)) return;
   if (proj.ireliaRVolleyVisual) { drawIreliaRProjectile(ctx, proj); return; }
   ctx.save();

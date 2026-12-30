@@ -1,3 +1,4 @@
+import {YUNARA_VFX} from './yunaraVfx';
 import {YUNARA_SPRITES} from '../champions/yunaraVisual';
 import {KENNEN_SPRITE_SRC} from './kennenModel';
 import {enabledItemVfxAssets} from './itemVfxAssets';
@@ -30,7 +31,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     ZED_ICONS.passive,
     ZED_SPRITE_SHEET_PACKED,
   ]);
-  if(dev){images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of Object.values(YUNARA_SPRITES))images.add(sprite.src);}
+  if(dev){images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of [...Object.values(YUNARA_SPRITES),...Object.values(YUNARA_VFX)])images.add(sprite.src);}
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);

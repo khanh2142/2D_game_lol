@@ -1,3 +1,4 @@
+import {drawYunaraCastVfx,prewarmYunaraVfx} from './yunaraVfx';
 import {selectYunaraPose,YUNARA_SPRITES,yunaraOrbGlowMode,drawYunaraOrbGlow} from '../champions/yunaraVisual';
 import {drawKennenModel} from './kennenModel';
 import { ATAKHAN_PHASE_LINES, BRIDGE_PHASE_SCENE_SECONDS } from './bridgeBossPhases';
@@ -553,7 +554,7 @@ export function drawPlayableIonianChampion(
     defeatTimer: number;
   },
   allyState: {
-    yunaraQRemaining?:number;yunaraRRemaining?:number;
+    yunaraQRemaining?:number;yunaraRRemaining?:number;yunaraEVisualFacing?:1|-1;
     actionTimer: number;
     actionDuration: number;
     actionKind: 'none' | 'basic' | 'q' | 'w' | 'e' | 'r';
@@ -597,11 +598,13 @@ export function drawPlayableIonianChampion(
   const running = player.onGround && Math.abs(player.vx) > 22;
   const active = allyState.actionTimer > 0;
   if(ally==='yunara'){
+    prewarmYunaraVfx(time);
     const choice=selectYunaraPose(player,allyState,time);
     let pose=choice.pose,def=YUNARA_SPRITES[pose],sprite=getCachedImage(def.src),index=choice.frame;
     if(!sprite){pose='idle';def=YUNARA_SPRITES.idle;sprite=getCachedImage(def.src);index=0;}
     const glow=yunaraOrbGlowMode(player.defeatTimer,allyState);
     ctx.save();ctx.translate(cx,floor);ctx.scale(player.facing,1);
+    drawYunaraCastVfx(ctx,allyState,player.defeatTimer,player.facing);
     if(sprite?.complete&&sprite.naturalWidth){
       const h=94,w=h*def.w/def.h;
       ctx.drawImage(sprite,index*def.w,0,def.w,def.h,-w/2,-h,w,h);

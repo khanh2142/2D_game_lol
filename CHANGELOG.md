@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md).
 
+## 30/12/2026 · v0.6.62
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | VFX Yunara | Tích hợp 6 sheet do người chơi tạo (36 frame): đạn linh châu thường/cường hóa, W xoáy, W Siêu Phàm dạng tia, vòng linh khí khi kích Q, vệt E và bùng sáng R. Giữ châu có sẵn, hướng quay, kích thước hitbox, sát thương/CD và SFX; nén WebP trong suốt (~324 KB). |
+
 ## 30/12/2026 · v0.6.61
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

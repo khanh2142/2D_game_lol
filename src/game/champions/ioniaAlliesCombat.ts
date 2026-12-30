@@ -70,7 +70,7 @@ export interface AllyChampionState extends ShenKitState {
   shenRunDistance: number;
   shenDomeTimer: number;
   moveBoostTimer: number;
-  yunaraStacks?:number; yunaraQRemaining?:number; yunaraRRemaining?:number;
+  yunaraStacks?:number; yunaraQRemaining?:number; yunaraRRemaining?:number; yunaraEVisualFacing?:1|-1;
   ireliaPassiveStacks: number;
   ireliaPassiveRemaining: number;
   ireliaDashTimer: number;
