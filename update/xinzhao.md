@@ -1,9 +1,10 @@
 # Xin Zhao · Tể Tướng Demacia
 
-Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar và P/Q/W/E/R từ Data Dragon 16.24.1. Model 30 frame từ hai đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt. Chỉ số được cân bằng riêng cho game 2D; kỹ năng dùng animation đâm/chạy làm nền và VFX/SFX hiện có, chưa có bộ SFX gốc hoặc sheet Q/W/E/R riêng.
+Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar và P/Q/W/E/R từ Data Dragon 16.24.1. Model 65 frame từ các đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt, cùng 4 frame ánh sáng thương Q. Chỉ số được cân bằng riêng cho game 2D; chưa có bộ SFX gốc.
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 30/12/2026 | v0.6.65 | 🔵 **Cập nhật** | Animation kỹ năng | Q 6 frame, W 6, E 5, R 6; ánh sáng thương Q 4 frame lặp đến khi hết đòn/hết hiệu lực. Giữ 16 frame idle và kích thước nhân vật, cả player/bot; không đổi cơ chế. |
 | 30/12/2026 | v0.6.64 | 🟠 **Sửa lỗi** | Idle | **4 → 16 frame**, 10fps, vòng 1,6s. Cố định chân, thở nhẹ theo cùng dáng, giữ nguyên model và mọi thông số. |
 | 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | P Quyết Đoán | Đòn thường 95% SMCK vật lý, tầm 100px tính tới mép hitbox. Mỗi đòn trúng thứ ba thêm 20 + 15% SMCK, hồi 12 + 2% máu tối đa + 8% SMCK; tính Vết Thương Sâu. |
 | 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | Q Liên Hoàn Tam Kích | 30 MP, CD cơ sở 6s theo cấp; reset đánh thường, 3 đòn trúng trong 5s thêm 25 + 25% SMCK vật lý, mỗi đòn giảm W/E/R 1s, đòn thứ ba hất tung 0,75s. |

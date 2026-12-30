@@ -6,25 +6,56 @@ export const XIN_SPRITES={
  jump:{src:'/assets/xinzhao/jump.webp',frames:5,cols:5,w:416,h:240},
  basic:{src:'/assets/xinzhao/basic.webp',frames:6,cols:6,w:416,h:240},
  hurt:{src:'/assets/xinzhao/hurt.webp',frames:4,cols:4,w:416,h:240},
+ qAttack:{src:'/assets/xinzhao/qAttack.webp',frames:6,cols:3,w:512,h:288},
+ w:{src:'/assets/xinzhao/w.webp',frames:6,cols:3,w:512,h:288},
+ e:{src:'/assets/xinzhao/e.webp',frames:5,cols:3,w:512,h:288},
+ r:{src:'/assets/xinzhao/r.webp',frames:6,cols:3,w:512,h:288},
  defeat:{src:'/assets/xinzhao/death.webp',frames:5,cols:5,w:416,h:240},
 } as const;
+export const XIN_Q_GLOW={src:'/assets/xinzhao/qGlow.webp',frames:4,w:128,h:48} as const;
 type Body={onGround:boolean;vx:number;vy?:number;hitFlashTimer:number;defeatTimer:number;facing:1|-1; x:number;y:number;w:number;h:number};
 type Visual={actionKind:string;actionTimer:number;actionDuration:number;hurtAnimTimer:number;xin?:XinState};
 const frame=(n:number,t:number)=>Math.min(n-1,Math.max(0,Math.floor(n*t)));
 export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XIN_SPRITES;frame:number}{
  if(b.defeatTimer>0)return {pose:'defeat',frame:frame(5,b.defeatTimer/.72)};
  if(v.hurtAnimTimer>0)return {pose:'hurt',frame:frame(4,1-v.hurtAnimTimer/.36)};
- if(v.actionTimer>0&&['basic','q','w','r'].includes(v.actionKind))return {pose:'basic',frame:frame(6,1-v.actionTimer/Math.max(.001,v.actionDuration))};
- if(v.actionTimer>0&&v.actionKind==='e')return {pose:'run',frame:frame(6,1-v.actionTimer/Math.max(.001,v.actionDuration))};
+ if(v.actionTimer>0){
+  const progress=1-v.actionTimer/Math.max(.001,v.actionDuration);
+  if(v.actionKind==='basic'){
+   const strike=v.xin?.qVisualStrike;
+   if(strike&&strike>=1&&strike<=3)return {pose:'qAttack',frame:(strike-1)*2+(progress>=.56?1:0)};
+   return {pose:'basic',frame:frame(6,progress)};
+  }
+  if(v.actionKind==='w'){
+   const elapsed=v.actionDuration-v.actionTimer;
+   return {pose:'w',frame:elapsed<.045?0:elapsed<.10?1:elapsed<.15?2:elapsed<.19-1e-7?3:elapsed<.31?4:5};
+  }
+  if(v.actionKind==='e')return {pose:'e',frame:frame(5,progress)};
+  if(v.actionKind==='r')return {pose:'r',frame:frame(6,progress)};
+  // Q activation empowers the spear without playing an attack before one is issued.
+ }
  if(!b.onGround){const vy=b.vy??0;return {pose:'jump',frame:vy< -550?0:vy< -250?1:vy< -70?2:vy<100?3:4};}
  if(Math.abs(b.vx)>22)return {pose:'run',frame:Math.floor(Math.max(0,time)*12)%6};
  return {pose:'idle',frame:Math.floor(Math.max(0,time)*10)%XIN_SPRITES.idle.frames};
 }
+// Per-frame spear-tip anchors in source pixels; the light stays on the physical spear,
+ // not the character body. The four supplied light frames are additive, not a second spear.
+const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly (readonly [number,number,number])[]>>={
+ idle:Array.from({length:16},()=>[355,77,-.48] as const),
+ run:[[364,125,-.19],[356,131,-.19],[336,123,-.18],[356,130,-.17],[353,127,-.17],[355,123,-.18]],
+ jump:[[344,130,-.27],[362,89,-.33],[344,96,-.31],[311,101,-.34],[330,102,-.32]],
+ basic:[[316,77,-.62],[325,119,-.29],[366,134,-.14],[383,134,-.06],[365,112,-.26],[316,82,-.57]],
+ hurt:[[345,74,-.46],[304,57,-.68],[327,72,-.57],[345,75,-.46]],
+ w:[[377,119,-.57],[402,173,.03],[438,147,-.12],[373,122,-.53],[475,147,0],[370,122,-.57]],
+ e:[[400,181,-.22],[421,147,-.27],[433,180,-.16],[442,189,.01],[388,129,-.47]],
+ r:[[385,219,.19],[375,153,-.24],[388,108,-.54],[402,111,-.45],[407,187,.1],[378,142,-.42]],
+};
+export function xinSpearGlows(b:Pick<Body,'defeatTimer'>,v:Visual){return b.defeatTimer<=0&&(v.xin?.qStacks??0)>0&&(v.xin?.qRemaining??0)>0;}
 let last=-Infinity;
 export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:number){
- if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);}
- const p=selectXinPose(b,v,time);let def=XIN_SPRITES[p.pose],im=getCachedImage(def.src),i=p.frame;
- if(!im){def=XIN_SPRITES.idle;im=getCachedImage(def.src);i=0;}
+ if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);}
+ const p=selectXinPose(b,v,time);let pose=p.pose,def=XIN_SPRITES[pose],im=getCachedImage(def.src),i=p.frame;
+ if(!im){pose='idle';def=XIN_SPRITES.idle;im=getCachedImage(def.src);i=0;}
  const x=b.x+b.w/2,y=b.y+b.h;
  if(b.defeatTimer<=0&&(v.xin?.rRemaining??0)>0){
   // Render the actual world-space damage immunity boundary, not a larger decorative dome.
@@ -33,7 +64,22 @@ export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:n
   ctx.fillStyle='rgba(253,230,138,.045)';ctx.fill();ctx.restore();
  }
  if(im?.complete&&im.naturalWidth){
-  ctx.save();ctx.translate(x,y);ctx.scale(b.facing,1);const h=98,w=h*def.w/def.h;
-  ctx.drawImage(im,(i%def.cols)*def.w,Math.floor(i/def.cols)*def.h,def.w,def.h,-w/2,-h+3,w,h);ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.scale(b.facing,1);const scale=98/240,h=def.h*scale,w=def.w*scale;
+  ctx.drawImage(im,(i%def.cols)*def.w,Math.floor(i/def.cols)*def.h,def.w,def.h,-w/2,-h+3,w,h);
+  const anchor=TIP[pose]?.[i];
+  if(anchor&&xinSpearGlows(b,v)){
+   const glow=getCachedImage(XIN_Q_GLOW.src);
+   if(glow?.complete&&glow.naturalWidth){
+    const g=Math.floor(Math.max(0,time)*12)%XIN_Q_GLOW.frames;
+    ctx.save();ctx.translate(-w/2+anchor[0]*scale,-h+3+anchor[1]*scale);ctx.rotate(anchor[2]);
+    ctx.globalCompositeOperation='screen';
+    const pulse=.72+.18*Math.sin(time*Math.PI*5);
+    const halo=ctx.createRadialGradient(-6,0,1,-6,0,13);
+    halo.addColorStop(0,'rgba(255,232,155,.83)');halo.addColorStop(.35,'rgba(156,207,255,.55)');halo.addColorStop(1,'rgba(95,170,255,0)');
+    ctx.globalAlpha=pulse;ctx.fillStyle=halo;ctx.fillRect(-19,-13,26,26);
+    ctx.globalAlpha=1;ctx.drawImage(glow,g*128,0,128,48,-49,-10,55,20);ctx.restore();
+   }
+  }
+  ctx.restore();
  }
 }

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 30/12/2026 · v0.6.65
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Xin Zhao Q/W/E/R | Thêm 23 frame riêng (Q 6, W 6, E 5, R 6) từ hình đã duyệt, thêm 4 frame ánh sáng bám đầu thương khi Q còn đòn hoặc thời hạn. Q từng đòn riêng, W quét/đâm, E lao, R quét bán nguyệt; giữ tỷ lệ/chân và vòng R thực, cả player/bot. Không đổi sát thương/CD/hitbox. |
+
 ## 30/12/2026 · v0.6.64
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

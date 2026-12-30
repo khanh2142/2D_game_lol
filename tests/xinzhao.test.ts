@@ -10,7 +10,7 @@ import {GameHud} from '../src/components/GameHud';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {XIN_ICONS,CHAMPION_NAMES,CHAMPION_PORTRAITS} from '../src/game/worldData';
-import {XIN_SPRITES,selectXinPose} from '../src/game/champions/xinzhaoVisual';
+import {XIN_SPRITES,XIN_Q_GLOW,selectXinPose,xinSpearGlows} from '../src/game/champions/xinzhaoVisual';
 import {spriteImageHeader} from './helpers/spriteImageHeader';
 import {readFileSync} from 'node:fs';
 import {TRIAL_CHAMPIONS} from '../src/game/systems/championTrial';
@@ -25,10 +25,10 @@ function game(fn:(e:any,s:any)=>void){
 }
 function place(p:any,x:number,y=700){Object.assign(p,{x,y:y-p.h,vx:0,vy:0,onGround:true,facing:1});}
 function setup(s:any,dist=65){const p=s.player,e=s.enemies[0];place(p,900);place(e,900+dist);e.hp=e.maxHp=50000;s.rangedBasicTargetUid=e.uid;return {p,e,v:s.allyChampion};}
-test('Xin Zhao is playable, mana-based, transformable and has official five icons and 42 frames',()=>game((eng,s)=>{
+test('Xin Zhao is playable, mana-based, transformable and has official five icons and 65 model frames',()=>game((eng,s)=>{
  assert.equal(s.getChampion(),'xinzhao');assert.equal(s.player.resource.kind,'mana');assert.ok(TRIAL_CHAMPIONS.includes('xinzhao'));assert.equal(CHAMPION_NAMES.xinzhao,'Xin Zhao');
  for(const path of [...Object.values(XIN_ICONS),CHAMPION_PORTRAITS.xinzhao])assert.equal(readFileSync('public'+path).subarray(1,4).toString(),'PNG');
- assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),42);
+ assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),65);
  for(const d of Object.values(XIN_SPRITES)){const h=spriteImageHeader(readFileSync('public'+d.src));assert.deepEqual([h.width,h.height,h.alpha],[d.w*d.cols,d.h*Math.ceil(d.frames/d.cols),true]);}
  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));assert.ok(html.includes(XIN_ICONS.q));assert.match(html,/data-xin-passive-stacks/);
 }));
@@ -41,7 +41,7 @@ test('P stacks only on landed basics, third strike adds damage and heals',()=>ga
 test('Q resets basic, consumes precisely three attacks and knocks up third; W/E/R cooldowns reduced',()=>game((eng,s)=>{
  const {p,e,v}=setup(s);p.basicAttackCooldown=.7;p.cdW=p.cdE=p.cdR=6;
  castXinSkill(s,'Q');assert.equal(p.basicAttackCooldown,0);assert.equal(xinState(v).qStacks,3);
- for(let i=0;i<3;i++){p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(xinState(v).qStacks,2-i);if(i<2)assert.equal(e.airborneTimer,0);}
+ for(let i=0;i<3;i++){p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(xinState(v).qStacks,2-i);assert.equal(xinState(v).qVisualStrike,i+1);assert.equal(selectXinPose(p,v,0).frame,i*2);if(i<2)assert.equal(e.airborneTimer,0);}
  assert.ok(e.airborneTimer>0);assert.deepEqual([p.cdW,p.cdE,p.cdR],[3,3,3]);
 }));
 test('W has separate sweep and delayed thrust that marks and slows; E extends only to marked target',()=>game((eng,s)=>{
@@ -106,4 +106,34 @@ test('Xin idle renderer reads the correct row of the new 4x4 atlas',()=>{
   drawXinModel(ctx,b,v,.725);drawXinModel(ctx,b,v,1.425);
   assert.deepEqual(calls.map(c=>c.slice(1,5)),[[1248,240,416,240],[832,720,416,240]]);
  }finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
+});
+
+test('Xin skill poses: independent Q strikes, W sweep/thrust at 190ms, E dash and R sweep',()=>{
+ const b:any={onGround:true,vx:0,vy:0,hitFlashTimer:0,defeatTimer:0};
+ const xin:any={qStacks:3,qRemaining:5,qVisualStrike:1};
+ const v={actionKind:'basic',actionTimer:.32,actionDuration:.32,hurtAnimTimer:0,xin};
+ for(let strike=1;strike<=3;strike++){
+  xin.qVisualStrike=strike;v.actionTimer=.32;assert.deepEqual(selectXinPose(b,v,0),{pose:'qAttack',frame:(strike-1)*2});
+  v.actionTimer=.1;assert.equal(selectXinPose(b,v,0).frame,(strike-1)*2+1);
+ }
+ assert.equal(selectXinPose(b,{...v,actionKind:'q'},0).pose,'idle');
+ assert.deepEqual(selectXinPose(b,{...v,actionKind:'w',actionDuration:.42,actionTimer:.32},0),{pose:'w',frame:1});
+ assert.deepEqual(selectXinPose(b,{...v,actionKind:'w',actionDuration:.42,actionTimer:.23},0),{pose:'w',frame:4});
+ assert.equal(selectXinPose(b,{...v,actionKind:'e'},0).pose,'e');
+ assert.equal(selectXinPose(b,{...v,actionKind:'r'},0).pose,'r');
+});
+test('Q spear light uses supplied 4-frame strip and stops on expiry, spending third charge or death',()=>{
+ const old=globalThis.Image, paths=[...Object.values(XIN_SPRITES).map(x=>x.src),XIN_Q_GLOW.src];
+ releaseCachedImages(paths);
+ Object.assign(globalThis,{Image:class{complete=true;naturalWidth=1536;src=''}});
+ const calls:any[][]=[];const ctx={save:noop,restore:noop,translate:noop,scale:noop,rotate:noop,createRadialGradient:()=>({addColorStop:noop}),fillRect:noop,drawImage:(...a:any[])=>calls.push(a)} as unknown as CanvasRenderingContext2D;
+ const b:any={x:100,y:100,w:42,h:94,onGround:true,vx:0,vy:0,facing:-1,defeatTimer:0},xin:any={qStacks:3,qRemaining:5},v={actionKind:'none',actionTimer:0,actionDuration:.3,hurtAnimTimer:0,xin};
+ try{
+  const h=spriteImageHeader(readFileSync('public'+XIN_Q_GLOW.src));assert.deepEqual([h.width,h.height,h.alpha],[512,48,true]);
+  for(let i=0;i<4;i++){calls.length=0;drawXinModel(ctx,b,v,(i+.2)/12);assert.equal(calls.length,2);assert.equal(calls[1][1],i*128);}
+  b.vx=100;calls.length=0;drawXinModel(ctx,b,v,.1);assert.equal(calls.length,2);
+  xin.qStacks=0;calls.length=0;drawXinModel(ctx,b,v,.1);assert.equal(calls.length,1);
+  xin.qStacks=3;xin.qRemaining=0;assert.equal(xinSpearGlows(b,v),false);
+  xin.qRemaining=5;b.defeatTimer=1;assert.equal(xinSpearGlows(b,v),false);
+ }finally{releaseCachedImages(paths);Object.assign(globalThis,old);}
 });

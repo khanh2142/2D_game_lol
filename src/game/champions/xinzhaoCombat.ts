@@ -23,7 +23,7 @@ export const XIN_W_RANGE=320,XIN_E_RANGE=260,XIN_E_MARKED_RANGE=430;
 export const XIN_BASIC_REACH=100;
 type Body={x:number;y:number;w:number;h:number;hp:number;maxHp:number;facing:1|-1;vx:number;onGround:boolean;grievousUntil?:number};
 type Pending={kind:'w';remaining:number;facing:1|-1;firstHit?:boolean}|{kind:'e';remaining:number;targetUid:number;dest:number;facing:1|-1};
-export interface XinState {passive:number;qStacks:number;qRemaining:number;eSpeedRemaining:number;rRemaining:number;challengeUid?:number;challengeRemaining:number;pending?:Pending}
+export interface XinState {passive:number;qStacks:number;qRemaining:number;qVisualStrike?:number;eSpeedRemaining:number;rRemaining:number;challengeUid?:number;challengeRemaining:number;pending?:Pending}
 export function xinState(v:AllyChampionState):XinState{return v.xin??={passive:0,qStacks:0,qRemaining:0,eSpeedRemaining:0,rRemaining:0,challengeRemaining:0};}
 const cx=(b:Body)=>b.x+b.w/2,cy=(b:Body)=>b.y+b.h/2;
 export const xinDistance=(a:Body,b:Body)=>Math.hypot(cx(a)-cx(b),cy(a)-cy(b));
@@ -58,7 +58,7 @@ export function fireXinBasic(ctx:GameEngineContext,directional=false){
  const e=candidates.sort((a,b)=>xinDistance(p,a)-xinDistance(p,b))[0];
  const ad=stats(ctx).attack,emp=s.qStacks>0,third=s.passive===2;
  p.basicAttackCooldown=getChampionBasicAttackTime('xinzhao',ctx.save.level,s.eSpeedRemaining>0?1.4:1,ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time));
- pose(v,'basic',Math.min(.32,p.basicAttackCooldown));p.attackAnimTimer=v.actionTimer;p.attackAnimKind='basic';soundFX.playSlash();
+ s.qVisualStrike=emp?4-s.qStacks:undefined;pose(v,'basic',Math.min(.32,p.basicAttackCooldown));p.attackAnimTimer=v.actionTimer;p.attackAnimKind='basic';soundFX.playSlash();
  if(!e)return;
  let hit=false;
  damage(ctx,e,ad*.95+(third?pBonus(ad):0)+(emp?qBonus(ad):0),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic','physical',()=>{hit=true;});
@@ -187,7 +187,7 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
  if(!taunted&&cd.q<=0&&!s.qStacks&&isMeleeBasicInRange('xinzhao',e,p)&&pay('Q')){cd.q=getChampionQCooldown('xinzhao',b.level);cd.basic=0;s.qStacks=3;s.qRemaining=XIN_Q_DURATION;pose(v,'q',.2);return false;}
  if(cd.basic<=0&&isMeleeBasicInRange('xinzhao',e,p)){
   const third=s.passive===2,emp=s.qStacks>0;cd.basic=getChampionBasicAttackTime('xinzhao',b.level,s.eSpeedRemaining>0?1.4:1,b.devGear?.gear,guinsooAttackSpeed(b.devGear?.gear,b.devGear?.guinsoo,ctx.time));
-  pose(v,'basic',Math.min(.32,cd.basic));visual(ctx,e,70,'q_thrust');
+  s.qVisualStrike=emp?4-s.qStacks:undefined;pose(v,'basic',Math.min(.32,cd.basic));visual(ctx,e,70,'q_thrust');
   if(doHit(ad*.95+(third?pBonus(ad):0)+(emp?qBonus(ad):0),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic')&&!e.dead){
    s.passive=third?0:s.passive+1;challenge(s,-1);if(third)heal(ctx,e,12+.02*e.maxHp+.08*ad);
    if(emp){s.qStacks--;cd.w=Math.max(0,cd.w-1);cd.e=Math.max(0,cd.e-1);cd.r=Math.max(0,cd.r-1);if(!s.qStacks&&p.hp>0)knockupDuelPlayer(ctx,.75);}ctx.hudVitalDirty=true;
