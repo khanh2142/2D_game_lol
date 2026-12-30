@@ -1,4 +1,4 @@
-import {selectYunaraPose,YUNARA_SPRITES} from '../champions/yunaraVisual';
+import {selectYunaraPose,YUNARA_SPRITES,yunaraOrbGlowMode,drawYunaraOrbGlow} from '../champions/yunaraVisual';
 import {drawKennenModel} from './kennenModel';
 import { ATAKHAN_PHASE_LINES, BRIDGE_PHASE_SCENE_SECONDS } from './bridgeBossPhases';
 import { shenWeaponPose, type ShenWeaponPose } from './shenWeaponPose';
@@ -598,12 +598,15 @@ export function drawPlayableIonianChampion(
   const active = allyState.actionTimer > 0;
   if(ally==='yunara'){
     const choice=selectYunaraPose(player,allyState,time);
-    let def=YUNARA_SPRITES[choice.pose],sprite=getCachedImage(def.src),index=choice.frame;
-    if(!sprite){def=YUNARA_SPRITES.idle;sprite=getCachedImage(def.src);index=0;}
-    const empowered=player.defeatTimer<=0&&((allyState.yunaraRRemaining??0)>0||(allyState.yunaraQRemaining??0)>0);
+    let pose=choice.pose,def=YUNARA_SPRITES[pose],sprite=getCachedImage(def.src),index=choice.frame;
+    if(!sprite){pose='idle';def=YUNARA_SPRITES.idle;sprite=getCachedImage(def.src);index=0;}
+    const glow=yunaraOrbGlowMode(player.defeatTimer,allyState);
     ctx.save();ctx.translate(cx,floor);ctx.scale(player.facing,1);
-    if(empowered){ctx.strokeStyle='#d8b4fe';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-42,35,42,0,0,Math.PI*2);ctx.stroke();}
-    if(sprite?.complete&&sprite.naturalWidth){const h=94,w=h*def.w/def.h;ctx.drawImage(sprite,index*def.w,0,def.w,def.h,-w/2,-h,w,h);}
+    if(sprite?.complete&&sprite.naturalWidth){
+      const h=94,w=h*def.w/def.h;
+      ctx.drawImage(sprite,index*def.w,0,def.w,def.h,-w/2,-h,w,h);
+      if(glow)drawYunaraOrbGlow(ctx,pose,index,h,glow,time);
+    }
     ctx.restore();return;
   }
   const size = ally === 'karma' ? 91 : ally === 'shen' ? 90 : IRELIA_BODY_SIZE;

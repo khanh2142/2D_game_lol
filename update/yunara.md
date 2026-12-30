@@ -4,6 +4,7 @@ Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueofleg
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 30/12/2026 | v0.6.61 | 🔵 **Cập nhật** | Linh Châu phát sáng | Khi Q cường hóa, châu sẵn có phát tím; R ưu tiên lõi vàng/hào tím. Ánh sáng bám theo từng frame, hướng quay và mất khi hết buff/ngã gục; thay vòng sáng quanh người. |
 | 29/12/2026 | v0.6.60 | 🔵 **Cập nhật** | SFX LoL | 14 cue hiệu ứng gốc từ bank Riot (đánh/chạm thường, cường hóa, Q/W/E/R, W/E Siêu Phàm, ngã gục); không đổi gameplay. |
 | 29/12/2026 | v0.6.59 | 🔵 **Cập nhật** | Nội tại HUD | Hiện số Linh Châu 0–4 trên icon, viền sáng khi đủ. |
 | 29/12/2026 | v0.6.59 | 🟠 **Sửa lỗi** | Model chạy | Căn lại 6 frame chạy về kích cỡ idle, không đổi hitbox. |

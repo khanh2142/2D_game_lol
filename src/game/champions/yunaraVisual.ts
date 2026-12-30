@@ -21,3 +21,79 @@ export function selectYunaraPose(body:Body,state:State,time:number):{pose:Pose;f
  if(Math.abs(body.vx)>22)return {pose:'run',frame:Math.floor(Math.max(0,time)*12)%6};
  return {pose:'idle',frame:Math.floor(Math.max(0,time)*5)%4};
 }
+
+// Centers in the original atlas cell (not world space). Some running/casting
+// frames have occluded or released beads; do not paint extra floating orbs.
+export const YUNARA_ORB_CENTERS:Readonly<Record<Exclude<Pose,'defeat'>,readonly (readonly (readonly [number,number])[])[]>>={
+ idle:[
+  [[44,60],[39,100],[151,77],[151,110]],
+  [[44,53],[37,96],[153,68],[153,104]],
+  [[44,57],[41,96],[159,87],[159,114]],
+  [[44,60],[39,100],[151,77],[151,110]],
+ ],
+ run:[
+  [[68,56],[46,89],[174,99]],
+  [[67,53],[179,93]],
+  [[63,62],[182,83],[172,148]],
+  [[66,51],[51,112],[180,86],[154,123]],
+  [[74,54],[47,85],[188,80],[176,111]],
+  [[66,57],[60,92],[177,84],[161,116]],
+ ],
+ jump:[
+  [[66,69],[54,111],[172,99],[166,129]],
+  [[60,53],[51,100],[166,81],[164,112]],
+  [[57,56],[45,100],[162,78],[161,109]],
+  [[52,57],[41,101],[159,77],[159,114]],
+  [[61,57],[49,101],[169,81],[168,112]],
+ ],
+ basic:[
+  [[56,68],[55,110],[161,86],[161,115]],
+  [[58,66],[53,114],[163,97]],
+  [[57,67],[51,115],[159,80],[166,99]],
+  [[56,67],[52,113],[159,73]], // detached projectile is drawn separately
+  [[65,66],[63,111],[168,87],[172,116]],
+  [[60,67],[58,111],[163,84],[163,115]],
+ ],
+ hurt:[
+  [[61,62],[55,103],[166,80],[166,112]],
+  [[45,59],[38,94],[148,68],[164,96]],
+  [[69,62],[54,100],[176,80],[178,110]],
+  [[62,63],[55,104],[168,78],[166,111]],
+ ],
+};
+
+export function yunaraOrbGlowMode(defeatTimer:number, state:{yunaraQRemaining?:number;yunaraRRemaining?:number}):'q'|'r'|null {
+ if(defeatTimer>0)return null;
+ if((state.yunaraRRemaining??0)>0)return 'r';
+ return (state.yunaraQRemaining??0)>0?'q':null;
+}
+
+// Small screen-blended halos preserve the painted bead texture and track the
+// same frame, size, floor anchor and facing transform as the sprite itself.
+export function drawYunaraOrbGlow(ctx:CanvasRenderingContext2D, pose:Pose, index:number, height:number, mode:'q'|'r', time:number){
+ if(pose==='defeat')return;
+ const points=YUNARA_ORB_CENTERS[pose][index];
+ if(!points)return;
+ const def=YUNARA_SPRITES[pose], scale=height/def.h;
+ const pulse=.87+.13*Math.sin(time*(mode==='r'?8:5));
+ const radius=(mode==='r'?23:18)*scale*pulse;
+ ctx.save();
+ ctx.globalCompositeOperation='screen';
+ for(const [sx,sy] of points){
+  const x=(sx-def.w/2)*scale,y=(sy-def.h)*scale;
+  const gradient=ctx.createRadialGradient(x,y,0,x,y,radius);
+  if(mode==='r'){
+   gradient.addColorStop(0,'rgba(255,236,166,0.90)');
+   gradient.addColorStop(.29,'rgba(255,198,103,0.65)');
+   gradient.addColorStop(.55,'rgba(204,106,255,0.44)');
+   gradient.addColorStop(1,'rgba(155,72,255,0)');
+  }else{
+   gradient.addColorStop(0,'rgba(228,196,255,0.84)');
+   gradient.addColorStop(.33,'rgba(190,122,255,0.52)');
+   gradient.addColorStop(1,'rgba(145,75,250,0)');
+  }
+  ctx.fillStyle=gradient;
+  ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+ }
+ ctx.restore();
+}

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md).
 
+## 30/12/2026 · v0.6.61
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Linh Châu Yunara | Thay vòng sáng quanh thân bằng ánh tím bám đúng Linh Châu trên từng frame khi Q hoạt động; R chuyển lõi vàng, hào quang tím mạnh hơn. Tắt khi hết hiệu lực hoặc ngã gục; không thêm châu hay đổi gameplay, áp dụng player/bot. |
+
 ## 29/12/2026 · v0.6.60
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

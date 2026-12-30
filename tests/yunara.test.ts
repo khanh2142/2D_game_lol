@@ -105,3 +105,33 @@ test('Yunara voices play on legal skill cast and projectile release, not windup'
   p.cdW=0;p.cdE=0;castYunaraSkill(s,'W');castYunaraSkill(s,'E');assert.deepEqual(calls,['basic','q','w','e','r','yunaraW2','yunaraE2']);
  }finally{soundFX.playIonianCue=old;}
 }));
+
+import {drawYunaraOrbGlow,yunaraOrbGlowMode,YUNARA_ORB_CENTERS} from '../src/game/champions/yunaraVisual';
+test('Yunara bead glow is driven by live Q or R timers, with R priority and no defeat glow',()=>{
+ assert.equal(yunaraOrbGlowMode(0,{}),null);
+ assert.equal(yunaraOrbGlowMode(0,{yunaraQRemaining:1}), 'q');
+ assert.equal(yunaraOrbGlowMode(0,{yunaraQRemaining:1,yunaraRRemaining:2}), 'r');
+ assert.equal(yunaraOrbGlowMode(0,{yunaraQRemaining:0,yunaraRRemaining:0}),null);
+ assert.equal(yunaraOrbGlowMode(.1,{yunaraQRemaining:1,yunaraRRemaining:2}),null);
+});
+test('Yunara halos use existing bead centers in every live atlas frame, and never add beads to death',()=>{
+ const height=94,scale=height/232;
+ for(const [pose,frames] of Object.entries(YUNARA_ORB_CENTERS)){
+  const p=pose as keyof typeof YUNARA_ORB_CENTERS,def=YUNARA_SPRITES[p];
+  assert.equal(frames.length,def.frames);
+  for(const [i,points] of frames.entries()){
+   assert.ok(points.length>=2&&points.length<=4);
+   const actual:number[][]=[],radii:number[]=[],colors:string[]=[];
+   const ctx={save:noop,restore:noop,fillRect:noop,createRadialGradient:(x:number,y:number,_r:number,_x:number,_y:number,r:number)=>{
+    actual.push([x,y]);radii.push(r);return {addColorStop:(_n:number,c:string)=>colors.push(c)};
+   }} as unknown as CanvasRenderingContext2D;
+   drawYunaraOrbGlow(ctx,p,i,height,'q',0);
+   assert.deepEqual(actual,points.map(([x,y])=>[(x-def.w/2)*scale,(y-def.h)*scale]));
+   assert.ok(radii.every(r=>r<9));
+   const q=colors[0];colors.length=0;actual.length=0;
+   drawYunaraOrbGlow(ctx,p,i,height,'r',0);
+   assert.notEqual(colors[0],q);assert.equal(actual.length,points.length);
+  }
+ }
+ drawYunaraOrbGlow({} as CanvasRenderingContext2D,'defeat',0,height,'r',0);
+});
