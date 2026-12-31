@@ -58,3 +58,10 @@ yunara/e-sfx.ogg	https://lol.dyn.riotcdn.net/channels/public/releases/5C1C6FA713
 yunara/yunaraE2-sfx.ogg	https://lol.dyn.riotcdn.net/channels/public/releases/5C1C6FA713003EBD.manifest	DATA/FINAL/Champions/Yunara.wad.client	Play_sfx_Yunara_YunaraE2_dash_cast	Wwise event 110712547; WEM candidates 728295210
 yunara/r-sfx.ogg	https://lol.dyn.riotcdn.net/channels/public/releases/5C1C6FA713003EBD.manifest	DATA/FINAL/Champions/Yunara.wad.client	Play_sfx_Yunara_YunaraR_OnBuffActivate	Wwise event 883138371; WEM candidates 290756173,196673477,899909834,427816969
 yunara/death-sfx.ogg	https://lol.dyn.riotcdn.net/channels/public/releases/5C1C6FA713003EBD.manifest	DATA/FINAL/Champions/Yunara.wad.client	Play_sfx_Yunara_Death3D_cast	Wwise event 2348328028; WEM candidates 623030271
+xinzhao/move-voice.ogg	https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_Original_Move_6.ogg?5d2fd
+xinzhao/basic-voice.ogg	https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_Original_Attack_0.ogg?2c859
+xinzhao/q-voice.ogg	https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_Original_QKnockup_2.ogg?2575a
+xinzhao/w-voice.ogg	https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_Original_W_hit_2.ogg?4121e
+xinzhao/e-voice.ogg	https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_Original_EDash_0.ogg?2891f
+xinzhao/r-voice.ogg	https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_Original_R_3.ogg?5fb90
+xinzhao/death-voice.ogg	https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_Original_Death_0.ogg?89d07

@@ -36,7 +36,7 @@ test('shared resolver preserves original cue aliases and published preload paths
   assert.equal(ionianLocalClip('karma', 'mantraQ', 'voice'), ionianLocalClip('karma', 'q', 'voice'));
   assert.equal(ionianLocalClip('shen', 'empoweredBasic', 'voice'), ionianLocalClip('shen', 'basic', 'voice'));
   const urls = [
-    ...ionianLocalPreload('karma'), ...ionianLocalPreload('shen'), ...ionianLocalPreload('irelia'), ...ionianLocalPreload('yunara'),
+    ...ionianLocalPreload('karma'), ...ionianLocalPreload('shen'), ...ionianLocalPreload('irelia'), ...ionianLocalPreload('yunara'), ...ionianLocalPreload('xinzhao'),
     ...YONE_E_LINES.cast.map(clip => yoneVoiceUrl('e', clip)), ...YONE_E_LINES.recall.map(clip => yoneVoiceUrl('e', clip)),
     ...YONE_R_VOICE_LINES.map(clip => yoneVoiceUrl('r', clip)),
     ...['charge','charge-alt','dash','hit','gust'].map(yoneREffectUrl),
@@ -51,4 +51,13 @@ test('Yunara original SFX cues include normal, empowered, hit, and all cast even
  assert.equal(ionianImpactCue('Đánh thường Yunara (Cường hóa)',true),'empoweredBasicHit');
  assert.equal(ionianImpactCue('W Hồ Quang Hủy Diệt',false),'yunaraW2Hit');
  assert.equal(ionianLocalClip('yunara','yunaraW2','voice'),ionianLocalClip('yunara','w','voice'));
+});
+
+test('Xin Zhao original voices use the independent voice channel, without claiming skill SFX',()=>{
+ for(const cue of ['move','basic','q','w','e','r','death'] as const){
+  const url=ionianLocalClip('xinzhao',cue,'voice');assert.ok(url);
+  assert.ok(existsSync('public'+url));assert.ok(existsSync('public'+url.replace('.ogg','.m4a')));
+  assert.equal(ionianLocalClip('xinzhao',cue,'sfx'),undefined);
+ }
+ assert.equal(ionianLocalPreload('xinzhao').length,7);
 });

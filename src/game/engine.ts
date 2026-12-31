@@ -1127,7 +1127,7 @@ export class YasuoGameEngine {
           soundFX.playYasuoSfx('death');
           soundFX.playYasuoVoice('deathVoice', true);
         } else if (this.state.getChampion() === 'xinzhao') {
-          soundFX.playHurt();
+          soundFX.playIonianCue('xinzhao','death',()=>soundFX.playHurt());
         } else if (this.state.getChampion() === 'yunara') {
           soundFX.playIonianCue('yunara','death',()=>soundFX.playHurt());
         }

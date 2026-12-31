@@ -169,3 +169,22 @@ test('Q spear light uses supplied 4-frame strip and stops on expiry, spending th
   xin.qRemaining=5;b.defeatTimer=1;assert.equal(xinSpearGlows(b,v),false);
  }finally{releaseCachedImages(paths);Object.assign(globalThis,old);}
 });
+
+test('Xin voice follows landed basic, Q3, delayed W hit, valid E and R, never Q activation or miss',()=>game((eng,s)=>{
+ const {p,e}=setup(s);
+ const original=soundFX.playXinVoice;const calls:string[]=[];
+ soundFX.playXinVoice=(cue,owner='player')=>{calls.push(owner+':'+cue);};
+ try {
+  fireXinBasic(s);assert.deepEqual(calls,['player:basic']);
+  castXinSkill(s,'Q');assert.equal(calls.length,1);
+  for(let i=0;i<3;i++){p.basicAttackCooldown=0;fireXinBasic(s);}
+  assert.deepEqual(calls,['player:basic','player:q']);
+  place(e,1200);castXinSkill(s,'W');assert.equal(calls.length,2);
+  tickXinPlayer(s,.2);assert.equal(calls.at(-1),'player:w');
+  castXinSkill(s,'E');assert.equal(calls.at(-1),'player:e');
+  for(let i=0;i<20;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);}
+  castXinSkill(s,'R');assert.equal(calls.at(-1),'player:r');
+  const count=calls.length;place(e,1800);p.basicAttackCooldown=0;fireXinBasic(s);
+  assert.equal(calls.length,count);
+ }finally{soundFX.playXinVoice=original;}
+}));

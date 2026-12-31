@@ -9,3 +9,5 @@ Tài nguyên âm thanh chạy trong game nằm dưới `public/assets/audio/<tư
 - Không sao chép audio sang root hoặc `src/`. Các file nguồn/ghi công được giữ cạnh nhóm tương ứng và ở `docs/ionian-audio-sources.tsv` cho các gói Ionia. `Yasuo basicFlesh-2` dùng chung file 0 vì hai file cũ trùng byte; tỉ lệ chọn biến thể không đổi.
 
 Sau khi thêm cue, chạy `npm test` để kiểm tra URL và file tương ứng. Muốn đổi codec hoặc chất âm thì đo trên thiết bị riêng; lần gom này không mã hóa lại bất kỳ bản ghi nào.
+
+Xin Zhao: 7 đoạn VO gốc từ [trang người chơi gửi](https://www.nerfplz.com/lol-champion-quotes/xin-zhao/), tải từ thư viện âm thanh League of Legends Wiki được trang đó dẫn nguồn. Di chuyển, đánh thường (giãn 5s), Q3 trúng, W đâm trúng, E lao, R và tử vong. Giữ Ogg gốc và AAC-LC cho Safari/iOS; chưa bổ sung SFX riêng.

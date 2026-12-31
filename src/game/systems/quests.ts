@@ -975,6 +975,7 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
     completeRecordedCampaignQuest(ctx);
     ctx.emitHud();return;
   }
+  if (e.bot?.champion === 'xinzhao') soundFX.playXinVoice('death','bot');
   if (ctx.getChampion() === 'yone' && !e.isDummy) soundFX.playYoneGameVoice('kill');
   if (e.kind === ATAKHAN_LEGACY_KIND) e.retreatTime = ctx.time;
   if (e.bridgeSkirmish) {

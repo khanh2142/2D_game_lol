@@ -9,7 +9,7 @@ const mapVoice = (cue: IonianAudioCue): IonianAudioCue =>
   cue === 'empoweredBasic' ? 'basic' : cue === 'mantraQ' ? 'q' : cue === 'mantraE' || cue === 'yunaraE2' ? 'e' : cue === 'yunaraW2' ? 'w' : cue;
 
 const packs = {
-  xinzhao:{sfx:[],voice:[]},
+  xinzhao:{sfx:[],voice:['move','basic','q','w','e','r','death']},
   karma: { sfx: ['basic', 'basicHit', 'q', 'w', 'e', 'r', 'qHit', 'wHit', 'mantraQ', 'mantraQHit', 'mantraE'], voice: ['move', 'basic', 'q', 'w', 'e', 'r'] },
   shen: { sfx: ['basic', 'basicHit', 'empoweredBasic', 'empoweredBasicHit', 'q', 'w', 'wHit', 'e', 'r'], voice: ['move', 'basic', 'w', 'e', 'r'] },
   yunara: { sfx: ['basic','basicHit','empoweredBasic','empoweredBasicHit','q','qHit','w','wHit','yunaraW2','yunaraW2Hit','e','yunaraE2','r','death'], voice: ['move', 'basic', 'q', 'w', 'e', 'r', 'death'] },

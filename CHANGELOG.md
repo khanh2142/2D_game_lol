@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.69
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Giọng Xin Zhao | Thêm **7 voice line gốc**: chạy, đánh thường, Q3 trúng, W đâm trúng, E lao, R, tử vong; player/bot dùng voice riêng, tôn trọng âm lượng, AAC cho iOS. SFX thương riêng chưa bổ sung, không đổi gameplay. |
+
 ## 31/12/2026 · v0.6.68
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

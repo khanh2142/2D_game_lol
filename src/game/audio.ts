@@ -234,6 +234,7 @@ export class SoundFXEngine {
   private ionianVoiceRequest = { player: 0, bot: 0 };
   private ionianPriorityUntil = { player: 0, bot: 0 };
   private localIonianChampion?: IonianAudioChampion;
+  private xinBasicVoiceAt = { player: -Infinity, bot: -Infinity };
 
   private playIonianSfxMedia(url: string, fallback: () => void): boolean {
     const clip = this.getChampionGameClip(url, 'sfx');
@@ -257,6 +258,7 @@ export class SoundFXEngine {
       if (!buffered && !(url && (!ctx || !this.pendingDecodes.has(url)) && this.playIonianSfxMedia(url, fallback))) fallback();
     }
 
+    if (champion === 'xinzhao') { this.playXinVoice(cue, owner); return; }
     const basic = cue === 'basic' || cue === 'empoweredBasic';
     if (basic && Math.random() >= .28) return;
     const priority = (cue === 'r' || cue === 'death' || (champion === 'irelia' && (cue === 'wcharge' || cue === 'w'))) &&
@@ -265,6 +267,21 @@ export class SoundFXEngine {
       (!basic && (cue === 'q' || cue === 'w' || cue === 'e' || cue === 'r')
         ? ionianVoiceCue(champion, 'basic') : undefined);
     if (clip) void this.playLocalIonianVoice(champion, clip, priority, owner);
+  }
+
+  /** Xin Zhao's original VO is independent from SFX and never consumes gameplay RNG. */
+  public playXinVoice(cue: IonianAudioCue, owner: VoiceOwner = 'player'): void {
+    if (this.effectiveVolume('voice') === 0) return;
+    const clip = ionianVoiceCue('xinzhao', cue);
+    if (!clip) return;
+    if (cue === 'basic') {
+      const now = Date.now();
+      if (now - this.xinBasicVoiceAt[owner] < 5000 || !this.allowsVoice(owner, false)) return;
+      this.xinBasicVoiceAt[owner] = now;
+    }
+    const priority = (cue === 'r' || cue === 'death') &&
+      (!this.localIonianChampion || this.localIonianChampion === 'xinzhao');
+    void this.playLocalIonianVoice('xinzhao', clip, priority, owner);
   }
 
   private async playLocalIonianVoice(champion: IonianAudioChampion, cue: string, priority: boolean, owner: VoiceOwner): Promise<void> {
@@ -309,6 +326,7 @@ export class SoundFXEngine {
     this.ionianVoiceRequest.bot++;
     this.ionianPriorityUntil = { player: 0, bot: 0 };
     this.localIonianChampion = isIonianAudioChampion(champion) ? champion : undefined;
+    this.xinBasicVoiceAt = { player: -Infinity, bot: -Infinity };
     if (this.localIonianChampion) {
       if (this.muted || this.gameVolume === 0) return;
       const ctx = this.ensureContext();
@@ -598,7 +616,7 @@ export class SoundFXEngine {
   private playChampionCue(champion: AudioChampion | IonianAudioChampion, cue: string, count: number, channel: AudioChannel,
     fallback: () => void = () => {}, owner: VoiceOwner = 'player'): boolean {
     if (count <= 0 || this.effectiveVolume(channel) === 0) return false;
-    const url = championClipUrl(champion, cue, Math.floor(Math.random() * count));
+    const url = championClipUrl(champion, cue, champion === 'xinzhao' && count === 1 ? 0 : Math.floor(Math.random() * count));
     const ctx = this.ensureContext();
     if (ctx) {
       const buffer = this.getBuffer(ctx, url, championClipUrl(champion, cue));
