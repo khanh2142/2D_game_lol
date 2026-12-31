@@ -25,10 +25,10 @@ function game(fn:(e:any,s:any)=>void){
 }
 function place(p:any,x:number,y=700){Object.assign(p,{x,y:y-p.h,vx:0,vy:0,onGround:true,facing:1});}
 function setup(s:any,dist=65){const p=s.player,e=s.enemies[0];place(p,900);place(e,900+dist);e.hp=e.maxHp=50000;s.rangedBasicTargetUid=e.uid;return {p,e,v:s.allyChampion};}
-test('Xin Zhao is playable, mana-based, transformable and has official five icons and 65 model frames',()=>game((eng,s)=>{
+test('Xin Zhao is playable, mana-based, transformable and has official five icons and 71 model frames',()=>game((eng,s)=>{
  assert.equal(s.getChampion(),'xinzhao');assert.equal(s.player.resource.kind,'mana');assert.ok(TRIAL_CHAMPIONS.includes('xinzhao'));assert.equal(CHAMPION_NAMES.xinzhao,'Xin Zhao');
  for(const path of [...Object.values(XIN_ICONS),CHAMPION_PORTRAITS.xinzhao])assert.equal(readFileSync('public'+path).subarray(1,4).toString(),'PNG');
- assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),65);
+ assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),71);
  for(const d of Object.values(XIN_SPRITES)){const h=spriteImageHeader(readFileSync('public'+d.src));assert.deepEqual([h.width,h.height,h.alpha],[d.w*d.cols,d.h*Math.ceil(d.frames/d.cols),true]);}
  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));assert.ok(html.includes(XIN_ICONS.q));assert.match(html,/data-xin-passive-stacks/);
 }));
@@ -41,7 +41,7 @@ test('P stacks only on landed basics, third strike adds damage and heals',()=>ga
 test('Q resets basic, consumes precisely three attacks and knocks up third; W/E/R cooldowns reduced',()=>game((eng,s)=>{
  const {p,e,v}=setup(s);p.basicAttackCooldown=.7;p.cdW=p.cdE=p.cdR=6;
  castXinSkill(s,'Q');assert.equal(p.basicAttackCooldown,0);assert.equal(xinState(v).qStacks,3);
- for(let i=0;i<3;i++){p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(xinState(v).qStacks,2-i);assert.equal(xinState(v).qVisualStrike,i+1);assert.equal(selectXinPose(p,v,0).frame,i*2);if(i<2)assert.equal(e.airborneTimer,0);}
+ for(let i=0;i<3;i++){p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(xinState(v).qStacks,2-i);assert.equal(xinState(v).qVisualStrike,i+1);assert.equal(selectXinPose(p,v,0).frame,i*4);if(i<2)assert.equal(e.airborneTimer,0);}
  assert.ok(e.airborneTimer>0);assert.deepEqual([p.cdW,p.cdE,p.cdR],[3,3,3]);
 }));
 test('W has separate sweep and delayed thrust that marks and slows; E extends only to marked target',()=>game((eng,s)=>{
@@ -113,8 +113,12 @@ test('Xin skill poses: independent Q strikes, W sweep/thrust at 190ms, E dash an
  const xin:any={qStacks:3,qRemaining:5,qVisualStrike:1};
  const v={actionKind:'basic',actionTimer:.32,actionDuration:.32,hurtAnimTimer:0,xin};
  for(let strike=1;strike<=3;strike++){
-  xin.qVisualStrike=strike;v.actionTimer=.32;assert.deepEqual(selectXinPose(b,v,0),{pose:'qAttack',frame:(strike-1)*2});
-  v.actionTimer=.1;assert.equal(selectXinPose(b,v,0).frame,(strike-1)*2+1);
+  xin.qVisualStrike=strike;
+  for(let cell=0;cell<4;cell++){
+   v.actionTimer=.32*(1-(cell+.5)/4);
+   assert.deepEqual(selectXinPose(b,v,0),{pose:'qAttack',frame:(strike-1)*4+cell});
+  }
+  v.actionTimer=.0001;assert.equal(selectXinPose(b,v,0).frame,strike*4-1);
  }
  assert.equal(selectXinPose(b,{...v,actionKind:'q'},0).pose,'idle');
  assert.deepEqual(selectXinPose(b,{...v,actionKind:'w',actionDuration:.42,actionTimer:.32},0),{pose:'w',frame:1});
@@ -122,6 +126,34 @@ test('Xin skill poses: independent Q strikes, W sweep/thrust at 190ms, E dash an
  assert.equal(selectXinPose(b,{...v,actionKind:'e'},0).pose,'e');
  assert.equal(selectXinPose(b,{...v,actionKind:'r'},0).pose,'r');
 });
+test('12-frame Q atlas renders each strike row in order at original scale for both facings',()=>{
+ const old=globalThis.Image, paths=[...Object.values(XIN_SPRITES).map(x=>x.src),XIN_Q_GLOW.src];
+ releaseCachedImages(paths);
+ Object.assign(globalThis,{Image:class{complete=true;naturalWidth=2048;src=''}});
+ const calls:any[][]=[],scales:number[][]=[];
+ const ctx={save:noop,restore:noop,translate:noop,scale:(...a:number[])=>scales.push(a),drawImage:(...a:any[])=>calls.push(a)} as unknown as CanvasRenderingContext2D;
+ const b:any={x:100,y:100,w:42,h:94,onGround:true,vx:0,vy:0,facing:1,defeatTimer:0};
+ const xin:any={qStacks:2,qRemaining:4,qVisualStrike:1};
+ const v={actionKind:'basic',actionTimer:.32,actionDuration:.32,hurtAnimTimer:0,xin};
+ try{
+  for(const facing of [1,-1]){
+   b.facing=facing;
+   for(let strike=1;strike<=3;strike++){
+    xin.qVisualStrike=strike;xin.qStacks=3-strike;
+    for(let cell=0;cell<4;cell++){
+     calls.length=0;scales.length=0;v.actionTimer=.32*(1-(cell+.5)/4);
+     drawXinModel(ctx,b,v,1);
+     assert.equal(calls.length,1,'baked spear light is not drawn twice');
+     assert.deepEqual(calls[0].slice(1,5),[cell*512,(strike-1)*288,512,288]);
+     assert.deepEqual(scales,[[facing,1]]);
+     assert.equal(calls[0][7],512*(98/240));
+     assert.equal(calls[0][8],288*(98/240));
+    }
+   }
+  }
+ }finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
+});
+
 test('Q spear light uses supplied 4-frame strip and stops on expiry, spending third charge or death',()=>{
  const old=globalThis.Image, paths=[...Object.values(XIN_SPRITES).map(x=>x.src),XIN_Q_GLOW.src];
  releaseCachedImages(paths);

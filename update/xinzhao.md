@@ -1,9 +1,10 @@
 # Xin Zhao · Tể Tướng Demacia
 
-Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar và P/Q/W/E/R từ Data Dragon 16.24.1. Model 65 frame từ các đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt, cùng 4 frame ánh sáng thương Q. Chỉ số được cân bằng riêng cho game 2D; chưa có bộ SFX gốc.
+Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar và P/Q/W/E/R từ Data Dragon 16.24.1. Model 71 frame từ các đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt, cùng 4 frame ánh sáng thương Q. Chỉ số được cân bằng riêng cho game 2D; chưa có bộ SFX gốc.
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.68 | 🔵 **Cập nhật** | Animation Q | **6 → 12 frame**, 4 frame mỗi đòn Tam Kích, giữ tỷ lệ model, neo chân, ánh sáng thương đến khi hết hiệu lực. Player/bot dùng chung; không đổi cơ chế. |
 | 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |
 | 30/12/2026 | v0.6.65 | 🔵 **Cập nhật** | Animation kỹ năng | Q 6 frame, W 6, E 5, R 6; ánh sáng thương Q 4 frame lặp đến khi hết đòn/hết hiệu lực. Giữ 16 frame idle và kích thước nhân vật, cả player/bot; không đổi cơ chế. |
 | 30/12/2026 | v0.6.64 | 🟠 **Sửa lỗi** | Idle | **4 → 16 frame**, 10fps, vòng 1,6s. Cố định chân, thở nhẹ theo cùng dáng, giữ nguyên model và mọi thông số. |

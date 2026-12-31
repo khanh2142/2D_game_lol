@@ -6,7 +6,7 @@ export const XIN_SPRITES={
  jump:{src:'/assets/xinzhao/jump.webp',frames:5,cols:5,w:416,h:240},
  basic:{src:'/assets/xinzhao/basic.webp',frames:6,cols:6,w:416,h:240},
  hurt:{src:'/assets/xinzhao/hurt.webp',frames:4,cols:4,w:416,h:240},
- qAttack:{src:'/assets/xinzhao/qAttack.webp',frames:6,cols:3,w:512,h:288},
+ qAttack:{src:'/assets/xinzhao/qAttack.webp',frames:12,cols:4,w:512,h:288},
  w:{src:'/assets/xinzhao/w.webp',frames:6,cols:3,w:512,h:288},
  e:{src:'/assets/xinzhao/e.webp',frames:5,cols:3,w:512,h:288},
  r:{src:'/assets/xinzhao/r.webp',frames:6,cols:3,w:512,h:288},
@@ -23,7 +23,8 @@ export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XI
   const progress=1-v.actionTimer/Math.max(.001,v.actionDuration);
   if(v.actionKind==='basic'){
    const strike=v.xin?.qVisualStrike;
-   if(strike&&strike>=1&&strike<=3)return {pose:'qAttack',frame:(strike-1)*2+(progress>=.56?1:0)};
+   // Each landed/attempted empowered basic plays only its own four-frame row.
+   if(strike&&strike>=1&&strike<=3)return {pose:'qAttack',frame:(strike-1)*4+frame(4,progress)};
    return {pose:'basic',frame:frame(6,progress)};
   }
   if(v.actionKind==='w'){

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.68
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Q Xin Zhao | Thay bộ Tam Kích từ **6 → 12 frame** theo sheet mới, mỗi đòn 4 frame riêng; giữ kích thước, điểm neo chân và ánh sáng thương. Đòn thứ ba vẫn hất tung; không đổi sát thương/CD/hitbox, áp dụng cả player/bot. |
+
 ## 31/12/2026 · v0.6.67
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
