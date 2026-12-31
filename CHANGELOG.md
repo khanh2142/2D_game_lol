@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.74
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Xin Zhao | Bỏ vệt vàng phụ, giữ nguyên projectile gió xanh 8 frame bay 0,25s, nhịp W 0,54s và các thông số chiến đấu. |
+
 ## 31/12/2026 · v0.6.73
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
