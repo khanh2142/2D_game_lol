@@ -106,11 +106,16 @@ test('omnivamp includes shield, dummy, full overkill and AoE, but not instant ex
     assert.equal(p.hp,preExecute+5,'shield-only damage counts');
     const beforeUnequip=p.hp;
     assert.equal(engine.actOnBag('doranBlade','unequip').ok,true);
+    // Test artificially set 1000 maxHP; unequip restores the true stat cap.
+    assert.equal(p.maxHp,computeChampionStats(s.save.level,s.getChampion(),s.save.ioniaGear).maxHp);
+    assert.equal(p.hp,Math.min(beforeUnequip,p.maxHp));
+    p.hp=p.maxHp-50;
+    const afterUnequip=p.hp;
     strike(extra,100,'true','skill');
-    assert.equal(p.hp,beforeUnequip);
+    assert.equal(p.hp,afterUnequip,'no omnivamp after unequip');
     assert.equal(engine.actOnBag('doranBlade','equip').ok,true);
-    p.hp=999;
+    p.hp=p.maxHp-1;
     strike(extra,100,'true','skill');
-    assert.equal(p.hp,1000);
+    assert.equal(p.hp,p.maxHp,'heal capped at actual maximum');
   } finally {engine.destroy();Object.assign(globalThis,before);soundFX.setMuted(muted);}
 });

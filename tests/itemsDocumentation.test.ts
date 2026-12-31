@@ -5,11 +5,12 @@ import {IONIA_GEAR,IONIA_GEAR_IDS} from '../src/game/systems/ioniaGear';
 import {getPracticeGearGroups} from '../src/game/systems/practiceGearGroups';
 import {normalizeItemsMarkdown} from '../scripts/normalize-items-doc.mjs';
 
-const doc=readFileSync('ITEMS.md','utf8');
+const doc=readFileSync('ITEMS.md','utf8').replace(/\r\n/g,'\n');
 const grid=doc.split('<!-- ITEMS_GRID_START -->')[1].split('<!-- ITEMS_GRID_END -->')[0];
 const cardIds=(html:string)=>[...html.matchAll(/<a name="item-([^"]+)"><\/a>/g)].map(m=>m[1]);
 test('ITEMS.md is idempotent and has one four-column grid with no second item list',()=>{
  assert.equal(normalizeItemsMarkdown(doc),doc);
+ assert.equal(normalizeItemsMarkdown(doc.replace(/\n/g,'\r\n')),doc,'Windows CRLF normalizes to identical LF content');
  assert.doesNotMatch(doc,/^## 1\. Danh sách vật phẩm|^### T[0-3] –/m);
  assert.deepEqual(cardIds(grid).sort(),[...IONIA_GEAR_IDS,'hp','mp','trial','hextechCore','arcaneOrb','stardust'].map(id=>id.toLowerCase()).sort());
  for(const row of grid.matchAll(/<tr>(.*?)<\/tr>/g))assert.ok((row[1].match(/<td /g)||[]).length<=4);

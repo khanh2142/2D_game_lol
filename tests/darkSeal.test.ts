@@ -187,14 +187,14 @@ test('Shen sells unlimited silk armor/cloth robe; each uses one slot and mitigat
  s.save.level=10;s.recalcPlayerStats(true);const base=computeChampionStats(10,s.getChampion());
  for(let i=0;i<2;i++)assert.equal(eng.buyIoniaGear('silkArmor').ok,true);
  assert.equal(buildHudSnapshot(s).armor,base.armor+30);assert.equal(buildHudSnapshot(s).magicResist,base.magicResist);
- for(let i=0;i<4;i++)assert.equal(eng.buyIoniaGear('clothRobe').ok,true);
- assert.equal(s.save.ioniaGear.clothRobe,3);assert.equal(s.save.ioniaGearStored.clothRobe,1);
- assert.equal(buildHudSnapshot(s).armor,base.armor+30);assert.equal(buildHudSnapshot(s).magicResist,base.magicResist+45);
- assert.equal(s.save.gold,6400);assert.equal(shopSellPrice('silkArmor'),200);assert.equal(shopSellPrice('clothRobe'),200);
+ for(let i=0;i<5;i++)assert.equal(eng.buyIoniaGear('clothRobe').ok,true);
+ assert.equal(s.save.ioniaGear.clothRobe,4);assert.equal(s.save.ioniaGearStored.clothRobe,1);
+ assert.equal(buildHudSnapshot(s).armor,base.armor+30);assert.equal(buildHudSnapshot(s).magicResist,base.magicResist+60);
+ assert.equal(s.save.gold,5800);assert.equal(shopSellPrice('silkArmor'),200);assert.equal(shopSellPrice('clothRobe'),200);
  assert.equal(eng.actOnBag('silkArmor','unequip').ok,true);assert.equal(buildHudSnapshot(s).armor,base.armor+15);
- assert.equal(eng.actOnBag('clothRobe','equip').ok,true);assert.equal(buildHudSnapshot(s).magicResist,base.magicResist+60);
- assert.equal(eng.sellShopItem('clothRobe',2).ok,true);assert.equal(buildHudSnapshot(s).magicResist,base.magicResist+30);
- assert.equal(s.save.gold,6800);
+ assert.equal(eng.actOnBag('clothRobe','equip').ok,true);assert.equal(buildHudSnapshot(s).magicResist,base.magicResist+75);
+ assert.equal(eng.sellShopItem('clothRobe',2).ok,true);assert.equal(buildHudSnapshot(s).magicResist,base.magicResist+45);
+ assert.equal(s.save.gold,6200);
 },true));
 
 test('Shen upgrades one silk armor or one cloth plus fee to freely stackable 40 resistance gear; quote uses owned and missing materials',()=>withEngine((eng,s)=>{

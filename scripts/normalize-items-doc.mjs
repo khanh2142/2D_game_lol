@@ -94,6 +94,7 @@ function itemGrid(){
   GRID_END+'\n\n';
 }
 export function normalizeItemsMarkdown(md){
+ md=md.replace(/\r\n/g,'\n');
  const gridStart=md.indexOf(GRID_START),end=md.indexOf('## 2. Nâng cấp bình hồi phục');
  if(gridStart<0||end<0)throw new Error('Không tìm thấy phần lưới hoặc nâng cấp bình');
  let rest=md.slice(end);
@@ -105,7 +106,7 @@ export function normalizeItemsMarkdown(md){
 if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
  const path=fileURLToPath(new URL('../ITEMS.md',import.meta.url)),old=readFileSync(path,'utf8'),next=normalizeItemsMarkdown(old);
  if(process.argv.includes('--check')){
-  if(next!==old){console.error('ITEMS.md chưa đúng nhóm/giá; chạy script không có --check để cập nhật.');process.exitCode=1;}
+  if(next!==old.replace(/\r\n/g,'\n')){console.error('ITEMS.md chưa đúng nhóm/giá; chạy script không có --check để cập nhật.');process.exitCode=1;}
   else console.log('ITEMS.md đúng nhóm, giá và công thức.');
  }else{writeFileSync(path,next);console.log('Đã chuẩn hóa ITEMS.md.');}
 }

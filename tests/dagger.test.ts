@@ -1,3 +1,4 @@
+import { itemVfxEnabled } from '../src/game/systems/itemVfx';
 import {sampleVowRain} from '../src/game/systems/knightsVowVisual';
 import {chargeDeadMansPlate} from '../src/game/systems/deadMansPlate';
 import {updateYoneCombat} from '../src/game/champions/yoneCombat';
@@ -47,12 +48,12 @@ test('Dagger costs 500g at Irelia Lv10, sells for 166g; dev inventory and each e
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
  assert.equal(eng.buyIoniaGear('dagger').ok,false);s.save.level=10;
- for(let i=0;i<6;i++)assert.equal(eng.buyIoniaGear('dagger').ok,true);
- assert.equal(s.save.gold,2000);assert.equal(gearCount(s.save.ioniaGear,'dagger'),5);assert.equal(gearCount(s.save.ioniaGearStored,'dagger'),1);
- assert.equal(equippedGearCount(s.save.ioniaGear),5);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.5);
- assert.equal(eng.actOnBag('dagger','unequip').ok,true);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.4);
+ for(let i=0;i<7;i++)assert.equal(eng.buyIoniaGear('dagger').ok,true);
+ assert.equal(s.save.gold,1500);assert.equal(gearCount(s.save.ioniaGear,'dagger'),6);assert.equal(gearCount(s.save.ioniaGearStored,'dagger'),1);
+ assert.equal(equippedGearCount(s.save.ioniaGear),6);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.6);
+ assert.equal(eng.actOnBag('dagger','unequip').ok,true);close(getEquippedAttackSpeedBonus(s.save.ioniaGear),.5);
  assert.equal(eng.actOnBag('dagger','equip').ok,true);assert.equal(shopSellPrice('dagger'),166);
- assert.equal(eng.sellShopItem('dagger',1).ok,true);assert.equal(s.save.gold,2166);
+ assert.equal(eng.sellShopItem('dagger',1).ok,true);assert.equal(s.save.gold,1666);
 }));
 test('Equipped daggers add 10% each and multiply intrinsic attack speed without breaking 2.5 attacks/sec cap or changing Q',()=>{
  close(getChampionBasicAttackTime('yasuo',30,1,{dagger:1}),.813/1.1);
@@ -61,7 +62,7 @@ test('Equipped daggers add 10% each and multiply intrinsic attack speed without 
  assert.equal(getChampionBasicAttackTime('yasuo',9999,1,{dagger:5}),.4);
  assert.equal(getChampionQCooldown('yasuo',30),getChampionQCooldown('yasuo',30));
  const s:any={ioniaGear:{dagger:8},ioniaGearStored:{dagger:1}};
- normalizeIoniaGearLoadout(s);assert.equal(s.ioniaGear.dagger,5);assert.equal(s.ioniaGearStored.dagger,4);
+ normalizeIoniaGearLoadout(s);assert.equal(s.ioniaGear.dagger,6);assert.equal(s.ioniaGearStored.dagger,3);
 });
 test('Player actual attack timer matches HUD attack speed with two daggers, bot timer uses same gear-based formula',()=>withEngine((eng,s)=>{
  s.save.level=30;s.save.ioniaGear={dagger:2};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
@@ -180,15 +181,15 @@ test('Twilight Bow bot real hits alternate damage and defense for 3.5 seconds',(
  s.time=13.5;assert.equal(botGearDefense(e,s.time),baseDefense);hit('skill');assert.equal(e.bot.devGear.twilightBow.next,'dark');
 }));
 test('Blasting Wand at Karma Lv15: 1400g/45 AP, no passive/recipe, normal free equipment slots',()=>withEngine((eng,s)=>{
- s.save.level=14;s.save.gold=9000;s.save.ioniaGear={};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ s.save.level=14;s.save.gold=10000;s.save.ioniaGear={};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_arelia')!;
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
  assert.equal(eng.buyIoniaGear('blastingWand').ok,false);s.save.level=15;
  assert.equal(getGearCraftPlan('blastingWand',s.save),undefined);
- for(let i=0;i<6;i++)assert.equal(eng.buyIoniaGear('blastingWand').ok,true);
- assert.equal(s.save.gold,600);assert.equal(gearCount(s.save.ioniaGear,'blastingWand'),5);assert.equal(gearCount(s.save.ioniaGearStored,'blastingWand'),1);
- assert.equal(ioniaGearBonus(s.save.ioniaGear).magicPower,225);assert.equal(shopSellPrice('blastingWand'),466);
- assert.equal(eng.actOnBag('blastingWand','unequip').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).magicPower,180);
+ for(let i=0;i<7;i++)assert.equal(eng.buyIoniaGear('blastingWand').ok,true);
+ assert.equal(s.save.gold,200);assert.equal(gearCount(s.save.ioniaGear,'blastingWand'),6);assert.equal(gearCount(s.save.ioniaGearStored,'blastingWand'),1);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).magicPower,270);assert.equal(shopSellPrice('blastingWand'),466);
+ assert.equal(eng.actOnBag('blastingWand','unequip').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).magicPower,225);
 }));
 
 test('Glowing Dust costs 400g and stacks +5 haste; Demon Book mixed recipe and Mejai total unchanged',()=>withEngine((eng,s)=>{
@@ -297,10 +298,10 @@ test('Pickaxe costs 1000g at Irelia Lv15, +25 AD, stackable, no recipe',()=>with
  Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
  assert.equal(eng.buyIoniaGear('pickaxe').ok,false);s.save.level=15;
  assert.equal(getGearCraftPlan('pickaxe',s.save),undefined);
- for(let i=0;i<6;i++)assert.equal(eng.buyIoniaGear('pickaxe').ok,true);
- assert.equal(s.save.gold,2000);assert.equal(gearCount(s.save.ioniaGear,'pickaxe'),5);assert.equal(gearCount(s.save.ioniaGearStored,'pickaxe'),1);
- assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,125);assert.equal(shopSellPrice('pickaxe'),333);
- assert.equal(eng.actOnBag('pickaxe','unequip').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,100);
+ for(let i=0;i<7;i++)assert.equal(eng.buyIoniaGear('pickaxe').ok,true);
+ assert.equal(s.save.gold,1000);assert.equal(gearCount(s.save.ioniaGear,'pickaxe'),6);assert.equal(gearCount(s.save.ioniaGearStored,'pickaxe'),1);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,150);assert.equal(shopSellPrice('pickaxe'),333);
+ assert.equal(eng.actOnBag('pickaxe','unequip').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,125);
 }));
 
 test('Guinsoo recipe consumes Sách Cũ, Cuốc Chim, Cung Gỗ +1650g; +30AD/+30AP/+25AS unique',()=>withEngine((eng,s)=>{
@@ -463,10 +464,10 @@ test('Dead Mans Plate recipe charges actual walk only and applies slow resistanc
  close(getChampionMoveSpeed('yasuo',s.save.ioniaGear),getChampionMoveSpeed('yasuo',{})*1.04);
  const p=s.player;s.shenQSlowUntil=s.time+1;eng.setTouchKey('ArrowRight',true);const x=p.x;eng.update(1/60);
  close(p.vx,getChampionMoveSpeed('yasuo',s.save.ioniaGear)*.235);close(p.deadMansCharge,(p.x-x)/6);
- const dust=s.particles.filter((v:any)=>v.kind==='deadMansDust');assert.equal(dust.length,1);assert.equal(dust[0].facing,1);
+ const dust=s.particles.filter((v:any)=>v.kind==='deadMansDust');assert.equal(dust.length,itemVfxEnabled('deadMansPlate')?1:0);if(dust.length)assert.equal(dust[0].facing,1);
  eng.setTouchKey('ArrowRight',false);const before=p.deadMansCharge;eng.update(1/60);close(p.deadMansCharge,before);
  p.dashingTimer=.2;p.dashVx=500;eng.setTouchKey('ArrowRight',true);eng.update(1/60);close(p.deadMansCharge,before);eng.setTouchKey('ArrowRight',false);
- assert.equal(s.particles.filter((v:any)=>v.kind==='deadMansDust').length,1);
+ assert.equal(s.particles.filter((v:any)=>v.kind==='deadMansDust').length,itemVfxEnabled('deadMansPlate')?1:0);
  eng.actOnBag('deadMansPlate','unequip');assert.equal(p.deadMansCharge,0);
 }));
 test('Dead Mans Plate player and bot consume only successful basic hit; HUD reports charge',()=>withEngine((eng,s)=>{
@@ -488,8 +489,8 @@ test('Dead Mans Plate bot intentional walk charges, stunned bot cannot charge',(
  Object.assign(s.player,{x:floor.x+450,y:floor.y-s.player.h,onGround:true,vx:0,vy:0});
  Object.assign(bot.bot.cooldowns,{q:10,w:10,e:10,r:10,basic:10});bot.bot.action=null;bot.bot.jumpCooldown=10;bot.bot.thinkDelay=0;
  const start=bot.x;updateEnemies(s,1/60);assert.ok(bot.x>start);close(bot.deadMansCharge,(bot.x-start)/6);
- assert.equal(s.particles.filter((v:any)=>v.kind==='deadMansDust').length,1);assert.equal(s.particles.find((v:any)=>v.kind==='deadMansDust').facing,1);
- const before=bot.deadMansCharge;bot.stunTimer=1;updateEnemies(s,1/60);close(bot.deadMansCharge,before);assert.equal(s.particles.filter((v:any)=>v.kind==='deadMansDust').length,1);
+ assert.equal(s.particles.filter((v:any)=>v.kind==='deadMansDust').length,itemVfxEnabled('deadMansPlate')?1:0);if(itemVfxEnabled('deadMansPlate'))assert.equal(s.particles.find((v:any)=>v.kind==='deadMansDust').facing,1);
+ const before=bot.deadMansCharge;bot.stunTimer=1;updateEnemies(s,1/60);close(bot.deadMansCharge,before);assert.equal(s.particles.filter((v:any)=>v.kind==='deadMansDust').length,itemVfxEnabled('deadMansPlate')?1:0);
 }));
 
 test('Bami and Sunfire recipes use owned unique Bami and stronger shared aura',()=>withEngine((eng,s)=>{

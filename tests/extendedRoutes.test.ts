@@ -1,3 +1,4 @@
+import {isRestHub, REST_HUBS, REST_HUB_WIDTH} from '../src/game/campaign/restHubs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { YasuoGameEngine } from '../src/game/engine';
@@ -18,9 +19,10 @@ test('each campaign route is one third longer with solid ground and valid spawn 
     else if (id==='ionia_spirit_falls') assert.equal(r.width,2360);
     else if (id==='ionia_border_gate') assert.equal(r.width,2920);
     else if(id in beforeWidths){const old=beforeWidths[id as keyof typeof beforeWidths];assert.equal(r.width,old+Math.round(old/3));}
+    else if(isRestHub(id)) { assert.equal(r.width,REST_HUB_WIDTH); assert.equal(r.isSafeZone,true); assert.deepEqual(r.spawns.map(sp=>sp.kind),['dummy']); }
     else assert.ok(r.width>=2400);
-    if (id !== 'wasteland_prologue' && id !== 'ionia_wind_temple' && id !== 'ionia_spirit_falls' && id !== 'ionia_border_gate'&&!id.startsWith('targon_')&&!id.startsWith('ixtal_')&&!id.startsWith('piltover_')&&!['zaun_','bilgewater_','isles_','void_','demacia_','freljord_'].some(x=>id.startsWith(x))) assert.ok(r.platforms.some((p) => p.x === 0 && p.y === r.groundY && p.w === r.width && !p.oneWay));
-    if(id.startsWith('targon_')||id.startsWith('ixtal_')||id.startsWith('piltover_')||['zaun_','bilgewater_','isles_','void_','demacia_','freljord_'].some(x=>id.startsWith(x))){
+    if (id !== 'wasteland_prologue' && id !== 'ionia_wind_temple' && id !== 'ionia_spirit_falls' && id !== 'ionia_border_gate'&&id!=='noxus_bastion'&&!id.startsWith('targon_')&&!id.startsWith('ixtal_')&&!id.startsWith('piltover_')&&!['zaun_','bilgewater_','isles_','void_','demacia_','freljord_'].some(x=>id.startsWith(x))) assert.ok(r.platforms.some((p) => p.x === 0 && p.y === r.groundY && p.w === r.width && !p.oneWay));
+    if(id==='noxus_bastion'||id.startsWith('targon_')||id.startsWith('ixtal_')||id.startsWith('piltover_')||['zaun_','bilgewater_','isles_','void_','demacia_','freljord_'].some(x=>id.startsWith(x))){
       // These chapters deliberately use stepped solid ground, not one flat strip.
       const floors=r.platforms.filter(p=>!p.oneWay).sort((a,b)=>a.x-b.x);
       assert.equal(floors[0].x,0);assert.equal(floors.at(-1)!.x+floors.at(-1)!.w,r.width);
@@ -52,7 +54,6 @@ test('forward and return portals are moved with their routes and retain progress
   const cases: Array<[RegionId, RegionId, number, number]> = [
     ['ionia_forest', 'ionia_village', 2273, 120],
     ['ionia_wind_temple', 'ionia_forest', 3780, 110],
-    ['piltover_harbor', 'noxus_bastion', REGIONS.noxus_bastion.width-215, 105],
   ];
   for (const [from, to, targetX, distanceFromExit] of cases) {
     const back = REGIONS[from].portals.find((p) => p.targetRegion === to)!;
@@ -60,6 +61,17 @@ test('forward and return portals are moved with their routes and retain progress
     assert.equal(back.targetX, targetX);
     assert.equal(forward.x - back.targetX, distanceFromExit);
     assert.equal(forward.targetX, REGIONS[from].spawnX);
+  }
+  assert.ok(!REGIONS.piltover_harbor.portals.some(p=>p.targetRegion==='noxus_bastion'));
+  for(const hub of REST_HUBS){
+    const camp=REGIONS[hub.id];
+    for(const neighbor of [hub.previous,hub.next]){
+      const back=camp.portals.find(p=>p.targetRegion===neighbor);
+      const forward=REGIONS[neighbor].portals.find(p=>p.targetRegion===hub.id);
+      assert.ok(back&&forward, hub.id+' <-> '+neighbor);
+      assert.ok(REGIONS[neighbor].platforms.some(p=>!p.oneWay&&p.y===back.targetY&&back.targetX>=p.x&&back.targetX<p.x+p.w));
+      assert.ok(camp.platforms.some(p=>!p.oneWay&&p.y===forward.targetY&&forward.targetX>=p.x&&forward.targetX<p.x+p.w));
+    }
   }
 });
 

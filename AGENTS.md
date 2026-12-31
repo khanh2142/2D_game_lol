@@ -54,11 +54,11 @@
 - Phong ấn hắc ám: đơn vị stack phải lưu trong save, chỉ cộng chỉ số khi đang đeo; tháo giữ stack, tử vong/bán/thả xóa stack. Tính stack trong Campaign và Dev Mode, không tính bù nhìn. Dev không lưu vào Campaign.
 
 
-- T2 hiệu ứng dùng chung đúng 1 ô (Lưỡi hái, Phong ấn hắc ám, Mũ Doran). Sách Cũ, Sách Quỷ, Giáp Lụa, Áo Vải, Giáp Lưới và Áo Choàng Bạc là ngoại lệ: mỗi bản chiếm một ô thường, được đeo nhiều bản trong giới hạn 5 ô thường; số lượng trong ba lô cộng dồn. Mũ Doran stack chống chịu theo trận, không lưu save; đổi/gỡ/chết xóa stack, chỉ mất HP thực mới tích.
+- T2 hiệu ứng dùng chung đúng 1 ô (Lưỡi hái, Phong ấn hắc ám, Mũ Doran). Sách Cũ, Sách Quỷ, Giáp Lụa, Áo Vải, Giáp Lưới và Áo Choàng Bạc là ngoại lệ: mỗi bản chiếm một ô thường, được đeo nhiều bản trong giới hạn 6 ô linh hoạt; số lượng trong ba lô cộng dồn. Mũ Doran stack chống chịu theo trận, không lưu save; đổi/gỡ/chết xóa stack, chỉ mất HP thực mới tích.
 
 - Giày nâng cấp tại Kennen tiêu thụ Giày thường + phí nâng (hoặc mua thẳng tổng giá); giữ nguyên một ô Giày. Buff tạm thời xóa khi gỡ, đổi hoặc chết.
 
-- Tối đa 6 ô trang bị trên người (5 ô linh hoạt + 1 ô Giày riêng); vẫn giữ giới hạn nhóm. Ba lô hiển thị 2 trang × 64 ô, vật phẩm cùng loại xếp chồng.
+- Tối đa 7 ô trang bị trên người (6 ô linh hoạt + 1 ô Giày riêng); vẫn giữ giới hạn nhóm, bình HP/MP chiếm ô linh hoạt nếu gắn phím nhanh. Ba lô Campaign 128 ô, Dev 256 ô; PC 64 ô/trang, mobile 32 ô/trang, vật phẩm cùng loại xếp chồng.
 
 - Bot Dev mặc trang bị theo cấp và vai trò, tuân thủ giới hạn nhóm; sử dụng hiệu ứng thật. Cả player và bot Dev tối đa 99 bình mỗi loại, MP chỉ tướng dùng Mana, reset nạp lại; Campaign không giới hạn mua bình.
 

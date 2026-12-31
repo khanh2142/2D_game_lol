@@ -1624,7 +1624,9 @@ test('Dev Mode preserves Ionia village’s fixed bù nhìn when resetting spawne
     engine.setDevConfig({ regionId: 'wasteland_prologue' });
     assert.equal(villageDummy().length, 1,'combat teleport rejected');
     engine.loadRegion('rest_noxus');
-    assert.equal(villageDummy().length, 0);
+    assert.equal(villageDummy().length, 1, 'rest stop has its own fixed dummy');
+    const restSpawn=REGIONS.rest_noxus.spawns.find(spawn=>spawn.kind==='dummy')!;
+    assert.equal(villageDummy()[0].x+villageDummy()[0].w/2,restSpawn.x);
     engine.setDevConfig({ regionId: 'ionia_village' });
     assert.equal(villageDummy().length, 1);
     engine.selectDevUnit('yone_bot');
@@ -3259,9 +3261,17 @@ test('Karma bot tracks with physical basic attacks but has straight magic Q', ()
 
 test('portrait HUD puts the equipped enemy card after player vitals and avatar includes inventory',()=>withDevEngine((engine,s)=>{
   engine.selectDevUnit('karma');
-  engine.selectDevUnit('shen_bot');
   s.save.manaPotions=1;
   s.save.ioniaGear={doranBlade:true};
+  s.save.quickSlots=undefined;
+  s.dev.panelOpen=false;
+  s.dev.enemyAiActive=false;
+  s.enemies=s.enemies.filter((enemy:any)=>enemy.isDummy);
+  const unbound=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as ComponentProps<typeof GameHud>));
+  assert.doesNotMatch(unbound,/mana-potion\.png/,'unbound potions remain in the bag');
+  const bind=engine.actOnBag('mp','equip');
+  assert.equal(bind.ok,true,bind.message);
+  engine.selectDevUnit('shen_bot');
   const hud=buildHudSnapshot(s);
   const world=renderToStaticMarkup(createElement(GameHud,{hud} as ComponentProps<typeof GameHud>));
   assert.match(world,/data-player-hud-stack[\s\S]*data-enemy-card="mobile"/);

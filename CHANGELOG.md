@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.67
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Tối ưu & kiểm thử | 🟠 **Sửa lỗi** | Rà soát QA | Đồng bộ 13 test cũ theo thiết kế 6 ô linh hoạt, trạm nghỉ/bù nhìn, bình MP và VFX tạm tắt; chuẩn hóa CRLF cho check tài liệu Windows. **1.016/1.016 test đạt**, xác minh click Hextech hoạt động. Không đổi gameplay hay save. [Bảng QA](docs/QA_RECHECK_20261231.md). |
+
 ## 31/12/2026 · v0.6.66
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
