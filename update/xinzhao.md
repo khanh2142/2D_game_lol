@@ -4,6 +4,7 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |
 | 30/12/2026 | v0.6.65 | 🔵 **Cập nhật** | Animation kỹ năng | Q 6 frame, W 6, E 5, R 6; ánh sáng thương Q 4 frame lặp đến khi hết đòn/hết hiệu lực. Giữ 16 frame idle và kích thước nhân vật, cả player/bot; không đổi cơ chế. |
 | 30/12/2026 | v0.6.64 | 🟠 **Sửa lỗi** | Idle | **4 → 16 frame**, 10fps, vòng 1,6s. Cố định chân, thở nhẹ theo cùng dáng, giữ nguyên model và mọi thông số. |
 | 30/12/2026 | v0.6.63 | 🔵 **Cập nhật** | P Quyết Đoán | Đòn thường 95% SMCK vật lý, tầm 100px tính tới mép hitbox. Mỗi đòn trúng thứ ba thêm 20 + 15% SMCK, hồi 12 + 2% máu tối đa + 8% SMCK; tính Vết Thương Sâu. |

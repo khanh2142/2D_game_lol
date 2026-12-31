@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.66
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Tối ưu & kiểm thử | 🔵 **Cập nhật** | Kiến trúc kit tướng | Tách Karma/Shen/Irelia, điều phối 5 kit qua registry; Xin Zhao/Yunara dùng chung công thức giữa player và bot. Tách dữ liệu tướng và công thức sát thương khỏi hệ thống chung. Giữ nguyên chỉ số, skill, model, save; 64/64 trận đối chứng giống nhau, 293 test đạt (2 lỗi có sẵn ở bản gốc). [Xem trước/sau](docs/CHAMPION_ARCHITECTURE.md). |
+
 ## 30/12/2026 · v0.6.65
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

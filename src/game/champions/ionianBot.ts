@@ -30,8 +30,7 @@ import { CRITICAL_DAMAGE_MULTIPLIER, damageDevBotPlayer, pushDevLog, spawnBurst,
 import { getWalkableSpanAt, canStepInDirection } from '../systems/terrainAwareness';
 import { getEnemyOffense } from '../systems/encounterBalance';
 import { RANGED_BASIC_TURN_RATE,KARMA_BOT_BASIC_BOLT_SPEED,KARMA_BOT_BASIC_BOLT_LIFETIME } from '../systems/rangedBasicTarget';
-import {updateXinBot} from './xinzhaoCombat';
-import {updateYunaraBot} from './yunaraCombat';
+import { getIonianCombatKit } from './ionianCombatKits';
 import { createInitialAllyChampionState, getAllyChampionCooldowns, type AllyChampionState, type PlayableIonianAlly } from './ioniaAlliesCombat';
 import { KARMA_BLAST_POWER,KARMA_R_TARGET_RANGE,queueKarmaR } from './karmaMantraBlast';
 import { makeKarmaEShieldVisual, healFromKarmaE, KARMA_E, KARMA_MANTRA_E_RADIUS, KARMA_MANTRA_E } from './karmaShield';
@@ -99,8 +98,8 @@ export const IONIAN_BOT_WINDUP: Record<Move, number> = { basic: 0.19, q: 0.25, w
 const windup=IONIAN_BOT_WINDUP;
 
 export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotState, champ: PlayableIonianAlly, dt: number): boolean {
-  if(champ==='yunara')return updateYunaraBot(ctx,e,bot,dt);
-  if(champ==='xinzhao')return updateXinBot(ctx,e,bot,dt);
+  const customBot = getIonianCombatKit(champ)?.bot;
+  if (customBot) return customBot(ctx, e, bot, dt);
   const brain = bot.ionian ??= { visual: createInitialAllyChampionState(), marked: 0, tether: 0 };
   const policy = brain.policy ?? getIonianBotPolicy(champ,ctx.getChampion(),ctx.dev.isDevMode);
   const v = brain.visual, p = ctx.player;

@@ -1,0 +1,95 @@
+import { YUNARA_MAX_STACKS } from './yunaraVisual';
+import { SHEN_R_SOLO_COOLDOWN, shenRCooldown } from './shenKit';
+import { IRELIA_W_COOLDOWN } from './ireliaWBalance';
+import { IRELIA_Q_KILL_HEAL_CAP, IRELIA_Q_KILL_HEAL_RATIO } from './ireliaQ';
+import { KARMA_R_AP_RATIO, KARMA_R_BASE_DAMAGE, KARMA_R_COOLDOWN, KARMA_R_RADIUS, KARMA_R_TARGET_RANGE, KARMA_R_WARNING_SECONDS, KARMA_R_STUN_SECONDS } from './karmaMantraBlast';
+import type { CombatSkill } from '../types';
+import { getChampionQCooldown, IRELIA_ICONS, KARMA_ICONS, SHEN_ICONS, YUNARA_ICONS, XIN_ICONS } from '../worldData';
+
+export type PlayableIonianAlly = 'karma' | 'shen' | 'irelia' | 'yunara' | 'xinzhao';
+
+export const ALLY_CHAMPION_COOLDOWNS: Record<PlayableIonianAlly, Record<CombatSkill, number>> = {
+  karma: { Q: 3.2, W: 6.5, E: 5.5, R: KARMA_R_COOLDOWN },
+  shen: { Q: 4.2, W: 7.5, E: 6.5, R: SHEN_R_SOLO_COOLDOWN },
+  irelia: { Q: 3.8, W: IRELIA_W_COOLDOWN, E: 7.5, R: 18 },
+  yunara: {Q:1,W:8,E:7,R:35},
+  xinzhao:{Q:6,W:7,E:9,R:24},
+};
+
+export interface AllySkillMeta {
+  key: CombatSkill;
+  name: string;
+  label: string;
+  icon: string;
+  detail: string;
+  mantraDetail?: string;
+}
+
+export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
+  passiveDetail: string;
+  accent: string;
+  skills: AllySkillMeta[];
+}> = {
+  xinzhao:{accent:'#fbbf24',passiveDetail:'Quyết Đoán: mỗi đòn đánh trúng thứ 3 thêm 20 + 15% SMCK sát thương vật lý và hồi 12 + 2% máu tối đa + 8% SMCK.',skills:[
+    {key:'Q',name:'Liên Hoàn Tam Kích',label:'Tam Kích',icon:XIN_ICONS.q,detail:'Đặt lại đòn đánh; 3 đòn trúng kế tiếp trong 5s thêm 25 + 25% SMCK, giảm hồi W/E/R 1s mỗi đòn, đòn 3 hất tung 0,75s.'},
+    {key:'W',name:'Phong Lôi Thương',label:'Phong Lôi',icon:XIN_ICONS.w,detail:'Quét 130px: 25 + 45% SMCK; sau 0,19s đâm 320px: 40 + 80% SMCK vật lý. Đâm trúng làm chậm 50% trong 1s và đánh dấu Thách Thức 3s.'},
+    {key:'E',name:'Can Trường',label:'Can Trường',icon:XIN_ICONS.e,detail:'Lướt tới địch trong 260px (430px nếu Thách Thức), gây 40 + 40% SMPT phép trong 100px, chậm 30% trong 0,6s; tăng 40% tốc đánh 4s. Không xuyên tường/cổng.'},
+    {key:'R',name:'Bán Nguyệt Thương',label:'Bán Nguyệt',icon:XIN_ICONS.r,detail:'Quét 150px gây 90 + 65% SMCK + 10% máu hiện tại; đẩy lùi mục tiêu không bị thách thức. Trong 4s miễn sát thương từ tướng ngoài vòng.'},
+  ]},
+  yunara:{
+    accent:'#c084fc',passiveDetail:`Thệ Ước Khởi Nguyên: chí mạng gây thêm sát thương phép; đánh trúng tích 1 Linh Châu (tối đa ${YUNARA_MAX_STACKS}).`,
+    skills:[
+      {key:'Q',name:'Kết Linh Thành Châu',label:'Kết Linh',icon:YUNARA_ICONS.q,detail:`Đủ ${YUNARA_MAX_STACKS} Linh Châu mới kích hoạt: tăng 45% tốc đánh trong 4 giây, thêm sát thương phép và lan sát thương lên địch gần mục tiêu. R tự kích hoạt trạng thái này.`},
+      {key:'W',name:'Niệm Châu Phán Quyết',label:'Phán Quyết',icon:YUNARA_ICONS.w,detail:'Bắn niệm châu xoáy về hướng nhìn, gây sát thương phép và chậm 35% trong 1,5 giây. Siêu Phàm: Hồ Quang Hủy Diệt, tia xuyên mục tiêu gây thêm sát thương.'},
+      {key:'E',name:'Tịnh Hồn Vũ Ảnh',label:'Vũ Ảnh',icon:YUNARA_ICONS.e,detail:'Tăng tốc chạy 28% trong 2 giây. Siêu Phàm: Cực Tốc Di Hình, lướt 150 px không xuyên tường hoặc cổng khóa.'},
+      {key:'R',name:'Phá Ngã Đăng Thần',label:'Đăng Thần',icon:YUNARA_ICONS.r,detail:'Siêu Phàm trong 15 giây, Q luôn cường hóa, W/E chuyển dạng, giảm 80% thời gian hồi W/E còn lại khi vào/ra.'},
+    ],
+  },
+  karma: {
+    accent: '#4ade80',
+    passiveDetail: 'Mỗi lần tung thành công Q, W hoặc E thường cộng 1 điểm, dù không trúng địch. Khi đủ 3 điểm, chiêu Q/W/E tiếp theo được cường hóa và tiêu hết điểm. R không tính.',
+    skills: [
+      { key: 'Q', name: 'Nội Hỏa', label: 'Nội Hỏa', icon: KARMA_ICONS.q,
+        detail: 'Ngắm vị trí hiện tại của địch trong tầm rồi phóng thẳng, không bám đuổi. Nếu không có mục tiêu hợp lệ, phóng theo hướng đang nhìn. Khi trúng, nổ và gây sát thương phép quanh điểm chạm.',
+        mantraDetail: 'Lần nổ đầu mạnh và rộng hơn. Sau 0,75 giây, nổ thêm một lần ngay tại điểm chạm; địch ra khỏi vòng sẽ né được.' },
+      { key: 'W', name: 'Chuyên Tâm', label: 'Chuyên Tâm', icon: KARMA_ICONS.w,
+        detail: 'Nối dây với một địch trong 1,75 giây, gây sát thương phép theo nhịp. Giữ đến hết để dây nổ và làm choáng 0,75 giây. Địch vượt ra ngoài vòng sẽ đứt dây.',
+        mantraDetail: 'Nối dây với mọi địch trong vùng. Dây gây sát thương ở 0,45 / 0,90 / 1,35 giây như W thường (12% Sức mạnh phép mỗi nhịp), rồi nổ 69% sau 1,75 giây và làm choáng 1,5 giây nếu còn nối. W thường gây tối đa 85%; Mantra W gây tối đa 105%. Không hồi máu.' },
+      { key: 'E', name: 'Linh Giáp', label: 'Linh Giáp', icon: KARMA_ICONS.e,
+        detail: 'Chỉ tự tạo khiên bằng 10% máu tối đa trong 2,25 giây.',
+        mantraDetail: `Karma và đồng minh trong vùng nhận khiên bằng 15% máu tối đa trong 2,25 giây và hồi 6% máu tối đa của từng người.` },
+      { key: 'R', name: 'Linh Trận', label: 'Linh Trận', icon: KARMA_ICONS.r,
+        detail: `Đặt vùng cố định tại vị trí địch trong tầm ${KARMA_R_TARGET_RANGE}px. Sau ${KARMA_R_WARNING_SECONDS}s, gây ${KARMA_R_BASE_DAMAGE} + ${KARMA_R_AP_RATIO*100}% SMPT trong bán kính ${KARMA_R_RADIUS}px, kéo về tâm và choáng ${KARMA_R_STUN_SECONDS}s (boss miễn khống chế không bị kéo/choáng). Không ảnh hưởng Mantra.` },
+    ],
+  },
+  shen: {
+    accent: '#818cf8',
+    passiveDetail: 'Lá Chắn Kiếm Khí: dùng kỹ năng tạo khiên bằng 25 + 5% máu tối đa trong 2 giây, hồi 10 giây. Kỹ năng tác động lên tướng giúp giảm 4 giây hồi nội tại. Đòn đánh thường không cường hóa Q gây sát thương hoàn 3 nội năng mỗi đòn.',
+    skills: [
+      { key: 'Q', name: 'Công Kích Hoàng Hôn', label: 'Kiếm Hồn', icon: SHEN_ICONS.q, detail: 'Kéo Kiếm Hồn về, cường hóa 3 đòn: lần lượt thêm 2,5% / 2,5% / 3% máu tối đa mục tiêu + 10% Sức mạnh phép mỗi đòn. Mục tiêu bị kiếm xuyên chịu 3,5% / 3,5% / 4% + 15% Sức mạnh phép mỗi đòn; xuyên tướng địch còn tăng tốc đánh. Kẻ địch bị kiếm xuyên chậm 90% trong 0,25 giây.' },
+      { key: 'W', name: 'Bảo Hộ Linh Hồn', label: 'Bảo Hộ', icon: SHEN_ICONS.w, detail: 'Dựng vùng quanh Kiếm Hồn chặn đòn đánh thường cho Shen và đồng minh trong 1,75 giây. Vùng kích hoạt khi đồng minh vào, hoặc sau 2 giây.' },
+      { key: 'E', name: 'Vô Ảnh Bộ', label: 'Vô Ảnh Bộ', icon: SHEN_ICONS.e, detail: 'Lướt thẳng theo hướng đang quay mặt, gây sát thương phép (35 + 9% phần máu tối đa vượt 700 + 15% Sức mạnh phép) và khiêu khích 1,75 giây. Đòn Q cường hóa hoặc E gây sát thương giúp hồi 10 nội năng.' },
+      { key: 'R', name: 'Nhất Thống', label: 'Nhất Thống', icon: SHEN_ICONS.r, detail: 'Tạo khiên cho đồng minh trong 5 giây: 20% máu tối đa + 22% máu đã mất của đồng minh + 5% Sức mạnh phép của Shen. Vận sức 2,75 giây rồi cùng Kiếm Hồn dịch chuyển đến họ. Hồi chiêu cứu đồng minh 14 giây. Khi solo, hồi chiêu 18 giây và tạo vòm quanh người chặn đòn đánh thường trong 2,5 giây vận sức; kỹ năng gây sát thương và khống chế vẫn tác động. Vận sức xong dịch chuyển đến điểm an toàn xa nhất trên toàn bản đồ hiện tại (xa địch ít nhất 250 px, không vượt cổng khóa) rồi nhận khiên bằng 5% máu tối đa và hồi 15% máu đã mất. Không gây sát thương.' },
+    ],
+  },
+  irelia: {
+    accent: '#38bdf8',
+    passiveDetail: 'Kỹ năng gây sát thương cho 1 cộng dồn mỗi lần tung, tối đa 4. Mỗi cộng dồn cho +6 Công và +5% tốc đánh trong 6 giây. Kỹ năng hoặc đòn đánh thường gây sát thương lên boss, tướng hoặc bù nhìn làm mới 6 giây.',
+    skills: [
+      { key: 'Q', name: 'Đâm Kiếm', label: 'Đâm Kiếm', icon: IRELIA_ICONS.q, detail: `Lao nhanh tới mục tiêu trong bán kính 300 px, có thể xuyên bậc và địa hình rắn nếu có điểm đáp an toàn; không xuyên cổng nhiệm vụ khóa. Gây sát thương vật lý. Kết liễu hồi ${Math.round(IRELIA_Q_KILL_HEAL_RATIO * 100)}% sát thương Q sau giảm trừ, tối đa ${IRELIA_Q_KILL_HEAL_CAP} máu. Trúng mục tiêu có dấu Đâm Xuyên thì tiêu dấu và đặt lại Q. Hạ gục cũng đặt lại Q; mục tiêu không dấu sống sót hoặc lao hụt vẫn tính hồi chiêu.` },
+      { key: 'W', name: 'Vũ Điệu Thách Thức', label: 'Thách Thức', icon: IRELIA_ICONS.w, detail: 'Giữ tối đa 2,75 giây. Khi gồng giảm 80% sát thương vật lý và phép, 40% sát thương chuẩn; không tạo khiên. Nhát chém tăng từ 55% đến 135% Công theo thời gian giữ. Hồi 10 giây sau khi W kết thúc.' },
+      { key: 'E', name: 'Bước Nhảy Hoàn Vũ', label: 'Hoàn Vũ', icon: IRELIA_ICONS.e, detail: 'Dao đầu đặt cách 200 px theo hướng đang nhìn, dao hai cách 170 px theo hướng lúc kích hoạt. Dao hai tự đặt sau 2 giây nếu không bấm lại. Đường nối hai dao gây sát thương phép, choáng 1 giây và đặt dấu Đâm Xuyên riêng lên từng mục tiêu trúng. Nếu đường nối bị Tường Gió đối phương chặn, nhát cắt bị hủy.' },
+      { key: 'R', name: 'Thanh Kiếm Tiên Phong', label: 'Tiên Phong', icon: IRELIA_ICONS.r, detail: 'Phóng 4 lưỡi kiếm cùng hướng, gây sát thương phép và đặt dấu Đâm Xuyên lên mục tiêu đầu tiên trúng. Mục tiêu bị làm chậm 90% trong 0,5 giây; địch trong tường kiếm chữ U bị làm chậm 50%. Tường tồn tại 2 giây; hai mức không cộng dồn.' },
+    ],
+  },
+};
+
+export function getAllyChampionCooldowns(champion: PlayableIonianAlly, level: number, shenHasAllies=false): Record<CombatSkill, number> {
+  const base = ALLY_CHAMPION_COOLDOWNS[champion];
+  return {
+    Q: getChampionQCooldown(champion, level),
+    W: base.W,
+    E: base.E,
+    R: champion==='shen'?shenRCooldown(!shenHasAllies):base.R,
+  };
+}

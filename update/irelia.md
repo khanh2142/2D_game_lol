@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Móc Diệt Thủy Quái, Cuồng Đao Guinsoo, Đao Tím, Vỏ Bọc Thích Nghi, Áo Choàng Diệt Vong, Giày Bất Tử. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 25/12/2026 | v0.5.4 | 🔴 **Nerf** | **Nguyệt Đao** | Tạm khóa tại shop và Luyện tập. Không trang bị, không chỉ số hay nội tại; save cũ giữ món trong ba lô và vẫn bán được. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Cuồng Đao Guinsoo** | Lv20, giá 4.500 vàng, +30 AD/+30 SMPT/+25% tốc đánh. Thịnh Nộ: đòn thường trúng thêm 30 phép và +8% tốc đánh mỗi stack trong 3s (max 4); sau max stack mỗi đòn thứ 3 thêm 60 phép riêng. |

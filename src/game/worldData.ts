@@ -1,3 +1,7 @@
+import type { ChampionKind } from "./types";
+import type { CombatResourceConfig } from "./systems/combatResource";
+import { CHAMPION_BASE_STATS, getChampionMoveSpeed } from './championData';
+export * from './championData';
 import {REST_HUBS,createRestHub,restHubLevels,REST_HUB_WIDTH,REST_HUB_GROUND} from './campaign/restHubs';
 import type {RestHubId} from './types';
 import {getExpToNext} from './systems/experienceCurve';
@@ -9,12 +13,8 @@ import {BILGEWATER_MAPS,BILGEWATER_ENEMIES,BILGEWATER_QUESTS,BILGEWATER_REGIONS}
 import {ZAUN_MAPS,ZAUN_ENEMIES,ZAUN_QUESTS,ZAUN_REGIONS} from './campaign/zaun';
 import {PILTOVER_MAPS,PILTOVER_ENEMIES,PILTOVER_QUESTS,PILTOVER_REGIONS} from './campaign/piltover';
 import {IXTAL_MAPS,IXTAL_ENEMIES,IXTAL_QUESTS,IXTAL_REGIONS} from './campaign/ixtal';
-import { ZED_AVATAR_SRC, ZED_ICONS } from './champions/zedAssets';
-import type { PlayerSaveData } from './types';
 import { TARGON_MAPS,TARGON_ENEMIES,TARGON_QUESTS,TARGON_REGIONS } from './campaign/targon';
-import { getEquippedMoveSpeedBonus, getEquippedAttackSpeedBonus,gearCount,IONIA_GEAR } from './systems/ioniaGear';
-import type { CombatResourceConfig } from './systems/combatResource';
-import { ChampionKind, EnemyKind, EnemySpawn, Platform, QuestDef, RegionDef, RegionId } from './types';
+import { EnemyKind, EnemySpawn, Platform, QuestDef, RegionDef, RegionId } from './types';
 
 export const CRITICAL_HIT_ICON_SRC = '/assets/aistudio/criticon.png';
 export const PORO_POTION_ICON_SRC = '/assets/icon/poro_health_potion.png';
@@ -27,155 +27,6 @@ export function getNextPoroPotionUpgrade(healPercent: number): { healPercent: nu
   const nextPercent = healPercent + 1;
   return { healPercent: nextPercent, cost: (nextPercent - 8) * 1000 };
 }
-export const CHAMPION_NAMES: Record<ChampionKind, string> = {
-  yasuo: 'Yasuo',
-  yone: 'Yone',
-  karma: 'Karma',
-  shen: 'Shen',
-  irelia: 'Irelia',
-  zed: 'Zed',
-  yunara: 'Yunara',
-  xinzhao: 'Xin Zhao',
-};
-
-export function isChampionKind(value: string): value is ChampionKind {
-  return value === 'yasuo' || value === 'yone' || value === 'karma' || value === 'shen' || value === 'irelia' || value === 'zed' || value === 'yunara' || value === 'xinzhao';
-}
-
-// Official Riot Data Dragon icons, vendored for local/offline play.
-const KARMA_ICON_ROOT = '/assets/ionia-allies/karma/icons';
-export const KARMA_ICONS = {
-  passive: `${KARMA_ICON_ROOT}/passive.png`,
-  q: `${KARMA_ICON_ROOT}/q.png`,
-  w: `${KARMA_ICON_ROOT}/w.png`,
-  e: `${KARMA_ICON_ROOT}/e.png`,
-  r: `${KARMA_ICON_ROOT}/r.png`,
-} as const;
-const SHEN_ICON_ROOT = '/assets/ionia-allies/shen/icons';
-export const SHEN_ICONS = {
-  passive: `${SHEN_ICON_ROOT}/passive.png`,
-  q: `${SHEN_ICON_ROOT}/q.png`,
-  w: `${SHEN_ICON_ROOT}/w.png`,
-  e: `${SHEN_ICON_ROOT}/e.png`,
-  r: `${SHEN_ICON_ROOT}/r.png`,
-} as const;
-const IRELIA_ICON_ROOT = '/assets/irelia/icons';
-export const IRELIA_ICONS = {
-  passive: `${IRELIA_ICON_ROOT}/passive.png`,
-  q: `${IRELIA_ICON_ROOT}/q.png`,
-  w: `${IRELIA_ICON_ROOT}/w.png`,
-  e: `${IRELIA_ICON_ROOT}/e.png`,
-  r: `${IRELIA_ICON_ROOT}/r.png`,
-} as const;
-export const YUNARA_ICONS={passive:'/assets/yunara/icons/passive.png',q:'/assets/yunara/icons/q.png',w:'/assets/yunara/icons/w.png',e:'/assets/yunara/icons/e.png',r:'/assets/yunara/icons/r.png'} as const;
-export const XIN_ICONS={passive:'/assets/xinzhao/icons/passive.png',q:'/assets/xinzhao/icons/q.png',w:'/assets/xinzhao/icons/w.png',e:'/assets/xinzhao/icons/e.png',r:'/assets/xinzhao/icons/r.png'} as const;
-const STAT_ICON_ROOT = '/assets/stat-icons';
-export const CHAMPION_STAT_ICONS = {
-  lifesteal: `${STAT_ICON_ROOT}/lifesteal.png`,
-  spellVamp: `${STAT_ICON_ROOT}/lifesteal.png`,
-  omnivamp: `${STAT_ICON_ROOT}/lifesteal.png`,
-  skillHaste: `${STAT_ICON_ROOT}/skill-haste.png`,
-  health: `${STAT_ICON_ROOT}/health.png`,
-  attack: `${STAT_ICON_ROOT}/attack.svg`,
-  magicPower: `${STAT_ICON_ROOT}/magic-power.svg`,
-  armor: `${STAT_ICON_ROOT}/armor.svg`,
-  magicResist: `${STAT_ICON_ROOT}/magic-resist.svg`,
-  attackSpeed: `${STAT_ICON_ROOT}/attack-speed.png`,
-  moveSpeed: `${STAT_ICON_ROOT}/move-speed.png`,
-  level: `${STAT_ICON_ROOT}/level.svg`,
-} as const;
-export const CHAMPION_PASSIVES: Record<ChampionKind, { icon: string; label: string }> = {
-  yasuo: { icon: '/assets/aistudio/yasuo-passive.png', label: 'Đạo Của Lãng Khách' },
-  yone: { icon: '/assets/yone/passive.png', label: 'Đạo Của Kẻ Săn' },
-  karma: { icon: KARMA_ICONS.passive, label: 'Tụ Hỏa' },
-  shen: { icon: SHEN_ICONS.passive, label: 'Lá Chắn Kiếm Khí' },
-  irelia: { icon: IRELIA_ICONS.passive, label: 'Tinh Thần Ionia' },
-  xinzhao:{icon:XIN_ICONS.passive,label:'Quyết Đoán'},
-  yunara: { icon: YUNARA_ICONS.passive, label: 'Thệ Ước Khởi Nguyên' },
-  zed: { icon: ZED_ICONS.passive, label: 'Khinh Thường Kẻ Yếu' },
-};
-export const Q3_MIN_COOLDOWN = 1.25;
-export const DUELIST_R_COOLDOWN = 14;
-
-export const IRELIA_BASIC_REACH = 80;
-// Other Irelia actors check center-to-center instead of a hitbox edge.
-export const IRELIA_BOT_BASIC_CAST_REACH = IRELIA_BASIC_REACH - 6;
-export const IRELIA_BOT_BASIC_HIT_REACH = IRELIA_BASIC_REACH + 2;
-
-export const CHAMPION_BASE_STATS = {
-  hp: 500,
-  attack: 60,
-  magicPower: 60,
-  armor: 20,
-  magicResist: 20,
-  hpPerLevel: 60,
-  attackPerLevel: 3,
-  magicPowerPerLevel: 3,
-  armorPerLevel: 1,
-  magicResistPerLevel: 1,
-  /** Basic attack interval: 900 ms at level 1, reduced by 3 ms each level (hard cap 2.5 attacks/s). */
-  attackIntervalMs: 900,
-  attackIntervalPerLevelMs: 3,
-  minAttackIntervalMs: 400,
-  maxAttacksPerSecond: 2.5,
-  /** World-space horizontal movement speed in pixels per second. */
-  moveSpeed: 320,
-} as const;
-
-function getBaseChampionMoveSpeed(champion: ChampionKind): number {
-  return champion === 'karma' ? 295 : CHAMPION_BASE_STATS.moveSpeed;
-}
-
-export function getChampionBasicAttackTime(champion: ChampionKind, level: number, attackSpeedMultiplier = 1, gear?: PlayerSaveData['ioniaGear'], temporaryBonus=0): number {
-  const intervalMs = Math.max(
-    CHAMPION_BASE_STATS.minAttackIntervalMs,
-    CHAMPION_BASE_STATS.attackIntervalMs - (Math.max(1, level) - 1) * CHAMPION_BASE_STATS.attackIntervalPerLevelMs
-  );
-  const multiplier=Number.isFinite(attackSpeedMultiplier)&&attackSpeedMultiplier>0?attackSpeedMultiplier:1;
-  return Math.max(1/CHAMPION_BASE_STATS.maxAttacksPerSecond,(intervalMs+(champion==='karma'?150:0))/1000/(multiplier*(1+getEquippedAttackSpeedBonus(gear)+Math.max(0,temporaryBonus))));
-}
-
-export function getChampionAttackSpeedScale(champion: ChampionKind, level: number): number {
-  return CHAMPION_BASE_STATS.attackIntervalMs / (getChampionBasicAttackTime(champion, level) * 1000);
-}
-
-export function getChampionQCooldown(champion: ChampionKind, level: number): number {
-  const baseCooldown =
-    champion === 'zed' ? 4.2
-    : champion === 'yone' ? 0.8
-    : champion === 'karma' ? 3.2
-    : champion === 'shen' ? 4.2
-    : champion === 'xinzhao' ? 6
-    : champion === 'yunara' ? 1
-    : champion === 'irelia' ? 3.8
-    : 0.65;
-  return baseCooldown / getChampionAttackSpeedScale(champion, level);
-}
-
-export const LAST_BREATH_ICON_SRC = '/assets/aistudio/image_0fc5ddfc.png';
-export const CHAMPION_PORTRAITS: Record<ChampionKind, string> = {
-  yasuo: '/assets/aistudio/yasuo-hud-portrait.png',
-  yone: '/assets/yone/portrait.png',
-  karma: '/assets/aistudio/image_3bef3627.png',
-  shen: '/assets/aistudio/image_b3857438.png',
-  irelia: '/assets/aistudio/image_a3e267bf.png',
-  zed: ZED_AVATAR_SRC,
-  yunara: '/assets/yunara/portrait.png',
-  xinzhao: '/assets/xinzhao/portrait.png',
-};
-export const DEV_CHAMPION_LEVEL = 30;
-export const DEV_LEVEL_LIMIT = 9999;
-export const YASUO_TORNADO_RECOVERY = 0.25;
-export const YASUO_TORNADO = { speed: 576, life: 0.65 };
-export const LAST_BREATH = { range: 400, groupRadius: 115, duration: 0.96 };
-
-export const SWEEPING_BLADE = {
-  apRatio: 0.9,
-  hitCooldown: 0.75,
-  missCooldown: 3,
-  markDuration: 3,
-};
-
 export const QUESTS: QuestDef[] = [
   {
     id: 'q_tutorial_wasteland',
@@ -1217,11 +1068,4 @@ export function getCampaignQuestGold(q:QuestDef,region:RegionId):number {
  const boss=!!q.targetEnemyKind&&ENEMY_TEMPLATES[q.targetEnemyKind].isBoss;
  const cap=usesNewRewardCurve(region)?(boss?900:600):Infinity;
  return Math.min(cap,Math.max(0,Math.round(q.rewardGold*campaignGoldFactor(region))));
-}
-
-export function getGearMoveSpeedMultiplier(gear?:PlayerSaveData['ioniaGear']):number {
-  return 1+(gearCount(gear,'deadMansPlate')>0?IONIA_GEAR.deadMansPlate.moveSpeedPercent:0)+Math.min(6,gearCount(gear,'swiftBelt'))*IONIA_GEAR.swiftBelt.moveSpeedPercent+(gearCount(gear,'krakenSlayer')>0?IONIA_GEAR.krakenSlayer.moveSpeedPercent:0)+Math.min(6,gearCount(gear,'songSwords'))*IONIA_GEAR.songSwords.moveSpeedPercent+Math.min(6,gearCount(gear,'tailFeather'))*IONIA_GEAR.tailFeather.moveSpeedPercent;
-}
-export function getChampionMoveSpeed(champion: ChampionKind, gear?: PlayerSaveData['ioniaGear']): number {
-  return (getBaseChampionMoveSpeed(champion) + getEquippedMoveSpeedBonus(gear))*getGearMoveSpeedMultiplier(gear);
 }
