@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.77
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | W Xin Zhao | Tầm đâm **320 → 260px**, player/bot cùng tầm; giữ quét 130px, damage và CD. Tooltip đồng bộ mốc đâm 0,27s. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Xin Zhao | Giữ thương thật đúng kích thước frame; thương ảo xanh trong suốt nối từ mũi thương tới đúng tầm 260px lúc đâm rồi thu, tan dần. Không có projectile độc lập. |
+
 ## 31/12/2026 · v0.6.76
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

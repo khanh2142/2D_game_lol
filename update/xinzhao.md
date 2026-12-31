@@ -4,6 +4,8 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.77 | 🔴 **Nerf** | W tầm đâm | **320 → 260px** (player/bot), giữ quét 130px, damage và CD; tooltip đúng mốc 0,27s. |
+| 31/12/2026 | v0.6.77 | 🔵 **Cập nhật** | W thương ảo | Thương thật giữ nguyên kích thước frame; thương ảo xanh trong suốt nối từ mũi tới 260px, rồi thu và tan dần. |
 | 31/12/2026 | v0.6.76 | 🔵 **Cập nhật** | VFX W | Bỏ projectile; nối dài chính thân thương trên frame đâm tới 320px ở mốc 0,27s rồi thu lại, giữ tay cầm/model/lưỡi thương và damage/CD. |
 | 31/12/2026 | v0.6.75 | 🟣 **Thử nghiệm** | VFX W | Dùng sheet ngọn thương thật 8 frame với vệt gió xanh, tự mờ cuối đường bay. Không đổi tốc độ, damage/CD hoặc tầm. |
 | 31/12/2026 | v0.6.74 | 🔵 **Cập nhật** | VFX W | Bỏ vệt vàng phụ, chỉ giữ projectile xanh 8 frame và nhịp W hiện tại. |

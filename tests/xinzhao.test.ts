@@ -10,7 +10,7 @@ import {GameHud} from '../src/components/GameHud';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {XIN_ICONS,CHAMPION_NAMES,CHAMPION_PORTRAITS} from '../src/game/worldData';
-import {XIN_W_TIMING} from '../src/game/champions/xinzhaoTiming';
+import {XIN_W_TIMING,XIN_W_RANGE} from '../src/game/champions/xinzhaoTiming';
 import {XIN_SPRITES,XIN_Q_GLOW,selectXinPose,xinSpearGlows,xinIdleFrame} from '../src/game/champions/xinzhaoVisual';
 import {spriteImageHeader} from './helpers/spriteImageHeader';
 import {readFileSync} from 'node:fs';
@@ -46,8 +46,8 @@ test('Q resets basic, consumes precisely three attacks and knocks up third; W/E/
  assert.ok(e.airborneTimer>0);assert.deepEqual([p.cdW,p.cdE,p.cdR],[3,3,3]);
 }));
 test('W has separate sweep and delayed thrust that marks and slows; E extends only to marked target',()=>game((eng,s)=>{
- const {p,e,v}=setup(s,300);const before=e.hp;
- castXinSkill(s,'E');assert.equal(p.cdE,0);assert.equal(p.dashingTimer,0);
+ const {p,e,v}=setup(s,280);const before=e.hp;
+ place(e,p.x+p.w/2+XIN_W_RANGE-5);castXinSkill(s,'E');assert.equal(p.cdE,0);assert.equal(p.dashingTimer,0);
  castXinSkill(s,'W');assert.equal(e.hp,before);
  tickXinPlayer(s,.26);assert.equal(e.hp,before);tickXinPlayer(s,.01);assert.ok(e.hp<before);assert.equal(xinState(v).challengeUid,e.uid);assert.equal(e.hextechSlow.strength,.5);
  place(e,1290);castXinSkill(s,'E');assert.ok(p.dashingTimer>0);
@@ -181,7 +181,7 @@ test('Xin voice follows landed basic, Q3, delayed W hit, valid E and R, never Q 
   castXinSkill(s,'Q');assert.equal(calls.length,1);
   for(let i=0;i<3;i++){p.basicAttackCooldown=0;fireXinBasic(s);}
   assert.deepEqual(calls,['player:basic','player:q']);
-  place(e,1200);castXinSkill(s,'W');assert.equal(calls.length,2);
+  place(e,1140);castXinSkill(s,'W');assert.equal(calls.length,2);
   tickXinPlayer(s,.27);assert.equal(calls.at(-1),'player:w');
   castXinSkill(s,'E');assert.equal(calls.at(-1),'player:e');
   for(let i=0;i<20;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);}
@@ -200,41 +200,46 @@ test('Xin W uses all 12 cells with sweep before 270ms and thrust afterward',()=>
 });
 
 
-import {sampleXinWExtension,drawXinWExtendedFrame,XIN_W_MODEL_SCALE} from '../src/game/champions/xinzhaoWVisual';
-test('W thrust does damage only at the original commit time, with no detached projectile or effect',()=>game((eng,s)=>{
- const {p,e}=setup(s,300);const before=e.hp,proj=s.projectiles.length,arcs=s.slashArcs.length;
+
+import {sampleXinWSpirit,drawXinWSpirit} from '../src/game/champions/xinzhaoWVisual';
+import {ALLY_CHAMPION_SKILLS} from '../src/game/champions/ionianChampionCatalog';
+test('W spirit thrust still commits once at 270ms with no detached projectile',()=>game((eng,s)=>{
+ const {p,e}=setup(s,240);const before=e.hp,proj=s.projectiles.length,arcs=s.slashArcs.length;
  castXinSkill(s,'W');tickXinPlayer(s,.26);assert.equal(e.hp,before);
  tickXinPlayer(s,.01);assert.ok(e.hp<before);
  assert.equal(s.projectiles.length,proj);assert.equal(s.slashArcs.length,arcs);
  const after=e.hp;tickXinPlayer(s,.27);assert.equal(e.hp,after);
 }));
-test('W weapon reaches the original 320px range at thrust, stays attached and retracts',()=>{
- const t=XIN_W_TIMING,scale=XIN_W_MODEL_SCALE;
- for(const [i,tip] of [[10,386],[11,406]]){
-  assert.equal(sampleXinWExtension(i,t.thrust-.02,320),0);
-  assert.ok(Math.abs((tip-256)*scale+sampleXinWExtension(i,t.thrust,320)-320)<1e-6);
-  assert.ok(sampleXinWExtension(i,t.thrust+.15,320)<sampleXinWExtension(i,t.thrust,320));
-  assert.equal(sampleXinWExtension(i,t.action,320),0);
+test('new 260px W reach hits an overlapping target edge and rejects an enemy just beyond it',()=>game((eng,s)=>{
+ const {p,e}=setup(s,240);assert.equal(XIN_W_RANGE,260);
+ for(const [offset,hit] of [[-1,true],[1,false]] as const){
+  place(e,p.x+p.w/2+XIN_W_RANGE+offset);p.cdW=0;const hp=e.hp;
+  castXinSkill(s,'W');tickXinPlayer(s,.27);assert.equal(e.hp<hp,hit);
  }
- assert.equal(sampleXinWExtension(9,t.thrust,320),0);
+ assert.match(ALLY_CHAMPION_SKILLS.xinzhao.skills.find(s=>s.key==='W')!.detail,/0,27s đâm 260px/);
+}));
+test('W spirit spear starts at the real tip, reaches 260px at commit and dissipates',()=>{
+ const t=XIN_W_TIMING;
+ for(const i of [10,11]){
+  assert.equal(sampleXinWSpirit(i,t.thrust-.02,XIN_W_RANGE),undefined);
+  const full=sampleXinWSpirit(i,t.thrust,XIN_W_RANGE)!;
+  assert.equal(full.tip,260);assert.ok(full.start>40&&full.start<65&&full.alpha<1);
+  const recoil=sampleXinWSpirit(i,t.thrust+.15,XIN_W_RANGE)!;assert.ok(recoil.tip<260&&recoil.alpha<full.alpha);
+  const end=sampleXinWSpirit(i,t.action,XIN_W_RANGE)!;assert.equal(end.tip,end.start);assert.equal(end.alpha,0);
+ }
+ assert.equal(sampleXinWSpirit(9,t.thrust,XIN_W_RANGE),undefined);
 });
-test('W renderer stretches only the shaft and mirrors the complete model, preserving the blade and body',()=>{
- const calls:any[][]=[];const scale=XIN_W_MODEL_SCALE;const ctx={drawImage:(...a:any[])=>calls.push(a)} as unknown as CanvasRenderingContext2D;
- const image={} as CanvasImageSource;
- for(const [i,cut] of [[10,303],[11,330]]){
-  calls.length=0;const extra=sampleXinWExtension(i,.27,320);
-  assert.equal(drawXinWExtendedFrame(ctx,image,0,0,i,scale,-256*scale,-288*scale+3,extra),true);
-  assert.equal(calls.length,7);
-  const shaft=calls[4];assert.equal(shaft[3],3);assert.ok(shaft[7]>200);
-  const body=calls[0];assert.equal(body[7],512*scale);
-  const blade=calls[5];assert.equal(blade[7],(512-cut)*scale);
- }
- assert.equal(drawXinWExtendedFrame(ctx,image,0,0,9,scale,0,0,200),false);
- const old=globalThis.Image;const paths=Object.values(XIN_SPRITES).map(x=>x.src);releaseCachedImages(paths);
+test('W renderer paints the translucent spirit then the unchanged physical frame in both directions',()=>{
+ const calls:string[]=[];const facings:number[]=[];const old=globalThis.Image;
+ const paths=Object.values(XIN_SPRITES).map(x=>x.src);releaseCachedImages(paths);
  Object.assign(globalThis,{Image:class{complete=true;naturalWidth=2048;src=''}});
- const facings:number[]=[];const render={save:noop,restore:noop,translate:noop,scale:(x:number)=>facings.push(x),drawImage:noop} as unknown as CanvasRenderingContext2D;
+ const ctx={globalAlpha:1,save:noop,restore:noop,translate:noop,scale:(x:number)=>facings.push(x),
+  createLinearGradient:()=>({addColorStop:noop}),beginPath:noop,moveTo:noop,lineTo:noop,closePath:noop,
+  fill:()=>calls.push('spirit'),stroke:noop,drawImage:()=>calls.push('original physical frame')} as unknown as CanvasRenderingContext2D;
  const b:any={x:100,y:100,w:42,h:94,onGround:true,vx:0,vy:0,facing:1,defeatTimer:0,hitFlashTimer:0};
  const v={actionKind:'w',actionDuration:.54,actionTimer:.27,hurtAnimTimer:0};
- try{drawXinModel(render,b,v,0);drawXinModel(render,{...b,facing:-1},v,0);assert.deepEqual(facings,[1,-1]);}
- finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
+ try{
+  drawXinModel(ctx,b,v,0);drawXinModel(ctx,{...b,facing:-1},v,0);
+  assert.deepEqual(facings,[1,-1]);assert.deepEqual(calls,['spirit','original physical frame','spirit','original physical frame']);
+ }finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
 });
