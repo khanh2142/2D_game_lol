@@ -1,6 +1,7 @@
 import type {XinState} from './xinzhaoCombat';
 import {getCachedImage} from '../systems/imageCache';
-import {drawXinWSpirit,sampleXinWSpirit} from './xinzhaoWVisual';
+import {drawXinWSpirit,sampleXinWSpirit,XIN_W_SPIRIT_ATLAS} from './xinzhaoWVisual';
+import {XIN_CHALLENGE_ICON} from '../systems/xinChallengeVisual';
 import {XIN_W_TIMING,XIN_W_RANGE} from './xinzhaoTiming';
 export const XIN_SPRITES={
  idle:{src:'/assets/xinzhao/idle.webp',frames:16,cols:4,w:416,h:240},
@@ -66,7 +67,7 @@ const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly ((readonly [number,nu
 export function xinSpearGlows(b:Pick<Body,'defeatTimer'>,v:Visual){return b.defeatTimer<=0&&(v.xin?.qStacks??0)>0&&(v.xin?.qRemaining??0)>0;}
 let last=-Infinity;
 export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:number){
- if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);}
+ if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);getCachedImage(XIN_W_SPIRIT_ATLAS.src);getCachedImage(XIN_CHALLENGE_ICON);}
  const p=selectXinPose(b,v,time);let pose=p.pose,def=XIN_SPRITES[pose],im=getCachedImage(def.src),i=p.frame;
  if(!im){pose='idle';def=XIN_SPRITES.idle;im=getCachedImage(def.src);i=0;}
  const x=b.x+b.w/2,y=b.y+b.h;

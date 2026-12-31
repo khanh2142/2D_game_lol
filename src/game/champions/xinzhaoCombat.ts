@@ -90,7 +90,7 @@ function playerWThrust(ctx:GameEngineContext,face:1|-1){
  for(const e of eligible(ctx))if(line(p,e,face,XIN_W_RANGE,31)){
   let hit=false;damage(ctx,e,wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',()=>{hit=true;});
   if(hit)landed=true;
-  if(hit&&!e.dead){applyHextechSlow(e,ctx.time,.5,1*crowdControlScale(e.bot?.devGear?.gear),false);if(!last||xinDistance(p,e)>xinDistance(p,last))last=e;}
+  if(hit&&!e.dead){applyHextechSlow(e,ctx.time,.5,1*crowdControlScale(e.bot?.devGear?.gear),false);if(!last||(cx(e)-cx(last))*face>0)last=e;}
  }
  if(landed)soundFX.playXinVoice('w');
  if(last)challenge(s,last.uid);

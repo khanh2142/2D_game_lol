@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.78
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Xin Zhao | Dùng mẫu thương khí B từ sprite gió, bám mũi thương thật tới 260px, tan ngay tại chỗ thay vì thu lại. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Dấu Thách Thức | Dùng [icon mark gốc](https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_Challenged_Mark.png) trên đầu kẻ địch còn sống xa nhất trúng đâm, duy trì 3s; bot Xin Zhao cũng hiện trên người chơi. Bỏ vòng tròn vàng; giữ công thức damage/CD. |
+
 ## 31/12/2026 · v0.6.77
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -42,6 +42,7 @@ import { PORO_POTION_ICON_SRC } from './worldData';
 import { bridgeArenaBounds } from './systems/bridgeBossPhases';
 import { drawIreliaRWall } from './systems/ireliaRVisual';
 import { drawIreliaMark, drawIreliaMarkOnPlayer } from './systems/ireliaMarkVisual';
+import {drawXinChallengeOnEnemy, drawXinChallengeOnPlayer} from './systems/xinChallengeVisual';
 import { CHANNELING_ICON, drawSkillChannelBadge, enemySkillChannel, type SkillChannel } from './systems/skillChannel';
 import type { DeathGoldPouch } from './types';
 import { drawReferenceRavineRock } from './systems/referenceRavine';
@@ -440,9 +441,7 @@ export function renderGameWorld(
     if(itemVfxEnabled('knightsVow'))drawVowRain(ctx,enemy,time);
     drawArcaneOri(ctx,enemy,oriEquipped(enemy.bot?.devGear?.gear),time,'front');
     if(world.shadowEncounter?.enemy===enemy&&world.shadowEncounter.phase==="escape")ctx.restore();
-    if(world.champion==='xinzhao'&&world.allyChampion?.xin?.challengeUid===enemy.uid&&(world.allyChampion.xin.challengeRemaining??0)>0){
-      ctx.save();ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.arc(enemy.x+enemy.w/2,enemy.y+enemy.h*.45,Math.min(24,enemy.w*.5),0,Math.PI*2);ctx.stroke();ctx.restore();
-    }
+    if(world.champion==='xinzhao')drawXinChallengeOnEnemy(ctx,enemy,world.allyChampion?.xin);
     const allyMark = world.bridgeAssist?.enemy === enemy ? (world.bridgeAssist.allies?.irelia.brain?.markedUntil ?? 0) - time : 0;
     if (allyMark > 0 && (enemy.ireliaMarkTimer ?? 0) <= 0) drawIreliaMark(ctx, { ...enemy, ireliaMarkTimer: allyMark });
     if (enemy.zedMark) {
@@ -591,6 +590,7 @@ export function renderGameWorld(
   const channelIcon = getCachedImage(CHANNELING_ICON);
   drawSkillChannelBadge(ctx, world.player, world.playerSkillChannel, playerDeckOffset, channelIcon);
   drawIreliaMarkOnPlayer(ctx, world.player, world.enemies, playerDeckOffset);
+  drawXinChallengeOnPlayer(ctx,world.player,world.enemies,playerDeckOffset);
   for (const enemy of world.enemies) {
     if (!enemy.bot || enemy.dead || enemy.x + enemy.w < world.cameraX - 120 ||
         enemy.x > world.cameraX + viewW + 120) continue;

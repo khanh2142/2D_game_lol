@@ -201,7 +201,7 @@ test('Xin W uses all 12 cells with sweep before 270ms and thrust afterward',()=>
 
 
 
-import {sampleXinWSpirit,drawXinWSpirit} from '../src/game/champions/xinzhaoWVisual';
+import {sampleXinWSpirit,drawXinWSpirit,XIN_W_SPIRIT_ATLAS} from '../src/game/champions/xinzhaoWVisual';
 import {ALLY_CHAMPION_SKILLS} from '../src/game/champions/ionianChampionCatalog';
 test('W spirit thrust still commits once at 270ms with no detached projectile',()=>game((eng,s)=>{
  const {p,e}=setup(s,240);const before=e.hp,proj=s.projectiles.length,arcs=s.slashArcs.length;
@@ -218,28 +218,58 @@ test('new 260px W reach hits an overlapping target edge and rejects an enemy jus
  }
  assert.match(ALLY_CHAMPION_SKILLS.xinzhao.skills.find(s=>s.key==='W')!.detail,/0,27s đâm 260px/);
 }));
-test('W spirit spear starts at the real tip, reaches 260px at commit and dissipates',()=>{
+test('W spirit spear reaches 260px at commit and fades in place without retracting',()=>{
  const t=XIN_W_TIMING;
  for(const i of [10,11]){
   assert.equal(sampleXinWSpirit(i,t.thrust-.02,XIN_W_RANGE),undefined);
   const full=sampleXinWSpirit(i,t.thrust,XIN_W_RANGE)!;
   assert.equal(full.tip,260);assert.ok(full.start>40&&full.start<65&&full.alpha<1);
-  const recoil=sampleXinWSpirit(i,t.thrust+.15,XIN_W_RANGE)!;assert.ok(recoil.tip<260&&recoil.alpha<full.alpha);
-  const end=sampleXinWSpirit(i,t.action,XIN_W_RANGE)!;assert.equal(end.tip,end.start);assert.equal(end.alpha,0);
+  const fade=sampleXinWSpirit(i,t.thrust+.15,XIN_W_RANGE)!;assert.equal(fade.tip,260);assert.ok(fade.alpha<full.alpha);
+  const end=sampleXinWSpirit(i,t.action,XIN_W_RANGE)!;assert.equal(end.tip,260);assert.equal(end.alpha,0);
  }
  assert.equal(sampleXinWSpirit(9,t.thrust,XIN_W_RANGE),undefined);
 });
 test('W renderer paints the translucent spirit then the unchanged physical frame in both directions',()=>{
  const calls:string[]=[];const facings:number[]=[];const old=globalThis.Image;
- const paths=Object.values(XIN_SPRITES).map(x=>x.src);releaseCachedImages(paths);
+ const paths=[...Object.values(XIN_SPRITES).map(x=>x.src),XIN_W_SPIRIT_ATLAS.src];releaseCachedImages(paths);
  Object.assign(globalThis,{Image:class{complete=true;naturalWidth=2048;src=''}});
  const ctx={globalAlpha:1,save:noop,restore:noop,translate:noop,scale:(x:number)=>facings.push(x),
-  createLinearGradient:()=>({addColorStop:noop}),beginPath:noop,moveTo:noop,lineTo:noop,closePath:noop,
-  fill:()=>calls.push('spirit'),stroke:noop,drawImage:()=>calls.push('original physical frame')} as unknown as CanvasRenderingContext2D;
+  drawImage:(im:any)=>calls.push(im.src===XIN_W_SPIRIT_ATLAS.src?'spirit':'original physical frame')} as unknown as CanvasRenderingContext2D;
  const b:any={x:100,y:100,w:42,h:94,onGround:true,vx:0,vy:0,facing:1,defeatTimer:0,hitFlashTimer:0};
  const v={actionKind:'w',actionDuration:.54,actionTimer:.27,hurtAnimTimer:0};
  try{
   drawXinModel(ctx,b,v,0);drawXinModel(ctx,{...b,facing:-1},v,0);
-  assert.deepEqual(facings,[1,-1]);assert.deepEqual(calls,['spirit','original physical frame','spirit','original physical frame']);
+  assert.deepEqual(facings,[1,-1]);assert.deepEqual(calls,['spirit','spirit','original physical frame','spirit','spirit','original physical frame']);
  }finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
 });
+
+import {XIN_CHALLENGE_ICON,isXinChallengeMarked,drawXinChallengeOnEnemy,drawXinChallengeOnPlayer} from '../src/game/systems/xinChallengeVisual';
+test('W marks only the farthest living enemy actually hit along the thrust; expiry and replacement are respected',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s,240);
+ const near={...e,uid:e.uid+1000,bot:undefined,hp:50000,maxHp:50000};
+ const outside={...e,uid:e.uid+1001,bot:undefined,hp:50000,maxHp:50000};
+ place(near,p.x+160);place(outside,p.x+p.w/2+XIN_W_RANGE+8);s.enemies=[e,near,outside];
+ const old=e.hp;
+ castXinSkill(s,'W');tickXinPlayer(s,.27);
+ assert.ok(e.hp<old&&near.hp<50000);assert.equal(outside.hp,50000);
+ const state=xinState(v);assert.equal(state.challengeUid,e.uid);
+ assert.ok(isXinChallengeMarked(state,e.uid));assert.ok(!isXinChallengeMarked(state,near.uid));assert.ok(!isXinChallengeMarked(state,outside.uid));
+ place(e,p.x+p.w/2+XIN_W_RANGE+25);p.cdW=0;castXinSkill(s,'W');tickXinPlayer(s,.27);
+ assert.ok(isXinChallengeMarked(state,near.uid));assert.ok(!isXinChallengeMarked(state,e.uid));
+ tickXinPlayer(s,3.01);assert.ok(!isXinChallengeMarked(state,near.uid));
+}));
+test('official Challenge icon is drawn above only the marked target and not after expiry or death',()=>game((eng,s)=>{
+ const {p,e}=setup(s);
+ const calls:any[][]=[];const icon={} as CanvasImageSource;
+ const ctx={save:noop,restore:noop,drawImage:(...a:any[])=>calls.push(a)} as unknown as CanvasRenderingContext2D;
+ const mark={challengeUid:e.uid,challengeRemaining:3};
+ drawXinChallengeOnEnemy(ctx,e,mark,icon);assert.equal(calls.length,1);assert.ok(calls[0][2]<e.y-55);
+ drawXinChallengeOnEnemy(ctx,e,{challengeUid:e.uid+1,challengeRemaining:3},icon);
+ drawXinChallengeOnEnemy(ctx,e,{...mark,challengeRemaining:0},icon);
+ drawXinChallengeOnEnemy(ctx,{...e,dead:true},mark,icon);assert.equal(calls.length,1);
+ eng.selectDevUnit('xinzhao_bot');const bot=s.enemies.find((x:any)=>x.bot?.champion==='xinzhao');assert.ok(bot);
+ bot.bot.ionian??={visual:{},marked:0,tether:0};Object.assign(xinState(bot.bot.ionian.visual),{challengeUid:-1,challengeRemaining:3});
+ drawXinChallengeOnPlayer(ctx,p,[bot],0,icon);assert.equal(calls.length,2);assert.ok(calls[1][2]<p.y-50);
+ const h=spriteImageHeader(readFileSync('public'+XIN_CHALLENGE_ICON));assert.deepEqual([h.width,h.height,h.alpha],[96,96,true]);
+ const wh=spriteImageHeader(readFileSync('public'+XIN_W_SPIRIT_ATLAS.src));assert.deepEqual([wh.width,wh.height,wh.alpha],[1152,192,true]);
+}));
