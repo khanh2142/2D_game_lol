@@ -18,6 +18,7 @@ import {canStepInDirection,getWalkableSpanAt} from '../systems/terrainAwareness'
 import {botMoveSpeed} from '../systems/devBotGear';
 import {soundFX} from '../audio';
 import {createXinWSpear} from './xinzhaoWVfx';
+import {XIN_W_TIMING} from './xinzhaoTiming';
 
 export const XIN_R_RADIUS=150,XIN_R_DURATION=4,XIN_Q_DURATION=5,XIN_E_SPEED_DURATION=4;
 export const XIN_W_RANGE=320,XIN_E_RANGE=260,XIN_E_MARKED_RANGE=430;
@@ -41,7 +42,7 @@ const passiveHeal=(ad:number,maxHp:number)=>12+.02*maxHp+.08*ad;
 const wSweepRaw=(ad:number)=>25+.45*ad;
 const wThrustRaw=(ad:number)=>40+.8*ad;
 const eRaw=(ap:number)=>40+.4*ap;
-const Q_ACTION_SECONDS=.2, W_ACTION_SECONDS=.42, W_THRUST_DELAY=.19;
+const Q_ACTION_SECONDS=.2, W_ACTION_SECONDS=XIN_W_TIMING.action, W_THRUST_DELAY=XIN_W_TIMING.thrust;
 const XIN_COOLDOWN={W:7,E:9,R:24} as const;
 function activateQ(s:XinState){s.qStacks=3;s.qRemaining=XIN_Q_DURATION;}
 function resolveBasicStacks(s:XinState,uid:number,third:boolean){

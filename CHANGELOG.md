@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.72
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Xin Zhao | Vệt cắt vàng mảnh phát từ đầu thương, kéo theo sau projectile xanh, gắn cùng quỹ đạo và tự mờ. Quét/đâm: **0,42 → 0,54s**, thời điểm đâm **0,19 → 0,27s**, VFX bay **0,22 → 0,28s**. Giữ damage, CD và tầm 320px. |
+
 ## 31/12/2026 · v0.6.71
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

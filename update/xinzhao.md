@@ -4,6 +4,7 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.72 | 🔵 **Cập nhật** | W vàng + nhịp | Vệt cắt vàng theo sau projectile xanh, nhịp quét/đâm **0,42 → 0,54s**, đâm **0,19 → 0,27s**; VFX bay 0,28s. Giữ damage/CD/tầm, cùng player/bot. |
 | 31/12/2026 | v0.6.71 | 🔵 **Cập nhật** | VFX W | 8 frame mũi thương gió từ đầu thương ở mốc đâm 0,19s, bay đến 320px, player/bot. Không đổi sát thương/CD. |
 | 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Idle | Vòng đều 1,6s → nhịp **0,96s**, nghỉ 0,24s, nhún, giữ đỉnh 0,08s; chân neo cố định. |
 | 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Animation W | **6 → 12 frame**, quét vòng đến 0,19s rồi đâm thẳng, giữ tỉ lệ model và cơ chế. |

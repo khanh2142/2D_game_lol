@@ -1,6 +1,7 @@
 import type {XinState} from './xinzhaoCombat';
 import {getCachedImage} from '../systems/imageCache';
 import {XIN_W_SPEAR} from './xinzhaoWVfx';
+import {XIN_W_TIMING} from './xinzhaoTiming';
 export const XIN_SPRITES={
  idle:{src:'/assets/xinzhao/idle.webp',frames:16,cols:4,w:416,h:240},
  run:{src:'/assets/xinzhao/run.webp',frames:6,cols:6,w:416,h:240},
@@ -39,8 +40,8 @@ export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XI
   }
   if(v.actionKind==='w'){
    const elapsed=v.actionDuration-v.actionTimer;
-   // Ten sweep frames before the existing 190 ms thrust; two thrust frames afterward.
-   return {pose:'w',frame:elapsed<.19-1e-7?frame(10,elapsed/.19):elapsed<.31?10:11};
+   // Ten sweep frames before the shared 270 ms thrust; two thrust frames afterward.
+   return {pose:'w',frame:elapsed<XIN_W_TIMING.thrust-1e-7?frame(10,elapsed/XIN_W_TIMING.thrust):elapsed<XIN_W_TIMING.recover?10:11};
   }
   if(v.actionKind==='e')return {pose:'e',frame:frame(5,progress)};
   if(v.actionKind==='r')return {pose:'r',frame:frame(6,progress)};

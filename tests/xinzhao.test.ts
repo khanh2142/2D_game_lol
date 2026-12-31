@@ -10,6 +10,7 @@ import {GameHud} from '../src/components/GameHud';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {XIN_ICONS,CHAMPION_NAMES,CHAMPION_PORTRAITS} from '../src/game/worldData';
+import {XIN_W_TIMING} from '../src/game/champions/xinzhaoTiming';
 import {XIN_SPRITES,XIN_Q_GLOW,selectXinPose,xinSpearGlows,xinIdleFrame} from '../src/game/champions/xinzhaoVisual';
 import {spriteImageHeader} from './helpers/spriteImageHeader';
 import {readFileSync} from 'node:fs';
@@ -48,7 +49,7 @@ test('W has separate sweep and delayed thrust that marks and slows; E extends on
  const {p,e,v}=setup(s,300);const before=e.hp;
  castXinSkill(s,'E');assert.equal(p.cdE,0);assert.equal(p.dashingTimer,0);
  castXinSkill(s,'W');assert.equal(e.hp,before);
- tickXinPlayer(s,.2);assert.ok(e.hp<before);assert.equal(xinState(v).challengeUid,e.uid);assert.equal(e.hextechSlow.strength,.5);
+ tickXinPlayer(s,.26);assert.equal(e.hp,before);tickXinPlayer(s,.01);assert.ok(e.hp<before);assert.equal(xinState(v).challengeUid,e.uid);assert.equal(e.hextechSlow.strength,.5);
  place(e,1290);castXinSkill(s,'E');assert.ok(p.dashingTimer>0);
  for(let i=0;i<20;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);}
  assert.ok(p.x>1100);assert.ok(xinState(v).eSpeedRemaining>0);assert.equal(e.hextechSlow.strength,.3);
@@ -76,7 +77,7 @@ test('Xin bot uses R, W, E and Q and blocks ranged incoming when active',()=>gam
  place(p,700);const hp=e.hp;assert.equal(damageEnemy(s,e,100,false,false),0);assert.equal(e.hp,hp);
  place(p,1030);assert.ok(damageEnemy(s,e,100,false,false)>0);
  p.invulnTimer=0;st.rRemaining=0;b.cooldowns.r=99;b.thinkDelay=0;v.actionTimer=0;b.cooldowns.w=0;
- updateXinBot(s,e,b,1/60);assert.equal(st.pending?.kind,'w');updateXinBot(s,e,b,.2);assert.equal(st.challengeUid,-1);
+ updateXinBot(s,e,b,1/60);assert.equal(st.pending?.kind,'w');updateXinBot(s,e,b,.27);assert.equal(st.challengeUid,-1);
  p.invulnTimer=0;place(p,720);b.cooldowns.w=99;b.cooldowns.e=0;b.thinkDelay=0;v.actionTimer=0;
  updateXinBot(s,e,b,1/60);assert.equal(st.pending?.kind,'e');for(let i=0;i<15;i++)updateXinBot(s,e,b,1/60);assert.ok(st.eSpeedRemaining>0);
  b.cooldowns.e=99;b.cooldowns.q=0;b.thinkDelay=0;v.actionTimer=0;updateXinBot(s,e,b,1/60);assert.equal(st.qStacks,3);
@@ -109,7 +110,7 @@ test('Xin idle renderer reads the correct row of the new 4x4 atlas',()=>{
  }finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
 });
 
-test('Xin skill poses: independent Q strikes, W sweep/thrust at 190ms, E dash and R sweep',()=>{
+test('Xin skill poses: independent Q strikes, W sweep/thrust at 270ms, E dash and R sweep',()=>{
  const b:any={onGround:true,vx:0,vy:0,hitFlashTimer:0,defeatTimer:0};
  const xin:any={qStacks:3,qRemaining:5,qVisualStrike:1};
  const v={actionKind:'basic',actionTimer:.32,actionDuration:.32,hurtAnimTimer:0,xin};
@@ -122,8 +123,8 @@ test('Xin skill poses: independent Q strikes, W sweep/thrust at 190ms, E dash an
   v.actionTimer=.0001;assert.equal(selectXinPose(b,v,0).frame,strike*4-1);
  }
  assert.equal(selectXinPose(b,{...v,actionKind:'q'},0).pose,'idle');
- assert.deepEqual(selectXinPose(b,{...v,actionKind:'w',actionDuration:.42,actionTimer:.32},0),{pose:'w',frame:5});
- assert.deepEqual(selectXinPose(b,{...v,actionKind:'w',actionDuration:.42,actionTimer:.23},0),{pose:'w',frame:10});
+ assert.deepEqual(selectXinPose(b,{...v,actionKind:'w',actionDuration:.54,actionTimer:.39},0),{pose:'w',frame:5});
+ assert.deepEqual(selectXinPose(b,{...v,actionKind:'w',actionDuration:.54,actionTimer:.27},0),{pose:'w',frame:10});
  assert.equal(selectXinPose(b,{...v,actionKind:'e'},0).pose,'e');
  assert.equal(selectXinPose(b,{...v,actionKind:'r'},0).pose,'r');
 });
@@ -181,7 +182,7 @@ test('Xin voice follows landed basic, Q3, delayed W hit, valid E and R, never Q 
   for(let i=0;i<3;i++){p.basicAttackCooldown=0;fireXinBasic(s);}
   assert.deepEqual(calls,['player:basic','player:q']);
   place(e,1200);castXinSkill(s,'W');assert.equal(calls.length,2);
-  tickXinPlayer(s,.2);assert.equal(calls.at(-1),'player:w');
+  tickXinPlayer(s,.27);assert.equal(calls.at(-1),'player:w');
   castXinSkill(s,'E');assert.equal(calls.at(-1),'player:e');
   for(let i=0;i<20;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);}
   castXinSkill(s,'R');assert.equal(calls.at(-1),'player:r');
@@ -190,25 +191,43 @@ test('Xin voice follows landed basic, Q3, delayed W hit, valid E and R, never Q 
  }finally{soundFX.playXinVoice=original;}
 }));
 
-test('Xin W uses all 12 cells with sweep before 190ms and thrust afterward',()=>{
+test('Xin W uses all 12 cells with sweep before 270ms and thrust afterward',()=>{
  const body:any={onGround:true,vx:0,vy:0,hitFlashTimer:0,defeatTimer:0};
- const v={actionKind:'w',actionDuration:.42,actionTimer:.42,hurtAnimTimer:0};
- for(let i=0;i<10;i++){v.actionTimer=.42-(i+.5)*.019;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:i});}
- v.actionTimer=.42-.19;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:10});
- v.actionTimer=.42-.32;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:11});
+ const v={actionKind:'w',actionDuration:.54,actionTimer:.54,hurtAnimTimer:0};
+ for(let i=0;i<10;i++){v.actionTimer=.54-(i+.5)*.027;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:i});}
+ v.actionTimer=.54-.27;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:10});
+ v.actionTimer=.54-.44;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:11});
 });
 
-import {createXinWSpear,sampleXinWSpear,XIN_W_SPEAR} from '../src/game/champions/xinzhaoWVfx';
+import {createXinWSpear,sampleXinWSpear,sampleXinWGoldTrail,XIN_W_SPEAR,drawXinWSpear} from '../src/game/champions/xinzhaoWVfx';
 test('W spear VFX begins at the existing spear tip, mirrors facing, reaches the original range; no second damage',()=>game((eng,s)=>{
  const {p,e}=setup(s,300);const before=e.hp;
  castXinSkill(s,'W');assert.equal(s.slashArcs.filter((a:any)=>a.kind==='xin_w_spear').length,0);
- tickXinPlayer(s,.19);const arc=s.slashArcs.find((a:any)=>a.kind==='xin_w_spear');assert.ok(arc);assert.equal(arc.x,p.x+p.w/2+53);
+ tickXinPlayer(s,.27);const arc=s.slashArcs.find((a:any)=>a.kind==='xin_w_spear');assert.ok(arc);assert.equal(arc.x,p.x+p.w/2+53);
  assert.ok(e.hp<before);const after=e.hp;
  for(let i=0;i<8;i++){const sample=sampleXinWSpear({...arc,life:arc.maxLife*(1-(i+.5)/8)});assert.equal(sample.frame,i);}
  assert.equal(sampleXinWSpear({...arc,life:0}).x,p.x+p.w/2+320);
  const left=createXinWSpear({...p,facing:-1},320);
  assert.equal(sampleXinWSpear({...left,life:0}).x,p.x+p.w/2-320);
- tickXinPlayer(s,.22);assert.equal(e.hp,after);
+ tickXinPlayer(s,.28);assert.equal(e.hp,after);
  const h=spriteImageHeader(readFileSync('public'+XIN_W_SPEAR.src));
  assert.deepEqual([h.width,h.height,h.alpha],[1152,192,true]);
 }));
+
+test('the gold cut moves with the same W projectile; grows behind its tip and fades without a second effect',()=>{
+ const arc=createXinWSpear({x:100,y:100,w:42,h:94,facing:1},320);
+ const start=sampleXinWGoldTrail(arc),middle=sampleXinWGoldTrail({...arc,life:arc.maxLife*.5}),end=sampleXinWGoldTrail({...arc,life:0});
+ assert.equal(arc.maxLife,XIN_W_TIMING.flight);assert.equal(start.lag,0);
+ assert.ok(middle.length>start.length&&middle.lag>0&&middle.width>start.width);
+ assert.equal(end.alpha,0);
+ const calls:string[]=[];const old=globalThis.Image;
+ releaseCachedImages([XIN_W_SPEAR.src]);
+ Object.assign(globalThis,{Image:class{complete=true;naturalWidth=1152;src=''}});
+ const ctx={globalAlpha:1,save:noop,restore:noop,translate:noop,scale:(x:number)=>calls.push('facing:'+x),
+  createLinearGradient:()=>({addColorStop:noop}),beginPath:noop,moveTo:noop,bezierCurveTo:noop,quadraticCurveTo:noop,
+  closePath:noop,fill:()=>calls.push('gold'),stroke:noop,drawImage:()=>calls.push('blue')} as unknown as CanvasRenderingContext2D;
+ try{
+  for(const facing of [1,-1] as const)drawXinWSpear(ctx,{...arc,facing,life:arc.maxLife*.5});
+  assert.deepEqual(calls,['facing:1','gold','blue','facing:-1','gold','blue']);
+ }finally{releaseCachedImages([XIN_W_SPEAR.src]);Object.assign(globalThis,{Image:old});}
+});
