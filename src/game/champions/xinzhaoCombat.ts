@@ -17,6 +17,7 @@ import {limitSkillTravelX} from '../systems/skillTerrain';
 import {canStepInDirection,getWalkableSpanAt} from '../systems/terrainAwareness';
 import {botMoveSpeed} from '../systems/devBotGear';
 import {soundFX} from '../audio';
+import {createXinWSpear} from './xinzhaoWVfx';
 
 export const XIN_R_RADIUS=150,XIN_R_DURATION=4,XIN_Q_DURATION=5,XIN_E_SPEED_DURATION=4;
 export const XIN_W_RANGE=320,XIN_E_RANGE=260,XIN_E_MARKED_RANGE=430;
@@ -83,7 +84,7 @@ export function fireXinBasic(ctx:GameEngineContext,directional=false){
  ctx.hudVitalDirty=true;visual(ctx,p,70,'q_thrust');
 }
 function playerWThrust(ctx:GameEngineContext,face:1|-1){
- const p=ctx.player,s=xinState(ctx.allyChampion),ad=stats(ctx).attack;p.facing=face;visual(ctx,p,160,'q_thrust',.22);
+ const p=ctx.player,s=xinState(ctx.allyChampion),ad=stats(ctx).attack;p.facing=face;ctx.slashArcs.push(createXinWSpear(p,XIN_W_RANGE));
  let last:EnemyEntity|undefined;let landed=false;
  for(const e of eligible(ctx))if(line(p,e,face,XIN_W_RANGE,31)){
   let hit=false;damage(ctx,e,wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',()=>{hit=true;});
@@ -125,7 +126,7 @@ export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
  if(skill==='W'){
   const t=selectRangedBasicTarget('xinzhao',p,targets,ctx.rangedBasicTargetUid,XIN_W_RANGE,true);
   if(t)p.facing=cx(t)>=cx(p)?1:-1;
-  pose(v,'w',W_ACTION_SECONDS);visual(ctx,p,84,'q_spin');
+  pose(v,'w',W_ACTION_SECONDS);
   for(const e of targets)if(line(p,e,p.facing,130,48))damage(ctx,e,wSweepRaw(ad),'W Phong Lôi Thương · Quét');
   s.pending={kind:'w',remaining:W_THRUST_DELAY,facing:p.facing};soundFX.playSlash();
  }
@@ -174,7 +175,7 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
   task.remaining-=dt;if(task.remaining>1e-8)return false;
   s.pending=undefined;
   if(task.kind==='w'){
-   visual(ctx,e,160,'q_thrust');
+   ctx.slashArcs.push(createXinWSpear(e,XIN_W_RANGE));
    if(line(e,p,task.facing,XIN_W_RANGE,31)&&doHit(wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',task.firstHit)){soundFX.playXinVoice('w','bot');slow(.5,1);challenge(s,-1);}
   }else if(xinDistance(e,p)<=115){
    s.eSpeedRemaining=XIN_E_SPEED_DURATION;challenge(s,-1);
@@ -191,7 +192,7 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
   if(d<=XIN_R_RADIUS&&doHit(rRaw(ad,p.hp,false),'R Bán Nguyệt Thương')&&!challenged&&p.hp>0)pushAway(ctx,e,p);return false;
  }
  if(!taunted&&cd.w<=0&&d<XIN_W_RANGE&&Math.abs(cy(p)-cy(e))<62&&pay('W')){
-  soundFX.playSlash();cd.w=XIN_COOLDOWN.W;pose(v,'w',W_ACTION_SECONDS);visual(ctx,e,84,'q_spin');const firstHit=line(e,p,f,130,48)&&doHit(wSweepRaw(ad),'W Phong Lôi Thương · Quét');
+  soundFX.playSlash();cd.w=XIN_COOLDOWN.W;pose(v,'w',W_ACTION_SECONDS);const firstHit=line(e,p,f,130,48)&&doHit(wSweepRaw(ad),'W Phong Lôi Thương · Quét');
   s.pending={kind:'w',remaining:W_THRUST_DELAY,facing:f,firstHit};return false;
  }
  if(!taunted&&cd.e<=0&&d>100&&d<=(marked(s,-1)?XIN_E_MARKED_RANGE:XIN_E_RANGE)&&Math.abs(cy(p)-cy(e))<=65&&span){

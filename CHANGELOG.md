@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.71
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Xin Zhao | Thêm hiệu ứng ngọn thương gió **8 frame** từ sheet mới; xuất hiện ngay khi đâm ở 0,19s từ đầu thương tới tầm 320px, xoay theo hướng nhân vật. Thay vệt quét/đâm giả bằng sprite mới, chỉ VFX; giữ nguyên damage/CD/player/bot. |
+
 ## 31/12/2026 · v0.6.70
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

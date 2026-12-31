@@ -1,3 +1,4 @@
+import {drawXinWSpear} from '../champions/xinzhaoWVfx';
 import {drawYunaraProjectile} from './yunaraVfx';
 import {HEXTECH_CORE_ICON} from '../campaign/piltoverHextech';
 import {drawJumpDust} from './jumpDust';
@@ -380,6 +381,7 @@ export function drawProjectile(ctx: CanvasRenderingContext2D, proj: Projectile, 
 }
 
 export function drawSlashArc(ctx: CanvasRenderingContext2D, arc: SlashArcEffect): void {
+  if(arc.kind==='xin_w_spear'){drawXinWSpear(ctx,arc);return;}
   if(arc.kind==='hextech_shock'&&arc.hextechEnd){
     const dx=arc.hextechEnd.x-arc.x,dy=arc.hextechEnd.y-arc.y,len=Math.max(1,Math.hypot(dx,dy));
     ctx.save();ctx.globalAlpha*=Math.max(0,arc.life/arc.maxLife);ctx.strokeStyle='#38bdf8';ctx.lineWidth=5;ctx.shadowBlur=8;ctx.shadowColor='#67e8f9';

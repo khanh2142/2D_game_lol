@@ -379,7 +379,7 @@ export interface SlashArcEffect {
   life: number;
   maxLife: number;
   color: string;
-  kind: 'q_thrust' | 'q_spin' | 'e_dash' | 'r_slash' | 'yone_w_hit' | 'irelia_r_wall' | 'hextech_shock';
+  kind: 'q_thrust' | 'q_spin' | 'e_dash' | 'r_slash' | 'yone_w_hit' | 'irelia_r_wall' | 'hextech_shock' | 'xin_w_spear';
   hextechEnd?:{x:number;y:number};
   /** Contact height of Vanguard’s Edge before the wall fans out. */
   ireliaRImpactY?: number;

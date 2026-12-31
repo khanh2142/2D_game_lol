@@ -1,5 +1,6 @@
 import type {XinState} from './xinzhaoCombat';
 import {getCachedImage} from '../systems/imageCache';
+import {XIN_W_SPEAR} from './xinzhaoWVfx';
 export const XIN_SPRITES={
  idle:{src:'/assets/xinzhao/idle.webp',frames:16,cols:4,w:416,h:240},
  run:{src:'/assets/xinzhao/run.webp',frames:6,cols:6,w:416,h:240},
@@ -64,7 +65,7 @@ const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly ((readonly [number,nu
 export function xinSpearGlows(b:Pick<Body,'defeatTimer'>,v:Visual){return b.defeatTimer<=0&&(v.xin?.qStacks??0)>0&&(v.xin?.qRemaining??0)>0;}
 let last=-Infinity;
 export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:number){
- if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);}
+ if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);getCachedImage(XIN_W_SPEAR.src);}
  const p=selectXinPose(b,v,time);let pose=p.pose,def=XIN_SPRITES[pose],im=getCachedImage(def.src),i=p.frame;
  if(!im){pose='idle';def=XIN_SPRITES.idle;im=getCachedImage(def.src);i=0;}
  const x=b.x+b.w/2,y=b.y+b.h;

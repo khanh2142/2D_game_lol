@@ -197,3 +197,18 @@ test('Xin W uses all 12 cells with sweep before 190ms and thrust afterward',()=>
  v.actionTimer=.42-.19;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:10});
  v.actionTimer=.42-.32;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:11});
 });
+
+import {createXinWSpear,sampleXinWSpear,XIN_W_SPEAR} from '../src/game/champions/xinzhaoWVfx';
+test('W spear VFX begins at the existing spear tip, mirrors facing, reaches the original range; no second damage',()=>game((eng,s)=>{
+ const {p,e}=setup(s,300);const before=e.hp;
+ castXinSkill(s,'W');assert.equal(s.slashArcs.filter((a:any)=>a.kind==='xin_w_spear').length,0);
+ tickXinPlayer(s,.19);const arc=s.slashArcs.find((a:any)=>a.kind==='xin_w_spear');assert.ok(arc);assert.equal(arc.x,p.x+p.w/2+53);
+ assert.ok(e.hp<before);const after=e.hp;
+ for(let i=0;i<8;i++){const sample=sampleXinWSpear({...arc,life:arc.maxLife*(1-(i+.5)/8)});assert.equal(sample.frame,i);}
+ assert.equal(sampleXinWSpear({...arc,life:0}).x,p.x+p.w/2+320);
+ const left=createXinWSpear({...p,facing:-1},320);
+ assert.equal(sampleXinWSpear({...left,life:0}).x,p.x+p.w/2-320);
+ tickXinPlayer(s,.22);assert.equal(e.hp,after);
+ const h=spriteImageHeader(readFileSync('public'+XIN_W_SPEAR.src));
+ assert.deepEqual([h.width,h.height,h.alpha],[1152,192,true]);
+}));
