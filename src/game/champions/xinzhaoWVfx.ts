@@ -16,44 +16,49 @@ export function sampleXinWSpear(arc:SlashArcEffect){
  const progress=Math.max(0,Math.min(1,1-arc.life/arc.maxLife));
  return {frame:Math.min(7,Math.floor(progress*8)),x:arc.x+arc.facing*arc.radius*progress,y:arc.y};
 }
-/** Gold cut is part of the same moving arc. The leading edge never overtakes
- * the blue spear, and the ribbon grows only as it travels away from the tip. */
-export function sampleXinWGoldTrail(arc:SlashArcEffect){
+/** Compact airborne crescent, not a ribbon that stretches back to the caster.
+ * Its centre travels on the exact W path, fractionally behind the blue tip. */
+export function sampleXinWGoldCut(arc:SlashArcEffect){
  const progress=Math.max(0,Math.min(1,1-arc.life/arc.maxLife));
  const distance=arc.radius*progress;
+ const lag=Math.min(19,distance*.2);
+ const bloom=.65+.35*Math.min(1,progress/.16);
  return {
-  length:Math.min(132,10+distance),
-  lag:Math.min(17,distance*.25),
-  width:7+9*Math.sin(progress*Math.PI),
-  alpha:Math.min(1,Math.max(0,(1-progress)/.25))
+  x:arc.x+arc.facing*(distance-lag),y:arc.y,
+  lag,width:54*bloom,height:38*bloom,
+  alpha:Math.min(1,Math.max(0,(1-progress)/.23))
  };
 }
-function drawXinWGoldTrail(ctx:CanvasRenderingContext2D,arc:SlashArcEffect){
- const {length,lag,width,alpha}=sampleXinWGoldTrail(arc);
+function drawXinWGoldCut(ctx:CanvasRenderingContext2D,arc:SlashArcEffect){
+ const {lag,width:w,height:h,alpha}=sampleXinWGoldCut(arc);
  if(alpha<=0)return;
- // Curved, pointed gold edge behind the blue projectile; stronger below the
- // blue centreline so it remains visible without covering the source sprite.
- const gradient=ctx.createLinearGradient(-length,0,-lag,0);
- gradient.addColorStop(0,'rgba(180,104,9,0)');
- gradient.addColorStop(.30,'rgba(235,142,17,.62)');
- gradient.addColorStop(.66,'rgba(255,200,57,.93)');
- gradient.addColorStop(1,'rgba(255,249,194,.99)');
- ctx.save();ctx.globalAlpha*=alpha;
- ctx.shadowColor='#f2ad32';ctx.shadowBlur=4;
- ctx.fillStyle=gradient;ctx.beginPath();
- ctx.moveTo(-lag,0);
- ctx.bezierCurveTo(-lag-length*.14,width*.78,-length*.64,width*.84,-length,-width*.12);
- ctx.bezierCurveTo(-length*.58,width*.36,-lag-length*.20,width*.17,-lag,0);
+ // A single curved wind blade flying behind the tip, with two tapering
+ // points and a bright cutting edge; fixed length even at maximum range.
+ ctx.save();ctx.translate(-lag,0);ctx.globalAlpha*=alpha;
+ const gradient=ctx.createLinearGradient(-w,-h*.4,0,h*.3);
+ gradient.addColorStop(0,'rgba(180,100,9,.10)');
+ gradient.addColorStop(.39,'rgba(232,145,23,.75)');
+ gradient.addColorStop(.78,'rgba(255,207,68,.96)');
+ gradient.addColorStop(1,'rgba(255,249,202,1)');
+ ctx.fillStyle=gradient;ctx.shadowColor='#ffb938';ctx.shadowBlur=5;
+ ctx.beginPath();
+ ctx.moveTo(-w,-h*.58);
+ ctx.bezierCurveTo(-w*.22,-h*.63,0,-h*.27,0,0);
+ ctx.bezierCurveTo(-w*.08,h*.31,-w*.52,h*.59,-w*.92,h*.55);
+ ctx.bezierCurveTo(-w*.51,h*.32,-w*.29,h*.12,-w*.24,0);
+ ctx.bezierCurveTo(-w*.29,-h*.18,-w*.57,-h*.39,-w,-h*.58);
  ctx.closePath();ctx.fill();
- ctx.shadowBlur=0;ctx.strokeStyle='#ffe4a0';ctx.lineWidth=1.2;
- ctx.beginPath();ctx.moveTo(-length*.75,width*.38);
- ctx.quadraticCurveTo(-length*.36,width*.78,-lag,0);ctx.stroke();ctx.restore();
+ ctx.shadowBlur=0;ctx.strokeStyle='#fff1ba';ctx.lineWidth=1.25;
+ ctx.beginPath();ctx.moveTo(-w*.78,-h*.55);
+ ctx.bezierCurveTo(-w*.17,-h*.53,-w*.01,-h*.22,0,0);
+ ctx.bezierCurveTo(-w*.08,h*.31,-w*.52,h*.55,-w*.79,h*.55);
+ ctx.stroke();ctx.restore();
 }
 export function drawXinWSpear(ctx:CanvasRenderingContext2D,arc:SlashArcEffect){
  const im=getCachedImage(XIN_W_SPEAR.src);
  const p=sampleXinWSpear(arc),a=XIN_W_SPEAR;
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(arc.facing,1);
- drawXinWGoldTrail(ctx,arc);
+ drawXinWGoldCut(ctx,arc);
  if(im?.complete&&im.naturalWidth)ctx.drawImage(im,(p.frame%a.cols)*a.w,Math.floor(p.frame/a.cols)*a.h,a.w,a.h,-a.tipX*SCALE,-a.axisY*SCALE,a.w*SCALE,a.h*SCALE);
  ctx.restore();
 }

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.73
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Xin Zhao | Đổi đuôi vàng dài thành nhát gió chém cong gọn, bay theo đường thương phía sau luồng xanh. Thời gian VFX bay **0,28 → 0,25s**; giữ nhịp quét/đâm 0,54s, thời điểm đâm 0,27s, damage/CD/tầm. |
+
 ## 31/12/2026 · v0.6.72
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

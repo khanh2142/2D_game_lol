@@ -199,7 +199,7 @@ test('Xin W uses all 12 cells with sweep before 270ms and thrust afterward',()=>
  v.actionTimer=.54-.44;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:11});
 });
 
-import {createXinWSpear,sampleXinWSpear,sampleXinWGoldTrail,XIN_W_SPEAR,drawXinWSpear} from '../src/game/champions/xinzhaoWVfx';
+import {createXinWSpear,sampleXinWSpear,sampleXinWGoldCut,XIN_W_SPEAR,drawXinWSpear} from '../src/game/champions/xinzhaoWVfx';
 test('W spear VFX begins at the existing spear tip, mirrors facing, reaches the original range; no second damage',()=>game((eng,s)=>{
  const {p,e}=setup(s,300);const before=e.hp;
  castXinSkill(s,'W');assert.equal(s.slashArcs.filter((a:any)=>a.kind==='xin_w_spear').length,0);
@@ -209,16 +209,21 @@ test('W spear VFX begins at the existing spear tip, mirrors facing, reaches the 
  assert.equal(sampleXinWSpear({...arc,life:0}).x,p.x+p.w/2+320);
  const left=createXinWSpear({...p,facing:-1},320);
  assert.equal(sampleXinWSpear({...left,life:0}).x,p.x+p.w/2-320);
- tickXinPlayer(s,.28);assert.equal(e.hp,after);
+ tickXinPlayer(s,.25);assert.equal(e.hp,after);
  const h=spriteImageHeader(readFileSync('public'+XIN_W_SPEAR.src));
  assert.deepEqual([h.width,h.height,h.alpha],[1152,192,true]);
 }));
 
-test('the gold cut moves with the same W projectile; grows behind its tip and fades without a second effect',()=>{
+test('the compact gold wind crescent travels on W path without stretching or adding another effect',()=>{
  const arc=createXinWSpear({x:100,y:100,w:42,h:94,facing:1},320);
- const start=sampleXinWGoldTrail(arc),middle=sampleXinWGoldTrail({...arc,life:arc.maxLife*.5}),end=sampleXinWGoldTrail({...arc,life:0});
+ const start=sampleXinWGoldCut(arc),middle=sampleXinWGoldCut({...arc,life:arc.maxLife*.5}),end=sampleXinWGoldCut({...arc,life:0});
  assert.equal(arc.maxLife,XIN_W_TIMING.flight);assert.equal(start.lag,0);
- assert.ok(middle.length>start.length&&middle.lag>0&&middle.width>start.width);
+ assert.equal(arc.maxLife,.25);assert.equal(start.x,arc.x);
+ assert.ok(middle.lag>0&&middle.x>start.x&&middle.width>start.width);
+ assert.equal(middle.width,end.width);assert.equal(middle.height,end.height);
+ assert.equal(middle.y,arc.y);
+ const left=sampleXinWGoldCut({...arc,facing:-1,life:arc.maxLife*.5});
+ assert.equal(left.x-arc.x,-(middle.x-arc.x));
  assert.equal(end.alpha,0);
  const calls:string[]=[];const old=globalThis.Image;
  releaseCachedImages([XIN_W_SPEAR.src]);
