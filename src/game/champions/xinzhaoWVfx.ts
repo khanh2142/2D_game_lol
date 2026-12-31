@@ -20,6 +20,8 @@ export function drawXinWSpear(ctx:CanvasRenderingContext2D,arc:SlashArcEffect){
  const im=getCachedImage(XIN_W_SPEAR.src);
  const p=sampleXinWSpear(arc),a=XIN_W_SPEAR;
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(arc.facing,1);
+ // The sheet ends with a solid spear: fade before the cosmetic arc expires.
+ ctx.globalAlpha*=Math.min(1,Math.max(0,arc.life/(arc.maxLife*.18)));
  if(im?.complete&&im.naturalWidth)ctx.drawImage(im,(p.frame%a.cols)*a.w,Math.floor(p.frame/a.cols)*a.h,a.w,a.h,-a.tipX*SCALE,-a.axisY*SCALE,a.w*SCALE,a.h*SCALE);
  ctx.restore();
 }

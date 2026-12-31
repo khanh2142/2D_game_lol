@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.75
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🟣 **Thử nghiệm** | W Xin Zhao | Thay projectile gió bằng ngọn thương thật **8 frame** từ sheet mới, gió xanh phía sau thương và tự mờ cuối đường bay. Giữ mốc đâm 0,27s, bay 0,25s, tầm 320px và damage/CD. |
+
 ## 31/12/2026 · v0.6.74
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -214,16 +214,16 @@ test('W spear VFX begins at the existing spear tip, mirrors facing, reaches the 
  assert.deepEqual([h.width,h.height,h.alpha],[1152,192,true]);
 }));
 
-test('W renders only the original blue spear projectile for both facings',()=>{
+test('W renders only the supplied spear projectile for both facings',()=>{
  const arc=createXinWSpear({x:100,y:100,w:42,h:94,facing:1},320);
  assert.equal(arc.maxLife,XIN_W_TIMING.flight);assert.equal(arc.maxLife,.25);
  const calls:string[]=[];const old=globalThis.Image;
  releaseCachedImages([XIN_W_SPEAR.src]);
  Object.assign(globalThis,{Image:class{complete=true;naturalWidth=1152;src=''}});
- const ctx={save:noop,restore:noop,translate:noop,scale:(x:number)=>calls.push('facing:'+x),
-  drawImage:()=>calls.push('blue')} as unknown as CanvasRenderingContext2D;
+ const ctx={globalAlpha:1,save:noop,restore:noop,translate:noop,scale:(x:number)=>calls.push('facing:'+x),
+  drawImage:()=>calls.push('spear')} as unknown as CanvasRenderingContext2D;
  try{
   for(const facing of [1,-1] as const)drawXinWSpear(ctx,{...arc,facing,life:arc.maxLife*.5});
-  assert.deepEqual(calls,['facing:1','blue','facing:-1','blue']);
+  assert.deepEqual(calls,['facing:1','spear','facing:-1','spear']);
  }finally{releaseCachedImages([XIN_W_SPEAR.src]);Object.assign(globalThis,{Image:old});}
 });
