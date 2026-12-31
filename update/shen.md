@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | 16 clip VO gốc theo hành động, 5 câu di chuyển, 3 đòn thường, 2 mỗi kỹ năng; phát luân phiên, AAC iOS. |
 | 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |
 | 27/12/2026 | v0.6.34 | 🔴 **Nerf** | **Áo Choàng Diệt Vong** | Đau Đớn giảm bán kính **160px → 85px** khớp hiệu ứng khói linh hồn 6 frame. Giữ sát thương, hồi HP và nhịp 4s. |
 | 27/12/2026 | v0.6.32 | 🟠 **Sửa lỗi** | **Q Kiếm Hồn / Giáp Gai** | Đòn thường cường hóa Q chỉ kích hoạt phản đòn từ Giáp Gai đối phương một lần, không phản riêng phần vật lý và phép; player và bot cùng luật. Không đổi sát thương Q. |

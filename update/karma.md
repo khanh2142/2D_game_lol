@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | 16 clip VO gốc theo hành động, 5 câu di chuyển, 3 đòn thường, 2 mỗi kỹ năng; phát luân phiên, AAC iOS. |
 | 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Sách Chiêu Hồn Mejai, Nanh Nashor, Gậy Bùng Nổ, Sách Quỷ, Vỏ Bọc Thích Nghi, Giày Khai Sáng. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 25/12/2026 | Bản vá | 🔵 **Cập nhật** | **Cửa hàng – Nanh Nashor** | Lv20, tổng 5.000 vàng, +80 SMPT/+50% tốc đánh/+15 AH; Vết Cắt Icathia: đòn thường thêm 15 + 15% SMPT sát thương phép không chí mạng. |

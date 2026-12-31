@@ -1,9 +1,12 @@
 # Xin Zhao · Tể Tướng Demacia
 
-Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar và P/Q/W/E/R từ Data Dragon 16.24.1. Model 71 frame từ các đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt, cùng 4 frame ánh sáng thương Q. Chỉ số được cân bằng riêng cho game 2D; có VO gốc, chưa có bộ SFX gốc.
+Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar và P/Q/W/E/R từ Data Dragon 16.24.1. Model 77 frame từ các đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt, cùng 4 frame ánh sáng thương Q. Chỉ số được cân bằng riêng cho game 2D; có VO gốc, chưa có bộ SFX gốc.
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Idle | Vòng đều 1,6s → nhịp **0,96s**, nghỉ 0,24s, nhún, giữ đỉnh 0,08s; chân neo cố định. |
+| 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Animation W | **6 → 12 frame**, quét vòng đến 0,19s rồi đâm thẳng, giữ tỉ lệ model và cơ chế. |
+| 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | 18 clip VO gốc theo hành động, 5 câu di chuyển, 3 đòn thường, 2 mỗi kỹ năng; phát luân phiên, AAC iOS. |
 | 31/12/2026 | v0.6.69 | 🔵 **Cập nhật** | Voice line | 7 clip VO gốc, riêng kênh giọng: chạy, đánh thường, Q3, W trúng, E, R, tử vong; player/bot, hỗ trợ iOS. Không thay SFX hay cơ chế. |
 | 31/12/2026 | v0.6.68 | 🔵 **Cập nhật** | Animation Q | **6 → 12 frame**, 4 frame mỗi đòn Tam Kích, giữ tỷ lệ model, neo chân, ánh sáng thương đến khi hết hiệu lực. Player/bot dùng chung; không đổi cơ chế. |
 | 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |

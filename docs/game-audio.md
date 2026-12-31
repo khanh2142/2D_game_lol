@@ -11,3 +11,6 @@ Tài nguyên âm thanh chạy trong game nằm dưới `public/assets/audio/<tư
 Sau khi thêm cue, chạy `npm test` để kiểm tra URL và file tương ứng. Muốn đổi codec hoặc chất âm thì đo trên thiết bị riêng; lần gom này không mã hóa lại bất kỳ bản ghi nào.
 
 Xin Zhao: 7 đoạn VO gốc từ [trang người chơi gửi](https://www.nerfplz.com/lol-champion-quotes/xin-zhao/), tải từ thư viện âm thanh League of Legends Wiki được trang đó dẫn nguồn. Di chuyển, đánh thường (giãn 5s), Q3 trúng, W đâm trúng, E lao, R và tử vong. Giữ Ogg gốc và AAC-LC cho Safari/iOS; chưa bổ sung SFX riêng.
+
+## VO đa dạng (v0.6.70)
+72 đoạn VO gốc bổ sung từ các trang Audio của League of Legends Wiki, không phải SFX. Registry đếm file từng cue; mỗi gói có một clip mặc định được preload, các biến thể tiếp theo nạp theo nhu cầu. Theo dõi chỉ số clip thực tế đã phát, kể cả fallback; chỉ phát clip khác hoặc bỏ lượt nếu chưa tải xong. Giữ giới hạn bộ nhớ giải mã và AAC-LC iOS.

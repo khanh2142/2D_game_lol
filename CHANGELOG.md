@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.70
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Idle Xin Zhao | Nhịp đứng từ vòng đều 1,6s sang **0,96s**, nghỉ 0,24s ở tư thế gốc, nhún và giữ đỉnh 0,08s rồi trở về. 16 frame, chân neo cố định, không đổi model. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Xin Zhao | **6 → 12 frame** theo sheet mới: quét vòng rồi đâm thẳng đúng mốc 0,19s, giữ kích thước/neo chân, damage và CD. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Giọng các tướng | **72 voice line gốc mới** cho Karma, Shen, Irelia, Yunara, Xin Zhao và Zed: 5 câu di chuyển, 3 đòn thường, 2 biến thể mỗi chiêu; Zed có VO lần đầu. Yasuo/Yone dùng các clip phong phú đã có; bộ phát xoay vòng, không lặp lại ngay bản ghi vừa phát nếu có lựa chọn khác. Tải biến thể theo nhu cầu, giữ SFX và gameplay. |
+
 ## 31/12/2026 · v0.6.69
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -1,3 +1,4 @@
+import {soundFX} from '../audio';
 import {spawnJumpDust} from '../systems/jumpDust';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
@@ -34,6 +35,7 @@ function zedQInterrupted(ctx:GameEngineContext,e:EnemyEntity):boolean{
  return e.dead||e.hp<=0||ctx.player.hp<=0||e.airborneTimer>0||e.suspendedTimer>0||e.stunnedUntilLanding||(e.stunTimer??0)>0||(e.shenTauntedUntil??0)>ctx.time||ctx.dev.panelOpen||!ctx.dev.enemyAiActive;
 }
 function animate(ctx:GameEngineContext,e:EnemyEntity,z:ZedBotState,move:NonNullable<ZedBotState['animation']>['move'],label:string){
+ if(ctx.dev.isDevMode&&!label.includes('↩'))soundFX.playZedVoice(move==='q1'?'q':move,'bot');
  z.animation={move,remaining:move==='basic'?.26:.24};
  if(move!=='basic')spawnFloatingText(ctx,e.x+e.w/2,e.y-21,label,'#991b1b',.7);
  e.botEngaged=true;

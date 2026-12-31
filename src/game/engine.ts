@@ -1128,6 +1128,8 @@ export class YasuoGameEngine {
           soundFX.playYasuoVoice('deathVoice', true);
         } else if (this.state.getChampion() === 'xinzhao') {
           soundFX.playIonianCue('xinzhao','death',()=>soundFX.playHurt());
+        } else if (this.state.getChampion() === 'zed') {
+          soundFX.playZedVoice('death');
         } else if (this.state.getChampion() === 'yunara') {
           soundFX.playIonianCue('yunara','death',()=>soundFX.playHurt());
         }
@@ -1190,7 +1192,7 @@ export class YasuoGameEngine {
       if (cue === 'move') soundFX.playYasuoVoice(cue);
     }
     const movementChampion = this.state.getChampion();
-    if (isPlayableIonianAlly(movementChampion)) {
+    if (isPlayableIonianAlly(movementChampion) || movementChampion==='zed') {
       if (movementChampion !== this.ionianMoveChampion) this.ionianMoveAudio = createIonianMoveAudio();
       this.ionianMoveChampion = movementChampion;
       if (advanceIonianMoveAudio(this.ionianMoveAudio, dt,

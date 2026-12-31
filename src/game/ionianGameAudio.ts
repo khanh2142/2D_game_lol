@@ -1,7 +1,7 @@
 import { championClipUrl, gameAudioUrl } from './audioAssets';
 import type { ChampionKind } from './types';
 
-export type IonianAudioChampion = Extract<ChampionKind, 'karma' | 'shen' | 'irelia' | 'yunara' | 'xinzhao'>;
+export type IonianAudioChampion = Extract<ChampionKind, 'karma' | 'shen' | 'irelia' | 'yunara' | 'xinzhao' | 'zed'>;
 export type IonianImpactCue = 'basicHit' | 'empoweredBasicHit' | 'qHit' | 'mantraQHit' | 'wHit' | 'eHit' | 'rHit' | 'yunaraW2Hit';
 export type IonianAudioCue = IonianImpactCue | 'mantraQ' | 'mantraE' | 'move' | 'basic' | 'empoweredBasic' | 'q' | 'w' | 'wcharge' | 'eplace' | 'e' | 'r' | 'death' | 'yunaraW2' | 'yunaraE2';
 type LocalChannel = 'sfx' | 'voice';
@@ -9,15 +9,16 @@ const mapVoice = (cue: IonianAudioCue): IonianAudioCue =>
   cue === 'empoweredBasic' ? 'basic' : cue === 'mantraQ' ? 'q' : cue === 'mantraE' || cue === 'yunaraE2' ? 'e' : cue === 'yunaraW2' ? 'w' : cue;
 
 const packs = {
+  zed:{sfx:[],voice:['move','basic','q','w','e','r','death']},
   xinzhao:{sfx:[],voice:['move','basic','q','w','e','r','death']},
   karma: { sfx: ['basic', 'basicHit', 'q', 'w', 'e', 'r', 'qHit', 'wHit', 'mantraQ', 'mantraQHit', 'mantraE'], voice: ['move', 'basic', 'q', 'w', 'e', 'r'] },
-  shen: { sfx: ['basic', 'basicHit', 'empoweredBasic', 'empoweredBasicHit', 'q', 'w', 'wHit', 'e', 'r'], voice: ['move', 'basic', 'w', 'e', 'r'] },
+  shen: { sfx: ['basic', 'basicHit', 'empoweredBasic', 'empoweredBasicHit', 'q', 'w', 'wHit', 'e', 'r'], voice: ['move', 'basic', 'q', 'w', 'e', 'r'] },
   yunara: { sfx: ['basic','basicHit','empoweredBasic','empoweredBasicHit','q','qHit','w','wHit','yunaraW2','yunaraW2Hit','e','yunaraE2','r','death'], voice: ['move', 'basic', 'q', 'w', 'e', 'r', 'death'] },
   irelia: { sfx: ['basic', 'basicHit', 'q', 'qHit', 'wcharge', 'w', 'wHit', 'eplace', 'e', 'eHit', 'r', 'rHit'], voice: ['move', 'basic', 'q', 'wcharge', 'w', 'e', 'r'] },
 } as const satisfies Record<IonianAudioChampion, Record<LocalChannel, readonly IonianAudioCue[]>>;
 
 export function isIonianAudioChampion(champion: ChampionKind): champion is IonianAudioChampion {
-  return champion === 'karma' || champion === 'shen' || champion === 'irelia' || champion === 'yunara' || champion==='xinzhao';
+  return champion === 'karma' || champion === 'shen' || champion === 'irelia' || champion === 'yunara' || champion==='xinzhao' || champion==='zed';
 }
 
 export function ionianLocalClip(champion: IonianAudioChampion, cue: IonianAudioCue, channel: LocalChannel): string | undefined {

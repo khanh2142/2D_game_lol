@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | 18 clip VO gốc theo hành động, 5 câu di chuyển, 3 đòn thường, 2 mỗi kỹ năng; phát luân phiên, AAC iOS. |
 | 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Móc Diệt Thủy Quái, Cuồng Đao Guinsoo, Đao Tím, Vỏ Bọc Thích Nghi, Áo Choàng Diệt Vong, Giày Bất Tử. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 25/12/2026 | v0.5.4 | 🔴 **Nerf** | **Nguyệt Đao** | Tạm khóa tại shop và Luyện tập. Không trang bị, không chỉ số hay nội tại; save cũ giữ món trong ba lô và vẫn bán được. |

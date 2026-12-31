@@ -1,3 +1,4 @@
+import {soundFX} from '../audio';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 ﻿import type { GameEngineContext } from '../systems/context';
 import { combatTargetMaxHp, computeChampionStats, damageEnemy, spawnBurst, spawnFloatingText } from '../systems/combat';
@@ -98,6 +99,7 @@ export function castZedSkill(ctx: GameEngineContext, skill: 'Q' | 'W' | 'E' | 'R
     p.cdR = p.maxCdR = 16;
     spawnFloatingText(ctx, target.x + target.w / 2, target.y - 16, 'DẤU ẤN TỬ THẦN', '#fb7185', 1);
   }
+  if(!swappingW) soundFX.playZedVoice(skill.toLowerCase() as 'q'|'w'|'e'|'r');
   p.attackAnimTimer = .24; p.attackAnimKind = skill === 'Q' ? 'q1' : skill.toLowerCase() as typeof p.attackAnimKind;
   return true;
 }
@@ -135,6 +137,7 @@ export function tryBasicAttackZed(ctx: GameEngineContext, directional = false): 
     Math.abs(e.x + e.w / 2 - (p.x + p.w / 2)) < 100 && Math.abs(e.y + e.h / 2 - (p.y + p.h / 2)) < 70)
     .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
   if (target) {
+    soundFX.playZedVoice('basic');
     const maxHp=combatTargetMaxHp(target),hp=target.isDummy?target.dummyHealth?.hp??maxHp:target.hp;
     const bonus = maxHp>0&&hp<maxHp*.5&&!zed.passiveCooldowns.has(target.uid) ? maxHp*.06 : 0;
     const attack=computeChampionStats(ctx.save.level,'zed',ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).attack;

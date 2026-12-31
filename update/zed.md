@@ -2,6 +2,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | 18 clip VO gốc theo hành động, 5 câu di chuyển, 3 đòn thường, 2 mỗi kỹ năng; phát luân phiên, AAC iOS. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Kiếm Vệ Quân, Móc Diệt Thủy Quái, Cung Chạng Vạng, Cuồng Đao Guinsoo, Vỏ Bọc Thích Nghi, Giày Phàm Ăn. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 25/12/2026 | v0.4.3 | 🟠 **Sửa lỗi** | Hồi sinh/đổi map | Dọn bóng W/R và lịch sử mục tiêu ở map cũ khi tải vùng mới; tránh trở về tọa độ cũ sau hồi sinh. |
 | 25/12/2026 | v0.2.7 | 🔴 **Nerf** | Đánh thường (A) | Người chơi không còn luôn chí mạng; **72% công kích thực**, tốc đánh chuẩn (**0,48 → 0,813s Lv30**). Đòn A vật lý và 6% máu tối đa sát thương phép từ nội tại không chí mạng, chung một hit và hồi nội tại 10s/mục tiêu khi trúng; áp dụng tương tự cho bot Dev/Luyện tập (hệ số A **0,78 → 0,72 AD**, giữ tốc đánh chuẩn). Zed cốt truyện giữ nguyên. |

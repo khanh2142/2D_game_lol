@@ -7,7 +7,7 @@ export const XIN_SPRITES={
  basic:{src:'/assets/xinzhao/basic.webp',frames:6,cols:6,w:416,h:240},
  hurt:{src:'/assets/xinzhao/hurt.webp',frames:4,cols:4,w:416,h:240},
  qAttack:{src:'/assets/xinzhao/qAttack.webp',frames:12,cols:4,w:512,h:288},
- w:{src:'/assets/xinzhao/w.webp',frames:6,cols:3,w:512,h:288},
+ w:{src:'/assets/xinzhao/w.webp',frames:12,cols:4,w:512,h:288},
  e:{src:'/assets/xinzhao/e.webp',frames:5,cols:3,w:512,h:288},
  r:{src:'/assets/xinzhao/r.webp',frames:6,cols:3,w:512,h:288},
  defeat:{src:'/assets/xinzhao/death.webp',frames:5,cols:5,w:416,h:240},
@@ -16,6 +16,15 @@ export const XIN_Q_GLOW={src:'/assets/xinzhao/qGlow.webp',frames:4,w:128,h:48} a
 type Body={onGround:boolean;vx:number;vy?:number;hitFlashTimer:number;defeatTimer:number;facing:1|-1; x:number;y:number;w:number;h:number};
 type Visual={actionKind:string;actionTimer:number;actionDuration:number;hurtAnimTimer:number;xin?:XinState};
 const frame=(n:number,t:number)=>Math.min(n-1,Math.max(0,Math.floor(n*t)));
+/** Faster combat stance with a steady pause at neutral and a short hold at the peak.
+ * All 16 existing fixed-foot frames are retained; no body translation or scale. */
+export function xinIdleFrame(time:number):number{
+ const phase=Math.max(0,time)%0.96;
+ if(phase<.24)return 0;
+ if(phase<.52)return 1+frame(7,(phase-.24)/.28);
+ if(phase<.60)return 8;
+ return 9+frame(7,(phase-.60)/.36);
+}
 export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XIN_SPRITES;frame:number}{
  if(b.defeatTimer>0)return {pose:'defeat',frame:frame(5,b.defeatTimer/.72)};
  if(v.hurtAnimTimer>0)return {pose:'hurt',frame:frame(4,1-v.hurtAnimTimer/.36)};
@@ -29,7 +38,8 @@ export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XI
   }
   if(v.actionKind==='w'){
    const elapsed=v.actionDuration-v.actionTimer;
-   return {pose:'w',frame:elapsed<.045?0:elapsed<.10?1:elapsed<.15?2:elapsed<.19-1e-7?3:elapsed<.31?4:5};
+   // Ten sweep frames before the existing 190 ms thrust; two thrust frames afterward.
+   return {pose:'w',frame:elapsed<.19-1e-7?frame(10,elapsed/.19):elapsed<.31?10:11};
   }
   if(v.actionKind==='e')return {pose:'e',frame:frame(5,progress)};
   if(v.actionKind==='r')return {pose:'r',frame:frame(6,progress)};
@@ -37,17 +47,17 @@ export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XI
  }
  if(!b.onGround){const vy=b.vy??0;return {pose:'jump',frame:vy< -550?0:vy< -250?1:vy< -70?2:vy<100?3:4};}
  if(Math.abs(b.vx)>22)return {pose:'run',frame:Math.floor(Math.max(0,time)*12)%6};
- return {pose:'idle',frame:Math.floor(Math.max(0,time)*10)%XIN_SPRITES.idle.frames};
+ return {pose:'idle',frame:xinIdleFrame(time)};
 }
 // Per-frame spear-tip anchors in source pixels; the light stays on the physical spear,
  // not the character body. The four supplied light frames are additive, not a second spear.
-const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly (readonly [number,number,number])[]>>={
+const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly ((readonly [number,number,number])|undefined)[]>>={
  idle:Array.from({length:16},()=>[355,77,-.48] as const),
  run:[[364,125,-.19],[356,131,-.19],[336,123,-.18],[356,130,-.17],[353,127,-.17],[355,123,-.18]],
  jump:[[344,130,-.27],[362,89,-.33],[344,96,-.31],[311,101,-.34],[330,102,-.32]],
  basic:[[316,77,-.62],[325,119,-.29],[366,134,-.14],[383,134,-.06],[365,112,-.26],[316,82,-.57]],
  hurt:[[345,74,-.46],[304,57,-.68],[327,72,-.57],[345,75,-.46]],
- w:[[377,119,-.57],[402,173,.03],[438,147,-.12],[373,122,-.53],[475,147,0],[370,122,-.57]],
+ w:[[399,182,-.13],[393,190,-.12],[360,200,.02],[288,222,.6],[149,210,2.96],[152,200,3.14],undefined,[387,191,-.15],[386,179,-.1],[378,177,-.1],[386,172,-.08],[406,166,-.12]],
  e:[[400,181,-.22],[421,147,-.27],[433,180,-.16],[442,189,.01],[388,129,-.47]],
  r:[[385,219,.19],[375,153,-.24],[388,108,-.54],[402,111,-.45],[407,187,.1],[378,142,-.42]],
 };

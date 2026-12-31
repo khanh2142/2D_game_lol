@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | Giữ kho VO hiện có; phát luân phiên, không lặp ngay clip vừa nghe. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Móc Diệt Thủy Quái, Cuồng Đao Guinsoo, Cung Chạng Vạng, Kiếm Vệ Quân, Vỏ Bọc Thích Nghi, Giày Phàm Ăn. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 25/12/2026 | v0.4.1 | 🔵 **Cập nhật** | Q3 → R | Bỏ bộ đệm 0,2 giây; R phải nhấn lại khi Q3 hết khóa. Q3 hất tung 0,85 giây, R cast 0,55 giây và mọi chỉ số giữ nguyên. |
 | 25/12/2026 | Bản vá | 🟢 **Buff** | **Boss Campaign** | HP ≥3× max HP player lúc spawn; AD ×1,25, AP ×1,15 (có sàn theo HP player), giáp/kháng phép ×1,20 theo cấp, tốc chạy ×1,07. Không đổi Dev/Practice/player. |
