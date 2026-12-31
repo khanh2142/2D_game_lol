@@ -1,7 +1,7 @@
 import type {XinState} from './xinzhaoCombat';
 import {getCachedImage} from '../systems/imageCache';
-import {XIN_W_SPEAR} from './xinzhaoWVfx';
-import {XIN_W_TIMING} from './xinzhaoTiming';
+import {drawXinWExtendedFrame,sampleXinWExtension} from './xinzhaoWVisual';
+import {XIN_W_TIMING,XIN_W_RANGE} from './xinzhaoTiming';
 export const XIN_SPRITES={
  idle:{src:'/assets/xinzhao/idle.webp',frames:16,cols:4,w:416,h:240},
  run:{src:'/assets/xinzhao/run.webp',frames:6,cols:6,w:416,h:240},
@@ -66,7 +66,7 @@ const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly ((readonly [number,nu
 export function xinSpearGlows(b:Pick<Body,'defeatTimer'>,v:Visual){return b.defeatTimer<=0&&(v.xin?.qStacks??0)>0&&(v.xin?.qRemaining??0)>0;}
 let last=-Infinity;
 export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:number){
- if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);getCachedImage(XIN_W_SPEAR.src);}
+ if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);}
  const p=selectXinPose(b,v,time);let pose=p.pose,def=XIN_SPRITES[pose],im=getCachedImage(def.src),i=p.frame;
  if(!im){pose='idle';def=XIN_SPRITES.idle;im=getCachedImage(def.src);i=0;}
  const x=b.x+b.w/2,y=b.y+b.h;
@@ -78,13 +78,15 @@ export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:n
  }
  if(im?.complete&&im.naturalWidth){
   ctx.save();ctx.translate(x,y);ctx.scale(b.facing,1);const scale=98/240,h=def.h*scale,w=def.w*scale;
-  ctx.drawImage(im,(i%def.cols)*def.w,Math.floor(i/def.cols)*def.h,def.w,def.h,-w/2,-h+3,w,h);
+  const sx=(i%def.cols)*def.w,sy=Math.floor(i/def.cols)*def.h;
+  const extra=pose==='w'?sampleXinWExtension(i,v.actionDuration-v.actionTimer,XIN_W_RANGE,scale):0;
+  if(!drawXinWExtendedFrame(ctx,im,sx,sy,pose==='w'?i:-1,scale,-w/2,-h+3,extra))ctx.drawImage(im,sx,sy,def.w,def.h,-w/2,-h+3,w,h);
   const anchor=TIP[pose]?.[i];
   if(anchor&&xinSpearGlows(b,v)){
    const glow=getCachedImage(XIN_Q_GLOW.src);
    if(glow?.complete&&glow.naturalWidth){
     const g=Math.floor(Math.max(0,time)*12)%XIN_Q_GLOW.frames;
-    ctx.save();ctx.translate(-w/2+anchor[0]*scale,-h+3+anchor[1]*scale);ctx.rotate(anchor[2]);
+    ctx.save();ctx.translate(-w/2+anchor[0]*scale+extra,-h+3+anchor[1]*scale);ctx.rotate(anchor[2]);
     ctx.globalCompositeOperation='screen';
     const pulse=.72+.18*Math.sin(time*Math.PI*5);
     const halo=ctx.createRadialGradient(-6,0,1,-6,0,13);

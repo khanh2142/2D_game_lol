@@ -199,31 +199,42 @@ test('Xin W uses all 12 cells with sweep before 270ms and thrust afterward',()=>
  v.actionTimer=.54-.44;assert.deepEqual(selectXinPose(body,v,0),{pose:'w',frame:11});
 });
 
-import {createXinWSpear,sampleXinWSpear,XIN_W_SPEAR,drawXinWSpear} from '../src/game/champions/xinzhaoWVfx';
-test('W spear VFX begins at the existing spear tip, mirrors facing, reaches the original range; no second damage',()=>game((eng,s)=>{
- const {p,e}=setup(s,300);const before=e.hp;
- castXinSkill(s,'W');assert.equal(s.slashArcs.filter((a:any)=>a.kind==='xin_w_spear').length,0);
- tickXinPlayer(s,.27);const arc=s.slashArcs.find((a:any)=>a.kind==='xin_w_spear');assert.ok(arc);assert.equal(arc.x,p.x+p.w/2+53);
- assert.ok(e.hp<before);const after=e.hp;
- for(let i=0;i<8;i++){const sample=sampleXinWSpear({...arc,life:arc.maxLife*(1-(i+.5)/8)});assert.equal(sample.frame,i);}
- assert.equal(sampleXinWSpear({...arc,life:0}).x,p.x+p.w/2+320);
- const left=createXinWSpear({...p,facing:-1},320);
- assert.equal(sampleXinWSpear({...left,life:0}).x,p.x+p.w/2-320);
- tickXinPlayer(s,.25);assert.equal(e.hp,after);
- const h=spriteImageHeader(readFileSync('public'+XIN_W_SPEAR.src));
- assert.deepEqual([h.width,h.height,h.alpha],[1152,192,true]);
-}));
 
-test('W renders only the supplied spear projectile for both facings',()=>{
- const arc=createXinWSpear({x:100,y:100,w:42,h:94,facing:1},320);
- assert.equal(arc.maxLife,XIN_W_TIMING.flight);assert.equal(arc.maxLife,.25);
- const calls:string[]=[];const old=globalThis.Image;
- releaseCachedImages([XIN_W_SPEAR.src]);
- Object.assign(globalThis,{Image:class{complete=true;naturalWidth=1152;src=''}});
- const ctx={globalAlpha:1,save:noop,restore:noop,translate:noop,scale:(x:number)=>calls.push('facing:'+x),
-  drawImage:()=>calls.push('spear')} as unknown as CanvasRenderingContext2D;
- try{
-  for(const facing of [1,-1] as const)drawXinWSpear(ctx,{...arc,facing,life:arc.maxLife*.5});
-  assert.deepEqual(calls,['facing:1','spear','facing:-1','spear']);
- }finally{releaseCachedImages([XIN_W_SPEAR.src]);Object.assign(globalThis,{Image:old});}
+import {sampleXinWExtension,drawXinWExtendedFrame,XIN_W_MODEL_SCALE} from '../src/game/champions/xinzhaoWVisual';
+test('W thrust does damage only at the original commit time, with no detached projectile or effect',()=>game((eng,s)=>{
+ const {p,e}=setup(s,300);const before=e.hp,proj=s.projectiles.length,arcs=s.slashArcs.length;
+ castXinSkill(s,'W');tickXinPlayer(s,.26);assert.equal(e.hp,before);
+ tickXinPlayer(s,.01);assert.ok(e.hp<before);
+ assert.equal(s.projectiles.length,proj);assert.equal(s.slashArcs.length,arcs);
+ const after=e.hp;tickXinPlayer(s,.27);assert.equal(e.hp,after);
+}));
+test('W weapon reaches the original 320px range at thrust, stays attached and retracts',()=>{
+ const t=XIN_W_TIMING,scale=XIN_W_MODEL_SCALE;
+ for(const [i,tip] of [[10,386],[11,406]]){
+  assert.equal(sampleXinWExtension(i,t.thrust-.02,320),0);
+  assert.ok(Math.abs((tip-256)*scale+sampleXinWExtension(i,t.thrust,320)-320)<1e-6);
+  assert.ok(sampleXinWExtension(i,t.thrust+.15,320)<sampleXinWExtension(i,t.thrust,320));
+  assert.equal(sampleXinWExtension(i,t.action,320),0);
+ }
+ assert.equal(sampleXinWExtension(9,t.thrust,320),0);
+});
+test('W renderer stretches only the shaft and mirrors the complete model, preserving the blade and body',()=>{
+ const calls:any[][]=[];const scale=XIN_W_MODEL_SCALE;const ctx={drawImage:(...a:any[])=>calls.push(a)} as unknown as CanvasRenderingContext2D;
+ const image={} as CanvasImageSource;
+ for(const [i,cut] of [[10,303],[11,330]]){
+  calls.length=0;const extra=sampleXinWExtension(i,.27,320);
+  assert.equal(drawXinWExtendedFrame(ctx,image,0,0,i,scale,-256*scale,-288*scale+3,extra),true);
+  assert.equal(calls.length,7);
+  const shaft=calls[4];assert.equal(shaft[3],3);assert.ok(shaft[7]>200);
+  const body=calls[0];assert.equal(body[7],512*scale);
+  const blade=calls[5];assert.equal(blade[7],(512-cut)*scale);
+ }
+ assert.equal(drawXinWExtendedFrame(ctx,image,0,0,9,scale,0,0,200),false);
+ const old=globalThis.Image;const paths=Object.values(XIN_SPRITES).map(x=>x.src);releaseCachedImages(paths);
+ Object.assign(globalThis,{Image:class{complete=true;naturalWidth=2048;src=''}});
+ const facings:number[]=[];const render={save:noop,restore:noop,translate:noop,scale:(x:number)=>facings.push(x),drawImage:noop} as unknown as CanvasRenderingContext2D;
+ const b:any={x:100,y:100,w:42,h:94,onGround:true,vx:0,vy:0,facing:1,defeatTimer:0,hitFlashTimer:0};
+ const v={actionKind:'w',actionDuration:.54,actionTimer:.27,hurtAnimTimer:0};
+ try{drawXinModel(render,b,v,0);drawXinModel(render,{...b,facing:-1},v,0);assert.deepEqual(facings,[1,-1]);}
+ finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
 });

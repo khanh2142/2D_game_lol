@@ -17,11 +17,11 @@ import {limitSkillTravelX} from '../systems/skillTerrain';
 import {canStepInDirection,getWalkableSpanAt} from '../systems/terrainAwareness';
 import {botMoveSpeed} from '../systems/devBotGear';
 import {soundFX} from '../audio';
-import {createXinWSpear} from './xinzhaoWVfx';
-import {XIN_W_TIMING} from './xinzhaoTiming';
+import {XIN_W_TIMING,XIN_W_RANGE} from './xinzhaoTiming';
+export {XIN_W_RANGE} from './xinzhaoTiming';
 
 export const XIN_R_RADIUS=150,XIN_R_DURATION=4,XIN_Q_DURATION=5,XIN_E_SPEED_DURATION=4;
-export const XIN_W_RANGE=320,XIN_E_RANGE=260,XIN_E_MARKED_RANGE=430;
+export const XIN_E_RANGE=260,XIN_E_MARKED_RANGE=430;
 export const XIN_BASIC_REACH=100;
 type Body={x:number;y:number;w:number;h:number;hp:number;maxHp:number;facing:1|-1;vx:number;onGround:boolean;grievousUntil?:number};
 type Pending={kind:'w';remaining:number;facing:1|-1;firstHit?:boolean}|{kind:'e';remaining:number;targetUid:number;dest:number;facing:1|-1};
@@ -85,7 +85,7 @@ export function fireXinBasic(ctx:GameEngineContext,directional=false){
  ctx.hudVitalDirty=true;visual(ctx,p,70,'q_thrust');
 }
 function playerWThrust(ctx:GameEngineContext,face:1|-1){
- const p=ctx.player,s=xinState(ctx.allyChampion),ad=stats(ctx).attack;p.facing=face;ctx.slashArcs.push(createXinWSpear(p,XIN_W_RANGE));
+ const p=ctx.player,s=xinState(ctx.allyChampion),ad=stats(ctx).attack;p.facing=face;
  let last:EnemyEntity|undefined;let landed=false;
  for(const e of eligible(ctx))if(line(p,e,face,XIN_W_RANGE,31)){
   let hit=false;damage(ctx,e,wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',()=>{hit=true;});
@@ -176,7 +176,6 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
   task.remaining-=dt;if(task.remaining>1e-8)return false;
   s.pending=undefined;
   if(task.kind==='w'){
-   ctx.slashArcs.push(createXinWSpear(e,XIN_W_RANGE));
    if(line(e,p,task.facing,XIN_W_RANGE,31)&&doHit(wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',task.firstHit)){soundFX.playXinVoice('w','bot');slow(.5,1);challenge(s,-1);}
   }else if(xinDistance(e,p)<=115){
    s.eSpeedRemaining=XIN_E_SPEED_DURATION;challenge(s,-1);

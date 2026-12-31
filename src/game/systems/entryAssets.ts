@@ -1,5 +1,4 @@
 import {XIN_SPRITES,XIN_Q_GLOW} from '../champions/xinzhaoVisual';
-import {XIN_W_SPEAR} from '../champions/xinzhaoWVfx';
 import {YUNARA_VFX} from './yunaraVfx';
 import {YUNARA_SPRITES} from '../champions/yunaraVisual';
 import {KENNEN_SPRITE_SRC} from './kennenModel';
@@ -33,7 +32,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     ZED_ICONS.passive,
     ZED_SPRITE_SHEET_PACKED,
   ]);
-  if(dev){images.add(CHAMPION_PORTRAITS.xinzhao);for(const sprite of [...Object.values(XIN_SPRITES),XIN_Q_GLOW,XIN_W_SPEAR])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of [...Object.values(YUNARA_SPRITES),...Object.values(YUNARA_VFX)])images.add(sprite.src);}
+  if(dev){images.add(CHAMPION_PORTRAITS.xinzhao);for(const sprite of [...Object.values(XIN_SPRITES),XIN_Q_GLOW])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of [...Object.values(YUNARA_SPRITES),...Object.values(YUNARA_VFX)])images.add(sprite.src);}
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);

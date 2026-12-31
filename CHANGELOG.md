@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 31/12/2026 · v0.6.76
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Xin Zhao | Bỏ projectile bay rời. Chính thanh giáo trên tay nối dài đến tầm **320px** ở mốc đâm 0,27s, giữ rồi thu lại; giữ nguyên tỉ lệ người, tay cầm, lưỡi thương, damage/CD và phạm vi. |
+
 ## 31/12/2026 · v0.6.75
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
