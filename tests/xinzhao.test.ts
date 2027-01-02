@@ -248,7 +248,7 @@ test('W renderer paints the translucent spirit then the unchanged physical frame
  }finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
 });
 
-import {XIN_CHALLENGE_ICON,isXinChallengeMarked,drawXinChallengeOnEnemy,drawXinChallengeOnPlayer} from '../src/game/systems/xinChallengeVisual';
+import {XIN_CHALLENGE_ICON,isXinChallengeMarked,drawXinChallengeOnEnemy,drawXinChallengeOnPlayer,drawXinChallengeRange} from '../src/game/systems/xinChallengeVisual';
 test('W marks only the farthest living enemy actually hit along the thrust; expiry and replacement are respected',()=>game((eng,s)=>{
  const {p,e,v}=setup(s,240);
  const near={...e,uid:e.uid+1000,bot:undefined,hp:50000,maxHp:50000};
@@ -390,4 +390,20 @@ test('Xin bot normal/Q attacks never create challenge and W thrust remains the o
  v.actionTimer=0;b.thinkDelay=0;b.cooldowns.w=0;p.invulnTimer=0;
  updateXinBot(s,e,b,1/60);assert.equal(st.pending?.kind,'w');assert.equal(st.challengeUid,undefined);
  updateXinBot(s,e,b,.27);assert.equal(st.challengeUid,-1);
+}));
+
+
+test('W challenge E-range ring follows Xin Zhao, uses actual 430px radius and only live marked targets',()=>game((_eng,s)=>{
+ const {p,e,v}=setup(s,200);const st=xinState(v);
+ const circles:any[][]=[],styles:string[]=[],dashes:number[][]=[];
+ const ctx:any={save:noop,restore:noop,beginPath:noop,strokeStyle:'',lineWidth:0,setLineDash:(value:number[])=>dashes.push(value),arc:(...a:any[])=>circles.push(a),stroke(){styles.push(this.strokeStyle)}};
+ drawXinChallengeRange(ctx,p,st,e);assert.equal(circles.length,0);
+ castXinSkill(s,'W');tickXinPlayer(s,.27);assert.ok(isXinChallengeMarked(st,e.uid));
+ drawXinChallengeRange(ctx,p,st,e,11);assert.deepEqual(circles[0],[p.x+p.w/2,p.y+p.h/2+11,430,0,Math.PI*2]);assert.deepEqual(dashes[0],[8,9]);
+ p.x+=40;place(e,p.x+500);drawXinChallengeRange(ctx,p,st,e);
+ assert.deepEqual(circles[1],[p.x+p.w/2,p.y+p.h/2,430,0,Math.PI*2]);assert.notEqual(styles[0],styles[1]);
+ drawXinChallengeRange(ctx,p,st,{...e,dead:true});drawXinChallengeRange(ctx,p,st,{...e,uid:e.uid+1});drawXinChallengeRange(ctx,{...p,hp:0},st,e);
+ assert.equal(circles.length,2);
+ tickXinPlayer(s,3.01);drawXinChallengeRange(ctx,p,st,e);assert.equal(circles.length,2);
+ drawXinChallengeRange(ctx,e,{challengeUid:-1,challengeRemaining:2},{...p,uid:-1},0,true);assert.equal(circles.length,3);assert.match(styles[2],/251,113,133/);
 }));

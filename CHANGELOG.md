@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.7
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Tầm E Xin Zhao | Khi W đặt dấu Thách Thức, vòng nét đứt quanh Xin Zhao hiển thị bán kính E 430px; sáng hơn nếu mục tiêu ở trong tầm, tắt khi dấu hết hạn hoặc mục tiêu chết. Vòng R vàng giữ nguyên. |
+
 ## 02/01/2027 · v0.7.6
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -4,6 +4,7 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.7 | 🔵 **Cập nhật** | Vòng tầm E | W đặt Thách Thức thì hiện vòng nét đứt 430px quanh Xin Zhao; đậm hơn khi mục tiêu trong tầm, tắt hết dấu hoặc mục tiêu chết. Không đổi tầm E/R. |
 | 02/01/2027 | v0.7.6 | 🔵 **Cập nhật** | Avatar Xin Zhao | Ảnh Demacia 300×300 mới do người chơi gửi, áp dụng player/bot/chọn tướng; model và kỹ năng không đổi. |
 | 02/01/2027 | v0.7.6 | 🟠 **Sửa lỗi** | Dấu Thách Thức | Chỉ nhát đâm W trúng địch xa nhất còn sống đặt dấu 3s; đòn thường/Q/E không đặt hoặc làm mới. Giữ cơ chế E/R theo dấu W. |
 | 02/01/2027 | v0.7.0 | 🔵 **Cập nhật** | E truy kích 2D | Lao tới địch cả trên/dưới, tầm 260/430px theo Thách Thức, pose nghiêng theo đường lao. Không mục tiêu lướt 260px hướng mặt, 50 mana/CD 9s; không damage/buff. Chặn tường/cổng. |

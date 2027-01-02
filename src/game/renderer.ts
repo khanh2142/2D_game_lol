@@ -42,7 +42,7 @@ import { PORO_POTION_ICON_SRC } from './worldData';
 import { bridgeArenaBounds } from './systems/bridgeBossPhases';
 import { drawIreliaRWall } from './systems/ireliaRVisual';
 import { drawIreliaMark, drawIreliaMarkOnPlayer } from './systems/ireliaMarkVisual';
-import {drawXinChallengeOnEnemy, drawXinChallengeOnPlayer} from './systems/xinChallengeVisual';
+import {drawXinChallengeOnEnemy, drawXinChallengeOnPlayer, drawXinChallengeRange} from './systems/xinChallengeVisual';
 import { CHANNELING_ICON, drawSkillChannelBadge, enemySkillChannel, type SkillChannel } from './systems/skillChannel';
 import type { DeathGoldPouch } from './types';
 import { drawReferenceRavineRock } from './systems/referenceRavine';
@@ -390,6 +390,16 @@ export function renderGameWorld(
   const rangedTarget = (world.champion === 'karma' || world.meleeTargetingEnabled || world.rangedBasicTargetUid !== undefined) ? selectRangedBasicTarget(world.champion, world.player, onscreenTargets, world.rangedBasicTargetUid,
     world.rangedBasicTargetUid === undefined ? undefined : Infinity, true) : undefined;
   if (!rangedTarget) eraseTargetReticleHistory(ctx);
+  // W challenge extends E only for the marked target. The range ring is
+  // centered on Xin Zhao, behind actors, in the same projected world space.
+  if(world.champion==='xinzhao'&&world.allyChampion?.xin?.challengeUid!==undefined){
+    const marked=world.enemies.find(e=>e.uid===world.allyChampion?.xin?.challengeUid);
+    drawXinChallengeRange(ctx,world.player,world.allyChampion.xin,marked,bodyDeck(world.player));
+  }
+  for(const enemy of world.enemies){
+    if(enemy.bot?.champion!=='xinzhao'||enemy.dead||enemy.bot.ionian?.visual.xin?.challengeUid!==-1)continue;
+    drawXinChallengeRange(ctx,enemy,enemy.bot.ionian.visual.xin,{...world.player,uid:-1},bodyDeck(enemy),true);
+  }
   const controlImages = { birds: getCachedImage(STUN_BIRDS_SRC), stun: getCachedImage(STUN_ICON), airborne: getCachedImage(AIRBORNE_ICON) };
   // Ground trails stay behind actor sprites and are culled beyond the camera.
   if(itemVfxEnabled('deadMansPlate'))for(const particle of world.particles)if(particle.kind==='deadMansDust'&&particle.x>=world.cameraX-140&&particle.x<=world.cameraX+viewW+140)drawDeadMansDust(ctx,particle);
