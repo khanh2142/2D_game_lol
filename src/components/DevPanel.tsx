@@ -14,7 +14,7 @@ import { YONE_SPIRIT_TRAVEL_HINT } from '../game/yone';
 interface DevPanelProps {
   hud: HudSnapshot;
   onSelectUnit: (unit: DevUnitKind) => void;
-  onStartBossScenario: (id: DevBossScenarioId) => boolean|undefined;
+  onStartBossScenario: (id: DevBossScenarioId,cutsceneOnly?:boolean) => boolean|undefined;
   onLeaveBossScenario: () => void;
   onSpawnUnit: () => void;
   onSpawnPracticeLine: (count: 10 | 15) => void;
@@ -90,7 +90,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
   const [collapsed, setCollapsed] = useState(Boolean(hud.devBossScenarioId));
   const [scenarioId,setScenarioId]=useState<DevBossScenarioId>(hud.devBossScenarioId??DEV_BOSS_SCENARIOS[0].id);
   const scenario=DEV_BOSS_SCENARIOS.find(s=>s.id===(hud.devBossScenarioId??scenarioId));
-  const launchScenario=()=>{if(scenario&&onStartBossScenario(scenario.id)){setCollapsed(true);onPanelVisibilityChange(false);}};
+  const launchScenario=(cutsceneOnly=false)=>{if(scenario&&onStartBossScenario(scenario.id,cutsceneOnly)){setCollapsed(true);onPanelVisibilityChange(false);}};
 
   useEffect(() => {
     onPanelVisibilityChange(!collapsed);
@@ -182,11 +182,12 @@ export const DevPanel: React.FC<DevPanelProps> = ({
               className="w-full min-h-10 rounded border border-slate-700 bg-slate-950 px-2 text-xs text-slate-100">
               {DEV_BOSS_SCENARIOS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
-            <p className="text-[10px] leading-snug text-slate-400">{scenario?.id===DEV_FINAL_ATAKHAN_SCENARIO?'Xem ngay cảnh cả đội gục ngã, Zaahen đối thoại rồi kết liễu Atakhan bằng R, không cần đánh boss trước.':<>Cấp đề xuất: {scenario?.recommendedLevel}. Vào đúng map và cơ chế boss của Campaign, không phải sân bot thông thường. Atakhan Cầu Gió có đủ đoạn mở đầu, đồng minh và các pha.</>}</p>
+            <p className="text-[10px] leading-snug text-slate-400">{scenario?.id===DEV_FINAL_ATAKHAN_SCENARIO?'Vào thẳng trận cuối cùng Yunara và Xin Zhao, không cần đi map hay nói chuyện NPC. Có thể xem riêng cutscene.':<>Cấp đề xuất: {scenario?.recommendedLevel}. Vào đúng map và cơ chế boss của Campaign, không phải sân bot thông thường. Atakhan Cầu Gió có đủ đoạn mở đầu, đồng minh và các pha.</>}</p>
           </>}
-          <button type="button" onClick={launchScenario} className="min-h-10 w-full cursor-pointer rounded border border-amber-300 bg-amber-500 px-2 text-xs font-bold text-slate-950">
-            {scenario?.id===DEV_FINAL_ATAKHAN_SCENARIO?(hud.devBossScenarioId?'Xem lại kịch bản':'Xem cảnh Zaahen'):(hud.devBossScenarioId?'Đánh lại kịch bản':'Bắt đầu kịch bản')}
+          <button type="button" onClick={()=>launchScenario()} className="min-h-10 w-full cursor-pointer rounded border border-amber-300 bg-amber-500 px-2 text-xs font-bold text-slate-950">
+            {scenario?.id===DEV_FINAL_ATAKHAN_SCENARIO?(hud.devBossScenarioId?'Đánh lại trận cuối':'Bắt đầu trận cuối'):(hud.devBossScenarioId?'Đánh lại kịch bản':'Bắt đầu kịch bản')}
           </button>
+          {scenario?.id===DEV_FINAL_ATAKHAN_SCENARIO&&<button type="button" onClick={()=>launchScenario(true)} className="min-h-9 w-full cursor-pointer rounded border border-amber-500/50 bg-amber-950/40 text-xs text-amber-100">Xem riêng cutscene</button>}
           {hud.devBossScenarioId&&<button type="button" onClick={onLeaveBossScenario} className="min-h-9 w-full cursor-pointer border border-slate-700 bg-slate-900 text-xs text-slate-200">Về sân thử Dev</button>}
         </fieldset>
         {!hud.devBossScenarioId&&<>
@@ -442,11 +443,11 @@ export const DevPanel: React.FC<DevPanelProps> = ({
 
             <button
               type="button"
-              onClick={hud.devBossScenarioId?launchScenario:onResetPlayer}
+              onClick={hud.devBossScenarioId?()=>launchScenario():onResetPlayer}
               className="flex items-center justify-center gap-1 h-7 border border-slate-700 bg-slate-900 px-1.5 text-[10px] font-medium text-slate-200 hover:border-teal-400/70 cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
-              <span>{hud.devBossScenarioId?(scenario?.id===DEV_FINAL_ATAKHAN_SCENARIO?'Xem lại':'Đánh lại'):'Hồi đầy'}</span>
+              <span>{hud.devBossScenarioId?'Đánh lại':'Hồi đầy'}</span>
             </button>
           </div>
 

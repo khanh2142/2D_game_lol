@@ -456,7 +456,7 @@ export default function App() {
         <DevPanel
           hud={hud}
           onSelectUnit={(unit: DevUnitKind) => engineRef.current?.selectDevUnit(unit)}
-          onStartBossScenario={(id)=>engineRef.current?.startDevBossScenario(id)}
+          onStartBossScenario={(id,cutsceneOnly)=>engineRef.current?.startDevBossScenario(id,cutsceneOnly)}
           onLeaveBossScenario={()=>engineRef.current?.leaveDevBossScenario()}
           onSpawnUnit={() => engineRef.current?.spawnDevSelectedEnemy()}
           onSpawnPracticeLine={(count) => engineRef.current?.spawnDevPracticeLine(count)}

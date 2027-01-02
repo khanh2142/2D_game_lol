@@ -1,3 +1,5 @@
+import {FINAL_ZAAHEN_CINEMATIC as SCENE} from '../src/game/systems/finalAtakhanCinematicTiming';
+import {atakhanDrawingFrame} from '../src/game/systems/atakhanRenderer';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {YasuoGameEngine} from '../src/game/engine';
@@ -73,8 +75,10 @@ for(const pre of [[],['yunara'],['xinzhao'],['yunara','xinzhao']] as FinalAllyId
   assert.deepEqual(f.fallOrder,[...pre,...FINAL_ALLY_IDS.filter(id=>!pre.includes(id))]);
   for(const ally of FINAL_ALLY_IDS)assert.equal(f.allies[ally].hp,0);
   for(const id of pre)assert.ok(f.allies[id].defeatAge>=downedAt[id]);
-  advance(e,10.4);assert.equal(f.enemy.dead,true);assert.equal(f.enemy.hp,0);assert.equal(f.phase,'reveal');
-  advance(e,4);
+  assert.equal(atakhanDrawingFrame(f.enemy,s.time).name,'idle');
+  const pose=atakhanDrawingFrame(f.enemy,s.time);advance(e,.4);assert.equal(atakhanDrawingFrame(f.enemy,s.time).name,'idle');assert.notEqual(atakhanDrawingFrame(f.enemy,s.time).frame,pose.frame);
+  advance(e,SCENE.impact+.1-f.sceneAge);assert.equal(f.enemy.dead,true);assert.equal(f.enemy.hp,0);assert.equal(f.phase,'reveal');
+  advance(e,SCENE.end+.1-f.sceneAge);
   assert.equal(f.phase,'aftermath');assert.equal(f.revealCount,1);
   assert.equal(s.gameState,'PLAYING');assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.player.x,region.spawnX);
   assert.equal(s.enemies.length,0);assert.equal(JSON.stringify({gold:s.save.gold,exp:s.save.exp,level:s.save.level,kills:s.save.totalKills,bosses:s.save.bossesDefeated,quest:s.save.questIndex,pouch:s.save.deathGoldPouch,card:s.save.trialCards}),before);
@@ -116,7 +120,7 @@ test('real Dev Mode default settings, keyboard F talks and starts the same final
  position(s,region.npcs[1].x);keyF();assert.equal(s.finalAtakhanBriefings.length,2);assert.match(getOpeningHint(s)!,/Đi sang phải/);
  position(s,FINAL_ATAKHAN_START_X);assert.match(getNearbyInteraction(s).prompt!,/F/);keyF();
  const f=s.finalAtakhan;assert.ok(f);assert.equal(s.enemies.length,1);assert.equal(s.dev.godMode,false);assert.equal(s.dev.enemyAiActive,true);
- killPlayer(s,f);advance(e,17);assert.equal(f.phase,'aftermath');assert.equal(s.gameState,'PLAYING');assert.equal(s.dev.godMode,true);assert.equal(s.dev.enemyAiActive,false);
+ killPlayer(s,f);advance(e,SCENE.end+3);assert.equal(f.phase,'aftermath');assert.equal(s.gameState,'PLAYING');assert.equal(s.dev.godMode,true);assert.equal(s.dev.enemyAiActive,false);
  assert.deepEqual(loadSaveData(),realCampaign,'Dev never saves to Campaign');
 }));
 

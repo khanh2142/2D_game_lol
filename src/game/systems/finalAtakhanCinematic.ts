@@ -6,10 +6,10 @@ import {ZAAHEN_SPRITES} from '../champions/zaahenVisual';
 import {drawZaahenVfx,zaahenVfxFrame} from '../champions/zaahenVfx';
 import {zaahenSkillFrame,ZAAHEN_R_RISE,ZAAHEN_R_HOVER_END,ZAAHEN_R_IMPACT,ZAAHEN_SKILL_TIMING} from '../champions/zaahenTiming';
 
-import {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,XIN_DISSOLVE_SRC} from './finalAtakhanCinematicTiming';
+import {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,XIN_DISSOLVE_SRC,ZAAHEN_SUMMON_SRC} from './finalAtakhanCinematicTiming';
 export {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS} from './finalAtakhanCinematicTiming';
 
-type Stage='dissolve'|'reveal'|'rise'|'hover'|'slam'|'recover'|'aftermath';
+type Stage='dissolve'|'summon'|'reveal'|'rise'|'hover'|'slam'|'recover'|'aftermath';
 interface Positions {startX:number;startFootY:number;bossX:number;bossFootY:number;}
 const clamp=(n:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
 const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
@@ -17,7 +17,7 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 export interface FinalZaahenSceneSample {
   stage:Stage;x:number;footY:number;groundY:number;facing:1|-1;lift:number;visibility:number;
   bossX:number;bossFootY:number;focusX:number;focusY:number;dialogue?:string;
-  skillElapsed?:number;dissolveFrame?:number;modelFrame:number;vfxFrame?:number;deathAge?:number;fade:number;
+  skillElapsed?:number;dissolveFrame?:number;summonFrame?:number;modelFrame:number;vfxFrame?:number;deathAge?:number;fade:number;
 }
 
 /** Maps each slowed-down, cinematic phase back to the exact existing R model
@@ -29,7 +29,7 @@ export function sampleFinalZaahenCinematic(age:number,p:Positions):FinalZaahenSc
   // Land along the boss's facing-side edge so the large death animation stays
   // visible rather than being obscured by Zaahen's body.
   const landX=p.bossX-facing*57;
-  let stage:Stage=t<c.dissolve?'dissolve':'reveal',lift=0,x=p.startX,groundY=p.startFootY,skillElapsed:number|undefined;
+  let stage:Stage=t<c.dissolve?'dissolve':t<c.summonEnd?'summon':'reveal',lift=0,x=p.startX,groundY=p.startFootY,skillElapsed:number|undefined;
   if(t>=c.cast&&t<c.apex){
     stage='rise';
     const q=clamp((t-c.cast)/(c.apex-c.cast));
@@ -56,11 +56,11 @@ export function sampleFinalZaahenCinematic(age:number,p:Positions):FinalZaahenSc
   const scenePan=smooth((t-c.cast)/(c.apex-c.cast));
   const focusX=mix(p.startX,p.bossX-facing*25,scenePan);
   const focusY=groundY-100-lift*.48;
-  const modelFrame=skillElapsed===undefined?Math.floor(Math.max(0,t-c.dissolve)*5)%6:zaahenSkillFrame('r',skillElapsed);
+  const modelFrame=skillElapsed===undefined?Math.floor(Math.max(0,t-c.appear)*5)%6:zaahenSkillFrame('r',skillElapsed);
   return {
-    stage,x,footY,groundY,facing,lift,visibility:smooth((t-c.dissolve)/.55),bossX:p.bossX,bossFootY:p.bossFootY,
+    stage,x,footY,groundY,facing,lift,visibility:smooth((t-c.appear)/(c.summonEnd-c.appear)),bossX:p.bossX,bossFootY:p.bossFootY,
     focusX,focusY,dialogue:FINAL_ZAAHEN_LINES.find(line=>t>=line.from&&t<line.to)?.text,
-    skillElapsed,dissolveFrame:stage==='dissolve'?Math.min(7,Math.floor(t/c.dissolve*8)):undefined,modelFrame,vfxFrame:skillElapsed===undefined?undefined:zaahenVfxFrame('r',skillElapsed),
+    skillElapsed,dissolveFrame:stage==='dissolve'?Math.min(7,Math.floor(t/c.dissolve*8)):undefined,summonFrame:stage==='summon'?Math.min(7,Math.floor((t-c.dissolve)/(c.summonEnd-c.dissolve)*8)):undefined,modelFrame,vfxFrame:skillElapsed===undefined?undefined:zaahenVfxFrame('r',skillElapsed),
     deathAge:t>=c.impact?t-c.impact:undefined,
     fade:smooth((t-c.fade)/(c.end-c.fade))*.94,
   };
@@ -138,6 +138,13 @@ function drawXinDissolve(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample){
   ctx.save();ctx.translate(s.x,s.footY);ctx.scale(s.facing,1);
   ctx.drawImage(image,index%4*288,Math.floor(index/4)*288,288,288,-ax*scale,-ay*scale,288*scale,288*scale);ctx.restore();
 }
+function drawZaahenSummon(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample){
+  const index=s.summonFrame;if(index===undefined)return;
+  const image=getCachedImage(ZAAHEN_SUMMON_SRC);if(!image)return;
+  const scale=.62,ax=160,ay=index<4?294:293;
+  ctx.save();ctx.translate(s.x,s.footY);
+  ctx.drawImage(image,index%4*320,Math.floor(index/4)*320,320,320,-ax*scale,-ay*scale,320*scale,320*scale);ctx.restore();
+}
 function drawCinematicZaahenModel(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample){
   const def=s.skillElapsed===undefined?ZAAHEN_SPRITES.idle:ZAAHEN_SPRITES.r;
   const image=getCachedImage(def.src);
@@ -167,7 +174,7 @@ export function drawFinalZaahenCinematic(ctx:CanvasRenderingContext2D,f:FinalAta
     drawZaahenVfx(ctx,{skill:'r',frame:s.vfxFrame,x:s.bossX,y:s.bossFootY,anchorX:160,anchorY:260,
       sx:310/278,sy:310/278,facing:s.facing});
   }
-  if(s.stage==='dissolve')drawXinDissolve(ctx,s);else drawCinematicZaahenModel(ctx,s);
+  if(s.stage==='dissolve')drawXinDissolve(ctx,s);else if(s.stage==='summon'){if(s.visibility>0)drawCinematicZaahenModel(ctx,s);drawZaahenSummon(ctx,s);}else drawCinematicZaahenModel(ctx,s);
   drawDialogue(ctx,s,cameraX,cameraY,viewW,viewH);
 }
 

@@ -1,3 +1,4 @@
+import {FINAL_ZAAHEN_CINEMATIC as SCENE} from '../src/game/systems/finalAtakhanCinematicTiming';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createElement} from 'react';
@@ -85,9 +86,9 @@ test('Dev panel exposes the boss catalog and Atakhan entry alongside generic san
  for(const sc of DEV_BOSS_SCENARIOS)assert.ok(html.includes('value="'+sc.id+'"'));
 }));
 
-test('Atakhan – Zaahen quick entry launches actual final defeat immediately, lets the scene linger, pauses/replays/returns without Campaign writes',()=>withEngine((e,s,storage)=>{
+test('Atakhan – Zaahen optional cutscene entry launches actual final defeat immediately, lets the scene linger, pauses/replays/returns without Campaign writes',()=>withEngine((e,s,storage)=>{
  const campaign=JSON.stringify([...storage]);
- assert.equal(e.startDevBossScenario(DEV_FINAL_ATAKHAN_SCENARIO),true);
+ assert.equal(e.startDevBossScenario(DEV_FINAL_ATAKHAN_SCENARIO,true),true);
  const first=s.finalAtakhan;
  assert.ok(first);assert.equal(first.phase,'fall');assert.equal(s.save.currentRegion,'ionia_atakhan_camp');
  assert.equal(s.player.hp,0);assert.equal(s.bridgeAssist,undefined);assert.equal(s.gameState,'PLAYING');
@@ -99,10 +100,36 @@ test('Atakhan – Zaahen quick entry launches actual final defeat immediately, l
  advance(e,2.3);assert.equal(first.phase,'reveal');assert.equal(first.revealCount,1);
  e.setDevPanelOpen(true);const age=first.sceneAge;advance(e,10);assert.equal(first.sceneAge,age);
  e.setDevPanelOpen(false);advance(e,4);assert.equal(first.phase,'reveal','two lines and R have not completed');assert.equal(first.enemy.dead,false);
- advance(e,6.9);assert.equal(first.phase,'reveal');assert.equal(first.enemy.dead,true);assert.equal(first.enemy.hp,0);advance(e,4);assert.equal(first.phase,'aftermath');assert.equal(s.dev.bossScenarioCompleted,true);assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.gameState,'PLAYING');assert.equal(s.enemies.length,0);
+ advance(e,SCENE.impact+.1-first.sceneAge);assert.equal(first.phase,'reveal');assert.equal(first.enemy.dead,true);assert.equal(first.enemy.hp,0);advance(e,SCENE.end+.1-first.sceneAge);assert.equal(first.phase,'aftermath');assert.equal(s.dev.bossScenarioCompleted,true);assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.gameState,'PLAYING');assert.equal(s.enemies.length,0);
  assert.equal(JSON.stringify([...storage]),campaign);
  e.resetDevPlayerState();const second=s.finalAtakhan;
  assert.notEqual(second,first);assert.equal(second.phase,'fall');assert.equal(second.revealCount,0);assert.equal(s.dev.bossScenarioCompleted,false);
  e.leaveDevBossScenario();assert.equal(s.save.currentRegion,'ionia_village');assert.equal(s.finalAtakhan,undefined);assert.equal(s.dev.bossScenarioId,undefined);assert.equal(s.player.hp,s.player.maxHp);
+ assert.equal(JSON.stringify([...storage]),campaign);
+}));
+
+test('Atakhan – Zaahen default opens playable beast finale immediately, preserves champion and gear, pauses and replays normal fight',()=>withEngine((e,s,storage)=>{
+ const campaign=JSON.stringify([...storage]);
+ e.selectDevUnit('irelia');
+ s.save.ioniaGear={longSword:1};
+ assert.equal(e.startDevBossScenario(DEV_FINAL_ATAKHAN_SCENARIO),true);
+ const f=s.finalAtakhan;
+ assert.ok(f);assert.equal(f.phase,'fight');assert.equal(f.elapsed,0);
+ assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.dev.champion,'irelia');
+ assert.equal(s.save.ioniaGear.longSword,1);assert.equal(s.save.level,16);
+ assert.equal(s.dev.godMode,false);assert.equal(s.dev.noCooldown,false);assert.equal(s.dev.enemyAiActive,true);
+ assert.equal(s.dev.bossScenarioCutsceneOnly,false);assert.equal(s.enemies[0],f.enemy);assert.equal(s.bridgeAssist,undefined);
+ assert.ok(f.allies.yunara.hp>0);assert.ok(f.allies.xinzhao.hp>0);
+ const noop=()=>{};
+ const html=renderToStaticMarkup(createElement(DevPanel,{hud:buildHudSnapshot(s),onSelectUnit:noop,onStartBossScenario:()=>true,onLeaveBossScenario:noop,onSpawnUnit:noop,onSpawnPracticeLine:noop,onClearUnits:noop,onTriggerAttack:noop,onSelectAnimation:noop,onUpdateConfig:noop,onResetPlayer:noop,onClearLogs:noop,onPanelVisibilityChange:noop,onExitDevMode:noop}));
+ // The collapsed panel opens on demand; actual button handlers dispatch
+ // default start vs explicit cutscene preview, tested through engine above.
+ assert.match(html,/Mở Bảng Dev/);
+ e.setDevPanelOpen(true);advance(e,1);assert.equal(f.elapsed,0);
+ e.setDevPanelOpen(false);advance(e,1);assert.equal(f.phase,'fight');assert.ok(f.elapsed>.9);
+ e.resetDevPlayerState();assert.notEqual(s.finalAtakhan,f);assert.equal(s.finalAtakhan.phase,'fight');
+ assert.equal(e.startDevBossScenario(DEV_FINAL_ATAKHAN_SCENARIO,true),true);assert.equal(s.finalAtakhan.phase,'fall');
+ assert.equal(e.startDevBossScenario(DEV_FINAL_ATAKHAN_SCENARIO),true);assert.equal(s.finalAtakhan.phase,'fight');
+ e.leaveDevBossScenario();assert.equal(s.dev.bossScenarioCutsceneOnly,undefined);assert.equal(s.finalAtakhan,undefined);
  assert.equal(JSON.stringify([...storage]),campaign);
 }));

@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.12
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Dev Kịch bản Boss · Atakhan – Zaahen | Nút chính vào thẳng trận cuối với Yunara, Xin Zhao, không cần đi qua hội thoại. Nút Xem riêng cutscene vẫn có để thử đoạn kết nhanh. |
+| Hình ảnh | 🔵 **Cập nhật** | Triệu hồi Zaahen | Sau 8 frame Xin Zhao tan biến, phát tiếp 8 frame cánh hoa tụ thành cổng triệu hồi trong 2,4s, Zaahen dần xuất hiện ở những frame cuối rồi mới nói chuyện và dùng R. |
+| Hình ảnh | 🟠 **Sửa lỗi** | Atakhan trong cutscene | Xóa trạng thái hồi chiêu/đòn cũ khi vào đoạn triệu hồi, chạy idle sống bình thường cho đến khi bị Zaahen kết liễu. |
+
 ## 02/01/2027 · v0.8.11
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

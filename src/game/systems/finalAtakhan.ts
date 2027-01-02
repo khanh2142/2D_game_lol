@@ -59,7 +59,7 @@ export function finalAtakhanHint(ctx:GameEngineContext){
  const f=ctx.finalAtakhan;
  if(f?.phase==='fight')return 'Atakhan · Cùng Yunara và Xin Zhao cầm cự!';
  if(f?.phase==='fall')return 'Atakhan đã áp đảo đội hình…';
- if(f?.phase==='reveal')return 'Zaahen đã xuất hiện…';
+ if(f?.phase==='reveal')return f.sceneAge<FINAL_ZAAHEN_CINEMATIC.dissolve?'Xin Zhao đang tan biến…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.appear?'Triệu hồi Zaahen…':'Zaahen đã xuất hiện…';
  if(f?.phase==='aftermath')return ctx.dev.bossScenarioId===DEV_FINAL_ATAKHAN_SCENARIO?'Zaahen đã kết liễu Atakhan · Mở bảng Dev để xem lại hoặc về sân thử.':'Kịch bản tạm kết thúc · Quay về Cổng Biên để tiếp tục hoặc vào lại để thử lại.';
  return (ctx.finalAtakhanBriefings?.length??0)===2
   ? 'Đã tập hợp đồng đội · Đi sang phải đến bãi tập kết, nhấn F để đối đầu Atakhan.'
@@ -341,13 +341,15 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
    if(!f.remainingFalls.length&&f.sceneAge>=Math.max(.45,f.nextFallAt)){
     f.phase='reveal';f.sceneAge=0;f.revealCount++;
     const a=f.allies.xinzhao;f.focusX=a.x+a.w/2;cancelAtakhanAttack(f.enemy);
+    f.enemy.aiState='patrol';f.enemy.aiTimer=0;f.enemy.hitFlashTimer=0;f.enemy.onGround=true;f.enemy.atakhanFlightPose=undefined;
     // Keep both allies down. Zaahen is a separate visual presence at Xin
     // Zhao's fall location, not a resurrected or controllable NPC.
     ctx.showBanner('Xin Zhao đang tan biến…');ctx.emitHud();
    }
  } else {
    const shot=advanceFinalZaahenCinematic(f,ctx.time,previousAge);
-   if(previousAge<FINAL_ZAAHEN_CINEMATIC.dissolve&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.dissolve){const a=f.allies.xinzhao;spawnBurst(ctx,a.x+a.w/2,a.y+a.h/2,'#fcd34d',24,210);addShake(ctx,8,.25);ctx.showBanner('Zaahen xuất hiện…');ctx.emitHud();}
+   if(previousAge<FINAL_ZAAHEN_CINEMATIC.dissolve&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.dissolve){ctx.showBanner('Triệu hồi Zaahen…');soundFX.playIonianSfx('zaahen','zaahenRevive');ctx.emitHud();}
+   if(previousAge<FINAL_ZAAHEN_CINEMATIC.appear&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.appear){ctx.showBanner('Zaahen xuất hiện…');addShake(ctx,6,.2);ctx.emitHud();}
    for(const line of FINAL_ZAAHEN_LINES)if(previousAge<line.from&&f.sceneAge>=line.from)soundFX.playIonianCue('zaahen','move',undefined,'bot');
    if(shot.cast)soundFX.playIonianCue('zaahen','r',undefined,'bot');
    if(shot.impact){soundFX.playIonianSfx('zaahen','zaahenRSlam',()=>soundFX.playSlash());addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}

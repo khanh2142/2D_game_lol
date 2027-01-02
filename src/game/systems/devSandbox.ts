@@ -73,7 +73,7 @@ export function startDevMode(ctx: GameEngineContext): void {
   soundFX.playUiClick();
   ctx.dev.practice = undefined;
   ctx.dev.practiceEnding=undefined;
-  ctx.dev.bossScenarioId=undefined;ctx.dev.bossScenarioCompleted=undefined;
+  ctx.dev.bossScenarioId=undefined;ctx.dev.bossScenarioCompleted=undefined;ctx.dev.bossScenarioCutsceneOnly=undefined;
   ctx.dev.isDevMode = true;
   ctx.dev.panelOpen = true;
   switchDevChampion(ctx, 'yasuo');
@@ -114,7 +114,7 @@ export function startDevMode(ctx: GameEngineContext): void {
 export function startPracticeMode(ctx:GameEngineContext,request:PracticeConfig):void{
  const config=resolvePracticeConfig(request);
  ctx.dev.practice=config;
- ctx.dev.practiceEnding=undefined;ctx.dev.bossScenarioId=undefined;ctx.dev.bossScenarioCompleted=undefined;
+ ctx.dev.practiceEnding=undefined;ctx.dev.bossScenarioId=undefined;ctx.dev.bossScenarioCompleted=undefined;ctx.dev.bossScenarioCutsceneOnly=undefined;
  Object.assign(ctx.dev,{isDevMode:true,panelOpen:false,selectedUnit:`${config.opponent.champion}_bot`,timeScale:1,godMode:false,noCooldown:false,enemyAiActive:true,botGearPreset:'high',animationOverride:'auto',damageLogs:[],lastDamageDealt:0,totalDamageDealt:0,lastDamageTaken:0,totalDamageTaken:0,logUid:1});
  ctx.save={...createInitialSave(),level:config.level,gold:0,hpPotions:0,manaPotions:0,firstPotionGranted:false,currentRegion:'ionia_village',unlockedRegions:['ionia_village'],ioniaGear:{...config.player.gear},ioniaGearStored:{},mejaiStacks:config.player.gear.mejai?25:0,darkSealStacks:config.player.gear.darkSeal?60:0};
  switchDevChampion(ctx,config.player.champion);
@@ -131,12 +131,13 @@ export function startPracticeMode(ctx:GameEngineContext,request:PracticeConfig):
 
 /** Reproduce a real boss encounter without touching Campaign persistence or
  * replaying the quests / regular mobs which lead up to it. */
-export function startDevBossScenario(ctx:GameEngineContext,id:DevBossScenarioId):boolean{
+export function startDevBossScenario(ctx:GameEngineContext,id:DevBossScenarioId,cutsceneOnly=false):boolean{
  if(!ctx.dev.isDevMode||ctx.dev.practice)return false;
  const scenario=getDevBossScenario(id);
  if(!scenario)return false;
  const same=ctx.dev.bossScenarioId===id;
  ctx.dev.bossScenarioId=id;ctx.dev.bossScenarioCompleted=false;
+ ctx.dev.bossScenarioCutsceneOnly=id===DEV_FINAL_ATAKHAN_SCENARIO&&cutsceneOnly;
  ctx.dev.selectedUnit=id===DEV_FINAL_ATAKHAN_SCENARIO?'boss_azakana':id;ctx.dev.animationOverride='auto';
  ctx.dev.panelOpen=false;ctx.dev.enemyAiActive=true;
  if(!same){
@@ -144,18 +145,18 @@ export function startDevBossScenario(ctx:GameEngineContext,id:DevBossScenarioId)
    ctx.dev.timeScale=1;ctx.dev.godMode=false;ctx.dev.noCooldown=false;
  }
  // The Cầu Gió cutscene and its story party are authored for Yasuo.
- if(scenario.spawnIndex<0)switchDevChampion(ctx,'yasuo');
+ if(scenario.spawnIndex===-1)switchDevChampion(ctx,'yasuo');
  resetDevPlayerState(ctx);
  const map=REGIONS[scenario.regionId],p=ctx.player;
  if(id===DEV_FINAL_ATAKHAN_SCENARIO){
-  // Direct preview: instantiate the exact finale party and boss, then enter
-  // the same scripted defeat state, without requiring NPCs or a 60s fight.
+  // Instantiate the actual finale party and boss, bypassing the NPC briefing.
+  // Only an explicit preview request skips the fight.
   ctx.dev.timeScale=1;ctx.dev.godMode=false;ctx.dev.noCooldown=false;
   ctx.loadRegion(map.id,{x:FINAL_ATAKHAN_START_X-p.w/2,y:map.groundY});
   p.onGround=true;p.jumpsLeft=2;p.facing=1;p.defeatTimer=0;
   ctx.finalAtakhanBriefings=['yunara','xinzhao'];
   if(!tryFinalAtakhanStart(ctx)||!ctx.finalAtakhan)return false;
-  beginFinalAtakhanDefeat(ctx);
+  if(ctx.dev.bossScenarioCutsceneOnly)beginFinalAtakhanDefeat(ctx);
  }else if(scenario.spawnIndex===-1){
   ctx.loadRegion(map.id,{x:BRIDGE_FIGHT_X-p.w/2+1,y:map.groundY});
   ctx.enemies=[];ctx.respawnTimers=[];

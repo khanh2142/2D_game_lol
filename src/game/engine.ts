@@ -633,7 +633,7 @@ export class YasuoGameEngine {
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
       this.state.dev.practice=undefined;
       this.state.dev.practiceEnding=undefined;
-      this.state.dev.bossScenarioId=undefined;this.state.dev.bossScenarioCompleted=undefined;
+      this.state.dev.bossScenarioId=undefined;this.state.dev.bossScenarioCompleted=undefined;this.state.dev.bossScenarioCutsceneOnly=undefined;
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
       this.state.dev.panelOpen = false;
@@ -658,7 +658,7 @@ export class YasuoGameEngine {
       switchDevChampion(this.state, 'yasuo');
       this.state.dev.practice=undefined;
       this.state.dev.practiceEnding=undefined;
-      this.state.dev.bossScenarioId=undefined;this.state.dev.bossScenarioCompleted=undefined;
+      this.state.dev.bossScenarioId=undefined;this.state.dev.bossScenarioCompleted=undefined;this.state.dev.bossScenarioCutsceneOnly=undefined;
       this.state.dev.isDevMode = false;
       this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
       this.state.dev.panelOpen = false;
@@ -686,7 +686,7 @@ export class YasuoGameEngine {
     switchDevChampion(this.state, 'yasuo');
     this.state.dev.practice=undefined;
     this.state.dev.practiceEnding=undefined;
-    this.state.dev.bossScenarioId=undefined;this.state.dev.bossScenarioCompleted=undefined;
+    this.state.dev.bossScenarioId=undefined;this.state.dev.bossScenarioCompleted=undefined;this.state.dev.bossScenarioCutsceneOnly=undefined;
     this.state.dev.isDevMode = false;
     this.state.dev.godMode = this.state.dev.noCooldown = this.state.dev.enemyAiActive = false;
     this.state.dev.panelOpen = false;
@@ -713,8 +713,8 @@ export class YasuoGameEngine {
   public startPracticeMode(config:PracticeConfig):void{
     this.stashCurrentRespawns();startPracticeMode(this.state,config);
   }
-  public startDevBossScenario(kind: import('./systems/devBossScenarios').DevBossScenarioId):boolean{
-    if(!startDevBossScenario(this.state,kind))return false;
+  public startDevBossScenario(kind: import('./systems/devBossScenarios').DevBossScenarioId,cutsceneOnly=false):boolean{
+    if(!startDevBossScenario(this.state,kind,cutsceneOnly))return false;
     this.cancelMeleeOrder();this.heldKeys.clear();this.justPressedKeys.clear();
     updateCamera(this.state,1);
     return true;
@@ -741,7 +741,7 @@ export class YasuoGameEngine {
     if(open&&this.state.dev.bossScenarioId){this.heldKeys.clear();this.justPressedKeys.clear();this.cancelMeleeOrder();}
   }
   public resetDevPlayerState(): void {
-    if(this.state.dev.bossScenarioId){this.startDevBossScenario(this.state.dev.bossScenarioId);return;}
+    if(this.state.dev.bossScenarioId){this.startDevBossScenario(this.state.dev.bossScenarioId,this.state.dev.bossScenarioCutsceneOnly);return;}
     resetDevPlayerState(this.state);
   }
   public clearDevLogs(): void { clearDevLogs(this.state); }
@@ -761,7 +761,7 @@ export class YasuoGameEngine {
   }
 
   public respawnInVillage(): void {
-    if(this.state.dev.isDevMode&&this.state.dev.bossScenarioId){this.startDevBossScenario(this.state.dev.bossScenarioId);return;}
+    if(this.state.dev.isDevMode&&this.state.dev.bossScenarioId){this.startDevBossScenario(this.state.dev.bossScenarioId,this.state.dev.bossScenarioCutsceneOnly);return;}
     if(this.state.dev.practice){startPracticeMode(this.state,this.state.dev.practice);return;}
     if (getEngagedForestYone(this.state)) {
       this.state.respawnTimers = [];

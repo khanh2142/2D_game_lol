@@ -9,7 +9,7 @@ export interface DevBossScenario {
   regionId: RegionId;
   label: string;
   recommendedLevel: number;
-  /** -1: opening bridge; -2: finale quick scene; >=0: authored static spawn. */
+  /** -1: opening bridge; -2: finale battle (optional cutscene preview); >=0: authored static spawn. */
   spawnIndex: number;
 }
 
@@ -17,7 +17,7 @@ export interface DevBossScenario {
  * The only safe-hub entry is the dedicated scripted finale rehearsal. */
 export const DEV_BOSS_SCENARIOS: readonly DevBossScenario[] = [
   {id:ATAKHAN_LEGACY_KIND,regionId:'ionia_bridge',label:'Atakhan · Cầu Gió Ionia',recommendedLevel:3,spawnIndex:-1},
-  {id:DEV_FINAL_ATAKHAN_SCENARIO,regionId:'ionia_atakhan_camp',label:'Atakhan – Zaahen · Xem cảnh cuối',recommendedLevel:16,spawnIndex:-2},
+  {id:DEV_FINAL_ATAKHAN_SCENARIO,regionId:'ionia_atakhan_camp',label:'Atakhan – Zaahen · Trận cuối',recommendedLevel:16,spawnIndex:-2},
   ...REGION_ORDER.flatMap(regionId => {
     const region=REGIONS[regionId];
     if(region.isSafeZone)return [];

@@ -112,6 +112,7 @@ export interface DevSandboxState {
   /** Active authored encounter, kept only in the Dev sandbox. */
   bossScenarioId?: import('./devBossScenarios').DevBossScenarioId;
   bossScenarioCompleted?: boolean;
+  bossScenarioCutsceneOnly?: boolean;
   selectedUnit: DevUnitKind;
   champion: ChampionKind;
   timeScale: number;
