@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {SoundFXEngine} from '../src/game/audio';
+import {SoundFXEngine,XIN_DISSOLVE_SFX} from '../src/game/audio';
 
 test('first finale preloads native Zaahen cast, slam, hit and summon before a player selects Zaahen',async t=>{
  const fetched:string[]=[],played:number[]=[];
- const urls=['r','zaahenRSlam','rHit','zaahenRevive'].map(x=>'/assets/audio/zaahen/sfx/'+x+'-sfx.ogg');
+ const urls=[...['r','zaahenRSlam','rHit','zaahenRevive'].map(x=>'/assets/audio/zaahen/sfx/'+x+'-sfx.ogg'),XIN_DISSOLVE_SFX];
  class Gain {gain={value:1};connect(){}disconnect(){}}
  class Source extends EventTarget {buffer={length:0,numberOfChannels:1};connect(){}disconnect(){}start(){played.push(this.buffer.length);}stop(){this.dispatchEvent(new Event('ended'));}}
  class Ctx {state='running';destination={};resume(){return Promise.resolve();}createGain(){return new Gain();}createBufferSource(){return new Source();}async decodeAudioData(data:ArrayBuffer){return {length:data.byteLength,numberOfChannels:1};}}
@@ -19,9 +19,9 @@ test('first finale preloads native Zaahen cast, slam, hit and summon before a pl
   assert.deepEqual(fetched,urls);
   let fallback=0;
   for(const cue of ['zaahenRevive','r','zaahenRSlam','rHit'] as const)sound.playFinalZaahenCue(cue,()=>fallback++);
-  assert.deepEqual(played,[104,101,102,103]);assert.equal(fallback,0);assert.deepEqual(fetched,urls);
+  sound.playCinematicPetals();assert.deepEqual(played,[104,101,102,103,105]);assert.equal(fallback,0);assert.deepEqual(fetched,urls);
   await sound.prepareFinalZaahenAudio();assert.deepEqual(fetched,urls);
-  sound.setMuted(true);sound.playFinalZaahenCue('r',()=>fallback++);assert.equal(played.length,4);assert.equal(fallback,0);
+  sound.setMuted(true);sound.playFinalZaahenCue('r',()=>fallback++);sound.playCinematicPetals();assert.equal(played.length,5);assert.equal(fallback,0);
  }finally{if(beforeW)Object.defineProperty(globalThis,'window',beforeW);else Reflect.deleteProperty(globalThis,'window');if(beforeA)Object.defineProperty(globalThis,'Audio',beforeA);else Reflect.deleteProperty(globalThis,'Audio');}
 });
 
@@ -39,8 +39,8 @@ test('while native decode is pending on first play, finale cue uses an already-r
   const sound=new SoundFXEngine();sound.setVolume(1);sound.setChannelVolume('sfx',1);sound.setChannelVolume('voice',0);
   const prep=sound.prepareFinalZaahenAudio();
   let fallback=0;sound.playFinalZaahenCue('r',()=>fallback++);sound.playFinalZaahenCue('zaahenRSlam',()=>fallback++);
-  assert.deepEqual(heard,['/assets/audio/zaahen/sfx/r-sfx.ogg','/assets/audio/zaahen/sfx/zaahenRSlam-sfx.ogg']);assert.equal(fallback,0);
-  finish();await prep;assert.equal(heard.length,2,'no stale delayed impact');
+  sound.playCinematicPetals();assert.deepEqual(heard,['/assets/audio/zaahen/sfx/r-sfx.ogg','/assets/audio/zaahen/sfx/zaahenRSlam-sfx.ogg',XIN_DISSOLVE_SFX]);assert.equal(fallback,0);
+  finish();await prep;assert.equal(heard.length,3,'no stale delayed impact');
  }finally{finish?.();if(beforeW)Object.defineProperty(globalThis,'window',beforeW);else Reflect.deleteProperty(globalThis,'window');if(beforeA)Object.defineProperty(globalThis,'Audio',beforeA);else Reflect.deleteProperty(globalThis,'Audio');}
 });
 

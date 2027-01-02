@@ -209,6 +209,8 @@ test('skip is offered only during reveal and settles the same Campaign outcome w
 test('postTalk faces the actual speaker and revival and petal sound fire once',t=>withGame((e,s)=>{
  const petals=t.mock.method(soundFX,'playCinematicPetals',()=>{}),revive=t.mock.method(soundFX,'playCinematicRevive',()=>{});
  const f=startFight(e,s);killPlayer(s,f);advance(e,3);
+ advance(e,SCENE.farewellEnd-.06-f.sceneAge);assert.equal(petals.mock.callCount(),0);
+ advance(e,.12);assert.equal(petals.mock.callCount(),1);
  advance(e,SCENE.reviveEnd+3-f.sceneAge);
  const side=s.player.x+s.player.w/2>1690?-1:1;
  assert.equal(s.player.facing,side);
