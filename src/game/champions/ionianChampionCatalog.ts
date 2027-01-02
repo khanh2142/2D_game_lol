@@ -12,7 +12,7 @@ export type PlayableIonianAlly = 'karma' | 'shen' | 'irelia' | 'yunara' | 'xinzh
 
 export const ALLY_CHAMPION_COOLDOWNS: Record<PlayableIonianAlly, Record<CombatSkill, number>> = {
   karma: { Q: 3.2, W: 6.5, E: 5.5, R: KARMA_R_COOLDOWN },
-  shen: { Q: 4.2, W: 7.5, E: 6.5, R: SHEN_R_SOLO_COOLDOWN },
+  shen: { Q: 4.2, W: 8.5, E: 6.5, R: SHEN_R_SOLO_COOLDOWN },
   irelia: { Q: 3.8, W: IRELIA_W_COOLDOWN, E: 7.5, R: 18 },
   yunara: {Q:1,W:8,E:7,R:35},
   xinzhao:{Q:6,W:7,E:9,R:24},

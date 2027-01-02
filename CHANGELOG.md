@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.2
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | Shen W · Bảo Hộ | Hồi chiêu cơ bản **7,5s → 8,5s** (player/bot/đồng minh); thời gian chặn đòn thường 1,5s và chờ kích hoạt 2s giữ nguyên. |
+
 ## 02/01/2027 · v0.9.1
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -129,3 +129,27 @@ test('solo R renders the existing two-layer W dome centered on Shen, not remote 
     assert.equal(selectShenPose({...p,defeatTimer:.1},v).kind,'defeat');
   }finally{globalThis.Image=old;}
 });
+
+
+test('Shen W has 8.5s base cooldown for player and actual bot casts, retaining 1.5s refuge',()=>withEngine((e,s)=>{
+  e.selectDevUnit('shen');
+  s.dev.noCooldown=false;
+  assert.equal(getAllyChampionCooldowns('shen',30).W,8.5);
+  assert.equal(getAllyChampionCooldowns('shen',30,true).W,8.5);
+  assert.equal(s.player.maxCdW,8.5);
+  e.triggerSkillFromUi('W');
+  assert.equal(s.player.cdW,8.5);
+  assert.equal(s.allyChampion.shenDomeTimer,1.5);
+  const resource=s.player.resource.current;
+  e.triggerSkillFromUi('W');
+  assert.equal(s.player.resource.current,resource,'cannot recast before cooldown');
+  e.selectDevUnit('shen_bot');
+  s.dev.panelOpen=false;s.dev.enemyAiActive=true;
+  const p=s.player,enemy=s.enemies[0],b=enemy.bot,floor=REGIONS.ionia_village.groundY;
+  Object.assign(enemy,{x:850,y:floor-enemy.h,onGround:true,hp:enemy.maxHp,vx:0,vy:0});
+  Object.assign(p,{x:900,y:floor-p.h,onGround:true,vx:0,vy:0,attackAnimTimer:.3,invulnTimer:0});
+  Object.assign(b.cooldowns,{w:0,q:99,e:99,r:99,basic:99});b.thinkDelay=0;
+  updateIonianBot(s,enemy,b,'shen',.01);
+  assert.equal(b.ionian.cast?.move,'w');
+  assert.equal(b.cooldowns.w,8.5);
+}));

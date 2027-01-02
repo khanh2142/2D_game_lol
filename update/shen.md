@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.9.2 | 🔴 **Nerf** | **W Bảo Hộ · hồi chiêu** | **7,5s → 8,5s** cơ bản cho player/bot/đồng minh; giữ vòm 1,5s và chờ kích hoạt 2s. |
 | 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **Q xuyên kiếm** | Hệ số SMPT mỗi đòn **15% → 12%**; Q thường 10% và % HP mục tiêu giữ nguyên. |
 | 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **W Bảo Hộ** | Thời gian vòm **1,75s → 1,5s**; hồi chiêu, chờ kích hoạt và vòm R solo không đổi. |
 | 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **E Vô Ảnh Bộ** | Hệ số SMPT **15% → 10%**; các hệ số HP, sát thương nền, khiêu khích giữ nguyên. |
