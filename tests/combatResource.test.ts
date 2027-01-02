@@ -1,3 +1,5 @@
+import {REST_HUB_IDS} from '../src/game/campaign/restHubs';
+import {isChampionTransformLocation} from '../src/game/systems/championTrial';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement, type ComponentProps } from 'react';
@@ -607,4 +609,21 @@ test('Dev 0s CD keeps player mana and Shen energy full but never changes HP, Rag
  const bot=s.enemies.find((e:any)=>e.bot?.champion==='karma');bot.resource.current=0;s.player.resource.current=0;engine.update(1/60);
  assert.equal(s.player.resource.current,s.player.resource.max);assert.equal(bot.resource.current,0);
  engine.setDevConfig({noCooldown:false});s.player.resource.current=0;engine.update(1/60);assert.equal(s.player.resource.current,0);
+}));
+
+test('permanent champion card works in all 11 rest hubs plus Ionia, without refilling or consuming card',()=>withEngine((engine,s)=>{
+ s.dev.isDevMode=false;s.save.bridgeAtakhanCleared=true;s.save.trialCards=1;s.save.championTransformGranted=true;
+ for(const [i,region] of ['ionia_village',...REST_HUB_IDS].entries()){
+  engine.loadRegion(region);s.enemies=[];
+  assert.equal(isChampionTransformLocation(region as any),true);
+  s.player.hp=Math.round(s.player.maxHp*.5);s.player.cdQ=1;
+  const choice=s.getChampion()==='karma'?'irelia':'karma';
+  assert.equal(engine.startChampionTrial(choice).ok,true,region);assert.equal(s.getChampion(),choice);
+  assert.equal(s.save.trialCards,1);assert.equal(s.player.cdQ,1);
+  assert.ok(Math.abs(s.player.hp/s.player.maxHp-.5)<.01);
+ }
+ for(const region of ['ionia_forest','ionia_bridge','wasteland_prologue','noxus_bastion','shadow_order_ruins','ionia_kennen_race']){
+  assert.equal(isChampionTransformLocation(region as any),false);
+  s.save.currentRegion=region;assert.equal(engine.startChampionTrial('zaahen').ok,false);
+ }
 }));

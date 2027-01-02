@@ -1,6 +1,7 @@
-import type { ChampionKind, PlayerSaveData } from '../types';
+import type { ChampionKind, PlayerSaveData, RegionId } from '../types';
 import type { GameEngineContext } from './context';
 import { bridgeCleared } from './bridgeWave';
+import {isMerchantHub} from '../campaign/restHubs';
 
 export const TRIAL_ITEM_ICON = '/assets/items/champion-trial.png';
 export const TRIAL_COST = 0;
@@ -28,8 +29,10 @@ export function recordCampaignChampions(ctx: GameEngineContext, ...champions: Tr
   ctx.persistSave();
 }
 
+export function isChampionTransformLocation(region:RegionId):boolean{return isMerchantHub(region);}
+
 export function canSelectTrialChampion(save: PlayerSaveData, choice: ChampionKind): boolean {
-  return save.currentRegion==='ionia_village' && isTrialChampion(choice) && bridgeCleared(save) && choice !== (save.campaignChampion??'yasuo') && (save.trialCards??0)===1;
+  return isChampionTransformLocation(save.currentRegion) && isTrialChampion(choice) && bridgeCleared(save) && choice !== (save.campaignChampion??'yasuo') && (save.trialCards??0)===1;
 }
 
 /** Unique reusable story reward, granted once even after replay or save migration. */

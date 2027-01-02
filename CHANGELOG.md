@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.5
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🟢 **Buff** | Thẻ Biến Đổi Champion | Trước chỉ ở Làng Ionia, nay dùng được tại toàn bộ **11 trạm nghỉ an toàn + Làng Ionia**. Giữ điều kiện ngoài giao chiến, một thẻ dùng vô hạn và không hồi HP/MP/hồi chiêu. |
+
 ## 02/01/2027 · v0.8.4
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -36,7 +36,7 @@ import { BORDER_REGION, BORDER_FINISHED, BORDER_BRIEFING, cleanBorderWaveKills }
 import { findSkillFooting, intersectsSolidTerrain } from './systems/skillTerrain';
 import { advanceFallsClimb } from './systems/spiritFalls';
 import { chargeYasuoFlow } from './systems/yasuoFlow';
-import { canSelectTrialChampion, type TrialChampion } from './systems/championTrial';
+import { canSelectTrialChampion, isChampionTransformLocation, type TrialChampion } from './systems/championTrial';
 import { getEngagedForestYone } from './systems/yoneForestEncounter';
 import type { BagAction,BagItemId } from './systems/bagItems';
 import { bridgeCinematicLocked, clampBridgeCombatant } from './systems/bridgeBossPhases';
@@ -393,7 +393,7 @@ export class YasuoGameEngine {
 
   public startChampionTrial(champion: TrialChampion): { ok: boolean; message: string } {
     const s = this.state;
-    if(!s.dev.isDevMode&&s.save.currentRegion!=='ionia_village')return {ok:false,message:'Chỉ có thể dùng Thẻ Biến Đổi Champion tại Làng Ionia.'};
+    if(!s.dev.isDevMode&&!isChampionTransformLocation(s.save.currentRegion))return {ok:false,message:'Chỉ có thể dùng Thẻ Biến Đổi Champion tại Làng Ionia hoặc trạm nghỉ an toàn.'};
     if (s.dev.isDevMode || s.gameState !== 'PLAYING' || s.player.hp<=0 ||
         bridgeCinematicLocked(s.bridgeAssist) || getBossTravelLockReason(s) || s.yone.spirit ||
         s.player.dashingTimer>0||s.player.ultTimer>0||s.yone.action||s.allyChampion.ireliaWHold!==undefined||
