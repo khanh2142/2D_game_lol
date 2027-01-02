@@ -4,6 +4,7 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.13 | 🟢 **Buff** | W tầm đâm | **260 → 310px (+19,2%)**, player/bot, hiệu ứng thương khí khớp tầm; không đổi nhát quét, sát thương, CD hoặc E. |
 | 02/01/2027 | v0.7.11 | 🔵 **Cập nhật** | SFX | Giảm âm lượng riêng SFX gốc 20%, không đổi VO. |
 | 02/01/2027 | v0.7.10 | 🔵 **Cập nhật** | SFX gốc | 20 cue đánh thường, Q1/Q2/Q3, W quét/đâm, E, R, va chạm/chặn đạn, gục; Ogg/AAC, giữ nguyên VO. |
 | 02/01/2027 | v0.7.10 | 🔵 **Cập nhật** | R nhịp xoay | Vòng ngoài **8 → 12 fps**, icon sát thân **1,45 → 1,25s/vòng**. |

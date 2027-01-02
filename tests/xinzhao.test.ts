@@ -212,22 +212,22 @@ test('W spirit thrust still commits once at 270ms with no detached projectile',(
  assert.equal(s.projectiles.length,proj);assert.equal(s.slashArcs.length,arcs);
  const after=e.hp;tickXinPlayer(s,.27);assert.equal(e.hp,after);
 }));
-test('new 260px W reach hits an overlapping target edge and rejects an enemy just beyond it',()=>game((eng,s)=>{
- const {p,e}=setup(s,240);assert.equal(XIN_W_RANGE,260);
+test('new 310px W reach hits an overlapping target edge and rejects an enemy just beyond it',()=>game((eng,s)=>{
+ const {p,e}=setup(s,240);assert.equal(XIN_W_RANGE,310);
  for(const [offset,hit] of [[-1,true],[1,false]] as const){
   place(e,p.x+p.w/2+XIN_W_RANGE+offset);p.cdW=0;const hp=e.hp;
   castXinSkill(s,'W');tickXinPlayer(s,.27);assert.equal(e.hp<hp,hit);
  }
- assert.match(ALLY_CHAMPION_SKILLS.xinzhao.skills.find(s=>s.key==='W')!.detail,/0,27s đâm 260px/);
+ assert.match(ALLY_CHAMPION_SKILLS.xinzhao.skills.find(s=>s.key==='W')!.detail,/0,27s đâm 310px/);
 }));
-test('W spirit spear reaches 260px at commit and fades in place without retracting',()=>{
+test('W spirit spear reaches 310px at commit and fades in place without retracting',()=>{
  const t=XIN_W_TIMING;
  for(const i of [10,11]){
   assert.equal(sampleXinWSpirit(i,t.thrust-.02,XIN_W_RANGE),undefined);
   const full=sampleXinWSpirit(i,t.thrust,XIN_W_RANGE)!;
-  assert.equal(full.tip,260);assert.ok(full.start>40&&full.start<65&&full.alpha<1);
-  const fade=sampleXinWSpirit(i,t.thrust+.15,XIN_W_RANGE)!;assert.equal(fade.tip,260);assert.ok(fade.alpha<full.alpha);
-  const end=sampleXinWSpirit(i,t.action,XIN_W_RANGE)!;assert.equal(end.tip,260);assert.equal(end.alpha,0);
+  assert.equal(full.tip,310);assert.ok(full.start>40&&full.start<65&&full.alpha<1);
+  const fade=sampleXinWSpirit(i,t.thrust+.15,XIN_W_RANGE)!;assert.equal(fade.tip,310);assert.ok(fade.alpha<full.alpha);
+  const end=sampleXinWSpirit(i,t.action,XIN_W_RANGE)!;assert.equal(end.tip,310);assert.equal(end.alpha,0);
  }
  assert.equal(sampleXinWSpirit(9,t.thrust,XIN_W_RANGE),undefined);
 });
@@ -444,4 +444,13 @@ test('Xin three Q strikes dispatch distinct original cast and impact sound cues'
   assert.deepEqual(casts,['q','xinQ1','xinQ2','xinQ3']);
   assert.deepEqual(hits,['xinQ1Hit','xinQ2Hit','xinQ3Hit']);
  }finally{soundFX.playIonianSfx=originalSfx;soundFX.playIonianImpact=originalImpact;}
+}));
+
+test('Xin bot uses the extended W reach against a target beyond old 260px',()=>game((eng,s)=>{
+ eng.selectDevUnit('xinzhao_bot');const e=s.enemies.find((x:any)=>x.bot?.champion==='xinzhao'),p=s.player,b=e.bot;
+ place(e,900);place(p,1190);p.invulnTimer=0;s.dev.enemyAiActive=true;s.dev.panelOpen=false;
+ b.cooldowns.r=99;b.cooldowns.q=99;b.cooldowns.e=99;b.cooldowns.w=0;b.thinkDelay=0;
+ const old=p.hp;updateXinBot(s,e,b,1/60);assert.equal(b.cooldowns.w,7);
+ b.ionian.visual.actionTimer=0;updateXinBot(s,e,b,.27);
+ assert.ok(p.hp<old);assert.equal(xinState(b.ionian.visual).challengeUid,-1);
 }));
