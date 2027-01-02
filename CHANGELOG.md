@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.17
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh | 🔵 **Cập nhật** | Zaahen | Toàn bộ 11 sheet, 74 frame, đổi tư thế cầm đao sang tay trái; tay phải tự do. Giữ tỉ lệ và hiệu ứng gốc. |
+| Hình ảnh | 🔵 **Cập nhật** | Zaahen Q/W/E/R | Bốn atlas 8 frame, Q1 dùng 1–4 và Q2 dùng 5–8; W/E/R đồng bộ frame va chạm theo mốc combat. Dev có xem thử riêng Q1/Q2 và hai thế đánh. Không đổi damage, hồi chiêu, tầm hoặc trang bị. |
+
 ## 02/01/2027 · v0.7.16
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -1,6 +1,6 @@
 # Zaahen · Vị Thần Sa Ngã
 
-Tham chiếu [Riot Games – chi tiết kỹ năng](https://www.leagueoflegends.com/vi-vn/news/game-updates/zaahen-abilities-rundown/) và [Data Dragon 16.24.1](https://ddragon.leagueoflegends.com/cdn/16.24.1/data/vi_VN/champion/Zaahen.json). Icon P/Q/W/E/R Riot, avatar và atlas idle 6 frame từ người chơi. Model có 7 sheet cơ bản từ người chơi (42 frame); riêng animation chiêu đang chờ sheet riêng. VO/SFX gốc lưu offline (40 clip, Ogg/AAC), nguồn tại [bảng audio](../docs/ionian-audio-sources.tsv). Chỉ số 2D thử nghiệm, không phải chỉ số LMHT PC.
+Tham chiếu [Riot Games – chi tiết kỹ năng](https://www.leagueoflegends.com/vi-vn/news/game-updates/zaahen-abilities-rundown/) và [Data Dragon 16.24.1](https://ddragon.leagueoflegends.com/cdn/16.24.1/data/vi_VN/champion/Zaahen.json). Icon P/Q/W/E/R Riot, avatar và atlas idle 6 frame từ người chơi. Model có 11 sheet (74 frame) từ các ảnh người chơi, đã chỉnh thành cầm đao một tay trái, 4 atlas chiêu Q/W/E/R mỗi atlas 8 frame. VO/SFX gốc lưu offline (40 clip, Ogg/AAC), nguồn tại [bảng audio](../docs/ionian-audio-sources.tsv). Chỉ số 2D thử nghiệm, không phải chỉ số LMHT PC.
 
 | Kỹ năng | Cơ chế v0.7.15 |
 | :--- | :--- |
@@ -12,5 +12,6 @@ Tham chiếu [Riot Games – chi tiết kỹ năng](https://www.leagueoflegends.
 
 | Ngày | Bản | Nội dung |
 | --- | --- | --- |
+| 02/01/2027 | v0.7.17 | 🔵 Đồng bộ 74 frame cầm đao tay trái; Q chia hai pha, W/E/R khớp mốc tác động. |
 | 02/01/2027 | v0.7.16 | 🔵 Ghép 6 sheet × 6 frame mới, 19 SFX gốc + 21 VO gốc, Q status 3 pha/4 giây. |
 | 02/01/2027 | v0.7.15 | 🔵 Thêm bộ P/Q/W/E/R, player/bot, idle và avatar, icon, đồ Cao 6 món + giày. Chưa triển khai cutscene Atakhan. |

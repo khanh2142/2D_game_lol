@@ -63,7 +63,11 @@ export function drawDevAnimation(ctx:CanvasRenderingContext2D,champion:ChampionK
       state.actionDuration=clip.duration;
       state.actionTimer=clip.duration-t;
     }
-    if(id==='hurt')state.hurtAnimTimer=(champion==='yunara'||champion==='xinzhao'?YUNARA_HURT_DURATION:.48)*(1-progress);
+    if(id==='hurt')state.hurtAnimTimer=(champion==='yunara'||champion==='xinzhao'||champion==='zaahen'?YUNARA_HURT_DURATION:.48)*(1-progress);
+    if(champion==='zaahen'&&(id==='basic2'||id==='q'||id==='q2')){
+      state.actionKind='basic';state.actionDuration=clip.duration;state.actionTimer=clip.duration-t;
+      state.zaahen={stacks:0,stackTime:0,reviveCd:0,reviving:0,qPhase:0,qRemaining:0,basicVariant:id==='basic2'?1:0,qVisualStrike:id==='q'?1:id==='q2'?2:undefined};
+    }
     if(champion==='xinzhao'&&id==='r')state.xin={passive:0,qStacks:0,qRemaining:0,eSpeedRemaining:0,rRemaining:clip.duration-t,challengeRemaining:0};
     if(champion==='karma'&&id==='mantra'){state.karmaMantra=true;state.karmaMantraStacks=3;}
     if(champion==='shen'&&(id==='empowered'||id==='shenEmpowered2'||id==='shenIdleQ'||id==='shenRunQ')){state.shenEmpowerStacks=3;state.shenBasicEmpowered=true;}

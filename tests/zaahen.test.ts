@@ -1,3 +1,4 @@
+import {ZAAHEN_SKILL_TIMING,zaahenActionDuration} from "../src/game/champions/zaahenTiming";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {GameHud} from "../src/components/GameHud";
@@ -79,10 +80,23 @@ test('Q status tracks all three phases and expires',()=>game((_eng,s)=>{
  fireZaahenBasic(s);assert.doesNotMatch(render(),/data-zaahen-q-status/);
 }));
 
-test('all seven authored Zaahen atlases stay transparent, same scale, and correct pose selection',()=>{
- for(const [name,def] of Object.entries(ZAAHEN_SPRITES)){const art=spriteImageHeader(readFileSync('public'+def.src));assert.deepEqual([art.width,art.height,art.alpha],[def.w*3,def.h*2,true],name);}
+test('all authored Zaahen atlases stay transparent, same scale, and correct pose selection',()=>{
+ for(const [name,def] of Object.entries(ZAAHEN_SPRITES)){const art=spriteImageHeader(readFileSync('public'+def.src));assert.deepEqual([art.width,art.height,art.alpha],[def.w*def.cols,def.h*Math.ceil(def.frames/def.cols),true],name);}
  const b={x:0,y:0,w:44,h:96,vx:0,vy:0,defeatTimer:0,onGround:true,facing:1 as const};const v:any={actionTimer:0,actionDuration:.32,actionKind:'none',hurtAnimTimer:0};
  assert.equal(selectZaahenPose(b,v,0).pose,'idle');assert.equal(selectZaahenPose({...b,vx:200},v,0).pose,'run');assert.equal(selectZaahenPose({...b,onGround:false,vy:-350},v,0).pose,'jump');
  v.actionKind='basic';v.actionTimer=.2;v.zaahen={basicVariant:0};assert.equal(selectZaahenPose(b,v,0).pose,'attack1');
  v.zaahen.basicVariant=1;assert.equal(selectZaahenPose(b,v,0).pose,'attack2');v.hurtAnimTimer=.2;assert.equal(selectZaahenPose(b,v,0).pose,'hurt');assert.equal(selectZaahenPose({...b,defeatTimer:.8},v,0).pose,'die');
+});
+
+test('Q1 and Q2 visual spans are separate, W/E/R contact matches combat timing and all eight frames finish',()=>{
+ const body={x:0,y:0,w:44,h:96,vx:0,vy:0,defeatTimer:0,onGround:true,facing:1 as const};
+ const visual:any={actionKind:'basic',actionTimer:.32,actionDuration:.32,zaahen:{qVisualStrike:1}};
+ for(let i=0;i<4;i++){visual.actionTimer=.32-(i+.1)*.08;assert.deepEqual(selectZaahenPose(body,visual,0),{pose:'q',frame:i});}
+ visual.zaahen.qVisualStrike=2;for(let i=0;i<4;i++){visual.actionTimer=.32-(i+.1)*.08;assert.deepEqual(selectZaahenPose(body,visual,0),{pose:'q',frame:i+4});}
+ for(const kind of ['w','e','r'] as const){const t=ZAAHEN_SKILL_TIMING[kind];visual.actionKind=kind;visual.actionDuration=zaahenActionDuration(kind);
+  visual.actionTimer=visual.actionDuration-.001;assert.equal(selectZaahenPose(body,visual,0).frame,0);
+  visual.actionTimer=visual.actionDuration-t.impact+.00001;assert.equal(selectZaahenPose(body,visual,0).frame,t.impactFrame-1);
+  visual.actionTimer=visual.actionDuration-t.impact-.00001;assert.equal(selectZaahenPose(body,visual,0).frame,t.impactFrame);
+  visual.actionTimer=.001;assert.equal(selectZaahenPose(body,visual,0).frame,7);
+ }
 });

@@ -1,3 +1,4 @@
+import {ZAAHEN_SKILL_TIMING,zaahenActionDuration} from './zaahenTiming';
 import type {GameEngineContext} from '../systems/context';
 import type {CombatSkill,EnemyEntity} from '../types';
 import type {ChampionBotState} from '../championBot';
@@ -24,7 +25,7 @@ export const ZAAHEN_Q_WINDOW=4;
 const CDs={Q:6,W:9,E:8,R:30} as const;
 type Body={x:number;y:number;w:number;h:number;facing:1|-1;vx:number;onGround:boolean;hp:number;maxHp:number;grievousUntil?:number;knockbackMotion?:{toX:number;remaining:number}};
 type Task={kind:'w'|'e'|'r';remaining:number;duration:number;facing:1|-1;toX?:number;fromX?:number};
-export interface ZaahenState {stacks:number;stackTime:number;reviveCd:number;reviving:number;qPhase:0|1|2|3;qRemaining:number;pending?:Task;basicVariant?:0|1}
+export interface ZaahenState {stacks:number;stackTime:number;reviveCd:number;reviving:number;qPhase:0|1|2|3;qRemaining:number;pending?:Task;basicVariant?:0|1;qVisualStrike?:1|2}
 export function zaahenState(v:AllyChampionState):ZaahenState{return v.zaahen??={stacks:0,stackTime:0,reviveCd:0,reviving:0,qPhase:0,qRemaining:0};}
 export function zaahenBonusAD(s:ZaahenState|undefined){return (s?.stacks??0)*2*((s?.stacks??0)>=ZAAHEN_MAX_STACKS?2:1);}
 export function recordZaahenHit(s:ZaahenState,champion:boolean){if(champion){s.stacks=Math.min(ZAAHEN_MAX_STACKS,s.stacks+1);s.stackTime=5;}}
@@ -55,11 +56,11 @@ function pull(ctx:GameEngineContext,a:Body,b:Body){const direction=Math.sign(cx(
  if((goal-b.x)*direction>=0)return;b.vx=0;b.knockbackMotion={toX:goal,remaining:.24};
 }
 function task(ctx:GameEngineContext,a:Body,v:AllyChampionState,kind:'w'|'e'|'r',owner:'player'|'bot'='player'){
- const duration=kind==='w'?.27:kind==='e'?.24:.55;
+ const duration=ZAAHEN_SKILL_TIMING[kind].impact;
  const range=kind==='e'?180:kind==='r'?110:0;
  const toX=range?limitSkillTravelX(ctx,a,a.x+a.facing*range):undefined;
  zaahenState(v).pending={kind,remaining:duration,duration,facing:a.facing,fromX:a.x,toX};
- pose(v,kind,duration+.18);a.vx=0;zaahenCue(kind,owner,()=>soundFX.playSlash());
+ pose(v,kind,zaahenActionDuration(kind));a.vx=0;zaahenCue(kind,owner,()=>soundFX.playSlash());
  if(kind==='w')effect(ctx,a,240,'q_thrust',duration);
 }
 function advanceTask(ctx:GameEngineContext,a:Body,s:ZaahenState,dt:number){
@@ -80,13 +81,13 @@ export function fireZaahenBasic(ctx:GameEngineContext,directional=false){
  const p=ctx.player,v=ctx.allyChampion,s=zaahenState(v);if(p.hp<=0||p.basicAttackCooldown>0||p.dashingTimer>0||s.pending||s.reviving>0)return;
  const chosen=aimMeleeBasicAttack(ctx,directional);
  const e=ctx.enemies.filter(e=>isBasicTargetable(ctx,e)&&(chosen===undefined||chosen===e.uid)&&isMeleeBasicInRange('zaahen',p,e)&&line(p,e,p.facing,100)).sort((a,b)=>distance(p,a)-distance(p,b))[0];
- const ad=currentAd(ctx),q=s.qPhase;s.basicVariant=s.basicVariant===0?1:0;
+ const ad=currentAd(ctx),q=s.qPhase;s.qVisualStrike=q===1?1:q===3?2:undefined;s.basicVariant=s.basicVariant===0?1:0;
  p.basicAttackCooldown=getChampionBasicAttackTime('zaahen',ctx.save.level,1,ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time));pose(v,'basic',.32);p.attackAnimKind='basic';p.attackAnimTimer=.32;if(q===1||q===3)zaahenSfx(q===1?'zaahenQStrike':'zaahenQ2Strike',()=>soundFX.playSlash());else zaahenCue('basic','player',()=>soundFX.playSlash());
  if(!e)return;
  if(!playerHit(ctx,e,ad*.95+(q===3?35+ad*.5:0),q===3?'Q2 Đại Đao Darkin':'Đánh thường Zaahen','basic',q===3?'zaahenQ2Hit':'basicHit'))return;
  if(q===1){s.qPhase=2;s.qRemaining=ZAAHEN_Q_WINDOW;
-  if(!e.dead&&e.hp>0)playerHit(ctx,e,25+ad*.55,'Q1 Đại Đao Darkin','skill','zaahenQStrikeHit');heal(ctx,p,18+p.maxHp*.025+ad*.08);effect(ctx,p,110,'q_spin');
- }else if(q===3){s.qPhase=0;s.qRemaining=0;if(!e.dead&&!e.isBoss)knockupEnemy(ctx,e,.75);effect(ctx,p,110,'q_thrust');}
+  if(!e.dead&&e.hp>0)playerHit(ctx,e,25+ad*.55,'Q1 Đại Đao Darkin','skill','zaahenQStrikeHit');heal(ctx,p,18+p.maxHp*.025+ad*.08);
+ }else if(q===3){s.qPhase=0;s.qRemaining=0;if(!e.dead&&!e.isBoss)knockupEnemy(ctx,e,.75);}
 }
 export function castZaahenSkill(ctx:GameEngineContext,skill:CombatSkill){
  const p=ctx.player,v=ctx.allyChampion,s=zaahenState(v),cd=skill==='Q'?'cdQ':skill==='W'?'cdW':skill==='E'?'cdE':'cdR';
@@ -127,7 +128,7 @@ export function updateZaahenBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBo
  if(!taunted&&cd.w<=0&&d<240&&Math.abs(cy(e)-cy(p))<60&&pay('W')){cd.w=CDs.W;task(ctx,e,v,'w','bot');return false;}
  if(!taunted&&cd.e<=0&&d>100&&d<240&&span&&pay('E')){cd.e=CDs.E;task(ctx,e,v,'e','bot');return false;}
  if(!taunted&&isMeleeBasicInRange('zaahen',e,p)&&(s.qPhase===2||s.qPhase===0&&cd.q<=0&&pay('Q'))){if(s.qPhase===0)cd.q=CDs.Q;s.qPhase=s.qPhase===2?3:1;s.qRemaining=ZAAHEN_Q_WINDOW;cd.basic=0;pose(v,'q',.12);zaahenCue(s.qPhase===3?'zaahenQ2':'q','bot',()=>soundFX.playSlash());return false;}
- if(cd.basic<=0&&isMeleeBasicInRange('zaahen',e,p)){cd.basic=getChampionBasicAttackTime('zaahen',b.level,1,b.devGear?.gear,guinsooAttackSpeed(b.devGear?.gear,b.devGear?.guinsoo,ctx.time));pose(v,'basic',.32);s.basicVariant=s.basicVariant===0?1:0;const q=s.qPhase;
+ if(cd.basic<=0&&isMeleeBasicInRange('zaahen',e,p)){cd.basic=getChampionBasicAttackTime('zaahen',b.level,1,b.devGear?.gear,guinsooAttackSpeed(b.devGear?.gear,b.devGear?.guinsoo,ctx.time));pose(v,'basic',.32);s.basicVariant=s.basicVariant===0?1:0;const q=s.qPhase;s.qVisualStrike=q===1?1:q===3?2:undefined;
   if(q===1||q===3)zaahenSfx(q===1?'zaahenQStrike':'zaahenQ2Strike',()=>soundFX.playSlash());else zaahenCue('basic','bot',()=>soundFX.playSlash());if(hit(ad*.95+(q===3?35+.5*ad:0),q===3?'Q2 Đại Đao Darkin':'Đánh thường Zaahen','basic',false,q===3?'zaahenQ2Hit':'basicHit')){
    if(q===1){s.qPhase=2;s.qRemaining=ZAAHEN_Q_WINDOW;hit(25+.55*ad,'Q1 Đại Đao Darkin','skill',true,'zaahenQStrikeHit');heal(ctx,e,18+e.maxHp*.025+ad*.08);}
    if(q===3){s.qPhase=0;s.qRemaining=0;knockupDuelPlayer(ctx,.75);}
