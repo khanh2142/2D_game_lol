@@ -62,6 +62,8 @@ export interface PlayerCombatState extends HextechCarrier, ArcaneCarrier {
   passiveCd: number;
   passiveMaxCd: number;
   hitFlashTimer: number;
+  /** Visual-only gate for repeated hurt poses in champion duels. */
+  hurtAnimReadyAt?: number;
   invulnTimer: number;
   dashingTimer: number;
   wAnimTimer: number;

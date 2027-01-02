@@ -192,6 +192,16 @@ export function combatTargetMaxHp(target: Pick<EnemyEntity,'isDummy'|'maxHp'|'du
   return Number.isFinite(hp) ? Math.max(0,hp) : 0;
 }
 
+/** Only visual reaction is throttled; HP, shield damage, sound, logs and CC
+ * continue to be processed for every legitimate hit. Each actor has its own clock. */
+export const SOLO_HURT_ANIM_COOLDOWN=.8;
+export function allowSoloHurtAnimation(actor:{hurtAnimReadyAt?:number},now:number,solo:boolean):boolean {
+ if(!solo)return true;
+ if((actor.hurtAnimReadyAt??-Infinity)>now+1e-8)return false;
+ actor.hurtAnimReadyAt=now+SOLO_HURT_ANIM_COOLDOWN;
+ return true;
+}
+
 export function damageEnemy(
   ctx: GameEngineContext,
   e: EnemyEntity,
@@ -322,10 +332,12 @@ export function damageEnemy(
     });
   }
 
-  e.hitFlashTimer = e.isDummy ? 0.46 : 0.12;
-  if(dmg>0&&e.bot?.champion==='xinzhao'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=.36;
-  if(dmg>0&&e.bot?.champion==='yunara'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=YUNARA_HURT_DURATION;
-  if(dmg>0&&e.bot?.champion==='zaahen'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=.36;
+  if(allowSoloHurtAnimation(e,ctx.time,ctx.dev.isDevMode&&!!e.bot&&!e.isDummy)){
+   e.hitFlashTimer = e.isDummy ? 0.46 : 0.12;
+   if(dmg>0&&e.bot?.champion==='xinzhao'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=.36;
+   if(dmg>0&&e.bot?.champion==='yunara'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=YUNARA_HURT_DURATION;
+   if(dmg>0&&e.bot?.champion==='zaahen'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=.36;
+  }
   if (hitAudio) {
     const cue = ctx.getChampion() === 'yasuo' ? yasuoImpactCue(skillLabel, hitType, result.isCrit,
       e.kind === 'sand_sentinel' ? 'stone' : e.kind === 'noxus_trooper' ? 'metal' : 'flesh') : undefined;
@@ -484,6 +496,7 @@ export function resetPlayerCombatState(
   p.hpPotionRegenMaxDuration = 0;
   p.hpPotionRegenTickTimer = 0;
   p.hitFlashTimer = 0;
+  p.hurtAnimReadyAt = undefined;
   p.invulnTimer = 0;
   p.dropThroughTimer = 0;
   p.afterimages = [];
@@ -667,12 +680,14 @@ export function damagePlayer(
     if(ctx.shadowEncounter?.phase==="fight"&&p.hp<=p.maxHp*.15){beginShadowRescue(ctx);return remaining;}
     if(p.hp>0&&!aura)recordHelmetHit(ctx,remaining);
     ctx.hudVitalDirty = true;
-    p.hitFlashTimer = 0.16;
-    if(champ==='yunara')ctx.allyChampion.hurtAnimTimer=YUNARA_HURT_DURATION;
-    if(champ==='xinzhao')ctx.allyChampion.hurtAnimTimer=.36;
-    if (champ === 'zaahen') ctx.allyChampion.hurtAnimTimer=.36;
-    if (champ === 'karma') ctx.allyChampion.hurtAnimTimer = 0.48;
-    if (champ === 'shen') ctx.allyChampion.hurtAnimTimer = SHEN_HURT_DURATION;
+    if(allowSoloHurtAnimation(p,ctx.time,ctx.dev.isDevMode&&(!!ctx.dev.practice||ctx.enemies.some(e=>!!e.bot&&!e.dead)))){
+      p.hitFlashTimer = 0.16;
+      if(champ==='yunara')ctx.allyChampion.hurtAnimTimer=YUNARA_HURT_DURATION;
+      if(champ==='xinzhao')ctx.allyChampion.hurtAnimTimer=.36;
+      if (champ === 'zaahen') ctx.allyChampion.hurtAnimTimer=.36;
+      if (champ === 'karma') ctx.allyChampion.hurtAnimTimer = 0.48;
+      if (champ === 'shen') ctx.allyChampion.hurtAnimTimer = SHEN_HURT_DURATION;
+    }
     if (!periodic) {
       if (!unstoppable) p.invulnTimer = 0.55;
       if (!ionianAudio || !soundFX.playIonianImpact(ionianAudio.champion, ionianAudio.impact)) soundFX.playHurt();

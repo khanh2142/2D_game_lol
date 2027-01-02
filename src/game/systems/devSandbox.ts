@@ -248,6 +248,7 @@ export function switchDevChampion(ctx: GameEngineContext, champion: ChampionKind
   p.maxCdR = cooldowns.R;
   p.cdQ = p.cdW = p.cdE = p.cdR = 0;
   p.qStacks = p.qStackTimer = 0;
+  p.hurtAnimReadyAt=undefined;p.hitFlashTimer=0;
   p.q3ReadyFadeTimer = 0;
   p.attackAnimTimer = p.wAnimTimer = p.dashingTimer = p.ultTimer = p.armorPenTimer = 0;
   p.basicAttackCooldown = 0;
@@ -531,7 +532,7 @@ export function resetDevPlayerState(ctx: GameEngineContext): void {
     enemy.devDrop = undefined;
     cancelBotPlatformRoute(enemy);
     enemy.vx = enemy.vy = 0;
-    enemy.ireliaMarkTimer = enemy.markedByETimer = enemy.hitFlashTimer = 0;
+    enemy.ireliaMarkTimer = enemy.markedByETimer = enemy.hitFlashTimer = 0;enemy.hurtAnimReadyAt=undefined;
     enemy.shenTauntedUntil=enemy.shenTauntMaxDuration=undefined;
     enemy.attackCooldown = enemy.aiTimer = 0;
     enemy.aiState = 'patrol';

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.10
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🟠 **Sửa lỗi** | Hurt animation khi solo | Thêm hồi chiêu hình ảnh **0,8 giây/tướng** cho player và bot trong Dev solo/Luyện tập; hit liên tiếp không tua lại animation, vẫn tính đầy đủ sát thương, khiên, CC và log. |
+
 ## 02/01/2027 · v0.9.9
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

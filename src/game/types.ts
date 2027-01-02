@@ -307,6 +307,8 @@ export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
   shenTauntedUntil?: number;
   shenTauntMaxDuration?: number;
   hitFlashTimer: number;
+  /** Visual-only gate for repeated hurt poses in champion duels. */
+  hurtAnimReadyAt?: number;
   aiState: 'patrol' | 'chase' | 'windup' | 'attack' | 'recover';
   aiTimer: number;
   elementalAttackIndex?:number;
