@@ -1,6 +1,6 @@
 import { healingScale } from '../systems/grievousWounds';
 import { limitSkillTravelX } from '../systems/skillTerrain';
-import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from './ireliaSkillBalance';
+import { IRELIA_E_MAGIC_RATIO, ireliaQAttackRatio, IRELIA_R_ATTACK_RATIO } from './ireliaSkillBalance';
 import { IRELIA_R_BLADE_LAYOUT, IRELIA_R_FLIGHT_SECONDS, IRELIA_R_FLIGHT_SPEED, IRELIA_R_PLAYER_WINDUP, newIreliaRVolleyVisual } from '../systems/ireliaRVisual';
 import { IRELIA_E_CUT_DELAY_SECONDS, IRELIA_E_STUN_SECONDS, endIreliaE, ireliaECutBlocked, ireliaECutHits, ireliaELineBounds, placeIreliaE, type IreliaEPlacement } from '../systems/ireliaE';
 import { ireliaPassiveAttackBonus, newIreliaPassiveCast, tickIreliaPassive } from './ireliaPassive';
@@ -82,9 +82,10 @@ export function castIreliaPlayerSkill(ctx: GameEngineContext, skill: CombatSkill
       ctx.emitHud();
       return;
     }
-    const dealt = damageEnemy(ctx, target, attack * IRELIA_Q_ATTACK_RATIO, wasMarked, false, 'Q Đâm Kiếm', 'skill', 'physical', (dead) => handleEnemyDeath(ctx, dead), false, {ireliaPassive:newIreliaPassiveCast()});
-    const resetCd = wasMarked || target.dead;
-    if (wasMarked) target.ireliaMarkTimer = 0;
+    let landed=false;
+    const dealt = damageEnemy(ctx, target, attack * ireliaQAttackRatio(wasMarked), false, false, 'Q Đâm Kiếm', 'skill', 'physical', (dead) => handleEnemyDeath(ctx, dead), false, {allowRandomCrit:false,ireliaQOnHit:true,ireliaPassive:newIreliaPassiveCast(),onLanded:()=>{landed=true;}});
+    const resetCd = (wasMarked&&landed) || target.dead;
+    if (wasMarked&&landed) target.ireliaMarkTimer = 0;
     const heal = target.dead ? healIreliaQKill(p, dealt,healingScale(p,ctx.time)) : 0;
     if (heal > 0) spawnFloatingText(ctx, p.x + p.w / 2, p.y - 16, `+${heal} HP`, '#4ade80', 0.8);
     spawnBurst(ctx, target.x + target.w / 2, target.y + target.h / 2, '#7dd3fc', 12, 160);
@@ -200,7 +201,7 @@ function tickIreliaRLaunch(ctx: GameEngineContext, dt: number): void {
       vy: 0,
       ireliaRBladeId: blade.id,
       radius: 11,
-      damage: attack * IRELIA_R_BLADE_ATTACK_RATIO,
+      damage: attack * IRELIA_R_ATTACK_RATIO,
       ireliaPassiveCast, ireliaRVolleyVisual,
       color: '#e0f2fe',
       glowColor: 'rgba(56, 189, 248, 0.9)',

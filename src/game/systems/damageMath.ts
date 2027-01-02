@@ -85,6 +85,7 @@ export interface OutgoingDamageInput {
   allowSkillMagicBonus?:boolean;
   bonusMagicResistance?: number;
   bonusPhysicalDamage?: number;
+  allowSkillPhysicalBonus?:boolean;
   bonusPhysicalResistance?: number;
 }
 
@@ -150,7 +151,7 @@ export function computeOutgoingDamage(input: OutgoingDamageInput): OutgoingDamag
 
   let mixedPhysicalShare:number|undefined;
   const ieBonus=isCrit&&rawDamage>0&&hitType!=='echo'&&!input.suppressCritItem&&input.attackerGear?.infinityEdge===true?infinityEdgeCritBonus(input.attackerGear,input.attackerAttack??computeChampionStats(attackerLevel,'yasuo',input.attackerGear).attack):0;
-  const rawPhysicalBonus=(hitType==='basic'&&kind!=='true'?Math.max(0,input.bonusPhysicalDamage??0):0)+ieBonus;
+  const rawPhysicalBonus=((hitType==='basic'||input.allowSkillPhysicalBonus)&&kind!=='true'?Math.max(0,input.bonusPhysicalDamage??0):0)+ieBonus;
   const physicalBonus=rawPhysicalBonus>0
     ? damageAfterResistance(rawPhysicalBonus,armorAfterLethality((input.bonusPhysicalResistance??((kind==='physical'||kind==='crit')&&!splitPhysicalMagic?(targetResistance??(bot?computePlayerDefense(bot.level,'physical',bot.champion):0))+(bot?.gearDefense??0):0))*(input.physicalArmorFactor??1),lethality)):0;
   if(physicalBonus>0){
@@ -210,6 +211,7 @@ export interface IncomingDamageInput {
   allowSkillMagicBonus?:boolean;
   bonusMagicDefense?:number;
   bonusPhysicalDamage?:number;
+  allowSkillPhysicalBonus?:boolean;
   bonusPhysicalDefense?:number;
   criticalPhysicalDamage?:number;
   lethality?:number;
@@ -244,7 +246,7 @@ export function computeIncomingDamage(input: IncomingDamageInput): IncomingDamag
     ? damageAfterResistance(rawAtk,kind==='physical'||kind==='crit'?armorAfterLethality(defense,input.lethality??0):defense)
     : Math.round(rawAtk);
   let mixedPhysicalShare:number|undefined;
-  const rawPhysicalBonus=mode==='normal'&&kind!=='true'?((input.hitType==='basic'?Math.max(0,input.bonusPhysicalDamage??0):0)+Math.max(0,input.criticalPhysicalDamage??0)):0;
+  const rawPhysicalBonus=mode==='normal'&&kind!=='true'?(((input.hitType==='basic'||input.allowSkillPhysicalBonus)?Math.max(0,input.bonusPhysicalDamage??0):0)+Math.max(0,input.criticalPhysicalDamage??0)):0;
   const physicalBonus=rawPhysicalBonus>0?damageAfterResistance(rawPhysicalBonus,armorAfterLethality(input.bonusPhysicalDefense??(kind==='physical'||kind==='crit'?defense:0),input.lethality??0)):0;
   if(physicalBonus>0){
     if(kind==='magic')mixedPhysicalShare=physicalBonus/(mitigated+physicalBonus);

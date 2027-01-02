@@ -128,10 +128,11 @@ export function refundShenEnergy(resource: CombatResource | undefined, amount = 
 export function refreshShenPassive(state: ShenKitState): void {
   state.shenPassiveCd = Math.max(0,(state.shenPassiveCd ?? 0) - 4);
 }
+export function shenPassiveShield(maxHp:number):number {return Math.round(25+maxHp*.04);}
 export function triggerShenPassive(state: ShenKitState, maxHp: number, grant: (shield:number, seconds:number)=>void): void {
   if ((state.shenPassiveCd ?? 0) > 0) return;
   state.shenPassiveCd = SHEN_PASSIVE_COOLDOWN;
-  grant(Math.round(25 + maxHp * .04), SHEN_PASSIVE_SHIELD_SECONDS);
+  grant(shenPassiveShield(maxHp), SHEN_PASSIVE_SHIELD_SECONDS);
 }
 export const SHEN_R_MAGIC_POWER_RATIO = .05;
 

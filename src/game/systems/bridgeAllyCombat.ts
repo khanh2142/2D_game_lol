@@ -10,7 +10,7 @@ import { CHALLENGE_IONIAN_BOT_POLICIES, IONIAN_BOT_WINDUP } from '../champions/i
 import { createInitialAllyChampionState, getAllyChampionCooldowns, type AllyChampionState } from '../champions/ioniaAlliesCombat';
 import { CHAMPION_RESOURCE, canSpendResource, championSkillCost, newCombatResource, spendResource, updateResource, type CombatResource } from './combatResource';
 import { REGIONS, IRELIA_BOT_BASIC_CAST_REACH, IRELIA_BOT_BASIC_HIT_REACH, getChampionBasicAttackTime } from '../worldData';
-import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from '../champions/ireliaSkillBalance';
+import { IRELIA_E_MAGIC_RATIO, ireliaQAttackRatio, IRELIA_R_ATTACK_RATIO } from '../champions/ireliaSkillBalance';
 import { IRELIA_MARK_SECONDS, ireliaPassiveAttackBonus, ireliaPassiveAttackSpeedMultiplier, newIreliaPassiveCast, recordIreliaPassiveHit, tickIreliaPassive } from '../champions/ireliaPassive';
 import { IRELIA_W_COOLDOWN, ireliaWStrikeRatio } from '../champions/ireliaWBalance';
 import { IRELIA_E_CUT_DELAY_SECONDS, IRELIA_E_HALF_RANGE, endIreliaE, ireliaECutBlocked, ireliaECutHits, placeIreliaE } from './ireliaE';
@@ -226,10 +226,10 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
       if(id==='irelia'){
         const power=atk+ireliaPassiveAttackBonus(v.ireliaPassiveStacks);
         if(move==='e'&&v.ireliaEPlacement){const first=v.ireliaEPlacement;v.ireliaEPlacement=undefined;let cut=endIreliaE(first,ax,ay,face,now);if(!ireliaECutHits(cut,boss))cut=endIreliaE(first,ax,ay,face===1?-1:1,now);v.ireliaECut=cut;v.ireliaECutDelay=IRELIA_E_CUT_DELAY_SECONDS;soundFX.playIonianCue(id,'e',undefined,'bot');}
-        if(move==='q'&&reach(IRELIA_Q_RANGE_X,120)){const x=clamp(getIreliaQLandingX(box,boss,face)+a.w/2,a);a.x=x;a.facing=getIreliaQFacingAtLanding(bridgeAllyBox(a),boss,face);v.ireliaQVisual=beginIreliaQVisual(now,ax,x,a.y+a.h,face,{x:bx,y:by},a.facing);if(damage(power*IRELIA_Q_ATTACK_RATIO,'physical','Q ĐÂM KIẾM')>0){if(brain.markedUntil>now){cd.q=0;brain.markedUntil=0;}passive();}}
+        if(move==='q'&&reach(IRELIA_Q_RANGE_X,120)){const x=clamp(getIreliaQLandingX(box,boss,face)+a.w/2,a);a.x=x;a.facing=getIreliaQFacingAtLanding(bridgeAllyBox(a),boss,face);v.ireliaQVisual=beginIreliaQVisual(now,ax,x,a.y+a.h,face,{x:bx,y:by},a.facing);if(damage(power*ireliaQAttackRatio(brain.markedUntil>now),'physical','Q ĐÂM KIẾM')>0){if(brain.markedUntil>now){cd.q=0;brain.markedUntil=0;}passive();}}
         if(move==='w'){const held=v.ireliaWHold??0;v.ireliaWHold=undefined;v.ireliaWReleased=true;cd.w=IRELIA_W_COOLDOWN;v.ireliaWFinish={at:now,facing:face,origin:{x:ax,y:a.y+a.h},aim:reach(205)?{x:bx,y:by}:{x:ax+face*108,y:ay},turns:held/IRELIA_W_ORBIT_SECONDS};if(hit(power*ireliaWStrikeRatio(held),'physical','W',205)>0){brain.markedUntil=now+IRELIA_MARK_SECONDS;passive();}}
         if(move==='basic'){const struck=hit(power*.82,'physical','ĐÁNH THƯỜNG',IRELIA_BOT_BASIC_HIT_REACH+boss.w*.25)>0;recordIreliaBasicVisual(v,now,face,struck?{x:bx,y:by}:{x:ax+face*76,y:ay},struck);}
-        if(move==='r'){const volley=newIreliaRVolleyVisual(face);for(const blade of IRELIA_R_BLADE_LAYOUT)ctx.projectiles.push({bridgeAlly:id,bridgeAllyMove:'r',x:ax+face*(24+blade.x),y:ay+blade.y,vx:IRELIA_R_FLIGHT_SPEED*face,vy:0,radius:11,damage:power*IRELIA_R_BLADE_ATTACK_RATIO,ireliaRBladeId:blade.id,ireliaRVolleyVisual:volley,color:'#e0f2fe',glowColor:'rgba(56,189,248,.9)',fromPlayer:true,life:IRELIA_R_FLIGHT_SECONDS,style:'arrow',damageKind:'magic',isSkill:true});}
+        if(move==='r'){const volley=newIreliaRVolleyVisual(face);for(const blade of IRELIA_R_BLADE_LAYOUT)ctx.projectiles.push({bridgeAlly:id,bridgeAllyMove:'r',x:ax+face*(24+blade.x),y:ay+blade.y,vx:IRELIA_R_FLIGHT_SPEED*face,vy:0,radius:11,damage:power*IRELIA_R_ATTACK_RATIO,ireliaRBladeId:blade.id,ireliaRVolleyVisual:volley,color:'#e0f2fe',glowColor:'rgba(56,189,248,.9)',fromPlayer:true,life:IRELIA_R_FLIGHT_SECONDS,style:'arrow',damageKind:'magic',isSkill:true});}
       }else if(id==='shen'){
         if(move==='q'){beginShenQ(v,bridgeAllyBox(a),now);shenPassive();}
         if(move==='w'){beginShenW(v,bridgeAllyBox(a),party().map(t=>t.body));shenPassive();}

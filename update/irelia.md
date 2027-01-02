@@ -4,6 +4,11 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 03/01/2027 | v0.9.22 | 🟢 **Buff** | Q Đâm Kiếm | 50% on-hit thường trực và hút máu; không cộng đếm đòn thường/tích điện/đòn thứ ba. Gươm Suy Vong 4,5% HP hiện tại, trần quái/boss 100. |
+| 03/01/2027 | v0.9.22 | 🔴 **Nerf** | Q có dấu | Chí mạng chắc chắn → +5% sát thương Q gốc, không chí mạng; player/bot/đồng minh chung. Giữ 120% AD, reset, tầm, mana. |
+| 03/01/2027 | v0.9.22 | 🔴 **Nerf** | R | CD **18 → 20s**. R **340% AD tối đa → 175% AD phép một lần**, không chí mạng; giữ 4 lưỡi hiệu ứng, dấu và tường. |
+| 03/01/2027 | v0.9.22 | 🔴 **Nerf** | W | Giảm damage vật lý/phép **80% → 50%**; chuẩn giữ 40%. |
+| 03/01/2027 | v0.9.22 | 🔴 **Nerf** | Q CD | **3,43s ở Lv30 → 4s cố định** trước AH. Reset giữ nguyên. |
 | 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | 18 clip VO gốc theo hành động, 5 câu di chuyển, 3 đòn thường, 2 mỗi kỹ năng; phát luân phiên, AAC iOS. |
 | 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Móc Diệt Thủy Quái, Cuồng Đao Guinsoo, Đao Tím, Vỏ Bọc Thích Nghi, Áo Choàng Diệt Vong, Giày Bất Tử. Không đổi bộ kỹ năng hay chỉ số cơ sở. |

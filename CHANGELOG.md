@@ -6,6 +6,17 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.22
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🟢 **Buff** | Irelia Q | 50% sát thương on-hit thường trực (Cung Gỗ, Gươm Suy Vong, Đao Tím, Nanh Nashor, Guinsoo cơ bản) và hút máu. Không cộng stack/đòn thứ ba/tích điện hay kích hiệu ứng chỉ dành cho đánh thường. Gươm Suy Vong thêm 4,5% HP hiện tại (quái/boss trần 100). |
+| Cân bằng | 🔴 **Nerf** | Irelia Q có dấu | Chí mạng chắc chắn +30% → **+5% sát thương Q gốc**, không chí mạng ngẫu nhiên/Vô Cực; player/bot/đồng minh cùng hệ số. Giữ 120% AD, mana, tầm và reset khi trúng dấu/hạ gục. |
+| Cân bằng | 🔴 **Nerf** | Irelia Q hồi chiêu | Ở Lv30 **3,43s → 4s**; 4s cố định mọi cấp trước AH từ trang bị/buff. Q reset vẫn 0s. |
+| Cân bằng | 🔴 **Nerf** | Irelia W | Gồng giảm sát thương vật lý/phép **80% → 50%**, sát thương chuẩn vẫn 40%; giữ damage nhả, thời gian và CD. |
+| Cân bằng | 🔴 **Nerf** | Irelia R | Hồi chiêu **18s → 20s** cho player, bot và đồng minh. Sát thương 85% AD/lưỡi (tối đa 340%) → **175% AD phép một lần**, không chí mạng, giữ 4 lưỡi hiệu ứng và dấu/tường kiếm. |
+| Giao diện | 🟠 **Sửa lỗi** | Shen P/R solo | Bảng xem trước đồng bộ khiên 25 + 4% và khiên 4% HP tối đa với sát thương thực tế. |
+
 ## 03/01/2027 · v0.9.21
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

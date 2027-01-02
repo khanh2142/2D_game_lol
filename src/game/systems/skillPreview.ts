@@ -4,14 +4,15 @@ import {SWEEPING_BLADE} from '../worldData';
 import {CRITICAL_DAMAGE_MULTIPLIER as CRIT} from './combat';
 import {YASUO_FLOW_SHIELD_RATIO,YASUO_R_SHIELD_RATIO} from './yasuoFlow';
 import {YONE_MOVES,yoneBasicStrikeDamage,YONE_E_ECHO_RATIO,YONE_EXECUTE_HP_RATIO} from '../yone';
-import {IRELIA_Q_ATTACK_RATIO,IRELIA_E_MAGIC_RATIO,IRELIA_R_BLADE_ATTACK_RATIO} from '../champions/ireliaSkillBalance';
+import {ireliaQAttackRatio,IRELIA_Q_MARK_BONUS,IRELIA_E_MAGIC_RATIO,IRELIA_R_ATTACK_RATIO} from '../champions/ireliaSkillBalance';
+import {ireliaQOnHitDamage} from './ireliaQOnHit';
 import {ireliaWStrikeRatio,IRELIA_W_MAX_HOLD,ireliaWGuardMultiplier} from '../champions/ireliaWBalance';
 import {IRELIA_PASSIVE_MAX,IRELIA_PASSIVE_ATTACK,IRELIA_PASSIVE_ATTACK_SPEED} from '../champions/ireliaPassive';
 import {IRELIA_Q_KILL_HEAL_CAP,IRELIA_Q_KILL_HEAL_RATIO} from '../champions/ireliaQ';
 import {KARMA_BLAST_POWER,KARMA_R_AP_RATIO,KARMA_R_BASE_DAMAGE,KARMA_R_WARNING_SECONDS,KARMA_R_STUN_SECONDS} from '../champions/karmaMantraBlast';
 import {KARMA_W_TICK_RATIO,KARMA_W_BURST_RATIO,KARMA_MANTRA_W_TICK_RATIO,KARMA_MANTRA_W_BURST_RATIO,KARMA_MANTRA_MAX_STACKS} from '../champions/karmaPassive';
 import {KARMA_E,KARMA_MANTRA_E} from '../champions/karmaShield';
-import {shenEDamage,shenQDamage,shenRShield,SHEN_W_SECONDS} from '../champions/shenKit';
+import {shenEDamage,shenQDamage,shenRShield,shenPassiveShield,SHEN_W_SECONDS} from '../champions/shenKit';
 import {shenSoloRecovery} from './shenSoloRecall';
 export type SkillPreviewRow={kind:'physical'|'magic'|'shield'|'heal'|'speed'|'control'|'time';label:string;value:number|string};
 const row=(kind:SkillPreviewRow['kind'],label:string,value:number|string):SkillPreviewRow=>({kind,label,value:typeof value==='number'?Math.round(value):value});
@@ -49,13 +50,16 @@ export function getSkillPreview(hud:HudSnapshot,skill:string):SkillPreviewRow[]{
    if(skill==='W')return [row('shield','Chặn đòn đánh thường', '100%'),row('time','Thời gian vùng bảo hộ',SHEN_W_SECONDS+'s')];
    if(skill==='E')return [row('magic','Sát thương phép',shenEDamage(hp,ap))];
    if(skill==='R'){const self=shenSoloRecovery({hp:current,maxHp:hp});return [row('shield','R solo · khiên',self.shield),row('heal','R solo · hồi theo HP thiếu hiện tại',self.heal),row('shield','R đồng minh · VD 1.000 HP, còn 500',shenRShield({maxHp:1000,hp:500},ap))];}
-   return [row('shield','Lá Chắn Kiếm Khí',25+hp*.05)];
+   return [row('shield','Lá Chắn Kiếm Khí',shenPassiveShield(hp))];
  }
  if(hud.champion==='irelia'){
-   if(skill==='Q')return [row('physical','120% công · Q không dấu',ad*IRELIA_Q_ATTACK_RATIO),row('physical','Q trúng dấu · chí mạng',crit(ad*IRELIA_Q_ATTACK_RATIO)),row('heal','Hạ gục · hồi tối đa trước giảm trừ',Math.min(IRELIA_Q_KILL_HEAL_CAP,ad*IRELIA_Q_ATTACK_RATIO*IRELIA_Q_KILL_HEAL_RATIO))];
+   if(skill==='Q'){
+     const bonus=ireliaQOnHitDamage(hud.ioniaGear,ap,hud.activeBoss?.hp??1000,!hud.activeBoss||!!hud.activeBoss.champion||hud.activeBoss.isDummy);
+     return [row('physical','120% công · Q không dấu',ad*ireliaQAttackRatio(false)),row('physical','Q trúng dấu · +'+pct(IRELIA_Q_MARK_BONUS),ad*ireliaQAttackRatio(true)),...(bonus.physical>0?[row('physical','On-hit vật lý · 50%',bonus.physical)]:[]),...(bonus.magic>0?[row('magic','On-hit phép · 50%',bonus.magic)]:[]),row('heal','Hạ gục · hồi tối đa trước giảm trừ',Math.min(IRELIA_Q_KILL_HEAL_CAP,(ad*ireliaQAttackRatio(false)+bonus.physical+bonus.magic)*IRELIA_Q_KILL_HEAL_RATIO))];
+   }
    if(skill==='W')return [row('physical','Nhả ngay / giữ tối đa',Math.floor(ad*ireliaWStrikeRatio(0))+' / '+Math.floor(ad*ireliaWStrikeRatio(IRELIA_W_MAX_HOLD))),row('shield','Giảm sát thương vật lý/phép',pct(1-ireliaWGuardMultiplier('physical'))),row('shield','Giảm sát thương chuẩn',pct(1-ireliaWGuardMultiplier('true')))];
    if(skill==='E')return [row('magic','105% SMPT',ap*IRELIA_E_MAGIC_RATIO)];
-   if(skill==='R')return [row('magic','Mỗi lưỡi · 85% công',ad*IRELIA_R_BLADE_ATTACK_RATIO),row('magic','Nếu cả 4 lưỡi trúng',4*Math.round(ad*IRELIA_R_BLADE_ATTACK_RATIO))];
+   if(skill==='R')return [row('magic','Một lần trúng · '+pct(IRELIA_R_ATTACK_RATIO)+' công',ad*IRELIA_R_ATTACK_RATIO)];
    const stacks=hud.allyChampion?.ireliaPassiveStacks??0;
    return [row('physical','Công cộng hiện tại / tối đa',stacks*IRELIA_PASSIVE_ATTACK+' / '+IRELIA_PASSIVE_MAX*IRELIA_PASSIVE_ATTACK),row('speed','Tốc đánh cộng hiện tại / tối đa',pct(stacks*IRELIA_PASSIVE_ATTACK_SPEED)+' / '+pct(IRELIA_PASSIVE_MAX*IRELIA_PASSIVE_ATTACK_SPEED))];
  }

@@ -119,12 +119,13 @@ export function getChampionAttackSpeedScale(champion: ChampionKind, level: numbe
 }
 
 export const CHAMPION_Q_BASE_COOLDOWNS: Readonly<Record<ChampionKind, number>> = {
-  yasuo: 1.25, yone: .8, karma: 3.2, shen: 4.2, irelia: 3.8, zed: 4.2, yunara: 1, xinzhao: 6, zaahen:6,
+  yasuo: 1.25, yone: .8, karma: 3.2, shen: 4.2, irelia: 4, zed: 4.2, yunara: 1, xinzhao: 6, zaahen:6,
 };
 
 export function getChampionQCooldown(champion: ChampionKind, level: number,gear?:PlayerSaveData['ioniaGear'],temporaryBonus=0): number {
   if(champion==='yasuo')return Math.max(YASUO_Q_MIN_COOLDOWN,CHAMPION_Q_BASE_COOLDOWNS.yasuo*getChampionBasicAttackTime(champion,level,1,gear,temporaryBonus)/(CHAMPION_BASE_STATS.attackIntervalMs/1000));
   const baseCooldown = CHAMPION_Q_BASE_COOLDOWNS[champion];
+  if(champion==='irelia')return baseCooldown;
   return baseCooldown / getChampionAttackSpeedScale(champion, level);
 }
 

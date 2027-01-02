@@ -2059,7 +2059,7 @@ test('Irelia W guards only during its hold with no shield and starts a ten secon
     updateAllyChampionCombat(s,1,true);
     assert.equal(p.cdW,0);
     assert.deepEqual((['physical','magic','true'] as const).map(sample),
-      [Math.round(normal[0]*.2),Math.round(normal[1]*.2),60]);
+      [Math.round(normal[0]*.5),Math.round(normal[1]*.5),60]);
     updateAllyChampionCombat(s,.01,false);
     assert.equal(p.cdW,10);
     assert.deepEqual((['physical','magic','true'] as const).map(sample),normal);
@@ -2292,7 +2292,7 @@ test('E auto-places E2 at 2s and cuts 100ms later, including while Irelia holds 
   });
 });
 
-test('Irelia bot uses R at melee range and counts every colliding blade as one volley', () => {
+test('Irelia bot uses R at melee range, applies one fixed 175% AD volley', () => {
   withDevEngine((engine,s)=>{
     engine.selectDevUnit('karma');engine.selectDevUnit('irelia_bot');
     s.dev.panelOpen=false;s.dev.enemyAiActive=true;
@@ -2307,7 +2307,7 @@ test('Irelia bot uses R at melee range and counts every colliding blade as one v
     for(const blade of s.projectiles){blade.x=p.x+p.w/2;blade.y=p.y+p.h/2;}
     updateProjectiles(s,0);
     assert.equal(s.projectiles.length,0);
-    assert.equal(s.dev.damageLogs[0].rawDamage,Math.round(raw*4));
+    assert.equal(s.dev.damageLogs[0].rawDamage,Math.round(raw));
     assert.equal(bot.ionian.visual.ireliaPassiveStacks,1);
     assert.ok(bot.ionian.marked>0);
   });
@@ -2508,7 +2508,7 @@ test('Irelia R stops the whole volley at its first hit and unfolds from its cont
     const shot=s.projectiles[0];
     const attack=computeChampionStats(s.save.level,'irelia',s.save.ioniaGear).attack;
     assert.ok(s.projectiles.every((blade: {vx: number; damage: number}) =>
-      blade.vx === 720 * facing && blade.damage === .85 * attack));
+      blade.vx === 720 * facing && blade.damage === 1.75 * attack));
     assert.ok(s.projectiles.every((blade:any)=>blade.ireliaRVolleyVisual===shot.ireliaRVolleyVisual));
     assert.equal(s.slashArcs.filter((arc:any)=>arc.kind==='irelia_r_wall').length,0);
     for(let i=0;i<35;i++) updateProjectiles(s,1/60);
@@ -3662,7 +3662,7 @@ test('Yone E initial 0.1s makes player and bot untargetable and immune, ending a
  });
 });
 
-test('Irelia E and R use the shared 7.5s and 18s cooldowns',()=>{withDevEngine((engine,s)=>{engine.selectDevUnit('irelia');assert.equal(s.player.maxCdE,7.5);assert.equal(s.player.maxCdR,18);});});
+test('Irelia E and R use the shared 7.5s and 20s cooldowns',()=>{withDevEngine((engine,s)=>{engine.selectDevUnit('irelia');assert.equal(s.player.maxCdE,7.5);assert.equal(s.player.maxCdR,20);});});
 
 test('Dev supports custom levels above 30 and keeps the level when changing champions or bots',()=>{
  withDevEngine((engine,s)=>{
@@ -3748,4 +3748,27 @@ test('Irelia bot E crossing player Wind Wall is blocked; expired or allied wall 
       assert.equal(v.ireliaPassiveStacks,0);assert.equal(v.ireliaECut,undefined);
     } else {assert.ok(p.hp<hp,kind);assert.equal(s.duelStunTimer,1,kind);}
   });
+});
+
+test('Irelia player R always deals one 175% AD magic strike, even when only one blade overlaps and a crit roll would win',()=>{
+ for(const overlaps of [1,4])withDevEngine((engine,s)=>{
+  engine.selectDevUnit('irelia');engine.selectDevUnit('dummy');s.dev.panelOpen=false;s.dev.noCooldown=false;
+  const p=s.player,t=s.enemies[0];p.facing=1;p.cdR=0;
+  Object.assign(t,{x:p.x+140,y:p.y,armor:0,magicResist:0,ireliaMarkTimer:0});
+  s.save.ioniaGear={infinityEdge:true};
+  const attack=computeChampionStats(s.save.level,'irelia',s.save.ioniaGear).attack;
+  const expected=Math.round(attack*1.75);
+  const previousRandom=Math.random;Math.random=()=>0;
+  try{
+   engine.triggerSkillFromUi('R');assert.equal(p.cdR,20);
+   updateAllyChampionCombat(s,.12);
+   assert.equal(s.projectiles.length,4);
+   s.projectiles.forEach((blade:any,index:number)=>{blade.x=t.x+t.w/2;blade.y=index<overlaps?t.y+t.h/2:t.y-180;});
+   updateProjectiles(s,0);
+   const hits=s.dev.damageLogs.filter((h:any)=>h.sourceName.includes('R Thanh Kiếm Tiên Phong'));
+   assert.equal(hits.length,1);assert.equal(hits[0].rawDamage,expected);assert.equal(hits[0].finalDamage,expected);
+   assert.equal(hits[0].damageKind,'magic');assert.doesNotMatch(hits[0].note,/Chí mạng/);
+   assert.equal(s.projectiles.length,0);assert.ok(t.ireliaMarkTimer>0);
+  }finally{Math.random=previousRandom;}
+ });
 });

@@ -117,3 +117,66 @@ test('native Irelia bot can Q across a solid uphill step to a marked target',()=
  assert.equal(bot.cooldowns.q,0);assert.equal(bot.ionian.marked,0);
  assert.ok(!intersectsSolidTerrain(REGIONS.ionia_wind_temple,e));
 }));
+
+import {ireliaQAttackRatio} from '../src/game/champions/ireliaSkillBalance';
+import {ireliaQOnHitDamage} from '../src/game/systems/ireliaQOnHit';
+import {computeChampionStats,damageAfterResistance} from '../src/game/systems/damageMath';
+import {getChampionQCooldown} from '../src/game/championData';
+import {getEnemyOffense} from '../src/game/systems/encounterBalance';
+import {updateIonianBot} from '../src/game/champions/ionianBot';
+
+test('Q bonus is half persistent on-hit, base Guinsoo only, 4.5% current HP and cap 100 on monsters',()=>{
+ const gear={ruinedKing:true,recurveBow:true,guinsoo:true,witsEnd:true,nashorsTooth:true,statikkShiv:true};
+ assert.equal(ireliaQAttackRatio(false),1.2);assert.equal(ireliaQAttackRatio(true),1.26);
+ assert.equal(getChampionQCooldown('irelia',1),4);assert.equal(getChampionQCooldown('irelia',30),4);
+ assert.deepEqual(ireliaQOnHitDamage(gear,100,2000,true),{physical:97.5,magic:50});
+ assert.deepEqual(ireliaQOnHitDamage(gear,100,10000,false),{physical:107.5,magic:50});
+ assert.deepEqual(ireliaQOnHitDamage({statikkShiv:true,krakenSlayer:true},100,2000,true),{physical:0,magic:0});
+});
+
+test('Actual full-build Irelia Q applies 50% on-hit as one strike, no crit or attack counters; marks reset',()=>withDev((engine,s)=>{
+ engine.selectDevUnit('dummy');engine.setDevConfig({level:30,noCooldown:false,enemyAiActive:false,godMode:false});engine.setDevPanelOpen(false);
+ const p=s.player,t=s.enemies[0],gear={ruinedKing:true,guinsoo:true,witsEnd:true,deathDance:true,sterak:true,statikkShiv:true,bootsImmortal:true};
+ s.save.ioniaGear=gear;Object.assign(t,{armor:100,magicResist:100,ireliaMarkTimer:3});
+ t.dummyHealth={hp:2000,maxHp:2000,recoveryTimer:0};
+ s.allyChampion.ireliaPassiveStacks=4;s.allyChampion.ireliaPassiveRemaining=6;
+ p.hp=800;p.maxHp=3000;p.resource.current=p.resource.max;
+ p.ruinedKingHits=2;p.energizedCharge=100;s.guinsoo={stacks:4,expiresAt:s.time+9,fullHits:2};s.krakenHits=2;
+ place(p,400,700);place(t,535,700);p.facing=1;p.cdQ=0;
+ const before=p.hp,originalRandom=Math.random;Math.random=()=>0;
+ try{engine.triggerSkillFromUi('Q');}finally{Math.random=originalRandom;}
+ const stats=computeChampionStats(30,'irelia',gear);
+ const base=Math.round((stats.attack+24)*ireliaQAttackRatio(true));
+ const extra=ireliaQOnHitDamage(gear,stats.magicPower,2000,true);
+ const physical=damageAfterResistance(base,100)+damageAfterResistance(extra.physical,100),magic=damageAfterResistance(extra.magic,100);
+ const hits=s.dev.damageLogs.filter((x:any)=>x.sourceName.includes('Q Đâm Kiếm'));
+ assert.equal(hits.length,1);assert.equal(hits[0].rawDamage,Math.round((stats.attack+24)*ireliaQAttackRatio(true)+extra.physical+extra.magic));
+ assert.equal(hits[0].finalDamage,physical+magic);
+ assert.deepEqual(hits[0].damageSplit,{physical,magic});
+ assert.match(hits[0].note,/Thường/);assert.equal(t.dummyHealth.hp,2000-physical-magic);
+ assert.equal(t.ireliaMarkTimer,0);assert.equal(p.cdQ,0);
+ assert.ok(p.hp>before,'half lifesteal heals, even without killing');
+ assert.equal(p.ruinedKingHits,2);assert.equal(p.energizedCharge,100);assert.equal(s.guinsoo.fullHits,2);assert.equal(s.krakenHits,2);
+ // The follow-up Q on a surviving unmarked target now pays full 4s cooldown.
+ engine.triggerSkillFromUi('Q');assert.equal(p.cdQ,4);
+}));
+
+test('Irelia bot actual marked Q uses the same damage ratio/on-hit and does not advance counters',()=>withDev((engine,s)=>{
+ engine.selectDevUnit('irelia_bot');engine.setDevConfig({level:30,noCooldown:false,enemyAiActive:true,godMode:false});engine.setDevPanelOpen(false);
+ const p=s.player,e=s.enemies[0],bot=e.bot;
+ const gear={ruinedKing:true,guinsoo:true,witsEnd:true,deathDance:true,sterak:true,statikkShiv:true,bootsImmortal:true};
+ s.save.ioniaGear={};bot.devGear.gear=gear;
+ place(e,400,700);place(p,550,700);
+ p.hp=p.maxHp=2000;p.invulnTimer=0;s.yone.shield=0;
+ Object.assign(bot.cooldowns,{q:0,w:99,e:99,r:99,basic:99});bot.thinkDelay=0;
+ updateIonianBot(s,e,bot,'irelia',.01);
+ bot.ionian.marked=3;bot.ionian.visual.ireliaPassiveStacks=4;bot.ionian.visual.ireliaPassiveRemaining=6;
+ e.ruinedKingHits=2;e.energizedCharge=100;bot.devGear.guinsoo={stacks:4,expiresAt:s.time+9,fullHits:2};
+ const attack=e.atk+24,ap=getEnemyOffense(e,'magic'),extra=ireliaQOnHitDamage(gear,ap,p.hp,true);
+ for(let i=0;i<40&&!bot.ionian.visual.ireliaQVisual;i++){s.time+=1/60;p.invulnTimer=0;updateIonianBot(s,e,bot,'irelia',1/60);}
+ const hits=s.dev.damageLogs.filter((x:any)=>x.direction==='incoming'&&x.sourceName.endsWith('· Q'));
+ assert.equal(hits.length,1);assert.equal(hits[0].rawDamage,Math.round(attack*ireliaQAttackRatio(true)+extra.physical+extra.magic));
+ assert.ok(hits[0].damageSplit?.magic>0);
+ assert.equal(bot.cooldowns.q,0);assert.equal(bot.ionian.marked,0);
+ assert.equal(e.ruinedKingHits,2);assert.equal(e.energizedCharge,100);assert.equal(bot.devGear.guinsoo.fullHits,2);
+}));

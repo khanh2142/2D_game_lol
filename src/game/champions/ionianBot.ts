@@ -12,7 +12,7 @@ import { findShenSoloLandingFor, shenSoloRecovery } from '../systems/shenSoloRec
 import { beginShenQ, beginShenW, shenCenter, shenEDamage, shenQDamage, shenQSpeed, shenRShield, shenRefugeProtects, tickShenKit, refundShenEnergy, refreshShenPassive,
    triggerShenPassive, SHEN_BASIC_ENERGY_REFUND, SHEN_Q_SLOW_SECONDS, SHEN_E_TAUNT_SECONDS, SHEN_R_CHANNEL_SECONDS, SHEN_R_SOLO_CHANNEL_SECONDS, SHEN_R_SHIELD_SECONDS, shenRCooldown } from './shenKit';
 import { canSpendResource, championSkillCost, spendResource } from '../systems/combatResource';
-import { IRELIA_E_MAGIC_RATIO, IRELIA_Q_ATTACK_RATIO, IRELIA_R_BLADE_ATTACK_RATIO } from './ireliaSkillBalance';
+import { IRELIA_E_MAGIC_RATIO, ireliaQAttackRatio, IRELIA_R_ATTACK_RATIO } from './ireliaSkillBalance';
 import { IRELIA_R_BLADE_LAYOUT, IRELIA_R_FLIGHT_SECONDS, IRELIA_R_FLIGHT_SPEED, newIreliaRVolleyVisual } from '../systems/ireliaRVisual';
 import { karmaWireBlocked } from '../systems/karmaWindWall';
 import { IRELIA_E_CUT_DELAY_SECONDS, IRELIA_E_HALF_RANGE, IRELIA_E_STUN_SECONDS, endIreliaE, ireliaECutBlocked, ireliaECutHits, placeIreliaE } from '../systems/ireliaE';
@@ -407,7 +407,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         ? damageDevBotPlayer(ctx,e, (magic ? ap : attack) * power * (critical?CRITICAL_DAMAGE_MULTIPLIER:1), move === 'basic' ? 'basic' : 'skill', e.name + ' · ' + move.toUpperCase(), 'normal', magic ? 'magic' : critical?'crit':'physical', critical, false,
           { champion: champ as Exclude<PlayableIonianAlly,'yunara'>, impact: move === 'basic'
             ? (champ === 'shen' && v.shenEmpowerStacks > 0 ? 'empoweredBasicHit' : 'basicHit')
-            : ionianImpactCue(move.toUpperCase(), false) as IonianImpactCue },false,undefined,thornStrike) : null;
+            : ionianImpactCue(move.toUpperCase(), false) as IonianImpactCue },false,undefined,thornStrike,champ==="irelia"&&move==="q") : null;
       if (dealt !== null && dealt > 0 && castToken) recordIreliaPassiveHit(v,move === 'basic' ? 'basic' : castToken,true);
       return dealt;
     };
@@ -550,7 +550,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       const fromFloor=e.y+e.h,plan=qPlan!;
       e.x=plan.x;e.y=plan.y;e.vx=e.vy=0;e.onGround=plan.grounded;
       const hpBeforeHit = p.hp;
-      const dealt = hit(IRELIA_Q_ATTACK_RATIO, false, IRELIA_Q_RANGE_X, IRELIA_Q_RANGE_X, true);
+      const dealt = hit(ireliaQAttackRatio(brain.marked>0), false, IRELIA_Q_RANGE_X, IRELIA_Q_RANGE_X, true);
       const landed = dealt !== null;
       const landingFacing = plan.landingFacing;
       v.ireliaQVisual = beginIreliaQVisual(ctx.time, a.x, e.x + e.w / 2, e.y + e.h, dir, landed ? b : undefined, landingFacing,false,fromFloor);
@@ -578,7 +578,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       for (const blade of IRELIA_R_BLADE_LAYOUT) {
         ctx.projectiles.push({ owner: e, x: a.x + dir * (24 + blade.x), y: a.y + blade.y,
           vx: IRELIA_R_FLIGHT_SPEED * dir, vy: 0, ireliaRBladeId: blade.id,
-          radius: 11, damage: attack * IRELIA_R_BLADE_ATTACK_RATIO, ireliaPassiveCast: castToken, ireliaRVolleyVisual, color: '#e0f2fe', glowColor: 'rgba(56,189,248,.9)', fromPlayer: false, life: IRELIA_R_FLIGHT_SECONDS,
+          radius: 11, damage: attack * IRELIA_R_ATTACK_RATIO, ireliaPassiveCast: castToken, ireliaRVolleyVisual, color: '#e0f2fe', glowColor: 'rgba(56,189,248,.9)', fromPlayer: false, life: IRELIA_R_FLIGHT_SECONDS,
           style: 'arrow', damageKind: 'magic', isSkill: true, sourceName: e.name + ' · R', markOnHit: true });
       }
       spawnBurst(ctx, a.x + dir * 26, a.y, '#7dd3fc', 14, 175);

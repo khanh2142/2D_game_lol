@@ -92,11 +92,11 @@ export function botHelmetHit(e:EnemyEntity,time:number,damage:number):void{
  const s=e.bot?.devGear;if(!s||e.hp<=0)return;
  const holder={save:{ioniaGear:s.gear},time,doranHelmet:s.helmet};recordHelmetHit(holder,damage);s.helmet=holder.doranHelmet;
 }
-export function botResolvedHit(source:EnemyEntity|undefined,damage:number,execute=false,time=0,physical=false,basic=false):void{
+export function botResolvedHit(source:EnemyEntity|undefined,damage:number,execute=false,time=0,physical=false,basic=false,skillLifestealScale=0):void{
  const s=source?.bot?.devGear;if(!s||!source||source.dead||source.hp<=0||execute||damage<=0)return;
  const heal=getOmnivampHeal(damage,source.hp,source.maxHp,ioniaGearBonus(s.gear).omnivamp*healingScale(source,time));
  source.hp=Math.min(source.maxHp,source.hp+heal);
- if(basic)applyLifesteal(source,s.gear,time,damage,healingScale(source,time));
+ if(basic||skillLifestealScale>0)applyLifesteal(source,s.gear,time,damage*(basic?1:skillLifestealScale),healingScale(source,time));
  if(isIoniaGearEquipped(s.gear,'doranRing')&&source.resource?.kind==='mana'&&s.ringRemaining===undefined)s.ringRemaining=DORAN_RING_INTERVAL;
 }
 export function botSkillDamageScale(e:EnemyEntity|undefined):number{

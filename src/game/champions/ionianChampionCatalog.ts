@@ -3,6 +3,7 @@ import {YUNARA_W_ORB} from './yunaraWBalance';
 import { YUNARA_MAX_STACKS } from './yunaraVisual';
 import { SHEN_R_SOLO_COOLDOWN, shenRCooldown } from './shenKit';
 import { IRELIA_W_COOLDOWN } from './ireliaWBalance';
+import {IRELIA_Q_MARK_BONUS,IRELIA_Q_ON_HIT_SCALE} from './ireliaSkillBalance';
 import { IRELIA_Q_KILL_HEAL_CAP, IRELIA_Q_KILL_HEAL_RATIO } from './ireliaQ';
 import { KARMA_R_AP_RATIO, KARMA_R_BASE_DAMAGE, KARMA_R_COOLDOWN, KARMA_R_RADIUS, KARMA_R_TARGET_RANGE, KARMA_R_WARNING_SECONDS, KARMA_R_STUN_SECONDS } from './karmaMantraBlast';
 import type { CombatSkill } from '../types';
@@ -13,7 +14,7 @@ export type PlayableIonianAlly = 'karma' | 'shen' | 'irelia' | 'yunara' | 'xinzh
 export const ALLY_CHAMPION_COOLDOWNS: Record<PlayableIonianAlly, Record<CombatSkill, number>> = {
   karma: { Q: 3.2, W: 6.5, E: 5.5, R: KARMA_R_COOLDOWN },
   shen: { Q: 4.2, W: 8.5, E: 6.5, R: SHEN_R_SOLO_COOLDOWN },
-  irelia: { Q: 3.8, W: IRELIA_W_COOLDOWN, E: 7.5, R: 18 },
+  irelia: { Q: 4, W: IRELIA_W_COOLDOWN, E: 7.5, R: 20 },
   yunara: {Q:1,W:8,E:7,R:35},
   xinzhao:{Q:6,W:7,E:9,R:24},
   zaahen:{Q:6,W:9,E:8,R:30},
@@ -85,10 +86,10 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
     accent: '#38bdf8',
     passiveDetail: 'Kỹ năng gây sát thương cho 1 cộng dồn mỗi lần tung, tối đa 4. Mỗi cộng dồn cho +6 Công và +5% tốc đánh trong 6 giây. Kỹ năng hoặc đòn đánh thường gây sát thương lên boss, tướng hoặc bù nhìn làm mới 6 giây.',
     skills: [
-      { key: 'Q', name: 'Đâm Kiếm', label: 'Đâm Kiếm', icon: IRELIA_ICONS.q, detail: `Lao nhanh tới mục tiêu trong bán kính 300 px, có thể xuyên bậc và địa hình rắn nếu có điểm đáp an toàn; không xuyên cổng nhiệm vụ khóa. Gây sát thương vật lý.\nKết liễu: hồi ${Math.round(IRELIA_Q_KILL_HEAL_RATIO * 100)}% sát thương Q sau giảm trừ, tối đa ${IRELIA_Q_KILL_HEAL_CAP} máu.\nĐặt lại Q: Trúng mục tiêu có dấu Đâm Xuyên thì tiêu dấu và đặt lại Q. Hạ gục cũng đặt lại Q; mục tiêu không dấu sống sót hoặc lao hụt vẫn tính hồi chiêu.` },
-      { key: 'W', name: 'Vũ Điệu Thách Thức', label: 'Thách Thức', icon: IRELIA_ICONS.w, detail: 'Giữ tối đa 2,75 giây.\nKhi gồng: giảm 80% sát thương vật lý và phép, 40% sát thương chuẩn; không tạo khiên.\nNhát chém: tăng từ 55% đến 135% Công theo thời gian giữ. Hồi 10 giây sau khi W kết thúc.' },
+      { key: 'Q', name: 'Đâm Kiếm', label: 'Đâm Kiếm', icon: IRELIA_ICONS.q, detail: `Lao nhanh tới mục tiêu trong bán kính 300 px, có thể xuyên bậc và địa hình rắn nếu có điểm đáp an toàn; không xuyên cổng nhiệm vụ khóa. Gây 120% Công vật lý, không chí mạng.\nĐòn đánh: áp dụng ${Math.round(IRELIA_Q_ON_HIT_SCALE*100)}% sát thương trên đòn đánh thường trực (Cung Gỗ, Gươm Suy Vong, Đao Tím, Nanh Nashor, Guinsoo cơ bản) và hút máu; không cộng đếm đòn thường hay kích hiệu ứng tích điện/đòn thứ ba.\nĐâm Xuyên: thêm ${Math.round(IRELIA_Q_MARK_BONUS*100)}% sát thương Q gốc.\nKết liễu: hồi ${Math.round(IRELIA_Q_KILL_HEAL_RATIO * 100)}% sát thương Q sau giảm trừ, tối đa ${IRELIA_Q_KILL_HEAL_CAP} máu.\nĐặt lại Q: Trúng mục tiêu có dấu Đâm Xuyên thì tiêu dấu và đặt lại Q. Hạ gục cũng đặt lại Q; mục tiêu không dấu sống sót hoặc lao hụt vẫn tính hồi chiêu.` },
+      { key: 'W', name: 'Vũ Điệu Thách Thức', label: 'Thách Thức', icon: IRELIA_ICONS.w, detail: 'Giữ tối đa 2,75 giây.\nKhi gồng: giảm 50% sát thương vật lý và phép, 40% sát thương chuẩn; không tạo khiên.\nNhát chém: tăng từ 55% đến 135% Công theo thời gian giữ. Hồi 10 giây sau khi W kết thúc.' },
       { key: 'E', name: 'Bước Nhảy Hoàn Vũ', label: 'Hoàn Vũ', icon: IRELIA_ICONS.e, detail: 'Dao đầu đặt cách 200 px theo hướng đang nhìn, dao hai cách 170 px theo hướng lúc kích hoạt.\nTái kích hoạt: Dao hai tự đặt sau 2 giây nếu không bấm lại.\nĐâm Xuyên: Đường nối hai dao gây sát thương phép, choáng 1 giây và đặt dấu Đâm Xuyên riêng lên từng mục tiêu trúng. Nếu đường nối bị Tường Gió đối phương chặn, nhát cắt bị hủy.' },
-      { key: 'R', name: 'Thanh Kiếm Tiên Phong', label: 'Tiên Phong', icon: IRELIA_ICONS.r, detail: 'Phóng 4 lưỡi kiếm cùng hướng, gây sát thương phép và đặt dấu Đâm Xuyên lên mục tiêu đầu tiên trúng.\nTường kiếm: Mục tiêu bị làm chậm 90% trong 0,5 giây; địch trong tường kiếm chữ U bị làm chậm 50%. Tường tồn tại 2 giây; hai mức không cộng dồn.' },
+      { key: 'R', name: 'Thanh Kiếm Tiên Phong', label: 'Tiên Phong', icon: IRELIA_ICONS.r, detail: 'Phóng 4 lưỡi kiếm cùng hướng, gây 175% Công sát thương phép một lần (không chí mạng) và đặt dấu Đâm Xuyên lên mục tiêu đầu tiên trúng. Số lưỡi chạm mục tiêu không nhân sát thương.\nTường kiếm: Mục tiêu bị làm chậm 90% trong 0,5 giây; địch trong tường kiếm chữ U bị làm chậm 50%. Tường tồn tại 2 giây; hai mức không cộng dồn.' },
     ],
   },
 };

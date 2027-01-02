@@ -22,10 +22,10 @@ test('Avatar skills default to passive with one detail panel and every champion 
 
 test('live damage and shield previews use actual current stats and guaranteed critical strikes',()=>{
  const h={champion:'irelia',attackDamage:200,magicPower:100,maxHp:2000,hp:1000,level:20} as HudSnapshot;
- assert.equal(getSkillPreview(h,'W')[0].value,'110 / 270');assert.equal(getSkillPreview(h,'E')[0].value,105);
+ assert.equal(getSkillPreview(h,'W')[0].value,'110 / 270');assert.equal(getSkillPreview(h,'W')[1].value,'50%');assert.equal(getSkillPreview(h,'W')[2].value,'40%');assert.deepEqual(getSkillPreview(h,'Q').slice(0,2).map(x=>x.value),[240,252]);assert.deepEqual(getSkillPreview(h,'R').map(x=>x.value),[350]);assert.equal(getSkillPreview(h,'E')[0].value,105);
  assert.equal(getSkillPreview({...h,attackDamage:300},'W')[0].value,'165 / 405');
  const k={...h,champion:'karma'} as HudSnapshot;assert.deepEqual(getSkillPreview(k,'Q').map(x=>x.value),[130,'210 / 80',290]);assert.equal(getSkillPreview(k,'E')[0].value,200);
- const sh={...h,champion:'shen'} as HudSnapshot;assert.equal(getSkillPreview(sh,'Q')[1].value,'35 / 35 / 40');assert.equal(getSkillPreview(sh,'R')[0].value,100);
+ const sh={...h,champion:'shen'} as HudSnapshot;assert.equal(getSkillPreview(sh,'Q')[1].value,'35 / 35 / 40');assert.equal(getSkillPreview(sh,'R')[0].value,80);assert.equal(getSkillPreview(sh,'P')[0].value,105);
  const y={...h,champion:'yone'} as HudSnapshot;assert.equal(getSkillPreview(y,'Q')[1].value,390);
  const html=renderToStaticMarkup(createElement(SkillPreviewValues,{hud:h,skill:'W'}));assert.match(html,/stat-icons\/attack.svg/);assert.match(html,/110 \/ 270/);assert.match(html,/data-skill-value="shield"/);
 });

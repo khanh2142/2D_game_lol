@@ -86,9 +86,9 @@ test('native Dev Zed bot resolves one physical+magic basic, shields/blocks once,
 
 test('mixed basic pays one combined shield and Irelia guard budget, never crits magic bonus',()=>{
  const o=computeOutgoingDamage({rawDamage:100,forceCrit:true,hitType:'basic',kind:'physical',armorPenActive:false,targetResistance:0,bonusMagicDamage:60,bonusMagicResistance:0,bot:{champion:'irelia',level:1,shield:15,passiveCd:0,ireliaWHolding:true}});
- assert.equal(o.shieldAbsorbed,15);assert.equal(o.finalDamage,23);assert.equal(o.damageSplit!.physical+o.damageSplit!.magic,23);
+ assert.equal(o.shieldAbsorbed,15);assert.equal(o.finalDamage,80);assert.equal(o.damageSplit!.physical+o.damageSplit!.magic,80);
  const i=computeIncomingDamage({rawAtk:130,hitType:'basic',kind:'crit',defense:0,bonusMagicDamage:60,bonusMagicDefense:0,champion:'irelia',passiveCd:0,yoneShield:15,ireliaWHolding:true});
- assert.equal(i.finalDamage,23);assert.equal(i.shieldAbsorbed,15);
+ assert.equal(i.finalDamage,80);assert.equal(i.shieldAbsorbed,15);
 });
 
 test('Zed mixed basic restores omnivamp from one combined damage event and inactive Eclipse does not proc',()=>fixture('zed','yasuo_bot',(s,e)=>{

@@ -32,9 +32,9 @@ test('Doran reduces post-resistance and Irelia W damage before shield, and never
     assert.equal(r.shieldAbsorbed,25);
     assert.equal(r.finalDamage,28);
   }
-  assert.equal(computeIncomingDamage({...core,champion:'irelia',ireliaWHolding:true}).finalDamage,0);
-  // W first leaves 18, Doran caps at 7; then shields consume the remaining 11.
-  assert.equal(computeIncomingDamage({...core,champion:'irelia',ireliaWHolding:true}).shieldAbsorbed,11);
+  assert.equal(computeIncomingDamage({...core,champion:'irelia',ireliaWHolding:true}).finalDamage,2);
+  // W first leaves 44, Doran caps at 17; shield absorbs 25 of 27.
+  assert.equal(computeIncomingDamage({...core,champion:'irelia',ireliaWHolding:true}).shieldAbsorbed,25);
   assert.equal(computeIncomingDamage({...core,kind:'true',rawAtk:100}).finalDamage,55);
   assert.equal(computeIncomingDamage({...core,mode:'echo',rawAtk:100}).finalDamage,55);
   assert.equal(computeIncomingDamage({...core,mode:'execute'}).finalDamage,155);

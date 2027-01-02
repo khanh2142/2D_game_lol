@@ -250,12 +250,8 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       if(!fight||!boss||boss.dead||!ally||ally.defeated||bridgeCinematicLocked(fight))removed=true;
       if(!removed&&boss&&Math.max(previousX,proj.x)+proj.radius>=boss.x&&Math.min(previousX,proj.x)-proj.radius<=boss.x+boss.w&&
         Math.max(previousY,proj.y)+proj.radius>=boss.y&&Math.min(previousY,proj.y)-proj.radius<=boss.y+boss.h){
-        let count=1;
-        if(rVolley){
-          count=Math.max(1,ctx.projectiles.filter(q=>q.ireliaRVolleyVisual===rVolley&&q.life>0&&q.y+q.radius>=boss.y&&q.y-q.radius<=boss.y+boss.h).length);
-          placeIreliaRVisual(ctx.slashArcs,rVolley,boss,{x:proj.x,y:proj.y});
-        }
-        onBridgeAllyProjectileHit(ctx,proj,count);
+        if(rVolley)placeIreliaRVisual(ctx.slashArcs,rVolley,boss,{x:proj.x,y:proj.y});
+        onBridgeAllyProjectileHit(ctx,proj);
         if(proj.karmaMantraBlastDamage)queueKarmaBlast(ctx,{x:proj.x,y:proj.y,radius:100,damage:proj.karmaMantraBlastDamage,bridgeAlly:'karma'});
         removed=true;
       }
@@ -305,14 +301,12 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
           }
           if (proj.markOnHit && !mercurialImmune(e,ctx.time) && (!e.bridgeSkirmish || ctx.bridgeAssist?.opened)) e.ireliaMarkTimer = IRELIA_MARK_SECONDS;
           if (rVolley) placeIreliaRVisual(ctx.slashArcs, rVolley, e, { x:rVolley.facing > 0 ? Math.max(previousX,e.x) : Math.min(previousX,e.x+e.w), y:proj.y });
-          const rBladeHits = rVolley ? ctx.projectiles.filter(candidate => candidate.ireliaRVolleyVisual === rVolley &&
-            candidate.life > 0 && candidate.y + candidate.radius >= e.y && candidate.y - candidate.radius <= e.y + e.h).length : 1;
           const rocketFactor=proj.hextechRocketHits?.has(e.uid)?.1:1;proj.hextechRocketHits?.add(e.uid);
           const yunara=proj.yunaraBasic;let yunaraLanded=false;
           const dealt=damageEnemy(
-            ctx, e, proj.damage * rocketFactor * Math.max(1,rBladeHits), yunara?.critical??false, Boolean(proj.isSkill),
+            ctx, e, proj.damage * rocketFactor, yunara?.critical??false, Boolean(proj.isSkill),
             proj.sourceName || 'Kỹ năng', proj.isSkill ? 'skill' : 'basic', kind,
-            (deadEnemy) => handleEnemyDeath(ctx, deadEnemy), false, {ireliaPassive:proj.ireliaPassiveCast,itemActive:proj.hextechFrost||!!proj.hextechRocketHits,mixedBasicMagic:yunara?{damage:yunara.magic,onResolved:()=>{yunaraLanded=true;yunaraBasicResolved(ctx.allyChampion);ctx.hudVitalDirty=true;}}:undefined,allowRandomCrit:!yunara&&!proj.hextechFrost&&!proj.hextechRocketHits&&!proj.yunaraSlow,applyArmorPenBonus:!proj.hextechFrost&&!proj.hextechRocketHits}
+            (deadEnemy) => handleEnemyDeath(ctx, deadEnemy), false, {ireliaPassive:proj.ireliaPassiveCast,itemActive:proj.hextechFrost||!!proj.hextechRocketHits,mixedBasicMagic:yunara?{damage:yunara.magic,onResolved:()=>{yunaraLanded=true;yunaraBasicResolved(ctx.allyChampion);ctx.hudVitalDirty=true;}}:undefined,allowRandomCrit:!rVolley&&!yunara&&!proj.hextechFrost&&!proj.hextechRocketHits&&!proj.yunaraSlow,applyArmorPenBonus:!proj.hextechFrost&&!proj.hextechRocketHits}
           );
           if(yunaraLanded&&yunara?.empowered)for(const other of ctx.enemies.slice()){
             if(other!==e&&!other.dead&&Math.hypot(other.x+other.w/2-e.x-e.w/2,other.y+other.h/2-e.y-e.h/2)<85)damageEnemy(ctx,other,proj.damage*.38,false,false,'Q Kết Linh Thành Châu (lan)','skill','physical',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,itemActive:true});
@@ -344,8 +338,6 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         const ownerChampion = proj.owner?.bot?.champion;
         const impact = ownerChampion && isIonianAudioChampion(ownerChampion)
           ? ionianImpactCue(proj.sourceName ?? '', !proj.isSkill) : undefined;
-        const rBladeHits = rVolley ? ctx.projectiles.filter(candidate => candidate.ireliaRVolleyVisual === rVolley &&
-          candidate.life > 0 && candidate.y + candidate.radius >= p.y && candidate.y - candidate.radius <= p.y + p.h).length : 1;
         // Multiple shuriken from Zed's single cast share a hit set. Once the first
         // is accepted, the remaining shadows may land as part of that same strike.
         const zedSameStrike=ownerChampion==='zed'&&Boolean(proj.isSkill&&proj.hitIds?.has(-1));
@@ -355,7 +347,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         const rocketRepeat=!!proj.hextechRocketHits?.has(-1);
         const baseProjectileDamage=proj.damage+(proj.atakhanEnergyShot?p.hp*.02:0);
         const rawProjectileDamage=proj.owner?capFinalAtakhanRaw(ctx,proj.owner,baseProjectileDamage,p.maxHp,true):baseProjectileDamage;
-        const hit = damagePlayer(ctx, rawProjectileDamage * (rocketRepeat?.1:1) * (critical&&!proj.preScaledCrit?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&!proj.preScaledCrit&&kind==='physical'?'crit':kind,
+        const hit = damagePlayer(ctx, rawProjectileDamage * (rocketRepeat?.1:1) * (critical&&!proj.preScaledCrit?CRITICAL_DAMAGE_MULTIPLIER:1) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&!proj.preScaledCrit&&kind==='physical'?'crit':kind,
           critical||undefined, zedSameStrike||rocketRepeat||proj.atakhanEnergyShot, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner,proj.yunaraBasic?{damage:proj.yunaraBasic.magic,onResolved:()=>{if(proj.owner?.bot?.ionian)yunaraBasicResolved(proj.owner.bot.ionian.visual);}}:undefined,false,false,undefined,proj.hextechFrost||!!proj.hextechRocketHits);
         if(proj.atakhanEnergyShot&&hit!==null&&hit>0&&p.hp>0){applyAtakhanRend(p,ctx.time,5);ctx.hudVitalDirty=true;}
         if(proj.yunaraSlow&&hit!==null)applyHextechSlow(p,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time),false);

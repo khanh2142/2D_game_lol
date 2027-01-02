@@ -76,6 +76,9 @@ Cảnh báo thấp máu: HP còn tối đa 25% hiện viền đỏ nhịp tim (h
 | Hồi MP từ trang bị | Kích hoạt bằng sát thương hợp lệ; hồi sau khoảng thời gian quy định. Không cộng dồn hoặc kéo dài nếu đang chờ hồi; chỉ áp dụng tướng có Mana. |
 | Giới hạn hồi HP | Không thể vượt HP tối đa; không tự hồi sinh từ hút máu khi đã chết. |
 | Ví dụ | Với 2,5% hút máu toàn phần, 10.000 sát thương hợp lệ hồi 250 HP nếu còn thiếu đủ lượng HP. |
+| R Irelia | 175% AD sát thương phép một lần khi volley trúng mục tiêu đầu tiên, không chí mạng hoặc nhân damage theo số lưỡi. 4 lưỡi vẫn hiển thị, dấu và tường kiếm giữ nguyên. CD 20s. |
+| W Irelia | Gồng giảm 50% sát thương vật lý/phép và 40% sát thương chuẩn; không có khiên. |
+| Q Irelia | 120% AD, thêm 5% sát thương Q gốc khi trúng dấu (không chí mạng). 50% on-hit thường trực và hút máu; Gươm Suy Vong 4,5% HP hiện tại, quái/boss cap 100. Không tăng đếm đòn đánh, không dùng tích điện, không nhân đôi Guinsoo hoặc kích đòn thứ ba. Một lần Q vẫn tính là một kỹ năng, hồi 4s trước AH, reset khi trúng dấu hoặc hạ gục. |
 | Nội tại Shen | Lá Chắn Kiếm Khí 25 + 4% HP tối đa trong 2s, CD 10s; R solo khiên riêng 4% HP tối đa, hồi 10% HP đã mất. |
 | Xuyên giáp Trăn Trối | Yasuo nhận 20% xuyên giáp trong 5s khi đáp xong R, nhân giáp mục tiêu với 0,8 sau giảm giáp và trước sát lực; không cộng crit hay ảnh hưởng sát thương phép. Khiên R thêm 1,75s sau đáp. Icon R đếm ngược và kiếm phát sáng cho cả player/bot. |
 | Hồi Q theo tốc đánh | Yasuo Q1/Q2 (kể cả EQ1/EQ2) dùng base 1,25s × tỉ lệ thời gian đòn đánh thực tế/0,9s, sàn 0,65s; tính trang bị và buff tốc đánh, không cộng giảm CD từ AH riêng. Q3/EQ3 giữ hồi chiêu cũ. |

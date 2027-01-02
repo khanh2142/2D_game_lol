@@ -14,5 +14,5 @@ export function ireliaWStrikeRatio(seconds: number): number {
 // Applied to the damage that would otherwise be received, before any shield
 // granted by another source. This is not a shield or a stat change.
 export function ireliaWGuardMultiplier(kind: DamageKind): number {
-  return kind === 'true' ? .60 : .20;
+  return kind === 'true' ? .60 : .50;
 }
