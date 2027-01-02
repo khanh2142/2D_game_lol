@@ -80,6 +80,9 @@ for(const pre of [[],['yunara'],['xinzhao'],['yunara','xinzhao']] as FinalAllyId
   assert.ok(Math.abs(f.enemy.x+f.enemy.w/2-f.allies.xinzhao.x-f.allies.xinzhao.w/2)>=140,'boss staged clear of Xin');
   const pose=atakhanDrawingFrame(f.enemy,s.time);advance(e,.4);assert.equal(atakhanDrawingFrame(f.enemy,s.time).name,'idle');assert.notEqual(atakhanDrawingFrame(f.enemy,s.time).frame,pose.frame);
   advance(e,SCENE.impact+.1-f.sceneAge);assert.equal(f.enemy.dead,true);assert.equal(f.enemy.hp,0);assert.equal(f.phase,'reveal');
+  const where=s.player.x;
+  advance(e,SCENE.revivePeak-.08-f.sceneAge);assert.equal(s.player.hp,0);
+  advance(e,.12);assert.equal(f.revivedPlayer,true);assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.player.x,where);assert.equal(s.player.defeatTimer,0);assert.equal(f.allies.yunara.hp,f.allies.yunara.maxHp);assert.equal(f.phase,'reveal');
   advance(e,SCENE.end+.1-f.sceneAge);
   assert.equal(f.phase,'aftermath');assert.equal(f.revealCount,1);
   assert.equal(s.gameState,'PLAYING');assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.player.x,region.spawnX);

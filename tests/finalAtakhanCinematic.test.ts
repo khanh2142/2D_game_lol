@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {FINAL_ZAAHEN_CINEMATIC as T,FINAL_ZAAHEN_LINES,FINAL_FAREWELL_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS,sampleFinalZaahenCinematic,advanceFinalZaahenCinematic,drawFinalZaahenCinematic,finalZaahenCameraY,finalZaahenStagingPositions,yunaraGriefFrame} from '../src/game/systems/finalAtakhanCinematic';
+import {FINAL_ZAAHEN_CINEMATIC as T,FINAL_ZAAHEN_LINES,FINAL_FAREWELL_LINES,FINAL_AFTER_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS,sampleFinalZaahenCinematic,advanceFinalZaahenCinematic,drawFinalZaahenCinematic,finalZaahenCameraY,finalZaahenStagingPositions,yunaraGriefFrame} from '../src/game/systems/finalAtakhanCinematic';
 import type {FinalAtakhanEncounter} from '../src/game/systems/finalAtakhan';
 const points={startX:1200,startFootY:700,bossX:1850,bossFootY:700};
 test('reveal starts at Xin Zhao, then actual Zaahen R frames rise, hover, fall, impact',()=>{
@@ -42,7 +42,7 @@ test('kill at impact exactly once, retain corpse and does not touch ally/player 
 });
 test('cinematic uses authored assets, graceful timing, reverse direction, and enough post-impact viewing time',()=>{
  for(const path of FINAL_ZAAHEN_CINEMATIC_ASSETS)assert.ok(existsSync('public'+path),path);
- assert.ok(T.end>=22&&T.end<=24);assert.ok(Math.abs(T.apex-T.cast-.30)<1e-6);assert.ok(Math.abs(T.descend-T.apex-.15)<1e-6);assert.ok(Math.abs(T.impact-T.descend-.25)<1e-6);assert.ok(Math.abs(T.impact-T.cast-.70)<1e-6);assert.ok(T.fade-T.impact>=2.5);
+ assert.ok(T.end>=32&&T.end<=35);assert.ok(Math.abs(T.apex-T.cast-.30)<1e-6);assert.ok(Math.abs(T.descend-T.apex-.15)<1e-6);assert.ok(Math.abs(T.impact-T.descend-.25)<1e-6);assert.ok(Math.abs(T.impact-T.cast-.70)<1e-6);assert.ok(T.fade-T.impact>=2.5);
  const reversed=sampleFinalZaahenCinematic(T.impact,{...points,startX:2000});
  assert.equal(reversed.facing,-1);assert.equal(reversed.x,points.bossX+57);
  assert.ok(sampleFinalZaahenCinematic(T.end,points).fade>.8);
@@ -57,7 +57,7 @@ test('cinematic draws actual six-frame corpse atlas, R atlas and ground VFX exac
    const f={phase:'reveal',sceneAge:T.impact,allies:{xinzhao:{x:1178,w:44,y:628,h:72}},enemy:{kind:'boss_azakana',x:1812,w:76,y:604,h:96,hp:0,dead:true,vx:0,vy:0,facing:-1,retreatTime:20}} as unknown as FinalAtakhanEncounter;
    drawFinalZaahenCinematic(ctx,f,20,1300,100,960,720);
    assert.deepEqual(images,['/assets/bosses/atakhan/death.webp','/assets/zaahen/vfx/r.webp','/assets/zaahen/r.webp']);
-   images.length=0;f.sceneAge=T.fade-.1;
+   images.length=0;f.sceneAge=T.reviveStart-.1;
    drawFinalZaahenCinematic(ctx,f,22.5,1300,100,960,720);
    assert.deepEqual(images,['/assets/bosses/atakhan/death.webp','/assets/zaahen/idle.webp']);
    images.length=0;f.enemy.dead=false;f.sceneAge=T.farewellEnd+(T.dissolve-T.farewellEnd)*.6;drawFinalZaahenCinematic(ctx,f,22,1300,100,960,720);assert.deepEqual(images,['/assets/xinzhao/dissolve.webp']);
@@ -109,5 +109,30 @@ test('farewell shows both kneeling actors and alternating speaker labels before 
    assert.equal(labels[0],l.speaker==='yunara'?'YUNARA':'XIN ZHAO');
    assert.equal(labels.slice(1).join(' '),l.text);
   }
+ }finally{globalThis.Image=prev;}
+});
+
+test('shared revival VFX plays all eight frames and the three living actors stand apart for dialogue',async()=>{
+ const {reviveVfxFrame,drawReviveVfx,REVIVE_VFX_SRC,REVIVE_VFX_SECONDS}=await import('../src/game/systems/reviveVisual');
+ for(let i=0;i<8;i++)assert.equal(reviveVfxFrame((i+.5)*REVIVE_VFX_SECONDS/8),i);
+ assert.equal(reviveVfxFrame(-.001),undefined);assert.equal(reviveVfxFrame(REVIVE_VFX_SECONDS),undefined);
+ const p={...points,playerX:1570,yunaraX:1100};
+ assert.equal(sampleFinalZaahenCinematic(T.impact,p).reviveElapsed,undefined);
+ assert.equal(sampleFinalZaahenCinematic(T.reviveStart,p).reviveElapsed,0);
+ const peak=sampleFinalZaahenCinematic(T.revivePeak,p);
+ assert.equal(peak.stage,'revive');assert.equal(peak.postPlayerX,1570);assert.equal(peak.focusX,1570);
+ for(const line of FINAL_AFTER_LINES){
+  const s=sampleFinalZaahenCinematic((line.to+line.from)/2,p);
+  assert.equal(s.stage,'postTalk');assert.equal(s.dialogue,line.text);assert.equal(s.speaker,line.speaker);
+  assert.ok(Math.abs(s.x-s.postPlayerX!)>=70);assert.ok(Math.abs(s.postYunaraX!-s.postPlayerX!)>=70);
+  assert.ok(Math.abs(s.x-s.postYunaraX!)>=140);assert.equal(s.reviveElapsed,undefined);
+ }
+ const prev=globalThis.Image;
+ class MockImage{complete=true;naturalWidth=1280;naturalHeight=640;src='';}
+ globalThis.Image=MockImage as any;
+ const frames:number[][]=[];
+ const ctx={save(){},restore(){},translate(x:number,y:number){assert.equal(x,1570);assert.equal(y,700)},drawImage(img:MockImage,x:number,y:number,w:number,h:number){assert.equal(img.src,REVIVE_VFX_SRC);frames.push([x,y,w,h]);}} as any;
+ try{for(let i=0;i<8;i++)drawReviveVfx(ctx,1570,700,(i+.5)*REVIVE_VFX_SECONDS/8);
+  assert.deepEqual(frames,Array.from({length:8},(_,i)=>[i%4*320,Math.floor(i/4)*320,320,320]));
  }finally{globalThis.Image=prev;}
 });

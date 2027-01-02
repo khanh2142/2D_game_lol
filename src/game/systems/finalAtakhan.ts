@@ -41,7 +41,8 @@ export type FinalAtakhanEncounter={
  /** The still-standing allies only; no defeated actor is resurrected. */
  remainingFalls:FinalAllyId[];fallOrder:FinalAllyId[];revealCount:number;focusX?:number;
  devRestore?:{godMode:boolean;enemyAiActive:boolean};
- cinematicStage?:{bossFromX:number;bossToX:number;yunaraX:number};
+ cinematicStage?:{bossFromX:number;bossToX:number;yunaraX:number;playerX?:number};
+ revivedPlayer?:boolean;
 };
 const names:Record<FinalAllyId,string>={yunara:'Yunara',xinzhao:'Xin Zhao'};
 export const isFinalAtakhanActive=(ctx:GameEngineContext)=>!!ctx.finalAtakhan&&ctx.finalAtakhan.phase!=='aftermath';
@@ -74,7 +75,7 @@ export function finalAtakhanHint(ctx:GameEngineContext){
  const f=ctx.finalAtakhan;
  if(f?.phase==='fight')return 'Atakhan · Cùng Yunara và Xin Zhao cầm cự!';
  if(f?.phase==='fall')return 'Atakhan đã áp đảo đội hình…';
- if(f?.phase==='reveal')return f.sceneAge<FINAL_ZAAHEN_CINEMATIC.farewellEnd?'Lời từ biệt của Xin Zhao…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.dissolve?'Xin Zhao đang tan biến…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.appear?'Triệu hồi Zaahen…':'Zaahen đã xuất hiện…';
+ if(f?.phase==='reveal')return f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.reviveStart?'Hồi sinh và gặp lại đồng đội…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.farewellEnd?'Lời từ biệt của Xin Zhao…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.dissolve?'Xin Zhao đang tan biến…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.appear?'Triệu hồi Zaahen…':'Zaahen đã xuất hiện…';
  if(ctx.save.finalAtakhanCleared)return ctx.save.darkinQuestStarted?'Darkin · Chuỗi nhiệm vụ đã mở.':'Atakhan đã bị tiêu diệt · Gặp Yunara và Zaahen tại trại.';
  return (ctx.finalAtakhanBriefings?.length??0)===2
   ? 'Đã tập hợp đồng đội · Đi sang phải đến bãi tập kết, nhấn F để đối đầu Atakhan.'
@@ -336,7 +337,7 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
  const f=ctx.finalAtakhan;if(!f)return false;
  if(f.phase==='fight'&&ctx.player.hp<=0)beginFinalAtakhanDefeat(ctx);
  if(f.phase==='aftermath'||f.phase==='fight')return false;
- ctx.player.defeatTimer=Math.min(.82,ctx.player.defeatTimer+dt);
+ if(!f.revivedPlayer)ctx.player.defeatTimer=Math.min(.82,ctx.player.defeatTimer+dt);
  const previousAge=f.sceneAge;f.sceneAge+=dt;
  if(f.enemy.atakhanAction){f.enemy.atakhanAction.elapsed+=dt;if(f.enemy.atakhanAction.elapsed>=f.enemy.atakhanAction.windup+.65)cancelAtakhanAttack(f.enemy);}
  for(const a of Object.values(f.allies))if(a.hp<=0)a.defeatAge=Math.min(1,a.defeatAge+dt);
@@ -371,6 +372,18 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
    for(const line of FINAL_ZAAHEN_LINES)if(previousAge<line.from&&f.sceneAge>=line.from)soundFX.playIonianCue('zaahen','move',undefined,'bot');
    if(shot.cast)soundFX.playFinalZaahenCue('r',()=>soundFX.playSlash());
    if(shot.impact){soundFX.playFinalZaahenCue('zaahenRSlam',()=>soundFX.playSlash());soundFX.playFinalZaahenCue('rHit');addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
+   const c=FINAL_ZAAHEN_CINEMATIC;
+   if(previousAge<c.reviveStart&&f.sceneAge>=c.reviveStart){
+    f.allies.yunara.hp=f.allies.yunara.maxHp;f.allies.yunara.defeatAge=0;
+    ctx.showBanner('Hồi sinh…');ctx.emitHud();
+   }
+   if(!f.revivedPlayer&&f.sceneAge>=c.revivePeak){
+    f.revivedPlayer=true;resetPlayerCombatState(ctx);ctx.recalcPlayerStats(true);
+    const p=ctx.player;p.defeatTimer=0;p.vx=p.vy=0;p.onGround=true;p.jumpsLeft=2;
+    ctx.emitHud();
+   }else if(!f.revivedPlayer&&f.sceneAge>=c.reviveStart+.6){
+    ctx.player.defeatTimer=Math.max(.01,.82*(c.revivePeak-f.sceneAge)/.6);
+   }
    if(!shot.complete)return true;
 
    f.phase='aftermath';ctx.save.finalAtakhanCleared=true;

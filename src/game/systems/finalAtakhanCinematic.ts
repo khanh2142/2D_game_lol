@@ -1,4 +1,6 @@
 import type {FinalAtakhanEncounter} from './finalAtakhan';
+import {drawReviveVfx} from './reviveVisual';
+import {YUNARA_SPRITES,drawYunaraBody} from '../champions/yunaraVisual';
 import {drawAtakhanSprite} from './atakhanRenderer';
 import {getCachedImage} from './imageCache';
 import {ZAAHEN_BODY_SCALE} from '../champions/championBody';
@@ -6,17 +8,17 @@ import {ZAAHEN_SPRITES} from '../champions/zaahenVisual';
 import {drawZaahenVfx,zaahenVfxFrame} from '../champions/zaahenVfx';
 import {zaahenSkillFrame,ZAAHEN_R_RISE,ZAAHEN_R_HOVER_END,ZAAHEN_R_IMPACT,ZAAHEN_SKILL_TIMING} from '../champions/zaahenTiming';
 
-import {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,FINAL_FAREWELL_LINES,XIN_DISSOLVE_SECONDS,XIN_DISSOLVE_SRC,ZAAHEN_SUMMON_SRC,YUNARA_GRIEF_SRC,FINAL_BOSS_STAGE_MOVE_SECONDS} from './finalAtakhanCinematicTiming';
-export {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,FINAL_FAREWELL_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS} from './finalAtakhanCinematicTiming';
+import {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,FINAL_FAREWELL_LINES,FINAL_AFTER_LINES,XIN_DISSOLVE_SECONDS,XIN_DISSOLVE_SRC,ZAAHEN_SUMMON_SRC,YUNARA_GRIEF_SRC,FINAL_BOSS_STAGE_MOVE_SECONDS} from './finalAtakhanCinematicTiming';
+export {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,FINAL_FAREWELL_LINES,FINAL_AFTER_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS} from './finalAtakhanCinematicTiming';
 
-type Stage='farewell'|'dissolve'|'summon'|'reveal'|'rise'|'hover'|'slam'|'recover'|'aftermath';
-interface Positions {startX:number;startFootY:number;bossX:number;bossFootY:number;yunaraX?:number;}
+type Stage='farewell'|'dissolve'|'summon'|'reveal'|'rise'|'hover'|'slam'|'recover'|'aftermath'|'revive'|'postTalk';
+interface Positions {startX:number;startFootY:number;bossX:number;bossFootY:number;yunaraX?:number;playerX?:number;}
 const clamp=(n:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
 const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 export interface FinalZaahenSceneSample {
   stage:Stage;x:number;footY:number;groundY:number;facing:1|-1;lift:number;visibility:number;
-  bossX:number;bossFootY:number;focusX:number;focusY:number;dialogue?:string;speaker?:'yunara'|'xinzhao'|'zaahen';dialogueX?:number;
+  bossX:number;bossFootY:number;focusX:number;focusY:number;dialogue?:string;speaker?:'yunara'|'xinzhao'|'zaahen'|'player';dialogueX?:number;postYunaraX?:number;postPlayerX?:number;reviveElapsed?:number;postMoving?:boolean;postYunaraFacing?:1|-1;
   skillElapsed?:number;dissolveFrame?:number;summonFrame?:number;modelFrame:number;vfxFrame?:number;deathAge?:number;fade:number;
 }
 
@@ -50,17 +52,28 @@ export function sampleFinalZaahenCinematic(age:number,p:Positions):FinalZaahenSc
   }else if(t>=c.recover){
     stage='aftermath';x=landX;groundY=p.bossFootY;
   }
+  const postPlayerX=p.playerX??p.startX;
+  const side=postPlayerX>1690?-1:1;
+  const postYunaraX=postPlayerX+side*77,postZaahenX=postPlayerX-side*77;
+  if(t>=c.reviveStart){
+    stage=t<c.reviveEnd?'revive':'postTalk';
+    x=mix(landX,postZaahenX,smooth((t-c.reviveStart)/1.1));
+    groundY=p.startFootY;
+  }
+  const post=stage==='revive'||stage==='postTalk';
+  const postMoving=stage==='revive'&&t-c.reviveStart<1.1;
   const footY=groundY-lift;
   // Smoothly move from the speaking character to the target before apex, then
   // keep both the slamming body and the corpse in view.
   const scenePan=smooth((t-c.cast)/(c.apex-c.cast));
-  const focusX=stage==='farewell'?(p.startX+(p.yunaraX??p.startX))/2:mix(p.startX,p.bossX-facing*25,scenePan);
-  const dialogue=[...FINAL_FAREWELL_LINES,...FINAL_ZAAHEN_LINES].find(line=>t>=line.from&&t<line.to);
+  const focusX=post?postPlayerX:stage==='farewell'?(p.startX+(p.yunaraX??p.startX))/2:mix(p.startX,p.bossX-facing*25,scenePan);
+  const dialogue=[...FINAL_FAREWELL_LINES,...FINAL_ZAAHEN_LINES,...FINAL_AFTER_LINES].find(line=>t>=line.from&&t<line.to);
   const focusY=groundY-100-lift*.48;
   const modelFrame=skillElapsed===undefined?Math.floor(Math.max(0,t-c.appear)*5)%6:zaahenSkillFrame('r',skillElapsed);
   return {
-    stage,x,footY,groundY,facing,lift,visibility:smooth((t-c.appear)/(c.summonEnd-c.appear)),bossX:p.bossX,bossFootY:p.bossFootY,
-    focusX,focusY,dialogue:dialogue?.text,speaker:dialogue?.speaker,dialogueX:dialogue?.speaker==='yunara'?p.yunaraX??p.startX:x,
+    stage,x,footY,groundY,facing:post?(postMoving?(postZaahenX>=landX?1:-1):(postPlayerX>=x?1:-1)):facing,lift,visibility:smooth((t-c.appear)/(c.summonEnd-c.appear)),bossX:p.bossX,bossFootY:p.bossFootY,
+    focusX,focusY,dialogue:dialogue?.text,speaker:dialogue?.speaker,dialogueX:dialogue?.speaker==='player'?postPlayerX:dialogue?.speaker==='yunara'?(post?postYunaraX:p.yunaraX??p.startX):x,
+    postYunaraX:post?mix(p.yunaraX??p.startX,postYunaraX,smooth((t-c.reviveStart)/1.1)):undefined,postPlayerX:post?postPlayerX:undefined,postMoving,postYunaraFacing:postMoving?(postYunaraX>=(p.yunaraX??p.startX)?1:-1):(postPlayerX>=postYunaraX?1:-1),reviveElapsed:stage==='revive'?t-c.reviveStart:undefined,
     skillElapsed,dissolveFrame:stage==='farewell'?0:stage==='dissolve'?Math.min(7,Math.floor((t-c.farewellEnd)/XIN_DISSOLVE_SECONDS*8)):undefined,summonFrame:stage==='summon'?Math.min(7,Math.floor((t-c.dissolve)/(c.summonEnd-c.dissolve)*8)):undefined,modelFrame,vfxFrame:skillElapsed===undefined?undefined:zaahenVfxFrame('r',skillElapsed),
     deathAge:t>=c.impact?t-c.impact:undefined,
     fade:smooth((t-c.fade)/(c.end-c.fade))*.94,
@@ -93,11 +106,11 @@ export function finalZaahenStagingPositions(xinX:number,playerX:number,bounds:{l
 export function prepareFinalZaahenStaging(f:FinalAtakhanEncounter,playerX:number,bounds:{left:number;right:number}){
   const xin=f.allies.xinzhao.x+f.allies.xinzhao.w/2;
   const target=finalZaahenStagingPositions(xin,playerX,bounds,f.enemy.w);
-  f.cinematicStage={bossFromX:f.enemy.x,bossToX:target.bossX-f.enemy.w/2,yunaraX:target.yunaraX};
+  f.cinematicStage={bossFromX:f.enemy.x,bossToX:target.bossX-f.enemy.w/2,yunaraX:target.yunaraX,playerX};
 }
 function positions(f:FinalAtakhanEncounter):Positions {
   const a=f.allies.xinzhao,b=f.enemy;
-  return {startX:a.x+a.w/2,startFootY:a.y+a.h,bossX:b.x+b.w/2,bossFootY:b.y+b.h,yunaraX:f.cinematicStage?.yunaraX};
+  return {startX:a.x+a.w/2,startFootY:a.y+a.h,bossX:b.x+b.w/2,bossFootY:b.y+b.h,yunaraX:f.cinematicStage?.yunaraX,playerX:f.cinematicStage?.playerX};
 }
 export function finalZaahenCinematicSample(f:FinalAtakhanEncounter):FinalZaahenSceneSample {
   return sampleFinalZaahenCinematic(f.sceneAge,positions(f));
@@ -150,7 +163,7 @@ function drawDialogue(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample,came
   ctx.fillStyle='rgba(15,14,25,.94)';ctx.strokeStyle='#d3af65';ctx.lineWidth=1.3;
   ctx.beginPath();ctx.roundRect(left,top,width,height,8);ctx.fill();ctx.stroke();
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle='#f7d88e';ctx.font='bold 13px "Beaufort for LoL",Georgia,serif';ctx.fillText(s.speaker==='yunara'?'YUNARA':s.speaker==='xinzhao'?'XIN ZHAO':'ZAAHEN',left+width/2,top+13);
+  ctx.fillStyle='#f7d88e';ctx.font='bold 13px "Beaufort for LoL",Georgia,serif';ctx.fillText(s.speaker==='yunara'?'YUNARA':s.speaker==='xinzhao'?'XIN ZHAO':s.speaker==='player'?'NGƯỜI CHƠI':'ZAAHEN',left+width/2,top+13);
   ctx.fillStyle='#f3ebda';ctx.font='600 14px "Beaufort for LoL",Georgia,serif';
   lines.forEach((text,i)=>ctx.fillText(text,left+width/2,top+33+i*18));
   ctx.restore();
@@ -172,10 +185,10 @@ function drawZaahenSummon(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample)
   ctx.drawImage(image,index%4*320,Math.floor(index/4)*320,320,320,-ax*scale,-ay*scale,320*scale,320*scale);ctx.restore();
 }
 function drawCinematicZaahenModel(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample){
-  const def=s.skillElapsed===undefined?ZAAHEN_SPRITES.idle:ZAAHEN_SPRITES.r;
+  const def=s.postMoving?ZAAHEN_SPRITES.run:s.skillElapsed===undefined?ZAAHEN_SPRITES.idle:ZAAHEN_SPRITES.r;
   const image=getCachedImage(def.src);
   if(!image)return;
-  const frame=s.modelFrame;
+  const frame=s.postMoving?Math.floor((s.reviveElapsed??0)*12)%6:s.modelFrame;
   const scale=106/240*ZAAHEN_BODY_SCALE;
   ctx.save();ctx.globalAlpha*=s.visibility;ctx.translate(s.x,s.footY);ctx.scale(s.facing,1);
   ctx.drawImage(image,frame%def.cols*def.w,Math.floor(frame/def.cols)*def.h,def.w,def.h,
@@ -207,7 +220,11 @@ export function drawFinalZaahenCinematic(ctx:CanvasRenderingContext2D,f:FinalAta
     drawAtakhanSprite(ctx,f.enemy,time);
     ctx.restore();
   }
-  drawYunaraGrief(ctx,f);
+  if(s.postYunaraX!==undefined){
+    const pose=s.postMoving?'run':'idle',def=YUNARA_SPRITES[pose],img=getCachedImage(def.src);
+    if(img){ctx.save();ctx.translate(s.postYunaraX,s.footY);ctx.scale(s.postYunaraFacing??1,1);drawYunaraBody(ctx,img,pose,Math.floor(time*(s.postMoving?12:5))%def.frames,94,null,time);ctx.restore();}
+  }else drawYunaraGrief(ctx,f);
+  if(s.reviveElapsed!==undefined&&s.postPlayerX!==undefined)drawReviveVfx(ctx,s.postPlayerX,s.footY,s.reviveElapsed);
   if(s.vfxFrame!==undefined){
     drawZaahenVfx(ctx,{skill:'r',frame:s.vfxFrame,x:s.bossX,y:s.bossFootY,anchorX:160,anchorY:260,
       sx:310/278,sy:310/278,facing:s.facing});

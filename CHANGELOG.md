@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.17
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cutscene | 🔵 **Cập nhật** | Hồi sinh sau trận Atakhan | Sau cú R, player hồi sinh ngay vị trí gục với 8 frame hào quang vàng trong 2,4s; Yunara và Zaahen đứng cạnh, ba người trao đổi ngắn rồi mới về trại. Tách VFX dùng lại cho Giáp Thiên Thần khi thiết kế item. |
+
 ## 02/01/2027 · v0.8.16
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
