@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.8
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Trận cuối Atakhan trong Dev Mode | Trước bãi tập kết chỉ hoạt động trong Campaign; nay Dev cũng có thể nói chuyện Yunara/Xin Zhao, nhấn F hoặc Tương tác để bắt đầu trận thật. Tự bật AI và tắt bất tử cho trận thử, khôi phục thiết lập sau khi Zaahen xuất hiện. Không có mục tiêu sandbox chắn trại, không ghi vào save Campaign. |
+
 ## 02/01/2027 · v0.8.7
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -472,7 +472,7 @@ export function setDevConfig(
     ctx.dev.enemyAiActive = opts.enemyAiActive;
   }
   if(!ctx.dev.bossScenarioId&&opts.regionId&&opts.regionId!==ctx.save.currentRegion&&travelToRegion(ctx,opts.regionId)){
-    replaceSandboxTargets(ctx,isChampionKind(ctx.dev.selectedUnit)?undefined:ctx.dev.selectedUnit);
+    if(opts.regionId!=='ionia_atakhan_camp')replaceSandboxTargets(ctx,isChampionKind(ctx.dev.selectedUnit)?undefined:ctx.dev.selectedUnit);
   }
   ctx.emitHud();
 }

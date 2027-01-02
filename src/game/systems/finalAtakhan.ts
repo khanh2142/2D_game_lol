@@ -25,13 +25,14 @@ export type FinalAtakhanEncounter={
  phase:'fight'|'fall'|'reveal'|'aftermath';elapsed:number;sceneAge:number;nextFallAt:number;
  /** The still-standing allies only; no defeated actor is resurrected. */
  remainingFalls:FinalAllyId[];fallOrder:FinalAllyId[];revealCount:number;focusX?:number;
+ devRestore?:{godMode:boolean;enemyAiActive:boolean};
 };
 const names:Record<FinalAllyId,string>={yunara:'Yunara',xinzhao:'Xin Zhao'};
 export const isFinalAtakhanActive=(ctx:GameEngineContext)=>!!ctx.finalAtakhan&&ctx.finalAtakhan.phase!=='aftermath';
 export const isFinalAtakhanScene=(ctx:GameEngineContext)=>!!ctx.finalAtakhan&&(ctx.finalAtakhan.phase==='fall'||ctx.finalAtakhan.phase==='reveal');
 export const isFinalAtakhanBoss=(ctx:GameEngineContext,e:EnemyEntity)=>ctx.finalAtakhan?.enemy===e;
 export const finalAtakhanHpFloor=(e:EnemyEntity)=>Math.max(101,Math.ceil(e.maxHp*.35));
-const campEligible=(ctx:GameEngineContext)=>ctx.save.currentRegion===FINAL_ATAKHAN_REGION&&!ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.save.borderSkirmishCleared;
+const campEligible=(ctx:GameEngineContext)=>ctx.save.currentRegion===FINAL_ATAKHAN_REGION&&!ctx.dev.practice&&(ctx.dev.isDevMode||ctx.save.borderSkirmishCleared);
 export function recordFinalBriefing(ctx:GameEngineContext,npcId:NpcId){
  if(!campEligible(ctx)||ctx.finalAtakhan)return;
  const id=npcId==='atakhan_yunara'?'yunara':npcId==='atakhan_xinzhao'?'xinzhao':undefined;if(!id)return;
@@ -59,6 +60,11 @@ export function tryFinalAtakhanStart(ctx:GameEngineContext):boolean{
  if(!nearFinalAtakhanStart(ctx))return false;
  if(ctx.finalAtakhanBriefings?.length!==2){ctx.showBanner('Hãy nói chuyện với cả Yunara và Xin Zhao trước.');return true;}
  const p=ctx.player, floor=REGIONS[FINAL_ATAKHAN_REGION].groundY;
+ // Dev rehearsal runs with live AI and real incoming damage, isolated from Campaign.
+ const devRestore=ctx.dev.isDevMode?{godMode:ctx.dev.godMode,enemyAiActive:ctx.dev.enemyAiActive}:undefined;
+ if(devRestore){ctx.dev.godMode=false;ctx.dev.enemyAiActive=true;ctx.dev.panelOpen=false;ctx.dev.animationOverride='auto';
+  ctx.enemies=[];ctx.respawnTimers=[];ctx.projectiles=[];ctx.karmaBlasts=[];ctx.tornadoes=[];ctx.windWalls=[];ctx.slashArcs=[];
+ }
  // Negative spawn index is not an authored permanent boss and ignores old bridge defeat flags.
  spawnEnemyFromTemplate(ctx,-2,'boss_azakana',1900,floor,FINAL_ATAKHAN_BOUNDS.left,FINAL_ATAKHAN_BOUNDS.right);
  const e=ctx.enemies.at(-1)!;
@@ -69,7 +75,7 @@ export function tryFinalAtakhanStart(ctx:GameEngineContext):boolean{
    const maxHp=Math.round(Math.max(1000,p.maxHp*(id==='xinzhao'?1.25:.85)));
    return {id,x,y:floor-72,w:44,h:72,hp:maxHp,maxHp,facing:1,vx:0,attackTimer:0,attackCooldown:0,impactPending:false,hitTimer:0,defeatAge:0};
  };
- ctx.finalAtakhan={enemy:e,allies:{yunara:ally('yunara',p.x-55),xinzhao:ally('xinzhao',p.x+100)},phase:'fight',elapsed:0,sceneAge:0,nextFallAt:0,remainingFalls:[],fallOrder:[],revealCount:0};
+ ctx.finalAtakhan={enemy:e,allies:{yunara:ally('yunara',p.x-55),xinzhao:ally('xinzhao',p.x+100)},phase:'fight',elapsed:0,sceneAge:0,nextFallAt:0,remainingFalls:[],fallOrder:[],revealCount:0,devRestore};
  p.vx=0;p.vy=0;p.facing=1;
  ctx.showBanner('Yunara và Xin Zhao: Cùng nhau cầm cự trước Atakhan!');
  ctx.emitHud();return true;
@@ -187,6 +193,7 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
    }
  } else if(f.sceneAge>=FINAL_ATAKHAN_REVEAL_SECONDS){
    f.phase='aftermath';ctx.enemies=ctx.enemies.filter(e=>e!==f.enemy);ctx.projectiles=[];
+   if(f.devRestore&&ctx.dev.isDevMode)Object.assign(ctx.dev,f.devRestore);
    const p=ctx.player,r=REGIONS[FINAL_ATAKHAN_REGION];
    resetPlayerCombatState(ctx);ctx.recalcPlayerStats(true);
    p.x=r.spawnX;p.y=r.spawnY-p.h;p.vx=p.vy=0;p.onGround=true;p.jumpsLeft=2;p.defeatTimer=0;

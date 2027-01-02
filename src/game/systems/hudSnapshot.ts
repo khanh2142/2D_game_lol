@@ -39,8 +39,9 @@ import { ATAKHAN_TRACE_HINT, ATAKHAN_TRACE_RECOVERY_HINT, hasPendingAtakhanTrace
 import { getBossTravelLockReason, getNearbyInteraction } from './quests';
 
 export function getOpeningHint(ctx: GameEngineContext): string | undefined {
-  if (ctx.dev.isDevMode) return undefined;
   const id = ctx.save.currentRegion;
+  if (id === 'ionia_atakhan_camp'&&!ctx.dev.practice) return finalAtakhanHint(ctx);
+  if (ctx.dev.isDevMode) return undefined;
   const p = ctx.player;
   if (id === 'ionia_bridge') {
     const villageLevel = REGION_MIN_LEVEL.ionia_village;
@@ -51,7 +52,6 @@ export function getOpeningHint(ctx: GameEngineContext): string | undefined {
       ? `Màn 2 · Đã dọn sạch cầu. Đạt cấp ${villageLevel} để đi tiếp.`
       : 'Màn 2 · Đã dọn sạch cầu. Đi về phía đông gặp Irelia, Shen và Karma.';
   }
-  if (id === 'ionia_atakhan_camp') return finalAtakhanHint(ctx);
   if (id === 'ionia_forest' && hasPendingAtakhanTrace(ctx.save)) return isAtakhanOutroPlaying(ctx) ? ATAKHAN_TRACE_HINT : ATAKHAN_TRACE_RECOVERY_HINT;
   if (id==='ionia_wind_temple') return ctx.save.templeBellsSolved || ctx.templeBellStep===3
     ? 'Phong ấn đã mở. Đi qua cửa đá tới Thác Linh Thủy.'

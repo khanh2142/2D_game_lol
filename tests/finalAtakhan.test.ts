@@ -103,3 +103,17 @@ test('deferred true damage before main physics takes special finale path, never 
  s.player.hp=1;s.player.vowDebt=[{amount:200,nextIn:0,ticks:1,source:{name:f.enemy.name}}];
  advance(e,.05);assert.equal(f.phase,'fall');assert.equal(s.gameState,'PLAYING');assert.equal(s.save.gold,gold);assert.equal(s.save.deathGoldPouch,undefined);
 }));
+
+
+test('real Dev Mode default settings, keyboard F talks and starts the same finale without Campaign flags; restores sandbox flags',()=>withGame((e,s)=>{
+ const realCampaign=loadSaveData();e.startDevMode();e.setDevConfig({regionId:id});e.setDevPanelOpen(false);
+ assert.equal(s.dev.isDevMode,true);assert.equal(s.save.borderSkirmishCleared,false);assert.equal(s.dev.godMode,true);assert.equal(s.dev.enemyAiActive,false);
+ assert.equal(s.enemies.length,0,'camp has no sandbox target');
+ const keyF=()=>{e.handleKeyDown({code:'KeyF',key:'f',preventDefault:noop,repeat:false});advance(e,dt);e.handleKeyUp({code:'KeyF'});};
+ position(s,region.npcs[0].x);keyF();assert.equal(s.finalAtakhanBriefings.length,1);
+ position(s,region.npcs[1].x);keyF();assert.equal(s.finalAtakhanBriefings.length,2);assert.match(getOpeningHint(s)!,/Đi sang phải/);
+ position(s,FINAL_ATAKHAN_START_X);assert.match(getNearbyInteraction(s).prompt!,/F/);keyF();
+ const f=s.finalAtakhan;assert.ok(f);assert.equal(s.enemies.length,1);assert.equal(s.dev.godMode,false);assert.equal(s.dev.enemyAiActive,true);
+ killPlayer(s,f);advance(e,6);assert.equal(f.phase,'aftermath');assert.equal(s.gameState,'PLAYING');assert.equal(s.dev.godMode,true);assert.equal(s.dev.enemyAiActive,false);
+ assert.deepEqual(loadSaveData(),realCampaign,'Dev never saves to Campaign');
+}));
