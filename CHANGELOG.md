@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.12
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🟠 **Sửa lỗi** | Yunara Q | Dùng icon có màu gốc khi đủ 4 Linh Châu và Q sẵn sàng, hoặc đang cường hóa; giữ icon xám khi chưa sẵn sàng. |
+
 ## 02/01/2027 · v0.7.11
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

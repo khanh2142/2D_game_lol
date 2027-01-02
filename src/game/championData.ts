@@ -42,7 +42,7 @@ export const IRELIA_ICONS = {
   e: `${IRELIA_ICON_ROOT}/e.png`,
   r: `${IRELIA_ICON_ROOT}/r.png`,
 } as const;
-export const YUNARA_ICONS={passive:'/assets/yunara/icons/passive.png',q:'/assets/yunara/icons/q.png',w:'/assets/yunara/icons/w.png',e:'/assets/yunara/icons/e.png',r:'/assets/yunara/icons/r.png'} as const;
+export const YUNARA_ICONS={passive:'/assets/yunara/icons/passive.png',q:'/assets/yunara/icons/q.png',qReady:'/assets/yunara/icons/q-ready.png',w:'/assets/yunara/icons/w.png',e:'/assets/yunara/icons/e.png',r:'/assets/yunara/icons/r.png'} as const;
 export const XIN_ICONS={passive:'/assets/xinzhao/icons/passive.png',q:'/assets/xinzhao/icons/q.png',w:'/assets/xinzhao/icons/w.png',e:'/assets/xinzhao/icons/e.png',r:'/assets/xinzhao/icons/r.png'} as const;
 const STAT_ICON_ROOT = '/assets/stat-icons';
 export const CHAMPION_STAT_ICONS = {

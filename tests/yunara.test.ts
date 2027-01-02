@@ -331,3 +331,13 @@ test('W2 does not turn toward a locked target behind Yunara or aim up and normal
  p.facing=1;castYunaraSkill(s,'R');p.cdW=0;castYunaraSkill(s,'W');const beam=s.projectiles.at(-1);
  assert.equal(p.facing,1);assert.equal(beam.vx,2600);assert.equal(beam.vy,0);assert.equal(beam.homing,undefined);
 }));
+
+test('Yunara Q uses the official colored icon only when ready or empowered, both desktop and mobile',()=>game((_eng,s)=>{
+ const p=s.player;const v=s.allyChampion;
+ const qButton=()=>{const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));const button=html.match(/<button[^>]*data-skill-hotkey="Q"[\s\S]*?<\/button>/);assert.ok(button);return button[0]};
+ v.yunaraStacks=3;p.cdQ=0;assert.ok(qButton().includes(YUNARA_ICONS.q+'"'));assert.ok(!qButton().includes(YUNARA_ICONS.qReady));
+ v.yunaraStacks=4;assert.ok(qButton().includes(YUNARA_ICONS.qReady));assert.ok(!qButton().includes('disabled=""'));
+ p.cdQ=1;assert.ok(qButton().includes(YUNARA_ICONS.q+'"'));p.cdQ=0;
+ castYunaraSkill(s,'Q');assert.ok(qButton().includes(YUNARA_ICONS.qReady));assert.equal(v.yunaraStacks,0);
+ tickYunara(s,4);assert.ok(qButton().includes(YUNARA_ICONS.q+'"'));
+}));

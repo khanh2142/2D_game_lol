@@ -314,7 +314,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinRRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.r} remaining={hud.allyChampion!.xinRRemaining!} maxDuration={4} title="Bán Nguyệt Thương" description="Chặn sát thương từ tướng ngoài vòng." borderClass="border-amber-400"/>}
               {hud.champion==='yunara'&&<YunaraESpeedStatus remaining={hud.allyChampion?.moveBoostTimer??0}/>}
               {hud.champion==='yunara'&&(hud.allyChampion?.yunaraRRemaining??0)>0&&<TimedStatusIcon src={YUNARA_ICONS.r} remaining={hud.allyChampion!.yunaraRRemaining!} maxDuration={15} title="Siêu Phàm" description="Q cường hóa liên tục; W thành tia, E thành lướt." borderClass="border-fuchsia-400"/>}
-              {hud.champion==='yunara'&&(hud.allyChampion?.yunaraQRemaining??0)>0&&<TimedStatusIcon src={YUNARA_ICONS.q} remaining={hud.allyChampion!.yunaraQRemaining!} maxDuration={4} title="Kết Linh Thành Châu" description="Tăng tốc đánh và lan sát thương." borderClass="border-violet-400"/>}
+              {hud.champion==='yunara'&&(hud.allyChampion?.yunaraQRemaining??0)>0&&<TimedStatusIcon src={YUNARA_ICONS.qReady} remaining={hud.allyChampion!.yunaraQRemaining!} maxDuration={4} title="Kết Linh Thành Châu" description="Tăng tốc đánh và lan sát thương." borderClass="border-violet-400"/>}
               {(hud.tauntRemaining??0)>0 && <TimedStatusIcon src={TAUNT_ICON} remaining={hud.tauntRemaining!} maxDuration={hud.tauntMaxDuration??SHEN_E_TAUNT_SECONDS} title="Khiêu khích" description="Bị buộc đánh thường vào Shen." borderClass="border-orange-500/70" precision={1} />}
               {q3Seconds > 0 && (
                 <StatusTooltip label={`Q3 ${CHAMPION_NAMES[hud.champion]}`} detail={`Còn ${q3Seconds} giây để dùng.`}>
@@ -478,7 +478,7 @@ export const GameHud: React.FC<GameHudProps> = ({
 
         {(() => {
           const allySkills = allyChamp ? ALLY_CHAMPION_SKILLS[allyChamp].skills : null;
-          const qIcon = allySkills
+          const baseQIcon = allySkills
             ? allySkills[0].icon
             : hud.champion === 'zed'
             ? ZED_ICONS.q
@@ -535,6 +535,9 @@ export const GameHud: React.FC<GameHudProps> = ({
             return `Không đủ ${RESOURCE_STYLE[cost.kind].label} (${hud.resource.current}/${cost.amount})`;
           };
           const qLock = xin&&xinQ>0?'Q đang cường hóa':yunara&&(yunaraR||yunaraQ||(!hud.devNoCooldown&&yunaraStacks<YUNARA_MAX_STACKS))?(yunaraR||yunaraQ?'Q đang cường hóa':`Cần ${YUNARA_MAX_STACKS} Linh Châu`):resourceLock(qCost), wLock = resourceLock(wCost), eLock = resourceLock(eCost);
+          const qIcon = yunara
+            ? ((yunaraQ || yunaraR || (!qLock && hud.cdQ <= 0)) ? YUNARA_ICONS.qReady : YUNARA_ICONS.q)
+            : baseQIcon;
           const rLock = xin&&xinR?'R đang hoạt động':resourceLock(rCost);
           if (showTouchControls) {
             return (
