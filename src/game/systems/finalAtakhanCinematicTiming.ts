@@ -19,7 +19,7 @@ const reviveStart=offset+13.95,reviveEnd=reviveStart+REVIVE_VFX_SECONDS;
 export const FINAL_AFTER_LINES=[
  {from:reviveEnd+.20,to:reviveEnd+2.10,speaker:'player',text:'Xin Zhao đâu rồi?'},
  {from:reviveEnd+2.20,to:reviveEnd+4.90,speaker:'yunara',text:'Anh ấy đã hy sinh để cứu chúng ta…'},
- {from:reviveEnd+5.00,to:reviveEnd+7.60,speaker:'zaahen',text:'Hãy sống tiếp. Chúng ta còn việc phải làm.'},
+ {from:reviveEnd+5.00,to:reviveEnd+7.60,speaker:'zaahen',text:'Đừng để sự hy sinh của hắn vô nghĩa. Chúng ta còn việc phải làm.'},
 ] as const;
 export const FINAL_ZAAHEN_CINEMATIC={
   farewellEnd:offset,dissolve:offset+XIN_DISSOLVE_SECONDS,summonEnd:offset+4.8,appear:offset+4.2, cast:offset+10.50, apex:offset+10.80, descend:offset+10.95, impact:offset+11.20, recover:offset+11.45, reviveStart,revivePeak:reviveStart+1.20,reviveEnd,fade:reviveEnd+7.80,end:reviveEnd+8.45,

@@ -27,7 +27,7 @@ const round=(n:number)=>Math.round(n*1000)/1000;
 type Replay=ReturnType<typeof duel>;
 type Row={left:ChampionKind;right:ChampionKind;style:string;winner:Replay['winner'];score:number;phase:string;seconds:number};
 const frameFields=['ms','px','py','pvx','pvy','pfacing','phpRatio','pshield','pres','pq','pw','pe','pr','pGround','pStacks','ex','ey','evx','evy','efacing','ehpRatio','eshield','eres','eq','ew','ee','er','eGround','eStacks','rewardChallenger','cumulativeReward','projectiles[x,y,vx,vy,fromChallenger]'];
-writeFileSync(join(root,'schema.json'),JSON.stringify({schema:2,revision:key,frameFields,events:'relative simulation ms, side, attempted/accepted action, or observed defender action; movement label uses approach/retreat; both AI, no player data',reward:'challenger HP fraction damage dealt minus HP fraction damage received; defender opposite; match utility adds +/-0.5 only for a kill'},null,2));
+writeFileSync(join(root,'schema.json'),JSON.stringify({schema:2,revision:key,frameFields,stackFields:'pStacks/eStacks: Zaahen Determination for Zaahen, Q stacks otherwise',events:'relative simulation ms, side, attempted/accepted action, or observed defender action; movement label uses approach/retreat; both AI, no player data',reward:'challenger HP fraction damage dealt minus HP fraction damage received; defender opposite; match utility adds +/-0.5 only for a kill'},null,2));
 function writeAtomic(path:string,data:unknown){writeFileSync(path+'.tmp',JSON.stringify(data,null,2));renameSync(path+'.tmp',path);}
 let rows:Row[]=[];
 let examples:{key:string;side:string;action:string;count:number;meanGain:number}[]=[];

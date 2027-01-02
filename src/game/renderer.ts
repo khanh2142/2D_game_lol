@@ -519,7 +519,7 @@ export function renderGameWorld(
   }
 
   if(world.finalAtakhan)drawFinalAtakhanAllies(ctx,world.finalAtakhan,time,world.cameraX,viewW);
-  if(world.finalAtakhan?.phase==='reveal')drawFinalZaahenCinematic(ctx,world.finalAtakhan,time,world.cameraX,world.cameraY,viewW,viewH);
+  if(world.finalAtakhan?.phase==='reveal')drawFinalZaahenCinematic(ctx,world.finalAtakhan,time,world.cameraX,world.cameraY,viewW,viewH,world.champion??'yasuo');
   if(world.kennenRace)drawKennenRacer(ctx,world.kennenRace,time);
   if(world.shadowEncounter)drawShadowRescue(ctx,world.shadowEncounter,world.player,time);
   const playerDeckOffset = world.windBridge ? windBridgeBodyOffset(world.windBridge, world.player) : 0;

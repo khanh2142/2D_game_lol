@@ -12,6 +12,7 @@ Tham chiếu [Riot Games – chi tiết kỹ năng](https://www.leagueoflegends.
 
 | Ngày | Bản | Nội dung |
 | --- | --- | --- |
+| 02/01/2027 | v0.8.19 | 🟠 Số hồi máu nổi làm tròn; 🔵 thêm Zaahen vào huấn luyện offline với Q tái kích hoạt, W/E/R, policy và route thật. |
 | 02/01/2027 | v0.8.1 | 🔵 Ô timer hồi sinh riêng 60s và animation die phát ngược 6 frame khi hồi sinh. |
 | 02/01/2027 | v0.8.0 | 🟢 R treo 0,35s → 0,15s, mốc giáng thường 0,85s → 0,65s, ưu tiên đáp giữa mục tiêu trong tầm; 🟠 badge stack dùng chung với Irelia, đếm ngược thời hạn 5s; 🟠 đồng bộ run theo idle. |
 | 02/01/2027 | v0.7.20 | 🔵 R bay thực, treo 0,35s rồi giáng ở mặt đất/bậc hợp lệ; 🟠 lật riêng frame 5–8 VFX E. |

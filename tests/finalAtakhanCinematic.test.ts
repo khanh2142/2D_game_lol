@@ -136,3 +136,18 @@ test('shared revival VFX plays all eight frames and the three living actors stan
   assert.deepEqual(frames,Array.from({length:8},(_,i)=>[i%4*320,Math.floor(i/4)*320,320,320]));
  }finally{globalThis.Image=prev;}
 });
+
+test('Yunara leaves the grief pose at summon and mobile subtitle labels the actual player champion',()=>{
+ const prev=globalThis.Image;
+ class MockImage{complete=true;naturalWidth=1152;naturalHeight=576;src='';}
+ globalThis.Image=MockImage as any;
+ const images:string[]=[],labels:string[]=[],bounds:number[][]=[];
+ const ctx={globalAlpha:1,save(){},restore(){},scale(){},translate(){},drawImage(img:MockImage){images.push(img.src)},measureText(s:string){return{width:s.length*7}},beginPath(){},roundRect(...args:number[]){bounds.push(args)},fill(){},stroke(){},fillText(s:string){labels.push(s)}} as any;
+ try{
+  const f={phase:'reveal',sceneAge:T.dissolve+.1,cinematicStage:{bossFromX:1600,bossToX:1812,yunaraX:1110,playerX:1520},allies:{xinzhao:{x:1178,w:44,y:628,h:72}},enemy:{x:1812,w:76,y:604,h:96,hp:1000,dead:false}} as unknown as FinalAtakhanEncounter;
+  drawFinalZaahenCinematic(ctx,f,20,1000,100,390,844,'irelia');assert.equal(images[0],'/assets/yunara/idle.webp');assert.ok(!images.includes('/assets/yunara/grief.webp'));
+  f.sceneAge=(FINAL_AFTER_LINES[0].from+FINAL_AFTER_LINES[0].to)/2;
+  drawFinalZaahenCinematic(ctx,f,20,1000,100,390,844,'irelia');
+  assert.equal(labels[0],'IRELIA');assert.ok(bounds.at(-1)![1]>100+844*.65);
+ }finally{globalThis.Image=prev;}
+});

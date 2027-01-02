@@ -6,6 +6,16 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.19
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Xin Zhao bot | Không dự đoán E khi đang leo dây/ở giữa không trung; luồng leo Thác Linh Thủy không tự ngắt. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Cutscene cuối Ionia | Yunara dùng đủ frame thương tiếc rồi chuyển idle khi triệu hồi; tên tướng thực, quay về người đang nói, lời thoại không lặp, phụ đề cố định dưới màn hình dọc, viền điện ảnh và nút Bỏ qua chỉ trong đoạn phim. Thêm tiếng hoa tan, hồi sinh, flash và hitstop 0,07s lúc R chạm đất; giữ phần bay 0,70s, không đổi kết cục hay save. |
+| AI & bot | 🔵 **Cập nhật** | Huấn luyện Zaahen | Roster tự đấu offline **8 → 9** tướng; dùng Q tái kích hoạt, W/E/R và cộng dồn nội tại thực, không thu dữ liệu người chơi; hỗ trợ policy tiếp cận và nhịp quyết định. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Zaahen | Số hồi máu nổi hiển thị số nguyên, không làm tròn HP thực. |
+| Tối ưu & kiểm thử | 🟠 **Sửa lỗi** | QA | Test avatar dùng portrait mới; test bề rộng Trại Linh Sơn đúng 2.200px. |
+
 ## 02/01/2027 · v0.8.18
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

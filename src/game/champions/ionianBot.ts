@@ -54,7 +54,7 @@ export interface IonianBotPolicy {
 }
 export const BASE_IONIAN_BOT_POLICIES: Record<PlayableIonianAlly, Readonly<IonianBotPolicy>> = {
   xinzhao:{approach:82,retreat:0,think:.09,prioritizeGapClose:true},
-  zaahen:{approach:82,retreat:0,think:.09,prioritizeGapClose:true},
+  zaahen:{approach:82,retreat:0,think:.1,prioritizeGapClose:true},
   yunara:{approach:350,retreat:210,think:.09,prioritizeGapClose:false},
   karma: { approach: 345, retreat: 235, think: .10, prioritizeGapClose: false },
   shen: { approach: 76, retreat: 0, think: .10, prioritizeGapClose: false },

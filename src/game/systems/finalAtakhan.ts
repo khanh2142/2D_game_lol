@@ -15,7 +15,7 @@ import {applyHextechSlow} from './hextechItemRules';
 import {CHAMPION_RESOURCE,newCombatResource,canSpendResource,championSkillCost,spendResource,updateResource,type CombatResource} from './combatResource';
 import {soundFX} from '../audio';
 import {DEV_FINAL_ATAKHAN_SCENARIO} from './devBossScenarios';
-import {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES} from './finalAtakhanCinematicTiming';
+import {FINAL_ZAAHEN_CINEMATIC} from './finalAtakhanCinematicTiming';
 import {advanceFinalZaahenCinematic,prepareFinalZaahenStaging} from './finalAtakhanCinematic';
 
 export const FINAL_ATAKHAN_REGION='ionia_atakhan_camp';
@@ -334,7 +334,12 @@ export function beginFinalAtakhanDefeat(ctx:GameEngineContext){
  for(const a of Object.values(f.allies)){a.vx=0;cancelAllyCast(a);a.qStacks=a.qRemaining=a.rRemaining=a.eRemaining=0;a.atakhanRend=undefined;}
  ctx.showBanner('Atakhan đã đánh gục người chơi…');ctx.emitHud();
 }
-export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
+export function skipFinalAtakhanReveal(ctx:GameEngineContext):boolean{
+ if(ctx.finalAtakhan?.phase!=='reveal')return false;
+ ctx.hitstopTimer=0;
+ return tickFinalAtakhanScene(ctx,Math.max(0,FINAL_ZAAHEN_CINEMATIC.end-ctx.finalAtakhan.sceneAge),true);
+}
+export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number,skip=false):boolean{
  const f=ctx.finalAtakhan;if(!f)return false;
  if(f.phase==='fight'&&ctx.player.hp<=0)beginFinalAtakhanDefeat(ctx);
  if(f.phase==='aftermath'||f.phase==='fight')return false;
@@ -363,20 +368,25 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
     prepareFinalZaahenStaging(f,ctx.player.x+ctx.player.w/2,FINAL_ATAKHAN_BOUNDS);
     // Keep both allies down. Zaahen is a separate visual presence at Xin
     // Zhao's fall location, not a resurrected or controllable NPC.
-    ctx.showBanner('Lời từ biệt của Xin Zhao…');ctx.emitHud();
+    ctx.bannerMessage=null;ctx.bannerTimer=0;ctx.emitHud();
    }
  } else {
    const shot=advanceFinalZaahenCinematic(f,ctx.time,previousAge);
-   if(previousAge<FINAL_ZAAHEN_CINEMATIC.farewellEnd&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.farewellEnd){ctx.showBanner('Xin Zhao đang tan biến…');ctx.emitHud();}
-   if(previousAge<FINAL_ZAAHEN_CINEMATIC.dissolve&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.dissolve){ctx.showBanner('Triệu hồi Zaahen…');soundFX.playFinalZaahenCue('zaahenRevive');ctx.emitHud();}
-   if(previousAge<FINAL_ZAAHEN_CINEMATIC.appear&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.appear){ctx.showBanner('Zaahen xuất hiện…');addShake(ctx,6,.2);ctx.emitHud();}
-   for(const line of FINAL_ZAAHEN_LINES)if(previousAge<line.from&&f.sceneAge>=line.from)soundFX.playIonianCue('zaahen','move',undefined,'bot');
-   if(shot.cast)soundFX.playFinalZaahenCue('r',()=>soundFX.playSlash());
-   if(shot.impact){soundFX.playAtakhanDefeat();addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
    const c=FINAL_ZAAHEN_CINEMATIC;
+   if(!skip){
+    if(previousAge<c.farewellEnd&&f.sceneAge>=c.farewellEnd)soundFX.playCinematicPetals();
+    if(previousAge<c.dissolve+.35&&f.sceneAge>=c.dissolve+.35)soundFX.playFinalZaahenCue('zaahenRevive');
+    if(previousAge<c.appear&&f.sceneAge>=c.appear){addShake(ctx,6,.2);ctx.emitHud();}
+    if(shot.cast)soundFX.playFinalZaahenCue('r',()=>soundFX.playSlash());
+    if(shot.impact){soundFX.playAtakhanDefeat();ctx.hitstopTimer=Math.max(ctx.hitstopTimer,.07);addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
+   }
+   if(shot.sample.stage==='postTalk'&&(shot.sample.speaker==='yunara'||shot.sample.speaker==='zaahen')){
+    const speakerX=shot.sample.speaker==='yunara'?shot.sample.postYunaraX!:shot.sample.x;
+    ctx.player.facing=speakerX>=ctx.player.x+ctx.player.w/2?1:-1;
+   }
    if(previousAge<c.reviveStart&&f.sceneAge>=c.reviveStart){
     f.allies.yunara.hp=f.allies.yunara.maxHp;f.allies.yunara.defeatAge=0;
-    ctx.showBanner('Hồi sinh…');ctx.emitHud();
+    if(!skip)soundFX.playCinematicRevive();ctx.emitHud();
    }
    if(!f.revivedPlayer&&f.sceneAge>=c.revivePeak){
     f.revivedPlayer=true;resetPlayerCombatState(ctx);ctx.recalcPlayerStats(true);

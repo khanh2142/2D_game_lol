@@ -18,6 +18,7 @@ test('each campaign route is one third longer with solid ground and valid spawn 
     if (id==='ionia_wind_temple') assert.equal(r.width,2180);
     else if (id==='ionia_spirit_falls') assert.equal(r.width,2360);
     else if (id==='ionia_border_gate') assert.equal(r.width,2920);
+    else if (id==='ionia_atakhan_camp') assert.equal(r.width,2200);
     else if(id in beforeWidths){const old=beforeWidths[id as keyof typeof beforeWidths];assert.equal(r.width,old+Math.round(old/3));}
     else if(isRestHub(id)) { assert.equal(r.width,REST_HUB_WIDTH); assert.equal(r.isSafeZone,true); assert.deepEqual(r.spawns.map(sp=>sp.kind),['dummy']); }
     else assert.ok(r.width>=2400);

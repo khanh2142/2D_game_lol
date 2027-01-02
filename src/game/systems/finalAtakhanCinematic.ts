@@ -1,3 +1,5 @@
+import {CHAMPION_NAMES} from '../championData';
+import type {ChampionKind} from '../types';
 import type {FinalAtakhanEncounter} from './finalAtakhan';
 import {drawReviveVfx} from './reviveVisual';
 import {YUNARA_SPRITES,drawYunaraBody} from '../champions/yunaraVisual';
@@ -145,10 +147,11 @@ export function advanceFinalZaahenCinematic(f:FinalAtakhanEncounter,now:number,p
   return {sample,cast,impact,complete:f.sceneAge>=c.end};
 }
 
-function drawDialogue(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample,cameraX:number,cameraY:number,viewW:number,viewH:number){
+function drawDialogue(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample,cameraX:number,cameraY:number,viewW:number,viewH:number,champion:ChampionKind){
   if(!s.dialogue)return;
   const width=Math.min(325,Math.max(150,viewW-28));
-  const left=Math.max(cameraX+8,Math.min(cameraX+viewW-width-8,(s.dialogueX??s.x)-width/2));
+  const mobile=viewW<520;
+  const left=mobile?cameraX+(viewW-width)/2:Math.max(cameraX+8,Math.min(cameraX+viewW-width-8,(s.dialogueX??s.x)-width/2));
   ctx.save();
   ctx.font='600 14px Arial, sans-serif';
   const lines:string[]=[];let line='';
@@ -158,12 +161,12 @@ function drawDialogue(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample,came
   }
   if(line)lines.push(line);
   const height=32+18*lines.length;
-  const top=Math.max(cameraY+10,Math.min(cameraY+viewH-height-10,s.footY-178-height));
+  const top=mobile?cameraY+viewH-height-44:Math.max(cameraY+36,Math.min(cameraY+viewH-height-36,s.footY-178-height));
   ctx.globalAlpha*=s.speaker==='zaahen'?s.visibility:1;
   ctx.fillStyle='rgba(15,14,25,.94)';ctx.strokeStyle='#d3af65';ctx.lineWidth=1.3;
   ctx.beginPath();ctx.roundRect(left,top,width,height,8);ctx.fill();ctx.stroke();
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle='#f7d88e';ctx.font='bold 13px "Beaufort for LoL",Georgia,serif';ctx.fillText(s.speaker==='yunara'?'YUNARA':s.speaker==='xinzhao'?'XIN ZHAO':s.speaker==='player'?'NGƯỜI CHƠI':'ZAAHEN',left+width/2,top+13);
+  ctx.fillStyle='#f7d88e';ctx.font='bold 13px "Beaufort for LoL",Georgia,serif';ctx.fillText(s.speaker==='yunara'?'YUNARA':s.speaker==='xinzhao'?'XIN ZHAO':s.speaker==='player'?CHAMPION_NAMES[champion].toUpperCase():'ZAAHEN',left+width/2,top+13);
   ctx.fillStyle='#f3ebda';ctx.font='600 14px "Beaufort for LoL",Georgia,serif';
   lines.forEach((text,i)=>ctx.fillText(text,left+width/2,top+33+i*18));
   ctx.restore();
@@ -210,7 +213,7 @@ function drawYunaraGrief(ctx:CanvasRenderingContext2D,f:FinalAtakhanEncounter){
 /** Render in the existing world-coordinate pass (after living enemies/allies).
  * When phase==='reveal', the standard dead-boss branch must skip this boss so
  * it can hold its final authored corpse pose through the entire aftermath. */
-export function drawFinalZaahenCinematic(ctx:CanvasRenderingContext2D,f:FinalAtakhanEncounter,time:number,cameraX:number,cameraY:number,viewW:number,viewH:number){
+export function drawFinalZaahenCinematic(ctx:CanvasRenderingContext2D,f:FinalAtakhanEncounter,time:number,cameraX:number,cameraY:number,viewW:number,viewH:number,champion:ChampionKind='yasuo'){
   if(f.phase!=='reveal')return;
   const s=finalZaahenCinematicSample(f);
   if(f.enemy.dead){
@@ -219,6 +222,10 @@ export function drawFinalZaahenCinematic(ctx:CanvasRenderingContext2D,f:FinalAta
   if(s.postYunaraX!==undefined){
     const pose=s.postMoving?'run':'idle',def=YUNARA_SPRITES[pose],img=getCachedImage(def.src);
     if(img){ctx.save();ctx.translate(s.postYunaraX,s.footY);ctx.scale(s.postYunaraFacing??1,1);drawYunaraBody(ctx,img,pose,Math.floor(time*(s.postMoving?12:5))%def.frames,94,null,time);ctx.restore();}
+  }else if(f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.dissolve&&f.cinematicStage){
+    const pose='idle',def=YUNARA_SPRITES[pose],img=getCachedImage(def.src);
+    const a=f.allies.xinzhao,x=f.cinematicStage.yunaraX;
+    if(img){ctx.save();ctx.translate(x,a.y+a.h);ctx.scale(s.bossX>=x?1:-1,1);drawYunaraBody(ctx,img,pose,Math.floor(time*5)%def.frames,94,null,time);ctx.restore();}
   }else drawYunaraGrief(ctx,f);
   if(s.reviveElapsed!==undefined&&s.postPlayerX!==undefined)drawReviveVfx(ctx,s.postPlayerX,s.footY,s.reviveElapsed);
   if(s.vfxFrame!==undefined){
@@ -226,13 +233,17 @@ export function drawFinalZaahenCinematic(ctx:CanvasRenderingContext2D,f:FinalAta
       sx:310/278,sy:310/278,facing:s.facing});
   }
   if(s.stage==='farewell'||s.stage==='dissolve')drawXinDissolve(ctx,{...s,facing:f.cinematicStage?(f.cinematicStage.yunaraX>=s.x?1:-1):s.facing});else if(s.stage==='summon'){if(s.visibility>0)drawCinematicZaahenModel(ctx,s);drawZaahenSummon(ctx,s);}else drawCinematicZaahenModel(ctx,s);
-  drawDialogue(ctx,s,cameraX,cameraY,viewW,viewH);
+  drawDialogue(ctx,s,cameraX,cameraY,viewW,viewH,champion);
 }
 
 /** Optional final full-view fade: invoke in screen coordinates, after world pass. */
 export function drawFinalZaahenFade(ctx:CanvasRenderingContext2D,f:FinalAtakhanEncounter|undefined,viewW:number,viewH:number){
   if(f?.phase!=='reveal')return;
   const alpha=finalZaahenCinematicSample(f).fade;
+  const impactAge=f.sceneAge-FINAL_ZAAHEN_CINEMATIC.impact;
+  ctx.save();const bar=Math.min(30,viewH*.045);ctx.fillStyle='#07070c';ctx.fillRect(0,0,viewW,bar);ctx.fillRect(0,viewH-bar,viewW,bar);
+  if(impactAge>=0&&impactAge<.1){ctx.fillStyle='rgba(255,230,165,'+(.34*(1-impactAge/.1))+')';ctx.fillRect(0,0,viewW,viewH);}
+  ctx.restore();
   if(alpha<=0)return;
   ctx.save();ctx.fillStyle='rgba(5,5,13,'+alpha+')';ctx.fillRect(0,0,viewW,viewH);ctx.restore();
 }

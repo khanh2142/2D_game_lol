@@ -193,3 +193,25 @@ test('cutscene plays the Atakhan defeat clip once at the actual R impact, never 
  advance(e,.1);assert.equal(cue.mock.callCount(),1);assert.equal(f.enemy.dead,true);
  advance(e,SCENE.end+.1-f.sceneAge);assert.equal(cue.mock.callCount(),1);assert.equal(f.revivedPlayer,true);assert.equal(s.gameState,'PLAYING');
 }));
+
+test('skip is offered only during reveal and settles the same Campaign outcome without playing stale sounds',t=>withGame((e,s)=>{
+ const defeat=t.mock.method(soundFX,'playAtakhanDefeat',()=>{}),revive=t.mock.method(soundFX,'playCinematicRevive',()=>{});
+ assert.equal(e.skipFinalCutscene(),false);
+ const f=startFight(e,s);assert.equal(e.skipFinalCutscene(),false);
+ killPlayer(s,f);advance(e,3);assert.equal(f.phase,'reveal');
+ const gold=s.save.gold;
+ assert.equal(e.skipFinalCutscene(),true);assert.equal(f.phase,'aftermath');assert.equal(s.player.hp,s.player.maxHp);
+ assert.equal(s.save.finalAtakhanCleared,true);assert.equal(loadSaveData()!.finalAtakhanCleared,true);assert.equal(s.save.gold,gold);
+ assert.equal(f.allies.yunara.hp,f.allies.yunara.maxHp);assert.equal(e.getNpcDialogue('atakhan_xinzhao'),null);
+ assert.equal(defeat.mock.callCount(),0);assert.equal(revive.mock.callCount(),0);assert.equal(e.skipFinalCutscene(),false);
+}));
+
+test('postTalk faces the actual speaker and revival and petal sound fire once',t=>withGame((e,s)=>{
+ const petals=t.mock.method(soundFX,'playCinematicPetals',()=>{}),revive=t.mock.method(soundFX,'playCinematicRevive',()=>{});
+ const f=startFight(e,s);killPlayer(s,f);advance(e,3);
+ advance(e,SCENE.reviveEnd+3-f.sceneAge);
+ const side=s.player.x+s.player.w/2>1690?-1:1;
+ assert.equal(s.player.facing,side);
+ advance(e,SCENE.reviveEnd+6-f.sceneAge);
+ assert.equal(s.player.facing,-side);assert.equal(petals.mock.callCount(),1);assert.equal(revive.mock.callCount(),1);
+}));

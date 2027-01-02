@@ -292,3 +292,23 @@ test('separate revive status uses actual cooldown, while respawn reverses the si
  const death=[];for(let i=0;i<6;i++)death.push(selectZaahenPose({...p,defeatTimer:.8*(i+.1)/6},v,0).frame);
  assert.deepEqual(death,[0,1,2,3,4,5]);
 }));
+
+
+test('Zaahen bot uses supplied training approach and think interval without changing the baseline',()=>game((eng,s)=>{
+ eng.selectDevUnit('zaahen_bot');const e=s.enemies.find((e:any)=>e.bot?.champion==='zaahen'),p=s.player,b=e.bot;
+ place(e,900);place(p,983);s.dev.panelOpen=false;
+ Object.assign(b.cooldowns,{basic:99,q:99,w:99,e:99,r:99});
+ b.thinkDelay=0;updateZaahenBot(s,e,b,.01);
+ assert.equal(b.thinkDelay,.1);assert.ok(e.vx>0);
+ b.ionian.policy={approach:95,retreat:0,think:.13,prioritizeGapClose:true};b.thinkDelay=0;
+ updateZaahenBot(s,e,b,.01);assert.equal(b.thinkDelay,.13);assert.equal(e.vx,0);
+ b.ionian.policy={...b.ionian.policy,approach:65,think:.065};b.thinkDelay=0;
+ updateZaahenBot(s,e,b,.01);assert.equal(b.thinkDelay,.065);assert.ok(e.vx>0);
+}));
+
+test('Zaahen heal floating text rounds decimal HP while restoring precise health',()=>game((_eng,s)=>{
+ const {p}=setup(s);p.maxHp=5000;p.hp=4918.24;
+ castZaahenSkill(s,'Q');fireZaahenBasic(s);
+ assert.equal(p.hp,p.maxHp,'fractional missing HP is restored exactly');
+ assert.ok(s.floatingTexts.some((t:any)=>t.text==='+82'),'display is rounded, not +81.760000000000...');
+}));

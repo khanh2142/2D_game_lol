@@ -409,7 +409,7 @@ export default function App() {
         className="block h-full w-full"
       />
 
-      <LowHealthHeartbeat hp={hud.hp} maxHp={hud.maxHp} active={!loadingEntry&&gameState==='PLAYING'&&visibleModal===null&&!introAnchor}/>
+      <LowHealthHeartbeat hp={hud.hp} maxHp={hud.maxHp} active={!loadingEntry&&gameState==='PLAYING'&&!hud.finalCutscene&&visibleModal===null&&!introAnchor}/>
 
       {loadingEntry && <GameLoadingScreen {...loadingEntry} />}
       {entryError && !loadingEntry && (
@@ -434,7 +434,7 @@ export default function App() {
 
       {!loadingEntry&&gameState==='TITLE_MENU'&&practiceSetupOpen&&<Suspense fallback={null}><PracticeSetup onStart={handleStartPractice} onClose={closePracticeSetup}/></Suspense>}
 
-      {!loadingEntry && gameState !== 'TITLE_MENU' && GameHud && (
+      {!loadingEntry && gameState !== 'TITLE_MENU' && GameHud && !hud.finalCutscene && (
         <GameHud
           hud={hud}
           onPause={handlePause}
@@ -451,7 +451,8 @@ export default function App() {
         />
       )}
 
-      {!loadingEntry && gameState === 'PLAYING' && hud.isDevMode && !hud.isPracticeMode && (
+      {!loadingEntry && gameState==='PLAYING' && hud.finalCutscene && <button type="button" aria-label="Bỏ qua cutscene" className="absolute right-3 top-3 z-30 rounded border border-amber-200/40 bg-slate-950/80 px-3 py-2 text-sm font-semibold text-amber-100" onClick={()=>engineRef.current?.skipFinalCutscene()}>Bỏ qua ⏭</button>}
+      {!loadingEntry && gameState === 'PLAYING' && hud.isDevMode && !hud.isPracticeMode && !hud.finalCutscene && (
         <Suspense fallback={null}>
         <DevPanel
           hud={hud}

@@ -55,7 +55,7 @@ const cx=(a:Body)=>a.x+a.w/2,cy=(a:Body)=>a.y+a.h/2;
 const distance=(a:Body,b:Body)=>Math.hypot(cx(a)-cx(b),cy(a)-cy(b));
 const line=(a:Body,b:Body,f:1|-1,range:number)=>((cx(b)-cx(a))*f>=-15)&&((cx(b)-cx(a))*f-b.w/2<=range)&&Math.abs(cy(b)-cy(a))<=48+b.h*.18;
 const pose=(v:AllyChampionState,kind:AllyChampionState['actionKind'],duration:number)=>{v.actionKind=kind;v.actionTimer=v.actionDuration=duration;};
-function heal(ctx:GameEngineContext,a:Body,raw:number){if(a.hp<=0)return;const amount=Math.max(0,Math.min(a.maxHp-a.hp,Math.round(raw*healingScale(a,ctx.time))));if(amount){a.hp+=amount;spawnFloatingText(ctx,cx(a),a.y-15,'+'+amount,'#4ade80',.7);ctx.hudVitalDirty=true;}}
+function heal(ctx:GameEngineContext,a:Body,raw:number){if(a.hp<=0)return;const amount=Math.max(0,Math.min(a.maxHp-a.hp,Math.round(raw*healingScale(a,ctx.time))));if(amount){a.hp+=amount;spawnFloatingText(ctx,cx(a),a.y-15,'+'+Math.round(amount),'#4ade80',.7);ctx.hudVitalDirty=true;}}
 function pull(ctx:GameEngineContext,a:Body,b:Body){const direction=Math.sign(cx(b)-cx(a))||a.facing;let goal=limitSkillTravelX(ctx,b,cx(a)+direction*58-b.w/2);
  const span=b.onGround?getWalkableSpanAt(REGIONS[ctx.save.currentRegion],cx(b),b.y+b.h,b.w):null;
  if(span)goal=Math.max(span.minCenter-b.w/2,Math.min(span.maxCenter-b.w/2,goal));
@@ -135,8 +135,9 @@ export function updateZaahenBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBo
  }
  const f:1|-1=cx(p)>=cx(e)?1:-1,d=distance(e,p);e.facing=f;
  const region=REGIONS[ctx.save.currentRegion],span=e.onGround?getWalkableSpanAt(region,cx(e),e.y+e.h,e.w):null;
- e.vx=span&&d>82&&canStepInDirection(region,cx(e),e.y+e.h,e.w,f,6)?f*botMoveSpeed(e):0;
- if(v.actionTimer>0||b.thinkDelay>0)return false;b.thinkDelay=.1;
+ const policy=brain.policy??{approach:82,think:.1};
+ e.vx=span&&d>policy.approach&&canStepInDirection(region,cx(e),e.y+e.h,e.w,f,6)?f*botMoveSpeed(e):0;
+ if(v.actionTimer>0||b.thinkDelay>0)return false;b.thinkDelay=policy.think;
  const taunted=(e.shenTauntedUntil??0)>ctx.time,pay=(k:CombatSkill)=>spendResource(e.resource,championSkillCost('zaahen',k));
  if(!taunted&&cd.r<=0&&d<180){const flight=planZaahenRFlight(ctx,e,p);if(flight&&pay('R')){cd.r=CDs.R;task(ctx,e,v,'r','bot',flight);return true;}}
  if(!taunted&&cd.w<=0&&d<240&&Math.abs(cy(e)-cy(p))<60&&pay('W')){cd.w=CDs.W;task(ctx,e,v,'w','bot');return false;}

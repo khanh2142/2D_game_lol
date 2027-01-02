@@ -947,7 +947,7 @@ test('Shen uses five distinct icons and Dev renders opponent avatars', () => {
     assert.match(dev, /aria-label="Shen" aria-pressed="true"[^>]*><img/);
     assert.match(dev, /aria-label="Đối thủ"/);
     assert.match(dev, /aria-label="Bot Yasuo"[^>]*><img/);
-    assert.match(dev, /aria-label="[^"]*Atakhan[^"]*"[^>]*data-opponent-category="boss"[^>]*><img[^>]*atakhan\/idle.webp/);
+    assert.match(dev, /aria-label="[^"]*Atakhan[^"]*"[^>]*data-opponent-category="boss"[^>]*><img[^>]*atakhan\/portrait.webp/);
     const stats = renderToStaticMarkup(createElement(GameModals, {
       hud, gameState: 'PLAYING', activeModal: 'PLAYER_STATS',
     } as ComponentProps<typeof GameModals>));

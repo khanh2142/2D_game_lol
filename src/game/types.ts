@@ -656,6 +656,7 @@ export interface HudSnapshot {
     suspendedMaxDuration?: number;
   } | null;
   bannerMessage: string | null;
+  finalCutscene?: boolean;
   tutorialFlags: {
     moved: boolean;
     qTornado: boolean;

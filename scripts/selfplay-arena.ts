@@ -1,3 +1,5 @@
+import {ZAAHEN_R_RANGE} from '../src/game/champions/zaahenRFlight';
+import {isMeleeBasicInRange} from '../src/game/systems/meleeTargeting';
 import {YUNARA_MAX_STACKS} from '../src/game/champions/yunaraVisual';
 // Offline only. Both sides automated: challenger uses ordinary player controls,
 // defender uses the actual production Dev bot. They are not mechanically symmetric.
@@ -13,7 +15,7 @@ import {createDevBotGear} from '../src/game/systems/devBotGear';
 import {computeChampionStats} from '../src/game/systems/combat';
 import {ioniaGearBonus} from '../src/game/systems/ioniaGear';
 import type {PlayerSaveData} from '../src/game/types';
-export const CHAMPS=['yasuo','yone','karma','shen','irelia','zed','yunara','xinzhao'] as const;
+export const CHAMPS=['yasuo','yone','karma','shen','irelia','zed','yunara','xinzhao','zaahen'] as const;
 export type Style={name:string;range:number;retreat:number;think:number;defend:boolean;combo:boolean};
 export const STYLES:Style[]=[
  {name:'rush',range:72,retreat:0,think:.12,defend:false,combo:false},
@@ -30,6 +32,7 @@ export function variants(champ:ChampionKind,base:Defense):Defense[]{
  if(champ==='zed')return [base,HARD_DEV_ZED_BOT_POLICY,{...HARD_DEV_ZED_BOT_POLICY,pursuitSpacing:72,thinkPeriod:.06},{...HARD_DEV_ZED_BOT_POLICY,pursuitSpacing:125,retreatBefore:.32},{...LEGACY_ZED_BOT_POLICY}].filter((p,i,a)=>a.findIndex(q=>JSON.stringify(q)===JSON.stringify(p))===i);
  if(champ==='yasuo')return [base,{...base,pursuitSpacing:60,closeGap:280,punishOpening:true,readMotion:true,thinkPeriod:.055},{...base,pursuitSpacing:90,retreatBefore:45,closeGap:210,punishOpening:true,thinkPeriod:.09}];
  if(champ==='yone')return [base,{...base,pursuitSpacing:55,reactR:true,earlyQ:true,prioritizeW:true,thinkPeriod:.055},{...base,pursuitSpacing:85,retreatBefore:44,reactR:true,lowHpRecall:.35,thinkPeriod:.09}];
+ if(champ==='zaahen')return [base,{...base,approach:65,think:.065},{...base,approach:95,think:.13}];
  if(champ==='xinzhao')return [base,{...base,approach:72,think:.065},{...base,approach:92,think:.11}];
  if(champ==='yunara')return [base,{...base,approach:380,retreat:235,think:.065},{...base,approach:300,retreat:170,think:.1}];
  if(champ==='karma')return [base,{...base,approach:390,retreat:265,think:.075,smartWindows:true},{...base,approach:265,retreat:150,think:.08,pursueTether:true,preferShieldPunch:true}];
@@ -76,7 +79,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
   const hp=()=>[norm(p.hp,p.maxHp),norm(e.hp,e.maxHp)];
   const round=(n:number)=>Math.round(n*1000)/1000;
   const cooldowns=()=>[p.basicAttackCooldown,p.cdQ,p.cdW,p.cdE,p.cdR];
-  const special=()=>[p.qStacks,c.allyChampion.actionKind,c.allyChampion.ireliaEPlacement?1:0,c.allyChampion.ireliaWHold!==undefined?1:0,c.allyChampion.karmaMantraStacks,c.yone.action?.kind||'',c.yone.spirit?1:0,left==='zed'?c.zed.shadows.map(x=>[x.kind,Math.round(x.x),Math.round(x.y)].join(':')).join(','):'',left==='zed'&&e.zedMark?1:0].join('|');
+  const special=()=>[p.qStacks,c.allyChampion.actionKind,c.allyChampion.ireliaEPlacement?1:0,c.allyChampion.ireliaWHold!==undefined?1:0,c.allyChampion.karmaMantraStacks,c.yone.action?.kind||'',c.yone.spirit?1:0,left==='zed'?c.zed.shadows.map(x=>[x.kind,Math.round(x.x),Math.round(x.y)].join(':')).join(','):'',left==='zed'&&e.zedMark?1:0,left==='zaahen'?c.allyChampion.zaahen?.qPhase??0:0].join('|');
   function action(key:string,t:number){
    const slot=['KeyA','KeyQ','KeyW','KeyE','KeyR'].indexOf(key);
    attempted={key:key==='KeyQ'&&left==='yasuo'&&p.dashingTimer>0?'EQ'+Math.min(3,p.qStacks+1):key,ms:Math.round(t*1000),slot,before:cooldowns()[slot]??0,special:special()};
@@ -87,8 +90,8 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
    if(Math.abs(reward)<.0001)stall+=.2;
    prevP=a;prevE=z;
    const projectiles=c.projectiles.filter(x=>x.life>0).slice(0,12).map(x=>[Math.round(x.x),Math.round(x.y),Math.round(x.vx),Math.round(x.vy),Number(x.fromPlayer)]);
-   if(record)frames.push([Math.round(t*1000),Math.round(p.x),Math.round(p.y),Math.round(p.vx),Math.round(p.vy),p.facing,round(a),Math.round(c.yone.shield),Math.round(p.resource?.current??0),...([p.cdQ,p.cdW,p.cdE,p.cdR].map(round)),Number(p.onGround),p.qStacks,
-    Math.round(e.x),Math.round(e.y),Math.round(e.vx),Math.round(e.vy),e.facing,round(z),Math.round(b.shield),Math.round(e.resource?.current??0),...([b.cooldowns.q,b.cooldowns.w,b.cooldowns.e,b.cooldowns.r].map(round)),Number(e.onGround),b.qStacks,round(reward),round(cumulative),projectiles]);
+   if(record)frames.push([Math.round(t*1000),Math.round(p.x),Math.round(p.y),Math.round(p.vx),Math.round(p.vy),p.facing,round(a),Math.round(c.yone.shield),Math.round(p.resource?.current??0),...([p.cdQ,p.cdW,p.cdE,p.cdR].map(round)),Number(p.onGround),left==='zaahen'?c.allyChampion.zaahen?.stacks??0:p.qStacks,
+    Math.round(e.x),Math.round(e.y),Math.round(e.vx),Math.round(e.vy),e.facing,round(z),Math.round(b.shield),Math.round(e.resource?.current??0),...([b.cooldowns.q,b.cooldowns.w,b.cooldowns.e,b.cooldowns.r].map(round)),Number(e.onGround),right==='zaahen'?b.ionian?.visual.zaahen?.stacks??0:b.qStacks,round(reward),round(cumulative),projectiles]);
   };
   snap(0);
   for(let tick=0;tick<2520&&p.hp>0&&e.hp>0&&!e.dead;tick++){
@@ -96,7 +99,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
    const dx=e.x+e.w/2-p.x-p.w/2,face=dx>=0?1:-1,distance=Math.abs(dx),aligned=Math.abs(p.y+p.h-e.y-e.h)<65;
    if(distance<140&&aligned)close+=dt;
    const ranged=left==='karma'||left==='yunara',zed=left==='zed',ideal=ranged?Math.max(230,style.range):zed&&style.name==='kite'?215:Math.min(style.range,155);
-   const danger=Boolean(b.action||b.ionian?.cast),opening=(e.stunTimer??0)>0||e.airborneTimer>0||b.cooldowns.q>.3&&b.cooldowns.e>.3;
+   const danger=Boolean(b.action||b.ionian?.cast||b.ionian?.visual.zaahen?.pending),opening=(e.stunTimer??0)>0||e.airborneTimer>0||b.cooldowns.q>.3&&b.cooldowns.e>.3;
    move=distance>ideal+20?face:distance<Math.min(ideal-18,style.retreat)&&(ranged||p.cdQ>.15&&danger)?-face:0;
    const width=REGIONS[c.save.currentRegion].width;if(p.x<105&&move<0||p.x>width-155&&move>0)move=face;
    if(hold>=0&&t>=hold){engine.setTouchKey('KeyW',false);hold=-1;}
@@ -130,6 +133,17 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
      else if(left==='irelia'&&style.combo&&p.cdW<=0&&danger&&distance<160){engine.setTouchKey('KeyW',true);hold=t+.36;move=0;}
      else if(left==='irelia'&&style.combo&&p.cdR<=0&&distance>=45&&distance<390&&!c.windWalls.length)action('KeyR',t);
      else if(left==='irelia'&&style.combo&&p.cdE<=0&&!c.allyChampion.ireliaEPlacement&&distance<180){action('KeyE',t);lastE=t;}
+     else if(left==='zaahen'){
+      const state=c.allyChampion.zaahen,q=state?.qPhase??0;
+      const melee=isMeleeBasicInRange('zaahen',p,e);
+      if(state?.pending||state?.reviving)move=0;
+      else if(melee&&(q===1||q===3)&&p.basicAttackCooldown<=0){action('KeyA',t);move=0;}
+      else if(melee&&(q===2||q===0&&p.cdQ<=0)){action('KeyQ',t);move=0;}
+      else if(p.cdR<=0&&distance<=ZAAHEN_R_RANGE){action('KeyR',t);move=0;}
+      else if(p.cdE<=0&&distance>110&&distance<240){action('KeyE',t);move=0;}
+      else if(p.cdW<=0&&distance<=240){action('KeyW',t);move=0;}
+      else if(melee&&p.basicAttackCooldown<=0){action('KeyA',t);move=0;}
+     }
      else if(left==='xinzhao'&&p.cdR<=0&&distance<150)action('KeyR',t);
      else if(left==='xinzhao'&&p.cdW<=0&&distance<320)action('KeyW',t);
      else if(left==='xinzhao'&&p.cdE<=0&&distance>110&&distance<430)action('KeyE',t);
@@ -158,7 +172,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
    engine.setTouchKey('ArrowLeft',move<0);engine.setTouchKey('ArrowRight',move>0);
    update.call(engine,dt);
    if(attempted){const accepted=(cooldowns()[attempted.slot]??0)>attempted.before+.005||special()!==attempted.special;if(record)events.push({ms:attempted.ms,side:'challenger',action:attempted.key,accepted});attempted=undefined;}
-   const botAction=b.action?.move||b.ionian?.cast?.move||b.zed?.animation?.move||((right==='yunara'||right==='xinzhao')&&b.ionian?.visual.actionTimer?b.ionian.visual.actionKind:'');
+   const botAction=b.action?.move||b.ionian?.cast?.move||b.zed?.animation?.move||((right==='yunara'||right==='xinzhao'||right==='zaahen')&&b.ionian?.visual.actionTimer?b.ionian.visual.actionKind:'');
    if(record&&botAction!==lastBot&&botAction)events.push({ms:Math.round(t*1000),side:'defender',action:botAction.toUpperCase()});
    lastBot=botAction;
    if((tick+1)%12===0)snap((tick+1)*dt);

@@ -181,8 +181,11 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
         Math.abs(py-(e.y+e.h/2))>76&&ireliaQInRange(e,ctx.player)&&
         planIreliaQDash(ctx,e,ctx.player,e.facing,20,false).contact));
     const xinState=e.bot?.ionian?.visual.xin;
+    // Xin E requires actual ground support to start. A speculative cast must
+    // not cancel an in-progress rope climb/jump while the bot is airborne.
     const xinETraversal=e.bot?.champion==='xinzhao'&&!shenTaunt&&
-      (xinState?.pending?.kind==='e'||(ctx.dev.enemyAiActive&&!ctx.dev.panelOpen&&e.bot.cooldowns.e<=0&&
+      (xinState?.pending?.kind==='e'||(ctx.dev.enemyAiActive&&!ctx.dev.panelOpen&&e.onGround&&!xinState?.pending&&
+       (e.bot.ionian?.visual.actionTimer??0)<=dt&&e.bot.thinkDelay<=dt&&e.bot.cooldowns.e<=0&&
        canSpendResource(e.resource,championSkillCost('xinzhao','E'))&&Math.abs(py-(e.y+e.h/2))>65&&
        Math.hypot(px-(e.x+e.w/2),py-(e.y+e.h/2))<=(xinState?.challengeUid===-1&&xinState.challengeRemaining>0?XIN_E_MARKED_RANGE:XIN_E_RANGE)&&
        !!planXinEDash(ctx,e,ctx.player)));

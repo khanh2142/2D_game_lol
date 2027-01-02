@@ -151,7 +151,7 @@ import {
 } from './systems/quests';
 import { getAtakhanTracePosition, isAtakhanOutroPlaying, updateAtakhanOutro } from './systems/atakhanStory';
 import { startBridgeCollapse, updateBridgeEncounter } from './systems/bridgeEncounter';
-import {tickFinalAtakhanScene,updateFinalAtakhanAllies,clampFinalAtakhan,finalAtakhanNpcs} from './systems/finalAtakhan';
+import {tickFinalAtakhanScene,skipFinalAtakhanReveal,updateFinalAtakhanAllies,clampFinalAtakhan,finalAtakhanNpcs} from './systems/finalAtakhan';
 import { createWindBridge, updateWindBridgeLoads, windBridgeBodyOffset, windBridgeEffectOffset, type BridgeLoad, type WindBridge } from './systems/windBridge';
 import {
   CombatSkill,
@@ -740,6 +740,12 @@ export class YasuoGameEngine {
     setDevPanelOpen(this.state, open);
     if(open&&this.state.dev.bossScenarioId){this.heldKeys.clear();this.justPressedKeys.clear();this.cancelMeleeOrder();}
   }
+  public skipFinalCutscene():boolean{
+    if(this.state.gameState!=='PLAYING')return false;
+    this.heldKeys.clear();this.justPressedKeys.clear();
+    return skipFinalAtakhanReveal(this.state);
+  }
+
   public resetDevPlayerState(): void {
     if(this.state.dev.bossScenarioId){this.startDevBossScenario(this.state.dev.bossScenarioId,this.state.dev.bossScenarioCutsceneOnly);return;}
     resetDevPlayerState(this.state);

@@ -277,7 +277,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           yoneExecuteReady: isYoneExecuteReady(activeBossEntity, ctx.yone.spirit),
         }
       : null,
-    bannerMessage: ctx.bannerMessage,
+    bannerMessage:ctx.finalAtakhan?.phase==='reveal'?null:ctx.bannerMessage,
+    finalCutscene:ctx.finalAtakhan?.phase==='reveal',
     tutorialFlags: { ...ctx.tutorialFlags },
     champion,
     yoneShield: ctx.yone.shield,

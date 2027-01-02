@@ -618,6 +618,15 @@ export class SoundFXEngine {
     if(!(ctx&&buffer&&this.playBuffer(ctx,buffer,'sfx',.85))&&!this.playIonianSfxMedia(ATAKHAN_DEFEAT_SFX,fallback))fallback();
   }
 
+  /** Non-musical, short cinematic sound effects; use the existing SFX bus. */
+  public playCinematicPetals():void{
+    this.playNoiseBurst(.75,2200,.035);this.playNoiseBurst(.68,1200,.045,.25);
+  }
+  public playCinematicRevive():void{
+    this.playNoiseBurst(1.15,1800,.055);this.playTone(320,660,.85,'sine',.065);
+    this.playNoiseBurst(.42,3400,.075,1.08);this.playTone(720,980,.55,'sine',.05,1.08);
+  }
+
   public playAtakhanCollapseRoar(): void {
     this.playTone(92,43,.61,'sawtooth',.13);
     this.playTone(136,57,.55,'triangle',.12,.035);
