@@ -36,7 +36,7 @@ test('Yunara W slow and R transforms W/E and reduces existing cooldowns',()=>gam
  castYunaraSkill(s,'W');assert.equal(s.projectiles[0].yunaraSlow,.35);land(s);assert.equal(e.hextechSlow.strength,.35);
  castYunaraSkill(s,'E');assert.equal(s.allyChampion.moveBoostTimer,2);
  castYunaraSkill(s,'R');assert.equal(s.allyChampion.yunaraRRemaining,15);assert.equal(p.cdW,1.6);assert.ok(Math.abs(p.cdE-1.4)<1e-6);
- p.cdW=0;castYunaraSkill(s,'W');assert.equal(s.projectiles[0].piercing,true);assert.equal(s.projectiles[0].yunaraSlow,.5);
+ p.cdW=0;castYunaraSkill(s,'W');assert.equal(s.projectiles.at(-1).piercing,true);assert.equal(s.projectiles.at(-1).yunaraSlow,.5);
  p.cdE=0;castYunaraSkill(s,'E');assert.equal(p.dashingTimer,.18);assert.ok(Math.abs(p.dashVx*.18)<=150);
  p.cdW=5;tickYunara(s,15);assert.equal(s.allyChampion.yunaraRRemaining,0);assert.equal(p.cdW,1);
 }));
@@ -170,4 +170,35 @@ test('Q/E/R cast VFX is transient, follows real skill state, and never displays 
  p.facing=-1;castYunaraSkill(s,'E');assert.equal(yunaraCastVfx(v,0),'e');assert.equal(v.yunaraEVisualFacing,-1);
  v.actionTimer=0;assert.equal(yunaraCastVfx(v,0),undefined);
  assert.equal(drawYunaraCastVfx({} as CanvasRenderingContext2D,v,1,1),false);
+}));
+
+test('W normal keeps spinning after impact, slows its own travel, pulses at most 4 times and expands at exact range',()=>game((eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,900);place(e,1110);e.hp=e.maxHp=100000;s.rangedBasicTargetUid=e.uid;
+ castYunaraSkill(s,'W');const orb=s.projectiles[0],startX=orb.x,startY=orb.y,initialHP=e.hp;
+ for(let i=0;i<100&&e.hp===initialHP;i++){s.time+=1/60;updateProjectiles(s,1/60);}
+ assert.ok(e.hp<initialHP&&s.projectiles.includes(orb)&&orb.yunaraWOrb);
+ const beforeX=orb.x,beforeHP=e.hp;
+ for(let i=0;i<15;i++){s.time+=1/60;updateProjectiles(s,1/60);}
+ assert.ok(orb.x-beforeX<690*.25);assert.ok(e.hp<beforeHP);
+ for(let i=0;i<300&&!orb.yunaraWOrb.expanded;i++){s.time+=1/60;updateProjectiles(s,1/60);}
+ assert.ok(orb.yunaraWOrb.expanded&&s.projectiles.includes(orb));assert.ok(Math.abs(Math.hypot(orb.x-startX,orb.y-startY)-510)<1e-6);
+ const endpoint=orb.x;place(e,endpoint-e.w/2);const before=e.hp;
+ for(let i=0;i<58;i++){s.time+=1/60;updateProjectiles(s,1/60);}
+ assert.equal(orb.x,endpoint);assert.ok(orb.yunaraWOrb.hits.get(e.uid)<=4);assert.ok(e.hp<=before);
+ for(let i=0;i<5;i++)updateProjectiles(s,1/60);assert.ok(!s.projectiles.includes(orb));
+}));
+test('W at empty maximum range leaves a one-second damage zone which enemies can enter and dodge',()=>game((eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,900);place(e,1750);e.hp=e.maxHp=100000;s.rangedBasicTargetUid=undefined;p.facing=1;
+ castYunaraSkill(s,'W');const orb=s.projectiles[0];
+ for(let i=0;i<55&&!orb.yunaraWOrb.expanded;i++)updateProjectiles(s,1/60);
+ assert.ok(orb.yunaraWOrb.expanded);const old=e.hp;place(e,orb.x-e.w/2);
+ for(let i=0;i<17;i++){s.time+=1/60;updateProjectiles(s,1/60);}assert.ok(e.hp<old);
+ place(e,orb.x+170);const after=e.hp;for(let i=0;i<60;i++){s.time+=1/60;updateProjectiles(s,1/60);}assert.equal(e.hp,after);assert.ok(!s.projectiles.includes(orb));
+}));
+test('Bot normal W is same persistent orb and W2 remains ordinary piercing beam',()=>game((eng,s)=>{
+ eng.selectDevUnit('yunara_bot');const e=s.enemies.find((x:any)=>x.bot?.champion==='yunara'),p=s.player,b=e.bot;place(p,900);place(e,1100);p.invulnTimer=0;s.dev.panelOpen=false;s.dev.enemyAiActive=true;b.cooldowns.r=99;b.thinkDelay=0;
+ updateYunaraBot(s,e,b,1/60);const orb=s.projectiles.at(-1);assert.ok(orb?.yunaraWOrb&&orb.owner===e);
+ const old=p.hp;for(let i=0;i<60;i++){s.time+=1/60;updateProjectiles(s,1/60);}assert.ok(p.hp<old);assert.ok(orb.yunaraWOrb.hits.get(-1)>0);
+ b.ionian.visual.yunaraRRemaining=15;b.cooldowns.w=0;b.thinkDelay=0;b.ionian.visual.actionTimer=0;updateYunaraBot(s,e,b,1/60);
+ const beam=s.projectiles.at(-1);assert.ok(beam.piercing);assert.equal(beam.yunaraWOrb,undefined);
 }));

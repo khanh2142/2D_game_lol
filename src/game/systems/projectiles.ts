@@ -1,3 +1,4 @@
+import {moveYunaraWOrb,resolveYunaraWOrb} from '../champions/yunaraWOrb';
 import {findXinRingIntercept} from './xinRingIntercept';
 import {yunaraBasicResolved} from '../champions/yunaraCombat';
 import {isIoniaGearEquipped} from './ioniaGear';
@@ -155,8 +156,8 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       if (target) steerHomingProjectile(proj, target, proj.homing.turnRate, dt);
     }
     const previousX = proj.x, previousY = proj.y;
-    proj.x += proj.vx * dt;
-    proj.y += proj.vy * dt;
+    if(proj.yunaraWOrb)moveYunaraWOrb(ctx,proj,dt);
+    else {proj.x += proj.vx * dt;proj.y += proj.vy * dt;}
 
     let removed = proj.life <= 0;
 
@@ -236,6 +237,11 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         removed=true;
       }
       if(removed)removeProjectile(proj);
+      continue;
+    }
+
+    if(proj.yunaraWOrb){
+      if(removed||resolveYunaraWOrb(ctx,proj,{x:previousX,y:previousY},dt))removeProjectile(proj);
       continue;
     }
 

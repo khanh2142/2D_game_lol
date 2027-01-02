@@ -18,14 +18,14 @@ import {beginRadialKnockback} from '../systems/knockbackMotion';
 import {canStepInDirection,getWalkableSpanAt} from '../systems/terrainAwareness';
 import {botMoveSpeed} from '../systems/devBotGear';
 import {soundFX} from '../audio';
-import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS} from './xinzhaoTiming';
+import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS,XIN_E_TIMING,xinEDashProgress} from './xinzhaoTiming';
 export {XIN_W_RANGE,XIN_R_RADIUS} from './xinzhaoTiming';
 
 export const XIN_R_DURATION=4,XIN_Q_DURATION=5,XIN_E_SPEED_DURATION=4;
 export const XIN_E_RANGE=260,XIN_E_MARKED_RANGE=430;
 export const XIN_BASIC_REACH=100;
 type Body={x:number;y:number;w:number;h:number;hp:number;maxHp:number;facing:1|-1;vx:number;onGround:boolean;grievousUntil?:number};
-type Pending={kind:'w';remaining:number;facing:1|-1;firstHit?:boolean}|{kind:'e';remaining:number;targetUid:number;dest:number;facing:1|-1};
+type Pending={kind:'w';remaining:number;facing:1|-1;firstHit?:boolean}|{kind:'e';remaining:number;targetUid:number;dest:number;startX:number;facing:1|-1};
 export interface XinState {passive:number;qStacks:number;qRemaining:number;qVisualStrike?:number;eSpeedRemaining:number;rRemaining:number;challengeUid?:number;challengeRemaining:number;pending?:Pending}
 export function xinState(v:AllyChampionState):XinState{return v.xin??={passive:0,qStacks:0,qRemaining:0,eSpeedRemaining:0,rRemaining:0,challengeRemaining:0};}
 const cx=(b:Body)=>b.x+b.w/2,cy=(b:Body)=>b.y+b.h/2;
@@ -144,8 +144,8 @@ export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
  }
  if(skill==='E'&&target){
   p.facing=cx(target)>=cx(p)?1:-1;const dest=limitSkillTravelX(ctx,p,cx(target)-p.w/2-p.facing*48);
-  p.dashingTimer=.18;p.dashVx=(dest-p.x)/.18;p.vx=p.dashVx;pose(v,'e',.32);
-  s.pending={kind:'e',remaining:.2,targetUid:target.uid,dest,facing:p.facing};soundFX.playDash();soundFX.playXinVoice('e');
+  p.dashingTimer=XIN_E_TIMING.travel;p.dashVx=(dest-p.x)/XIN_E_TIMING.travel;p.vx=p.dashVx;pose(v,'e',XIN_E_TIMING.action);
+  s.pending={kind:'e',remaining:XIN_E_TIMING.impact,targetUid:target.uid,dest,startX:p.x,facing:p.facing};soundFX.playDash();soundFX.playXinVoice('e');
  }
  if(skill==='R'){
   s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);soundFX.playSlash();soundFX.playXinVoice('r');visual(ctx,p,XIN_R_RADIUS,'r_slash',.32);
@@ -160,7 +160,13 @@ export function tickXinPlayer(ctx:GameEngineContext,dt:number){
  const s=xinState(ctx.allyChampion),p=ctx.player;tick(s,dt);
  if(!s.pending)return;
  if(p.hp<=0||ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0){s.pending=undefined;return;}
- const pending=s.pending;pending.remaining-=dt;if(pending.remaining>1e-8)return;
+ const pending=s.pending;
+ if(pending.kind==='e'&&p.dashingTimer>1e-8){
+  const slice=Math.min(dt,p.dashingTimer),progress=1-(p.dashingTimer-slice)/XIN_E_TIMING.travel;
+  const next=pending.startX+(pending.dest-pending.startX)*xinEDashProgress(progress);
+  if(slice>0)p.dashVx=(next-p.x)/slice;
+ }
+ pending.remaining-=dt;if(pending.remaining>1e-8)return;
  if(pending.kind==='e'&&p.dashingTimer>0)return;
  s.pending=undefined;if(pending.kind==='w')playerWThrust(ctx,pending.facing);else playerEHit(ctx,pending);
  ctx.hudVitalDirty=true;
@@ -181,8 +187,8 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
  if(s.pending){
   const task=s.pending;e.vx=0;e.facing=task.facing;
   if(task.kind==='e'){
-   const frac=Math.min(1,dt/Math.max(dt,task.remaining));
-   e.x=limitSkillTravelX(ctx,e,e.x+(task.dest-e.x)*frac);
+   const progress=1-Math.max(0,task.remaining-dt)/XIN_E_TIMING.travel;
+   e.x=limitSkillTravelX(ctx,e,task.startX+(task.dest-task.startX)*xinEDashProgress(progress));
   }
   task.remaining-=dt;if(task.remaining>1e-8)return false;
   s.pending=undefined;
@@ -208,7 +214,7 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
  }
  if(!taunted&&cd.e<=0&&d>100&&d<=(marked(s,-1)?XIN_E_MARKED_RANGE:XIN_E_RANGE)&&Math.abs(cy(p)-cy(e))<=65&&span){
   const dest=limitSkillTravelX(ctx,e,cx(p)-e.w/2-f*48);
-  if(Math.abs(dest+e.w/2-cx(p))<=105&&pay('E')){soundFX.playDash();soundFX.playXinVoice('e','bot');cd.e=XIN_COOLDOWN.E;pose(v,'e',.32);s.pending={kind:'e',remaining:.18,dest,facing:f,targetUid:-1};e.vx=0;return false;}
+  if(Math.abs(dest+e.w/2-cx(p))<=105&&pay('E')){soundFX.playDash();soundFX.playXinVoice('e','bot');cd.e=XIN_COOLDOWN.E;pose(v,'e',XIN_E_TIMING.action);s.pending={kind:'e',remaining:XIN_E_TIMING.travel,dest,startX:e.x,facing:f,targetUid:-1};e.vx=0;return false;}
  }
  if(!taunted&&cd.q<=0&&!s.qStacks&&isMeleeBasicInRange('xinzhao',e,p)&&pay('Q')){cd.q=getChampionQCooldown('xinzhao',b.level);cd.basic=0;activateQ(s);pose(v,'q',Q_ACTION_SECONDS);return false;}
  if(cd.basic<=0&&isMeleeBasicInRange('xinzhao',e,p)){

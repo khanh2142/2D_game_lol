@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.6.80
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | W Yunara | Châu không biến mất khi trúng: chậm bay khi chạm địch, đòn đầu **70%** sát thương W cũ và xoáy **10% mỗi 0,25s, tối đa 4 nhịp mỗi mục tiêu**. Cuối tầm 510px nở bán kính 56px thêm 1s. W2 tia xuyên giữ nguyên, player/bot giống nhau. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | E Xin Zhao | Nhịp lao 0,18s có tăng/giảm tốc liên tục, giữ frame lao giữa hành trình, thêm vệt tốc độ xanh mờ và tiếp đất gọn. Tầm E, sát thương, CD giữ nguyên. |
+
 ## 02/01/2027 · v0.6.79
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

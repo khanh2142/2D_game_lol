@@ -2,7 +2,7 @@ import type {XinState} from './xinzhaoCombat';
 import {getCachedImage} from '../systems/imageCache';
 import {drawXinWSpirit,sampleXinWSpirit,XIN_W_SPIRIT_ATLAS} from './xinzhaoWVisual';
 import {XIN_CHALLENGE_ICON} from '../systems/xinChallengeVisual';
-import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS} from './xinzhaoTiming';
+import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS,XIN_E_TIMING} from './xinzhaoTiming';
 export const XIN_SPRITES={
  idle:{src:'/assets/xinzhao/idle.webp',frames:16,cols:4,w:416,h:240},
  run:{src:'/assets/xinzhao/run.webp',frames:6,cols:6,w:416,h:240},
@@ -44,7 +44,10 @@ export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XI
    // Ten sweep frames before the shared 270 ms thrust; two thrust frames afterward.
    return {pose:'w',frame:elapsed<XIN_W_TIMING.thrust-1e-7?frame(10,elapsed/XIN_W_TIMING.thrust):elapsed<XIN_W_TIMING.recover?10:11};
   }
-  if(v.actionKind==='e')return {pose:'e',frame:frame(5,progress)};
+  if(v.actionKind==='e'){
+   const elapsed=progress*XIN_E_TIMING.action;
+   return {pose:'e',frame:elapsed<.026?0:elapsed<.068?1:elapsed<XIN_E_TIMING.travel?2:elapsed<.235?3:4};
+  }
   if(v.actionKind==='r')return {pose:'r',frame:frame(6,progress)};
   // Q activation empowers the spear without playing an attack before one is issued.
  }
@@ -80,6 +83,19 @@ export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:n
  if(im?.complete&&im.naturalWidth){
   ctx.save();ctx.translate(x,y);ctx.scale(b.facing,1);const scale=98/240,h=def.h*scale,w=def.w*scale;
   const sx=(i%def.cols)*def.w,sy=Math.floor(i/def.cols)*def.h;
+  if(pose==='e'&&v.actionKind==='e'){
+   const elapsed=v.actionDuration-v.actionTimer,progress=Math.max(0,Math.min(1,elapsed/XIN_E_TIMING.travel));
+   const strength=Math.sin(progress*Math.PI);
+   if(elapsed<XIN_E_TIMING.travel&&strength>.03){
+    ctx.save();ctx.globalAlpha*=strength*.72;
+    const trail=ctx.createLinearGradient(-94,-40,15,-40);
+    trail.addColorStop(0,'rgba(94,165,255,0)');trail.addColorStop(.7,'rgba(128,193,255,.55)');trail.addColorStop(1,'rgba(230,246,255,.85)');
+    ctx.fillStyle=trail;ctx.beginPath();ctx.moveTo(-94,-34);ctx.quadraticCurveTo(-38,-52,15,-40);ctx.quadraticCurveTo(-42,-31,-94,-34);ctx.fill();
+    ctx.strokeStyle=trail;ctx.lineWidth=1.6;
+    for(const y of [-25,-53]){ctx.beginPath();ctx.moveTo(-81,y);ctx.lineTo(7,y-3);ctx.stroke();}
+    ctx.restore();
+   }
+  }
   const spirit=pose==='w'?sampleXinWSpirit(i,v.actionDuration-v.actionTimer,XIN_W_RANGE,scale):undefined;
   if(spirit)drawXinWSpirit(ctx,spirit);
   ctx.drawImage(im,sx,sy,def.w,def.h,-w/2,-h+3,w,h);

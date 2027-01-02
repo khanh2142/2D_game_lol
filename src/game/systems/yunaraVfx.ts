@@ -32,7 +32,7 @@ export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectil
  if(!kind)return false;
  if((proj.yunaraLaunchDelay??0)>1e-8)return true;
  const life=kind==='basic'?.85:kind==='w'?510/690:570/1400;
- const age=Math.max(0,life-proj.life);
+ const age=proj.yunaraWOrb?.age??Math.max(0,life-proj.life);
  const i=kind==='w2'?yunaraVfxFrame(age/life):Math.floor(age*14)%6;
  ctx.save();ctx.translate(proj.x,proj.y);
  let ok=false;
@@ -42,7 +42,8 @@ export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectil
   // Keep the leading edge aligned with the moving collision center.
   ok=frame(ctx,kind,i,-w*W2_TIP[i],-h*.5,w,h);
  }else{
-  const size=kind==='basic'?(proj.yunaraBasic?.empowered?42:36):60;
+  const size=kind==='basic'?(proj.yunaraBasic?.empowered?42:36):proj.yunaraWOrb?.expanded?118:64;
+  if(kind==='w'){ctx.rotate(age*13);if(proj.yunaraWOrb?.expanded)ctx.globalAlpha*=Math.min(1,proj.yunaraWOrb.lingerLeft/.18);}
   if(kind==='basic'&&proj.yunaraBasic?.empowered){
    // Distinguish empowered shots without duplicating the sprite.
    ctx.shadowColor='#c084fc';ctx.shadowBlur=4;

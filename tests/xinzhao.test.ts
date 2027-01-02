@@ -320,3 +320,12 @@ test('Bot R intercepts player projectiles and tornadoes only while active; never
  s.tornadoes=[{x:x-220,y,vx:3000,radius:12,life:1,damage:100,hitIds:new Set(),rotation:0}];updateTornadoes(s,.04);assert.equal(s.tornadoes.length,0);assert.equal(e.hp,hp);
  s.projectiles=[shot(x+40,y,100,false,e)];updateProjectiles(s,.1);assert.equal(s.projectiles.length,1);
 }));
+
+test('E accelerates and decelerates smoothly across real physics frames, lands once and retains range',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s,240);const first=p.x;const hp=e.hp;castXinSkill(s,'E');
+ const xs=[p.x];for(let i=0;i<13;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);xs.push(p.x);}
+ const steps=xs.slice(1).map((x,i)=>x-xs[i]);assert.ok(steps[0]>0&&steps[0]<steps[4]);assert.ok(steps[9]<steps[4]);assert.ok(steps.every(x=>x>=-1e-6&&x<60));
+ assert.ok(p.x>first+100&&Math.abs(e.x+e.w/2-(p.x+p.w/2))<=52);assert.ok(e.hp<hp);const after=e.hp;tickXinPlayer(s,.2);assert.equal(e.hp,after);
+ const v0={...v,actionKind:'e',actionDuration:.29,actionTimer:.29-.09};assert.equal(selectXinPose(p,v0,0).frame,2);
+ assert.equal(selectXinPose(p,{...v0,actionTimer:.29-.19},0).frame,3);
+}));
