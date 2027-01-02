@@ -68,6 +68,8 @@ import {
   type YoneRenderState,
 } from './champions/yoneRenderer';
 import type { BridgeAssist } from './systems/bridgeEncounter';
+import type {FinalAtakhanEncounter} from './systems/finalAtakhan';
+import {drawFinalAtakhanAllies,drawFinalAtakhanRally} from './systems/finalAtakhanRenderer';
 import { drawBridgeAllies, drawIonianModel, drawPlayableIonianChampion, drawVillageShopkeeper } from './systems/ioniaAlliesRenderer';
 import { isPlayableIonianAlly, type AllyChampionState } from './champions/ioniaAlliesCombat';
 import { drawAtakhanAttack, drawAtakhanRetreat, drawAtakhanTrace } from './systems/atakhanRenderer';
@@ -173,6 +175,7 @@ export interface RenderWorldState {
   shakeY: number;
   windBridge?: WindBridge;
   bridgeAssist?: BridgeAssist;
+  finalAtakhan?:FinalAtakhanEncounter;
   templeBellStep?: number;
   targonSigils?: readonly string[];
   ixtalAxiomStep?: number;
@@ -274,6 +277,7 @@ export function renderGameWorld(
   if (world.windBridge && world.bridgeAssist?.bridgeIntegrity !== undefined && !world.bridgeAssist.collapse) {
     drawBridgeFractureWarnings(ctx,world.windBridge,world.bridgeAssist.bridgeIntegrity,world.cameraX,viewW,time);
   }
+  if(region.id==='ionia_atakhan_camp')drawFinalAtakhanRally(ctx,world.finalAtakhan,region.groundY,time);
   const arena=bridgeArenaBounds(world.bridgeAssist);
   if (arena) {
     ctx.save();
@@ -508,6 +512,7 @@ export function renderGameWorld(
       bridge ? (x) => windBridgeSurfaceDip(bridge, x) : undefined,projectDeck);
   }
 
+  if(world.finalAtakhan)drawFinalAtakhanAllies(ctx,world.finalAtakhan,time,world.cameraX,viewW);
   if(world.kennenRace)drawKennenRacer(ctx,world.kennenRace,time);
   if(world.shadowEncounter)drawShadowRescue(ctx,world.shadowEncounter,world.player,time);
   const playerDeckOffset = world.windBridge ? windBridgeBodyOffset(world.windBridge, world.player) : 0;

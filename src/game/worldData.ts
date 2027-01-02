@@ -743,17 +743,15 @@ const BASE_REGIONS: Record<Exclude<RegionId,RestHubId>, RegionDef> = {
     particleType:'sakura',isSafeZone:true,spawnX:150,spawnY:700,
     platforms:[
       {x:0,y:700,w:2200,h:260,style:'moss'},
-      {x:260,y:590,w:270,h:26,oneWay:true,style:'stone'},
-      {x:495,y:510,w:220,h:25,oneWay:true,style:'wood'},
     ],
     portals:[
       {id:'atakhan_camp_back_to_border',x:65,y:700,targetRegion:'ionia_border_gate',targetX:1800,targetY:725,label:'Cổng Biên Ionia'},
     ],
     npcs:[
       {id:'atakhan_yunara',name:'Yunara',title:'Người gìn giữ linh giới',x:820,y:700,
-        dialog:'Linh khí trong rừng đang nhiễu loạn. Atakhan đã rút lui khỏi Cầu Gió nhưng mối hiểm họa chưa kết thúc. Hãy nghỉ ngơi và chuẩn bị trước khi tiến sâu vào rừng.'},
+        dialog:'Linh khí trong rừng đang nhiễu loạn. Atakhan đã rút lui khỏi Cầu Gió nhưng mối hiểm họa chưa kết thúc. Hãy gặp Xin Zhao, rồi tới bãi tập kết phía đông. Chúng ta sẽ đối mặt hắn một lần nữa.'},
       {id:'atakhan_xinzhao',name:'Xin Zhao',title:'Người đồng hành',x:1090,y:700,
-        dialog:'Ta sẽ sát cánh cùng mọi người khi đến lúc đối mặt Atakhan. Bãi trống phía đông là nơi tập kết. Hãy kiểm tra trang bị và giữ sức trước hành trình tới.'},
+        dialog:'Ta sẽ sát cánh cùng hai người. Sau khi nói chuyện với Yunara, đến bãi tập kết phía đông và nhấn F khi sẵn sàng đối mặt Atakhan.'},
     ],
     spawns:[],
   },

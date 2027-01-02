@@ -6,6 +6,15 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.7
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Trận cuối Ionia | Nói chuyện với Yunara và Xin Zhao tại Trại Linh Sơn, đi đến bãi tập kết phía đông rồi nhấn F để chiến đấu. Hai đồng đội cùng đánh và nhận sát thương, Atakhan dùng bộ kỹ năng hiện tại. |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Zaahen xuất hiện | Khi người chơi gục, kết thúc giao chiến; chỉ quật ngã đồng đội còn đứng, sau đó Zaahen xuất hiện ở chỗ Xin Zhao. Không Game Over, không mất phần thưởng/trang bị, có thể thử lại trước khi cutscene hoàn chỉnh. Không ảnh hưởng Cầu Gió. |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Địa hình trại | Bỏ hai bậc phụ và mái bạt cửa hàng, giữ nền rừng phẳng liền mạch để hội thoại và chiến đấu. |
+| Hình ảnh | 🟠 **Sửa lỗi** | Tỉ lệ NPC | Yunara **112 → 94px**, Xin Zhao **98 → 104px**, đồng nhất khi đứng trại và khi giao chiến. Giữ nguyên hitbox và chỉ số. |
+
 ## 02/01/2027 · v0.8.6
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -151,6 +151,7 @@ import {
 } from './systems/quests';
 import { getAtakhanTracePosition, isAtakhanOutroPlaying, updateAtakhanOutro } from './systems/atakhanStory';
 import { startBridgeCollapse, updateBridgeEncounter } from './systems/bridgeEncounter';
+import {tickFinalAtakhanScene,updateFinalAtakhanAllies,clampFinalAtakhan} from './systems/finalAtakhan';
 import { createWindBridge, updateWindBridgeLoads, windBridgeBodyOffset, windBridgeEffectOffset, type BridgeLoad, type WindBridge } from './systems/windBridge';
 import {
   CombatSkill,
@@ -839,6 +840,7 @@ export class YasuoGameEngine {
     if(this.state.save.currentRegion!==regionId)trimRegionImages(this.state.save.currentRegion,regionId,this.state.getViewportSize().viewW);
     this.stashCurrentRespawns();
     this.state.bridgeAssist = undefined;
+    this.state.finalAtakhan=undefined;this.state.finalAtakhanBriefings=undefined;
     this.state.shadowEncounter=undefined;
     this.state.kennenRace=undefined;
     this.state.fallsClimb=undefined;
@@ -1110,6 +1112,11 @@ export class YasuoGameEngine {
     }
 
     const p = this.state.player;
+    // Handle the scripted finale before generic death/penalty/Game Over.
+    if(tickFinalAtakhanScene(this.state,dt)){
+      this.cancelMeleeOrder();this.heldKeys.clear();this.justPressedKeys.clear();
+      updateEffects(this.state,dt);updateCamera(this.state,dt);return;
+    }
     if(inRace(this.state)){
       if(this.justPressedKeys.has('KeyF')||this.justPressedKeys.has('Enter'))tryInteract(this.state);
       const jump=this.justPressedKeys.has('Space')||this.justPressedKeys.has('ArrowUp');
@@ -1123,6 +1130,7 @@ export class YasuoGameEngine {
     tickPlayerVowDebt(this.state,dt);
     tickPlayerImmolate(this.state,dt);
     tickPlayerDespair(this.state,dt);
+    if(this.state.finalAtakhan?.phase==='fight'&&p.hp<=0){tickFinalAtakhanScene(this.state,0);return;}
     if (p.hp <= 0) {
       if (p.defeatTimer === 0) {
         recordDeathGold(this.state, this.lastDeathGoldFooting);
@@ -1219,6 +1227,7 @@ export class YasuoGameEngine {
     }
     const region = REGIONS[this.state.save.currentRegion];
     clampBridgeCombatant(this.state.bridgeAssist,p);
+    clampFinalAtakhan(this.state,p);
     if (!climbed && movementChampion === 'yasuo' && !bridgeCinematicLocked(this.state.bridgeAssist) &&
         this.state.duelKnockup <= 0 && !this.state.duelStunnedUntilLanding &&
         (this.state.duelStunTimer??0)<=0 && (this.state.duelRoot??0)<=0 && p.ultTimer<=0 &&
@@ -1287,6 +1296,8 @@ export class YasuoGameEngine {
     }
     updateUltSequence(this.state, dt);
     updateBridgeEncounter(this.state, dt);
+    updateFinalAtakhanAllies(this.state,dt);
+    if(this.state.finalAtakhan?.phase==='fight'&&p.hp<=0){tickFinalAtakhanScene(this.state,0);return;}
     updateDevBossScenario(this.state);
     if (this.state.gameState !== 'PLAYING') return;
     const enemyFallSpeeds = this.windBridge
@@ -1310,6 +1321,7 @@ export class YasuoGameEngine {
       }
     }
     if (this.state.bridgeAssist) clampBridgeCombatant(this.state.bridgeAssist,this.state.bridgeAssist.enemy);
+    if(this.state.finalAtakhan)clampFinalAtakhan(this.state,this.state.finalAtakhan.enemy);
     if (this.windBridge) {
       const loads: BridgeLoad[] = [
         { body: p, landingSpeed: p.onGround ? approachSpeed : 0, weightScale: 1 },
@@ -1635,6 +1647,7 @@ export class YasuoGameEngine {
       shakeY,
       windBridge: this.windBridge,
       bridgeAssist: this.state.bridgeAssist,
+      finalAtakhan:this.state.finalAtakhan,
       templeBellStep: this.state.templeBellStep,
       templeBellRings: this.state.templeBellRings,
       targonSigils:this.state.save.targonSigils,

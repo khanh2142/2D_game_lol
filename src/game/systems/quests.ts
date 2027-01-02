@@ -2,6 +2,7 @@ import {getQuickItemSlots,bindQuickPotion,QUICK_ITEM_CAPACITY} from './ioniaGear
 import {clearOriTransient,oriEquipped} from './arcaneItemRules';
 import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS,exchangeHextechAnomaly,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL,HEXTECH_GUNBLADE_COST,cleanHextechCores} from '../campaign/piltoverHextech';
 import {grantStardust,hasTargonStarGate,openTargonStarGate,rollTargonStardust,targonStarGateReason,STARDUST_LIFE_SECONDS,TARGON_STARDUST_REQUIRED} from '../campaign/targonStardust';
+import {isFinalAtakhanActive,recordFinalBriefing,tryFinalAtakhanStart,finalAtakhanStartPrompt,isFinalAtakhanBoss,finalAtakhanHpFloor} from './finalAtakhan';
 import {isWorldMapDestination} from './worldMapDestination';
 import {gearShopRegion,isGearSoldAt} from './regionalShopStock';
 import {isMerchantHub,restHubForRegion,isRestHub} from '../campaign/restHubs';
@@ -152,6 +153,7 @@ function getActiveEncounter(ctx: GameEngineContext): EnemyEntity | undefined {
 }
 
 export function getBossTravelLockReason(ctx: GameEngineContext): string | undefined {
+  if(isFinalAtakhanActive(ctx))return 'Đang đối đầu Atakhan tại Trại Linh Sơn.';
   if(inRace(ctx))return "Đang ở đường đua. Dùng nút Rời đường đua để trở về.";
   if(shadowEncounterActive(ctx))return "Đang đối đầu Zed trong Phế Tích Hội Bóng Tối.";
   const enemy = getActiveEncounter(ctx);
@@ -161,7 +163,7 @@ export function getBossTravelLockReason(ctx: GameEngineContext): string | undefi
 /** A selected live Dev champion duel starts when enemy AI is enabled. The
  * Dev panel only pauses the duel; NPCs stay hidden until it really ends. */
 export function hideDevCombatNpcs(ctx: GameEngineContext): boolean {
-  return Boolean(ctx.dev.practice) || ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
+  return Boolean(ctx.dev.practice||ctx.finalAtakhan) || ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
     ctx.enemies.some(e => !!e.bot && !e.isDummy && !e.dead && e.hp > 0);
 }
 
@@ -621,7 +623,8 @@ export function pickUpBagDrop(ctx:GameEngineContext,index=nearbyBagDrop(ctx)):bo
 }
 
 export function tryInteract(ctx: GameEngineContext): void {
-  if(ctx.dev.practice)return;
+  if(ctx.dev.practice||isFinalAtakhanActive(ctx))return;
+  if(tryFinalAtakhanStart(ctx))return;
   if(inRace(ctx)){tryRaceInteract(ctx);return;}
   const region = REGIONS[ctx.save.currentRegion];
   const px = ctx.player.x + ctx.player.w / 2;
@@ -738,10 +741,12 @@ export function tryInteract(ctx: GameEngineContext): void {
     return;
   }
 
-  for (const npc of region.npcs) {
+  for (const npc of ctx.finalAtakhan?[]:region.npcs) {
     if (Math.hypot(npc.x - px, npc.y - py) <= 95) {
       const combatLock = getNpcCombatLockReason(ctx);
       if (combatLock) return; // Hide NPC interaction during combat; no obstructive banner.
+      recordFinalBriefing(ctx,npc.id);
+      if(npc.id==='atakhan_yunara'||npc.id==='atakhan_xinzhao')ctx.emitHud();
       if(npc.id==='rest_guide'){
         const hub=restHubForRegion(region.id);
         if(hub&&!ctx.dev.isDevMode){
@@ -813,7 +818,8 @@ export function tryInteract(ctx: GameEngineContext): void {
 export function getNearbyInteraction(
   ctx: GameEngineContext
 ): { prompt: string | null; npcId: NpcId | null } {
-  if(ctx.dev.practice)return {prompt:null,npcId:null};
+  if(ctx.dev.practice||isFinalAtakhanActive(ctx))return {prompt:null,npcId:null};
+  const finalPrompt=finalAtakhanStartPrompt(ctx);if(finalPrompt)return {prompt:finalPrompt,npcId:null};
   if(inRace(ctx))return {prompt:racePrompt(ctx)??null,npcId:null};
   const region = REGIONS[ctx.save.currentRegion];
   const px = ctx.player.x + ctx.player.w / 2;
@@ -854,7 +860,7 @@ export function getNearbyInteraction(
   if (region.id==='ionia_wind_temple' && !ctx.save.templeBellsSolved && ctx.templeBellStep!==3 && Math.abs(TEMPLE_GATE_X-px)<82 && Math.abs(TEMPLE_GATE_Y-py)<62)
     return {prompt:ctx.save.templeBellsSolved || ctx.templeBellStep===3 ? 'Phong ấn đã mở' : 'Cửa đá đang bị phong ấn',npcId:null};
 
-  for (const npc of region.npcs) {
+  for (const npc of ctx.finalAtakhan?[]:region.npcs) {
     if (Math.hypot(npc.x - px, npc.y - py) <= 95) {
       const combatLock = getNpcCombatLockReason(ctx);
       if (combatLock) return { prompt: null, npcId: null };
@@ -971,6 +977,7 @@ export function completeRecordedCampaignQuest(ctx:GameEngineContext):boolean{
 }
 
 export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
+  if(isFinalAtakhanBoss(ctx,e)){e.hp=Math.max(e.hp,finalAtakhanHpFloor(e));e.dead=false;return;}
   if (e.dead) return;
   e.dead = true;e.grievousUntil=undefined;e.grievousThornmailUntil=undefined;e.hpRegenTickTimer=0;e.vowDebt=undefined;e.deadMansCharge=0;e.deadMansConsumedAt=undefined;e.immolate=undefined;e.despair=undefined;e.despairPulseAt=undefined;e.adaptiveShell=undefined;
   if(!ctx.dev.isDevMode&&!ctx.dev.practice&&isRecordedCampaignDefeat(ctx.save,ctx.save.currentRegion,e.spawnIndex,e.kind)){

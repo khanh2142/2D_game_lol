@@ -171,6 +171,8 @@ export interface GameEngineContext {
   kennenRace?: import("./kennenRace").KennenRace;
   shadowEncounter?: import("./shadowQuest").ShadowEncounter;
   bridgeAssist?: BridgeAssist;
+  finalAtakhan?: import('./finalAtakhan').FinalAtakhanEncounter;
+  finalAtakhanBriefings?: import('./finalAtakhan').FinalAllyId[];
   gameState: GameScreenState;
   save: PlayerSaveData;
   dev: DevSandboxState;

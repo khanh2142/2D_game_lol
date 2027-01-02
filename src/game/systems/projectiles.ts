@@ -25,6 +25,7 @@ import { CRITICAL_DAMAGE_MULTIPLIER, getChampionCritChance, damageEnemy, damageP
 import type { GameEngineContext } from './context';
 import { GRAVITY } from './physics';
 import { handleEnemyDeath } from './quests';
+import {damageFinalAtakhanAlly,finalAtakhanTargets,finalAtakhanAllyHit} from './finalAtakhan';
 import { damageBridgeAlly } from './bridgeEncounter';
 
 function flashXinRingBlock(ctx:GameEngineContext,hit:{x:number;y:number}){
@@ -150,7 +151,8 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
     }
     if (proj.homing) {
       const bridgeAllies = ctx.bridgeAssist?.allies;
-      const alliesMap = bridgeAllies
+      const finalAllies=finalAtakhanTargets(ctx);
+      const alliesMap = finalAllies.length?Object.fromEntries(finalAllies.map(a=>[a.id,a])):bridgeAllies
         ? Object.fromEntries(
             Object.entries(bridgeAllies).map(([id, ally]) => [
               id,
@@ -231,6 +233,16 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
 
     // Friendly bridge casts share the real projectile renderer and collision, but
     // stay separate from player contribution, passive stacks and kill credit.
+    if(proj.finalAtakhanAlly){
+      const fight=ctx.finalAtakhan,boss=fight?.enemy;
+      if(!fight||fight.phase!=='fight'||!boss||boss.dead)removed=true;
+      if(!removed&&boss&&Math.max(previousX,proj.x)+proj.radius>=boss.x&&Math.min(previousX,proj.x)-proj.radius<=boss.x+boss.w&&
+        Math.max(previousY,proj.y)+proj.radius>=boss.y&&Math.min(previousY,proj.y)-proj.radius<=boss.y+boss.h){
+        finalAtakhanAllyHit(ctx,proj.finalAtakhanAlly,proj.damage);removed=true;
+      }
+      if(removed)removeProjectile(proj);
+      continue;
+    }
     if (proj.bridgeAlly) {
       const fight=ctx.bridgeAssist,boss=fight?.enemy,ally=fight?.allies?.[proj.bridgeAlly];
       if(!fight||!boss||boss.dead||!ally||ally.defeated||bridgeCinematicLocked(fight))removed=true;
@@ -380,6 +392,11 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       }
     }
 
+    if(!removed&&!proj.fromPlayer)for(const ally of finalAtakhanTargets(ctx)){
+      if(proj.x+proj.radius>=ally.x&&proj.x-proj.radius<=ally.x+ally.w&&proj.y+proj.radius>=ally.y&&proj.y-proj.radius<=ally.y+ally.h){
+        damageFinalAtakhanAlly(ctx,ally.id,proj.damage,proj.style==='orb'||proj.style==='sunbolt'?'magic':'physical');removed=true;break;
+      }
+    }
     if (removed || (w2&&proj.life<=1e-8)) {
       removeProjectile(proj);
     }

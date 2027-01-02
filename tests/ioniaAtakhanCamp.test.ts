@@ -8,7 +8,7 @@ import {getPortalLockReason,handleEnemyDeath} from '../src/game/systems/quests';
 import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
 import {getExpToNext} from '../src/game/systems/experienceCurve';
 import {isChampionTransformLocation} from '../src/game/systems/championTrial';
-import {isMerchantHub} from '../src/game/campaign/restHubs';
+import {isMerchantHub,REST_CAMP_IMAGE} from '../src/game/campaign/restHubs';
 import {regionImageSources} from '../src/game/systems/regionImageCache';
 import {YUNARA_SPRITES} from '../src/game/champions/yunaraVisual';
 import {XIN_SPRITES} from '../src/game/champions/xinzhaoVisual';
@@ -25,10 +25,10 @@ test('Atakhan staging is distinct from opening bridge, uses a compact cached Ion
   assert.ok(REGION_ORDER.includes(id));assert.ok(border.portals.some(p=>p.targetRegion==='rest_noxus'));
   assert.ok(!REGIONS.ionia_bridge.portals.some(p=>p.targetRegion===id));
   assert.ok(camp.platforms.some(p=>!p.oneWay&&p.x===0&&p.w===camp.width));
-  assert.ok(camp.platforms.every(p=>!p.oneWay||p.x+p.w<1200));
+  assert.equal(camp.platforms.length,1);assert.ok(camp.platforms.every(p=>!p.oneWay));
   assert.equal(entry.requiredQuestIndex,6);assert.ok(back);
   assert.deepEqual(camp.npcs.map(n=>n.name),['Yunara','Xin Zhao']);
-  const sources=regionImageSources(id);
+  const sources=regionImageSources(id);assert.ok(!sources.has(REST_CAMP_IMAGE));
   for(const src of [camp.bgImage,YUNARA_SPRITES.idle.src,XIN_SPRITES.idle.src]){assert.ok(sources.has(src));assert.ok(existsSync('public'+src),src);}
   assert.ok(isChampionTransformLocation(id));assert.ok(!isMerchantHub(id));
 });

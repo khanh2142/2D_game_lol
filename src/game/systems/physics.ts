@@ -196,7 +196,9 @@ export function updateCamera(ctx: GameEngineContext, dt: number): void {
   const fight = ctx.bridgeAssist;
   const phaseFocus = fight?.phaseScene?.cameraX ?? (fight?.collapse ? ctx.player.x + ctx.player.w/2 : undefined);
   const introFocus = fight && !fight.opened ? ctx.time-fight.startAt<BRIDGE_BLAST_AT ? fight.introX : getBridgeIntroCenter() : undefined;
-  const lockX=phaseFocus ?? introFocus;
+  const final=ctx.finalAtakhan;
+  const finalFocus=final&&(final.phase==='fall'||final.phase==='reveal')?final.focusX:undefined;
+  const lockX=finalFocus??phaseFocus??introFocus;
   const bounds=bridgeArenaBounds(fight);
   const follow=ctx.player.x+ctx.player.w/2-viewW*.45;
   const framed = !bounds ? follow : bounds.right-bounds.left<=viewW

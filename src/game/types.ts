@@ -220,7 +220,7 @@ export interface AtakhanAction {
   enraged: boolean;
   resolved: boolean;
   diveToX?: number;
-  targetRef?: { kind: 'player' } | { kind: 'ally'; id: 'irelia' | 'shen' | 'karma' };
+  targetRef?: { kind: 'player' } | { kind: 'ally'; id: 'irelia' | 'shen' | 'karma' | 'yunara' | 'xinzhao' };
 }
 
 export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
@@ -321,6 +321,7 @@ export interface Projectile {
   hextechRocketHits?:Set<number>;
   /** Friendly campaign carrier; never attributed to the player’s combat stats. */
   bridgeAlly?: 'irelia'|'shen'|'karma';
+  finalAtakhanAlly?: 'yunara'|'xinzhao';
   bridgeAllyMove?: 'basic'|'q'|'r';
   owner?: EnemyEntity;
   homing?: ProjectileHoming;

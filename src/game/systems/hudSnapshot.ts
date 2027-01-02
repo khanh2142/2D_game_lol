@@ -1,3 +1,4 @@
+import {finalAtakhanHint} from './finalAtakhan';
 import {zaahenBonusAD} from '../champions/zaahenCombat';
 import {getQuickItemSlots} from './ioniaGear';
 import {oriRemaining,oriShieldRemaining,oriShieldCooldown,handRemaining,oriEquipped} from './arcaneItemRules';
@@ -50,7 +51,7 @@ export function getOpeningHint(ctx: GameEngineContext): string | undefined {
       ? `Màn 2 · Đã dọn sạch cầu. Đạt cấp ${villageLevel} để đi tiếp.`
       : 'Màn 2 · Đã dọn sạch cầu. Đi về phía đông gặp Irelia, Shen và Karma.';
   }
-  if (id === 'ionia_atakhan_camp') return 'Trại Linh Sơn · Gặp Yunara và Xin Zhao, chuẩn bị ở bãi tập kết phía đông. Trận Atakhan cuối chưa mở.';
+  if (id === 'ionia_atakhan_camp') return finalAtakhanHint(ctx);
   if (id === 'ionia_forest' && hasPendingAtakhanTrace(ctx.save)) return isAtakhanOutroPlaying(ctx) ? ATAKHAN_TRACE_HINT : ATAKHAN_TRACE_RECOVERY_HINT;
   if (id==='ionia_wind_temple') return ctx.save.templeBellsSolved || ctx.templeBellStep===3
     ? 'Phong ấn đã mở. Đi qua cửa đá tới Thác Linh Thủy.'

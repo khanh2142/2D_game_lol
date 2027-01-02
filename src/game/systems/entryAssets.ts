@@ -38,7 +38,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     ZED_SPRITE_SHEET_PACKED,
   ]);
   if(dev){images.add(CHAMPION_PORTRAITS.zaahen);for(const sprite of [...Object.values(ZAAHEN_SPRITES),...Object.values(ZAAHEN_VFX)])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.xinzhao);images.add(XIN_R_ORBIT_ICON);images.add(XIN_R_RING.src);for(const sprite of [...Object.values(XIN_SPRITES),XIN_Q_GLOW,XIN_W_SPIRIT_ATLAS])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of [...Object.values(YUNARA_SPRITES),...Object.values(YUNARA_VFX)])images.add(sprite.src);}
-  if(region==='ionia_atakhan_camp'){images.add(YUNARA_SPRITES.idle.src);images.add(XIN_SPRITES.idle.src);images.add(REST_CAMP_IMAGE);}
+  if(region==='ionia_atakhan_camp'){for(const pose of ['idle','run','basic','hurt','defeat'] as const){images.add(YUNARA_SPRITES[pose].src);images.add(XIN_SPRITES[pose].src);}images.add(ZAAHEN_SPRITES.idle.src);for(const src of ATAKHAN_SPRITE_URLS)images.add(src);}
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);

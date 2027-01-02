@@ -1,3 +1,4 @@
+import {damageFinalAtakhanAlly,finalAtakhanTargets,isFinalAtakhanBoss,FINAL_ATAKHAN_BOUNDS,type FinalAllyId} from './finalAtakhan';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import { atakhanPhaseAt, bridgeArenaBounds } from './bridgeBossPhases';
 import { karmaWireBlocked } from './karmaWindWall';
@@ -21,7 +22,7 @@ const RECOVERY = .65;
 
 export interface AtakhanTarget {
   kind: 'player' | 'ally';
-  allyId?: BridgeAllyId;
+  allyId?: BridgeAllyId|FinalAllyId;
   x: number;
   y: number;
   bottomY: number;
@@ -53,6 +54,10 @@ export function selectAtakhanTarget(ctx: GameEngineContext, e: EnemyEntity): Ata
     }
   }
 
+  if(isFinalAtakhanBoss(ctx,e))for(const ally of finalAtakhanTargets(ctx)){
+    const ax=ally.x+ally.w/2,ay=ally.y+ally.h/2,dist=Math.hypot(ax-ex,ay-ey);
+    if(!best||dist<best.dist)best={kind:'ally',allyId:ally.id,x:ax,y:ay,bottomY:ally.y+ally.h,dist};
+  }
   return best;
 }
 
@@ -80,14 +85,14 @@ export function beginAtakhanAttack(
   const lead = readsMovement ? Math.max(-66,Math.min(66,ctx.player.vx * .22)) : 0;
   const targetX = target.x + lead;
   const facing = targetX >= originX ? 1 : -1;
-  const phase = usesBridgeTactics(ctx,e) ? (ctx.bridgeAssist?.phase ?? atakhanPhaseAt(e.hp,e.maxHp)) : undefined;
+  const phase = isFinalAtakhanBoss(ctx,e)?finalPhase(ctx,e):usesBridgeTactics(ctx,e) ? (ctx.bridgeAssist?.phase ?? atakhanPhaseAt(e.hp,e.maxHp)) : undefined;
   const enraged = phase === undefined ? e.hp <= e.maxHp * .5 : phase === 3;
   const zones: AtakhanAction['zones'] = [];
   let diveToX:number|undefined;
   if (kind === 'cleave') {
     zones.push({ x: originX + (facing > 0 ? 0 : -170), y: originY - 102, w: 170, h: 102 });
   } else if (kind === 'dive') {
-    const bounds = bridgeArenaBounds(ctx.bridgeAssist);
+    const bounds = isFinalAtakhanBoss(ctx,e)?FINAL_ATAKHAN_BOUNDS:bridgeArenaBounds(ctx.bridgeAssist);
     const range = 92;
     diveToX = bounds ? Math.max(bounds.left+range,Math.min(bounds.right-range,targetX)) : targetX;
     zones.push({x:diveToX-range,y:originY-106,w:range*2,h:106});
@@ -184,10 +189,15 @@ function resolveAttack(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction)
         }
       }
     }
+    if(isFinalAtakhanBoss(ctx,e))for(const ally of finalAtakhanTargets(ctx))
+      if(a.zones.some(z=>ally.x+ally.w>z.x&&ally.x<z.x+z.w&&ally.y+ally.h>z.y&&ally.y<z.y+z.h))
+        damageFinalAtakhanAlly(ctx,ally.id,damage,damageKind);
     for (const z of a.zones) spawnBurst(ctx, z.x + z.w / 2, z.y + z.h - 10, '#fb7185', 12, 145);
     damageBridgeFromStrike(ctx,e,a);
   }
 }
+
+function finalPhase(ctx:GameEngineContext,e:EnemyEntity):2|3 {return (ctx.finalAtakhan?.elapsed??0)>=25||e.hp<e.maxHp*.6?3:2;}
 
 function usesBridgeTactics(ctx:GameEngineContext,e:EnemyEntity):boolean {
   return (!ctx.dev.isDevMode||ctx.dev.bossScenarioId==='boss_azakana') && ctx.save.currentRegion === 'ionia_bridge' &&
@@ -198,8 +208,8 @@ export function chooseAtakhanMove(ctx:GameEngineContext,e:EnemyEntity,target:Ata
   const origin={x:e.x+e.w/2,y:e.y+e.h/2};
   const close=Math.abs(target.x-origin.x)<=155 && Math.abs(target.y-origin.y)<=100;
   const next=RANGED_ROTATION[(e.atakhanMoveIndex ?? 0)%RANGED_ROTATION.length];
-  if (!usesBridgeTactics(ctx,e)) return close ? 'cleave' : next;
-  const phase=ctx.bridgeAssist?.phase ?? atakhanPhaseAt(e.hp,e.maxHp);
+  if (!usesBridgeTactics(ctx,e)&&!isFinalAtakhanBoss(ctx,e)) return close ? 'cleave' : next;
+  const phase=isFinalAtakhanBoss(ctx,e)?finalPhase(ctx,e):ctx.bridgeAssist?.phase ?? atakhanPhaseAt(e.hp,e.maxHp);
   const region=REGIONS[ctx.save.currentRegion];
   const groundTarget=region.platforms.some(floor=>target.x>=floor.x && target.x<=floor.x+floor.w &&
     Math.abs(floor.y-target.bottomY)<=70);
@@ -227,7 +237,7 @@ export function updateAtakhanCombat(ctx: GameEngineContext, e: EnemyEntity, dt: 
   if ((e.atakhanDodgeCd ?? 0) > 0) {
     e.atakhanDodgeCd = Math.max(0, (e.atakhanDodgeCd ?? 0) - dt);
   }
-  const phase = usesBridgeTactics(ctx,e) ? (ctx.bridgeAssist?.phase ?? atakhanPhaseAt(e.hp,e.maxHp)) : undefined;
+  const phase = isFinalAtakhanBoss(ctx,e)?finalPhase(ctx,e):usesBridgeTactics(ctx,e) ? (ctx.bridgeAssist?.phase ?? atakhanPhaseAt(e.hp,e.maxHp)) : undefined;
   const enraged = phase === undefined ? e.hp <= e.maxHp * .5 : phase === 3;
   if (enraged && !e.atakhanEnragedNotified && e.bossEngaged) {
     e.atakhanEnragedNotified = true;
@@ -297,7 +307,7 @@ export function updateAtakhanCombat(ctx: GameEngineContext, e: EnemyEntity, dt: 
   const dy = target.y - (e.y + e.h / 2);
   e.facing = dx >= 0 ? 1 : -1;
   e.aiState = 'chase';
-  const ignoreLeash = Boolean(e.bridgeSkirmish && areAllBridgeAlliesDefeated(ctx.bridgeAssist));
+  const ignoreLeash = isFinalAtakhanBoss(ctx,e)||Boolean(e.bridgeSkirmish && areAllBridgeAlliesDefeated(ctx.bridgeAssist));
   e.aggroAlert = target.kind === 'player' && (ignoreLeash || target.dist <= 560);
   if ((!ignoreLeash && Math.hypot(dx, dy) > 560) || !e.onGround) { e.vx = 0; return; }
   e.bossEngaged = true;

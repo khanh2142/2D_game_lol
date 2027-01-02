@@ -1,5 +1,6 @@
 import {drawYunaraProjectile} from './yunaraVfx';
 import {YUNARA_SPRITES} from '../champions/yunaraVisual';
+import {IONIA_RALLY_MODEL_HEIGHT} from './finalAtakhanRenderer';
 import {XIN_SPRITES,xinIdleFrame} from '../champions/xinzhaoVisual';
 import {HEXTECH_CORE_ICON} from '../campaign/piltoverHextech';
 import {drawJumpDust} from './jumpDust';
@@ -259,7 +260,7 @@ export function drawNpc(ctx: CanvasRenderingContext2D, npc: NpcDef, time: number
     if(storyIdle&&storyImage){
       const frame=npc.id==='atakhan_xinzhao'?xinIdleFrame(time):Math.floor(Math.max(0,time)*5)%storyIdle.frames;
       const cols='cols' in storyIdle?storyIdle.cols:storyIdle.frames;
-      const h=npc.id==='atakhan_xinzhao'?98:112,w=h*storyIdle.w/storyIdle.h;
+      const h=IONIA_RALLY_MODEL_HEIGHT[npc.id==='atakhan_xinzhao'?'xinzhao':'yunara'],w=h*storyIdle.w/storyIdle.h;
       ctx.save();ctx.translate(cx,footY);ctx.scale(playerX>=cx?1:-1,1);
       ctx.drawImage(storyImage,(frame%cols)*storyIdle.w,Math.floor(frame/cols)*storyIdle.h,storyIdle.w,storyIdle.h,-w/2,-h+3,w,h);
       ctx.restore();
