@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.13
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Kiếm B.F. | Trang bị thành phần +40 công kích, 1.600 vàng tại Irelia từ Lv15. Không nội tại; mỗi món chiếm một ô thường, bán lại 533 vàng. |
+
 ## 02/01/2027 · v0.9.12
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

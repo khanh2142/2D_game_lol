@@ -292,6 +292,18 @@ test('Wits End Xé Toạc every landed basic as a separate noncrit magic on-hit,
  const first=incoming('basic');assert.ok(first!>incoming('skill')!);assert.equal(incoming('basic'),first);
 }));
 
+test('B.F. Sword costs 1600g at Irelia Lv15; stacks +40 AD only in equipped slots',()=>withEngine((eng,s)=>{
+ s.save.level=14;s.save.gold=12000;s.save.ioniaGear={};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
+ const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
+ Object.assign(s.player,{x:npc.x-s.player.w/2,y:npc.y-s.player.h,onGround:true});
+ assert.equal(eng.buyIoniaGear('bfSword').ok,false);s.save.level=15;
+ assert.equal(getGearCraftPlan('bfSword',s.save),undefined);
+ for(let i=0;i<7;i++)assert.equal(eng.buyIoniaGear('bfSword').ok,true);
+ assert.equal(s.save.gold,800);assert.equal(gearCount(s.save.ioniaGear,'bfSword'),6);assert.equal(gearCount(s.save.ioniaGearStored,'bfSword'),1);
+ assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,240);assert.equal(shopSellPrice('bfSword'),533);
+ assert.equal(eng.actOnBag('bfSword','unequip').ok,true);assert.equal(ioniaGearBonus(s.save.ioniaGear).attack,200);
+ normalizeIoniaGearLoadout(s.save);assert.equal(gearCount(s.save.ioniaGear,'bfSword'),5);assert.equal(gearCount(s.save.ioniaGearStored,'bfSword'),2);
+}));
 test('Pickaxe costs 1000g at Irelia Lv15, +25 AD, stackable, no recipe',()=>withEngine((eng,s)=>{
  s.save.level=14;s.save.gold=8000;s.save.ioniaGear={};s.save.ioniaGearStored={};s.enemies=[];s.dev.panelOpen=false;s.dev.enemyAiActive=false;
  const npc=REGIONS.ionia_village.npcs.find(n=>n.id==='merchant_irelia')!;
