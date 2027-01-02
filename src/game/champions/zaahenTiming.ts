@@ -1,5 +1,5 @@
 /** Shared R flight phases, including the ground-preview baseline. */
-export const ZAAHEN_R_RISE=.30,ZAAHEN_R_HOLD=.35,ZAAHEN_R_MIN_FALL=.20;
+export const ZAAHEN_R_RISE=.30,ZAAHEN_R_HOLD=.15,ZAAHEN_R_MIN_FALL=.20;
 export const ZAAHEN_R_HOVER_END=ZAAHEN_R_RISE+ZAAHEN_R_HOLD;
 export const ZAAHEN_R_IMPACT=ZAAHEN_R_HOVER_END+ZAAHEN_R_MIN_FALL;
 /** Hit timing is shared by simulation and the authored animation sheets. */

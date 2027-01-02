@@ -1,4 +1,4 @@
-import {planZaahenRFlight,advanceZaahenRFlight,type ZaahenRFlight} from './zaahenRFlight';
+import {planZaahenRFlight,zaahenRTargetInReach,advanceZaahenRFlight,type ZaahenRFlight} from './zaahenRFlight';
 import {ZAAHEN_SKILL_TIMING} from './zaahenTiming';
 import type {GameEngineContext} from '../systems/context';
 import type {CombatSkill,EnemyEntity} from '../types';
@@ -7,7 +7,7 @@ import {createInitialAllyChampionState,type AllyChampionState} from './ionianCha
 import {computeChampionStats,knockupEnemy,knockupDuelPlayer,spawnFloatingText,spawnBurst} from '../systems/combat';
 import {getChampionBasicAttackTime,getChampionQCooldown,REGIONS} from '../worldData';
 import {canSpendResource,championSkillCost,playerSkillResourceCost,spendResource} from '../systems/combatResource';
-import {aimMeleeBasicAttack,isMeleeBasicInRange,isBasicTargetable} from '../systems/meleeTargeting';
+import {aimMeleeBasicAttack,getLockedBasicTarget,isMeleeBasicInRange,isBasicTargetable} from '../systems/meleeTargeting';
 import {dealChampionHit} from '../systems/championHit';
 import {limitSkillTravelX} from '../systems/skillTerrain';
 import {getWalkableSpanAt,canStepInDirection} from '../systems/terrainAwareness';
@@ -21,6 +21,7 @@ const zaahenSfx=(cue:IonianAudioCue,fallback:()=>void=()=>{})=>soundFX.playIonia
 const zaahenCue=(cue:IonianAudioCue,owner:'player'|'bot'='player',fallback:()=>void=()=>{})=>soundFX.playIonianCue('zaahen',cue,fallback,owner);
 
 export const ZAAHEN_MAX_STACKS=8;
+export const ZAAHEN_STACK_WINDOW=5;
 export const ZAAHEN_REVIVE_CD=60;
 export const ZAAHEN_Q_WINDOW=4;
 const CDs={Q:6,W:9,E:8,R:30} as const;
@@ -29,7 +30,7 @@ type Task={kind:'w'|'e'|'r';remaining:number;duration:number;facing:1|-1;toX?:nu
 export interface ZaahenState {stacks:number;stackTime:number;reviveCd:number;reviving:number;qPhase:0|1|2|3;qRemaining:number;pending?:Task;basicVariant?:0|1;qVisualStrike?:1|2}
 export function zaahenState(v:AllyChampionState):ZaahenState{return v.zaahen??={stacks:0,stackTime:0,reviveCd:0,reviving:0,qPhase:0,qRemaining:0};}
 export function zaahenBonusAD(s:ZaahenState|undefined){return (s?.stacks??0)*2*((s?.stacks??0)>=ZAAHEN_MAX_STACKS?2:1);}
-export function recordZaahenHit(s:ZaahenState,champion:boolean){if(champion){s.stacks=Math.min(ZAAHEN_MAX_STACKS,s.stacks+1);s.stackTime=5;}}
+export function recordZaahenHit(s:ZaahenState,champion:boolean){if(champion){s.stacks=Math.min(ZAAHEN_MAX_STACKS,s.stacks+1);s.stackTime=ZAAHEN_STACK_WINDOW;}}
 export function tryZaahenRevive(ctx:GameEngineContext,v:AllyChampionState,body:Body):boolean{
  const s=zaahenState(v);if(body.hp>0||s.stacks<ZAAHEN_MAX_STACKS||s.reviveCd>0)return false;
  s.stacks=0;s.stackTime=0;s.reviveCd=ZAAHEN_REVIVE_CD;s.reviving=1.25;s.pending=undefined;s.qPhase=0;s.qRemaining=0;
@@ -40,9 +41,12 @@ export function tryZaahenRevive(ctx:GameEngineContext,v:AllyChampionState,body:B
  spawnBurst(ctx,body.x+body.w/2,body.y+body.h/2,'#f6d365',24,140);ctx.hudVitalDirty=true;
  return true;
 }
+export function advanceZaahenDetermination(s:ZaahenState|undefined,dt:number){
+ if(!s)return;s.stackTime=Math.max(0,s.stackTime-dt);if(s.stackTime<=1e-8){s.stackTime=0;s.stacks=0;}
+}
 function tick(s:ZaahenState,dt:number){
  s.reviveCd=Math.max(0,s.reviveCd-dt);s.reviving=Math.max(0,s.reviving-dt);
- s.stackTime=Math.max(0,s.stackTime-dt);if(s.stackTime<=0)s.stacks=0;
+ advanceZaahenDetermination(s,dt);
  s.qRemaining=Math.max(0,s.qRemaining-dt);if(s.qRemaining<=0)s.qPhase=0;
 }
 const cx=(a:Body)=>a.x+a.w/2,cy=(a:Body)=>a.y+a.h/2;
@@ -56,6 +60,7 @@ function pull(ctx:GameEngineContext,a:Body,b:Body){const direction=Math.sign(cx(
  if((goal-b.x)*direction>=0)return;b.vx=0;b.knockbackMotion={toX:goal,remaining:.24};
 }
 function task(ctx:GameEngineContext,a:Body,v:AllyChampionState,kind:'w'|'e'|'r',owner:'player'|'bot'='player',flight?:ZaahenRFlight){
+ if(flight&&Math.abs(flight.apexX-a.x)>1e-8)a.facing=flight.apexX>a.x?1:-1;
  const duration=flight?.duration??ZAAHEN_SKILL_TIMING[kind].impact;
  const range=kind==='e'?180:kind==='r'?110:0;
  const toX=flight?.apexX??(range?limitSkillTravelX(ctx,a,a.x+a.facing*range):undefined);
@@ -96,7 +101,9 @@ export function castZaahenSkill(ctx:GameEngineContext,skill:CombatSkill){
  const p=ctx.player,v=ctx.allyChampion,s=zaahenState(v),cd=skill==='Q'?'cdQ':skill==='W'?'cdW':skill==='E'?'cdE':'cdR';
  const recast=skill==='Q'&&s.qPhase===2;
  if(p.hp<=0||s.pending||s.reviving>0||p.dashingTimer>0||(!recast&&p[cd]>0)||skill==='Q'&&s.qPhase!==0&&!recast)return;
- const flight=skill==='R'?planZaahenRFlight(ctx,p):undefined;if(skill==='R'&&!flight){spawnFloatingText(ctx,cx(p),p.y-15,'KHÔNG CÓ ĐIỂM ĐÁP','#fbbf24',.65);return;}
+ const locked=skill==='R'?getLockedBasicTarget(ctx):undefined;
+ const rTarget=skill==='R'?(locked&&zaahenRTargetInReach(p,locked)?locked:ctx.enemies.filter(e=>e.hp>0&&isBasicTargetable(ctx,e)&&zaahenRTargetInReach(p,e)).sort((a,b)=>distance(p,a)-distance(p,b))[0]):undefined;
+ const flight=skill==='R'?planZaahenRFlight(ctx,p,rTarget):undefined;if(skill==='R'&&!flight){spawnFloatingText(ctx,cx(p),p.y-15,'KHÔNG CÓ ĐIỂM ĐÁP','#fbbf24',.65);return;}
  const cost=playerSkillResourceCost(ctx,recast?0:championSkillCost('zaahen',skill));if(!canSpendResource(p.resource,cost)){spawnFloatingText(ctx,cx(p),p.y-15,'THIẾU MANA','#7dd3fc',.65);return;}
  spendResource(p.resource,cost);
  if(!recast)p[cd]=ctx.dev.isDevMode&&ctx.dev.noCooldown?0:skill==='Q'?getChampionQCooldown('zaahen',ctx.save.level):CDs[skill];
@@ -129,7 +136,7 @@ export function updateZaahenBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBo
  e.vx=span&&d>82&&canStepInDirection(region,cx(e),e.y+e.h,e.w,f,6)?f*botMoveSpeed(e):0;
  if(v.actionTimer>0||b.thinkDelay>0)return false;b.thinkDelay=.1;
  const taunted=(e.shenTauntedUntil??0)>ctx.time,pay=(k:CombatSkill)=>spendResource(e.resource,championSkillCost('zaahen',k));
- if(!taunted&&cd.r<=0&&d<180){const flight=planZaahenRFlight(ctx,e);if(flight&&pay('R')){cd.r=CDs.R;task(ctx,e,v,'r','bot',flight);return true;}}
+ if(!taunted&&cd.r<=0&&d<180){const flight=planZaahenRFlight(ctx,e,p);if(flight&&pay('R')){cd.r=CDs.R;task(ctx,e,v,'r','bot',flight);return true;}}
  if(!taunted&&cd.w<=0&&d<240&&Math.abs(cy(e)-cy(p))<60&&pay('W')){cd.w=CDs.W;task(ctx,e,v,'w','bot');return false;}
  if(!taunted&&cd.e<=0&&d>100&&d<240&&span&&pay('E')){cd.e=CDs.E;task(ctx,e,v,'e','bot');return false;}
  if(!taunted&&isMeleeBasicInRange('zaahen',e,p)&&(s.qPhase===2||s.qPhase===0&&cd.q<=0&&pay('Q'))){if(s.qPhase===0)cd.q=CDs.Q;s.qPhase=s.qPhase===2?3:1;s.qRemaining=ZAAHEN_Q_WINDOW;cd.basic=0;pose(v,'q',.12);zaahenCue(s.qPhase===3?'zaahenQ2':'q','bot',()=>soundFX.playSlash());return false;}

@@ -617,7 +617,7 @@ export interface HudSnapshot {
     champion?: ChampionKind;
     level?: number;
     passiveCd: number;
-    karmaMantraStacks?:number; zaahenStacks?:number; zaahenReviveCd?:number; zaahenQPhase?:number; zaahenQRemaining?:number; yunaraStacks?:number; yunaraESpeedRemaining?:number; xinPassive?:number; xinQStacks?:number; xinRRemaining?:number;
+    karmaMantraStacks?:number; zaahenStacks?:number; zaahenStackRemaining?:number; zaahenReviveCd?:number; zaahenQPhase?:number; zaahenQRemaining?:number; yunaraStacks?:number; yunaraESpeedRemaining?:number; xinPassive?:number; xinQStacks?:number; xinRRemaining?:number;
     dariusBloodrage?:boolean;
     hpPotionRegenTimer: number;
     hpPotionRegenMaxDuration: number;
@@ -663,7 +663,7 @@ export interface HudSnapshot {
   allyChampion?: {
     karmaMantra: boolean;
     karmaMantraStacks: number;
-    zaahenStacks?:number; zaahenReviveCd?:number; zaahenQPhase?:number; zaahenQRemaining?:number; yunaraStacks?: number; yunaraQRemaining?: number; yunaraRRemaining?: number; xinPassive?:number; xinQStacks?:number; xinQRemaining?:number; xinESpeedRemaining?:number; xinRRemaining?:number;
+    zaahenStacks?:number; zaahenStackRemaining?:number; zaahenReviveCd?:number; zaahenQPhase?:number; zaahenQRemaining?:number; yunaraStacks?: number; yunaraQRemaining?: number; yunaraRRemaining?: number; xinPassive?:number; xinQStacks?:number; xinQRemaining?:number; xinESpeedRemaining?:number; xinRRemaining?:number;
     ireliaWHoldRemaining?: number;
     ireliaERecastRemaining?: number;
     ireliaPassiveStacks?: number;

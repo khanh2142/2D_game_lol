@@ -8,10 +8,11 @@ Tham chiếu [Riot Games – chi tiết kỹ năng](https://www.leagueoflegends.
 | Q – Đại Đao Darkin | 25 MP, hồi 6s. Đòn thường tiếp chém thêm 25 + 55% SMCK, hồi 18 + 2,5% máu tối đa + 8% SMCK. Tái kích hoạt miễn mana trong 4s để đòn kế tiếp thêm 35 + 50% SMCK, hất tung 0,75s. |
 | W – Kinh Hoàng Tái Khởi | 50 MP, hồi 9s. Sau 0,27s đâm 240px, 45 + 65% SMCK vật lý, kéo địch về trong 0,24s; không kéo boss hoặc xuyên tường. |
 | E – Hoàng Kim Tốc Trảm | 40 MP, hồi 8s. Lướt 180px/0,24s theo hướng mặt; quét bán kính 110px, 45 + 60% SMCK vật lý. |
-| R – Định Thần Quyết | 100 MP, hồi 30s. Bật lên tối đa 104px/0,30s, treo 0,35s rồi lao xuống điểm đáp thật trong tầm 110px; giáng sau ít nhất 0,85s khi chạm đất; bán kính 155px, 100 + 95% SMCK vật lý, hồi 30% HP thực tế gây mất. |
+| R – Định Thần Quyết | 100 MP, hồi 30s. Bật lên tối đa 104px/0,30s, treo 0,15s rồi lao xuống đúng tâm mục tiêu trong tầm 110px, hoặc theo hướng mặt khi không có mục tiêu; giáng sau ít nhất 0,65s khi chạm đất; bán kính 155px, 100 + 95% SMCK vật lý, hồi 30% HP thực tế gây mất. |
 
 | Ngày | Bản | Nội dung |
 | --- | --- | --- |
+| 02/01/2027 | v0.8.0 | 🟢 R treo 0,35s → 0,15s, mốc giáng thường 0,85s → 0,65s, ưu tiên đáp giữa mục tiêu trong tầm; 🟠 badge stack dùng chung với Irelia, đếm ngược thời hạn 5s; 🟠 đồng bộ run theo idle. |
 | 02/01/2027 | v0.7.20 | 🔵 R bay thực, treo 0,35s rồi giáng ở mặt đất/bậc hợp lệ; 🟠 lật riêng frame 5–8 VFX E. |
 | 02/01/2027 | v0.7.19 | 🟠 Sửa đúng hướng đao theo ảnh gốc; 🔵 thêm 32 frame VFX Q/W/E/R đồng bộ mốc chiêu. |
 | 02/01/2027 | v0.7.18 | 🔵 Model +10%, hitbox 38×68 → 42×75px; đao chéo thấp sau lưng, R bay cao thêm 104px; 🟠 căn grid trạng thái nội tại/Q. |

@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.0
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh | 🟠 **Sửa lỗi** | Zaahen chạy | Đồng bộ màu sắc, độ sáng, trang phục, giáp và kích thước đao theo idle đã duyệt, giữ nhịp chạy. |
+| Giao diện | 🟠 **Sửa lỗi** | Stack Zaahen | Dùng cùng badge số cộng dồn ở góc trên phải như Irelia; đồng hồ 5s làm mới khi đánh trúng tướng, hết hạn xóa stack trên cả player và bot. |
+| Cân bằng | 🟢 **Buff** | Zaahen R | Nhịp treo **0,35s → 0,15s**, giáng đất thông thường **0,85s → 0,65s**; ưu tiên nhảy ngang tâm mục tiêu trong tầm 110px, không có thì theo hướng mặt; giữ tốc độ bay/giáng, sát thương, bán kính, hồi chiêu, mana và chạm đất thật. |
+
 ## 02/01/2027 · v0.7.20
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -1,3 +1,4 @@
+import {advanceZaahenDetermination} from '../champions/zaahenCombat';
 import {itemVfxEnabled} from './itemVfx';
 import {tryBotHextech} from './hextechActive';
 import {isRocketDashing} from './hextechItemRules';
@@ -191,6 +192,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     const followingPlatformRoute = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&!xinETraversal&&!zaahenRTraversal&&updateBotPlatformPursuit(ctx, e, dt);
     const controlledDevDescent = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&!xinETraversal&&!zaahenRTraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
     const controlledPlatformRoute = followingPlatformRoute || controlledDevDescent;
+    if(controlledDevDescent&&e.bot?.champion==='zaahen')advanceZaahenDetermination(e.bot.ionian?.visual.zaahen,dt);
     if(!obscured&&!controlledDevDescent&&!zaahenRTraversal&&e.bot)tryBotHextech(ctx,e);
     if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)&&!e.knockbackMotion) continue;
     if (!e.knockbackMotion&&consumeBotClimbFrame(e)) continue;
