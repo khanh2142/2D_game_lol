@@ -72,3 +72,26 @@ test('Long timeline keeps the most recent eight events in compact view and repor
  assert.ok(!full.includes('data-dev-log-id="55"'));
  assert.ok(full.includes('1/2'));
 });
+
+import {buildCombatRecap} from '../src/game/systems/devCombatLog';
+import {CombatRecap} from '../src/components/CombatRecap';
+test('Recap uses actual HP damage, allocates mixed hits proportionally, keeps shields separate and groups crit as physical',()=>{
+ const logs:DevDamageLogEntry[]=[
+  {...row,direction:'incoming',hpDamage:30,finalDamage:100,damageSplit:{physical:40,magic:60}},
+  {...row,id:2,direction:'outgoing',damageKind:'crit',hpDamage:40,shieldAbsorbed:0},
+  {...row,id:3,direction:'outgoing',damageKind:'true',hpDamage:10,shieldAbsorbed:0},
+  {...row,id:4,direction:'outgoing',damageKind:'magic',hpDamage:50,shieldAbsorbed:0},
+  {...row,id:5,direction:'incoming',hpDamage:0,shieldAbsorbed:20},
+  {...row,id:6,direction:'incoming',damageKind:undefined,hpDamage:10,shieldAbsorbed:0},
+  {...row,id:7,direction:undefined,hpDamage:20,shieldAbsorbed:0},
+ ];
+ const r=buildCombatRecap(logs);
+ assert.deepEqual(r.incoming.damage,{physical:12,magic:18,true:0,unknown:10});
+ assert.equal(r.incoming.total,40);assert.equal(r.incoming.shield,50);
+ assert.deepEqual(r.outgoing.damage,{physical:40,magic:50,true:10,unknown:0});
+ assert.equal(r.outgoing.total,100);assert.equal(r.unknown,20);
+ const html=renderToStaticMarkup(createElement(CombatRecap,{logs}));
+ for(const label of ['Tóm tắt giao tranh','Sát thương gây','Sát thương nhận','conic-gradient','Khiên hấp thụ','Nguồn lớn nhất','40%','50%','10%'])assert.ok(html.includes(label),label);
+ const empty=renderToStaticMarkup(createElement(CombatRecap,{logs:[]}));
+ assert.doesNotMatch(empty,/NaN|Infinity|conic-gradient/);
+});

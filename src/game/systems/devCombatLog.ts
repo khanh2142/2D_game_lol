@@ -49,3 +49,32 @@ export function buildCombatTimeline(logs:readonly DevDamageLogEntry[],filter:Com
   for(const group of groups.values())group.totals=combatTimelineTotals(group.events);
   return {events,groups};
 }
+
+// Actual HP loss by damage type. Mixed hits are apportioned after mitigation,
+// shields and overkill, never double-counting the displayed raw split.
+export const RECAP_DAMAGE_TYPES=['physical','magic','true','unknown'] as const;
+export type RecapDamageType=typeof RECAP_DAMAGE_TYPES[number];
+type RecapSide={total:number;shield:number;damage:Record<RecapDamageType,number>;sources:Record<string,number>};
+export function buildCombatRecap(logs:readonly DevDamageLogEntry[]){
+  const side=():RecapSide=>({total:0,shield:0,damage:{physical:0,magic:0,true:0,unknown:0},sources:{}});
+  const result={outgoing:side(),incoming:side(),unknown:0};
+  for(const log of logs){
+    const hp=Math.max(0,combatLogActualHp(log));
+    if(!log.direction){result.unknown+=hp;continue;}
+    const s=result[log.direction];
+    s.total+=hp;s.shield+=Math.max(0,log.shieldAbsorbed??0);
+    if(!hp)continue;
+    const split=log.damageSplit;
+    if(split&&split.physical+split.magic>0&&log.damageKind!=='true'){
+      const physical=hp*split.physical/(split.physical+split.magic);
+      s.damage.physical+=physical;s.damage.magic+=hp-physical;
+    }else{
+      const kind=log.damageKind==='crit'?'physical':log.damageKind??'unknown';
+      s.damage[kind]+=hp;
+    }
+    const action=log.action??combatLogAction(log.sourceName,log.hitType,log.sourceChampion??combatLogChampion(log.sourceName));
+    const label=action==='A'?'Đánh thường':action==='?'?'Hiệu ứng khác':action;
+    s.sources[label]=(s.sources[label]??0)+hp;
+  }
+  return result;
+}

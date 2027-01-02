@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.26
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Tóm tắt Luyện tập | Kết quả thắng/thua hiện hai biểu đồ vòng sát thương gây/nhận (vật lý, phép, chuẩn), tổng HP thực mất, khiên hấp thụ và nguồn sát thương lớn nhất; timeline chi tiết mặc định thu gọn nhưng vẫn xem và tải được. Không đổi combat. |
+
 ## 03/01/2027 · v0.9.25
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

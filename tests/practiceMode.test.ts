@@ -81,7 +81,7 @@ test('practice HUD lacks map/potions/dev panel, outcome is the practice rematch 
  const html=renderToStaticMarkup(createElement(GameHud,{hud} as ComponentProps<typeof GameHud>));
  assert.doesNotMatch(html,/Bản đồ Runeterra \(M\)/);assert.doesNotMatch(html,/data-quest-badge/);
  const result=renderToStaticMarkup(createElement(GameModals,{hud,gameState:'VICTORY',activeModal:null} as ComponentProps<typeof GameModals>));
- assert.match(result,/data-practice-result="win"/);assert.match(result,/data-practice-combat-log/);assert.match(result,/Chi tiết giao tranh/);assert.match(result,/>Đấu lại<\/button>/);assert.doesNotMatch(result,/Chinh Phục Runeterra/);
+ assert.match(result,/data-practice-result="win"/);assert.match(result,/data-practice-combat-recap/);assert.match(result,/<details data-practice-combat-log/);assert.match(result,/Chi tiết giao tranh/);assert.match(result,/>Đấu lại<\/button>/);assert.doesNotMatch(result,/Chinh Phục Runeterra/);
 }));
 
 test('practice victory waits 1.2 seconds, preserves finishing pose and freezes damage/input before result',()=>withEngine((e,s)=>{
@@ -104,7 +104,7 @@ test('practice defeat shows death pose before result and rejects late attacks',(
  for(let i=0;i<54;i++)e.update(1/60);assert.equal(s.gameState,'PLAYING');assert.ok(p.defeatTimer>0);
  for(let i=0;i<40&&s.gameState==='PLAYING';i++)e.update(1/60);assert.equal(s.gameState,'GAME_OVER');
  const html=renderToStaticMarkup(createElement(GameModals,{hud:buildHudSnapshot(s),gameState:'GAME_OVER',activeModal:null} as ComponentProps<typeof GameModals>));
- assert.match(html,/data-practice-combat-log/);assert.match(html,/data-dev-log-id/);
+ assert.match(html,/data-practice-combat-recap/);assert.match(html,/<details data-practice-combat-log/);assert.match(html,/data-dev-log-id/);
 }));
 
 import {soloPlayerVitals,drawSoloPlayerVitals} from '../src/game/systems/soloOverheadVitals';

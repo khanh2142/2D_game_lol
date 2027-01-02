@@ -6,6 +6,7 @@ import type {RestHubId} from '../game/types';
 import {OpponentInspectionPanel} from './OpponentInspectionPanel';
 import { QuestJournal } from './QuestJournal';
 import {DevCombatLog} from './DevCombatLog';
+import {CombatRecap} from './CombatRecap';
 import {ShopTradeTabs,type ShopSellAction,type ShopOffer} from './ShopTradeTabs';
 import { GameVersionLabel } from './GameVersionLabel';
 import { type TrialChampion } from '../game/systems/championTrial';
@@ -287,7 +288,8 @@ export const GameModals: React.FC<GameModalsProps> = ({
     return <ModalShell title={paused?'Tạm dừng Luyện tập':gameState==='VICTORY'?'Chiến thắng!':'Thất bại'}>
       <div data-practice-result={paused?'paused':gameState==='VICTORY'?'win':'loss'} className="space-y-4">
         <p className="text-sm text-slate-300">{CHAMPION_NAMES[hud.champion]} đấu {hud.practiceOpponent?CHAMPION_NAMES[hud.practiceOpponent]:'bot'} · Cấp {hud.level}</p>
-        {!paused&&<details open data-practice-combat-log="" className="rounded border border-slate-700 bg-slate-950/60 p-2">
+        {!paused&&<CombatRecap logs={hud.devDamageLogs}/>}
+        {!paused&&<details data-practice-combat-log="" className="rounded border border-slate-700 bg-slate-950/60 p-2">
           <summary className="cursor-pointer font-semibold text-sm text-teal-200">Chi tiết giao tranh ({hud.devDamageLogs.length})</summary>
           <div className="mt-2"><DevCombatLog logs={hud.devDamageLogs} fullByDefault/></div>
         </details>}
