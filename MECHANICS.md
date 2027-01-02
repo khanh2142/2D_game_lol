@@ -225,7 +225,7 @@ Ba lô Dev 4 trang × 64 ô trên PC hoặc 8 trang × 32 ô trên mobile (256 �
 | :--- | :--- |
 | Cấu hình | Chọn tướng người chơi và bot, cùng cấp độ (mặc định 30), đồ Cao/không đồ/tự chọn; giữ giới hạn 6 ô thường và 1 ô giày, item đúng cấp. |
 | Trận đấu | Một tướng bot AI thật, không bất tử hay bỏ hồi chiêu; đồ tích lũy đủ stack lúc bắt đầu. Có kết quả, đấu lại cùng cấu hình hoặc thoát. Không ghi save Campaign, không thưởng EXP/vàng, không NPC/shop. |
-| Kết thúc | Khóa kết quả ngay khi có bên bị hạ, không nhận đòn thêm. Giữ cảnh hạ gục 1,2 giây rồi hiện kết quả. Mở Chi tiết giao tranh để xem đòn/kỹ năng, mục tiêu, loại sát thương, sát thương gốc/sau giảm, mất HP và khiên; lọc chiều gây/nhận và xuất JSON. Đấu lại reset log. |
+| Kết thúc | Khóa kết quả ngay khi có bên bị hạ, không nhận đòn thêm. Giữ cảnh hạ gục 1,2 giây rồi hiện kết quả. Bảng timeline giao tranh mở sẵn theo thời gian, gom từng giây và tách HP thực gây/nhận; mỗi đòn ghi nguồn, đích, kỹ năng, loại sát thương. Chạm từng dòng xem sát thương gốc/sau giảm, mất HP, khiên và ghi chú; lọc chiều gây/nhận, đổi thứ tự, phân trang và xuất JSON. Dev dùng chung bảng; tối đa 2.000 sự kiện gần nhất. Đấu lại reset log. |
 
 ### Kéo đa hướng và vùng cảnh báo boss
 - Darius E chốt hướng tại lúc tung, quét hitbox qua đường kéo trong 0,35 giây; bậc một chiều cho phép đi xuyên xuống, vật cản đặc chặn kéo. Sau khi kéo xong, choáng 0,4 giây (có áp dụng kháng khống chế). Không gây sát thương.

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.1
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Timeline giao tranh | Dev và kết quả Luyện tập dùng bảng theo giây, từng đòn có nguồn, mục tiêu, kỹ năng, hai cột HP thực gây/nhận và tổng từng giây. Chạm mở sát thương gốc, sau giảm, khiên và ghi chú; lọc, đổi thứ tự, phân trang, xuất JSON. Không đổi công thức sát thương. |
+
 ## 02/01/2027 · v0.9.0
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

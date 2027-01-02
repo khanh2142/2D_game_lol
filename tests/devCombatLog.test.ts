@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {DevCombatLogRow,DevCombatLog} from '../src/components/DevCombatLog';
-import {combatLogAction,combatLogHpDamage,combatLogChampion,summarizeCombatLog,DEV_COMBAT_LOG_LIMIT} from '../src/game/systems/devCombatLog';
+import {combatLogAction,combatLogHpDamage,combatLogChampion,summarizeCombatLog,buildCombatTimeline,combatTimelineTotals,DEV_COMBAT_LOG_LIMIT} from '../src/game/systems/devCombatLog';
 import {pushDevLog} from '../src/game/systems/combat';
 import {IRELIA_ICONS} from '../src/game/worldData';
 import type {DevDamageLogEntry} from '../src/game/types';
@@ -36,4 +36,39 @@ test('Dev keeps up to 2000 events, latest first, and Campaign does not collect c
  assert.equal(ctx.dev.damageLogs[0].id,DEV_COMBAT_LOG_LIMIT+3);
  assert.equal(ctx.dev.damageLogs.at(-1).id,4);
  ctx.dev.isDevMode=false;pushDevLog(ctx,entry);assert.equal(ctx.dev.damageLogs[0].id,DEV_COMBAT_LOG_LIMIT+3);
+});
+
+test('Timeline groups a second, preserves order of equal timestamps, and totals actual HP per direction',()=>{
+ const blocked={...row,id:4,timeSec:3.8,hpDamage:0,finalDamage:0,shieldAbsorbed:0,note:'Chặn hoàn toàn bởi Bảo Hộ (W)'};
+ const outgoing={...row,id:2,direction:'outgoing' as const,timeSec:3.2,hpDamage:41,finalDamage:200,shieldAbsorbed:5,sourceName:'Shen (Q Kiếm Hồn)',targetName:'Bot Irelia'};
+ const later={...row,id:5,timeSec:4.1,hpDamage:25};
+ const events=[later,blocked,outgoing,row];
+ const old=buildCombatTimeline(events,'all','oldest');
+ assert.deepEqual(old.events.map(x=>x.id),[1,2,4,5]);
+ assert.deepEqual(old.groups.get(3)?.totals,{outgoing:41,incoming:95,unknown:0,shield:35});
+ assert.deepEqual(old.groups.get(4)?.totals,{outgoing:0,incoming:25,unknown:0,shield:30});
+ assert.deepEqual(buildCombatTimeline(events,'all','newest').events.map(x=>x.id),[5,4,2,1]);
+ assert.deepEqual(buildCombatTimeline(events,'outgoing','oldest').events.map(x=>x.id),[2]);
+ assert.deepEqual(buildCombatTimeline(events,'incoming','oldest').events.map(x=>x.id),[1,4,5]);
+ assert.deepEqual(combatTimelineTotals(events),{outgoing:41,incoming:120,unknown:0,shield:65});
+ assert.deepEqual(events.map(x=>x.id),[5,4,2,1]);
+ const html=renderToStaticMarkup(createElement(DevCombatLog,{logs:events,fullByDefault:true}));
+ for(const label of ['data-dev-combat-timeline','<table','Tình huống','Gây · HP thực mất','Nhận · HP thực mất','Shen (Q Kiếm Hồn)','Bot Irelia','Chặn hoàn toàn bởi Bảo Hộ (W)','data-dev-log-second="3"','3 đòn','Cũ → mới','Chi tiết ▾'])assert.ok(html.includes(label),label);
+ assert.ok(html.indexOf('data-dev-log-id="1"')<html.indexOf('data-dev-log-id="2"'));
+ assert.ok(html.indexOf('data-dev-log-id="4"')<html.indexOf('data-dev-log-id="5"'));
+ const compact=renderToStaticMarkup(createElement(DevCombatLog,{logs:events}));
+ assert.ok(compact.indexOf('data-dev-log-id="5"')<compact.indexOf('data-dev-log-id="4"'));
+});
+test('Long timeline keeps the most recent eight events in compact view and reports retained log totals',()=>{
+ const events=Array.from({length:55},(_,i)=>({...row,id:i+1,timeSec:Math.floor(i/3),hpDamage:1})).reverse();
+ const compact=renderToStaticMarkup(createElement(DevCombatLog,{logs:events}));
+ assert.equal((compact.match(/data-dev-log-id=/g)||[]).length,8);
+ assert.ok(compact.includes('data-dev-log-id="55"'));
+ assert.ok(!compact.includes('data-dev-log-id="1"'));
+ assert.ok(compact.includes('1/7'));
+ const full=renderToStaticMarkup(createElement(DevCombatLog,{logs:events,fullByDefault:true}));
+ assert.equal((full.match(/data-dev-log-id=/g)||[]).length,50);
+ assert.ok(full.includes('data-dev-log-id="1"'));
+ assert.ok(!full.includes('data-dev-log-id="55"'));
+ assert.ok(full.includes('1/2'));
 });

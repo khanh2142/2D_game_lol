@@ -21,3 +21,31 @@ export function combatLogHpDamage(damage:number,hp:number,floor=0){
 export function summarizeCombatLog(logs:readonly DevDamageLogEntry[]){
   return logs.reduce((sum,log)=>({hp:sum.hp+(log.hpDamage??log.finalDamage),shield:sum.shield+(log.shieldAbsorbed??0),raw:sum.raw+log.rawDamage}),{hp:0,shield:0,raw:0});
 }
+
+export type CombatTimelineFilter = 'all' | 'outgoing' | 'incoming';
+export type CombatTimelineOrder = 'newest' | 'oldest';
+export const combatLogActualHp=(log:DevDamageLogEntry)=>log.hpDamage??log.finalDamage;
+export function combatTimelineTotals(logs:readonly DevDamageLogEntry[]){
+  return logs.reduce((sum,log)=>{
+    const hp=combatLogActualHp(log);
+    if(log.direction==='outgoing')sum.outgoing+=hp;
+    else if(log.direction==='incoming')sum.incoming+=hp;
+    else sum.unknown+=hp;
+    sum.shield+=log.shieldAbsorbed??0;
+    return sum;
+  },{outgoing:0,incoming:0,unknown:0,shield:0});
+}
+export function buildCombatTimeline(logs:readonly DevDamageLogEntry[],filter:CombatTimelineFilter,order:CombatTimelineOrder){
+  const sign=order==='oldest'?1:-1;
+  const events=logs.filter(log=>filter==='all'||log.direction===filter)
+    .sort((a,b)=>sign*(a.timeSec-b.timeSec||a.id-b.id));
+  const groups=new Map<number,{events:DevDamageLogEntry[];totals:ReturnType<typeof combatTimelineTotals>}>();
+  for(const log of events){
+    const second=Math.floor(log.timeSec);
+    let group=groups.get(second);
+    if(!group){group={events:[],totals:combatTimelineTotals([])};groups.set(second,group);}
+    group.events.push(log);
+  }
+  for(const group of groups.values())group.totals=combatTimelineTotals(group.events);
+  return {events,groups};
+}

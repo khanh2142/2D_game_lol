@@ -505,6 +505,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
             </div>
           </div>
 
+          <p className="text-[10px] text-slate-500">Các số trên: sau khiên, trước giới hạn HP. Timeline dưới: HP thực mất.</p>
           <DevCombatLog logs={hud.devDamageLogs}/>
         </div>
       </div>
