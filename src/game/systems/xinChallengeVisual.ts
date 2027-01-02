@@ -38,8 +38,8 @@ export function drawXinChallengeRange(ctx:CanvasRenderingContext2D,
  holder:{x:number;y:number;w:number;h:number;hp:number;dead?:boolean},
  state:Pick<XinState,'challengeUid'|'challengeRemaining'>|undefined,
  target:{x:number;y:number;w:number;h:number;hp:number;uid:number;dead?:boolean}|undefined,
- surfaceOffset=0,hostile=false){
- if(holder.hp<=0||holder.dead||!target||target.hp<=0||target.dead||!isXinChallengeMarked(state,target.uid))return;
+ surfaceOffset=0,hostile=false,eReady=true){
+ if(!eReady||holder.hp<=0||holder.dead||!target||target.hp<=0||target.dead||!isXinChallengeMarked(state,target.uid))return;
  const x=holder.x+holder.w/2,y=holder.y+holder.h/2;
  const within=Math.hypot(target.x+target.w/2-x,target.y+target.h/2-y)<=XIN_E_MARKED_RANGE;
  ctx.save();

@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.8
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Idle Xin Zhao | **16 → 6 frame**, nhịp 6 fps như Yasuo/Yone, chân và kích thước giữ nguyên. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | R Xin Zhao | Hai biểu tượng Demacia xoay sát thân, lần lượt qua sau/trước trong 4s R; không xoay theo vòng vàng 150px, không đổi cơ chế. |
+| Giao diện | 🔵 **Cập nhật** | Vòng tầm E Xin Zhao | Chỉ hiện khi còn dấu Thách Thức và E sẵn sàng; ẩn trong hồi chiêu/đang lao, không xóa dấu trên địch. |
+
 ## 02/01/2027 · v0.7.7
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

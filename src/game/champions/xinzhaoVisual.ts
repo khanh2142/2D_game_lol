@@ -4,7 +4,7 @@ import {drawXinWSpirit,sampleXinWSpirit,XIN_W_SPIRIT_ATLAS} from './xinzhaoWVisu
 import {XIN_CHALLENGE_ICON} from '../systems/xinChallengeVisual';
 import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS,XIN_E_TIMING} from './xinzhaoTiming';
 export const XIN_SPRITES={
- idle:{src:'/assets/xinzhao/idle.webp',frames:16,cols:4,w:416,h:240},
+ idle:{src:'/assets/xinzhao/idle.webp',frames:6,cols:3,w:416,h:240},
  run:{src:'/assets/xinzhao/run.webp',frames:6,cols:6,w:416,h:240},
  jump:{src:'/assets/xinzhao/jump.webp',frames:5,cols:5,w:416,h:240},
  basic:{src:'/assets/xinzhao/basic.webp',frames:6,cols:6,w:416,h:240},
@@ -15,18 +15,14 @@ export const XIN_SPRITES={
  r:{src:'/assets/xinzhao/r.webp',frames:6,cols:3,w:512,h:288},
  defeat:{src:'/assets/xinzhao/death.webp',frames:5,cols:5,w:416,h:240},
 } as const;
+export const XIN_R_ORBIT_ICON='/assets/xinzhao/icons/demacia-r.png';
 export const XIN_Q_GLOW={src:'/assets/xinzhao/qGlow.webp',frames:4,w:128,h:48} as const;
 type Body={onGround:boolean;vx:number;vy?:number;hitFlashTimer:number;defeatTimer:number;facing:1|-1; x:number;y:number;w:number;h:number};
 type Visual={actionKind:string;actionTimer:number;actionDuration:number;hurtAnimTimer:number;xin?:XinState};
 const frame=(n:number,t:number)=>Math.min(n-1,Math.max(0,Math.floor(n*t)));
-/** Faster combat stance with a steady pause at neutral and a short hold at the peak.
- * All 16 existing fixed-foot frames are retained; no body translation or scale. */
+// Match the 6 fps cadence of the original Yasuo/Yone idle loops.
 export function xinIdleFrame(time:number):number{
- const phase=Math.max(0,time)%0.96;
- if(phase<.24)return 0;
- if(phase<.52)return 1+frame(7,(phase-.24)/.28);
- if(phase<.60)return 8;
- return 9+frame(7,(phase-.60)/.36);
+ return Math.floor(Math.max(0,time)*6)%XIN_SPRITES.idle.frames;
 }
 export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XIN_SPRITES;frame:number}{
  if(b.defeatTimer>0)return {pose:'defeat',frame:frame(5,b.defeatTimer/.72)};
@@ -58,7 +54,7 @@ export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XI
 // Per-frame spear-tip anchors in source pixels; the light stays on the physical spear,
  // not the character body. The four supplied light frames are additive, not a second spear.
 const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly ((readonly [number,number,number])|undefined)[]>>={
- idle:Array.from({length:16},()=>[355,77,-.48] as const),
+ idle:Array.from({length:XIN_SPRITES.idle.frames},()=>[355,77,-.48] as const),
  run:[[364,125,-.19],[356,131,-.19],[336,123,-.18],[356,130,-.17],[353,127,-.17],[355,123,-.18]],
  jump:[[344,130,-.27],[362,89,-.33],[344,96,-.31],[311,101,-.34],[330,102,-.32]],
  basic:[[316,77,-.62],[325,119,-.29],[366,134,-.14],[383,134,-.06],[365,112,-.26],[316,82,-.57]],
@@ -68,9 +64,29 @@ const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly ((readonly [number,nu
  r:[[385,219,.19],[375,153,-.24],[388,108,-.54],[402,111,-.45],[407,187,.1],[378,142,-.42]],
 };
 export function xinSpearGlows(b:Pick<Body,'defeatTimer'>,v:Visual){return b.defeatTimer<=0&&(v.xin?.qStacks??0)>0&&(v.xin?.qRemaining??0)>0;}
+export function sampleXinRIcons(remaining:number){
+ if(remaining<=0)return [];
+ const phase=-remaining*Math.PI*2/1.08;
+ return [0,Math.PI].map(delta=>{
+  const angle=phase+delta,depth=Math.sin(angle);
+  return {x:Math.cos(angle)*37,y:depth*10,front:depth>=0,alpha:depth>=0?.94:.58,size:depth>=0?27:24};
+ });
+}
+export function drawXinRIcons(ctx:CanvasRenderingContext2D,b:Pick<Body,'x'|'y'|'w'|'h'|'defeatTimer'>,remaining:number,front:boolean,
+ image?:CanvasImageSource|null){
+ if(b.defeatTimer>0||remaining<=0)return;
+ const icon=image===undefined?getCachedImage(XIN_R_ORBIT_ICON):image;
+ if(!icon)return;
+ const x=b.x+b.w/2,y=b.y+b.h*.47;
+ for(const orb of sampleXinRIcons(remaining)){
+  if(orb.front!==front)continue;
+  ctx.save();ctx.globalAlpha*=orb.alpha;
+  ctx.drawImage(icon,x+orb.x-orb.size/2,y+orb.y-orb.size/2,orb.size,orb.size);ctx.restore();
+ }
+}
 let last=-Infinity;
 export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:number){
- if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);getCachedImage(XIN_W_SPIRIT_ATLAS.src);getCachedImage(XIN_CHALLENGE_ICON);}
+ if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);getCachedImage(XIN_W_SPIRIT_ATLAS.src);getCachedImage(XIN_CHALLENGE_ICON);getCachedImage(XIN_R_ORBIT_ICON);}
  const p=selectXinPose(b,v,time);let pose=p.pose,def=XIN_SPRITES[pose],im=getCachedImage(def.src),i=p.frame;
  if(!im){pose='idle';def=XIN_SPRITES.idle;im=getCachedImage(def.src);i=0;}
  const x=b.x+b.w/2,y=b.y+b.h;
@@ -79,6 +95,7 @@ export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:n
   ctx.save();ctx.translate(x,b.y+b.h/2);
   ctx.strokeStyle='rgba(255,211,111,.8)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,XIN_R_RADIUS,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle='rgba(253,230,138,.045)';ctx.fill();ctx.restore();
+  drawXinRIcons(ctx,b,v.xin!.rRemaining,false);
  }
  if(im?.complete&&im.naturalWidth){
   ctx.save();ctx.translate(x,y);ctx.scale(b.facing,1);const scale=98/240,h=def.h*scale,w=def.w*scale;
@@ -120,4 +137,5 @@ export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:n
   }
   ctx.restore();
  }
+ if(b.defeatTimer<=0&&(v.xin?.rRemaining??0)>0)drawXinRIcons(ctx,b,v.xin!.rRemaining,true);
 }

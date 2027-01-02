@@ -1670,6 +1670,7 @@ export class YasuoGameEngine {
         hitFlashTimer: p.hitFlashTimer,
         invulnTimer: p.invulnTimer,
         dashingTimer: p.dashingTimer,
+        cdE: p.cdE,
         wAnimTimer: p.wAnimTimer,
         ultTimer: p.ultTimer,
         attackAnimTimer: p.attackAnimTimer,

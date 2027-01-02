@@ -29,11 +29,11 @@ function game(fn:(e:any,s:any)=>void){
 }
 function place(p:any,x:number,y=700){Object.assign(p,{x,y:y-p.h,vx:0,vy:0,onGround:true,facing:1});}
 function setup(s:any,dist=65){const p=s.player,e=s.enemies[0];place(p,900);place(e,900+dist);e.hp=e.maxHp=50000;s.rangedBasicTargetUid=e.uid;return {p,e,v:s.allyChampion};}
-test('Xin Zhao is playable, mana-based, transformable and has official five icons and 77 model frames',()=>game((eng,s)=>{
+test('Xin Zhao is playable, mana-based, transformable and has official five icons and 67 model frames',()=>game((eng,s)=>{
  assert.equal(s.getChampion(),'xinzhao');assert.equal(s.player.resource.kind,'mana');assert.ok(TRIAL_CHAMPIONS.includes('xinzhao'));assert.equal(CHAMPION_NAMES.xinzhao,'Xin Zhao');
  for(const path of [...Object.values(XIN_ICONS),CHAMPION_PORTRAITS.xinzhao])assert.equal(readFileSync('public'+path).subarray(1,4).toString(),'PNG');
  const portrait=readFileSync('public'+CHAMPION_PORTRAITS.xinzhao);assert.equal(portrait.readUInt32BE(16),300);assert.equal(portrait.readUInt32BE(20),300);
- assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),77);
+ assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),67);
  for(const d of Object.values(XIN_SPRITES)){const h=spriteImageHeader(readFileSync('public'+d.src));assert.deepEqual([h.width,h.height,h.alpha],[d.w*d.cols,d.h*Math.ceil(d.frames/d.cols),true]);}
  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));assert.ok(html.includes(XIN_ICONS.q));assert.match(html,/data-xin-passive-stacks/);
 }));
@@ -92,26 +92,23 @@ test('animation atlas uses independent states and final death frame remains fixe
  assert.deepEqual(selectXinPose(b,v,0),{pose:'idle',frame:0});assert.equal(selectXinPose({...b,vx:120},v,.3).pose,'run');assert.equal(selectXinPose({...b,onGround:false},v,.1).pose,'jump');assert.equal(selectXinPose(b,{...v,actionKind:'basic',actionTimer:.1},0).pose,'basic');assert.equal(selectXinPose(b,{...v,hurtAnimTimer:.2},0).pose,'hurt');assert.deepEqual(selectXinPose({...b,defeatTimer:8},v,0),{pose:'defeat',frame:4});
 });
 
-test('Xin Zhao idle holds neutral, bobs in all 16 fixed-foot frames, pauses at peak and loops',()=>{
- assert.deepEqual([0,.12,.239].map(xinIdleFrame),[0,0,0]);
- assert.deepEqual(Array.from({length:7},(_,i)=>xinIdleFrame(.24+(i+.5)*.04)),[1,2,3,4,5,6,7]);
- assert.deepEqual([.525,.57,.599].map(xinIdleFrame),[8,8,8]);
- assert.deepEqual(Array.from({length:7},(_,i)=>xinIdleFrame(.60+(i+.5)*.36/7)),[9,10,11,12,13,14,15]);
- assert.equal(xinIdleFrame(.97),0);
- assert.equal(XIN_SPRITES.idle.cols,4);
+test('Xin Zhao six-frame idle matches Yasuo/Yone 6 fps cadence and loops',()=>{
+ assert.deepEqual(Array.from({length:6},(_,i)=>xinIdleFrame((i+.5)/6)),[0,1,2,3,4,5]);
+ assert.equal(xinIdleFrame(1.01),0);assert.equal(xinIdleFrame(-1),0);
+ assert.equal(XIN_SPRITES.idle.frames,6);assert.equal(XIN_SPRITES.idle.cols,3);
 });
 
-import {drawXinModel} from '../src/game/champions/xinzhaoVisual';
+import {drawXinModel,drawXinRIcons,sampleXinRIcons,XIN_R_ORBIT_ICON} from '../src/game/champions/xinzhaoVisual';
 import {releaseCachedImages} from '../src/game/systems/imageCache';
-test('Xin idle renderer reads the correct row of the new 4x4 atlas',()=>{
+test('Xin idle renderer reads the correct cell of the 3x2 atlas',()=>{
  const old=globalThis.Image, paths=Object.values(XIN_SPRITES).map(x=>x.src);
  releaseCachedImages(paths);
  Object.assign(globalThis,{Image:class{complete=true;naturalWidth=1664;src=''}});
  const calls:any[][]=[];const ctx={save:noop,restore:noop,translate:noop,scale:noop,drawImage:(...a:any[])=>calls.push(a)} as unknown as CanvasRenderingContext2D;
  const b:any={x:100,y:100,w:42,h:94,onGround:true,vx:0,vy:0,facing:1,defeatTimer:0,hitFlashTimer:0},v={actionKind:'none',actionTimer:0,actionDuration:.3,hurtAnimTimer:0};
  try{
-  drawXinModel(ctx,b,v,.50);drawXinModel(ctx,b,v,.88);
-  assert.deepEqual(calls.map(c=>c.slice(1,5)),[[1248,240,416,240],[832,720,416,240]]);
+  drawXinModel(ctx,b,v,.42);drawXinModel(ctx,b,v,.88);
+  assert.deepEqual(calls.map(c=>c.slice(1,5)),[[832,0,416,240],[832,240,416,240]]);
  }finally{releaseCachedImages(paths);Object.assign(globalThis,{Image:old});}
 });
 
@@ -400,6 +397,7 @@ test('W challenge E-range ring follows Xin Zhao, uses actual 430px radius and on
  drawXinChallengeRange(ctx,p,st,e);assert.equal(circles.length,0);
  castXinSkill(s,'W');tickXinPlayer(s,.27);assert.ok(isXinChallengeMarked(st,e.uid));
  drawXinChallengeRange(ctx,p,st,e,11);assert.deepEqual(circles[0],[p.x+p.w/2,p.y+p.h/2+11,430,0,Math.PI*2]);assert.deepEqual(dashes[0],[8,9]);
+ drawXinChallengeRange(ctx,p,st,e,0,false,false);assert.equal(circles.length,1);
  p.x+=40;place(e,p.x+500);drawXinChallengeRange(ctx,p,st,e);
  assert.deepEqual(circles[1],[p.x+p.w/2,p.y+p.h/2,430,0,Math.PI*2]);assert.notEqual(styles[0],styles[1]);
  drawXinChallengeRange(ctx,p,st,{...e,dead:true});drawXinChallengeRange(ctx,p,st,{...e,uid:e.uid+1});drawXinChallengeRange(ctx,{...p,hp:0},st,e);
@@ -407,3 +405,18 @@ test('W challenge E-range ring follows Xin Zhao, uses actual 430px radius and on
  tickXinPlayer(s,3.01);drawXinChallengeRange(ctx,p,st,e);assert.equal(circles.length,2);
  drawXinChallengeRange(ctx,e,{challengeUid:-1,challengeRemaining:2},{...p,uid:-1},0,true);assert.equal(circles.length,3);assert.match(styles[2],/251,113,133/);
 }));
+
+
+test('R draws two nearby Demacia icons on opposite sides, one back and one front, only during live R',()=>{
+ const b={x:100,y:100,w:42,h:94,defeatTimer:0};
+ const calls:any[][]=[],alphas:number[]=[],stack:number[]=[];
+ const ctx:any={globalAlpha:1,save(){stack.push(this.globalAlpha)},restore(){this.globalAlpha=stack.pop()!},drawImage(...a:any[]){calls.push(a);alphas.push(this.globalAlpha)}};
+ const icon={} as CanvasImageSource,remaining=3.8;
+ const orbs=sampleXinRIcons(remaining);assert.equal(orbs.length,2);assert.ok(Math.abs(orbs[0].x+orbs[1].x)<1e-6&&Math.abs(orbs[0].y+orbs[1].y)<1e-6);assert.ok(orbs.every(o=>Math.hypot(o.x,o.y)<=37.01));
+ assert.notEqual(orbs[0].front,orbs[1].front);
+ drawXinRIcons(ctx,b,remaining,false,icon);assert.equal(calls.length,1);drawXinRIcons(ctx,b,remaining,true,icon);assert.equal(calls.length,2);
+ assert.deepEqual(alphas,[.58,.94]);assert.ok(calls.every(a=>a[0]===icon));assert.equal(ctx.globalAlpha,1);
+ assert.notDeepEqual(sampleXinRIcons(remaining-.2),orbs);
+ drawXinRIcons(ctx,b,0,true,icon);drawXinRIcons(ctx,{...b,defeatTimer:1},remaining,false,icon);assert.equal(calls.length,2);
+ assert.equal(readFileSync('public'+XIN_R_ORBIT_ICON).subarray(1,4).toString(),'PNG');
+});

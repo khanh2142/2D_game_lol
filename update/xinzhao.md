@@ -1,9 +1,12 @@
 # Xin Zhao · Tể Tướng Demacia
 
-Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar do người chơi cung cấp; P/Q/W/E/R từ Data Dragon 16.24.1. Model 77 frame từ các đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt, cùng 4 frame ánh sáng thương Q. Chỉ số được cân bằng riêng cho game 2D; có VO gốc, chưa có bộ SFX gốc.
+Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar do người chơi cung cấp; P/Q/W/E/R từ Data Dragon 16.24.1. Model 67 frame từ các đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt, cùng 4 frame ánh sáng thương Q. Chỉ số được cân bằng riêng cho game 2D; có VO gốc, chưa có bộ SFX gốc.
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.8 | 🔵 **Cập nhật** | Idle | **16 → 6 frame**, 6 fps giống Yasuo/Yone; giữ hình dáng, chân và tỷ lệ. |
+| 02/01/2027 | v0.7.8 | 🔵 **Cập nhật** | R biểu tượng Demacia | Hai icon quay đối diện sát thân, chia tầng trước/sau trong 4s R, không theo vòng 150px. |
+| 02/01/2027 | v0.7.8 | 🔵 **Cập nhật** | Vòng tầm E | Chỉ hiển thị khi có dấu Thách Thức và E sẵn sàng; ẩn khi hồi chiêu hoặc đang lướt. Dấu trên địch giữ nguyên. |
 | 02/01/2027 | v0.7.7 | 🔵 **Cập nhật** | Vòng tầm E | W đặt Thách Thức thì hiện vòng nét đứt 430px quanh Xin Zhao; đậm hơn khi mục tiêu trong tầm, tắt hết dấu hoặc mục tiêu chết. Không đổi tầm E/R. |
 | 02/01/2027 | v0.7.6 | 🔵 **Cập nhật** | Avatar Xin Zhao | Ảnh Demacia 300×300 mới do người chơi gửi, áp dụng player/bot/chọn tướng; model và kỹ năng không đổi. |
 | 02/01/2027 | v0.7.6 | 🟠 **Sửa lỗi** | Dấu Thách Thức | Chỉ nhát đâm W trúng địch xa nhất còn sống đặt dấu 3s; đòn thường/Q/E không đặt hoặc làm mới. Giữ cơ chế E/R theo dấu W. |
