@@ -152,6 +152,7 @@ export function startDevBossScenario(ctx:GameEngineContext,id:DevBossScenarioId,
   // Instantiate the actual finale party and boss, bypassing the NPC briefing.
   // Only an explicit preview request skips the fight.
   ctx.dev.timeScale=1;ctx.dev.godMode=false;ctx.dev.noCooldown=false;
+  ctx.save.finalAtakhanCleared=false;ctx.save.darkinQuestStarted=false;
   ctx.loadRegion(map.id,{x:FINAL_ATAKHAN_START_X-p.w/2,y:map.groundY});
   p.onGround=true;p.jumpsLeft=2;p.facing=1;p.defeatTimer=0;
   ctx.finalAtakhanBriefings=['yunara','xinzhao'];

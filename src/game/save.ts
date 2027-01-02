@@ -57,7 +57,7 @@ export function createInitialSave(): PlayerSaveData {
     campaignRouteVersion: 3,
     worldRouteVersion:1,
     templeBellsSolved:false, spiritFallsCleared:false,
-    borderQuestAccepted:false, borderSkirmishCleared:false, borderWaveKills:[],
+    borderQuestAccepted:false, borderSkirmishCleared:false, borderWaveKills:[], finalAtakhanCleared:false, darkinQuestStarted:false,
     questKills: 0,
     totalKills: 0,
     bossesDefeated: [],
@@ -109,6 +109,8 @@ export function loadSaveData(): PlayerSaveData | null {
     const save: PlayerSaveData = {
       ...base,
       ...stored,
+      finalAtakhanCleared:parsed.finalAtakhanCleared===true,
+      darkinQuestStarted:parsed.finalAtakhanCleared===true&&parsed.darkinQuestStarted===true,
       scytheGoldEarned:normalizePotionCount(parsed.scytheGoldEarned),
       stardust:cleanStardust(parsed.stardust),
       hextechCores:cleanHextechCores(parsed.hextechCores),

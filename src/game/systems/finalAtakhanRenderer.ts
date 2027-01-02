@@ -66,10 +66,11 @@ function drawAlly(ctx:CanvasRenderingContext2D,a:FinalAlly,time:number){
  plate(ctx,names[a.id],x,y-(a.hp<=0?45:130),a.hp,a.maxHp);
 }
 export function drawFinalAtakhanAllies(ctx:CanvasRenderingContext2D,f:FinalAtakhanEncounter,time:number,cameraX:number,vw:number){
+ if(f.phase==='aftermath')return;
  for(const id of FINAL_ALLY_IDS){
   const a=f.allies[id];
   if(a.x<cameraX-130||a.x>cameraX+vw+130)continue;
-  if(f.phase==='reveal'||(id==='xinzhao'&&f.phase==='aftermath'))continue;
+  if(f.phase==='reveal')continue;
   drawAlly(ctx,a,time);
   drawBeastAtakhanRend(ctx,a,time);
  }

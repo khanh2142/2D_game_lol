@@ -43,7 +43,8 @@ test('NPC voice preloads local current-region clips and plays once via voice bus
   assert.equal(await sound.playNpcVoice(npcVoiceUrl('ionia_village','merchant_hayun')!),true);assert.equal(started.length,1);
   sound.cancelNpcVoice();assert.equal(stops,1);
   assert.equal(await sound.playNpcVoice('https://example.com/sfx.ogg'),false);
-  const camp=npcVoiceUrlsForRegion('ionia_atakhan_camp');assert.equal(camp.length,2);
+  const camp=npcVoiceUrlsForRegion('ionia_atakhan_camp');assert.equal(camp.length,3);
+  const zaahen=npcVoiceUrl('ionia_atakhan_camp','atakhan_zaahen')!;assert.match(zaahen,/zaahen/);assert.ok(existsSync('public'+zaahen));assert.ok(existsSync('public'+zaahen.replace(/\.ogg$/,'.m4a')));
   await sound.prepareNpcVoices(camp);
   assert.ok(camp.every(url=>fetched.includes(url)));
   assert.equal(await sound.playNpcVoice(camp[0]),true);assert.equal(started.length,2);

@@ -101,6 +101,7 @@ test('Atakhan – Zaahen optional cutscene entry launches actual final defeat im
  e.setDevPanelOpen(true);const age=first.sceneAge;advance(e,10);assert.equal(first.sceneAge,age);
  e.setDevPanelOpen(false);advance(e,4);assert.equal(first.phase,'reveal','two lines and R have not completed');assert.equal(first.enemy.dead,false);
  advance(e,SCENE.impact+.1-first.sceneAge);assert.equal(first.phase,'reveal');assert.equal(first.enemy.dead,true);assert.equal(first.enemy.hp,0);advance(e,SCENE.end+.1-first.sceneAge);assert.equal(first.phase,'aftermath');assert.equal(s.dev.bossScenarioCompleted,true);assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.gameState,'PLAYING');assert.equal(s.enemies.length,0);
+ assert.equal(first.allies.yunara.hp,first.allies.yunara.maxHp);assert.ok(e.getNpcDialogue('atakhan_yunara'));assert.ok(e.getNpcDialogue('atakhan_zaahen'));assert.equal(e.getNpcDialogue('atakhan_xinzhao'),null);
  assert.equal(JSON.stringify([...storage]),campaign);
  e.resetDevPlayerState();const second=s.finalAtakhan;
  assert.notEqual(second,first);assert.equal(second.phase,'fall');assert.equal(second.revealCount,0);assert.equal(s.dev.bossScenarioCompleted,false);

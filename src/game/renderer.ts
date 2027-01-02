@@ -280,7 +280,7 @@ export function renderGameWorld(
   if (world.windBridge && world.bridgeAssist?.bridgeIntegrity !== undefined && !world.bridgeAssist.collapse) {
     drawBridgeFractureWarnings(ctx,world.windBridge,world.bridgeAssist.bridgeIntegrity,world.cameraX,viewW,time);
   }
-  if(region.id==='ionia_atakhan_camp')drawFinalAtakhanRally(ctx,world.finalAtakhan,region.groundY,time);
+  if(region.id==='ionia_atakhan_camp'&&!region.npcs.some(n=>n.id==='atakhan_zaahen'))drawFinalAtakhanRally(ctx,world.finalAtakhan,region.groundY,time);
   const arena=bridgeArenaBounds(world.bridgeAssist);
   if (arena) {
     ctx.save();

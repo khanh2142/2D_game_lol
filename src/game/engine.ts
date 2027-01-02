@@ -151,7 +151,7 @@ import {
 } from './systems/quests';
 import { getAtakhanTracePosition, isAtakhanOutroPlaying, updateAtakhanOutro } from './systems/atakhanStory';
 import { startBridgeCollapse, updateBridgeEncounter } from './systems/bridgeEncounter';
-import {tickFinalAtakhanScene,updateFinalAtakhanAllies,clampFinalAtakhan} from './systems/finalAtakhan';
+import {tickFinalAtakhanScene,updateFinalAtakhanAllies,clampFinalAtakhan,finalAtakhanNpcs} from './systems/finalAtakhan';
 import { createWindBridge, updateWindBridgeLoads, windBridgeBodyOffset, windBridgeEffectOffset, type BridgeLoad, type WindBridge } from './systems/windBridge';
 import {
   CombatSkill,
@@ -452,7 +452,7 @@ export class YasuoGameEngine {
 
   public getNpcDialogue(npcId: NpcId, requireNearby = false) {
     if (hideDevCombatNpcs(this.state)) return null;
-    const npc = REGIONS[this.state.save.currentRegion].npcs.find((npc) => npc.id === npcId);
+    const npc = finalAtakhanNpcs(this.state,REGIONS[this.state.save.currentRegion]).find((npc) => npc.id === npcId);
     const p = this.state.player;
     if (!npc || (requireNearby && Math.hypot(npc.x - p.x - p.w/2, npc.y - p.y - p.h) > 112)) return null;
     return {
@@ -1640,7 +1640,7 @@ export class YasuoGameEngine {
 
     const worldState: RenderWorldState = {
       time: this.state.time,
-      region,
+      region: {...region,npcs:finalAtakhanNpcs(this.state,region)},
       hideNpcs: hideDevCombatNpcs(this.state),
       cameraX: this.state.cameraX,
       cameraY: this.state.cameraY,

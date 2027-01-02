@@ -2,7 +2,7 @@ import {getQuickItemSlots,bindQuickPotion,QUICK_ITEM_CAPACITY} from './ioniaGear
 import {clearOriTransient,oriEquipped} from './arcaneItemRules';
 import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS,exchangeHextechAnomaly,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL,HEXTECH_GUNBLADE_COST,cleanHextechCores} from '../campaign/piltoverHextech';
 import {grantStardust,hasTargonStarGate,openTargonStarGate,rollTargonStardust,targonStarGateReason,STARDUST_LIFE_SECONDS,TARGON_STARDUST_REQUIRED} from '../campaign/targonStardust';
-import {isFinalAtakhanActive,recordFinalBriefing,tryFinalAtakhanStart,finalAtakhanStartPrompt,isFinalAtakhanBoss,finalAtakhanHpFloor} from './finalAtakhan';
+import {isFinalAtakhanActive,recordFinalBriefing,tryFinalAtakhanStart,finalAtakhanStartPrompt,isFinalAtakhanBoss,finalAtakhanHpFloor,finalAtakhanNpcs,beginDarkinQuest} from './finalAtakhan';
 import {isWorldMapDestination} from './worldMapDestination';
 import {gearShopRegion,isGearSoldAt} from './regionalShopStock';
 import {isMerchantHub,restHubForRegion,isRestHub} from '../campaign/restHubs';
@@ -163,7 +163,7 @@ export function getBossTravelLockReason(ctx: GameEngineContext): string | undefi
 /** A selected live Dev champion duel starts when enemy AI is enabled. The
  * Dev panel only pauses the duel; NPCs stay hidden until it really ends. */
 export function hideDevCombatNpcs(ctx: GameEngineContext): boolean {
-  return Boolean(ctx.dev.practice||ctx.finalAtakhan) || ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
+  return Boolean(ctx.dev.practice||isFinalAtakhanActive(ctx)) || ctx.dev.isDevMode && ctx.dev.enemyAiActive && ctx.player.hp > 0 &&
     ctx.enemies.some(e => !!e.bot && !e.isDummy && !e.dead && e.hp > 0);
 }
 
@@ -741,7 +741,7 @@ export function tryInteract(ctx: GameEngineContext): void {
     return;
   }
 
-  for (const npc of ctx.finalAtakhan?[]:region.npcs) {
+  for (const npc of finalAtakhanNpcs(ctx,region)) {
     if (Math.hypot(npc.x - px, npc.y - py) <= 95) {
       const combatLock = getNpcCombatLockReason(ctx);
       if (combatLock) return; // Hide NPC interaction during combat; no obstructive banner.
@@ -790,6 +790,7 @@ export function tryInteract(ctx: GameEngineContext): void {
       soundFX.playUiClick();
       const needsIntro = region.id==='ionia_village'&&npc.id === 'merchant_arelia' && !ctx.dev.isDevMode && !ctx.save.firstPotionGranted;
       ctx.callbacks.onOpenNpc(npc.id, needsIntro);
+      beginDarkinQuest(ctx,npc.id);
       return;
     }
   }
@@ -860,7 +861,7 @@ export function getNearbyInteraction(
   if (region.id==='ionia_wind_temple' && !ctx.save.templeBellsSolved && ctx.templeBellStep!==3 && Math.abs(TEMPLE_GATE_X-px)<82 && Math.abs(TEMPLE_GATE_Y-py)<62)
     return {prompt:ctx.save.templeBellsSolved || ctx.templeBellStep===3 ? 'Phong ấn đã mở' : 'Cửa đá đang bị phong ấn',npcId:null};
 
-  for (const npc of ctx.finalAtakhan?[]:region.npcs) {
+  for (const npc of finalAtakhanNpcs(ctx,region)) {
     if (Math.hypot(npc.x - px, npc.y - py) <= 95) {
       const combatLock = getNpcCombatLockReason(ctx);
       if (combatLock) return { prompt: null, npcId: null };

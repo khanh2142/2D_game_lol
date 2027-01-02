@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.15
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign | 🔵 **Cập nhật** | Sau trận cuối Atakhan | Yunara sống sót, Xin Zhao không còn ở trại; NPC Zaahen thay thế. Lưu kết thúc và không bắt đánh lại khi quay về. |
+| Campaign | 🔵 **Cập nhật** | Darkin | Nói chuyện với Zaahen mở đầu chuỗi nhiệm vụ Darkin, lưu trạng thái riêng; các bước tiếp theo chờ thiết kế. Dev có thể xem lại trận mà không đổi Campaign. |
+
 ## 02/01/2027 · v0.8.14
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

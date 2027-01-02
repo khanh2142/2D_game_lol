@@ -1,8 +1,7 @@
-/** Ionia finale encounter is a temporary rehearsal of the scripted loss.
- * It must never reuse the opening bridge reward/completion or write a final
- * story flag before the full cinematic is implemented. */
+/** Ionia finale encounter: scripted loss, cinematic, then its independent
+ * Campaign completion. Never reuse the opening bridge reward or completion. */
 import type {GameEngineContext} from './context';
-import type {AtakhanAction,DamageKind,EnemyEntity,NpcId} from '../types';
+import type {AtakhanAction,DamageKind,EnemyEntity,NpcId,NpcDef,RegionDef} from '../types';
 import {spawnEnemyFromTemplate} from './enemies';
 import {addShake,computeChampionStats,resetPlayerCombatState,spawnBurst,spawnDamageText,spawnFloatingText} from './combat';
 import {beginAtakhanAttack,cancelAtakhanAttack} from './atakhanCombat';
@@ -49,7 +48,22 @@ export const isFinalAtakhanActive=(ctx:GameEngineContext)=>!!ctx.finalAtakhan&&c
 export const isFinalAtakhanScene=(ctx:GameEngineContext)=>!!ctx.finalAtakhan&&(ctx.finalAtakhan.phase==='fall'||ctx.finalAtakhan.phase==='reveal');
 export const isFinalAtakhanBoss=(ctx:GameEngineContext,e:EnemyEntity)=>ctx.finalAtakhan?.enemy===e;
 export const finalAtakhanHpFloor=(e:EnemyEntity)=>Math.max(101,Math.ceil(e.maxHp*.35));
-const campEligible=(ctx:GameEngineContext)=>ctx.save.currentRegion===FINAL_ATAKHAN_REGION&&!ctx.dev.practice&&(ctx.dev.isDevMode||ctx.save.borderSkirmishCleared);
+const campEligible=(ctx:GameEngineContext)=>ctx.save.currentRegion===FINAL_ATAKHAN_REGION&&!ctx.save.finalAtakhanCleared&&!ctx.dev.practice&&(ctx.dev.isDevMode||ctx.save.borderSkirmishCleared);
+/** The authored camp has two story phases, sharing render and interaction data. */
+export function finalAtakhanNpcs(ctx:GameEngineContext,region:RegionDef):NpcDef[]{
+ if(region.id!==FINAL_ATAKHAN_REGION)return region.npcs;
+ if(isFinalAtakhanActive(ctx))return [];
+ if(!ctx.save.finalAtakhanCleared)return region.npcs;
+ return [
+  {...region.npcs[0],dialog:'Xin Zhao đã hy sinh để cứu chúng ta. Ta vẫn còn sống… và sẽ nhớ mãi lời hứa của anh ấy.'},
+  {id:'atakhan_zaahen',name:'Zaahen',title:'Darkin',x:region.npcs[1].x,y:region.groundY,
+   dialog:ctx.save.darkinQuestStarted?'Atakhan chỉ là khởi đầu. Hãy chuẩn bị cho hành trình tìm hiểu các Darkin.':'Atakhan đã ngã xuống, nhưng những Darkin khác vẫn còn ngoài kia. Hãy cùng ta tìm hiểu dấu vết của chúng.'}
+ ];
+}
+export function beginDarkinQuest(ctx:GameEngineContext,npcId:NpcId){
+ if(npcId!=='atakhan_zaahen'||!ctx.save.finalAtakhanCleared||ctx.save.darkinQuestStarted||ctx.save.currentRegion!==FINAL_ATAKHAN_REGION)return;
+ ctx.save.darkinQuestStarted=true;ctx.persistSave();ctx.showBanner('Đã mở chuỗi nhiệm vụ: Darkin');ctx.emitHud();
+}
 export function recordFinalBriefing(ctx:GameEngineContext,npcId:NpcId){
  if(!campEligible(ctx)||ctx.finalAtakhan)return;
  const id=npcId==='atakhan_yunara'?'yunara':npcId==='atakhan_xinzhao'?'xinzhao':undefined;if(!id)return;
@@ -61,7 +75,7 @@ export function finalAtakhanHint(ctx:GameEngineContext){
  if(f?.phase==='fight')return 'Atakhan · Cùng Yunara và Xin Zhao cầm cự!';
  if(f?.phase==='fall')return 'Atakhan đã áp đảo đội hình…';
  if(f?.phase==='reveal')return f.sceneAge<FINAL_ZAAHEN_CINEMATIC.dissolve?'Xin Zhao đang tan biến…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.appear?'Triệu hồi Zaahen…':'Zaahen đã xuất hiện…';
- if(f?.phase==='aftermath')return ctx.dev.bossScenarioId===DEV_FINAL_ATAKHAN_SCENARIO?'Zaahen đã kết liễu Atakhan · Mở bảng Dev để xem lại hoặc về sân thử.':'Kịch bản tạm kết thúc · Quay về Cổng Biên để tiếp tục hoặc vào lại để thử lại.';
+ if(ctx.save.finalAtakhanCleared)return ctx.save.darkinQuestStarted?'Darkin · Chuỗi nhiệm vụ đã mở.':'Atakhan đã bị tiêu diệt · Gặp Yunara và Zaahen tại trại.';
  return (ctx.finalAtakhanBriefings?.length??0)===2
   ? 'Đã tập hợp đồng đội · Đi sang phải đến bãi tập kết, nhấn F để đối đầu Atakhan.'
   : 'Trại Linh Sơn · Nói chuyện với Yunara và Xin Zhao ('+(ctx.finalAtakhanBriefings?.length??0)+'/2).';
@@ -358,7 +372,10 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
    if(shot.impact){soundFX.playFinalZaahenCue('zaahenRSlam',()=>soundFX.playSlash());soundFX.playFinalZaahenCue('rHit');addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
    if(!shot.complete)return true;
 
-   f.phase='aftermath';ctx.enemies=ctx.enemies.filter(e=>e!==f.enemy);ctx.projectiles=[];
+   f.phase='aftermath';ctx.save.finalAtakhanCleared=true;
+   // Yunara was incapacitated, not killed. The camp NPCs now replace combat actors.
+   f.allies.yunara.hp=f.allies.yunara.maxHp;f.allies.yunara.defeatAge=0;
+   ctx.enemies=ctx.enemies.filter(e=>e!==f.enemy);ctx.projectiles=[];
    if(f.devRestore&&ctx.dev.isDevMode)Object.assign(ctx.dev,f.devRestore);
    const p=ctx.player,r=REGIONS[FINAL_ATAKHAN_REGION];
    resetPlayerCombatState(ctx);ctx.recalcPlayerStats(true);
@@ -367,8 +384,8 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
    if(ctx.dev.isDevMode&&ctx.dev.bossScenarioId===DEV_FINAL_ATAKHAN_SCENARIO){
     ctx.dev.bossScenarioCompleted=true;
     ctx.showBanner('Kịch bản Dev · Zaahen đã kết liễu Atakhan. Mở bảng Dev để xem lại.');
-   }else ctx.showBanner('Kịch bản tạm kết thúc · Trở về Cổng Biên hoặc vào lại để thử lại.');
-   ctx.emitHud();
+   }else ctx.showBanner('Atakhan đã bị tiêu diệt · Gặp Yunara và Zaahen tại trại.');
+   ctx.persistSave();ctx.emitHud();
  }
  return true;
 }

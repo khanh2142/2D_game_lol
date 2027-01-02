@@ -72,7 +72,7 @@ export interface Portal {
   requiredQuestIndex?: number;
 }
 
-export type NpcId = 'atakhan_yunara' | 'atakhan_xinzhao' | 'rest_guide' | 'temple_shen' | 'border_irelia' | 'merchant_hayun' | 'merchant_arelia' | 'merchant_irelia' | 'merchant_shen';
+export type NpcId = 'atakhan_zaahen' | 'atakhan_yunara' | 'atakhan_xinzhao' | 'rest_guide' | 'temple_shen' | 'border_irelia' | 'merchant_hayun' | 'merchant_arelia' | 'merchant_irelia' | 'merchant_shen';
 
 export interface NpcDef {
   id: NpcId;
@@ -161,6 +161,8 @@ export interface PlayerSaveData {
   templeQuestAccepted?: boolean;
   borderQuestAccepted?: boolean;
   borderSkirmishCleared?: boolean;
+  finalAtakhanCleared?: boolean;
+  darkinQuestStarted?: boolean;
   borderWaveKills?: number[];
   campaignRouteVersion?: 2 | 3;
   worldRouteVersion?: 1;

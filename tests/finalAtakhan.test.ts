@@ -83,10 +83,10 @@ for(const pre of [[],['yunara'],['xinzhao'],['yunara','xinzhao']] as FinalAllyId
   advance(e,SCENE.end+.1-f.sceneAge);
   assert.equal(f.phase,'aftermath');assert.equal(f.revealCount,1);
   assert.equal(s.gameState,'PLAYING');assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.player.x,region.spawnX);
-  assert.equal(s.enemies.length,0);assert.equal(JSON.stringify({gold:s.save.gold,exp:s.save.exp,level:s.save.level,kills:s.save.totalKills,bosses:s.save.bossesDefeated,quest:s.save.questIndex,pouch:s.save.deathGoldPouch,card:s.save.trialCards}),before);
-  const save=loadSaveData()!;assert.equal(save.currentRegion,id);assert.ok(!('finalAtakhan' in save));assert.deepEqual(save.bossesDefeated,s.save.bossesDefeated);
+  assert.equal(s.enemies.length,0);assert.ok(e.getNpcDialogue('atakhan_yunara'));assert.ok(e.getNpcDialogue('atakhan_zaahen'));assert.equal(e.getNpcDialogue('atakhan_xinzhao'),null);assert.equal(JSON.stringify({gold:s.save.gold,exp:s.save.exp,level:s.save.level,kills:s.save.totalKills,bosses:s.save.bossesDefeated,quest:s.save.questIndex,pouch:s.save.deathGoldPouch,card:s.save.trialCards}),before);
+  const save=loadSaveData()!;assert.equal(save.currentRegion,id);assert.ok(!('finalAtakhan' in save));assert.equal(save.finalAtakhanCleared,true);assert.equal(f.allies.yunara.hp,f.allies.yunara.maxHp);assert.deepEqual(save.bossesDefeated,s.save.bossesDefeated);
   const back=region.portals[0];position(s,back.x);e.triggerSkillFromUi('INTERACT');assert.equal(s.save.currentRegion,'ionia_border_gate');assert.equal(s.finalAtakhan,undefined);
-  e.loadRegion(id);assert.equal(s.finalAtakhan,undefined);assert.equal(s.finalAtakhanBriefings,undefined);assert.ok(startFight(e,s),'can safely rehearse again');
+  e.loadRegion(id);assert.equal(s.finalAtakhan,undefined);assert.equal(s.finalAtakhanBriefings,undefined);assert.equal(s.save.finalAtakhanCleared,true);assert.equal(e.getNpcDialogue('atakhan_xinzhao'),null);assert.ok(e.getNpcDialogue('atakhan_yunara'));assert.ok(e.getNpcDialogue('atakhan_zaahen'));position(s,region.npcs[1].x);assert.equal(getNearbyInteraction(s).npcId,'atakhan_zaahen');e.triggerSkillFromUi('INTERACT');assert.equal(loadSaveData()!.darkinQuestStarted,true);position(s,FINAL_ATAKHAN_START_X);e.triggerSkillFromUi('INTERACT');assert.equal(s.finalAtakhan,undefined,'completed story cannot restart');
  }));
 }
 test('extreme-survival build reaches scripted deadline, not Game Over, and reload returns entry safely',()=>withGame((e,s)=>{

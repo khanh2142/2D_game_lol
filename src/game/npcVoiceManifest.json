@@ -2,6 +2,7 @@
   "schema": 1,
   "language": "en_us",
   "npcs": {
+    "ionia_atakhan_camp/atakhan_zaahen": "/assets/audio/zaahen/game-audio/moveVoice-0.ogg",
     "ionia_atakhan_camp/atakhan_yunara": "/assets/audio/yunara/game-audio/moveVoice-0.ogg",
     "ionia_atakhan_camp/atakhan_xinzhao": "/assets/audio/xinzhao/game-audio/moveVoice-0.ogg",
     "ionia_village/merchant_hayun": "/assets/audio/npc-voice/kennen/greeting.ogg",
