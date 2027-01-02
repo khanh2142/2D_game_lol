@@ -32,6 +32,7 @@ function setup(s:any,dist=65){const p=s.player,e=s.enemies[0];place(p,900);place
 test('Xin Zhao is playable, mana-based, transformable and has official five icons and 77 model frames',()=>game((eng,s)=>{
  assert.equal(s.getChampion(),'xinzhao');assert.equal(s.player.resource.kind,'mana');assert.ok(TRIAL_CHAMPIONS.includes('xinzhao'));assert.equal(CHAMPION_NAMES.xinzhao,'Xin Zhao');
  for(const path of [...Object.values(XIN_ICONS),CHAMPION_PORTRAITS.xinzhao])assert.equal(readFileSync('public'+path).subarray(1,4).toString(),'PNG');
+ const portrait=readFileSync('public'+CHAMPION_PORTRAITS.xinzhao);assert.equal(portrait.readUInt32BE(16),300);assert.equal(portrait.readUInt32BE(20),300);
  assert.equal(Object.values(XIN_SPRITES).reduce((n,d)=>n+d.frames,0),77);
  for(const d of Object.values(XIN_SPRITES)){const h=spriteImageHeader(readFileSync('public'+d.src));assert.deepEqual([h.width,h.height,h.alpha],[d.w*d.cols,d.h*Math.ceil(d.frames/d.cols),true]);}
  const html=renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));assert.ok(html.includes(XIN_ICONS.q));assert.match(html,/data-xin-passive-stacks/);
@@ -71,7 +72,7 @@ test('R challenges, shoves unchallenged targets, blocks outside champion damage 
  tickXinPlayer(s,4);place(e,p.x+300);p.invulnTimer=0;assert.ok((damagePlayer(s,100,'skill','Bot Yasuo','normal','physical',false,false,undefined,false,e)??0)>0);
 }));
 test('R preserves challenged target inside ring and Q/R expire/reset correctly',()=>game((eng,s)=>{
- const {p,e,v}=setup(s);fireXinBasic(s);const old=e.x;castXinSkill(s,'R');assert.equal(e.x,old);
+ const {p,e,v}=setup(s);castXinSkill(s,'W');tickXinPlayer(s,.27);assert.ok(isXinChallengeMarked(xinState(v),e.uid));const old=e.x;castXinSkill(s,'R');assert.equal(e.x,old);assert.equal(e.airborneTimer,0);assert.equal(e.knockbackMotion,undefined);
  castXinSkill(s,'Q');tickXinPlayer(s,5);assert.equal(xinState(v).qStacks,0);assert.equal(xinState(v).rRemaining,0);
 }));
 test('Xin bot uses R, W, E and Q and blocks ranged incoming when active',()=>game((eng,s)=>{
@@ -354,10 +355,39 @@ test('E free dash stops at wall yet consumes mana and CD',()=>game((eng,s)=>{
  try{castXinSkill(s,'E');assert.equal(p.resource.current,mana-50);assert.equal(p.cdE,9);for(let i=0;i<14;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);assert.ok(p.x+p.w<=wallX+1e-6);}}
  finally{r.platforms=old;}
 }));
-test('Bot E travels to an elevated target using the same vector and marks on hit',()=>game((eng,s)=>{
+test('Bot E travels to an elevated target using the same vector without applying challenge',()=>game((eng,s)=>{
  eng.selectDevUnit('xinzhao_bot');const e=s.enemies.find((x:any)=>x.bot?.champion==='xinzhao'),b=e.bot,p=s.player;
  place(e,900);place(p,1040,525);s.dev.panelOpen=false;s.dev.enemyAiActive=true;p.invulnTimer=0;b.thinkDelay=0;b.cooldowns.r=b.cooldowns.w=99;
  const oldY=e.y;updateXinBot(s,e,b,1/60);const st=xinState(b.ionian.visual);assert.ok(st.pending?.kind==='e');
  for(let i=0;i<12;i++)updateXinBot(s,e,b,1/60);
- assert.ok(e.y<oldY&&xinDistance(e,p)<100);assert.equal(st.challengeUid,-1);
+ assert.ok(e.y<oldY&&xinDistance(e,p)<100);assert.equal(st.challengeUid,undefined);assert.ok(st.eSpeedRemaining>0);
+}));
+
+
+test('Xin challenge only comes from W thrust; normal attacks, Q and E never create or refresh it',()=>game((_eng,s)=>{
+ const {p,e,v}=setup(s);const st=xinState(v);
+ fireXinBasic(s);assert.equal(st.challengeUid,undefined);
+ castXinSkill(s,'Q');p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(st.challengeUid,undefined);
+ st.qStacks=0;st.qRemaining=0;p.cdE=0;castXinSkill(s,'E');
+ for(let i=0;i<14;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);}
+ assert.ok(st.eSpeedRemaining>0);assert.equal(st.challengeUid,undefined);
+ place(p,900);place(e,965);p.cdW=0;p.dashingTimer=0;p.resource.current=p.resource.max;
+ castXinSkill(s,'W');assert.equal(st.challengeUid,undefined);tickXinPlayer(s,.27);assert.ok(isXinChallengeMarked(st,e.uid));
+ tickXinPlayer(s,1);const time=st.challengeRemaining;assert.ok(time<3);
+ p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(st.challengeRemaining,time);
+ p.cdQ=0;castXinSkill(s,'Q');p.basicAttackCooldown=0;fireXinBasic(s);assert.equal(st.challengeRemaining,time);
+ tickXinPlayer(s,time+.01);assert.equal(st.challengeUid,undefined);
+}));
+test('Xin bot normal/Q attacks never create challenge and W thrust remains the only source',()=>game((eng,s)=>{
+ eng.selectDevUnit('xinzhao_bot');const e=s.enemies.find((x:any)=>x.bot?.champion==='xinzhao'),b=e.bot,p=s.player;
+ place(e,1100);place(p,1030);s.dev.panelOpen=false;s.dev.enemyAiActive=true;p.invulnTimer=0;
+ b.cooldowns.r=b.cooldowns.w=b.cooldowns.e=b.cooldowns.q=99;b.cooldowns.basic=0;b.thinkDelay=0;
+ updateXinBot(s,e,b,1/60);const v=b.ionian.visual,st=xinState(v);assert.equal(st.challengeUid,undefined);
+ v.actionTimer=0;b.thinkDelay=0;b.cooldowns.q=0;
+ updateXinBot(s,e,b,1/60);assert.equal(st.qStacks,3);
+ v.actionTimer=0;b.thinkDelay=0;b.cooldowns.basic=0;b.cooldowns.q=99;p.invulnTimer=0;
+ updateXinBot(s,e,b,1/60);assert.equal(st.challengeUid,undefined);
+ v.actionTimer=0;b.thinkDelay=0;b.cooldowns.w=0;p.invulnTimer=0;
+ updateXinBot(s,e,b,1/60);assert.equal(st.pending?.kind,'w');assert.equal(st.challengeUid,undefined);
+ updateXinBot(s,e,b,.27);assert.equal(st.challengeUid,-1);
 }));

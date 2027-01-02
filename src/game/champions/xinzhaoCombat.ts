@@ -46,9 +46,8 @@ const eRaw=(ap:number)=>40+.4*ap;
 const Q_ACTION_SECONDS=.2, W_ACTION_SECONDS=XIN_W_TIMING.action, W_THRUST_DELAY=XIN_W_TIMING.thrust;
 const XIN_COOLDOWN={W:7,E:9,R:24} as const;
 function activateQ(s:XinState){s.qStacks=3;s.qRemaining=XIN_Q_DURATION;}
-function resolveBasicStacks(s:XinState,uid:number,third:boolean){
+function resolveBasicStacks(s:XinState,third:boolean){
   s.passive=third?0:s.passive+1;
-  challenge(s,uid);
 }
 function heal(ctx:GameEngineContext,a:Body,amount:number){if(a.hp<=0)return;const hp=Math.min(a.maxHp-a.hp,Math.round(amount*healingScale(a,ctx.time)));if(hp>0){a.hp+=hp;spawnFloatingText(ctx,cx(a),a.y-20,'+'+hp,'#4ade80',.7);ctx.hudVitalDirty=true;}}
 function tick(s:XinState,dt:number){
@@ -90,7 +89,7 @@ export function fireXinBasic(ctx:GameEngineContext,directional=false){
  damage(ctx,e,basicRaw(ad,third,emp),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic','physical',()=>{hit=true;});
  if(!hit||p.hp<=0)return;
  if(emp&&s.qStacks===1)soundFX.playXinVoice('q');else if(!emp)soundFX.playXinVoice('basic');
- resolveBasicStacks(s,e.uid,third);
+ resolveBasicStacks(s,third);
  if(third)heal(ctx,p,passiveHeal(ad,p.maxHp));
  if(emp){s.qStacks--;p.cdW=Math.max(0,p.cdW-1);p.cdE=Math.max(0,p.cdE-1);p.cdR=Math.max(0,p.cdR-1);if(!s.qStacks&&!e.dead)knockupEnemy(ctx,e,.75);}
  ctx.hudVitalDirty=true;visual(ctx,p,70,'q_thrust');
@@ -109,7 +108,7 @@ function playerWThrust(ctx:GameEngineContext,face:1|-1){
 function playerEHit(ctx:GameEngineContext,pending:Extract<Pending,{kind:'e'}>){
  const p=ctx.player,s=xinState(ctx.allyChampion),target=eligible(ctx).find(e=>e.uid===pending.targetUid);
  if(!target||xinDistance(p,target)>115)return;const {magicPower}=stats(ctx);
- s.eSpeedRemaining=XIN_E_SPEED_DURATION;challenge(s,target.uid);
+ s.eSpeedRemaining=XIN_E_SPEED_DURATION;
  for(const e of eligible(ctx))if(xinDistance(p,e)<=100){
   let hit=false;damage(ctx,e,eRaw(magicPower),'E Can Trường','skill','magic',()=>{hit=true;});
   if(hit&&!e.dead)applyHextechSlow(e,ctx.time,.3,.6*crowdControlScale(e.bot?.devGear?.gear),false);
@@ -184,9 +183,9 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
   task.remaining-=dt;if(task.remaining>1e-8)return task.kind==='e';
   s.pending=undefined;
   if(task.kind==='w'){
-   if(line(e,p,task.facing,XIN_W_RANGE,31)&&doHit(wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',task.firstHit)){soundFX.playXinVoice('w','bot');slow(.5,1);challenge(s,-1);}
+   if(line(e,p,task.facing,XIN_W_RANGE,31)&&doHit(wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',task.firstHit)){soundFX.playXinVoice('w','bot');slow(.5,1);if(p.hp>0)challenge(s,-1);}
   }else if(xinDistance(e,p)<=115){
-   s.eSpeedRemaining=XIN_E_SPEED_DURATION;challenge(s,-1);
+   s.eSpeedRemaining=XIN_E_SPEED_DURATION;
    if(doHit(eRaw(ap),'E Can Trường','skill','magic'))slow(.3,.6);
   }
   return task.kind==='e';
@@ -213,7 +212,7 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
   s.qVisualStrike=emp?4-s.qStacks:undefined;pose(v,'basic',Math.min(.32,cd.basic));visual(ctx,e,70,'q_thrust');
   if(doHit(basicRaw(ad,third,emp),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic')&&!e.dead){
    if(emp&&s.qStacks===1)soundFX.playXinVoice('q','bot');else if(!emp)soundFX.playXinVoice('basic','bot');
-   resolveBasicStacks(s,-1,third);if(third)heal(ctx,e,passiveHeal(ad,e.maxHp));
+   resolveBasicStacks(s,third);if(third)heal(ctx,e,passiveHeal(ad,e.maxHp));
    if(emp){s.qStacks--;cd.w=Math.max(0,cd.w-1);cd.e=Math.max(0,cd.e-1);cd.r=Math.max(0,cd.r-1);if(!s.qStacks&&p.hp>0)knockupDuelPlayer(ctx,.75);}ctx.hudVitalDirty=true;
   }
  }

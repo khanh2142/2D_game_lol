@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.6
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Avatar Xin Zhao | Thay chân dung bằng ảnh Demacia mới 300×300 do người chơi cung cấp; thống nhất player, bot và chọn tướng. Không đổi model hoặc kỹ năng. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Thách Thức Xin Zhao | Chỉ nhát đâm W trúng mục tiêu xa nhất còn sống đặt dấu 3s; đòn thường, Q và E không tạo hoặc làm mới dấu. Player/bot đồng nhất; E tầm xa và R ngoại lệ vẫn dùng dấu W. |
+
 ## 02/01/2027 · v0.7.5
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
