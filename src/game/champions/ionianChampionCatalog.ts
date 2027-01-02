@@ -6,9 +6,9 @@ import { IRELIA_W_COOLDOWN } from './ireliaWBalance';
 import { IRELIA_Q_KILL_HEAL_CAP, IRELIA_Q_KILL_HEAL_RATIO } from './ireliaQ';
 import { KARMA_R_AP_RATIO, KARMA_R_BASE_DAMAGE, KARMA_R_COOLDOWN, KARMA_R_RADIUS, KARMA_R_TARGET_RANGE, KARMA_R_WARNING_SECONDS, KARMA_R_STUN_SECONDS } from './karmaMantraBlast';
 import type { CombatSkill } from '../types';
-import { getChampionQCooldown, IRELIA_ICONS, KARMA_ICONS, SHEN_ICONS, YUNARA_ICONS, XIN_ICONS } from '../worldData';
+import { getChampionQCooldown, IRELIA_ICONS, KARMA_ICONS, SHEN_ICONS, YUNARA_ICONS, XIN_ICONS, ZAAHEN_ICONS } from '../worldData';
 
-export type PlayableIonianAlly = 'karma' | 'shen' | 'irelia' | 'yunara' | 'xinzhao';
+export type PlayableIonianAlly = 'karma' | 'shen' | 'irelia' | 'yunara' | 'xinzhao' | 'zaahen';
 
 export const ALLY_CHAMPION_COOLDOWNS: Record<PlayableIonianAlly, Record<CombatSkill, number>> = {
   karma: { Q: 3.2, W: 6.5, E: 5.5, R: KARMA_R_COOLDOWN },
@@ -16,6 +16,7 @@ export const ALLY_CHAMPION_COOLDOWNS: Record<PlayableIonianAlly, Record<CombatSk
   irelia: { Q: 3.8, W: IRELIA_W_COOLDOWN, E: 7.5, R: 18 },
   yunara: {Q:1,W:8,E:7,R:35},
   xinzhao:{Q:6,W:7,E:9,R:24},
+  zaahen:{Q:6,W:9,E:8,R:30},
 };
 
 export interface AllySkillMeta {
@@ -32,6 +33,12 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
   accent: string;
   skills: AllySkillMeta[];
 }> = {
+  zaahen:{accent:'#dc2626',passiveDetail:'Đánh hoặc dùng kỹ năng trúng tướng tích Quyết Đoán (8 tối đa). Mỗi điểm +2 SMCK, đầy điểm tăng gấp đôi phần cộng thêm. Đủ điểm và nội tại sẵn sàng: hồi sinh với 35% máu; hồi nội tại 60 giây.',skills:[
+    {key:'Q',name:'Đại Đao Darkin',label:'Đại Đao',icon:ZAAHEN_ICONS.q,detail:'Đòn đánh tiếp theo chém hai nhịp và hồi máu.\nTái kích hoạt: đòn tiếp theo gây thêm sát thương vật lý và hất tung 0,75s.'},
+    {key:'W',name:'Kinh Hoàng Tái Khởi',label:'Kinh Hoàng',icon:ZAAHEN_ICONS.w,detail:'Đâm theo hướng mặt 240px, gây sát thương vật lý rồi kéo địch trúng về phía mình; không kéo boss hoặc xuyên tường.'},
+    {key:'E',name:'Hoàng Kim Tốc Trảm',label:'Tốc Trảm',icon:ZAAHEN_ICONS.e,detail:'Lướt 180px theo hướng mặt, quét quanh người bán kính 110px, gây sát thương vật lý. Không xuyên tường.'},
+    {key:'R',name:'Định Thần Quyết',label:'Định Thần',icon:ZAAHEN_ICONS.r,detail:'Bật lên rồi bổ xuống phía trước, gây sát thương diện rộng và hồi 30% sát thương máu thực tế gây ra.'},
+  ]},
   xinzhao:{accent:'#fbbf24',passiveDetail:'Quyết Đoán: mỗi đòn đánh trúng thứ 3 thêm 20 + 15% SMCK sát thương vật lý và hồi 12 + 2% máu tối đa + 8% SMCK.',skills:[
     {key:'Q',name:'Liên Hoàn Tam Kích',label:'Tam Kích',icon:XIN_ICONS.q,detail:'Đặt lại đòn đánh; 3 đòn trúng kế tiếp trong 5s thêm 25 + 25% SMCK, giảm hồi W/E/R 1s mỗi đòn.\nĐòn thứ ba: hất tung 0,75s.'},
     {key:'W',name:'Phong Lôi Thương',label:'Phong Lôi',icon:XIN_ICONS.w,detail:`Quét 130px: 25 + 45% SMCK.\nĐâm: sau ${XIN_W_TIMING.thrust.toFixed(2).replace('.',',')}s đâm ${XIN_W_RANGE}px: 40 + 80% SMCK vật lý.\nThách Thức: Đâm trúng làm chậm 50% trong 1s; kẻ địch xa nhất còn sống trúng đâm bị đánh dấu Thách Thức 3s.`},

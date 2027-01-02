@@ -1,3 +1,4 @@
+import {zaahenBonusAD} from '../champions/zaahenCombat';
 import {baseHealthRegen} from './healthRegen';
 import {healingScale} from './grievousWounds';
 import type {EnemyEntity,EnemyKind} from '../types';
@@ -70,7 +71,7 @@ export function buildOpponentInspection(e:EnemyEntity,time:number):OpponentInspe
  const stats:OpponentInspection['stats']=[],add=(label:string,value:number|undefined,icon:string,format?:'percent'|'decimal')=>{if(value!==undefined&&Number.isFinite(value))stats.push({label,value,icon,format});};
  const b=e.bot,g=b?.devGear?.gear,v=b?.ionian?.visual;
  if(!e.isDummy){
-  const attack=e.darius?dariusAttack(e.atk,e.darius):e.atk+(b?.champion==='irelia'?ireliaPassiveAttackBonus(v?.ireliaPassiveStacks??0):0);
+  const attack=e.darius?dariusAttack(e.atk,e.darius):e.atk+(b?.champion==='irelia'?ireliaPassiveAttackBonus(v?.ireliaPassiveStacks??0):b?.champion==='zaahen'?zaahenBonusAD(v?.zaahen):0);
   add('Công kích',attack,I.attack);add('Sức mạnh phép thuật',e.magicPower,I.magicPower);
   add('Giáp',b?(e.armor??computePlayerDefense(b.level,'physical',b.champion))+botGearDefense(e,time,'physical'):e.armor??0,I.armor);
   add('Kháng phép',b?(e.magicResist??computePlayerDefense(b.level,'magic',b.champion))+botGearDefense(e,time,'magic'):e.magicResist??0,I.magicResist);

@@ -54,6 +54,7 @@ export interface IonianBotPolicy {
 }
 export const BASE_IONIAN_BOT_POLICIES: Record<PlayableIonianAlly, Readonly<IonianBotPolicy>> = {
   xinzhao:{approach:82,retreat:0,think:.09,prioritizeGapClose:true},
+  zaahen:{approach:82,retreat:0,think:.09,prioritizeGapClose:true},
   yunara:{approach:350,retreat:210,think:.09,prioritizeGapClose:false},
   karma: { approach: 345, retreat: 235, think: .10, prioritizeGapClose: false },
   shen: { approach: 76, retreat: 0, think: .10, prioritizeGapClose: false },
@@ -63,6 +64,7 @@ export const BASE_IONIAN_BOT_POLICIES: Record<PlayableIonianAlly, Readonly<Ionia
 export const DEV_IONIAN_BOT_POLICIES: Readonly<typeof BASE_IONIAN_BOT_POLICIES> = {
   yunara:BASE_IONIAN_BOT_POLICIES.yunara,
   xinzhao:BASE_IONIAN_BOT_POLICIES.xinzhao,
+  zaahen:BASE_IONIAN_BOT_POLICIES.zaahen,
   karma: { ...BASE_IONIAN_BOT_POLICIES.karma, retreat: 160, think: .065 },
   shen: { ...BASE_IONIAN_BOT_POLICIES.shen, approach: 48, think: .065, prioritizeGapClose: true },
   irelia: BASE_IONIAN_BOT_POLICIES.irelia,
@@ -71,6 +73,7 @@ export const DEV_IONIAN_BOT_POLICIES: Readonly<typeof BASE_IONIAN_BOT_POLICIES> 
 export const CHALLENGE_IONIAN_BOT_POLICIES: Readonly<typeof BASE_IONIAN_BOT_POLICIES> = {
   yunara:DEV_IONIAN_BOT_POLICIES.yunara,
   xinzhao:DEV_IONIAN_BOT_POLICIES.xinzhao,
+  zaahen:DEV_IONIAN_BOT_POLICIES.zaahen,
   karma: { ...DEV_IONIAN_BOT_POLICIES.karma, nearSkill: 140 },
   shen: DEV_IONIAN_BOT_POLICIES.shen,
   irelia: { ...DEV_IONIAN_BOT_POLICIES.irelia, approach:64, think: .095, nearSkill: 42, smartWindows: true, holdWForThreat: true, ireliaCombo:true },

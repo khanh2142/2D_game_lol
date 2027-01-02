@@ -24,6 +24,7 @@ import {isYoneBotUntargetable,isYonePlayerUntargetable} from '../yone';
 import { YASUO_FLOW_SHIELD_RATIO, YASUO_FLOW_SHIELD_WINDOW } from './yasuoFlow';
 import { bridgeCinematicLocked, bridgePhaseHpFloor } from './bridgeBossPhases';
 import { shenRefugeProtects, shenSoloRefugeRemaining } from '../champions/shenKit';
+import {tryZaahenRevive} from '../champions/zaahenCombat';
 import { isChampionTarget } from './targetKind';
 import { recordIreliaPassiveHit, type IreliaPassiveCast } from '../champions/ireliaPassive';
 import { ionianImpactCue, isIonianAudioChampion, type IonianAudioChampion, type IonianImpactCue } from '../ionianGameAudio';
@@ -207,6 +208,7 @@ export function damageEnemy(
   // Reject invalid damage rather than contaminating stats, health, or damage text.
   if (!Number.isFinite(rawDamage) || isYoneBotUntargetable(e) || (e.bot?.champion==='zed'&&(e.bot.zed?.invulnerableUntil??0)>ctx.time)) return 0;
   if (shadowSceneLocked(ctx)) return 0;
+  if(e.bot?.champion==='zaahen'&&(e.bot.ionian?.visual.zaahen?.reviving??0)>0)return 0;
   if(!reflected&&!aura&&e.bot?.champion==='xinzhao'&&xinRBlocks(e,ctx.player,e.bot.ionian?.visual.xin?.rRemaining)){spawnFloatingText(ctx,e.x+e.w/2,e.y-24,'BÁN NGUYỆT · CHẶN','#fde68a',.65);pushDevLog(ctx,{sourceName:CHAMPION_NAMES[ctx.getChampion()]+' ('+skillLabel+')',targetName:e.name,sourceChampion:ctx.getChampion(),targetChampion:'xinzhao',direction:'outgoing',hitType:hitType==='basic'?'basic':'skill',damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawDamage),finalDamage:0,note:'Chặn bởi Bán Nguyệt Thương (ngoài vòng)'});return 0;}
   let bonusPhysicalDamage=hitType==='basic'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(ctx.save.ioniaGear):0;
   revealIxtalBrush(ctx);
@@ -379,6 +381,7 @@ export function damageEnemy(
     return dmg;
   }
   e.hp -= dmg;
+  if(e.hp<=0&&e.bot?.champion==='zaahen'&&e.bot.ionian&&tryZaahenRevive(ctx,e.bot.ionian.visual,e))return dmg;
   if(!aura)botHelmetHit(e,ctx.time,dmg);
   if (heavyImpact) {
     ctx.hitstopTimer = Math.max(ctx.hitstopTimer, 0.042);
@@ -424,7 +427,7 @@ export function tickPlayerVowDebt(ctx:GameEngineContext,dt:number):void{
    if(ctx.dev.isDevMode){ctx.dev.lastDamageTaken=lost;ctx.dev.totalDamageTaken+=lost;}
    pushDevLog(ctx,{sourceName:tick.source.name+' · Hy Sinh Xứng Đáng',targetName:CHAMPION_NAMES[ctx.getChampion()],sourceChampion:tick.source.champion,targetChampion:ctx.getChampion(),direction:'incoming',hitType:'skill',damageKind:'true',hpDamage:lost,shieldAbsorbed:0,rawDamage:0,finalDamage:lost,note:'Sát thương đã hoãn · Lời Thề Hiệp Sĩ'});
    if(ctx.shadowEncounter?.phase==='fight'&&p.hp<=p.maxHp*.15){beginShadowRescue(ctx);break;}
-   if(p.hp<=0){p.hp=0;p.vowDebt=undefined;break;}
+   if(p.hp<=0){p.vowDebt=undefined;if(ctx.getChampion()==='zaahen'&&tryZaahenRevive(ctx,ctx.allyChampion,p)){p.invulnTimer=1.25;break;}p.hp=0;break;}
  }
 }
 export function tickEnemyVowDebt(ctx:GameEngineContext,e:EnemyEntity,dt:number):void{
@@ -436,7 +439,7 @@ export function tickEnemyVowDebt(ctx:GameEngineContext,e:EnemyEntity,dt:number):
   spawnDamageText(ctx,e.x+e.w/2,e.y-14,lost,'true',false,false);
   if(ctx.dev.isDevMode){ctx.dev.lastDamageDealt=lost;ctx.dev.totalDamageDealt+=lost;}
   pushDevLog(ctx,{sourceName:tick.source.name+' · Hy Sinh Xứng Đáng',targetName:e.name,sourceChampion:tick.source.champion,targetChampion:e.bot?.champion,direction:'outgoing',hitType:'skill',damageKind:'true',hpDamage:lost,shieldAbsorbed:0,rawDamage:0,finalDamage:lost,note:'Sát thương đã hoãn · Lời Thề Hiệp Sĩ'});
-  if(e.hp<=0){e.hp=0;e.vowDebt=undefined;handleEnemyDeath(ctx,e);break;}
+  if(e.hp<=0){e.vowDebt=undefined;if(e.bot?.champion==='zaahen'&&e.bot.ionian&&tryZaahenRevive(ctx,e.bot.ionian.visual,e))break;e.hp=0;handleEnemyDeath(ctx,e);break;}
  }
 }
 export function resetPlayerCombatState(
@@ -547,6 +550,7 @@ export function damagePlayer(
   if(isYonePlayerUntargetable(champ,ctx.yone.action)) return null;
   if(champ==='xinzhao'&&source?.bot&&mode!=='execute'&&!reflected&&!aura&&xinRBlocks(p,source,ctx.allyChampion.xin?.rRemaining)){spawnFloatingText(ctx,p.x+p.w/2,p.y-24,'BÁN NGUYỆT · CHẶN','#fde68a',.65);pushDevLog(ctx,{sourceName,targetName:CHAMPION_NAMES[champ],sourceChampion:source.bot.champion,targetChampion:champ,direction:'incoming',hitType,damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawAtk),finalDamage:0,note:'Chặn bởi Bán Nguyệt Thương (ngoài vòng)'});return null;}
   const unstoppable = champ === 'yone' && (ctx.yone.action?.kind === 'r' || ctx.yone.action?.kind === 'eBack');
+  if (ctx.getChampion()==='zaahen'&&(ctx.allyChampion.zaahen?.reviving??0)>0)return null;
   if (ctx.dev.practiceEnding || p.hp <= 0 || (p.invulnTimer > 0 && !unstoppable && !sameStrike) || ctx.gameState !== 'PLAYING') return null;
 
   let bonusPhysicalDamage=hitType==='basic'&&mode==='normal'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(source?.bot?.devGear?.gear):0;
@@ -685,6 +689,7 @@ export function damagePlayer(
     return remaining;
   }
 
+  if (p.hp <= 0 && ctx.getChampion()==='zaahen' && tryZaahenRevive(ctx,ctx.allyChampion,p)){p.invulnTimer=1.25;ctx.emitHud();return remaining;}
   if (p.hp <= 0) {
     p.hp = 0;
     ctx.doranHelmet=undefined;

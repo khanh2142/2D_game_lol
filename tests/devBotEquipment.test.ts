@@ -251,6 +251,7 @@ test('level-30 High gear uses distinct role-specific new items and never a start
   karma:['mejai','nashorsTooth','guinsoo','witsEnd','jaksho','twilightBow','bootsInsight'],
   shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','deadMansPlate','bootsAgility'],
   xinzhao:['krakenSlayer','twilightBow','guinsoo','jaksho','unendingDespair','deadMansPlate','bootsImmortal'],
+  zaahen:['krakenSlayer','twilightBow','guinsoo','jaksho','unendingDespair','deadMansPlate','bootsImmortal'],
   yunara:['krakenSlayer','guinsoo','twilightBow','nashorsTooth','witsEnd','mejai','bootsImmortal'],
  } as const;
  for(const champion of Object.keys(expected) as (keyof typeof expected)[]){

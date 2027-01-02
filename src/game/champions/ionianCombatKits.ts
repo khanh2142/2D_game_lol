@@ -5,6 +5,7 @@ import type { PlayableIonianAlly } from './ionianChampionCatalog';
 import { fireKarmaPlayerBasic, castKarmaPlayerSkill, tickKarmaPlayer } from './karmaPlayerCombat';
 import { fireShenPlayerBasic, castShenPlayerSkill, tickShenPlayer } from './shenPlayerCombat';
 import { fireIreliaPlayerBasic, castIreliaPlayerSkill, tickIreliaPlayer, tickIreliaWAction } from './ireliaPlayerCombat';
+import {fireZaahenBasic,castZaahenSkill,tickZaahenPlayer,updateZaahenBot} from './zaahenCombat';
 import { fireXinBasic, castXinSkill, tickXinPlayer, updateXinBot } from './xinzhaoCombat';
 import { fireYunaraBasic, castYunaraSkill, tickYunara, updateYunaraBot } from './yunaraCombat';
 
@@ -24,6 +25,7 @@ export const IONIAN_COMBAT_KITS: Readonly<Record<PlayableIonianAlly, ChampionCom
   shen: { basic: fireShenPlayerBasic, cast: castShenPlayerSkill, afterTimers: tickShenPlayer },
   irelia: { basic: fireIreliaPlayerBasic, cast: castIreliaPlayerSkill, beforeTimers: tickIreliaPlayer, handleActionTimer: tickIreliaWAction },
   yunara: { basic: fireYunaraBasic, cast: castYunaraSkill, beforeTimers: tickYunara, bot: updateYunaraBot },
+  zaahen:{basic:fireZaahenBasic,cast:castZaahenSkill,beforeTimers:tickZaahenPlayer,bot:updateZaahenBot},
   xinzhao: { basic: fireXinBasic, cast: castXinSkill, beforeTimers: tickXinPlayer, bot: updateXinBot },
 };
 

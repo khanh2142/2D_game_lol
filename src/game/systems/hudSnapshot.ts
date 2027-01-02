@@ -1,3 +1,4 @@
+import {zaahenBonusAD} from '../champions/zaahenCombat';
 import {getQuickItemSlots} from './ioniaGear';
 import {oriRemaining,oriShieldRemaining,oriShieldCooldown,handRemaining,oriEquipped} from './arcaneItemRules';
 import {hextechRemaining} from './hextechItemRules';
@@ -119,7 +120,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     passiveMaxCd: champion === 'shen' ? SHEN_PASSIVE_COOLDOWN : p.passiveMaxCd,
     yasuoShieldWindow: ctx.getChampion() === 'yasuo' ? ctx.yone.shieldTimer : 0,
     level: ctx.save.level,
-    attackDamage: computedStats.attack + ireliaPassiveAttackBonus(ireliaStacks),
+    attackDamage: computedStats.attack + ireliaPassiveAttackBonus(ireliaStacks) + (champion==='zaahen'?zaahenBonusAD(ctx.allyChampion.zaahen):0),
     omnivamp:computedStats.omnivamp+bootOmnivamp(ctx),
     magicPower: computedStats.magicPower,
     armor: computePlayerDefense(ctx.save.level,'physical',champion)+playerBonusDefense(ctx,'physical'),
@@ -240,7 +241,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           level: activeBossEntity.bot?.level ?? activeBossEntity.level,
           dariusBloodrage:(activeBossEntity.darius?.bleedStacks??0)>=5,
           karmaMantraStacks:activeBossEntity.bot?.ionian?.visual.karmaMantraStacks,
-          yunaraStacks:activeBossEntity.bot?.ionian?.visual.yunaraStacks,yunaraESpeedRemaining:activeBossEntity.bot?.champion==='yunara'?activeBossEntity.bot.ionian?.visual.moveBoostTimer:undefined,xinPassive:activeBossEntity.bot?.ionian?.visual.xin?.passive,xinQStacks:activeBossEntity.bot?.ionian?.visual.xin?.qStacks,xinRRemaining:activeBossEntity.bot?.ionian?.visual.xin?.rRemaining,
+          zaahenStacks:activeBossEntity.bot?.ionian?.visual.zaahen?.stacks,zaahenReviveCd:activeBossEntity.bot?.ionian?.visual.zaahen?.reviveCd,yunaraStacks:activeBossEntity.bot?.ionian?.visual.yunaraStacks,yunaraESpeedRemaining:activeBossEntity.bot?.champion==='yunara'?activeBossEntity.bot.ionian?.visual.moveBoostTimer:undefined,xinPassive:activeBossEntity.bot?.ionian?.visual.xin?.passive,xinQStacks:activeBossEntity.bot?.ionian?.visual.xin?.qStacks,xinRRemaining:activeBossEntity.bot?.ionian?.visual.xin?.rRemaining,
           passiveCd: (activeBossEntity.bot?.champion === 'shen' ? activeBossEntity.bot.ionian?.visual.shenPassiveCd : activeBossEntity.bot?.passiveCd) ?? 0,
           hpPotionRegenTimer: activeBossEntity.bot?.hpPotionRegenTimer ?? 0,
           hpPotionRegenMaxDuration: activeBossEntity.bot?.hpPotionRegenMaxDuration ?? 0,
@@ -298,7 +299,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
       karmaMantra: ctx.allyChampion.karmaMantra,
       karmaMantraStacks: ctx.allyChampion.karmaMantraStacks,
       xinPassive:ctx.allyChampion.xin?.passive,xinQStacks:ctx.allyChampion.xin?.qStacks,xinQRemaining:ctx.allyChampion.xin?.qRemaining,xinESpeedRemaining:ctx.allyChampion.xin?.eSpeedRemaining,xinRRemaining:ctx.allyChampion.xin?.rRemaining,
-      yunaraStacks:ctx.allyChampion.yunaraStacks,yunaraQRemaining:ctx.allyChampion.yunaraQRemaining,yunaraRRemaining:ctx.allyChampion.yunaraRRemaining,
+      zaahenStacks:ctx.allyChampion.zaahen?.stacks,zaahenReviveCd:ctx.allyChampion.zaahen?.reviveCd,zaahenQPhase:ctx.allyChampion.zaahen?.qPhase,yunaraStacks:ctx.allyChampion.yunaraStacks,yunaraQRemaining:ctx.allyChampion.yunaraQRemaining,yunaraRRemaining:ctx.allyChampion.yunaraRRemaining,
       ireliaERecastRemaining: champion === 'irelia' ? ctx.allyChampion.ireliaEPlacement?.remaining : undefined,
       ireliaPassiveStacks: ireliaStacks,
       ireliaPassiveRemaining: ireliaStacks > 0 ? ctx.allyChampion.ireliaPassiveRemaining : undefined,

@@ -1,3 +1,4 @@
+import type {ZaahenState} from './zaahenCombat';
 import { type XinState } from './xinzhaoCombat';
 import { type ShenKitState } from './shenKit';
 import type { BridgeAllyId } from '../systems/bridgeEncounter';
@@ -27,6 +28,7 @@ export interface AllyChampionState extends ShenKitState {
   shenDomeTimer: number;
   moveBoostTimer: number;
   xin?: XinState;
+  zaahen?:ZaahenState;
   yunaraStacks?:number; yunaraQRemaining?:number; yunaraRRemaining?:number; yunaraE2Visual?:boolean;
   yunaraEVisualFacing?:1|-1;
   ireliaPassiveStacks: number;
@@ -91,6 +93,7 @@ export function resetAllyChampionState(state: AllyChampionState): void {
   state.moveBoostTimer = 0;
   state.yunaraStacks=state.yunaraQRemaining=state.yunaraRRemaining=0;
   state.xin=undefined;
+  state.zaahen=undefined;
   state.ireliaPassiveStacks = state.ireliaPassiveRemaining = 0;
   state.ireliaDashTimer = 0;
   state.ireliaQVisual = undefined;

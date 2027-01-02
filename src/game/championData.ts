@@ -11,6 +11,7 @@ export const CHAMPION_NAMES: Record<ChampionKind, string> = {
   zed: 'Zed',
   yunara: 'Yunara',
   xinzhao: 'Xin Zhao',
+  zaahen: 'Zaahen',
 };
 
 export function isChampionKind(value: string): value is ChampionKind {
@@ -44,6 +45,7 @@ export const IRELIA_ICONS = {
 } as const;
 export const YUNARA_ICONS={passive:'/assets/yunara/icons/passive.png',q:'/assets/yunara/icons/q.png',qReady:'/assets/yunara/icons/q-ready.png',w:'/assets/yunara/icons/w.png',e:'/assets/yunara/icons/e.png',r:'/assets/yunara/icons/r.png'} as const;
 export const XIN_ICONS={passive:'/assets/xinzhao/icons/passive.png',q:'/assets/xinzhao/icons/q.png',w:'/assets/xinzhao/icons/w.png',e:'/assets/xinzhao/icons/e.png',r:'/assets/xinzhao/icons/r.png'} as const;
+export const ZAAHEN_ICONS={passive:'/assets/zaahen/icons/passive.png',q:'/assets/zaahen/icons/q.png',w:'/assets/zaahen/icons/w.png',e:'/assets/zaahen/icons/e.png',r:'/assets/zaahen/icons/r.png'} as const;
 const STAT_ICON_ROOT = '/assets/stat-icons';
 export const CHAMPION_STAT_ICONS = {
   lifesteal: `${STAT_ICON_ROOT}/lifesteal.png`,
@@ -66,6 +68,7 @@ export const CHAMPION_PASSIVES: Record<ChampionKind, { icon: string; label: stri
   shen: { icon: SHEN_ICONS.passive, label: 'Lá Chắn Kiếm Khí' },
   irelia: { icon: IRELIA_ICONS.passive, label: 'Tinh Thần Ionia' },
   xinzhao:{icon:XIN_ICONS.passive,label:'Quyết Đoán'},
+  zaahen:{icon:ZAAHEN_ICONS.passive,label:'Kết Tinh Chiến Ý'},
   yunara: { icon: YUNARA_ICONS.passive, label: 'Thệ Ước Khởi Nguyên' },
   zed: { icon: ZED_ICONS.passive, label: 'Khinh Thường Kẻ Yếu' },
 };
@@ -115,7 +118,7 @@ export function getChampionAttackSpeedScale(champion: ChampionKind, level: numbe
 }
 
 export const CHAMPION_Q_BASE_COOLDOWNS: Readonly<Record<ChampionKind, number>> = {
-  yasuo: .65, yone: .8, karma: 3.2, shen: 4.2, irelia: 3.8, zed: 4.2, yunara: 1, xinzhao: 6,
+  yasuo: .65, yone: .8, karma: 3.2, shen: 4.2, irelia: 3.8, zed: 4.2, yunara: 1, xinzhao: 6, zaahen:6,
 };
 
 export function getChampionQCooldown(champion: ChampionKind, level: number): number {
@@ -133,6 +136,7 @@ export const CHAMPION_PORTRAITS: Record<ChampionKind, string> = {
   zed: ZED_AVATAR_SRC,
   yunara: '/assets/yunara/portrait.png',
   xinzhao: '/assets/xinzhao/portrait.png',
+  zaahen:'/assets/zaahen/portrait.png',
 };
 export const DEV_CHAMPION_LEVEL = 30;
 export const DEV_LEVEL_LIMIT = 9999;

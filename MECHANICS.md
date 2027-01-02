@@ -4,7 +4,7 @@
 
 VFX riêng của Tàn Tích Bami, Khiên Thái Dương, Áo Choàng Gai, Giáp Gai, Giáp Liệt Sĩ, Áo Choàng Diệt Vong, Lời Thề Hiệp Sĩ và Vỏ Bọc Thích Nghi tạm tắt từ v0.6.52 trên cả người chơi và bot; toàn bộ nội tại, sát thương, chỉ số, phạm vi và icon trạng thái hoạt động bình thường. VFX Hextech/Arcane giữ nguyên.
 
-Thẻ Biến Đổi Champion, Dev và Luyện Tập hỗ trợ 8 tướng. Xạ thủ dùng ngắm mục tiêu tầm xa; sát thương hỗn hợp trên một đòn chỉ kích hoạt hiệu ứng đòn đánh một lần. Chi tiết: [Yunara](update/yunara.md), [Xin Zhao](update/xinzhao.md).
+Thẻ Biến Đổi Champion, Dev và Luyện Tập hỗ trợ 9 tướng. Xạ thủ dùng ngắm mục tiêu tầm xa; sát thương hỗn hợp trên một đòn chỉ kích hoạt hiệu ứng đòn đánh một lần. Chi tiết: [Yunara](update/yunara.md), [Xin Zhao](update/xinzhao.md), [Zaahen](update/zaahen.md).
 
 ## 1. Chỉ số cơ bản và tăng trưởng
 

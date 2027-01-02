@@ -57,6 +57,13 @@ export function getSkillPreview(hud:HudSnapshot,skill:string):SkillPreviewRow[]{
    const stacks=hud.allyChampion?.ireliaPassiveStacks??0;
    return [row('physical','Công cộng hiện tại / tối đa',stacks*IRELIA_PASSIVE_ATTACK+' / '+IRELIA_PASSIVE_MAX*IRELIA_PASSIVE_ATTACK),row('speed','Tốc đánh cộng hiện tại / tối đa',pct(stacks*IRELIA_PASSIVE_ATTACK_SPEED)+' / '+pct(IRELIA_PASSIVE_MAX*IRELIA_PASSIVE_ATTACK_SPEED))];
  }
+ if(hud.champion==='zaahen'){
+   if(skill==='Q')return [row('physical','Q1 thêm',25+.55*ad),row('heal','Hồi máu',18+hp*.025+ad*.08),row('physical','Q2 thêm',35+.5*ad),row('control','Hất tung','0,75s')];
+   if(skill==='W')return [row('physical','Đâm',45+.65*ad),row('control','Kéo','240px')];
+   if(skill==='E')return [row('physical','Quét',45+.6*ad)];
+   if(skill==='R')return [row('physical','Bổ xuống',100+.95*ad),row('heal','Hồi theo sát thương','30%')];
+   return [row('heal','Hồi sinh','35% máu')];
+ }
  if(hud.champion==='xinzhao'){
    if(skill==='Q')return [row('physical','Mỗi đòn thêm',25+.25*ad),row('control','Đòn 3 hất tung','0,75s')];
    if(skill==='W')return [row('physical','Quét / đâm',Math.round(25+.45*ad)+' / '+Math.round(40+.8*ad)),row('physical','Tổng',sum(25+.45*ad,40+.8*ad))];

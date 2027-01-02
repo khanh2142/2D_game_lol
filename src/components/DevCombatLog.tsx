@@ -1,14 +1,14 @@
 import {useMemo,useState} from 'react';
 import {Download,Swords} from 'lucide-react';
 import type {ChampionKind,DevDamageLogEntry} from '../game/types';
-import {CHAMPION_NAMES,CHAMPION_PORTRAITS,IRELIA_ICONS,KARMA_ICONS,SHEN_ICONS,YUNARA_ICONS,XIN_ICONS,LAST_BREATH_ICON_SRC} from '../game/worldData';
+import {CHAMPION_NAMES,CHAMPION_PORTRAITS,IRELIA_ICONS,KARMA_ICONS,SHEN_ICONS,YUNARA_ICONS,XIN_ICONS,ZAAHEN_ICONS,LAST_BREATH_ICON_SRC} from '../game/worldData';
 import {ZED_ICONS} from '../game/champions/zedAssets';
 import {YONE_ASSETS} from '../game/yone';
 import {combatLogAction,combatLogChampion,summarizeCombatLog,DEV_COMBAT_LOG_LIMIT} from '../game/systems/devCombatLog';
 const skillIcons={
   yasuo:{q:'/assets/aistudio/image_aae412ae.png',w:'/assets/aistudio/image_f4f11d62.png',e:'/assets/aistudio/image_a2c359c0.png',r:LAST_BREATH_ICON_SRC},
   yone:{q:YONE_ASSETS+'/q.png',w:YONE_ASSETS+'/w.png',e:YONE_ASSETS+'/e-start.png',r:YONE_ASSETS+'/r.png'},
-  shen:SHEN_ICONS,irelia:IRELIA_ICONS,karma:KARMA_ICONS,zed:ZED_ICONS,yunara:YUNARA_ICONS,xinzhao:XIN_ICONS,
+  shen:SHEN_ICONS,irelia:IRELIA_ICONS,karma:KARMA_ICONS,zed:ZED_ICONS,yunara:YUNARA_ICONS,xinzhao:XIN_ICONS,zaahen:ZAAHEN_ICONS,
 };
 const num=(n:number)=>n.toLocaleString('vi-VN',{maximumFractionDigits:1});
 const FILTERS=['all','outgoing','incoming'] as const;

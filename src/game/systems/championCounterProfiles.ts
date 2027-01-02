@@ -46,6 +46,7 @@ export const CHAMPION_COUNTER_PROFILES:Readonly<Record<ChampionKind,ChampionCoun
     punishWindow:'Sau E trượt, W hết hoặc ba đòn Q đã dùng.',
     signals:['shenDash'],
   },
+  zaahen:{danger:'Tích Quyết Đoán, kéo W và hồi phục trong giao tranh.',response:'Giữ khoảng cách, ngắt giao tranh trước khi đủ cộng dồn.',punishWindow:'Né R và tận dụng hồi chiêu W.',signals:['lineWindup']},
   xinzhao:{danger:'Tam Kích hất tung, W đánh dấu và E áp sát.',response:'Né đâm W; vào vòng Bán Nguyệt Thương để gây sát thương.',punishWindow:'Sau Tam Kích hoặc khi R hết hiệu lực.',signals:['lineWindup']},
   yunara:{danger:'Đòn đánh xa, Q tăng tốc đánh và R cường hóa W/E.',response:'Né W, giữ thế phòng thủ khi R đang hoạt động.',punishWindow:'Khi R kết thúc hoặc E vừa dùng.',signals:['lineWindup']},
   zed:{

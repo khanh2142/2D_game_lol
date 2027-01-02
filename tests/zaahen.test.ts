@@ -1,0 +1,55 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {YasuoGameEngine} from '../src/game/engine';
+import {soundFX} from '../src/game/audio';
+import {fireZaahenBasic,castZaahenSkill,tickZaahenPlayer,updateZaahenBot,zaahenState,ZAAHEN_MAX_STACKS,zaahenBonusAD} from '../src/game/champions/zaahenCombat';
+import {damagePlayer,damageEnemy} from '../src/game/systems/combat';
+import {advanceKnockback} from '../src/game/systems/knockbackMotion';
+import {handleEnemyDeath} from '../src/game/systems/quests';
+import {ZAAHEN_ICONS,CHAMPION_PORTRAITS} from '../src/game/worldData';
+import {ZAAHEN_IDLE} from '../src/game/champions/zaahenVisual';
+import {spriteImageHeader} from './helpers/spriteImageHeader';
+import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
+import {TRIAL_CHAMPIONS} from '../src/game/systems/championTrial';
+const noop=()=>{};
+function game(fn:(e:any,s:any)=>void){
+ const old={window:globalThis.window,Image:globalThis.Image},muted=soundFX.isMuted();
+ Object.assign(globalThis,{window:{innerWidth:1333,innerHeight:869,matchMedia:()=>({matches:false}),addEventListener:noop,removeEventListener:noop},Image:class{}});
+ soundFX.setMuted(true);
+ const eng:any=new YasuoGameEngine({clientWidth:1333,clientHeight:869,getContext:()=>({setTransform:noop})} as any,{onHudUpdate:noop,onGameStateChange:noop,onOpenNpc:noop,onToggleMap:noop,onToggleBag:noop});
+ try{eng.startDevMode();eng.selectDevUnit('zaahen');eng.selectDevUnit('yasuo_bot');eng.setDevConfig({noCooldown:false,godMode:false,enemyAiActive:false});const s=eng.state;s.dev.panelOpen=false;s.player.invulnTimer=0;s.enemies=s.enemies.filter((x:any)=>x.bot);s.save.ioniaGear={};s.recalcPlayerStats(true);fn(eng,s);}
+ finally{eng.destroy();soundFX.setMuted(muted);Object.assign(globalThis,old);}
+}
+function place(b:any,x:number){Object.assign(b,{x,y:700-b.h,vx:0,vy:0,onGround:true,facing:1});}
+function setup(s:any,dist=65){const p=s.player,e=s.enemies[0];place(p,900);place(e,900+dist);e.hp=e.maxHp=50000;return {p,e,v:s.allyChampion};}
+test('Zaahen is selectable with mana, official icon PNGs, exact user portrait and authored six-cell idle',()=>game((_eng,s)=>{
+ assert.equal(s.getChampion(),'zaahen');assert.equal(s.player.resource.kind,'mana');assert.ok(TRIAL_CHAMPIONS.includes('zaahen'));
+ for(const path of [...Object.values(ZAAHEN_ICONS),CHAMPION_PORTRAITS.zaahen])assert.equal(readFileSync('public'+path).subarray(1,4).toString(),'PNG');
+ const portrait=readFileSync('public'+CHAMPION_PORTRAITS.zaahen);assert.equal(portrait.readUInt32BE(16),300);
+ const art=spriteImageHeader(readFileSync('public'+ZAAHEN_IDLE.src));assert.deepEqual([art.width,art.height,art.alpha],[672,480,true]);
+}));
+test('Q double strike and heal, followed by free recast and knockup',()=>game((_eng,s)=>{
+ const {p,e,v}=setup(s);p.hp=p.maxHp*.5;let hp=p.hp,enemyHp=e.hp,mana=p.resource.current;
+ castZaahenSkill(s,'Q');assert.equal(zaahenState(v).qPhase,1);assert.equal(p.resource.current,mana-25);
+ fireZaahenBasic(s);assert.equal(zaahenState(v).qPhase,2);assert.equal(zaahenState(v).stacks,2);assert.ok(e.hp<enemyHp&&p.hp>hp);
+ castZaahenSkill(s,'Q');assert.equal(zaahenState(v).qPhase,3);assert.equal(p.resource.current,mana-25);
+ fireZaahenBasic(s);assert.equal(zaahenState(v).qPhase,0);assert.ok(e.airborneTimer>0);
+}));
+test('W thrust delays, pulls continuously, E free dash hits on arrival, R heals actual damage',()=>game((_eng,s)=>{
+ const {p,e}=setup(s,210);const initial=e.hp;castZaahenSkill(s,'W');tickZaahenPlayer(s,.2);assert.equal(e.hp,initial);
+ tickZaahenPlayer(s,.08);assert.ok(e.hp<initial);assert.ok(e.knockbackMotion);let x=e.x;advanceKnockback(s,e,.12);assert.ok(e.x<x);
+ place(p,900);place(e,1100);let before=e.hp;castZaahenSkill(s,'E');tickZaahenPlayer(s,.12);assert.ok(p.x>900&&p.x<1080);tickZaahenPlayer(s,.12);assert.ok(e.hp<before);assert.equal(p.x,1080);
+ p.hp=p.maxHp*.4;const old=p.hp;place(e,1160);castZaahenSkill(s,'R');tickZaahenPlayer(s,.55);assert.ok(p.hp>old);
+}));
+test('Determination grants bonus AD, full stack revives once with cooldown, then normal death',()=>game((_eng,s)=>{
+ const {p,e,v}=setup(s);for(let i=0;i<ZAAHEN_MAX_STACKS;i++){p.basicAttackCooldown=0;fireZaahenBasic(s);}
+ const a=zaahenState(v);assert.equal(a.stacks,ZAAHEN_MAX_STACKS);assert.equal(zaahenBonusAD(a),32);assert.equal(buildHudSnapshot(s).allyChampion?.zaahenStacks,8);
+ p.hp=1;p.invulnTimer=0;damagePlayer(s,99999,'skill','test','normal','true',false,false,undefined,false,e);assert.ok(p.hp>0);assert.equal(a.reviveCd,60);assert.equal(a.stacks,0);
+ tickZaahenPlayer(s,1.3);p.hp=1;p.invulnTimer=0;damagePlayer(s,99999,'skill','test','normal','true',false,false,undefined,false,e);assert.equal(p.hp,0);
+}));
+test('Bot Zaahen spawns with six-item high build and can revive with full stacks',()=>game((eng,s)=>{
+ eng.setDevConfig({botGearPreset:'high'});eng.selectDevUnit('zaahen_bot');const e=s.enemies.find((e:any)=>e.bot?.champion==='zaahen');assert.ok(e);const p=s.player,b=e.bot;place(p,1000);place(e,900);s.dev.panelOpen=false;
+ b.cooldowns.w=99;b.cooldowns.e=99;b.cooldowns.r=99;b.thinkDelay=0;updateZaahenBot(s,e,b,.01);
+ const a=zaahenState(b.ionian.visual);a.stacks=ZAAHEN_MAX_STACKS;a.stackTime=5;e.hp=1;damageEnemy(s,e,99999,false,false,'test','skill','true',(x)=>handleEnemyDeath(s,x));assert.ok(e.hp>0);assert.equal(e.dead,false);assert.equal(a.reviveCd,60);
+}));

@@ -1,0 +1,15 @@
+# Zaahen · Vị Thần Sa Ngã
+
+Tham chiếu [Riot Games – chi tiết kỹ năng](https://www.leagueoflegends.com/vi-vn/news/game-updates/zaahen-abilities-rundown/) và [Data Dragon 16.24.1](https://ddragon.leagueoflegends.com/cdn/16.24.1/data/vi_VN/champion/Zaahen.json). Icon P/Q/W/E/R Riot, avatar và atlas idle 6 frame từ người chơi. Model di chuyển/đánh/chiêu tạm dùng idle + hiệu ứng, chờ sheet riêng. Chỉ số 2D thử nghiệm, không phải chỉ số LMHT PC.
+
+| Kỹ năng | Cơ chế v0.7.15 |
+| :--- | :--- |
+| P – Kết Tinh Chiến Ý | Đòn trúng tướng/bot/boss/bù nhìn cộng 1 Quyết Đoán; tối đa 8, mỗi điểm +2 SMCK; đầy điểm gấp đôi phần AD cộng thêm. Hết 5s không trúng mất điểm. Đủ điểm và nội tại sẵn sàng: hồi sinh 35% HP, miễn sát thương 1,25s, hồi 60s. |
+| Q – Đại Đao Darkin | 25 MP, hồi 6s. Đòn thường tiếp chém thêm 25 + 55% SMCK, hồi 18 + 2,5% máu tối đa + 8% SMCK. Tái kích hoạt miễn mana trong 4s để đòn kế tiếp thêm 35 + 50% SMCK, hất tung 0,75s. |
+| W – Kinh Hoàng Tái Khởi | 50 MP, hồi 9s. Sau 0,27s đâm 240px, 45 + 65% SMCK vật lý, kéo địch về trong 0,24s; không kéo boss hoặc xuyên tường. |
+| E – Hoàng Kim Tốc Trảm | 40 MP, hồi 8s. Lướt 180px/0,24s theo hướng mặt; quét bán kính 110px, 45 + 60% SMCK vật lý. |
+| R – Định Thần Quyết | 100 MP, hồi 30s. Bật lên và bổ xuống 110px sau 0,55s; bán kính 155px, 100 + 95% SMCK vật lý, hồi 30% HP thực tế gây mất. |
+
+| Ngày | Bản | Nội dung |
+| --- | --- | --- |
+| 02/01/2027 | v0.7.15 | 🔵 Thêm bộ P/Q/W/E/R, player/bot, idle và avatar, icon, đồ Cao 6 món + giày. Chưa triển khai cutscene Atakhan. |

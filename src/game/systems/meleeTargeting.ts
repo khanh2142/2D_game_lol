@@ -16,7 +16,7 @@ export function isMeleeBasicInRange(champion: ChampionKind, p: Body, e: Body): b
   const dy = Math.abs(e.y + e.h / 2 - (p.y + p.h / 2));
   if (champion === 'yasuo') return dx - e.w / 2 < 84 && dy <= (p.h + e.h) * 0.42;
   if (champion === 'yone') return dx - e.w / 2 <= 84 && dy <= 46 + e.h * 0.25;
-  if(champion==='xinzhao')return dx-e.w/2<=100&&dy<=48+e.h*.18;
+  if(champion==='xinzhao'||champion==='zaahen')return dx-e.w/2<=100&&dy<=48+e.h*.18;
   if (champion === 'shen') return dx - e.w / 2 <= 92 && e.y + e.h >= p.y - 16 && e.y <= p.y + p.h + 10;
   if (champion === 'zed') return dx < 100 && dy < 70;
   if (champion === 'irelia') return dx - e.w / 2 <= IRELIA_BASIC_REACH && e.y + e.h >= p.y - 18 && e.y <= p.y + p.h + 12;

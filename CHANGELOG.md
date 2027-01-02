@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.15
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Tướng mới | 🔵 **Cập nhật** | Zaahen | Thêm player/bot, Dev/Luyện tập/Thẻ Biến Đổi, icon P/Q/W/E/R LoL, avatar và idle 6 frame do người chơi gửi. Kỹ năng theo bản LoL, chỉ số thử nghiệm riêng 2D. Di chuyển, đánh và chiêu tạm sử dụng idle + VFX, chưa có sheet riêng. |
+| Hình ảnh | 🟠 **Sửa lỗi** | Xin Zhao nhảy | Tăng kích thước model nhảy 12%, làm sạch viền trắng của atlas, giữ tư thế và hitbox. |
+
 ## 02/01/2027 · v0.7.14
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -6,7 +6,7 @@ import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS,XIN_E_TIMING} from './xinzhaoTimin
 export const XIN_SPRITES={
  idle:{src:'/assets/xinzhao/idle.webp',frames:6,cols:3,w:416,h:240},
  run:{src:'/assets/xinzhao/run.webp',frames:6,cols:6,w:416,h:240},
- jump:{src:'/assets/xinzhao/jump.webp',frames:5,cols:5,w:416,h:240},
+ jump:{src:'/assets/xinzhao/jump.webp',frames:5,cols:5,w:416,h:264},
  basic:{src:'/assets/xinzhao/basic.webp',frames:6,cols:6,w:416,h:240},
  hurt:{src:'/assets/xinzhao/hurt.webp',frames:4,cols:4,w:416,h:240},
  qAttack:{src:'/assets/xinzhao/qAttack.webp',frames:12,cols:4,w:512,h:288},
@@ -57,7 +57,7 @@ export function selectXinPose(b:Body,v:Visual,time:number):{pose:keyof typeof XI
 const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly ((readonly [number,number,number])|undefined)[]>>={
  idle:Array.from({length:XIN_SPRITES.idle.frames},()=>[355,77,-.48] as const),
  run:[[364,125,-.19],[356,131,-.19],[336,123,-.18],[356,130,-.17],[353,127,-.17],[355,123,-.18]],
- jump:[[344,130,-.27],[362,89,-.33],[344,96,-.31],[311,101,-.34],[330,102,-.32]],
+ jump:[[360,142,-.27],[380,96,-.33],[360,104,-.31],[323,109,-.34],[345,110,-.32]],
  basic:[[316,77,-.62],[325,119,-.29],[366,134,-.14],[383,134,-.06],[365,112,-.26],[316,82,-.57]],
  hurt:[[345,74,-.46],[304,57,-.68],[327,72,-.57],[345,75,-.46]],
  w:[[399,182,-.13],[393,190,-.12],[360,200,.02],[288,222,.6],[149,210,2.96],[152,200,3.14],undefined,[387,191,-.15],[386,179,-.1],[378,177,-.1],[386,172,-.08],[406,166,-.12]],

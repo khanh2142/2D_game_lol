@@ -1,3 +1,5 @@
+import {drawZaahenModel} from '../champions/zaahenVisual';
+import type {ZaahenState} from '../champions/zaahenCombat';
 import {drawXinModel} from '../champions/xinzhaoVisual';
 import type {XinState} from '../champions/xinzhaoCombat';
 import {drawYunaraCastVfx,prewarmYunaraVfx} from './yunaraVfx';
@@ -542,7 +544,7 @@ function drawShenQBlades(
 
 export function drawPlayableIonianChampion(
   ctx: CanvasRenderingContext2D,
-  ally: IonianAlly|'yunara'|'xinzhao',
+  ally: IonianAlly|'yunara'|'xinzhao'|'zaahen',
   player: {
     x: number;
     y: number;
@@ -557,6 +559,7 @@ export function drawPlayableIonianChampion(
   },
   allyState: {
     xin?:XinState;
+    zaahen?:ZaahenState;
     yunaraQRemaining?:number;yunaraRRemaining?:number;yunaraEVisualFacing?:1|-1;yunaraE2Visual?:boolean;
     actionTimer: number;
     actionDuration: number;
@@ -600,6 +603,7 @@ export function drawPlayableIonianChampion(
   const floor = player.y + player.h;
   const running = player.onGround && Math.abs(player.vx) > 22;
   const active = allyState.actionTimer > 0;
+  if(ally==='zaahen'){drawZaahenModel(ctx,player,allyState,time);return;}
   if(ally==='xinzhao'){drawXinModel(ctx,player,allyState,time);return;}
   if(ally==='yunara'){
     prewarmYunaraVfx(time);

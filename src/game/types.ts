@@ -10,7 +10,7 @@ import type { ProjectileHoming } from './systems/homingProjectile';
 import type { ChampionBotState } from './championBot';
 
 export type GameScreenState = 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'GAME_OVER' | 'VICTORY';
-export type ChampionKind = 'yasuo' | 'yone' | 'karma' | 'shen' | 'irelia' | 'zed' | 'yunara' | 'xinzhao';
+export type ChampionKind = 'yasuo' | 'yone' | 'karma' | 'shen' | 'irelia' | 'zed' | 'yunara' | 'xinzhao' | 'zaahen';
 export type CombatSkill = 'Q' | 'W' | 'E' | 'R';
 export type AttackAnimKind = 'basic' | 'q1' | 'q2' | 'q3' | 'eq' | 'w' | 'e' | 'r';
 export type DevUnitKind = ChampionKind | EnemyKind;
@@ -27,6 +27,7 @@ export type EnemyKind =
   | 'irelia_bot'
   | 'yunara_bot'
   | 'xinzhao_bot'
+  | 'zaahen_bot'
   | 'wasteland_stalker'
   | 'wasteland_scout'
   | 'dummy'
@@ -616,7 +617,7 @@ export interface HudSnapshot {
     champion?: ChampionKind;
     level?: number;
     passiveCd: number;
-    karmaMantraStacks?:number; yunaraStacks?:number; yunaraESpeedRemaining?:number; xinPassive?:number; xinQStacks?:number; xinRRemaining?:number;
+    karmaMantraStacks?:number; zaahenStacks?:number; zaahenReviveCd?:number; yunaraStacks?:number; yunaraESpeedRemaining?:number; xinPassive?:number; xinQStacks?:number; xinRRemaining?:number;
     dariusBloodrage?:boolean;
     hpPotionRegenTimer: number;
     hpPotionRegenMaxDuration: number;
@@ -662,7 +663,7 @@ export interface HudSnapshot {
   allyChampion?: {
     karmaMantra: boolean;
     karmaMantraStacks: number;
-    yunaraStacks?: number; yunaraQRemaining?: number; yunaraRRemaining?: number; xinPassive?:number; xinQStacks?:number; xinQRemaining?:number; xinESpeedRemaining?:number; xinRRemaining?:number;
+    zaahenStacks?:number; zaahenReviveCd?:number; zaahenQPhase?:number; yunaraStacks?: number; yunaraQRemaining?: number; yunaraRRemaining?: number; xinPassive?:number; xinQStacks?:number; xinQRemaining?:number; xinESpeedRemaining?:number; xinRRemaining?:number;
     ireliaWHoldRemaining?: number;
     ireliaERecastRemaining?: number;
     ireliaPassiveStacks?: number;

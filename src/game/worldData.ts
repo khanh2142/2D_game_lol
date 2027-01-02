@@ -175,6 +175,7 @@ export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
   irelia_bot: { ...DUEL_BOT, name: 'Bot Irelia', botChampion: 'irelia', accentColor: '#7dd3fc' },
   yunara_bot: { ...DUEL_BOT, name: 'Bot Yunara', botChampion: 'yunara', accentColor: '#c084fc' },
   xinzhao_bot: { ...DUEL_BOT, name: 'Bot Xin Zhao', botChampion: 'xinzhao', accentColor: '#fbbf24' },
+  zaahen_bot:{...DUEL_BOT,name:'Bot Zaahen',botChampion:'zaahen',accentColor:'#dc2626'},
   wasteland_stalker: {
     name: 'Kẻ Truy Sát Hoang Mạc',
     isBoss: false,

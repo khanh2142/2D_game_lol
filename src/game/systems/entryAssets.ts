@@ -1,3 +1,4 @@
+import {ZAAHEN_IDLE} from '../champions/zaahenVisual';
 import {XIN_SPRITES,XIN_Q_GLOW,XIN_R_ORBIT_ICON,XIN_R_RING} from '../champions/xinzhaoVisual';
 import {XIN_W_SPIRIT_ATLAS} from '../champions/xinzhaoWVisual';
 import {XIN_CHALLENGE_ICON} from './xinChallengeVisual';
@@ -34,7 +35,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     ZED_ICONS.passive,
     ZED_SPRITE_SHEET_PACKED,
   ]);
-  if(dev){images.add(CHAMPION_PORTRAITS.xinzhao);images.add(XIN_R_ORBIT_ICON);images.add(XIN_R_RING.src);for(const sprite of [...Object.values(XIN_SPRITES),XIN_Q_GLOW,XIN_W_SPIRIT_ATLAS])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of [...Object.values(YUNARA_SPRITES),...Object.values(YUNARA_VFX)])images.add(sprite.src);}
+  if(dev){images.add(CHAMPION_PORTRAITS.zaahen);images.add(ZAAHEN_IDLE.src);images.add(CHAMPION_PORTRAITS.xinzhao);images.add(XIN_R_ORBIT_ICON);images.add(XIN_R_RING.src);for(const sprite of [...Object.values(XIN_SPRITES),XIN_Q_GLOW,XIN_W_SPIRIT_ATLAS])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of [...Object.values(YUNARA_SPRITES),...Object.values(YUNARA_VFX)])images.add(sprite.src);}
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);
