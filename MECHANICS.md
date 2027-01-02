@@ -78,6 +78,7 @@ Cảnh báo thấp máu: HP còn tối đa 25% hiện viền đỏ nhịp tim (h
 | Ví dụ | Với 2,5% hút máu toàn phần, 10.000 sát thương hợp lệ hồi 250 HP nếu còn thiếu đủ lượng HP. |
 | R Irelia | 175% AD sát thương phép một lần khi volley trúng mục tiêu đầu tiên, không chí mạng hoặc nhân damage theo số lưỡi. 4 lưỡi vẫn hiển thị, dấu và tường kiếm giữ nguyên. CD 20s. |
 | W Irelia | Gồng giảm 50% sát thương vật lý/phép và 40% sát thương chuẩn; không có khiên. |
+| Luyện tập chọn lại | Tại kết quả thắng/thua, Chọn lại mở thiết lập từ bản cấu hình trận vừa xong, không thay đổi kết quả cũ khi hủy; bắt đầu trận mới độc lập, không lưu Campaign. |
 | Tướng tạm ẩn | Tướng bị vô hiệu hóa không xuất hiện trong chọn Dev/Luyện tập, thẻ biến đổi hoặc training; giữ danh tính, code, asset, cốt truyện và save. |
 | Q Irelia | 120% AD, thêm 5% sát thương Q gốc khi trúng dấu (không chí mạng). 50% on-hit thường trực và hút máu; Gươm Suy Vong 4,5% HP hiện tại, quái/boss cap 100. Không tăng đếm đòn đánh, không dùng tích điện, không nhân đôi Guinsoo hoặc kích đòn thứ ba. Một lần Q vẫn tính là một kỹ năng, hồi 4s trước AH, reset khi trúng dấu hoặc hạ gục. |
 | Nội tại Shen | Lá Chắn Kiếm Khí 25 + 4% HP tối đa trong 2s, CD 10s; R solo khiên riêng 4% HP tối đa, hồi 10% HP đã mất. |

@@ -64,8 +64,8 @@ function Side({label,side,level,onChange}:{label:string;side:PracticeSide;level:
   <GearPicker side={side} level={level} onChange={onChange}/>
  </section>;
 }
-export function PracticeSetup({onStart,onClose}:{onStart:(config:PracticeConfig)=>void;onClose:()=>void}){
- const [config,setConfig]=useState(()=>resolvePracticeConfig(PRACTICE_DEFAULT_CONFIG));
+export function PracticeSetup({onStart,onClose,initialConfig}:{onStart:(config:PracticeConfig)=>void;onClose:()=>void;initialConfig?:PracticeConfig}){
+ const [config,setConfig]=useState(()=>resolvePracticeConfig(initialConfig??PRACTICE_DEFAULT_CONFIG));
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.code==='Escape'){e.preventDefault();onClose();}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[onClose]);
  const updateSide=(key:'player'|'opponent',side:PracticeSide)=>setConfig(c=>resolvePracticeConfig({...c,[key]:side}));
  return <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-2 sm:p-5" role="dialog" aria-modal="true" aria-label="Thiết lập Luyện tập" data-practice-setup>

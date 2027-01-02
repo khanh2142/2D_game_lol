@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.24
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Luyện tập | Màn thắng/thua có nút **Chọn lại**, mở trực tiếp thiết lập trận vừa chơi (tướng, cấp, preset và trang bị); quay lại vẫn ở kết quả, bắt đầu trận mới ngay. Đấu lại giữ nguyên. |
+
 ## 03/01/2027 · v0.9.23
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

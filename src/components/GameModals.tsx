@@ -97,6 +97,7 @@ interface GameModalsProps {
   onRestart: () => void;
   onConfirmNewGame?: () => void;
   onRespawn: () => void;
+  onChoosePractice?:()=>void;
   onReturnTitle: () => void;
   onBagAction?: BagItemAction;
   onBuyTrial?: () => {ok:boolean;message:string};
@@ -263,6 +264,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onRestart,
   onConfirmNewGame,
   onRespawn,
+  onChoosePractice,
   onReturnTitle,
   onBuyPotion,
   onBagAction,
@@ -292,6 +294,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
         <div className="grid gap-2">
           {paused&&<button type="button" onClick={onResume} className="min-h-11 rounded bg-teal-400 font-bold text-slate-950">Tiếp tục</button>}
           <button type="button" onClick={onRespawn} className="min-h-11 rounded border border-teal-400 bg-teal-950 text-teal-100 font-semibold">Đấu lại</button>
+          {!paused&&<button type="button" data-practice-reselect="" onClick={onChoosePractice} className="min-h-11 rounded border border-amber-300/70 bg-amber-950/40 text-amber-100 font-semibold">Chọn lại</button>}
           {paused&&<button type="button" onClick={onOpenSettings} className="min-h-11 rounded border border-slate-700">Cài đặt</button>}
           <button type="button" onClick={onReturnTitle} className="min-h-11 rounded border border-slate-700">Về màn hình chính</button>
         </div>

@@ -189,3 +189,26 @@ test('Zed is hidden from practice and Dev selection while legacy campaign save s
  e.selectAvailableDevUnit('zed_bot');assert.ok(!s.enemies.some((x:any)=>x.bot?.champion==='zed'));
  e.selectAvailableDevUnit('irelia');assert.equal(s.getChampion(),'irelia');
 }));
+
+test('practice result has reselect on win/loss, opens original configuration and restarts without leaving the duel',()=>withEngine((e,s,stored)=>{
+ const saveBefore=[...stored];
+ const config:import('../src/game/systems/practiceMode').PracticeConfig={level:27,player:{champion:'irelia',preset:'custom',gear:{ruinedKing:true,bootsImmortal:true}},opponent:{champion:'shen',preset:'high',gear:{}}};
+ e.startPracticeMode(config);
+ for(const state of ['VICTORY','GAME_OVER','PAUSED'] as const){
+  e.setGameState(state);
+  const html=renderToStaticMarkup(createElement(GameModals,{hud:buildHudSnapshot(s),gameState:state,activeModal:null,onChoosePractice:()=>{}} as ComponentProps<typeof GameModals>));
+  assert.equal(html.includes('data-practice-reselect=""'),state!=='PAUSED');
+  assert.match(html,/>Đấu lại<\/button>/);
+ }
+ e.setGameState('VICTORY');
+ const prior=e.getPracticeConfig();assert.equal(prior.level,27);assert.equal(prior.player.champion,'irelia');assert.equal(prior.opponent.champion,'shen');assert.equal(prior.player.gear.ruinedKing,true);
+ const html=renderToStaticMarkup(createElement(PracticeSetup,{initialConfig:prior,onStart:()=>{},onClose:()=>{}}));
+ assert.match(html,/aria-label="Cấp độ chung"[^>]*value="27"/);
+ assert.match(html,/data-practice-champion="irelia"[^>]*aria-label="Bạn: Irelia"[^>]*aria-pressed="true"/);
+ assert.match(html,/data-practice-champion="shen"[^>]*aria-label="Bot: Shen"[^>]*aria-pressed="true"/);
+ prior.player.gear.ruinedKing=false;assert.equal(e.getPracticeConfig().player.gear.ruinedKing,true,'setup edits a clone, not the previous round');
+ assert.equal(s.gameState,'VICTORY');
+ e.startPracticeMode({...prior,level:30,player:{champion:'yunara',preset:'none',gear:{}},opponent:{champion:'zaahen',preset:'none',gear:{}}});
+ assert.equal(s.gameState,'PLAYING');assert.equal(s.getChampion(),'yunara');assert.equal(s.enemies[0].bot.champion,'zaahen');
+ assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.dev.damageLogs.length,0);assert.deepEqual([...stored],saveBefore);
+}));

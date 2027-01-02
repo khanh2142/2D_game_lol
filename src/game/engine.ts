@@ -721,6 +721,10 @@ export class YasuoGameEngine {
     this.stashCurrentRespawns();
     startDevMode(this.state);
   }
+  public getPracticeConfig():PracticeConfig|undefined{
+    const config=this.state.dev.practice;
+    return config?{level:config.level,player:{...config.player,gear:{...config.player.gear}},opponent:{...config.opponent,gear:{...config.opponent.gear}}}:undefined;
+  }
   public startPracticeMode(config:PracticeConfig):void{
     this.stashCurrentRespawns();startPracticeMode(this.state,config);
   }

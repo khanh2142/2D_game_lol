@@ -113,7 +113,13 @@ export default function App() {
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
   const [inspectedOpponent,setInspectedOpponent]=useState<number|null>(null);
   const [practiceSetupOpen,setPracticeSetupOpen]=useState(false);
+  const [practiceInitialConfig,setPracticeInitialConfig]=useState<PracticeConfig>();
   const closePracticeSetup=useCallback(()=>setPracticeSetupOpen(false),[]);
+  const openTitlePracticeSetup=useCallback(()=>{setPracticeInitialConfig(undefined);setPracticeSetupOpen(true);},[]);
+  const openPracticeReselect=useCallback(()=>{
+    const config=engineRef.current?.getPracticeConfig();if(!config)return;
+    setActiveModal(null);setPracticeInitialConfig(config);setPracticeSetupOpen(true);
+  },[]);
   const introOpen = useRef(false);
   const advanceNpc = useRef<(() => void) | null>(null);
   const [introAnchor, setIntroAnchor] = useState<{ id: NpcId; name: string; line: string; mode: NpcDialogueMode } | null>(null);
@@ -429,12 +435,12 @@ export default function App() {
             onStartContinue={handleStartContinue}
             onNewGame={handleNewGame}
             onStartDevMode={handleStartDevMode}
-            onOpenPractice={()=>setPracticeSetupOpen(true)}
+            onOpenPractice={openTitlePracticeSetup}
           />
         </div>
       )}
 
-      {!loadingEntry&&gameState==='TITLE_MENU'&&practiceSetupOpen&&<Suspense fallback={null}><PracticeSetup onStart={handleStartPractice} onClose={closePracticeSetup}/></Suspense>}
+      {!loadingEntry&&practiceSetupOpen&&(gameState==='TITLE_MENU'||hud.isPracticeMode&&(gameState==='VICTORY'||gameState==='GAME_OVER'))&&<Suspense fallback={null}><PracticeSetup onStart={handleStartPractice} onClose={closePracticeSetup} initialConfig={practiceInitialConfig}/></Suspense>}
 
       {!loadingEntry && gameState !== 'TITLE_MENU' && GameHud && !hud.finalCutscene && (
         <GameHud
@@ -483,7 +489,7 @@ export default function App() {
       )}
 
       <Suspense fallback={null}>
-      {(visibleModal !== null || gameState === 'PAUSED' || gameState === 'GAME_OVER' || gameState === 'VICTORY') && <GameModals
+      {!loadingEntry&&!practiceSetupOpen&&(visibleModal !== null || gameState === 'PAUSED' || gameState === 'GAME_OVER' || gameState === 'VICTORY') && <GameModals
         gameState={gameState}
         activeModal={visibleModal}
         hud={hud}
@@ -503,6 +509,7 @@ export default function App() {
         onRestart={handleRestart}
         onConfirmNewGame={confirmNewGame}
         onRespawn={handleRespawn}
+        onChoosePractice={openPracticeReselect}
         onReturnTitle={handleReturnTitle}
         onBuyPotion={(type)=>trade(engine=>engine.buyPotion(type))}
         onSellShopItem={(item,quantity)=>trade(engine=>engine.sellShopItem(item,quantity))}
