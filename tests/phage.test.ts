@@ -38,13 +38,21 @@ test('real hits grant independent nonstacking timed speed to player and bot; ski
  p.hp=p.maxHp=10000;b.hp=b.maxHp=10000;p.invulnTimer=0;
  const base=getChampionMoveSpeed(s.getChampion(),s.save.ioniaGear),botBase=botMoveSpeed(b);
  damageEnemy(s,b,50,false,false,'Q','skill','physical');assert.equal(phageBonusSpeed(p,s.save.ioniaGear),0);
- damageEnemy(s,b,50,false,false,'AA','basic','physical');assert.equal(p.phageRageRemaining,2);assert.equal(phageBonusSpeed(p,s.save.ioniaGear),15);assert.equal(botMoveSpeed(b),botBase);
- assert.equal(buildHudSnapshot(s).phageRageRemaining,2);assert.equal(buildHudSnapshot(s).moveSpeed,base+15);assert.equal(hasStatusEffect('phage'),true);
+ damageEnemy(s,b,50,false,false,'AA','basic','physical');assert.equal(p.phageRageRemaining,2);assert.equal(phageBonusSpeed(p,s.save.ioniaGear),10);assert.equal(botMoveSpeed(b),botBase);
+ assert.equal(buildHudSnapshot(s).phageRageRemaining,2);assert.equal(buildHudSnapshot(s).moveSpeed,base+10);assert.equal(hasStatusEffect('phage'),true);
  p.invulnTimer=0;damageDevBotPlayer(s,b,50,'basic','Bot AA','normal','physical',false,true);
- assert.equal(b.phageRageRemaining,2);assert.equal(botMoveSpeed(b),botBase+15);
+ assert.equal(b.phageRageRemaining,2);assert.equal(botMoveSpeed(b),botBase+10);
  e.updateCooldowns(.75);assert.equal(p.phageRageRemaining,1.25);
  damageEnemy(s,b,50,false,false,'AA','basic','physical');assert.equal(p.phageRageRemaining,2);
  e.updateCooldowns(1);e.updateCooldowns(1);assert.equal(phageBonusSpeed(p,s.save.ioniaGear),0);
  tickPhageRage(b,b.bot.devGear.gear,2);assert.equal(botMoveSpeed(b),botBase);
  triggerPhageRage(p,s.save.ioniaGear);e.resetDevPlayerState();assert.equal(p.phageRageRemaining,0);
 }));
+
+test('ranged champions receive half flat speed and the stronger item wins instead of stacking',()=>{
+ const a={phageRageRemaining:2,cleaverHasteRemaining:2};const both={blackCleaver:true,phage:true};
+ assert.equal(phageBonusSpeed(a,both,'yasuo'),15);
+ assert.equal(phageBonusSpeed(a,both,'yunara'),7.5);
+ assert.equal(phageBonusSpeed(a,{phage:true},'karma'),5);
+ tickPhageRage(a,both,2);assert.equal(phageBonusSpeed(a,both,'yunara'),0);
+});

@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.12
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Rìu Đen | Lv20 tại Irelia, Búa Gỗ + Hỏa Ngọc + Cuốc Chim + 1.100 vàng (tổng 5.000), +450 HP, +50 Công kích, +15 điểm hồi kỹ năng. Nghiền Vụn: mỗi lần gây sát thương vật lý giảm 6% giáp trong 6s, tối đa 5 (30%); Hăng Hái: +15 tốc chạy cận chiến, +7,5 tay dài trong 2s. HUD hiển thị cộng dồn và thời gian. |
+| Cân bằng | 🔴 **Nerf** | Búa Gỗ | Cuồng Bạo cận chiến **+15 → +10** tốc chạy; tay dài hưởng +5. Không cộng dồn Cuồng Bạo với Hăng Hái. |
+
 ## 02/01/2027 · v0.9.11
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

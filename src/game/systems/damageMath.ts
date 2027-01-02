@@ -73,6 +73,7 @@ export interface OutgoingDamageInput {
   bypassShield?: boolean;
   /** Explicit target resistances for snapshotted campaign bosses. */
   targetResistance?: number;
+  physicalArmorFactor?:number;
   /** An ordinary physical basic with a separate non-critical magic on-hit. */
   bonusMagicDamage?: number;
   allowSkillMagicBonus?:boolean;
@@ -134,12 +135,12 @@ export function computeOutgoingDamage(input: OutgoingDamageInput): OutgoingDamag
     // Mixed R keeps the same one-hit magic mitigation budget as the old R.
     const resistanceKind = splitPhysicalMagic ? 'magic' : kind;
     const resistance = (targetResistance??(bot?computePlayerDefense(bot.level,resistanceKind,bot.champion):0))+(bot?.gearDefense??0);
-    incoming = damageAfterResistance(incoming,resistance);
+    incoming = damageAfterResistance(incoming,resistance*(resistanceKind==='physical'||resistanceKind==='crit'?(input.physicalArmorFactor??1):1));
   }
 
   let mixedPhysicalShare:number|undefined;
   const physicalBonus=hitType==='basic'&&kind!=='true'&&(input.bonusPhysicalDamage??0)>0
-    ? damageAfterResistance(input.bonusPhysicalDamage!,input.bonusPhysicalResistance??(kind==='physical'?(targetResistance??(bot?computePlayerDefense(bot.level,'physical',bot.champion):0))+(bot?.gearDefense??0):0)):0;
+    ? damageAfterResistance(input.bonusPhysicalDamage!,(input.bonusPhysicalResistance??(kind==='physical'?(targetResistance??(bot?computePlayerDefense(bot.level,'physical',bot.champion):0))+(bot?.gearDefense??0):0))*(input.physicalArmorFactor??1)):0;
   if(physicalBonus>0){
     if(kind==='magic')mixedPhysicalShare=physicalBonus/(incoming+physicalBonus);
     incoming+=physicalBonus;

@@ -42,6 +42,8 @@ export interface PlayerCombatState extends HextechCarrier, ArcaneCarrier {
   despairPulseAt?:number;
   immolate?:import('./immolate').ImmolateState;
   phageRageRemaining?:number;
+  cleaverHasteRemaining?:number;
+  cleaverShred?:import('./blackCleaver').CleaverShred;
   deadMansCharge?:number;
   deadMansConsumedAt?:number;
   vowDebt?:import('./knightsVow').VowDamageDebt[];

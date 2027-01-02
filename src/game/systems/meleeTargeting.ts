@@ -78,7 +78,7 @@ export function getMeleeApproachVelocity(ctx: GameEngineContext, target: EnemyEn
   const max = Math.max(min, Math.min(span.maxCenter-offset,span.maxX-p.w/2-offset));
   const safeCenter = Math.max(min, Math.min(max, centerX(target)));
   if (!canAttackFromApproach(ctx, { ...p, x: safeCenter - p.w / 2 }, target)) return undefined;
-  const moveSpeed = getChampionMoveSpeed(ctx.getChampion(),ctx.save.ioniaGear)+phageBonusSpeed(p,ctx.save.ioniaGear);
+  const moveSpeed = getChampionMoveSpeed(ctx.getChampion(),ctx.save.ioniaGear)+phageBonusSpeed(p,ctx.save.ioniaGear,ctx.getChampion());
   return Math.max(-moveSpeed, Math.min(moveSpeed, (safeCenter - centerX(p)) / dt));
 }
 
@@ -165,7 +165,7 @@ function getJumpStep(region: Region, a: WalkableSpan, b: WalkableSpan, width: nu
 /** Search only connected platforms joined by simulated, single-jump landings. */
 export function findMeleeJumpPlan(ctx: GameEngineContext, target: EnemyEntity, dt: number): MeleeJumpPlan | undefined {
   const p = ctx.player, region = REGIONS[ctx.save.currentRegion];
-  return findSafePlatformRoute(region, p, centerX(target), target.y + target.h, dt, getChampionMoveSpeed(ctx.getChampion(),ctx.save.ioniaGear)+phageBonusSpeed(p,ctx.save.ioniaGear), span => {
+  return findSafePlatformRoute(region, p, centerX(target), target.y + target.h, dt, getChampionMoveSpeed(ctx.getChampion(),ctx.save.ioniaGear)+phageBonusSpeed(p,ctx.save.ioniaGear,ctx.getChampion()), span => {
     const safeX = clamp(centerX(target), safeMin(span,p.w), safeMax(span,p.w));
     return canAttackFromApproach(ctx, { ...p, x: safeX - p.w / 2, y: span.y - p.h }, target);
   },{jumpSpeed:JUMP_SPEED*jumpSpeedScale(ctx.save.ioniaGear)});

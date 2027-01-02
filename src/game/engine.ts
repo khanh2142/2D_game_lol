@@ -630,7 +630,7 @@ export class YasuoGameEngine {
   public setGameState(state: GameScreenState): void {
     if(state==='PAUSED'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
-    if(state==='GAME_OVER'){this.state.player.arcaneOri=undefined;this.state.player.arcaneHandReadyAt=undefined;this.state.player.arcaneHandFlight=undefined;this.state.player.hextechReadyAt=undefined;this.state.player.hextechCooldownMax=undefined;this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.phageRageRemaining=0;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
+    if(state==='GAME_OVER'){this.state.player.arcaneOri=undefined;this.state.player.arcaneHandReadyAt=undefined;this.state.player.arcaneHandFlight=undefined;this.state.player.hextechReadyAt=undefined;this.state.player.hextechCooldownMax=undefined;this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.cleaverHasteRemaining=0;this.state.player.cleaverShred=undefined;this.state.player.phageRageRemaining=0;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
@@ -810,7 +810,7 @@ export class YasuoGameEngine {
     if(champion!=='shen'||restoreFull||p.cdR<=0)p.maxCdR=cds.R;
     if (restoreFull) {
       this.trialResourceFractions={};
-      this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.phageRageRemaining=0;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;
+      this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.cleaverHasteRemaining=0;this.state.player.cleaverShred=undefined;this.state.player.phageRageRemaining=0;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;
       this.state.scytheProc=undefined;
       this.state.bootProc=undefined;
       p.hp = p.maxHp;
@@ -1475,7 +1475,7 @@ export class YasuoGameEngine {
         if (gap) p.facing = gap > 0 ? 1 : -1;
         this.state.rangedBasicTargetUid = source.uid;
         if (Math.abs(gap) <= 77) { p.vx = 0; this.fireBasicAttack(); }
-        else p.vx = p.facing * (getChampionMoveSpeed(this.state.getChampion(),this.state.save.ioniaGear)+phageBonusSpeed(p,this.state.save.ioniaGear));
+        else p.vx = p.facing * (getChampionMoveSpeed(this.state.getChampion(),this.state.save.ioniaGear)+phageBonusSpeed(p,this.state.save.ioniaGear,this.state.getChampion()));
         return;
       }
     }
@@ -1514,7 +1514,7 @@ export class YasuoGameEngine {
         this.state.tutorialFlags.moved = true;
         p.facing = moveDir as 1 | -1;
         const speedBoost = this.state.allyChampion.moveBoostTimer > 0 ? 1.28 : 1;
-        p.vx = moveDir * (getChampionMoveSpeed(this.state.getChampion(),this.state.save.ioniaGear) * speedBoost+phageBonusSpeed(p,this.state.save.ioniaGear));
+        p.vx = moveDir * (getChampionMoveSpeed(this.state.getChampion(),this.state.save.ioniaGear) * speedBoost+phageBonusSpeed(p,this.state.save.ioniaGear,this.state.getChampion()));
       } else {
         p.vx *= Math.pow(0.001, dt);
         if (Math.abs(p.vx) < 8) p.vx = 0;
@@ -1581,7 +1581,7 @@ export class YasuoGameEngine {
 
     const order = this.meleeAttackOrder;
     if (order) {
-      const moveSpeed = getChampionMoveSpeed(champ,s.save.ioniaGear)+phageBonusSpeed(p,s.save.ioniaGear);
+      const moveSpeed = getChampionMoveSpeed(champ,s.save.ioniaGear)+phageBonusSpeed(p,s.save.ioniaGear,champ);
       if (p.dashingTimer > 0 || p.attackAnimTimer > 0 || p.wAnimTimer > 0 || s.yone.action) return;
       if (order.jump?.launched && !p.onGround) {
         const gap = order.jump.landingX - (p.x + p.w / 2);
