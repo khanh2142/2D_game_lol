@@ -4,6 +4,7 @@ Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueofleg
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.10 | 🔴 **Nerf** | W2 hướng bắn | Chỉ bắn ngang theo hướng mặt lúc tung chiêu, không tự ngắm. Laser xanh tím liền mạch, giữ tầm 570px, thời gian báo 0,16s và sát thương. |
 | 02/01/2027 | v0.7.5 | 🔵 **Cập nhật** | W vệt xoáy | Tăng độ rõ vệt tím mờ sau hai châu bằng lớp phủ 45% cùng frame; giữ nguyên kích thước, tốc độ xoay và DPS. |
 | 02/01/2027 | v0.7.5 | 🔵 **Cập nhật** | E trạng thái tốc chạy | Icon E status bar +28% tốc chạy, đếm ngược 2 giây và biến mất khi hết buff; E Siêu Phàm không tạo buff giả. |
 | 02/01/2027 | v0.7.5 | 🔴 **Nerf** | W thường tầm bay | **510 → 460px**; W2 570px, DPS và thời gian xoáy giữ nguyên. |

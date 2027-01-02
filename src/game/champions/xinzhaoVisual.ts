@@ -67,7 +67,7 @@ const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly ((readonly [number,nu
 export function xinSpearGlows(b:Pick<Body,'defeatTimer'>,v:Visual){return b.defeatTimer<=0&&(v.xin?.qStacks??0)>0&&(v.xin?.qRemaining??0)>0;}
 export function sampleXinRIcons(remaining:number){
  if(remaining<=0)return [];
- const phase=-remaining*Math.PI*2/1.45;
+ const phase=-remaining*Math.PI*2/1.25;
  return [0,Math.PI].map(delta=>{
   const angle=phase+delta,depth=Math.sin(angle);
   return {x:Math.cos(angle)*37,y:depth*10,front:depth>=0,alpha:depth>=0?1:.84,size:depth>=0?32:29};
@@ -90,7 +90,7 @@ export function drawXinRBoundary(ctx:CanvasRenderingContext2D,x:number,y:number,
  const art=image===undefined?getCachedImage(XIN_R_RING.src):image;
  ctx.save();ctx.translate(x,y);
  if(art){
-  const f=((Math.floor(-remaining*8)%XIN_R_RING.frames)+XIN_R_RING.frames)%XIN_R_RING.frames;
+  const f=((Math.floor(-remaining*12)%XIN_R_RING.frames)+XIN_R_RING.frames)%XIN_R_RING.frames;
   // The authored perspective ring replaces the flat gold outline. Its long
   // axis matches the 300px diameter of the unchanged gameplay boundary.
   const w=XIN_R_RADIUS*2*1.09,h=w*XIN_R_RING.h/XIN_R_RING.w;

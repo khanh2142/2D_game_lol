@@ -28,7 +28,7 @@ import { handleEnemyDeath } from './quests';
 import { damageBridgeAlly } from './bridgeEncounter';
 
 function flashXinRingBlock(ctx:GameEngineContext,hit:{x:number;y:number}){
-  soundFX.playBlockProjectile();
+  if(!soundFX.playIonianImpact('xinzhao','xinRParry'))soundFX.playBlockProjectile();
   spawnBurst(ctx,hit.x,hit.y,'#fde68a',10,140);
   spawnFloatingText(ctx,hit.x,hit.y-10,'CHẶN!','#fde68a',.85);
 }

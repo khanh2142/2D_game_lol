@@ -1,9 +1,11 @@
 # Xin Zhao · Tể Tướng Demacia
 
-Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar do người chơi cung cấp; P/Q/W/E/R từ Data Dragon 16.24.1. Model 67 frame từ các đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt, cùng 4 frame ánh sáng thương Q. Chỉ số được cân bằng riêng cho game 2D; có VO gốc, chưa có bộ SFX gốc.
+Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/champions/xinzhao/), avatar do người chơi cung cấp; P/Q/W/E/R từ Data Dragon 16.24.1. Model 67 frame từ các đoạn chat dựng hình của người chơi, atlas WebP nền trong suốt, cùng 4 frame ánh sáng thương Q. Chỉ số được cân bằng riêng cho game 2D; có VO gốc và 20 SFX chiến đấu gốc từ CommunityDragon.
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.10 | 🔵 **Cập nhật** | SFX gốc | 20 cue đánh thường, Q1/Q2/Q3, W quét/đâm, E, R, va chạm/chặn đạn, gục; Ogg/AAC, giữ nguyên VO. |
+| 02/01/2027 | v0.7.10 | 🔵 **Cập nhật** | R nhịp xoay | Vòng ngoài **8 → 12 fps**, icon sát thân **1,45 → 1,25s/vòng**. |
 | 02/01/2027 | v0.7.9 | 🔵 **Cập nhật** | R biểu tượng Demacia | Tăng độ rõ icon, giảm tốc độ quay **1,08 → 1,45s/vòng**, không đổi vòng vàng R. |
 | 02/01/2027 | v0.7.9 | 🔵 **Cập nhật** | Idle vải phất | Dây thương và vạt vải xanh đung đưa nhẹ, neo cố định vào đầu thương/thắt lưng; giữ 6 frame/6 fps và kích cỡ. |
 | 02/01/2027 | v0.7.9 | 🔵 **Cập nhật** | R vòng gió ngoài | Atlas mới 6 frame xanh-vàng thay vòng viền vàng, giữ bán kính chặn 150px và hai biểu tượng sát thân. |

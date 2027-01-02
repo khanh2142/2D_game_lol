@@ -18,6 +18,7 @@ import {beginRadialKnockback} from '../systems/knockbackMotion';
 import {canStepInDirection,getWalkableSpanAt} from '../systems/terrainAwareness';
 import {botMoveSpeed} from '../systems/devBotGear';
 import {soundFX} from '../audio';
+import type {IonianAudioCue,IonianImpactCue} from '../ionianGameAudio';
 import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS,XIN_E_TIMING} from './xinzhaoTiming';
 export {XIN_W_RANGE,XIN_R_RADIUS} from './xinzhaoTiming';
 
@@ -57,7 +58,10 @@ function tick(s:XinState,dt:number){
 }
 function visual(ctx:GameEngineContext,a:Body,radius:number,kind:'q_thrust'|'q_spin'|'e_dash'|'r_slash',life=.22){ctx.slashArcs.push({x:cx(a),y:cy(a),facing:a.facing,angle:0,radius,life,maxLife:life,color:'#fde68a',kind});}
 const eligible=(ctx:GameEngineContext)=>ctx.enemies.filter(e=>isBasicTargetable(ctx,e));
-const damage=(ctx:GameEngineContext,e:EnemyEntity,raw:number,label:string,type:'basic'|'skill'='skill',kind:'physical'|'magic'='physical',landed?:()=>void)=>dealChampionHit(ctx,{target:e,raw,label,type,kind,onLanded:landed});
+const damage=(ctx:GameEngineContext,e:EnemyEntity,raw:number,label:string,type:'basic'|'skill'='skill',kind:'physical'|'magic'='physical',landed?:()=>void,impact?:IonianImpactCue)=>dealChampionHit(ctx,{target:e,raw,label,type,kind,onLanded:landed,impact});
+const xinSfx=(cue:IonianAudioCue,fallback:()=>void=()=>{})=>soundFX.playIonianSfx('xinzhao',cue,fallback);
+const qSfx=(strike:number|undefined):IonianAudioCue=>strike===1?'xinQ1':strike===2?'xinQ2':strike===3?'xinQ3':'basic';
+const qImpact=(strike:number|undefined):IonianImpactCue=>strike===1?'xinQ1Hit':strike===2?'xinQ2Hit':strike===3?'xinQ3Hit':'basicHit';
 const skillCost=(skill:CombatSkill)=>championSkillCost('xinzhao',skill);
 const stats=(ctx:GameEngineContext)=>computeChampionStats(ctx.save.level,'xinzhao',ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
 const XIN_R_THROW_TIME=.32,XIN_R_AIRBORNE=.55,XIN_R_LIFT=430;
@@ -83,10 +87,10 @@ export function fireXinBasic(ctx:GameEngineContext,directional=false){
  const e=candidates.sort((a,b)=>xinDistance(p,a)-xinDistance(p,b))[0];
  const ad=stats(ctx).attack,emp=s.qStacks>0,third=s.passive===2;
  p.basicAttackCooldown=getChampionBasicAttackTime('xinzhao',ctx.save.level,s.eSpeedRemaining>0?1.4:1,ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time));
- s.qVisualStrike=emp?4-s.qStacks:undefined;pose(v,'basic',Math.min(.32,p.basicAttackCooldown));p.attackAnimTimer=v.actionTimer;p.attackAnimKind='basic';soundFX.playSlash();
+ s.qVisualStrike=emp?4-s.qStacks:undefined;pose(v,'basic',Math.min(.32,p.basicAttackCooldown));p.attackAnimTimer=v.actionTimer;p.attackAnimKind='basic';xinSfx(qSfx(s.qVisualStrike),()=>soundFX.playSlash());
  if(!e)return;
  let hit=false;
- damage(ctx,e,basicRaw(ad,third,emp),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic','physical',()=>{hit=true;});
+ damage(ctx,e,basicRaw(ad,third,emp),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic','physical',()=>{hit=true;},qImpact(s.qVisualStrike));
  if(!hit||p.hp<=0)return;
  if(emp&&s.qStacks===1)soundFX.playXinVoice('q');else if(!emp)soundFX.playXinVoice('basic');
  resolveBasicStacks(s,third);
@@ -97,8 +101,9 @@ export function fireXinBasic(ctx:GameEngineContext,directional=false){
 function playerWThrust(ctx:GameEngineContext,face:1|-1){
  const p=ctx.player,s=xinState(ctx.allyChampion),ad=stats(ctx).attack;p.facing=face;
  let last:EnemyEntity|undefined;let landed=false;
+ xinSfx('xinWThrust',()=>soundFX.playSlash());
  for(const e of eligible(ctx))if(line(p,e,face,XIN_W_RANGE,31)){
-  let hit=false;damage(ctx,e,wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',()=>{hit=true;});
+  let hit=false;damage(ctx,e,wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',()=>{hit=true;},'xinWThrustHit');
   if(hit)landed=true;
   if(hit&&!e.dead){applyHextechSlow(e,ctx.time,.5,1*crowdControlScale(e.bot?.devGear?.gear),false);if(!last||(cx(e)-cx(last))*face>0)last=e;}
  }
@@ -110,7 +115,7 @@ function playerEHit(ctx:GameEngineContext,pending:Extract<Pending,{kind:'e'}>){
  if(!target||xinDistance(p,target)>115)return;const {magicPower}=stats(ctx);
  s.eSpeedRemaining=XIN_E_SPEED_DURATION;
  for(const e of eligible(ctx))if(xinDistance(p,e)<=100){
-  let hit=false;damage(ctx,e,eRaw(magicPower),'E Can Trường','skill','magic',()=>{hit=true;});
+  let hit=false;damage(ctx,e,eRaw(magicPower),'E Can Trường','skill','magic',()=>{hit=true;},'eHit');
   if(hit&&!e.dead)applyHextechSlow(e,ctx.time,.3,.6*crowdControlScale(e.bot?.devGear?.gear),false);
  }
  spawnBurst(ctx,cx(p),cy(p),'#fcd34d',12,120);
@@ -132,22 +137,22 @@ export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
  spendResource(p.resource,cost);
  p[cd]=ctx.dev.isDevMode&&ctx.dev.noCooldown?0:skill==='Q'?getChampionQCooldown('xinzhao',ctx.save.level):XIN_COOLDOWN[skill];
  const ad=stats(ctx).attack;
- if(skill==='Q'){activateQ(s);p.basicAttackCooldown=0;pose(v,'q',Q_ACTION_SECONDS);soundFX.playSlash();}
+ if(skill==='Q'){activateQ(s);p.basicAttackCooldown=0;pose(v,'q',Q_ACTION_SECONDS);xinSfx('q',()=>soundFX.playSlash());}
  if(skill==='W'){
   const t=selectRangedBasicTarget('xinzhao',p,targets,ctx.rangedBasicTargetUid,XIN_W_RANGE,true);
   if(t)p.facing=cx(t)>=cx(p)?1:-1;
-  pose(v,'w',W_ACTION_SECONDS);
+  pose(v,'w',W_ACTION_SECONDS);xinSfx('w',()=>soundFX.playSlash());
   for(const e of targets)if(line(p,e,p.facing,130,48))damage(ctx,e,wSweepRaw(ad),'W Phong Lôi Thương · Quét');
-  s.pending={kind:'w',remaining:W_THRUST_DELAY,facing:p.facing};soundFX.playSlash();
+  s.pending={kind:'w',remaining:W_THRUST_DELAY,facing:p.facing};
  }
  if(skill==='E'&&dash){
   p.facing=dash.facing;p.dashingTimer=XIN_E_TIMING.travel;p.dashVx=(dash.dest-p.x)/XIN_E_TIMING.travel;p.vx=p.dashVx;pose(v,'e',XIN_E_TIMING.action);
-  s.pending={kind:'e',remaining:XIN_E_TIMING.impact,...dash,targetUid:target?.uid};soundFX.playDash();soundFX.playXinVoice('e');
+  s.pending={kind:'e',remaining:XIN_E_TIMING.impact,...dash,targetUid:target?.uid};xinSfx('e',()=>soundFX.playDash());soundFX.playXinVoice('e');
  }
  if(skill==='R'){
-  s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);soundFX.playSlash();soundFX.playXinVoice('r');visual(ctx,p,XIN_R_RADIUS,'r_slash',.32);
+  s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);xinSfx('r',()=>soundFX.playSlash());soundFX.playXinVoice('r');visual(ctx,p,XIN_R_RADIUS,'r_slash',.32);
   for(const e of targets)if(xinDistance(p,e)<=XIN_R_RADIUS){
-   let hit=false;damage(ctx,e,rRaw(ad,e.isDummy?(e.dummyHealth?.hp??0):e.hp,!e.bot&&!e.isDummy),'R Bán Nguyệt Thương','skill','physical',()=>{hit=true;});
+   let hit=false;damage(ctx,e,rRaw(ad,e.isDummy?(e.dummyHealth?.hp??0):e.hp,!e.bot&&!e.isDummy),'R Bán Nguyệt Thương','skill','physical',()=>{hit=true;},marked(s,e.uid)?'rHit':'xinRKnockbackHit');
    if(hit&&!marked(s,e.uid))throwEnemy(ctx,p,e);
   }
  }
@@ -172,8 +177,8 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
  const disabled=e.dead||p.hp<=0||e.airborneTimer>0||e.suspendedTimer>0||e.stunnedUntilLanding||(e.stunTimer??0)>0||ctx.dev.panelOpen;
  if(disabled){e.vx=0;s.pending=undefined;return false;}
  const f:1|-1=cx(p)>=cx(e)?1:-1,d=xinDistance(e,p),ad=e.atk,ap=e.magicPower??computeChampionStats(b.level,'xinzhao').magicPower;
- const doHit=(raw:number,label:string,type:'basic'|'skill'='skill',kind:'physical'|'magic'='physical',sameStrike=false)=>
-  dealChampionHit(ctx,{source:e,attacker:b,raw,label,type,kind,sameStrike});
+ const doHit=(raw:number,label:string,type:'basic'|'skill'='skill',kind:'physical'|'magic'='physical',sameStrike=false,impact?:IonianImpactCue)=>
+  dealChampionHit(ctx,{source:e,attacker:b,raw,label,type,kind,sameStrike,impact});
  const slow=(strength:number,duration:number)=>applyHextechSlow(p,ctx.time,strength,duration*crowdControlScale(ctx.save.ioniaGear),false);
  const pay=(k:CombatSkill)=>spendResource(e.resource,skillCost(k));
  if(s.pending){
@@ -184,10 +189,11 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
   task.remaining-=dt;if(task.remaining>1e-8)return task.kind==='e';
   s.pending=undefined;
   if(task.kind==='w'){
-   if(line(e,p,task.facing,XIN_W_RANGE,31)&&doHit(wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',task.firstHit)){soundFX.playXinVoice('w','bot');slow(.5,1);if(p.hp>0)challenge(s,-1);}
+   xinSfx('xinWThrust',()=>soundFX.playSlash());
+   if(line(e,p,task.facing,XIN_W_RANGE,31)&&doHit(wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',task.firstHit,'xinWThrustHit')){soundFX.playXinVoice('w','bot');slow(.5,1);if(p.hp>0)challenge(s,-1);}
   }else if(xinDistance(e,p)<=115){
    s.eSpeedRemaining=XIN_E_SPEED_DURATION;
-   if(doHit(eRaw(ap),'E Can Trường','skill','magic'))slow(.3,.6);
+   if(doHit(eRaw(ap),'E Can Trường','skill','magic',false,'eHit'))slow(.3,.6);
   }
   return task.kind==='e';
  }
@@ -196,22 +202,22 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
  e.vx=span&&d>policy.approach&&canStepInDirection(REGIONS[ctx.save.currentRegion],cx(e),e.y+e.h,e.w,f,6)?f*botMoveSpeed(e):0;
  if(v.actionTimer>0||b.thinkDelay>0)return false;b.thinkDelay=policy.think;
  if(!taunted&&cd.r<=0&&!s.rRemaining&&(d<=XIN_R_RADIUS||e.hp<e.maxHp*.35&&d<400)&&pay('R')){
-  const challenged=marked(s,-1);soundFX.playSlash();soundFX.playXinVoice('r','bot');cd.r=XIN_COOLDOWN.R;s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);visual(ctx,e,XIN_R_RADIUS,'r_slash',.32);
-  if(d<=XIN_R_RADIUS&&doHit(rRaw(ad,p.hp,false),'R Bán Nguyệt Thương')&&!challenged&&p.hp>0)throwPlayer(ctx,e);return false;
+  const challenged=marked(s,-1);xinSfx('r',()=>soundFX.playSlash());soundFX.playXinVoice('r','bot');cd.r=XIN_COOLDOWN.R;s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);visual(ctx,e,XIN_R_RADIUS,'r_slash',.32);
+  if(d<=XIN_R_RADIUS&&doHit(rRaw(ad,p.hp,false),'R Bán Nguyệt Thương','skill','physical',false,challenged?'rHit':'xinRKnockbackHit')&&!challenged&&p.hp>0)throwPlayer(ctx,e);return false;
  }
  if(!taunted&&cd.w<=0&&d<XIN_W_RANGE&&Math.abs(cy(p)-cy(e))<62&&pay('W')){
-  soundFX.playSlash();cd.w=XIN_COOLDOWN.W;pose(v,'w',W_ACTION_SECONDS);const firstHit=line(e,p,f,130,48)&&doHit(wSweepRaw(ad),'W Phong Lôi Thương · Quét');
+  xinSfx('w',()=>soundFX.playSlash());cd.w=XIN_COOLDOWN.W;pose(v,'w',W_ACTION_SECONDS);const firstHit=line(e,p,f,130,48)&&doHit(wSweepRaw(ad),'W Phong Lôi Thương · Quét','skill','physical',false,'wHit');
   s.pending={kind:'w',remaining:W_THRUST_DELAY,facing:f,firstHit};return false;
  }
  if(!taunted&&cd.e<=0&&d>100&&d<=(marked(s,-1)?XIN_E_MARKED_RANGE:XIN_E_RANGE)&&span){
   const dash=planXinEDash(ctx,e,p);
-  if(dash&&pay('E')){soundFX.playDash();soundFX.playXinVoice('e','bot');cd.e=XIN_COOLDOWN.E;pose(v,'e',XIN_E_TIMING.action);s.pending={kind:'e',remaining:XIN_E_TIMING.travel,...dash,targetUid:-1};e.vx=0;return false;}
+  if(dash&&pay('E')){xinSfx('e',()=>soundFX.playDash());soundFX.playXinVoice('e','bot');cd.e=XIN_COOLDOWN.E;pose(v,'e',XIN_E_TIMING.action);s.pending={kind:'e',remaining:XIN_E_TIMING.travel,...dash,targetUid:-1};e.vx=0;return false;}
  }
- if(!taunted&&cd.q<=0&&!s.qStacks&&isMeleeBasicInRange('xinzhao',e,p)&&pay('Q')){cd.q=getChampionQCooldown('xinzhao',b.level);cd.basic=0;activateQ(s);pose(v,'q',Q_ACTION_SECONDS);return false;}
+ if(!taunted&&cd.q<=0&&!s.qStacks&&isMeleeBasicInRange('xinzhao',e,p)&&pay('Q')){cd.q=getChampionQCooldown('xinzhao',b.level);cd.basic=0;activateQ(s);pose(v,'q',Q_ACTION_SECONDS);xinSfx('q',()=>soundFX.playSlash());return false;}
  if(cd.basic<=0&&isMeleeBasicInRange('xinzhao',e,p)){
   const third=s.passive===2,emp=s.qStacks>0;cd.basic=getChampionBasicAttackTime('xinzhao',b.level,s.eSpeedRemaining>0?1.4:1,b.devGear?.gear,guinsooAttackSpeed(b.devGear?.gear,b.devGear?.guinsoo,ctx.time));
-  s.qVisualStrike=emp?4-s.qStacks:undefined;pose(v,'basic',Math.min(.32,cd.basic));visual(ctx,e,70,'q_thrust');
-  if(doHit(basicRaw(ad,third,emp),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic')&&!e.dead){
+  s.qVisualStrike=emp?4-s.qStacks:undefined;pose(v,'basic',Math.min(.32,cd.basic));visual(ctx,e,70,'q_thrust');xinSfx(qSfx(s.qVisualStrike),()=>soundFX.playSlash());
+  if(doHit(basicRaw(ad,third,emp),emp?'Q Liên Hoàn Tam Kích':'Đánh thường Xin Zhao','basic','physical',false,qImpact(s.qVisualStrike))&&!e.dead){
    if(emp&&s.qStacks===1)soundFX.playXinVoice('q','bot');else if(!emp)soundFX.playXinVoice('basic','bot');
    resolveBasicStacks(s,third);if(third)heal(ctx,e,passiveHeal(ad,e.maxHp));
    if(emp){s.qStacks--;cd.w=Math.max(0,cd.w-1);cd.e=Math.max(0,cd.e-1);cd.r=Math.max(0,cd.r-1);if(!s.qStacks&&p.hp>0)knockupDuelPlayer(ctx,.75);}ctx.hudVitalDirty=true;

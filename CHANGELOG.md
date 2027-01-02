@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.10
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế & hình ảnh | 🔴 **Nerf** | Yunara W Siêu Phàm | Không tự ngắm mục tiêu; chỉ bắn ngang theo hướng mặt lúc tung chiêu. Laser liên tục thay tia nhỏ; giữ tầm, sát thương, thời gian báo. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Xin Zhao SFX gốc | 20 âm thanh chiến đấu từ CommunityDragon: đánh thường, Q ba đòn riêng, W quét/đâm, E, R, chặn đạn và gục (player); kỹ năng người chơi/bot, giữ nguyên voice. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | R Xin Zhao | Vòng gió ngoài **8 → 12 fps**, hai icon Demacia **1,45 → 1,25s/vòng**. Không đổi sát thương, tầm hay thời gian R. |
+
 ## 02/01/2027 · v0.7.9
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -2,15 +2,15 @@ import { championClipUrl, gameAudioUrl } from './audioAssets';
 import type { ChampionKind } from './types';
 
 export type IonianAudioChampion = Extract<ChampionKind, 'karma' | 'shen' | 'irelia' | 'yunara' | 'xinzhao' | 'zed'>;
-export type IonianImpactCue = 'basicHit' | 'empoweredBasicHit' | 'qHit' | 'mantraQHit' | 'wHit' | 'eHit' | 'rHit' | 'yunaraW2Hit';
-export type IonianAudioCue = IonianImpactCue | 'mantraQ' | 'mantraE' | 'move' | 'basic' | 'empoweredBasic' | 'q' | 'w' | 'wcharge' | 'eplace' | 'e' | 'r' | 'death' | 'yunaraW2' | 'yunaraE2';
+export type IonianImpactCue = 'basicHit' | 'empoweredBasicHit' | 'qHit' | 'mantraQHit' | 'wHit' | 'eHit' | 'rHit' | 'yunaraW2Hit' | 'xinQ1Hit' | 'xinQ2Hit' | 'xinQ3Hit' | 'xinWThrustHit' | 'xinRKnockbackHit' | 'xinRParry';
+export type IonianAudioCue = IonianImpactCue | 'mantraQ' | 'mantraE' | 'move' | 'basic' | 'empoweredBasic' | 'q' | 'w' | 'wcharge' | 'eplace' | 'e' | 'r' | 'death' | 'yunaraW2' | 'yunaraE2' | 'xinQ1' | 'xinQ2' | 'xinQ3' | 'xinWThrust';
 type LocalChannel = 'sfx' | 'voice';
 const mapVoice = (cue: IonianAudioCue): IonianAudioCue =>
   cue === 'empoweredBasic' ? 'basic' : cue === 'mantraQ' ? 'q' : cue === 'mantraE' || cue === 'yunaraE2' ? 'e' : cue === 'yunaraW2' ? 'w' : cue;
 
 const packs = {
   zed:{sfx:[],voice:['move','basic','q','w','e','r','death']},
-  xinzhao:{sfx:[],voice:['move','basic','q','w','e','r','death']},
+  xinzhao:{sfx:['basic','basicHit','q','xinQ1','xinQ1Hit','xinQ2','xinQ2Hit','xinQ3','xinQ3Hit','w','wHit','xinWThrust','xinWThrustHit','e','eHit','r','rHit','xinRKnockbackHit','xinRParry','death'],voice:['move','basic','q','w','e','r','death']},
   karma: { sfx: ['basic', 'basicHit', 'q', 'w', 'e', 'r', 'qHit', 'wHit', 'mantraQ', 'mantraQHit', 'mantraE'], voice: ['move', 'basic', 'q', 'w', 'e', 'r'] },
   shen: { sfx: ['basic', 'basicHit', 'empoweredBasic', 'empoweredBasicHit', 'q', 'w', 'wHit', 'e', 'r'], voice: ['move', 'basic', 'q', 'w', 'e', 'r'] },
   yunara: { sfx: ['basic','basicHit','empoweredBasic','empoweredBasicHit','q','qHit','w','wHit','yunaraW2','yunaraW2Hit','e','yunaraE2','r','death'], voice: ['move', 'basic', 'q', 'w', 'e', 'r', 'death'] },
@@ -43,6 +43,7 @@ export function ionianLocalPreload(champion: IonianAudioChampion): string[] {
 
 /** Convert combat source labels to local impact clips, not cast or voice cues. */
 export function ionianImpactCue(label: string, basic: boolean): IonianImpactCue | undefined {
+  if(label.includes('W Phong Lôi Thương · Đâm'))return 'xinWThrustHit';
   if (basic) return (label.startsWith('Q Kiếm Hồn') || label === 'Đánh thường Yunara (Cường hóa)') ? 'empoweredBasicHit' : 'basicHit';
   if (label === 'W Hồ Quang Hủy Diệt') return 'yunaraW2Hit';
   if (label.startsWith('Q Nội Hỏa (Mantra)') || label.includes(' · Q (Mantra)')) return 'mantraQHit';

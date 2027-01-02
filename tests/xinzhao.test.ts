@@ -417,6 +417,7 @@ test('R draws two nearby Demacia icons on opposite sides, one back and one front
  drawXinRIcons(ctx,b,remaining,false,icon);assert.equal(calls.length,1);drawXinRIcons(ctx,b,remaining,true,icon);assert.equal(calls.length,2);
  assert.deepEqual(alphas,[.84,1]);assert.ok(calls.every(a=>a[0]===icon));assert.equal(ctx.globalAlpha,1);
  assert.notDeepEqual(sampleXinRIcons(remaining-.2),orbs);
+ for(const [i,o] of sampleXinRIcons(remaining-1.25).entries())assert.ok(Math.hypot(o.x-orbs[i].x,o.y-orbs[i].y)<1e-6);
  drawXinRIcons(ctx,b,0,true,icon);drawXinRIcons(ctx,{...b,defeatTimer:1},remaining,false,icon);assert.equal(calls.length,2);
  assert.equal(readFileSync('public'+XIN_R_ORBIT_ICON).subarray(1,4).toString(),'PNG');
 });
@@ -425,9 +426,22 @@ test('R draws two nearby Demacia icons on opposite sides, one back and one front
 test('R outer ring uses the provided 6-frame atlas rather than gold outline, with unchanged combat radius',()=>{
  const art={} as CanvasImageSource,calls:any[][]=[],positions:any[][]=[];
  const ctx:any={save:noop,restore:noop,translate:(...p:any[])=>positions.push(p),drawImage:(...args:any[])=>calls.push(args),arc(){throw Error('fallback ring must not draw with asset')}};
- for(const remaining of [4,3.875,3.75,3.625,3.5,3.375])drawXinRBoundary(ctx,100,200,remaining,art);
+ for(const remaining of Array.from({length:6},(_,i)=>4-(i+.25)/12))drawXinRBoundary(ctx,100,200,remaining,art);
  assert.equal(calls.length,6);assert.ok(positions.every(p=>p[0]===100&&p[1]===200));assert.equal(new Set(calls.map(c=>c[1]+':'+c[2])).size,6);
  assert.ok(calls.every(c=>c[0]===art&&c[7]===XIN_R_RADIUS*2*1.09));
  drawXinRBoundary(ctx,100,200,0,art);assert.equal(calls.length,6);
  const header=spriteImageHeader(readFileSync('public'+XIN_R_RING.src));assert.deepEqual([header.width,header.height,header.alpha],[960,288,true]);
 });
+
+test('Xin three Q strikes dispatch distinct original cast and impact sound cues',()=>game((_eng,s)=>{
+ const {p}=setup(s);const casts:string[]=[],hits:string[]=[];
+ const originalSfx=soundFX.playIonianSfx,originalImpact=soundFX.playIonianImpact;
+ try{
+  soundFX.playIonianSfx=(_champion,cue)=>{casts.push(cue);};
+  soundFX.playIonianImpact=(_champion,cue)=>{hits.push(cue);return true;};
+  castXinSkill(s,'Q');
+  for(let i=0;i<3;i++){p.basicAttackCooldown=0;fireXinBasic(s);}
+  assert.deepEqual(casts,['q','xinQ1','xinQ2','xinQ3']);
+  assert.deepEqual(hits,['xinQ1Hit','xinQ2Hit','xinQ3Hit']);
+ }finally{soundFX.playIonianSfx=originalSfx;soundFX.playIonianImpact=originalImpact;}
+}));

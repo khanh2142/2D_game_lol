@@ -31,9 +31,9 @@ function basicProjectile(body:Body,target:Body,v:AllyChampionState,damage:number
  return {x:o.x,y:o.y,vx:Math.cos(angle)*720,vy:Math.sin(angle)*720,homing:{target:owner?{kind:'player'}:{kind:'enemy',uid:(target as EnemyEntity).uid},turnRate:RANGED_BASIC_TURN_RATE},lockedTargetOnly:!owner,radius:9,damage,color:'#dac4ff',glowColor:'#b16eff',style:'orb',fromPlayer:!owner,owner,life:.85,isSkill:false,damageKind:'physical',sourceName:empowered?'Đánh thường Yunara (Cường hóa)':'Đánh thường Yunara',yunaraLaunchDelay:v.actionDuration/3,yunaraBasic:{critical:crit,magic:8+.08*ap+(crit?damage*.22:0)+(empowered?18+.12*ap:0),empowered},hitIds:new Set()};
 }
 function wProjectile(body:Body,target:Body|undefined,v:AllyChampionState,ad:number,ap:number,owner?:EnemyEntity):Projectile{
- const o=center(body),superMode=transcendent(v),angle=target?Math.atan2(center(target).y-o.y,center(target).x-o.x):body.facing===1?0:Math.PI;
+ const o=center(body),superMode=transcendent(v),angle=!superMode&&target?Math.atan2(center(target).y-o.y,center(target).x-o.x):body.facing===1?0:Math.PI;
  const speed=superMode?YUNARA_W2.speed:YUNARA_W_ORB.speed;
- return {x:o.x,y:o.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,radius:superMode?YUNARA_W2.radius:16,damage:(superMode?65:35)+(superMode?.85:.55)*ad+.35*ap,color:superMode?'#f3ceff':'#c084fc',glowColor:'#a855f7',style:'orb',fromPlayer:!owner,owner,life:superMode?YUNARA_W2.range/speed:4,isSkill:true,damageKind:'magic',sourceName:superMode?'W Hồ Quang Hủy Diệt':'W Niệm Châu Phán Quyết',piercing:superMode,yunaraSlow:superMode?.5:.35,hitIds:new Set(),...(superMode?{yunaraW2:newYunaraW2(o.x,o.y)}:{yunaraWOrb:newYunaraWOrb()})};
+ return {x:o.x,y:o.y,vx:superMode?body.facing*speed:Math.cos(angle)*speed,vy:superMode?0:Math.sin(angle)*speed,radius:superMode?YUNARA_W2.radius:16,damage:(superMode?65:35)+(superMode?.85:.55)*ad+.35*ap,color:superMode?'#f3ceff':'#c084fc',glowColor:'#a855f7',style:'orb',fromPlayer:!owner,owner,life:superMode?YUNARA_W2.range/speed:4,isSkill:true,damageKind:'magic',sourceName:superMode?'W Hồ Quang Hủy Diệt':'W Niệm Châu Phán Quyết',piercing:superMode,yunaraSlow:superMode?.5:.35,hitIds:new Set(),...(superMode?{yunaraW2:newYunaraW2(o.x,o.y)}:{yunaraWOrb:newYunaraWOrb()})};
 }
 function expire(v:AllyChampionState,dt:number,reduce:()=>void){
  const was=transcendent(v);v.yunaraQRemaining=Math.max(0,(v.yunaraQRemaining??0)-dt);v.yunaraRRemaining=Math.max(0,(v.yunaraRRemaining??0)-dt);
@@ -55,7 +55,7 @@ export function castYunaraSkill(ctx:GameEngineContext,skill:CombatSkill){
  spendResource(p.resource,cost);p[cd]=dev?0:skill==='Q'?getChampionQCooldown('yunara',ctx.save.level):YUNARA_COOLDOWNS[skill];
  const o=center(p);const stats=computeChampionStats(ctx.save.level,'yunara',ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
  if(skill==='Q'){beginQ(v);pose(v,'q');spawnBurst(ctx,o.x,o.y,'#c084fc',12,120);}
- if(skill==='W'){const target=selectRangedBasicTarget('yunara',p,ctx.enemies.filter(e=>isBasicTargetable(ctx,e)),ctx.rangedBasicTargetUid,s?YUNARA_W2.range:YUNARA_W_ORB.range,true);if(target)p.facing=center(target).x<o.x?-1:1;ctx.projectiles.push(wProjectile(p,target,v,stats.attack,stats.magicPower));pose(v,'w',.4);}
+ if(skill==='W'){const target=s?undefined:selectRangedBasicTarget('yunara',p,ctx.enemies.filter(e=>isBasicTargetable(ctx,e)),ctx.rangedBasicTargetUid,YUNARA_W_ORB.range,true);if(target)p.facing=center(target).x<o.x?-1:1;ctx.projectiles.push(wProjectile(p,target,v,stats.attack,stats.magicPower));pose(v,'w',.4);}
  if(skill==='E'){pose(v,'e');v.yunaraEVisualFacing=p.facing;v.yunaraE2Visual=s;if(s){const end=limitSkillTravelX(ctx,p,p.x+150*p.facing);p.dashingTimer=.18;p.dashVx=(end-p.x)/.18;p.vx=p.dashVx;}else v.moveBoostTimer=2;}
  if(skill==='R'){beginR(v);p.cdW*=.2;p.cdE*=.2;pose(v,'r',.5);spawnBurst(ctx,o.x,o.y,'#f0abfc',24,180);}
  soundFX.playIonianCue('yunara',s&&skill==='W'?'yunaraW2':s&&skill==='E'?'yunaraE2':skill.toLowerCase() as 'q'|'w'|'e'|'r',()=>skill==='E'?soundFX.playDash():skill==='R'?soundFX.playLevelUp():soundFX.playWindWall());ctx.emitHud();

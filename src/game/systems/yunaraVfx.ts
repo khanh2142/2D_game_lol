@@ -47,13 +47,18 @@ export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectil
   const laneFrame=warning?(state.windupLeft>YUNARA_W2.windup/2?0:1):progress>.85?7:1;
   const laneAlpha=warning?1:Math.max(0.05,1-Math.max(0,progress-.75)*3.8);
   frame(ctx,'w2',laneFrame,0,-26,YUNARA_W2.range,52,laneAlpha);
-  ctx.restore();
-  if(warning)return true;
-  ctx.save();ctx.translate(proj.x,proj.y);ctx.rotate(angle);
-  // The needle tip tracks collision continuously, independent of atlas steps.
-  const shotWidth=150,shotHeight=34;
-  const ok=frame(ctx,'w2',Math.min(6,2+Math.floor(progress*5)),-shotWidth*.94,-shotHeight/2,shotWidth,shotHeight);
-  ctx.restore();return ok;
+  if(warning){ctx.restore();return true;}
+  // Continuous magical beam from cast origin to the actual swept front.
+  // Collision remains the same, including Wind Wall clipping the moving front.
+  const length=Math.min(YUNARA_W2.range,Math.hypot(proj.x-state.originX,proj.y-state.originY));
+  const opacity=Math.max(.2,1-Math.max(0,progress-.68)/.32*.8);
+  if(length>0){
+   for(const [width,color,alpha,blur] of [[30,'#8d62ff',.36,18],[18,'#67b8ff',.7,11],[10,'#bde4ff',.9,6],[4,'#fff3ff',1,2]] as const){
+    ctx.globalAlpha=opacity*alpha;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=blur;
+    ctx.fillRect(0,-width/2,length,width);
+   }
+  }
+  ctx.restore();return true;
  }
  const life=kind==='basic'?.85:kind==='w'?YUNARA_W_ORB.range/YUNARA_W_ORB.speed:YUNARA_W2.range/YUNARA_W2.speed;
  const age=proj.yunaraWOrb?.age??Math.max(0,life-proj.life);

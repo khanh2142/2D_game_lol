@@ -252,7 +252,7 @@ export class SoundFXEngine {
   }
 
   /** Play the buffered clip first, then fall back to media or a synthesized cue. */
-  public playIonianCue(champion: IonianAudioChampion, cue: IonianAudioCue, fallback: () => void = () => {}, owner: VoiceOwner = 'player'): void {
+  public playIonianSfx(champion: IonianAudioChampion, cue: IonianAudioCue, fallback: () => void = () => {}): void {
     const ctx = this.ensureContext();
     if (this.effectiveVolume('sfx') > 0) {
       const url = ionianLocalClip(champion, cue, 'sfx');
@@ -260,7 +260,10 @@ export class SoundFXEngine {
       const buffered = ctx && buffer && this.playBuffer(ctx, buffer, 'sfx', .84);
       if (!buffered && !(url && (!ctx || !this.pendingDecodes.has(url)) && this.playIonianSfxMedia(url, fallback))) fallback();
     }
+  }
 
+  public playIonianCue(champion: IonianAudioChampion, cue: IonianAudioCue, fallback: () => void = () => {}, owner: VoiceOwner = 'player'): void {
+    this.playIonianSfx(champion,cue,fallback);
     if (champion === 'xinzhao') { this.playXinVoice(cue, owner); return; }
     if (champion === 'zed') { this.playZedVoice(cue, owner); return; }
     const basic = cue === 'basic' || cue === 'empoweredBasic';

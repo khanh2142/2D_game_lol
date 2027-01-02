@@ -200,8 +200,8 @@ export function damageEnemy(
   kind: DamageKind = 'physical',
   onDeath?: (enemy: EnemyEntity) => void,
   bypassShield = false,
-  { allowRandomCrit = true, splitPhysicalMagic = false, hitAudio = true, applyArmorPenBonus = true, ireliaPassive, mixedBasicMagic, reflected=false, aura=false, thornStrike,itemActive=false,onLanded }:
-    { allowRandomCrit?: boolean; splitPhysicalMagic?: boolean; hitAudio?: boolean; applyArmorPenBonus?: boolean; ireliaPassive?: IreliaPassiveCast | 'basic'; mixedBasicMagic?:MixedBasicMagic; reflected?:boolean; aura?:boolean; thornStrike?:ThornStrike;itemActive?:boolean;onLanded?:()=>void } = {}
+  { allowRandomCrit = true, splitPhysicalMagic = false, hitAudio = true, applyArmorPenBonus = true, ireliaPassive, mixedBasicMagic, reflected=false, aura=false, thornStrike,itemActive=false,onLanded,impactCue }:
+    { allowRandomCrit?: boolean; splitPhysicalMagic?: boolean; hitAudio?: boolean; applyArmorPenBonus?: boolean; ireliaPassive?: IreliaPassiveCast | 'basic'; mixedBasicMagic?:MixedBasicMagic; reflected?:boolean; aura?:boolean; thornStrike?:ThornStrike;itemActive?:boolean;onLanded?:()=>void; impactCue?:IonianImpactCue } = {}
 ): number {
   if(ctx.dev.practice&&(ctx.dev.practiceEnding||ctx.player.hp<=0))return 0;
   // Reject invalid damage rather than contaminating stats, health, or damage text.
@@ -326,7 +326,7 @@ export function damageEnemy(
       e.kind === 'sand_sentinel' ? 'stone' : e.kind === 'noxus_trooper' ? 'metal' : 'flesh') : undefined;
     const champion = ctx.getChampion();
     const impact = isIonianAudioChampion(champion) && hitType !== 'echo'
-      ? ionianImpactCue(skillLabel, hitType === 'basic') : undefined;
+      ? impactCue??ionianImpactCue(skillLabel, hitType === 'basic') : undefined;
     if (!(impact && isIonianAudioChampion(champion) && soundFX.playIonianImpact(champion, impact)) &&
         (!cue || !soundFX.playYasuoSfx(cue))) soundFX.playHit(heavyImpact || result.isCrit);
   }

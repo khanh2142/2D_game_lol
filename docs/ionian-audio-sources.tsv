@@ -137,3 +137,23 @@ zed/game-audio/rVoice-0.ogg	https://wiki.leagueoflegends.com/en-us/images/Zed_Or
 zed/game-audio/rVoice-1.ogg	https://wiki.leagueoflegends.com/en-us/images/Zed_Original_R_1.ogg?5d0bc
 zed/game-audio/wVoice-0.ogg	https://wiki.leagueoflegends.com/en-us/images/Zed_Original_W_0.ogg?81fbb
 zed/game-audio/wVoice-1.ogg	https://wiki.leagueoflegends.com/en-us/images/Zed_Original_W_1.ogg?81dd5
+xinzhao/basic-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/906265197.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoBasicAttack_OnCast	Wwise sound 906265197; CommunityDragon base skin
+xinzhao/basicHit-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/921224955.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoBasicAttack_OnHit	Wwise sound 921224955; CommunityDragon base skin
+xinzhao/q-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/974979924.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoQ_OnBuffActivate	Wwise sound 974979924; CommunityDragon base skin
+xinzhao/xinQ1-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/263632283.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoQThrust1_OnCast	Wwise sound 263632283; CommunityDragon base skin
+xinzhao/xinQ1Hit-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/601454204.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoQThrust1_OnHit	Wwise sound 601454204; CommunityDragon base skin
+xinzhao/xinQ2-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/196327916.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoQThrust2_OnCast	Wwise sound 196327916; CommunityDragon base skin
+xinzhao/xinQ2Hit-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/925593232.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoQThrust2_OnHit	Wwise sound 925593232; CommunityDragon base skin
+xinzhao/xinQ3-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/898847018.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoQThrust3_OnCast	Wwise sound 898847018; CommunityDragon base skin
+xinzhao/xinQ3Hit-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/812194036.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoQThrust3_OnHit	Wwise sound 812194036; CommunityDragon base skin
+xinzhao/w-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/374345902.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoW_OnCast	Wwise sound 374345902; CommunityDragon base skin
+xinzhao/wHit-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/405291551.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoW_multihit	Wwise sound 405291551; CommunityDragon base skin
+xinzhao/xinWThrust-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/866527190.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoW_missilelaunch	Wwise sound 866527190; CommunityDragon base skin
+xinzhao/xinWThrustHit-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/939377583.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoWMissile_OnHit	Wwise sound 939377583; CommunityDragon base skin
+xinzhao/e-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/207530361.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoEDash_cast	Wwise sound 207530361; CommunityDragon base skin
+xinzhao/eHit-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/850155836.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoEDash_hit	Wwise sound 850155836; CommunityDragon base skin
+xinzhao/r-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/51886756.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoR_OnCast	Wwise sound 51886756; CommunityDragon base skin
+xinzhao/rHit-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/393988992.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoR_hitlocation_challenged	Wwise sound 393988992; CommunityDragon base skin
+xinzhao/xinRKnockbackHit-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/651931985.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoR_hitlocation_knockback	Wwise sound 651931985; CommunityDragon base skin
+xinzhao/xinRParry-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/461354054.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_XinZhaoRRangedImmunity_parry	Wwise sound 461354054; CommunityDragon base skin
+xinzhao/death-sfx.ogg	https://explore.communitydragon.org/sounds/latest/en_us/xinzhao/0/521769870.ogg	XinZhao_Base_SFX	Play_sfx_XinZhao_Death3D_cast	Wwise sound 521769870; CommunityDragon base skin
