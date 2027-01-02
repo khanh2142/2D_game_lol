@@ -23,6 +23,7 @@ const zaahenCue=(cue:IonianAudioCue,owner:'player'|'bot'='player',fallback:()=>v
 export const ZAAHEN_MAX_STACKS=8;
 export const ZAAHEN_STACK_WINDOW=5;
 export const ZAAHEN_REVIVE_CD=60;
+export const ZAAHEN_REVIVE_DURATION=1.25;
 export const ZAAHEN_Q_WINDOW=4;
 const CDs={Q:6,W:9,E:8,R:30} as const;
 type Body={x:number;y:number;w:number;h:number;facing:1|-1;vx:number;vy:number;onGround:boolean;hp:number;maxHp:number;grievousUntil?:number;knockbackMotion?:{toX:number;remaining:number}};
@@ -33,7 +34,8 @@ export function zaahenBonusAD(s:ZaahenState|undefined){return (s?.stacks??0)*2*(
 export function recordZaahenHit(s:ZaahenState,champion:boolean){if(champion){s.stacks=Math.min(ZAAHEN_MAX_STACKS,s.stacks+1);s.stackTime=ZAAHEN_STACK_WINDOW;}}
 export function tryZaahenRevive(ctx:GameEngineContext,v:AllyChampionState,body:Body):boolean{
  const s=zaahenState(v);if(body.hp>0||s.stacks<ZAAHEN_MAX_STACKS||s.reviveCd>0)return false;
- s.stacks=0;s.stackTime=0;s.reviveCd=ZAAHEN_REVIVE_CD;s.reviving=1.25;s.pending=undefined;s.qPhase=0;s.qRemaining=0;
+ s.stacks=0;s.stackTime=0;s.reviveCd=ZAAHEN_REVIVE_CD;s.reviving=ZAAHEN_REVIVE_DURATION;s.pending=undefined;s.qPhase=0;s.qRemaining=0;
+ if('defeatTimer' in body)Object.assign(body,{defeatTimer:0});
  body.hp=Math.max(1,Math.round(body.maxHp*.35));body.vx=0;body.knockbackMotion=undefined;
  v.actionTimer=0;v.actionKind='none';
  zaahenSfx('zaahenRevive',()=>soundFX.playLevelUp());

@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.1
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Hồi sinh Zaahen | Tách ô hồi sinh riêng khỏi ô stack; dùng đồng hồ **60s** thực tế, báo sẵn sàng khi hết cooldown, vẫn cần đủ 8 stack; cả player và bot. |
+| Hình ảnh | 🔵 **Cập nhật** | Hồi sinh Zaahen | Chạy ngược 6 frame hạ gục lúc hồi sinh: nằm gục rồi đứng dậy, không đổi thời lượng miễn sát thương hay số HP hồi. |
+
 ## 02/01/2027 · v0.8.0
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

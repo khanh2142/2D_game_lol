@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
-import {fireZaahenBasic,castZaahenSkill,tickZaahenPlayer,updateZaahenBot,zaahenState,ZAAHEN_MAX_STACKS,ZAAHEN_STACK_WINDOW,zaahenBonusAD} from '../src/game/champions/zaahenCombat';
+import {fireZaahenBasic,castZaahenSkill,tickZaahenPlayer,updateZaahenBot,zaahenState,ZAAHEN_MAX_STACKS,ZAAHEN_STACK_WINDOW,ZAAHEN_REVIVE_DURATION,zaahenBonusAD} from '../src/game/champions/zaahenCombat';
 import {damagePlayer,damageEnemy} from '../src/game/systems/combat';
 import {advanceKnockback} from '../src/game/systems/knockbackMotion';
 import {handleEnemyDeath} from '../src/game/systems/quests';
@@ -277,4 +277,18 @@ test('Determination continues to expire when bot uses a platform route',()=>game
  updateZaahenBot(s,e,b,.01);const z=zaahenState(b.ionian.visual);z.stacks=4;z.stackTime=5;
  updateChampionBot(s,e,b,2,true);assert.equal(z.stackTime,3);
  updateChampionBot(s,e,b,3,true);assert.equal(z.stacks,0);
+}));
+
+test('separate revive status uses actual cooldown, while respawn reverses the six death frames',()=>game((_eng,s)=>{
+ const {p,v,e}=setup(s);const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
+ const a=zaahenState(v);a.stacks=8;a.stackTime=5;assert.match(render(),/data-zaahen-revive="ready"/);
+ p.hp=1;p.invulnTimer=0;damagePlayer(s,99999,'skill','test','normal','true',false,false,undefined,false,e);
+ assert.match(render(),/data-zaahen-revive="cooldown"[\s\S]*?data-status-countdown/);assert.equal(a.reviveCd,60);
+ const frames=[];
+ for(let i=0;i<6;i++){a.reviving=ZAAHEN_REVIVE_DURATION*(1-(i+.1)/6);frames.push(selectZaahenPose(p,v,0).frame);}
+ assert.deepEqual(frames,[5,4,3,2,1,0]);
+ a.reviving=0;tickZaahenPlayer(s,3);assert.equal(a.reviveCd,57);
+ tickZaahenPlayer(s,57);assert.match(render(),/data-zaahen-revive="ready"/);
+ const death=[];for(let i=0;i<6;i++)death.push(selectZaahenPose({...p,defeatTimer:.8*(i+.1)/6},v,0).frame);
+ assert.deepEqual(death,[0,1,2,3,4,5]);
 }));
