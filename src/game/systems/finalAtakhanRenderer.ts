@@ -69,7 +69,7 @@ export function drawFinalAtakhanAllies(ctx:CanvasRenderingContext2D,f:FinalAtakh
  for(const id of FINAL_ALLY_IDS){
   const a=f.allies[id];
   if(a.x<cameraX-130||a.x>cameraX+vw+130)continue;
-  if(id==='xinzhao'&&(f.phase==='reveal'||f.phase==='aftermath'))continue;
+  if(f.phase==='reveal'||(id==='xinzhao'&&f.phase==='aftermath'))continue;
   drawAlly(ctx,a,time);
   drawBeastAtakhanRend(ctx,a,time);
  }

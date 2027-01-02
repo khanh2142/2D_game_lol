@@ -6,7 +6,7 @@ import {ZAAHEN_SPRITES} from '../champions/zaahenVisual';
 import {drawZaahenVfx,zaahenVfxFrame} from '../champions/zaahenVfx';
 import {zaahenSkillFrame,ZAAHEN_R_RISE,ZAAHEN_R_HOVER_END,ZAAHEN_R_IMPACT,ZAAHEN_SKILL_TIMING} from '../champions/zaahenTiming';
 
-import {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,XIN_DISSOLVE_SRC,ZAAHEN_SUMMON_SRC} from './finalAtakhanCinematicTiming';
+import {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,XIN_DISSOLVE_SRC,ZAAHEN_SUMMON_SRC,YUNARA_GRIEF_SRC,FINAL_BOSS_STAGE_MOVE_SECONDS} from './finalAtakhanCinematicTiming';
 export {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS} from './finalAtakhanCinematicTiming';
 
 type Stage='dissolve'|'summon'|'reveal'|'rise'|'hover'|'slam'|'recover'|'aftermath';
@@ -77,6 +77,23 @@ export function finalZaahenCameraY(s:FinalZaahenSceneSample,viewH:number,regionH
   return clamp(target,0,Math.max(0,regionH-viewH));
 }
 
+/** Cinematic marks keep the boss away from the prone player and Xin Zhao;
+ * prefer a readable ~260px face-off on either side of the summon. */
+export function finalZaahenStagingPositions(xinX:number,playerX:number,bounds:{left:number;right:number},bossW:number){
+  const lo=bounds.left+bossW/2+20,hi=bounds.right-bossW/2-20;
+  const candidates=[-380,-320,-260,-210,210,260,320,380].map(d=>clamp(xinX+d,lo,hi));
+  const score=(x:number)=> Math.min(0,Math.abs(x-playerX)-175)*5+Math.min(0,Math.abs(x-xinX)-180)*5-Math.abs(Math.abs(x-xinX)-260)*.3;
+  const bossX=candidates.sort((a,b)=>score(b)-score(a))[0];
+  const opposite=bossX>=xinX?-1:1;
+  const grief=[opposite*100,-opposite*100,opposite*76,-opposite*76].map(d=>clamp(xinX+d,bounds.left+30,bounds.right-30));
+  const griefScore=(x:number)=>Math.min(0,Math.abs(x-playerX)-55)*3+Math.min(0,Math.abs(x-xinX)-65)*4+((x-xinX)*opposite>0?15:0);
+  return {bossX,yunaraX:grief.sort((a,b)=>griefScore(b)-griefScore(a))[0]};
+}
+export function prepareFinalZaahenStaging(f:FinalAtakhanEncounter,playerX:number,bounds:{left:number;right:number}){
+  const xin=f.allies.xinzhao.x+f.allies.xinzhao.w/2;
+  const target=finalZaahenStagingPositions(xin,playerX,bounds,f.enemy.w);
+  f.cinematicStage={bossFromX:f.enemy.x,bossToX:target.bossX-f.enemy.w/2,yunaraX:target.yunaraX};
+}
 function positions(f:FinalAtakhanEncounter):Positions {
   const a=f.allies.xinzhao,b=f.enemy;
   return {startX:a.x+a.w/2,startFootY:a.y+a.h,bossX:b.x+b.w/2,bossFootY:b.y+b.h};
@@ -91,6 +108,14 @@ export function finalZaahenCinematicSample(f:FinalAtakhanEncounter):FinalZaahenS
  */
 export function advanceFinalZaahenCinematic(f:FinalAtakhanEncounter,now:number,previousAge:number){
   const c=FINAL_ZAAHEN_CINEMATIC;
+  if(f.phase==='reveal'&&f.cinematicStage&&!f.enemy.dead){
+    const stage=f.cinematicStage,b=f.enemy,t=clamp(f.sceneAge/FINAL_BOSS_STAGE_MOVE_SECONDS);
+    b.x=mix(stage.bossFromX,stage.bossToX,smooth(t));
+    const xin=f.allies.xinzhao.x+f.allies.xinzhao.w/2;
+    b.vx=t<1&&Math.abs(stage.bossToX-stage.bossFromX)>4?Math.sign(stage.bossToX-stage.bossFromX)*140:0;
+    b.facing=b.vx!==0?(b.vx>0?1:-1):(xin>=b.x+b.w/2?1:-1);
+    b.aiState='patrol';b.aiTimer=0;b.onGround=true;
+  }
   const sample=finalZaahenCinematicSample(f);
   if(f.phase!=='reveal')return {sample,cast:false,impact:false,complete:false};
   f.focusX=sample.focusX;
@@ -157,6 +182,17 @@ function drawCinematicZaahenModel(ctx:CanvasRenderingContext2D,s:FinalZaahenScen
   ctx.restore();
 }
 
+/** Bottom row only: original frames 5–8, then hold frame 8. */
+export function yunaraGriefFrame(age:number){return clamp(Math.floor(Math.max(0,age)/FINAL_ZAAHEN_CINEMATIC.dissolve*4),0,3);}
+function drawYunaraGrief(ctx:CanvasRenderingContext2D,f:FinalAtakhanEncounter){
+  if(!f.cinematicStage)return;
+  const img=getCachedImage(YUNARA_GRIEF_SRC);if(!img)return;
+  const index=yunaraGriefFrame(f.sceneAge),anchor=[158.92,159.28,159.28,158.92][index];
+  const xin=f.allies.xinzhao,x=f.cinematicStage.yunaraX,scale=94/279;
+  ctx.save();ctx.translate(x,xin.y+xin.h);ctx.scale(xin.x+xin.w/2>=x?-1:1,1);
+  ctx.drawImage(img,index*288,0,288,288,-anchor*scale,-269.15*scale,288*scale,288*scale);ctx.restore();
+}
+
 /** Render in the existing world-coordinate pass (after living enemies/allies).
  * When phase==='reveal', the standard dead-boss branch must skip this boss so
  * it can hold its final authored corpse pose through the entire aftermath. */
@@ -170,6 +206,7 @@ export function drawFinalZaahenCinematic(ctx:CanvasRenderingContext2D,f:FinalAta
     drawAtakhanSprite(ctx,f.enemy,time);
     ctx.restore();
   }
+  drawYunaraGrief(ctx,f);
   if(s.vfxFrame!==undefined){
     drawZaahenVfx(ctx,{skill:'r',frame:s.vfxFrame,x:s.bossX,y:s.bossFootY,anchorX:160,anchorY:260,
       sx:310/278,sy:310/278,facing:s.facing});

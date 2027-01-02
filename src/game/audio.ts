@@ -364,6 +364,38 @@ export class SoundFXEngine {
     return false;
   }
 
+  /** Warm scene actors' cues without changing the selected player's audio
+   * champion or cancelling an existing voice. Small, prioritized local pack. */
+  public async prepareFinalZaahenAudio():Promise<void>{
+    if(this.effectiveVolume('sfx')===0&&this.effectiveVolume('voice')===0)return;
+    const ctx=this.ensureContext();
+    const urls:{url:string;channel:AudioChannel}[]=[];
+    if(this.effectiveVolume('sfx')>0)for(const cue of ['r','zaahenRSlam','rHit','zaahenRevive'] as const){
+      const url=ionianLocalClip('zaahen',cue,'sfx');if(url)urls.push({url,channel:'sfx'});
+    }
+    if(this.effectiveVolume('voice')>0)for(const cue of ['move','r'] as const){
+      const url=ionianLocalClip('zaahen',cue,'voice');if(url)urls.push({url,channel:'voice'});
+    }
+    await Promise.allSettled(urls.map(async ({url,channel})=>{
+      if(ctx){await this.warmClip(ctx,url);if(this.decodedClips.has(url))return;}
+      this.getChampionGameClip(url,channel);
+    }));
+  }
+
+  /** Scene hit must happen at the visual contact, never wait to play a stale
+   * impact. Prefer native decoded audio; a ready media clip is also valid
+   * even while the decoder is warming on first entry. */
+  public playFinalZaahenCue(cue:'r'|'zaahenRSlam'|'rHit'|'zaahenRevive',fallback:()=>void=()=>{}):void{
+    if(this.effectiveVolume('sfx')>0){
+      const ctx=this.ensureContext();
+      const url=ionianLocalClip('zaahen',cue,'sfx');
+      const buffer=ctx&&url?this.getBuffer(ctx,url):undefined;
+      const buffered=ctx&&buffer&&this.playBuffer(ctx,buffer,'sfx',.84*nativeSfxTrim(url!));
+      if(!buffered&&!(url&&this.playIonianSfxMedia(url,fallback)))fallback();
+    }
+    if(cue==='r')this.playVoiceOnly('zaahen','r','bot');
+  }
+
   private recentIonianImpacts = new Map<string, number>();
 
   /** Replaces the generic impact only when a local original is ready. */

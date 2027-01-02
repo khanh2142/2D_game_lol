@@ -75,7 +75,9 @@ for(const pre of [[],['yunara'],['xinzhao'],['yunara','xinzhao']] as FinalAllyId
   assert.deepEqual(f.fallOrder,[...pre,...FINAL_ALLY_IDS.filter(id=>!pre.includes(id))]);
   for(const ally of FINAL_ALLY_IDS)assert.equal(f.allies[ally].hp,0);
   for(const id of pre)assert.ok(f.allies[id].defeatAge>=downedAt[id]);
-  assert.equal(atakhanDrawingFrame(f.enemy,s.time).name,'idle');
+  advance(e,.8);assert.equal(atakhanDrawingFrame(f.enemy,s.time).name,'idle');
+  assert.ok(Math.abs(f.enemy.x+f.enemy.w/2-s.player.x-s.player.w/2)>=140,'boss staged away from prone player');
+  assert.ok(Math.abs(f.enemy.x+f.enemy.w/2-f.allies.xinzhao.x-f.allies.xinzhao.w/2)>=140,'boss staged clear of Xin');
   const pose=atakhanDrawingFrame(f.enemy,s.time);advance(e,.4);assert.equal(atakhanDrawingFrame(f.enemy,s.time).name,'idle');assert.notEqual(atakhanDrawingFrame(f.enemy,s.time).frame,pose.frame);
   advance(e,SCENE.impact+.1-f.sceneAge);assert.equal(f.enemy.dead,true);assert.equal(f.enemy.hp,0);assert.equal(f.phase,'reveal');
   advance(e,SCENE.end+.1-f.sceneAge);

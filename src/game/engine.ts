@@ -836,6 +836,7 @@ export class YasuoGameEngine {
     this.cancelMeleeOrder();
     const region = REGIONS[regionId];
     if(!this.state.dev.practice)void soundFX.prepareNpcVoices(npcVoiceUrlsForRegion(regionId));
+    if(regionId==='ionia_atakhan_camp'&&!this.state.dev.practice)void soundFX.prepareFinalZaahenAudio();
     const previousRegion=this.state.save.currentRegion;
     if(this.state.save.currentRegion!==regionId)trimRegionImages(this.state.save.currentRegion,regionId,this.state.getViewportSize().viewW);
     this.stashCurrentRespawns();

@@ -17,7 +17,7 @@ import {CHAMPION_RESOURCE,newCombatResource,canSpendResource,championSkillCost,s
 import {soundFX} from '../audio';
 import {DEV_FINAL_ATAKHAN_SCENARIO} from './devBossScenarios';
 import {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES} from './finalAtakhanCinematicTiming';
-import {advanceFinalZaahenCinematic} from './finalAtakhanCinematic';
+import {advanceFinalZaahenCinematic,prepareFinalZaahenStaging} from './finalAtakhanCinematic';
 
 export const FINAL_ATAKHAN_REGION='ionia_atakhan_camp';
 export const FINAL_ATAKHAN_START_X=1360;
@@ -42,6 +42,7 @@ export type FinalAtakhanEncounter={
  /** The still-standing allies only; no defeated actor is resurrected. */
  remainingFalls:FinalAllyId[];fallOrder:FinalAllyId[];revealCount:number;focusX?:number;
  devRestore?:{godMode:boolean;enemyAiActive:boolean};
+ cinematicStage?:{bossFromX:number;bossToX:number;yunaraX:number};
 };
 const names:Record<FinalAllyId,string>={yunara:'Yunara',xinzhao:'Xin Zhao'};
 export const isFinalAtakhanActive=(ctx:GameEngineContext)=>!!ctx.finalAtakhan&&ctx.finalAtakhan.phase!=='aftermath';
@@ -305,6 +306,7 @@ export function updateFinalAtakhanAllies(ctx:GameEngineContext,dt:number){
 }
 export function beginFinalAtakhanDefeat(ctx:GameEngineContext){
  const f=ctx.finalAtakhan;if(!f||f.phase!=='fight')return;
+ void soundFX.prepareFinalZaahenAudio();
  f.phase='fall';f.sceneAge=0;f.nextFallAt=.7;
  f.remainingFalls=FINAL_ALLY_IDS.filter(id=>f.allies[id].hp>0);
  f.nextFallAt=f.remainingFalls.length?.7:.45;
@@ -342,17 +344,18 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
     f.phase='reveal';f.sceneAge=0;f.revealCount++;
     const a=f.allies.xinzhao;f.focusX=a.x+a.w/2;cancelAtakhanAttack(f.enemy);
     f.enemy.aiState='patrol';f.enemy.aiTimer=0;f.enemy.hitFlashTimer=0;f.enemy.onGround=true;f.enemy.atakhanFlightPose=undefined;
+    prepareFinalZaahenStaging(f,ctx.player.x+ctx.player.w/2,FINAL_ATAKHAN_BOUNDS);
     // Keep both allies down. Zaahen is a separate visual presence at Xin
     // Zhao's fall location, not a resurrected or controllable NPC.
     ctx.showBanner('Xin Zhao đang tan biến…');ctx.emitHud();
    }
  } else {
    const shot=advanceFinalZaahenCinematic(f,ctx.time,previousAge);
-   if(previousAge<FINAL_ZAAHEN_CINEMATIC.dissolve&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.dissolve){ctx.showBanner('Triệu hồi Zaahen…');soundFX.playIonianSfx('zaahen','zaahenRevive');ctx.emitHud();}
+   if(previousAge<FINAL_ZAAHEN_CINEMATIC.dissolve&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.dissolve){ctx.showBanner('Triệu hồi Zaahen…');soundFX.playFinalZaahenCue('zaahenRevive');ctx.emitHud();}
    if(previousAge<FINAL_ZAAHEN_CINEMATIC.appear&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.appear){ctx.showBanner('Zaahen xuất hiện…');addShake(ctx,6,.2);ctx.emitHud();}
    for(const line of FINAL_ZAAHEN_LINES)if(previousAge<line.from&&f.sceneAge>=line.from)soundFX.playIonianCue('zaahen','move',undefined,'bot');
-   if(shot.cast)soundFX.playIonianCue('zaahen','r',undefined,'bot');
-   if(shot.impact){soundFX.playIonianSfx('zaahen','zaahenRSlam',()=>soundFX.playSlash());addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
+   if(shot.cast)soundFX.playFinalZaahenCue('r',()=>soundFX.playSlash());
+   if(shot.impact){soundFX.playFinalZaahenCue('zaahenRSlam',()=>soundFX.playSlash());soundFX.playFinalZaahenCue('rHit');addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
    if(!shot.complete)return true;
 
    f.phase='aftermath';ctx.enemies=ctx.enemies.filter(e=>e!==f.enemy);ctx.projectiles=[];

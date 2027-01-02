@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.14
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🟠 **Sửa lỗi** | SFX cutscene lần đầu | Tải trước các cue gốc triệu hồi, cất cánh R, giáng R và va chạm khi vào Trại Linh Sơn/kịch bản Dev, làm nóng lại khi bắt đầu đoạn thua; không đổi tướng âm thanh player. Dùng clip local đã sẵn sàng nếu decoder còn chạy, phát đúng thời điểm thay vì phát muộn. |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Yunara phản ứng | Chỉ dùng frame gốc **5–8** khi Xin Zhao tan biến, quỳ/vươn tay rồi cúi đầu, giữ hình cuối. |
+| Hình ảnh | 🟠 **Sửa lỗi** | Bố trí cutscene | Atakhan lùi ra vị trí đối diện, tránh đứng chồng lên player/Xin Zhao; Yunara quỳ gần Xin Zhao và quay mặt về phía anh, chuyển về idle trước triệu hồi. |
+
 ## 02/01/2027 · v0.8.13
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

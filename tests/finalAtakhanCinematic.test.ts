@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {FINAL_ZAAHEN_CINEMATIC as T,FINAL_ZAAHEN_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS,sampleFinalZaahenCinematic,advanceFinalZaahenCinematic,drawFinalZaahenCinematic,finalZaahenCameraY} from '../src/game/systems/finalAtakhanCinematic';
+import {FINAL_ZAAHEN_CINEMATIC as T,FINAL_ZAAHEN_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS,sampleFinalZaahenCinematic,advanceFinalZaahenCinematic,drawFinalZaahenCinematic,finalZaahenCameraY,finalZaahenStagingPositions,yunaraGriefFrame} from '../src/game/systems/finalAtakhanCinematic';
 import type {FinalAtakhanEncounter} from '../src/game/systems/finalAtakhan';
 const points={startX:1200,startFootY:700,bossX:1850,bossFootY:700};
 test('reveal starts at Xin Zhao, then actual Zaahen R frames rise, hover, fall, impact',()=>{
@@ -71,4 +71,24 @@ test('camera shows airborne Zaahen and Atakhan contact together on compact and w
   assert.ok(s.bossFootY-y<=h-18+1e-6);
   assert.ok(s.footY-120-y>=12-1e-6);
  }
+});
+
+test('cinematic stages boss separately from player and Xin and uses only Yunara source frames 5–8',()=>{
+ for(const [xin,player] of [[1200,1200],[1360,1450],[1700,1900],[2140,2140],[1700,1700]]){
+  const stage=finalZaahenStagingPositions(xin,player,{left:1200,right:2180},76);
+  assert.ok(Math.abs(stage.bossX-xin)>=175);
+  assert.ok(Math.abs(stage.bossX-player)>=175);
+  assert.ok(stage.bossX>=1258&&stage.bossX<=2122);
+ }
+ for(let i=0;i<4;i++)assert.equal(yunaraGriefFrame((i+.5)*T.dissolve/4),i);
+ assert.equal(yunaraGriefFrame(T.summonEnd),3);
+ const prev=globalThis.Image;
+ class MockImage{complete=true;naturalWidth=1152;naturalHeight=288;src='';}
+ globalThis.Image=MockImage as any;
+ const images:{src:string;frame:number}[]=[];
+ const ctx={globalAlpha:1,save(){},restore(){},scale(){},translate(){},drawImage(img:MockImage,x:number){images.push({src:img.src,frame:x});}} as any;
+ try{
+  const f={phase:'reveal',sceneAge:T.dissolve*.6,cinematicStage:{bossFromX:1600,bossToX:1812,yunaraX:1110},allies:{xinzhao:{x:1178,w:44,y:628,h:72}},enemy:{x:1812,w:76,y:604,h:96,hp:1000,dead:false}} as unknown as FinalAtakhanEncounter;
+  drawFinalZaahenCinematic(ctx,f,20,1000,100,960,720);assert.equal(images[0].src,'/assets/yunara/grief.webp');assert.equal(images[0].frame,576);assert.equal(images[1].src,'/assets/xinzhao/dissolve.webp');
+ }finally{globalThis.Image=prev;}
 });
