@@ -55,12 +55,13 @@ test('Dagger costs 500g at Irelia Lv10, sells for 166g; dev inventory and each e
  assert.equal(eng.actOnBag('dagger','equip').ok,true);assert.equal(shopSellPrice('dagger'),166);
  assert.equal(eng.sellShopItem('dagger',1).ok,true);assert.equal(s.save.gold,1666);
 }));
-test('Equipped daggers add 10% each and multiply intrinsic attack speed without breaking 2.5 attacks/sec cap or changing Q',()=>{
- close(getChampionBasicAttackTime('yasuo',30,1,{dagger:1}),.813/1.1);
+test('Equipped daggers add 10% each and multiply intrinsic attack speed without breaking 2.5 attacks/sec cap; Yasuo Q follows actual attack speed',()=>{
+ close(getChampionBasicAttackTime('yasuo',30,1,{dagger:1}),.842/1.1);
  close(getChampionBasicAttackTime('irelia',30,1.25,{dagger:2}),.813/(1.25*1.2));
  close(getChampionBasicAttackTime('karma',30,1,{dagger:1}),.963/1.1);
  assert.equal(getChampionBasicAttackTime('yasuo',9999,1,{dagger:5}),.4);
- assert.equal(getChampionQCooldown('yasuo',30),getChampionQCooldown('yasuo',30));
+ close(getChampionQCooldown('yasuo',30),1.25*.842/.9);
+ assert.ok(getChampionQCooldown('yasuo',30,{dagger:1})<getChampionQCooldown('yasuo',30));
  const s:any={ioniaGear:{dagger:8},ioniaGearStored:{dagger:1}};
  normalizeIoniaGearLoadout(s);assert.equal(s.ioniaGear.dagger,6);assert.equal(s.ioniaGearStored.dagger,3);
 });

@@ -6,14 +6,15 @@ import {soundFX} from '../src/game/audio';
 import {tryBasicAttackAllyChampion} from '../src/game/champions/ioniaAlliesCombat';
 import {updateIonianBot} from '../src/game/champions/ionianBot';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
-test('3ms per level, single 2.5 total hard cap including any multiplier',()=>{
+test('Yasuo 2ms per level, other champions 3ms, same 2.5 total hard cap',()=>{
  assert.equal(CHAMPION_BASE_STATS.attackIntervalPerLevelMs,3);
  assert.equal(getChampionBasicAttackTime('yasuo',1),.9);
- assert.equal(getChampionBasicAttackTime('yasuo',30),.813);
- assert.equal(getChampionBasicAttackTime('yasuo',100),.603);
- assert.equal(getChampionBasicAttackTime('yasuo',135),.498);
- assert.equal(getChampionBasicAttackTime('yasuo',167),.402);
- assert.equal(getChampionBasicAttackTime('yasuo',168),.4);
+ assert.equal(getChampionBasicAttackTime('yasuo',30),.842);
+ assert.equal(getChampionBasicAttackTime('yone',30),.813);
+ assert.equal(getChampionBasicAttackTime('yasuo',100),.702);
+ assert.equal(getChampionBasicAttackTime('yasuo',135),.632);
+ assert.equal(getChampionBasicAttackTime('yasuo',250),.402);
+ assert.equal(getChampionBasicAttackTime('yasuo',251),.4);
  assert.equal(getChampionBasicAttackTime('yasuo',9999),.4);
  assert.equal(getChampionBasicAttackTime('shen',135,1.5),.4);
  assert.equal(getChampionBasicAttackTime('irelia',9999,100),.4);

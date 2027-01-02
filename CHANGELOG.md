@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.25
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | Yasuo tốc đánh theo cấp | Giảm khoảng cách đòn thường mỗi cấp **3 → 2 ms**; Lv30 không đồ **0,813s → 0,842s**, tốc đánh 1,230 → 1,188 đòn/giây. Giữ tốc đánh Lv1, trang bị, trần 2,5 đòn/giây; Q1/Q2 vẫn scale theo AS thực, Q3 CD không đổi. Player/bot cùng công thức, tướng khác không đổi. |
+
 ## 03/01/2027 · v0.9.24
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

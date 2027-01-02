@@ -16,7 +16,7 @@ Thẻ Biến Đổi Champion, Dev và Luyện Tập hỗ trợ 9 tướng. Xạ 
 | <img src="public/assets/stat-icons/armor.svg" width="28" alt="Giáp"> | Giáp | 20 | +1 | Giảm sát thương vật lý. |
 | <img src="public/assets/stat-icons/magic-resist.svg" width="28" alt="Kháng phép"> | Kháng phép | 20 | +1 | Giảm sát thương phép. |
 | <img src="public/assets/stat-icons/move-speed.png" width="28" alt="Tốc chạy"> | Tốc chạy ngang | 305 px/s | — | Tốc độ cơ sở; hiệu ứng tăng/giảm tốc áp dụng riêng. |
-| <img src="public/assets/stat-icons/attack-speed.png" width="28" alt="Tốc đánh"> | Khoảng cách giữa đòn đánh | 900 ms | −3 ms | Trần tổng 2,5 đòn/giây (400 ms), kể cả trang bị/nội tại. Yasuo không đồ đạt trần Lv168; Karma có thêm 150 ms độ trễ cơ bản. |
+| <img src="public/assets/stat-icons/attack-speed.png" width="28" alt="Tốc đánh"> | Khoảng cách giữa đòn đánh | 900 ms | −3 ms (Yasuo −2 ms) | Trần tổng 2,5 đòn/giây (400 ms), kể cả trang bị/nội tại. Yasuo không đồ đạt trần Lv251; Karma có thêm 150 ms độ trễ cơ bản. |
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Chí mạng"> | Tỉ lệ chí mạng | 5% | +0,25 điểm % | Tối đa 100%. |
 | <img src="public/assets/aistudio/criticon.png" width="28" alt="Sát thương chí mạng"> | Hệ số chí mạng | 130% | — | Đòn hợp lệ gây 1,3 lần sát thương gốc. |
 | <img src="public/assets/stat-icons/lifesteal.png" width="28" alt="Hút máu toàn phần"> | Hút máu toàn phần | 0% | — | Tăng từ trang bị; quy tắc ở mục 3. |

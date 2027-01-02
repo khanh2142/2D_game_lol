@@ -92,9 +92,10 @@ export const CHAMPION_BASE_STATS = {
   magicPowerPerLevel: 3,
   armorPerLevel: 1,
   magicResistPerLevel: 1,
-  /** Basic attack interval: 900 ms at level 1, reduced by 3 ms each level (hard cap 2.5 attacks/s). */
+  /** Basic attack interval: 900 ms at level 1; -3 ms/level normally, -2 for Yasuo. Hard cap 2.5 attacks/s. */
   attackIntervalMs: 900,
   attackIntervalPerLevelMs: 3,
+  yasuoAttackIntervalPerLevelMs:2,
   minAttackIntervalMs: 400,
   maxAttacksPerSecond: 2.5,
   /** World-space horizontal movement speed in pixels per second. */
@@ -108,7 +109,7 @@ function getBaseChampionMoveSpeed(champion: ChampionKind): number {
 export function getChampionBasicAttackTime(champion: ChampionKind, level: number, attackSpeedMultiplier = 1, gear?: PlayerSaveData['ioniaGear'], temporaryBonus=0): number {
   const intervalMs = Math.max(
     CHAMPION_BASE_STATS.minAttackIntervalMs,
-    CHAMPION_BASE_STATS.attackIntervalMs - (Math.max(1, level) - 1) * CHAMPION_BASE_STATS.attackIntervalPerLevelMs
+    CHAMPION_BASE_STATS.attackIntervalMs - (Math.max(1, level) - 1) * (champion==='yasuo'?CHAMPION_BASE_STATS.yasuoAttackIntervalPerLevelMs:CHAMPION_BASE_STATS.attackIntervalPerLevelMs)
   );
   const multiplier=Number.isFinite(attackSpeedMultiplier)&&attackSpeedMultiplier>0?attackSpeedMultiplier:1;
   return Math.max(1/CHAMPION_BASE_STATS.maxAttacksPerSecond,(intervalMs+(champion==='karma'?150:0))/1000/(multiplier*(1+getEquippedAttackSpeedBonus(gear)+Math.max(0,temporaryBonus))));

@@ -64,7 +64,7 @@
 
 - Lưỡi hái dùng cấp player so với cấp gốc quái để tính vàng thưởng, không dùng cấp quái đã tự scale; sàn +1 và trần +4 (boss gấp ba). Tooltip, HUD và ITEMS.md luôn khớp số thực nhận.
 
-- Tốc đánh tăng theo cấp bằng −3 ms/level, chỉ có trần tốc đánh 2,5 đòn/giây sau mọi hệ số; dùng chung công thức giữa player, bot, đồng minh và HUD. Không scale tốc chạy theo level.
+- Tốc đánh tăng theo cấp bằng −3 ms/level (riêng Yasuo −2 ms/level), chỉ có trần tốc đánh 2,5 đòn/giây sau mọi hệ số; dùng chung công thức giữa player, bot, đồng minh và HUD. Không scale tốc chạy theo level.
 
 - Mọi status có thời hạn dùng chung CooldownClock và StatusCountdownBadge: quét đồng hồ, số còn lại giữa icon, số phụ ở góc. Không tự tạo kiểu đếm mới; hiệu ứng vô thời hạn chỉ hiện stack/icon.
 

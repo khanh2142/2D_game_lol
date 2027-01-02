@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 03/01/2027 | v0.9.25 | 🔴 **Nerf** | Tốc đánh theo cấp | **−3 → −2 ms/cấp**; Lv30 0,813s → 0,842s. Giữ AS đồ/Lv1/trần; Q1/Q2 theo AS thực, Q3 CD giữ nguyên. |
 | 03/01/2027 | v0.9.21 | 🟢 **Buff** | R | Khiên sau đáp 1 → 1,75s, 20% xuyên giáp vật lý trong 5s sau khi đáp, có timer và kiếm phát sáng. |
 | 03/01/2027 | v0.9.21 | 🔴 **Nerf** | R | CD 14 → 16s. |
 | 03/01/2027 | v0.9.21 | 🟢 **Buff** | Q1/Q2 | Hồi chiêu base 1,25s giảm theo tốc đánh thực tế (trang bị và buff), sàn 0,65s; AH không giảm Q1/Q2 thêm. Q3 và damage không đổi; player/bot chung. |
