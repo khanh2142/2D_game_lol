@@ -157,15 +157,6 @@ export const DevPanel: React.FC<DevPanelProps> = ({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={onExitDevMode}
-            title="Thoát về Menu Chính"
-            className="flex h-8 items-center gap-1 border border-slate-700 bg-slate-900 px-2.5 text-[11px] font-medium text-slate-300 hover:border-rose-400/70 hover:text-rose-300 cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Thoát</span>
-          </button>
-          <button
-            type="button"
             onClick={() => {
               setCollapsed(true);
               onPanelVisibilityChange(false);

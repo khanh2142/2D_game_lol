@@ -137,12 +137,13 @@ test('Yunara halos use existing bead centers in every live atlas frame, and neve
 });
 
 import {YUNARA_VFX,drawYunaraProjectile,yunaraProjectileVfx,yunaraCastVfx,drawYunaraCastVfx,yunaraVfxFrame} from '../src/game/systems/yunaraVfx';
+import {YUNARA_W2,yunaraW2Touches} from '../src/game/champions/yunaraW2';
 import {releaseCachedImages} from '../src/game/systems/imageCache';
-test('all six original VFX atlases have 3x2 transparent frames and a small transfer size',()=>{
+test('Yunara VFX atlases have transparent frames and a small transfer size',()=>{
  let bytes=0;
- for(const def of Object.values(YUNARA_VFX)){
+ for(const [kind,def] of Object.entries(YUNARA_VFX)){
   const data=readFileSync('public'+def.src),h=spriteImageHeader(data);
-  assert.equal(h.width,def.w*3);assert.equal(h.height,def.h*2);assert.ok(h.alpha);bytes+=data.length;
+  assert.equal(h.width,def.w*(kind==='w2'?4:3));assert.equal(h.height,def.h*2);assert.ok(h.alpha);bytes+=data.length;
  }
  assert.ok(bytes<400000); assert.deepEqual([0,.17,.34,.51,.67,.84,1].map(yunaraVfxFrame),[0,1,2,3,4,5,5]);
 });
@@ -160,7 +161,7 @@ test('actual projectile renderer selects basic/W/W2 without changing travel or c
  const ctx={save:noop,restore:noop,translate:noop,rotate:noop,globalAlpha:1,drawImage:(...args:any[])=>calls.push(args)} as unknown as CanvasRenderingContext2D;
  try{
   for(const proj of [a,w,w2]){proj.yunaraLaunchDelay=0;const snapshot={...proj};assert.equal(drawYunaraProjectile(ctx,proj,.15),true);assert.deepEqual(proj,snapshot);}
-  assert.equal(calls.length,3);assert.deepEqual(calls.map(x=>x.slice(3,5)),[[112,112],[144,144],[240,112]]);
+  assert.equal(calls.length,3);assert.deepEqual(calls.map(x=>x.slice(3,5)),[[112,112],[144,144],[448,64]]);
  }finally{releaseCachedImages(Object.values(YUNARA_VFX).map(v=>v.src));Object.assign(globalThis,{Image:oldImage});}
 }));
 test('Q/E/R cast VFX is transient, follows real skill state, and never displays on defeat',()=>game((eng,s)=>{
@@ -217,3 +218,51 @@ test('R lights the full live sprite silhouette continuously, Q and expired/defea
   assert.equal(ctx.shadowBlur,0);assert.equal(ctx.globalAlpha,1);assert.equal(ctx.globalCompositeOperation,'source-over');assert.equal(stack.length,0);
  }
 });
+
+
+test('W2 warns without damage, locks the aim, then pierces two enemies and never hits either twice',()=>game((eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,900);place(e,1050);e.hp=e.maxHp=100000;
+ spawnEnemyFromTemplate(s,-1,'wasteland_stalker',1300,700,0,2000);
+ const other=s.enemies.at(-1);place(other,1300);other.hp=other.maxHp=100000;s.rangedBasicTargetUid=e.uid;
+ castYunaraSkill(s,'R');p.cdW=0;castYunaraSkill(s,'W');const beam=s.projectiles.at(-1),x=beam.x,y=beam.y,life=beam.life;
+ assert.equal(beam.yunaraW2.windupLeft,YUNARA_W2.windup);
+ updateProjectiles(s,.08);assert.equal(beam.x,x);assert.equal(beam.y,y);assert.equal(beam.life,life);assert.equal(e.hp,e.maxHp);
+ p.x+=80;p.facing=-1;updateProjectiles(s,.08);assert.equal(beam.x,x);
+ updateProjectiles(s,.30);assert.ok(e.hp<e.maxHp);assert.ok(other.hp<other.maxHp);assert.equal(beam.hitIds.size,2);
+ const h1=e.hp,h2=other.hp;updateProjectiles(s,.2);assert.equal(e.hp,h1);assert.equal(other.hp,h2);
+ assert.ok(!s.projectiles.includes(beam));assert.ok(Math.abs(Math.hypot(beam.x-x,beam.y-y)-YUNARA_W2.range)<1e-6);
+}));
+test('W2 can aim left/up; Wind Wall blocks it after warning and before hit',()=>game((_eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,1100);place(e,850);e.y-=100;e.hp=e.maxHp=100000;s.rangedBasicTargetUid=e.uid;
+ castYunaraSkill(s,'R');castYunaraSkill(s,'W');const beam=s.projectiles.at(-1);
+ assert.ok(beam.vx<0&&beam.vy<0);const old=e.hp;
+ s.windWalls.push({x:1000,y:350,w:30,h:350,facing:1,life:5,maxLife:5,owner:e});
+ updateProjectiles(s,.08);assert.ok(s.projectiles.includes(beam));
+ updateProjectiles(s,.18);assert.ok(!s.projectiles.includes(beam));assert.equal(e.hp,old);
+ assert.equal(yunaraW2Touches(0,0,100,100,2,{x:20,y:70,w:5,h:5}),false);
+ assert.equal(yunaraW2Touches(0,0,100,100,2,{x:48,y:48,w:5,h:5}),true);
+}));
+test('W2 renderer warning stays at original cast while projectile tip follows travel and aim',()=>game((_eng,s)=>{
+ const p=s.player,e=s.enemies[0];place(p,1100);place(e,850);e.y-=80;s.rangedBasicTargetUid=e.uid;
+ castYunaraSkill(s,'R');castYunaraSkill(s,'W');const beam=s.projectiles.at(-1);
+ const oldImage=globalThis.Image,calls:any[][]=[],coords:any[][]=[],angles:number[]=[];
+ Object.assign(globalThis,{Image:class{complete=true;naturalWidth=1792;src=''}});
+ releaseCachedImages([YUNARA_VFX.w2.src]);
+ const ctx={save:noop,restore:noop,translate:(...x:any[])=>coords.push(x),rotate:(a:number)=>angles.push(a),globalAlpha:1,drawImage:(...args:any[])=>calls.push(args)} as unknown as CanvasRenderingContext2D;
+ try{
+  drawYunaraProjectile(ctx,beam,0);assert.equal(calls.length,1);assert.equal(calls[0][7],570);
+  const origin=[beam.x,beam.y];updateProjectiles(s,.19);calls.length=0;coords.length=0;angles.length=0;
+  drawYunaraProjectile(ctx,beam,.19);
+  assert.equal(calls.length,2);assert.deepEqual(coords[0],origin);
+  assert.deepEqual(coords[1],[beam.x,beam.y]);assert.ok(angles.every(a=>a===Math.atan2(beam.vy,beam.vx)));
+  assert.equal(calls[0][7],570);assert.equal(calls[1][7],150);
+ }finally{releaseCachedImages([YUNARA_VFX.w2.src]);Object.assign(globalThis,{Image:oldImage});}
+}));
+test('bot W2 strikes player one time but projectile keeps travelling after contact',()=>game((eng,s)=>{
+ eng.selectDevUnit('yunara_bot');const bot=s.enemies.find((x:any)=>x.bot?.champion==='yunara'),p=s.player,b=bot.bot;place(p,900);place(bot,1100);p.invulnTimer=0;s.dev.panelOpen=false;s.dev.enemyAiActive=true;b.cooldowns.r=99;b.thinkDelay=0;updateYunaraBot(s,bot,b,1/60);assert.ok(s.projectiles.at(-1)?.yunaraWOrb);s.projectiles.length=0;b.ionian.visual.yunaraRRemaining=15;b.cooldowns.w=0;b.thinkDelay=0;b.ionian.visual.actionTimer=0;
+ updateYunaraBot(s,bot,b,1/60);const beam=s.projectiles.at(-1);assert.ok(beam.yunaraW2);const before=p.hp;
+ for(let i=0;i<20;i++){s.time+=1/60;updateProjectiles(s,1/60);}
+ assert.ok(p.hp<before);assert.ok(beam.hitIds.has(-1));assert.ok(s.projectiles.includes(beam));
+ const after=p.hp;for(let i=0;i<20;i++){s.time+=1/60;updateProjectiles(s,1/60);}
+ assert.equal(p.hp,after);assert.ok(!s.projectiles.includes(beam));
+}));

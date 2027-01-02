@@ -41,7 +41,7 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
     accent:'#c084fc',passiveDetail:`Thệ Ước Khởi Nguyên: chí mạng gây thêm sát thương phép; đánh trúng tích 1 Linh Châu (tối đa ${YUNARA_MAX_STACKS}).`,
     skills:[
       {key:'Q',name:'Kết Linh Thành Châu',label:'Kết Linh',icon:YUNARA_ICONS.q,detail:`Đủ ${YUNARA_MAX_STACKS} Linh Châu mới kích hoạt: tăng 45% tốc đánh trong 4 giây, thêm sát thương phép và lan sát thương lên địch gần mục tiêu.\nSiêu Phàm: R tự kích hoạt trạng thái này.`},
-      {key:'W',name:'Niệm Châu Phán Quyết',label:'Phán Quyết',icon:YUNARA_ICONS.w,detail:'Bắn niệm châu xoáy 510px, đi chậm khi chạm địch, gây 70% sát thương đòn đầu và chậm 35% trong 1,5s.\nXoáy: gây 10% sát thương mỗi 0,25s (tối đa 4 nhịp mỗi địch); cuối tầm nở và tồn tại 1s.\nSiêu Phàm: Hồ Quang Hủy Diệt, tia xuyên mục tiêu gây thêm sát thương.'},
+      {key:'W',name:'Niệm Châu Phán Quyết',label:'Phán Quyết',icon:YUNARA_ICONS.w,detail:'Bắn niệm châu xoáy 510px, đi chậm khi chạm địch, gây 70% sát thương đòn đầu và chậm 35% trong 1,5s.\nXoáy: gây 10% sát thương mỗi 0,25s (tối đa 4 nhịp mỗi địch); cuối tầm nở và tồn tại 1s.\nSiêu Phàm: Hồ Quang Hủy Diệt, báo trước đường thẳng 0,16s rồi bắn tia xuyên mục tiêu gây thêm sát thương.'},
       {key:'E',name:'Tịnh Hồn Vũ Ảnh',label:'Vũ Ảnh',icon:YUNARA_ICONS.e,detail:'Tăng tốc chạy 28% trong 2 giây.\nSiêu Phàm: Cực Tốc Di Hình, lướt 150 px không xuyên tường hoặc cổng khóa.'},
       {key:'R',name:'Phá Ngã Đăng Thần',label:'Đăng Thần',icon:YUNARA_ICONS.r,detail:'Siêu Phàm trong 15 giây, Q luôn cường hóa, W/E chuyển dạng, giảm 80% thời gian hồi W/E còn lại khi vào/ra.'},
     ],

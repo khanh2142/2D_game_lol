@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.3
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W2 Yunara | Dải báo thẳng theo hướng ngắm **0,16s** rồi tia xanh xuyên dọc đường với atlas 8 frame; tầm 570px, tốc độ 1400px/s, damage/CD giữ nguyên. W thường không đổi. |
+| Giao diện | 🟠 **Sửa lỗi** | Bảng Dev | Bỏ nút Thoát cạnh nút thu gọn; tránh bấm nhầm. Vẫn thoát chủ động từ bảng Dev đã thu gọn hoặc menu tạm dừng. |
+
 ## 02/01/2027 · v0.7.2
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

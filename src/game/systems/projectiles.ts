@@ -1,3 +1,4 @@
+import {advanceYunaraW2Windup,yunaraW2Touches} from '../champions/yunaraW2';
 import {moveYunaraWOrb,resolveYunaraWOrb} from '../champions/yunaraWOrb';
 import {findXinRingIntercept} from './xinRingIntercept';
 import {yunaraBasicResolved} from '../champions/yunaraCombat';
@@ -133,7 +134,15 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       proj.x=body.x+body.w/2+body.facing*20;proj.y=body.y+body.h*.41;
       soundFX.playIonianCue('yunara',proj.yunaraBasic?.empowered?'empoweredBasic':'basic',()=>soundFX.playSlash(),proj.owner?'bot':'player');
     }
-    proj.life -= dt;
+    const w2=proj.yunaraW2;
+    let flightDt=dt;
+    if(w2){
+      if(w2.windupLeft>0&&(proj.owner?.dead||(!proj.owner&&p.hp<=0))){removeProjectile(proj);continue;}
+      flightDt=advanceYunaraW2Windup(w2,dt);
+      if(flightDt<=1e-8)continue;
+      flightDt=Math.min(flightDt,proj.life);
+    }
+    proj.life -= flightDt;
     const lock = proj.lockedTargetOnly ? proj.homing?.target : undefined;
     if (lock?.kind === 'enemy' && !ctx.enemies.some(e => e.uid === lock.uid && !e.dead && e.hp > 0)) {
       removeProjectile(proj);
@@ -157,20 +166,20 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
     }
     const previousX = proj.x, previousY = proj.y;
     if(proj.yunaraWOrb)moveYunaraWOrb(ctx,proj,dt);
-    else {proj.x += proj.vx * dt;proj.y += proj.vy * dt;}
+    else {proj.x += proj.vx * flightDt;proj.y += proj.vy * flightDt;}
 
-    let removed = proj.life <= 0;
+    let removed = !w2&&proj.life <= 0;
 
     // Keep player wall behavior; bot walls also catch blockable projectile skills.
     if (!removed && (!proj.fromPlayer || blockableByBotWindWall(proj))) {
       for (const wall of ctx.windWalls) {
         if (Boolean(wall.owner) !== proj.fromPlayer) continue;
-        if (
+        if (w2 ? yunaraW2Touches(previousX,previousY,proj.x,proj.y,proj.radius,wall) : (
           (proj.fromPlayer ? Math.max(previousX, proj.x) : proj.x) + proj.radius >= wall.x &&
           (proj.fromPlayer ? Math.min(previousX, proj.x) : proj.x) - proj.radius <= wall.x + wall.w &&
           (proj.fromPlayer ? Math.max(previousY, proj.y) : proj.y) + proj.radius >= wall.y &&
           (proj.fromPlayer ? Math.min(previousY, proj.y) : proj.y) - proj.radius <= wall.y + wall.h
-        ) {
+        )) {
           removed = true;
           if (!soundFX.playYasuoSfx('wBlock')) soundFX.playBlockProjectile();
           spawnBurst(ctx, proj.x, proj.y, '#5eead4', 10, 140);
@@ -252,12 +261,12 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       for (const e of ordered) {
         if (e.dead || isYoneBotUntargetable(e) || ((proj.hextechFrost||proj.hextechRocketHits)&&((e.bot?.zed?.invulnerableUntil??0)>ctx.time||e.bridgeSkirmish&&!ctx.bridgeAssist?.opened)) || proj.hitIds?.has(e.uid) || (lock?.kind === 'enemy' && e.uid !== lock.uid)) continue;
         if (rVolley && e.bridgeSkirmish && !ctx.bridgeAssist?.opened) continue;
-        if (
+        if (w2 ? yunaraW2Touches(previousX,previousY,proj.x,proj.y,proj.radius,e) : (
           (rVolley ? Math.max(previousX,proj.x) : proj.x) + proj.radius >= e.x &&
           (rVolley ? Math.min(previousX,proj.x) : proj.x) - proj.radius <= e.x + e.w &&
           proj.y + proj.radius >= e.y &&
           proj.y - proj.radius <= e.y + e.h
-        ) {
+        )) {
           proj.hitIds?.add(e.uid);
           if (proj.splashRadius && proj.splashRadius > 0) {
             if (proj.karmaMantraBlastDamage && (!e.bridgeSkirmish || ctx.bridgeAssist?.opened)) {
@@ -308,14 +317,15 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
     }
 
     // Hit Player
-    if (!removed && !proj.fromPlayer && p.hp > 0 && !isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)) {
-      if (
+    if (!removed && !proj.fromPlayer && p.hp > 0 && !(w2&&proj.hitIds?.has(-1)) && !isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)) {
+      if (w2 ? yunaraW2Touches(previousX,previousY,proj.x,proj.y,proj.radius,p) : (
         (rVolley ? Math.max(previousX,proj.x) : proj.x) + proj.radius >= p.x &&
         (rVolley ? Math.min(previousX,proj.x) : proj.x) - proj.radius <= p.x + p.w &&
         proj.y + proj.radius >= p.y &&
         proj.y - proj.radius <= p.y + p.h
-      ) {
-        removed = true;
+      )) {
+        removed = !w2;
+        if(w2)proj.hitIds?.add(-1);
         const kind = proj.damageKind ?? (proj.style === 'orb' || proj.style === 'sunbolt' ? 'magic' : 'physical');
         const ownerChampion = proj.owner?.bot?.champion;
         const impact = ownerChampion && isIonianAudioChampion(ownerChampion)
@@ -370,7 +380,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       }
     }
 
-    if (removed) {
+    if (removed || (w2&&proj.life<=1e-8)) {
       removeProjectile(proj);
     }
   }

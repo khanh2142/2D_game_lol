@@ -13,6 +13,7 @@ import {botMoveSpeed} from '../systems/devBotGear';
 import {getWalkableSpanAt,canStepInDirection} from '../systems/terrainAwareness';
 import {soundFX} from '../audio';
 import {newYunaraWOrb,YUNARA_W_ORB} from './yunaraWOrb';
+import {newYunaraW2,YUNARA_W2} from './yunaraW2';
 import {YUNARA_MAX_STACKS,YUNARA_ATTACK_DURATION} from './yunaraVisual';
 export {YUNARA_MAX_STACKS};
 export const YUNARA_Q_DURATION=4,YUNARA_R_DURATION=15,YUNARA_RANGE=420;
@@ -31,8 +32,8 @@ function basicProjectile(body:Body,target:Body,v:AllyChampionState,damage:number
 }
 function wProjectile(body:Body,target:Body|undefined,v:AllyChampionState,ad:number,ap:number,owner?:EnemyEntity):Projectile{
  const o=center(body),superMode=transcendent(v),angle=target?Math.atan2(center(target).y-o.y,center(target).x-o.x):body.facing===1?0:Math.PI;
- const speed=superMode?1400:YUNARA_W_ORB.speed;
- return {x:o.x,y:o.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,radius:superMode?18:16,damage:(superMode?65:35)+(superMode?.85:.55)*ad+.35*ap,color:superMode?'#f3ceff':'#c084fc',glowColor:'#a855f7',style:'orb',fromPlayer:!owner,owner,life:superMode?570/speed:4,isSkill:true,damageKind:'magic',sourceName:superMode?'W Hồ Quang Hủy Diệt':'W Niệm Châu Phán Quyết',piercing:superMode,yunaraSlow:superMode?.5:.35,hitIds:new Set(),...(superMode?{}:{yunaraWOrb:newYunaraWOrb()})};
+ const speed=superMode?YUNARA_W2.speed:YUNARA_W_ORB.speed;
+ return {x:o.x,y:o.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,radius:superMode?YUNARA_W2.radius:16,damage:(superMode?65:35)+(superMode?.85:.55)*ad+.35*ap,color:superMode?'#f3ceff':'#c084fc',glowColor:'#a855f7',style:'orb',fromPlayer:!owner,owner,life:superMode?YUNARA_W2.range/speed:4,isSkill:true,damageKind:'magic',sourceName:superMode?'W Hồ Quang Hủy Diệt':'W Niệm Châu Phán Quyết',piercing:superMode,yunaraSlow:superMode?.5:.35,hitIds:new Set(),...(superMode?{yunaraW2:newYunaraW2(o.x,o.y)}:{yunaraWOrb:newYunaraWOrb()})};
 }
 function expire(v:AllyChampionState,dt:number,reduce:()=>void){
  const was=transcendent(v);v.yunaraQRemaining=Math.max(0,(v.yunaraQRemaining??0)-dt);v.yunaraRRemaining=Math.max(0,(v.yunaraRRemaining??0)-dt);

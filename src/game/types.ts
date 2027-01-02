@@ -312,6 +312,7 @@ export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
 
 export interface Projectile {
   yunaraWOrb?:import('./champions/yunaraWOrb').YunaraWOrbState;
+  yunaraW2?:import('./champions/yunaraW2').YunaraW2State;
   yunaraLaunchDelay?:number;
   yunaraBasic?: { critical:boolean; magic:number; empowered:boolean; };
   yunaraSlow?: number;

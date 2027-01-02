@@ -80,6 +80,7 @@ test('every authored boss has a scenario at its real map spawn with campaign-sca
 test('Dev panel exposes the boss catalog and Atakhan entry alongside generic sandbox tools',()=>withEngine((_e,s)=>{
  const noop=()=>{};
  const html=renderToStaticMarkup(createElement(DevPanel,{hud:buildHudSnapshot(s),onSelectUnit:noop,onStartBossScenario:()=>true,onLeaveBossScenario:noop,onSpawnUnit:noop,onSpawnPracticeLine:noop,onClearUnits:noop,onTriggerAttack:noop,onSelectAnimation:noop,onUpdateConfig:noop,onResetPlayer:noop,onClearLogs:noop,onPanelVisibilityChange:noop,onExitDevMode:noop}));
+ assert.doesNotMatch(html,/title="Thoát về Menu Chính"|<span>Thoát<\/span>/);assert.match(html,/aria-label="Thu gọn bảng Dev"/);
  assert.match(html,/Kịch bản Boss/);assert.match(html,/Atakhan · Cầu Gió Ionia/);assert.match(html,/Bắt đầu kịch bản/);
  for(const sc of DEV_BOSS_SCENARIOS)assert.ok(html.includes('value="'+sc.id+'"'));
 }));

@@ -1,12 +1,12 @@
+import {YUNARA_W2} from '../champions/yunaraW2';
 import type {Projectile} from '../types';
 import {getCachedImage} from './imageCache';
 
-// Six-frame 3x2 atlases from the player's generated sheets. Only draw sizes
-// change: the existing projectile hitboxes and simulation are untouched.
+// Player-provided atlases; W2 contains 3 warning frames and 5 needle frames.
 export const YUNARA_VFX={
  basic:{src:'/assets/yunara/vfx/basic.webp',w:112,h:112},
  w:{src:'/assets/yunara/vfx/w.webp',w:144,h:144},
- w2:{src:'/assets/yunara/vfx/w2.webp',w:240,h:112},
+ w2:{src:'/assets/yunara/vfx/w2.webp',w:448,h:64,cols:4},
  q:{src:'/assets/yunara/vfx/q.webp',w:176,h:176},
  e:{src:'/assets/yunara/vfx/e.webp',w:224,h:120},
  r:{src:'/assets/yunara/vfx/r.webp',w:176,h:176},
@@ -17,7 +17,8 @@ function frame(ctx:CanvasRenderingContext2D,kind:YunaraVfxKind,i:number,x:number
  const def=YUNARA_VFX[kind],img=getCachedImage(def.src);
  if(!img)return false;
  ctx.save();ctx.globalAlpha*=alpha;
- ctx.drawImage(img,i%3*def.w,Math.floor(i/3)*def.h,def.w,def.h,x,y,w,h);
+ const cols=kind==='w2'?4:3;
+ ctx.drawImage(img,i%cols*def.w,Math.floor(i/cols)*def.h,def.w,def.h,x,y,w,h);
  ctx.restore();return true;
 }
 export function yunaraProjectileVfx(proj:Projectile):'basic'|'w'|'w2'|undefined {
@@ -25,12 +26,27 @@ export function yunaraProjectileVfx(proj:Projectile):'basic'|'w'|'w2'|undefined 
  if(proj.yunaraSlow)return proj.piercing?'w2':'w';
  return undefined;
 }
-const W2_TIP=[320,447,493,505,477,438].map(x=>x/512);
 const E_TIP=[361,404,493,496,477,397].map(x=>x/512);
 export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectile,time:number):boolean{
  const kind=yunaraProjectileVfx(proj);
  if(!kind)return false;
  if((proj.yunaraLaunchDelay??0)>1e-8)return true;
+ if(kind==='w2'&&proj.yunaraW2){
+  const state=proj.yunaraW2,angle=Math.atan2(proj.vy,proj.vx),warning=state.windupLeft>1e-8;
+  const progress=Math.max(0,Math.min(1,1-proj.life/(YUNARA_W2.range/YUNARA_W2.speed)));
+  // Freeze the warning at the cast origin, not at the moving projectile.
+  ctx.save();ctx.translate(state.originX,state.originY);ctx.rotate(angle);
+  const laneFrame=warning?(state.windupLeft>YUNARA_W2.windup/2?0:1):progress>.85?7:1;
+  const laneAlpha=warning?1:Math.max(0.05,1-Math.max(0,progress-.75)*3.8);
+  frame(ctx,'w2',laneFrame,0,-26,YUNARA_W2.range,52,laneAlpha);
+  ctx.restore();
+  if(warning)return true;
+  ctx.save();ctx.translate(proj.x,proj.y);ctx.rotate(angle);
+  // The needle tip tracks collision continuously, independent of atlas steps.
+  const shotWidth=150,shotHeight=34;
+  const ok=frame(ctx,'w2',Math.min(6,2+Math.floor(progress*5)),-shotWidth*.94,-shotHeight/2,shotWidth,shotHeight);
+  ctx.restore();return ok;
+ }
  const life=kind==='basic'?.85:kind==='w'?510/690:570/1400;
  const age=proj.yunaraWOrb?.age??Math.max(0,life-proj.life);
  const i=kind==='w2'?yunaraVfxFrame(age/life):Math.floor(age*14)%6;
@@ -38,9 +54,8 @@ export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectil
  let ok=false;
  if(kind==='w2'){
   ctx.rotate(Math.atan2(proj.vy,proj.vx));
-  const w=104,h=w*112/240;
-  // Keep the leading edge aligned with the moving collision center.
-  ok=frame(ctx,kind,i,-w*W2_TIP[i],-h*.5,w,h);
+  const w=150,h=34;
+  ok=frame(ctx,kind,Math.min(6,2+i),-w*.94,-h*.5,w,h);
  }else{
   const size=kind==='basic'?(proj.yunaraBasic?.empowered?42:36):proj.yunaraWOrb?.expanded?118:64;
   if(kind==='w'){ctx.rotate(age*13);if(proj.yunaraWOrb?.expanded)ctx.globalAlpha*=Math.min(1,proj.yunaraWOrb.lingerLeft/.18);}
