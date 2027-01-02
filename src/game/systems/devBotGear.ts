@@ -1,6 +1,7 @@
 import {healingScale} from './grievousWounds';
 import {adaptiveBonusDefense} from './adaptiveShell';
 import {twilightDefense} from './twilightBow';
+import {phageBonusSpeed} from './phage';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import {procEclipse,type EclipseState} from './eclipse';
 import type {ChampionKind,EnemyEntity,PlayerSaveData} from '../types';
@@ -74,7 +75,7 @@ export function createDevBotGear(champion:ChampionKind,level:number,preset:DevBo
  return {gear,mpPotions:preset!=='none'&&(champion==='karma'||champion==='irelia'||champion==='yunara'||champion==='xinzhao'||champion==='zaahen')?DEV_POTION_STOCK:0,mpCooldown:0,mpRegen:0,mpTick:0};
 }
 export const botGear=(e:EnemyEntity)=>e.bot?.devGear?.gear;
-export const botMoveSpeed=(e:EnemyEntity)=>(getEnemyMoveSpeed(e)+getEquippedMoveSpeedBonus(botGear(e)))*getGearMoveSpeedMultiplier(botGear(e));
+export const botMoveSpeed=(e:EnemyEntity)=>(getEnemyMoveSpeed(e)+getEquippedMoveSpeedBonus(botGear(e)))*getGearMoveSpeedMultiplier(botGear(e))+phageBonusSpeed(e,botGear(e));
 export const botSkillCooldownScale=(e:EnemyEntity)=>skillCooldownScale(botGear(e));
 export const botCrowdControlScale=(e:EnemyEntity)=>crowdControlScale(botGear(e));
 export const botJumpSpeedScale=(e:EnemyEntity)=>jumpSpeedScale(botGear(e));

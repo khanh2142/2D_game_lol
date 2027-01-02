@@ -248,7 +248,7 @@ export function switchDevChampion(ctx: GameEngineContext, champion: ChampionKind
   p.maxCdR = cooldowns.R;
   p.cdQ = p.cdW = p.cdE = p.cdR = 0;
   p.qStacks = p.qStackTimer = 0;
-  p.hurtAnimReadyAt=undefined;p.hitFlashTimer=0;
+  p.phageRageRemaining=0;p.hurtAnimReadyAt=undefined;p.hitFlashTimer=0;
   p.q3ReadyFadeTimer = 0;
   p.attackAnimTimer = p.wAnimTimer = p.dashingTimer = p.ultTimer = p.armorPenTimer = 0;
   p.basicAttackCooldown = 0;
@@ -281,7 +281,7 @@ export function startDevDuel(ctx: GameEngineContext, kind: EnemyKind): void {
 function applyDevEnemyEquipment(ctx:GameEngineContext,enemy:EnemyEntity):void{
  const bot=enemy.bot;if(!bot)return;
  const level=ctx.save.level;
- bot.level=level;enemy.level=level;enemy.deadMansCharge=0;enemy.deadMansConsumedAt=undefined;enemy.immolate=undefined;enemy.despair=undefined;enemy.despairPulseAt=undefined;enemy.adaptiveShell=undefined;bot.devGear=createDevBotGear(bot.champion,level,ctx.dev.practice?'none':ctx.dev.botGearPreset);
+ bot.level=level;enemy.level=level;enemy.phageRageRemaining=0;enemy.deadMansCharge=0;enemy.deadMansConsumedAt=undefined;enemy.immolate=undefined;enemy.despair=undefined;enemy.despairPulseAt=undefined;enemy.adaptiveShell=undefined;bot.devGear=createDevBotGear(bot.champion,level,ctx.dev.practice?'none':ctx.dev.botGearPreset);
  if(ctx.dev.practice)bot.devGear.gear={...ctx.dev.practice.opponent.gear};
  const base=computeChampionStats(level,bot.champion),gear=ioniaGearBonus(bot.devGear.gear,ctx.dev.practice?60:0,ctx.dev.practice?25:0);
  enemy.hp=enemy.maxHp=base.maxHp+gear.maxHp;
@@ -532,7 +532,7 @@ export function resetDevPlayerState(ctx: GameEngineContext): void {
     enemy.devDrop = undefined;
     cancelBotPlatformRoute(enemy);
     enemy.vx = enemy.vy = 0;
-    enemy.ireliaMarkTimer = enemy.markedByETimer = enemy.hitFlashTimer = 0;enemy.hurtAnimReadyAt=undefined;
+    enemy.ireliaMarkTimer = enemy.markedByETimer = enemy.hitFlashTimer = 0;enemy.phageRageRemaining=0;enemy.hurtAnimReadyAt=undefined;
     enemy.shenTauntedUntil=enemy.shenTauntMaxDuration=undefined;
     enemy.attackCooldown = enemy.aiTimer = 0;
     enemy.aiState = 'patrol';

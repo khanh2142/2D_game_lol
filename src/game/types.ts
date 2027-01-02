@@ -241,6 +241,7 @@ export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
   despair?:import('./systems/unendingDespair').DespairState;
   despairPulseAt?:number;
   immolate?:import('./systems/immolate').ImmolateState;
+  phageRageRemaining?:number;
   deadMansCharge?:number;
   deadMansConsumedAt?:number;
   vowDebt?:import('./systems/knightsVow').VowDamageDebt[];
@@ -541,6 +542,7 @@ export interface HudSnapshot {
   adaptiveShellRemaining?:number;
   adaptiveShellActive?:boolean;
   despairNext?:number;
+  phageRageRemaining?:number;
   deadMansCharge?:number;
   krakenHits?:number;
   guinsoo?:import('./systems/guinsoo').GuinsooState;
@@ -625,6 +627,7 @@ export interface HudSnapshot {
   adaptiveShellRemaining?:number;
   adaptiveShellActive?:boolean;
   despairNext?:number;
+  phageRageRemaining?:number;
   deadMansCharge?:number;
   krakenHits?:number;
   guinsoo?:import('./systems/guinsoo').GuinsooState;

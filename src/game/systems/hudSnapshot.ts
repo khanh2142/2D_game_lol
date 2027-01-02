@@ -3,6 +3,7 @@ import {zaahenBonusAD} from '../champions/zaahenCombat';
 import {getQuickItemSlots} from './ioniaGear';
 import {oriRemaining,oriShieldRemaining,oriShieldCooldown,handRemaining,oriEquipped} from './arcaneItemRules';
 import {hextechRemaining} from './hextechItemRules';
+import {phageRemaining,phageBonusSpeed} from './phage';
 import {deadMansDisplayCharge} from './deadMansPlate';
 import {adaptiveShellActive,adaptiveShellCharge,playerBonusDefense} from './adaptiveShell';
 import {vowDebtRemaining} from './knightsVow';
@@ -130,7 +131,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     armor: atakhanRendDefense(computePlayerDefense(ctx.save.level,'physical',champion)+playerBonusDefense(ctx,'physical'),p,ctx.time),
     magicResist: atakhanRendDefense(computePlayerDefense(ctx.save.level,'magic',champion)+playerBonusDefense(ctx,'magic'),p,ctx.time),
     attackSpeed: 1/getChampionBasicAttackTime(champion,ctx.save.level,champion==='shen'?shenQSpeed(ctx.allyChampion):champion==='xinzhao'&&(ctx.allyChampion.xin?.eSpeedRemaining??0)>0?1.4:ireliaPassiveAttackSpeedMultiplier(ireliaStacks),ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time)),
-    moveSpeed: getChampionMoveSpeed(champion,ctx.save.ioniaGear),
+    moveSpeed: getChampionMoveSpeed(champion,ctx.save.ioniaGear)+phageBonusSpeed(ctx.player,ctx.save.ioniaGear),
     exp: ctx.save.exp,
     expToNext: ctx.save.expToNext,
     gold: ctx.save.gold,
@@ -231,6 +232,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           adaptiveShellActive:adaptiveShellActive(activeBossEntity.bot?.devGear?.gear,activeBossEntity.adaptiveShell),
           adaptiveShellRemaining:adaptiveShellCharge(activeBossEntity.bot?.devGear?.gear,activeBossEntity.adaptiveShell),
           despairNext:activeBossEntity.despair?.next??0,
+          phageRageRemaining:phageRemaining(activeBossEntity,activeBossEntity.bot?.devGear?.gear),
           deadMansCharge:deadMansDisplayCharge(activeBossEntity),
           krakenHits:activeBossEntity.bot?.devGear?.krakenHits??0,
           twilightRemaining:twilightRemaining(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.twilightBow,ctx.time),
@@ -287,6 +289,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     adaptiveShellActive:adaptiveShellActive(ctx.save.ioniaGear,ctx.player.adaptiveShell),
     adaptiveShellRemaining:adaptiveShellCharge(ctx.save.ioniaGear,ctx.player.adaptiveShell),
     despairNext:ctx.player.despair?.next??0,
+    phageRageRemaining:phageRemaining(ctx.player,ctx.save.ioniaGear),
     deadMansCharge:deadMansDisplayCharge(ctx.player),
     krakenHits:ctx.krakenHits??0,
     twilightRemaining:twilightRemaining(ctx.save.ioniaGear,ctx.twilightBow,ctx.time),

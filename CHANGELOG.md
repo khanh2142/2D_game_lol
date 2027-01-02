@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.11
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Búa Gỗ | Trang bị Lv15, bán tại Irelia: Hồng Ngọc + Kiếm Dài + 500 vàng (tổng 1.600), +200 HP và +20 Công kích. Cuồng Bạo: đòn thường trúng mục tiêu +15 tốc chạy trong 2s, đánh tiếp làm mới, không cộng dồn; có bộ đếm trạng thái cho cả player và bot. |
+
 ## 02/01/2027 · v0.9.10
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

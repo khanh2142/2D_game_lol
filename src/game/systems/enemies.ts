@@ -13,6 +13,7 @@ import {ixtalBrushHidesFrom,revealIxtalBrush} from '../campaign/ixtalBrush';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss,dariusPullOpportunity } from '../champions/dariusKit';
 import { recordCampaignChampions } from './championTrial';
+import {tickPhageRage} from './phage';
 import {chargeDeadMansPlate,reduceSlow} from './deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from '../champions/shenKit';
 import {planXinEDash,XIN_E_RANGE,XIN_E_MARKED_RANGE} from '../champions/xinzhaoDash';
@@ -132,6 +133,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     if(e.kind==='boss_darius')tickDariusKit(ctx,e,dt);
     if (e.onGround && e.bot) e.bot.jumpCount = 0;
 
+    if(tickPhageRage(e,e.bot?.devGear?.gear,dt))ctx.hudVitalDirty=true;
     e.hitFlashTimer = Math.max(0, e.hitFlashTimer - dt);
     if (e.dummyHealth?.recoveryTimer && e.dummyHealth.recoveryTimer > 0) {
       e.dummyHealth.recoveryTimer = Math.max(0, e.dummyHealth.recoveryTimer - dt);
