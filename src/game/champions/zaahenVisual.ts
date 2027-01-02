@@ -1,4 +1,5 @@
-import {zaahenSkillFrame,zaahenQStrikeFrame} from './zaahenTiming';
+import {ZAAHEN_BODY_SCALE} from './championBody';
+import {zaahenSkillFrame,zaahenQStrikeFrame,zaahenRVisualLift} from './zaahenTiming';
 import {getCachedImage} from '../systems/imageCache';
 import {ZAAHEN_MAX_STACKS,type ZaahenState} from './zaahenCombat';
 export const ZAAHEN_IDLE={src:'/assets/zaahen/idle.webp',w:224,h:240,cols:3,frames:6} as const;
@@ -41,8 +42,9 @@ export function drawZaahenModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,tim
 
  let choice=selectZaahenPose(b,v,time),def=ZAAHEN_SPRITES[choice.pose],image=getCachedImage(def.src);
  if(!image){choice={pose:'idle',frame:Math.floor(Math.max(0,time)*6)%6};def=ZAAHEN_SPRITES.idle;image=getCachedImage(def.src);}
- if(!image)return;const index=choice.frame,scale=106/240;
- ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h);ctx.scale(b.facing,1);
+ if(!image)return;const index=choice.frame,scale=106/240*ZAAHEN_BODY_SCALE;
+ const lift=choice.pose==='r'?zaahenRVisualLift(v.actionDuration-v.actionTimer):0;
+ ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h-lift);ctx.scale(b.facing,1);
  if(b.defeatTimer>0){ctx.globalAlpha*=Math.max(0,1-Math.max(0,b.defeatTimer-.8)/1.2);}
  else if((v.zaahen?.reviving??0)>0){ctx.globalAlpha*=.65+.2*Math.sin(time*20);ctx.shadowColor='#fbbf24';ctx.shadowBlur=15;}
  else if((v.zaahen?.stacks??0)>=ZAAHEN_MAX_STACKS){ctx.shadowColor='#ef4444';ctx.shadowBlur=9;}

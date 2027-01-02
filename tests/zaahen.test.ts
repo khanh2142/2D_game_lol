@@ -1,4 +1,6 @@
-import {ZAAHEN_SKILL_TIMING,zaahenActionDuration} from "../src/game/champions/zaahenTiming";
+import {championBodySize} from '../src/game/champions/championBody';
+import {resolvePracticeConfig} from '../src/game/systems/practiceMode';
+import {ZAAHEN_SKILL_TIMING,zaahenActionDuration,zaahenRVisualLift,ZAAHEN_R_VISUAL_HEIGHT} from "../src/game/champions/zaahenTiming";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {GameHud} from "../src/components/GameHud";
@@ -12,7 +14,7 @@ import {damagePlayer,damageEnemy} from '../src/game/systems/combat';
 import {advanceKnockback} from '../src/game/systems/knockbackMotion';
 import {handleEnemyDeath} from '../src/game/systems/quests';
 import {ZAAHEN_ICONS,CHAMPION_PORTRAITS} from '../src/game/worldData';
-import {ZAAHEN_IDLE,ZAAHEN_SPRITES,selectZaahenPose} from '../src/game/champions/zaahenVisual';
+import {ZAAHEN_IDLE,ZAAHEN_SPRITES,selectZaahenPose,drawZaahenModel} from '../src/game/champions/zaahenVisual';
 import {spriteImageHeader} from './helpers/spriteImageHeader';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 import {TRIAL_CHAMPIONS} from '../src/game/systems/championTrial';
@@ -74,7 +76,9 @@ test('Q status tracks all three phases and expires',()=>game((_eng,s)=>{
  const {p}=setup(s);
  const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
  assert.doesNotMatch(render(),/data-zaahen-q-status/);
- castZaahenSkill(s,'Q');assert.match(render(),/data-zaahen-q-status="1"/);assert.equal(buildHudSnapshot(s).allyChampion?.zaahenQRemaining,4);
+ castZaahenSkill(s,'Q');assert.match(render(),/data-zaahen-q-status="1"/);
+ assert.match(render(),/data-status-effects="player" class="grid[^"]*grid-cols-\[repeat\(auto-fill,1\.5rem\)\][^"]*auto-rows-\[1\.5rem\]/);
+ assert.match(render(),/class="relative block h-6 w-6 overflow-hidden border border-amber-400" data-zaahen-q-status="1"/);assert.equal(buildHudSnapshot(s).allyChampion?.zaahenQRemaining,4);
  fireZaahenBasic(s);assert.match(render(),/data-zaahen-q-status="2"/);
  castZaahenSkill(s,'Q');assert.match(render(),/data-zaahen-q-status="3"/);p.basicAttackCooldown=0;
  fireZaahenBasic(s);assert.doesNotMatch(render(),/data-zaahen-q-status/);
@@ -100,3 +104,48 @@ test('Q1 and Q2 visual spans are separate, W/E/R contact matches combat timing a
   visual.actionTimer=.001;assert.equal(selectZaahenPose(body,visual,0).frame,7);
  }
 });
+
+test('R visual leap rises high, descends to the exact ground impact without changing damage timing',()=>{
+ const impact=ZAAHEN_SKILL_TIMING.r.impact, apex=impact*.6;
+ assert.equal(zaahenRVisualLift(0),0);
+ assert.equal(zaahenRVisualLift(apex),ZAAHEN_R_VISUAL_HEIGHT);
+ assert.ok(ZAAHEN_R_VISUAL_HEIGHT>=100);
+ assert.ok(zaahenRVisualLift(apex*.5)>0);
+ assert.ok(zaahenRVisualLift((apex+impact)/2)<ZAAHEN_R_VISUAL_HEIGHT);
+ assert.equal(zaahenRVisualLift(impact),0);
+ assert.equal(zaahenRVisualLift(impact+.18),0);
+});
+
+import {releaseCachedImages} from '../src/game/systems/imageCache';
+
+test('R renderer actually uses the lift with a loaded atlas and restores the floor at impact',()=>{
+ const oldImage=globalThis.Image,src=ZAAHEN_SPRITES.r.src;
+ globalThis.Image=class {complete=true;naturalWidth=1280;} as unknown as typeof Image;
+ releaseCachedImages([src]);
+ const b={x:10,y:50,w:44,h:96,vx:0,vy:0,defeatTimer:0,onGround:true,facing:1 as const};
+ const translations:number[][]=[];
+ const ctx={save:noop,restore:noop,translate:(...args:number[])=>translations.push(args),scale:noop,drawImage:noop,globalAlpha:1} as unknown as CanvasRenderingContext2D;
+ const duration=zaahenActionDuration('r'),impact=ZAAHEN_SKILL_TIMING.r.impact;
+ try{
+  for(const elapsed of [0,impact*.6,impact+.001]){
+   drawZaahenModel(ctx,b,{actionTimer:duration-elapsed,actionDuration:duration,actionKind:'r'},0);
+  }
+  assert.deepEqual(translations,[[32,146],[32,42],[32,146]]);
+ }finally{releaseCachedImages([src]);globalThis.Image=oldImage;}
+});
+
+test('Zaahen model hitbox is 10% larger for player and opponent, with stable feet and center on form change',()=>game((eng,s)=>{
+ const p=s.player;
+ const size=championBodySize('zaahen'),base=championBodySize('yasuo');
+ assert.deepEqual(size,{w:42,h:75});assert.deepEqual([p.w,p.h],[size.w,size.h]);
+ place(p,920);const cx=p.x+p.w/2,feet=p.y+p.h;
+ eng.selectDevUnit('yasuo');
+ assert.deepEqual([p.w,p.h,p.x+p.w/2,p.y+p.h],[base.w,base.h,cx,feet]);
+ eng.selectDevUnit('zaahen');
+ assert.deepEqual([p.w,p.h,p.x+p.w/2,p.y+p.h],[size.w,size.h,cx,feet]);
+ eng.selectDevUnit('zaahen_bot');
+ const bot=s.enemies.find((e:any)=>e.bot?.champion==='zaahen');
+ assert.deepEqual([bot.w,bot.h],[size.w,size.h]);
+ eng.startPracticeMode(resolvePracticeConfig({level:30,player:{champion:'zaahen',preset:'custom',gear:{}},opponent:{champion:'zaahen',preset:'custom',gear:{}}}));
+ assert.deepEqual([s.player.w,s.player.h,s.enemies[0].w,s.enemies[0].h],[size.w,size.h,size.w,size.h]);
+}));

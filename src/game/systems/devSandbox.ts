@@ -1,3 +1,4 @@
+import {resizeChampionBody} from '../champions/championBody';
 import {REGION_ORDER} from '../worldData';
 import {createDevBotGear,DEV_POTION_STOCK,type DevBotGearPreset} from './devBotGear';
 import {isIoniaGearActive,ioniaGearBonus,IONIA_GEAR_IDS,isStackableGear,gearCount} from './ioniaGear';
@@ -219,6 +220,7 @@ export function switchDevChampion(ctx: GameEngineContext, champion: ChampionKind
   ctx.slashArcs = [];
 
   const p = ctx.player;
+  resizeChampionBody(p,champion);
   p.resource = newCombatResource(CHAMPION_RESOURCE[champion], ctx.save.level,ctx.save.ioniaGear?.hextechGlp?600:0);
   if (ctx.dev.isDevMode) {ctx.save.shopPurchased={...ctx.save.shopPurchased,mp:0};ctx.save.shopPurchasedPrices={...ctx.save.shopPurchasedPrices,mp:{}};ctx.save.manaPotions=p.resource?.kind==='mana'?DEV_MANA_POTION_STARTING_STOCK:0;p.manaPotionRegen=p.manaPotionCooldown=p.manaPotionRegenTickTimer=p.manaPotionRegenMaxDuration=0;}
   const cooldowns = champion === 'yone'

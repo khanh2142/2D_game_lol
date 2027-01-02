@@ -1,3 +1,4 @@
+import {resizeChampionBody} from './champions/championBody';
 import {itemVfxEnabled} from './systems/itemVfx';
 import {tickArcaneItems} from './systems/arcaneItems';
 import {oriEquipped,handEquipped,clearOriTransient} from './systems/arcaneItemRules';
@@ -788,6 +789,7 @@ export class YasuoGameEngine {
     p.resource = resource;
     p.maxHp = stats.maxHp;
     const champion=this.state.getChampion(), level=this.state.save.level;
+    resizeChampionBody(p,champion);
     const cds=champion==='yone'?{...YONE_COOLDOWNS,Q:getChampionQCooldown(champion,level)}:
       champion==='zed'?{Q:4.2,W:9,E:5.5,R:16}:
       isPlayableIonianAlly(champion)?getAllyChampionCooldowns(champion,level):

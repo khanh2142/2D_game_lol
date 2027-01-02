@@ -16,3 +16,13 @@ export function zaahenSkillFrame(skill:ZaahenTimedSkill,elapsed:number):number{
 export function zaahenQStrikeFrame(strike:1|2,progress:number):number{
  return (strike===1?0:4)+clamp(Math.floor(progress*4),0,3);
 }
+
+/** Additional render-only lift. The sheet still supplies the pose and ground impact. */
+export const ZAAHEN_R_VISUAL_HEIGHT=104;
+export function zaahenRVisualLift(elapsed:number):number{
+ const impact=ZAAHEN_SKILL_TIMING.r.impact,apex=impact*.6;
+ if(elapsed<=0||elapsed>=impact)return 0;
+ // Fast take-off, slower apex, accelerating downward slam.
+ const progress=elapsed<apex?Math.sin(elapsed/apex*Math.PI/2):1-((elapsed-apex)/(impact-apex))**2;
+ return ZAAHEN_R_VISUAL_HEIGHT*progress;
+}

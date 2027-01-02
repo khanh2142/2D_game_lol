@@ -12,6 +12,7 @@ Tham chiếu [Riot Games – chi tiết kỹ năng](https://www.leagueoflegends.
 
 | Ngày | Bản | Nội dung |
 | --- | --- | --- |
+| 02/01/2027 | v0.7.18 | 🔵 Model +10%, hitbox 38×68 → 42×75px; đao chéo thấp sau lưng, R bay cao thêm 104px; 🟠 căn grid trạng thái nội tại/Q. |
 | 02/01/2027 | v0.7.17 | 🔵 Đồng bộ 74 frame cầm đao tay trái; Q chia hai pha, W/E/R khớp mốc tác động. |
 | 02/01/2027 | v0.7.16 | 🔵 Ghép 6 sheet × 6 frame mới, 19 SFX gốc + 21 VO gốc, Q status 3 pha/4 giây. |
 | 02/01/2027 | v0.7.15 | 🔵 Thêm bộ P/Q/W/E/R, player/bot, idle và avatar, icon, đồ Cao 6 món + giày. Chưa triển khai cutscene Atakhan. |

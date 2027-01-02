@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.18
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Zaahen | Tư thế nghỉ, chạy, nhảy và chuyển động vào/ra đòn cầm đao tay trái, lưỡi đao chéo thấp ra sau lưng. R thêm độ cao hiển thị tối đa **104px**, lao xuống đúng mốc giáng đao. |
+| Cân bằng | 🔵 **Cập nhật** | Kích thước Zaahen | Model **+10%**; hitbox player/bot **38×68 → 42×75px**, giữ tâm và điểm chân khi đổi tướng; không đổi thông số tầm kỹ năng. |
+| Giao diện | 🟠 **Sửa lỗi** | Status bar | Trạng thái player và đối thủ dùng grid ô 24×24, gồm icon nội tại/Q Zaahen cùng hàng; giữ timer và tooltip. |
+
 ## 02/01/2027 · v0.7.17
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -112,7 +112,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               <div data-status-layout="enemy" className="mt-1 flex items-start justify-between gap-1">
               {((activeBoss.grievousRemaining??0)>0 || activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
                 activeBoss.dariusBloodrage || activeBoss.yoneSpiritTimer !== null || activeBoss.markedByETimer > 0 || (activeBoss.tauntRemaining??0)>0 || activeBoss.crowdControl) && (
-                <div data-status-effects="enemy" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái kẻ địch">
+                <div data-status-effects="enemy" className="grid min-w-0 flex-1 min-h-6 grid-cols-[repeat(auto-fill,1.5rem)] auto-rows-[1.5rem] items-start gap-1" aria-label="Trạng thái kẻ địch">
                   {(activeBoss.grievousRemaining??0)>0&&<GrievousStatus source={activeBoss.grievousSource} remaining={activeBoss.grievousRemaining!}/>}
                   {activeBoss.dariusBloodrage&&<StatusTooltip label="Huyết Nộ" detail="Darius đủ 5 cộng dồn, tăng 25% công vật lý."><span className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/></span></StatusTooltip>}
                   {activeBoss.isDummy && (
@@ -307,7 +307,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             </div>}
           </div>
           <div data-status-layout="player" className="col-span-2 flex items-start justify-between gap-1">
-            <div data-status-effects="player" className="flex min-w-0 flex-1 min-h-6 flex-wrap items-center gap-1" aria-label="Trạng thái">
+            <div data-status-effects="player" className="grid min-w-0 flex-1 min-h-6 grid-cols-[repeat(auto-fill,1.5rem)] auto-rows-[1.5rem] items-start gap-1" aria-label="Trạng thái">
               {(hud.grievousRemaining??0)>0&&<GrievousStatus source={hud.grievousSource} remaining={hud.grievousRemaining!}/>}
               {(hud.dariusBleedStacks??0)>0&&<StatusTooltip label="Xuất Huyết" detail={`${hud.dariusBleedStacks}/5 cộng dồn · sát thương vật lý mỗi giây.`}><span data-darius-bleed-stacks={hud.dariusBleedStacks} className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/><span className="absolute bottom-0 right-0 bg-black text-[10px] text-white">{hud.dariusBleedStacks}</span></span></StatusTooltip>}
               <PassiveStatus zaahenStacks={hud.allyChampion?.zaahenStacks} zaahenReviveCd={hud.allyChampion?.zaahenReviveCd} xinPassive={hud.allyChampion?.xinPassive} karmaStacks={mantraStacks} yunaraStacks={hud.allyChampion?.yunaraStacks} champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
@@ -831,7 +831,7 @@ function YunaraESpeedStatus({remaining}:{remaining:number}){
   return <TimedStatusIcon src={YUNARA_ICONS.e} remaining={remaining} maxDuration={2} title="Tịnh Hồn Vũ Ảnh" description="+28% tốc chạy." borderClass="border-violet-400" precision={1} skillStatusId="yunara-e"/>;
 }
 
-function TimedStatusIcon({ src, remaining, maxDuration, title, description, borderClass, precision = 0,statusId,skillStatusId }: {
+function TimedStatusIcon({ src, remaining, maxDuration, title, description, borderClass, precision = 0,statusId,skillStatusId,zaahenQPhase }: {
   src: string;
   remaining: number;
   maxDuration: number;
@@ -841,10 +841,11 @@ function TimedStatusIcon({ src, remaining, maxDuration, title, description, bord
   precision?: 0 | 1;
   statusId?: string;
   skillStatusId?: string;
+  zaahenQPhase?: number;
 }) {
   return (
     <StatusTooltip label={title} detail={`${description} Còn ${remaining.toFixed(1)} giây.`}>
-      <span className={`relative block h-6 w-6 overflow-hidden border ${borderClass}`} data-boot-buff={statusId} data-skill-buff={skillStatusId}>
+      <span className={`relative block h-6 w-6 overflow-hidden border ${borderClass}`} data-boot-buff={statusId} data-skill-buff={skillStatusId} data-zaahen-q-status={zaahenQPhase}>
         <img src={src} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         <CooldownClock cd={remaining} maxCd={maxDuration} />
         <StatusCountdownBadge remaining={remaining} precision={precision} />
@@ -937,7 +938,7 @@ function ZaahenQStatus({phase,remaining}:{phase?:number;remaining:number}){
   if(!phase||remaining<=0)return null;
   const label=phase===1?'Q1 đang kích hoạt':phase===2?'Q2 sẵn sàng tái kích hoạt':'Q2 đang kích hoạt';
   const detail=phase===1?'Đòn đánh kế tiếp chém hai nhịp và hồi máu.':phase===2?'Dùng Q lần nữa trước khi hết thời gian.':'Đòn đánh kế tiếp gây thêm sát thương và hất tung.';
-  return <span data-zaahen-q-status={phase}><TimedStatusIcon src={ZAAHEN_ICONS.q} remaining={remaining} maxDuration={ZAAHEN_Q_WINDOW} title={label} description={detail} borderClass="border-amber-400"/></span>;
+  return <TimedStatusIcon zaahenQPhase={phase} src={ZAAHEN_ICONS.q} remaining={remaining} maxDuration={ZAAHEN_Q_WINDOW} title={label} description={detail} borderClass="border-amber-400"/>;
 }
 function PassiveStatus({ zaahenStacks=0,zaahenReviveCd=0,champion, cd, maxCd, shieldWindow = 0, shield = 0, ireliaStacks = 0, ireliaRemaining = 0,karmaStacks=0,yunaraStacks=0,xinPassive=0 }: { zaahenStacks?:number;zaahenReviveCd?:number;xinPassive?:number;karmaStacks?:number;yunaraStacks?:number;champion: HudSnapshot['champion']; cd: number; maxCd: number; shieldWindow?: number; shield?:number; ireliaStacks?: number; ireliaRemaining?: number }) {
   const passive = CHAMPION_PASSIVES[champion];

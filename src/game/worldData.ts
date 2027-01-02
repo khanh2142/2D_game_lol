@@ -1,3 +1,4 @@
+import {DEFAULT_CHAMPION_BODY,championBodySize} from './champions/championBody';
 import type { ChampionKind } from "./types";
 import type { CombatResourceConfig } from "./systems/combatResource";
 import { CHAMPION_BASE_STATS, getChampionMoveSpeed } from './championData';
@@ -147,7 +148,7 @@ export interface EnemyTemplate {
 }
 
 const DUEL_BOT = {
-  isBoss: false, w: 38, h: 68, hp: 438, atk: 58, expReward: 0, goldReward: 0,
+  isBoss: false, ...DEFAULT_CHAMPION_BODY, hp: 438, atk: 58, expReward: 0, goldReward: 0,
   speed: 232, attackRange: 172, attackType: 'melee', telegraphDuration: 0.24, primaryColor: '#111827',
 } as const;
 
@@ -175,7 +176,7 @@ export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
   irelia_bot: { ...DUEL_BOT, name: 'Bot Irelia', botChampion: 'irelia', accentColor: '#7dd3fc' },
   yunara_bot: { ...DUEL_BOT, name: 'Bot Yunara', botChampion: 'yunara', accentColor: '#c084fc' },
   xinzhao_bot: { ...DUEL_BOT, name: 'Bot Xin Zhao', botChampion: 'xinzhao', accentColor: '#fbbf24' },
-  zaahen_bot:{...DUEL_BOT,name:'Bot Zaahen',botChampion:'zaahen',accentColor:'#dc2626'},
+  zaahen_bot:{...DUEL_BOT,...championBodySize('zaahen'),name:'Bot Zaahen',botChampion:'zaahen',accentColor:'#dc2626'},
   wasteland_stalker: {
     name: 'Kẻ Truy Sát Hoang Mạc',
     isBoss: false,

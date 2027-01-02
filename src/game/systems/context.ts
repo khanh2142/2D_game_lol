@@ -1,3 +1,4 @@
+import {DEFAULT_CHAMPION_BODY} from '../champions/championBody';
 import type {ArcaneCarrier} from './arcaneItemRules';
 import type {HextechCarrier} from './hextechItemRules';
 import type { FallsClimb } from './spiritFalls';
@@ -231,8 +232,7 @@ export function createInitialPlayerState(): PlayerCombatState {
   return {
     x: 260,
     y: 620,
-    w: 38,
-    h: 68,
+    ...DEFAULT_CHAMPION_BODY,
     vx: 0,
     vy: 0,
     facing: 1,

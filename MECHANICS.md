@@ -97,6 +97,7 @@ Giá, loại, tier và hiệu ứng của từng món được quản lý riêng
 
 | Cơ chế | Quy tắc / thông số |
 | :--- | :--- |
+| Kích thước tướng | Kích thước thân/hitbox lấy từ cùng cấu hình tướng cho player và bot; đổi tướng giữ tâm ngang và điểm chân, không tự thay thông số tầm chiêu. |
 | Trọng lực | 1.580 px/s²; tốc rơi tối đa 980 px/s. |
 | Nhảy lần 1 | Vận tốc nhảy 620 px/s. |
 | Nhảy lần 2 | Vận tốc nhảy 560 px/s; chỉ khi đã dùng nhảy lần 1 và bắt đầu rơi. |
