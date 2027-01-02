@@ -4,6 +4,7 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.0 | 🔵 **Cập nhật** | E truy kích 2D | Lao tới địch cả trên/dưới, tầm 260/430px theo Thách Thức, pose nghiêng theo đường lao. Không mục tiêu lướt 260px hướng mặt, 50 mana/CD 9s; không damage/buff. Chặn tường/cổng. |
 | 02/01/2027 | v0.6.80 | 🔵 **Cập nhật** | E Can Trường | Gia tốc và giảm tốc mượt trong 0,18s; giữ frame lao đúng hành trình, vệt gió xanh, nhịp tiếp đất 0,29s hoàn tất. Giữ nguyên tầm, damage, CD và giới hạn tường. |
 | 02/01/2027 | v0.6.79 | 🔵 **Cập nhật** | R hất văng | Mục tiêu không còn Thách Thức hất tung 0,55s rồi bay theo quỹ đạo 0,32s ra ngoài vòng 150px, không teleport. Tường/cổng/mép sàn chặn; boss giữ miễn hất. |
 | 02/01/2027 | v0.6.79 | 🟢 **Buff** | R chặn projectile | Trong 4s, đạn và lốc từ ngoài tan khi chạm viền vàng; player/bot đồng nhất. Đạn từ trong không chặn. Giữ damage/CD. |

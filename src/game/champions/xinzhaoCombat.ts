@@ -13,19 +13,19 @@ import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {healingScale} from '../systems/grievousWounds';
 import {applyHextechSlow} from '../systems/hextechItemRules';
 import {crowdControlScale} from '../systems/bootEffects';
-import {limitSkillTravelX} from '../systems/skillTerrain';
+import {planXinEDash,advanceXinEDash,XIN_E_RANGE,XIN_E_MARKED_RANGE,type XinEDashPath} from './xinzhaoDash';
 import {beginRadialKnockback} from '../systems/knockbackMotion';
 import {canStepInDirection,getWalkableSpanAt} from '../systems/terrainAwareness';
 import {botMoveSpeed} from '../systems/devBotGear';
 import {soundFX} from '../audio';
-import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS,XIN_E_TIMING,xinEDashProgress} from './xinzhaoTiming';
+import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS,XIN_E_TIMING} from './xinzhaoTiming';
 export {XIN_W_RANGE,XIN_R_RADIUS} from './xinzhaoTiming';
 
 export const XIN_R_DURATION=4,XIN_Q_DURATION=5,XIN_E_SPEED_DURATION=4;
-export const XIN_E_RANGE=260,XIN_E_MARKED_RANGE=430;
+export {XIN_E_RANGE,XIN_E_MARKED_RANGE} from './xinzhaoDash';
 export const XIN_BASIC_REACH=100;
 type Body={x:number;y:number;w:number;h:number;hp:number;maxHp:number;facing:1|-1;vx:number;onGround:boolean;grievousUntil?:number};
-type Pending={kind:'w';remaining:number;facing:1|-1;firstHit?:boolean}|{kind:'e';remaining:number;targetUid:number;dest:number;startX:number;facing:1|-1};
+type Pending={kind:'w';remaining:number;facing:1|-1;firstHit?:boolean}|({kind:'e';remaining:number}&XinEDashPath);
 export interface XinState {passive:number;qStacks:number;qRemaining:number;qVisualStrike?:number;eSpeedRemaining:number;rRemaining:number;challengeUid?:number;challengeRemaining:number;pending?:Pending}
 export function xinState(v:AllyChampionState):XinState{return v.xin??={passive:0,qStacks:0,qRemaining:0,eSpeedRemaining:0,rRemaining:0,challengeRemaining:0};}
 const cx=(b:Body)=>b.x+b.w/2,cy=(b:Body)=>b.y+b.h/2;
@@ -121,14 +121,12 @@ export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
  const p=ctx.player,v=ctx.allyChampion,s=xinState(v);
  const cd=skill==='Q'?'cdQ':skill==='W'?'cdW':skill==='E'?'cdE':'cdR';
  if(p.hp<=0||p[cd]>0||s.pending||p.dashingTimer>0||(skill==='Q'&&s.qStacks>0)||(skill==='R'&&s.rRemaining>0))return;
- const targets=eligible(ctx);let target:EnemyEntity|undefined;
+ const targets=eligible(ctx);let target:EnemyEntity|undefined;let dash:XinEDashPath|undefined;
  if(skill==='E'){
-  const valid=targets.filter(e=>Math.abs(cy(e)-cy(p))<=65&&xinDistance(p,e)<=(marked(s,e.uid)?XIN_E_MARKED_RANGE:XIN_E_RANGE));
+  const valid=targets.filter(e=>xinDistance(p,e)<=(marked(s,e.uid)?XIN_E_MARKED_RANGE:XIN_E_RANGE));
   target=selectRangedBasicTarget('xinzhao',p,valid,ctx.rangedBasicTargetUid,XIN_E_MARKED_RANGE,true);
-  if(!target)return;
-  const f=cx(target)>=cx(p)?1:-1;
-  const dest=limitSkillTravelX(ctx,p,cx(target)-p.w/2-f*48);
-  if(Math.abs(dest+p.w/2-cx(target))>105)return;
+  dash=planXinEDash(ctx,p,target);
+  if(!dash)return;
  }
  if(!canSpendResource(p.resource,skillCost(skill))){spawnFloatingText(ctx,cx(p),p.y-18,'THIẾU MANA','#7dd3fc',.7);return;}
  spendResource(p.resource,skillCost(skill));
@@ -142,10 +140,9 @@ export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
   for(const e of targets)if(line(p,e,p.facing,130,48))damage(ctx,e,wSweepRaw(ad),'W Phong Lôi Thương · Quét');
   s.pending={kind:'w',remaining:W_THRUST_DELAY,facing:p.facing};soundFX.playSlash();
  }
- if(skill==='E'&&target){
-  p.facing=cx(target)>=cx(p)?1:-1;const dest=limitSkillTravelX(ctx,p,cx(target)-p.w/2-p.facing*48);
-  p.dashingTimer=XIN_E_TIMING.travel;p.dashVx=(dest-p.x)/XIN_E_TIMING.travel;p.vx=p.dashVx;pose(v,'e',XIN_E_TIMING.action);
-  s.pending={kind:'e',remaining:XIN_E_TIMING.impact,targetUid:target.uid,dest,startX:p.x,facing:p.facing};soundFX.playDash();soundFX.playXinVoice('e');
+ if(skill==='E'&&dash){
+  p.facing=dash.facing;p.dashingTimer=XIN_E_TIMING.travel;p.dashVx=(dash.dest-p.x)/XIN_E_TIMING.travel;p.vx=p.dashVx;pose(v,'e',XIN_E_TIMING.action);
+  s.pending={kind:'e',remaining:XIN_E_TIMING.impact,...dash,targetUid:target?.uid};soundFX.playDash();soundFX.playXinVoice('e');
  }
  if(skill==='R'){
   s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);soundFX.playSlash();soundFX.playXinVoice('r');visual(ctx,p,XIN_R_RADIUS,'r_slash',.32);
@@ -159,13 +156,8 @@ export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
 export function tickXinPlayer(ctx:GameEngineContext,dt:number){
  const s=xinState(ctx.allyChampion),p=ctx.player;tick(s,dt);
  if(!s.pending)return;
- if(p.hp<=0||ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0){s.pending=undefined;return;}
+ if(p.hp<=0||ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0){if(s.pending.kind==='e')p.dashingTimer=0;s.pending=undefined;return;}
  const pending=s.pending;
- if(pending.kind==='e'&&p.dashingTimer>1e-8){
-  const slice=Math.min(dt,p.dashingTimer),progress=1-(p.dashingTimer-slice)/XIN_E_TIMING.travel;
-  const next=pending.startX+(pending.dest-pending.startX)*xinEDashProgress(progress);
-  if(slice>0)p.dashVx=(next-p.x)/slice;
- }
  pending.remaining-=dt;if(pending.remaining>1e-8)return;
  if(pending.kind==='e'&&p.dashingTimer>0)return;
  s.pending=undefined;if(pending.kind==='w')playerWThrust(ctx,pending.facing);else playerEHit(ctx,pending);
@@ -187,10 +179,9 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
  if(s.pending){
   const task=s.pending;e.vx=0;e.facing=task.facing;
   if(task.kind==='e'){
-   const progress=1-Math.max(0,task.remaining-dt)/XIN_E_TIMING.travel;
-   e.x=limitSkillTravelX(ctx,e,task.startX+(task.dest-task.startX)*xinEDashProgress(progress));
+   advanceXinEDash(ctx,e,task,task.remaining,dt);
   }
-  task.remaining-=dt;if(task.remaining>1e-8)return false;
+  task.remaining-=dt;if(task.remaining>1e-8)return task.kind==='e';
   s.pending=undefined;
   if(task.kind==='w'){
    if(line(e,p,task.facing,XIN_W_RANGE,31)&&doHit(wThrustRaw(ad),'W Phong Lôi Thương · Đâm','skill','physical',task.firstHit)){soundFX.playXinVoice('w','bot');slow(.5,1);challenge(s,-1);}
@@ -198,7 +189,7 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
    s.eSpeedRemaining=XIN_E_SPEED_DURATION;challenge(s,-1);
    if(doHit(eRaw(ap),'E Can Trường','skill','magic'))slow(.3,.6);
   }
-  return false;
+  return task.kind==='e';
  }
  e.facing=f;const policy=brain.policy??{approach:82,retreat:0,think:.09};
  const span=e.onGround?getWalkableSpanAt(REGIONS[ctx.save.currentRegion],cx(e),e.y+e.h,e.w):null;
@@ -212,9 +203,9 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
   soundFX.playSlash();cd.w=XIN_COOLDOWN.W;pose(v,'w',W_ACTION_SECONDS);const firstHit=line(e,p,f,130,48)&&doHit(wSweepRaw(ad),'W Phong Lôi Thương · Quét');
   s.pending={kind:'w',remaining:W_THRUST_DELAY,facing:f,firstHit};return false;
  }
- if(!taunted&&cd.e<=0&&d>100&&d<=(marked(s,-1)?XIN_E_MARKED_RANGE:XIN_E_RANGE)&&Math.abs(cy(p)-cy(e))<=65&&span){
-  const dest=limitSkillTravelX(ctx,e,cx(p)-e.w/2-f*48);
-  if(Math.abs(dest+e.w/2-cx(p))<=105&&pay('E')){soundFX.playDash();soundFX.playXinVoice('e','bot');cd.e=XIN_COOLDOWN.E;pose(v,'e',XIN_E_TIMING.action);s.pending={kind:'e',remaining:XIN_E_TIMING.travel,dest,startX:e.x,facing:f,targetUid:-1};e.vx=0;return false;}
+ if(!taunted&&cd.e<=0&&d>100&&d<=(marked(s,-1)?XIN_E_MARKED_RANGE:XIN_E_RANGE)&&span){
+  const dash=planXinEDash(ctx,e,p);
+  if(dash&&pay('E')){soundFX.playDash();soundFX.playXinVoice('e','bot');cd.e=XIN_COOLDOWN.E;pose(v,'e',XIN_E_TIMING.action);s.pending={kind:'e',remaining:XIN_E_TIMING.travel,...dash,targetUid:-1};e.vx=0;return false;}
  }
  if(!taunted&&cd.q<=0&&!s.qStacks&&isMeleeBasicInRange('xinzhao',e,p)&&pay('Q')){cd.q=getChampionQCooldown('xinzhao',b.level);cd.basic=0;activateQ(s);pose(v,'q',Q_ACTION_SECONDS);return false;}
  if(cd.basic<=0&&isMeleeBasicInRange('xinzhao',e,p)){

@@ -84,6 +84,11 @@ export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:n
   ctx.save();ctx.translate(x,y);ctx.scale(b.facing,1);const scale=98/240,h=def.h*scale,w=def.w*scale;
   const sx=(i%def.cols)*def.w,sy=Math.floor(i/def.cols)*def.h;
   if(pose==='e'&&v.actionKind==='e'){
+   const path=v.xin?.pending;
+   if(path?.kind==='e'&&i>0&&i<3){
+    const incline=Math.max(-.66,Math.min(.66,Math.atan2(path.destY-path.startY,Math.abs(path.dest-path.startX))))*.75;
+    ctx.translate(0,-h*.45);ctx.rotate(incline);ctx.translate(0,h*.45);
+   }
    const elapsed=v.actionDuration-v.actionTimer,progress=Math.max(0,Math.min(1,elapsed/XIN_E_TIMING.travel));
    const strength=Math.sin(progress*Math.PI);
    if(elapsed<XIN_E_TIMING.travel&&strength>.03){

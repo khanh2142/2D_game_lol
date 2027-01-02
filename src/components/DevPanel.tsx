@@ -424,6 +424,8 @@ export const DevPanel: React.FC<DevPanelProps> = ({
             <button
               type="button"
               onClick={() => onUpdateConfig({ godMode: !hud.devGodMode })}
+              title="Chống tử vong: vẫn nhận sát thương, HP không xuống dưới 1."
+              aria-label={hud.devGodMode?'Bất tử bật, giữ tối thiểu 1 HP':'Bất tử tắt'}
               className={`flex items-center justify-center gap-1 h-7 border px-1.5 text-[10px] font-medium cursor-pointer ${
                 hud.devGodMode
                   ? 'border-emerald-400/70 bg-emerald-950/50 text-emerald-200'
@@ -431,7 +433,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
               }`}
             >
               <Shield className="h-3 w-3" />
-              <span>Bất tử: {hud.devGodMode ? 'Bật' : 'Tắt'}</span>
+              <span>Bất tử: {hud.devGodMode ? '≥1 HP' : 'Tắt'}</span>
             </button>
 
             <button

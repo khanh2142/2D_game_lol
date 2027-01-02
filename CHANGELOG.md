@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.0
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | E Xin Zhao | Lao theo vị trí mục tiêu cả ngang/dọc, tầm thường 260px, mục tiêu Thách Thức 430px. Không có mục tiêu: lướt đúng 260px theo hướng nhìn, **50 mana / CD 9s** nhưng không damage/buff. Tường và cổng khóa cản đường; player/bot dùng cùng quỹ đạo. |
+| Giao diện | 🟠 **Sửa lỗi** | Mobile · W/E | Nới khoảng cách ô cảm ứng W và E, không giao nhau; đưa nút tương tác NPC lên hàng HUD trên mobile, giữ PC nguyên. |
+| Giao diện | 🔵 **Cập nhật** | Dev · Bất tử | Hiển thị rõ khi bật là giữ tối thiểu 1 HP, sát thương vẫn được tính như trước. |
+
 ## 02/01/2027 · v0.6.80
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

@@ -15,9 +15,9 @@ test('subtle portrait density preserves original radial anchors and corner contr
   assert.match(css,/\[data-dev-collapsed\] button \{ min-height: 44px; padding-inline: 7px; font-size: 10px;/);
   assert.match(css,/width: clamp\(92px, 28.8vw, 112px\)/);
   assert.ok(208+92+4+8<=320,'smallest portrait joystick and skill arc fit');
-  // Existing skill coordinates are intentionally unchanged. Validate actual
+  // Radial skill coordinates preserve the arc with non-overlapping touch boxes. Validate actual
   // circular hit areas. Item slots now form an independent grid above the joystick.
-  const positions=[['Q',48,112,4],['W',48,100,60],['E',48,62,102],['R',50,4,116]] as const;
+  const positions=[['Q',48,112,4],['W',48,100,56],['E',48,62,108],['R',50,4,116]] as const;
   for(const [key,size,right,bottom] of positions) {
     const match=hud.match(new RegExp("hotkey:\\s*'"+key+"'[\\s\\S]*?size:\\s*(\\d+),\\s*right:\\s*(\\d+),\\s*bottom:\\s*(\\d+)"));
     assert.deepEqual(match?.slice(1).map(Number),[size,right,bottom],key);

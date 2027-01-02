@@ -50,7 +50,8 @@ test('Q resets basic, consumes precisely three attacks and knocks up third; W/E/
 }));
 test('W has separate sweep and delayed thrust that marks and slows; E extends only to marked target',()=>game((eng,s)=>{
  const {p,e,v}=setup(s,280);const before=e.hp;
- place(e,p.x+p.w/2+XIN_W_RANGE-5);castXinSkill(s,'E');assert.equal(p.cdE,0);assert.equal(p.dashingTimer,0);
+ place(e,p.x+p.w/2+XIN_W_RANGE-5);castXinSkill(s,'E');assert.equal(p.cdE,9);const free=xinState(v).pending;assert.ok(free?.kind==='e'&&free.targetUid===undefined);
+ for(let i=0;i<14;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);}assert.equal(e.hp,before);assert.equal(xinState(v).eSpeedRemaining,0);place(p,900);place(e,p.x+p.w/2+XIN_W_RANGE-5);p.cdE=0;p.resource.current=p.resource.max;
  castXinSkill(s,'W');assert.equal(e.hp,before);
  tickXinPlayer(s,.26);assert.equal(e.hp,before);tickXinPlayer(s,.01);assert.ok(e.hp<before);assert.equal(xinState(v).challengeUid,e.uid);assert.equal(e.hextechSlow.strength,.5);
  place(e,1290);castXinSkill(s,'E');assert.ok(p.dashingTimer>0);
@@ -328,4 +329,35 @@ test('E accelerates and decelerates smoothly across real physics frames, lands o
  assert.ok(p.x>first+100&&Math.abs(e.x+e.w/2-(p.x+p.w/2))<=52);assert.ok(e.hp<hp);const after=e.hp;tickXinPlayer(s,.2);assert.equal(e.hp,after);
  const v0={...v,actionKind:'e',actionDuration:.29,actionTimer:.29-.09};assert.equal(selectXinPose(p,v0,0).frame,2);
  assert.equal(selectXinPose(p,{...v0,actionTimer:.29-.19},0).frame,3);
+}));
+
+test('E free-cast moves full 260px in either facing, spends mana and cooldown, no damage or attack-speed buff',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s,600);const originalHP=e.hp;
+ for(const facing of [1,-1] as const){
+  place(p,900);p.facing=facing;p.cdE=0;p.resource.current=p.resource.max;const mana=p.resource.current;const start=p.x;
+  castXinSkill(s,'E');assert.equal(p.cdE,9);assert.equal(p.resource.current,mana-50);assert.equal(p.x,start);
+  for(let i=0;i<14;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);}
+  assert.ok(Math.abs(p.x-start-260*facing)<1e-6);assert.equal(e.hp,originalHP);assert.equal(xinState(v).eSpeedRemaining,0);
+ }
+}));
+test('E targets enemy above or below within 2D range and lands smoothly without a second hit',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s,135);place(e,1035,530);const startY=p.y,hp=e.hp;castXinSkill(s,'E');
+ const st=xinState(v);assert.ok(st.pending?.kind==='e'&&st.pending.targetUid===e.uid&&st.pending.destY<p.y);
+ updatePlayerPhysics(s,1/60);assert.ok(p.y<startY&&p.y>st.pending.destY);
+ for(let i=0;i<13;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);}
+ assert.ok(xinDistance(p,e)<100);assert.ok(e.hp<hp&&st.eSpeedRemaining>0);
+ const after=e.hp;tickXinPlayer(s,.1);assert.equal(e.hp,after);
+}));
+test('E free dash stops at wall yet consumes mana and CD',()=>game((eng,s)=>{
+ const {p,e}=setup(s,600);const r=REGIONS[s.save.currentRegion as keyof typeof REGIONS],old=r.platforms,wallX=p.x+p.w+70,mana=p.resource.current;
+ r.platforms=[...old,{x:wallX,y:p.y-100,w:20,h:220,oneWay:false}];
+ try{castXinSkill(s,'E');assert.equal(p.resource.current,mana-50);assert.equal(p.cdE,9);for(let i=0;i<14;i++){tickXinPlayer(s,1/60);updatePlayerPhysics(s,1/60);assert.ok(p.x+p.w<=wallX+1e-6);}}
+ finally{r.platforms=old;}
+}));
+test('Bot E travels to an elevated target using the same vector and marks on hit',()=>game((eng,s)=>{
+ eng.selectDevUnit('xinzhao_bot');const e=s.enemies.find((x:any)=>x.bot?.champion==='xinzhao'),b=e.bot,p=s.player;
+ place(e,900);place(p,1040,525);s.dev.panelOpen=false;s.dev.enemyAiActive=true;p.invulnTimer=0;b.thinkDelay=0;b.cooldowns.r=b.cooldowns.w=99;
+ const oldY=e.y;updateXinBot(s,e,b,1/60);const st=xinState(b.ionian.visual);assert.ok(st.pending?.kind==='e');
+ for(let i=0;i<12;i++)updateXinBot(s,e,b,1/60);
+ assert.ok(e.y<oldY&&xinDistance(e,p)<100);assert.equal(st.challengeUid,-1);
 }));

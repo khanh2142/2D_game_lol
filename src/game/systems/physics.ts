@@ -1,4 +1,5 @@
 import { limitSkillTravelX } from './skillTerrain';
+import {advanceXinEDash} from '../champions/xinzhaoDash';
 import { advanceKnockback } from './knockbackMotion';
 import { FALLS_GROTTO } from './spiritFalls';
 import { bridgeArenaBounds } from './bridgeBossPhases';
@@ -39,6 +40,13 @@ export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
   );
   if (heldByBot) return;
 
+  const xinDash=ctx.getChampion()==='xinzhao'?ctx.allyChampion.xin?.pending:undefined;
+  if(xinDash?.kind==='e'&&p.dashingTimer>1e-8){
+    advanceXinEDash(ctx,p,xinDash,p.dashingTimer,Math.min(dt,p.dashingTimer));
+    p.dashingTimer=Math.max(0,p.dashingTimer-dt);p.dashVx=p.vx;
+    if(p.onGround)p.jumpsLeft=2;
+    return;
+  }
   const dashDt = Math.min(dt, p.dashingTimer);
   if (dashDt > 0) {
     p.dashingTimer = Math.max(0, p.dashingTimer - dt);

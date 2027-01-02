@@ -34,7 +34,7 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
   xinzhao:{accent:'#fbbf24',passiveDetail:'Quyết Đoán: mỗi đòn đánh trúng thứ 3 thêm 20 + 15% SMCK sát thương vật lý và hồi 12 + 2% máu tối đa + 8% SMCK.',skills:[
     {key:'Q',name:'Liên Hoàn Tam Kích',label:'Tam Kích',icon:XIN_ICONS.q,detail:'Đặt lại đòn đánh; 3 đòn trúng kế tiếp trong 5s thêm 25 + 25% SMCK, giảm hồi W/E/R 1s mỗi đòn, đòn 3 hất tung 0,75s.'},
     {key:'W',name:'Phong Lôi Thương',label:'Phong Lôi',icon:XIN_ICONS.w,detail:`Quét 130px: 25 + 45% SMCK; sau ${XIN_W_TIMING.thrust.toFixed(2).replace('.',',')}s đâm ${XIN_W_RANGE}px: 40 + 80% SMCK vật lý. Đâm trúng làm chậm 50% trong 1s; kẻ địch xa nhất còn sống trúng đâm bị đánh dấu Thách Thức 3s.`},
-    {key:'E',name:'Can Trường',label:'Can Trường',icon:XIN_ICONS.e,detail:'Lướt tới địch trong 260px (430px nếu Thách Thức), gây 40 + 40% SMPT phép trong 100px, chậm 30% trong 0,6s; tăng 40% tốc đánh 4s. Không xuyên tường/cổng.'},
+    {key:'E',name:'Can Trường',label:'Can Trường',icon:XIN_ICONS.e,detail:'Lao theo vị trí địch trong 260px (430px nếu Thách Thức), kể cả chênh cao: 40 + 40% SMPT phép trong 100px, chậm 30% trong 0,6s; tăng 40% tốc đánh 4s khi trúng. Không có mục tiêu: lướt 260px theo hướng nhìn, vẫn tốn mana/CD, không damage/buff. Không xuyên tường/cổng.'},
     {key:'R',name:'Bán Nguyệt Thương',label:'Bán Nguyệt',icon:XIN_ICONS.r,detail:'Quét 150px gây 90 + 65% SMCK + 10% máu hiện tại; hất tung 0,55s và hất văng ra ngoài vòng mục tiêu không còn Thách Thức (trừ boss); gặp tường thì bị chặn. Trong 4s miễn sát thương từ tướng ngoài vòng và chặn projectile từ ngoài chạm viền.'},
   ]},
   yunara:{

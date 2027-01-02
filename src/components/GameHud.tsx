@@ -229,6 +229,27 @@ export const GameHud: React.FC<GameHudProps> = ({
     </div>
   );
 
+  const npcPrompt = hud.nearbyPrompt ? (
+    <div data-npc-prompt className="flex max-w-full self-center flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => onTriggerSkill('INTERACT')}
+              className={NPC_PROMPT_BUTTON}
+            >
+              {hud.nearbyNpcId === 'merchant_arelia' ? '[F] Trò chuyện' : hud.nearbyPrompt}
+            </button>
+            {(hud.nearbyNpcId === 'merchant_hayun' || hud.nearbyNpcId === 'merchant_shen' || hud.nearbyNpcId === 'merchant_irelia' || (hud.nearbyNpcId === 'merchant_arelia' && (hud.firstPotionGranted || hud.isDevMode))) && (
+              <button
+                type="button"
+                onClick={onOpenNearbyShop}
+                className={NPC_PROMPT_BUTTON}
+              >
+                Cửa hàng <kbd className="ml-1 hidden opacity-75 sm:inline">[P]</kbd>
+              </button>
+            )}
+          </div>
+  ) : null;
+
   return (
     <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
       {/* Top Row: Player Stats | Boss | Action Icons and Quests (independently anchored so tall quests never push bottom controls off-screen) */}
@@ -422,6 +443,8 @@ export const GameHud: React.FC<GameHudProps> = ({
         </div>
         </div>
 
+        {showTouchControls && npcPrompt}
+
         {/* Position the transient banner below the actual height of the cards.
             For Dev, reserve the right-hand panel's width on desktop. */}
         {hud.bannerMessage && (
@@ -449,26 +472,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             {hud.openingHint}
           </div>
         )}
-        {hud.nearbyPrompt && (
-          <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => onTriggerSkill('INTERACT')}
-              className={NPC_PROMPT_BUTTON}
-            >
-              {hud.nearbyNpcId === 'merchant_arelia' ? '[F] Trò chuyện' : hud.nearbyPrompt}
-            </button>
-            {(hud.nearbyNpcId === 'merchant_hayun' || hud.nearbyNpcId === 'merchant_shen' || hud.nearbyNpcId === 'merchant_irelia' || (hud.nearbyNpcId === 'merchant_arelia' && (hud.firstPotionGranted || hud.isDevMode))) && (
-              <button
-                type="button"
-                onClick={onOpenNearbyShop}
-                className={NPC_PROMPT_BUTTON}
-              >
-                Cửa hàng <kbd className="ml-1 hidden opacity-75 sm:inline">[P]</kbd>
-              </button>
-            )}
-          </div>
-        )}
+        {!showTouchControls && npcPrompt}
 
         {(() => {
           const allySkills = allyChamp ? ALLY_CHAMPION_SKILLS[allyChamp].skills : null;
@@ -572,7 +576,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                       iconSrc: wIcon,
                       size: 48,
                       right: 100,
-                      bottom: 60,
+                      bottom: 56,
                       onClick: () => onTriggerSkill('W'),
                       onHoldChange: hud.champion === 'irelia' ? down => onTouchKey('KeyW', down) : undefined,
                     },
@@ -588,7 +592,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                       iconSrc: eIcon,
                       size: 48,
                       right: 62,
-                      bottom: 102,
+                      bottom: 108,
                       onClick: () => onTriggerSkill('E'),
                     },
                     {

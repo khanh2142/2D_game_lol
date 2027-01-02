@@ -13,6 +13,7 @@ import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tic
 import { recordCampaignChampions } from './championTrial';
 import {chargeDeadMansPlate,reduceSlow} from './deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from '../champions/shenKit';
+import {planXinEDash,XIN_E_RANGE,XIN_E_MARKED_RANGE} from '../champions/xinzhaoDash';
 import { planIreliaQDash, ireliaQInRange } from '../champions/ireliaQ';
 import { canSpendResource, championSkillCost, CHAMPION_RESOURCE, newCombatResource, updateResource } from './combatResource';
 import { getIreliaRMoveScale } from './ireliaRVisual';
@@ -178,10 +179,16 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
         ctx.player.invulnTimer<=.2&&canSpendResource(e.resource,championSkillCost('irelia','Q'))&&
         Math.abs(py-(e.y+e.h/2))>76&&ireliaQInRange(e,ctx.player)&&
         planIreliaQDash(ctx,e,ctx.player,e.facing,20,false).contact));
-    if(ireliaQTraversal||dariusSkillTraversal)cancelBotPlatformRoute(e);
+    const xinState=e.bot?.ionian?.visual.xin;
+    const xinETraversal=e.bot?.champion==='xinzhao'&&!shenTaunt&&
+      (xinState?.pending?.kind==='e'||(ctx.dev.enemyAiActive&&!ctx.dev.panelOpen&&e.bot.cooldowns.e<=0&&
+       canSpendResource(e.resource,championSkillCost('xinzhao','E'))&&Math.abs(py-(e.y+e.h/2))>65&&
+       Math.hypot(px-(e.x+e.w/2),py-(e.y+e.h/2))<=(xinState?.challengeUid===-1&&xinState.challengeRemaining>0?XIN_E_MARKED_RANGE:XIN_E_RANGE)&&
+       !!planXinEDash(ctx,e,ctx.player)));
+    if(ireliaQTraversal||dariusSkillTraversal||xinETraversal)cancelBotPlatformRoute(e);
     if(e.knockbackMotion)cancelBotPlatformRoute(e);
-    const followingPlatformRoute = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&updateBotPlatformPursuit(ctx, e, dt);
-    const controlledDevDescent = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
+    const followingPlatformRoute = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&!xinETraversal&&updateBotPlatformPursuit(ctx, e, dt);
+    const controlledDevDescent = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&!xinETraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
     const controlledPlatformRoute = followingPlatformRoute || controlledDevDescent;
     if(!obscured&&!controlledDevDescent&&e.bot)tryBotHextech(ctx,e);
     if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)&&!e.knockbackMotion) continue;

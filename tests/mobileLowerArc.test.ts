@@ -12,8 +12,8 @@ test('portrait radial arc reaches the bottom and icon-only target keeps clear 44
   assert.match(css,/data-mobile-quick-items\] \{ bottom: 116px/);
   assert.match(css,/data-mobile-quick-items\] > \[data-quick-item-state\] \{ width: 38px; height: 38px/);
   const circles=[
-    ['Q',208-116-24,4+24,24],['W',208-100-24,60+24,24],
-    ['E',208-62-24,102+24,24],['R',208-4-25,116+25,25],
+    ['Q',208-116-24,4+24,24],['W',208-100-24,56+24,24],
+    ['E',208-62-24,108+24,24],['R',208-4-25,116+25,25],
     ['Attack',173,4+35,35],['Target',208-7-22,172+22,22]
   ] as const;
   for(let i=0;i<circles.length;i++){
@@ -22,6 +22,7 @@ test('portrait radial arc reaches the bottom and icon-only target keeps clear 44
     for(let j=i+1;j<circles.length;j++){
       const [other,ox,oy,otherR]=circles[j];
       assert.ok(Math.hypot(x-ox,y-oy)>=r+otherR,name+' vs '+other);
+      if((name==='W'&&other==='E')||(name==='Q'&&other==='W'))assert.ok(Math.abs(y-oy)>=r+otherR+4,name+' touch box gap');
     }
   }
 });
