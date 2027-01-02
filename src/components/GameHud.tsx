@@ -181,7 +181,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                         ? `Kẻ địch không thể hành động. Còn ${getStatusTenths(activeBoss.stunRemaining)} giây.`
                         : 'Kẻ địch bị choáng đến khi chạm đất.'}
                     >
-                      <span className="relative block h-6 w-7 overflow-hidden border border-violet-400/80 bg-violet-950">
+                      <span className="relative block h-6 w-6 overflow-hidden border border-violet-400/80 bg-violet-950">
                         <img src={STUN_ICON} alt="" className="h-full w-full object-contain" />
                         <CooldownClock cd={activeBoss.stunRemaining??0} maxCd={activeBoss.stunMaxDuration??activeBoss.stunRemaining??0} />
                         <StatusCountdownBadge remaining={activeBoss.stunRemaining ?? 0} precision={1} />
@@ -194,7 +194,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                         ? `Kẻ địch bị hất tung. Còn ${getStatusTenths(activeBoss.airborneRemaining ?? 0)} giây.`
                         : 'Kẻ địch đang bị khống chế và không thể tự hành động.'}
                     >
-                      <span aria-hidden="true" className="relative grid h-6 w-7 place-items-center overflow-hidden border border-cyan-600/70 bg-cyan-950/80 text-cyan-200">
+                      <span aria-hidden="true" className="relative grid h-6 w-6 place-items-center overflow-hidden border border-cyan-600/70 bg-cyan-950/80 text-cyan-200">
                         {activeBoss.crowdControl === 'airborne' ? (
                           <>
                             <img src={AIRBORNE_ICON} alt="" className="h-full w-full object-contain" />
@@ -791,7 +791,7 @@ function CooldownClock({ cd, maxCd }: { cd: number; maxCd: number }) {
 
 function StatusTooltip({ label, detail, children }: { label: string; detail: string; children: React.ReactNode }) {
   return (
-    <span className="pointer-events-auto group/status relative inline-flex shrink-0 cursor-default" tabIndex={0} role="img" aria-label={`${label}. ${detail}`}>
+    <span data-status-tile="" className="pointer-events-auto group/status relative inline-flex shrink-0 cursor-default" tabIndex={0} role="img" aria-label={`${label}. ${detail}`}>
       {children}
       <span
         role="tooltip"

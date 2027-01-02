@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.20
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🟠 **Sửa lỗi** | Ô trạng thái | Chuẩn hóa cùng kích thước **24×24 CSS px** và khoảng cách cho player/bot trên màn hình dọc và ngang; xóa override 18px chỉ áp dụng một số item bot; giữ nguyên số stack, cooldown, tooltip và hiệu ứng. |
+
 ## 02/01/2027 · v0.8.19
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

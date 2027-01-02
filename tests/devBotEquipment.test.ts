@@ -169,7 +169,9 @@ test('Inactive Eclipse is absent from Dev high gear and portrait HUD',()=>withEn
  const hud=buildHudSnapshot(s);assert.ok(!hud.activeBoss!.devGear!.includes('eclipse'));
  const html=renderToStaticMarkup(createElement(GameHud,{hud} as any));assert.doesNotMatch(html,/data-equipped-status-item="eclipse"|data-boot-buff="eclipse"/);
  const css=readFileSync('src/index.css','utf8');
- assert.match(css,/@media \(orientation: portrait\) and \(max-width: 767px\) \{[\s\S]*?\[data-dev-bot-gear\] > img,\s*\[data-player-hud-stack\] \[data-dev-bot-gear\] \[data-boot-buff\] \{ width: 18px; height: 18px; \}/);
+ assert.doesNotMatch(css,/\[data-dev-bot-gear\][^{}]*\{[^{}]*width: 18px/);
+ assert.match(css,/\[data-status-layout\] \{ --hud-status-size: 1\.5rem; \}/);
+ assert.match(css,/\[data-status-effects\] > \*, \[data-status-items\] > \*,[\s\S]*?width: var\(--hud-status-size\);[\s\S]*?height: var\(--hud-status-size\);/);
 }));
 
 test('Opponent inspection is read-only and shows actual equipment including hidden stat items, both HUD cards filter pure stats',()=>withEngine((eng,s)=>{

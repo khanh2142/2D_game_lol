@@ -144,16 +144,26 @@
   animation: floatSlow 4s ease-in-out infinite;
 }
 
+/* Both teams use one 24px status tile. Explicitly size the outer grid child
+ * and the illustrated face, not the tooltip or its stack/cooldown overlays. */
+[data-status-layout] { --hud-status-size: 1.5rem; }
+[data-status-effects], [data-status-items] { grid-auto-rows: var(--hud-status-size); gap: .25rem; }
+[data-status-effects] { grid-template-columns: repeat(auto-fill, var(--hud-status-size)); }
+[data-status-effects] > *, [data-status-items] > *,
+[data-status-tile] > :first-child {
+  box-sizing: border-box;
+  width: var(--hud-status-size);
+  height: var(--hud-status-size);
+  min-width: var(--hud-status-size);
+  min-height: var(--hud-status-size);
+}
+
 /* Small portrait-only density adjustment: retain the original HUD and radial
  * positions, move both thumb-control groups slightly closer to the corners. */
 @media (orientation: portrait) and (max-width: 767px) {
   [data-compact-player] { padding: 6px; gap: 6px; }
   [data-player-hud-stack] [role="meter"] { height: 8px; }
   [data-player-hud-stack] [data-vital-caption] { font-size: 10px; }
-  [data-player-hud-stack] [data-dev-bot-gear] { gap: 3px; font-size: 9px; }
-  [data-player-hud-stack] [data-dev-bot-gear] > img,
-  [data-player-hud-stack] [data-dev-bot-gear] [data-boot-buff] { width: 18px; height: 18px; }
-  [data-player-hud-stack] [data-dev-bot-gear] [data-status-countdown] { font-size: 9px; }
   [data-enemy-card="mobile"] { padding: 4px 6px; }
   [data-compact-utility] button { min-width: 44px; min-height: 44px; padding-inline: 7px; font-size: 11px; }
   [data-dev-collapsed] { right: max(5px, env(safe-area-inset-right)); gap: 4px; }
