@@ -37,7 +37,7 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
     {key:'Q',name:'Đại Đao Darkin',label:'Đại Đao',icon:ZAAHEN_ICONS.q,detail:'Đòn đánh tiếp theo chém hai nhịp và hồi máu.\nTái kích hoạt: đòn tiếp theo gây thêm sát thương vật lý và hất tung 0,75s.'},
     {key:'W',name:'Kinh Hoàng Tái Khởi',label:'Kinh Hoàng',icon:ZAAHEN_ICONS.w,detail:'Đâm theo hướng mặt 240px, gây sát thương vật lý rồi kéo địch trúng về phía mình; không kéo boss hoặc xuyên tường.'},
     {key:'E',name:'Hoàng Kim Tốc Trảm',label:'Tốc Trảm',icon:ZAAHEN_ICONS.e,detail:'Lướt 180px theo hướng mặt, quét quanh người bán kính 110px, gây sát thương vật lý. Không xuyên tường.'},
-    {key:'R',name:'Định Thần Quyết',label:'Định Thần',icon:ZAAHEN_ICONS.r,detail:'Bật lên rồi bổ xuống phía trước, gây sát thương diện rộng và hồi 30% sát thương máu thực tế gây ra.'},
+    {key:'R',name:'Định Thần Quyết',label:'Định Thần',icon:ZAAHEN_ICONS.r,detail:'Bật lên, treo trên không 0,35s rồi lao xuống điểm đáp phía trước. Chỉ gây sát thương diện rộng khi chạm đất; hồi 30% sát thương máu thực tế gây ra.'},
   ]},
   xinzhao:{accent:'#fbbf24',passiveDetail:'Quyết Đoán: mỗi đòn đánh trúng thứ 3 thêm 20 + 15% SMCK sát thương vật lý và hồi 12 + 2% máu tối đa + 8% SMCK.',skills:[
     {key:'Q',name:'Liên Hoàn Tam Kích',label:'Tam Kích',icon:XIN_ICONS.q,detail:'Đặt lại đòn đánh; 3 đòn trúng kế tiếp trong 5s thêm 25 + 25% SMCK, giảm hồi W/E/R 1s mỗi đòn.\nĐòn thứ ba: hất tung 0,75s.'},

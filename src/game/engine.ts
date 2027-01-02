@@ -1431,6 +1431,7 @@ export class YasuoGameEngine {
   private handleInputs(dt: number): void {
     const p = this.state.player;
     if(isRocketDashing(p)){this.cancelMeleeOrder();p.vx=0;return;}
+    if(this.state.getChampion()==='zaahen'&&this.state.allyChampion.zaahen?.pending?.flight){this.cancelMeleeOrder();p.vx=0;return;}
     if (this.state.getChampion() === 'irelia' && this.state.allyChampion.ireliaWHold !== undefined) return;
     if (bridgeCinematicLocked(this.state.bridgeAssist) || p.ultTimer > 0 || this.state.yone.action?.kind === 'eBack' || this.state.duelKnockup > 0 || this.state.duelStunnedUntilLanding || (this.state.duelStunTimer ?? 0) > 0) {
       return;

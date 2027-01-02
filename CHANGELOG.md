@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.20
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Zaahen R | Bay thật lên cao tối đa 104px trong 0,30s, treo 0,35s rồi lao nhanh xuống bề mặt hợp lệ đầu tiên. Mốc giáng mặt đất thường **0,55s → 0,85s**, tăng tùy độ cao khi rơi; chỉ sát thương/hồi máu khi chạm đất. Giữ tầm, bán kính, sát thương, CD và mana. |
+| Hình ảnh | 🟠 **Sửa lỗi** | Zaahen E | Giữ nguyên frame 1–4 vệt lao; đảo hướng riêng frame 5–8 của cung quét để chém phía trước theo hướng mặt. |
+
 ## 02/01/2027 · v0.7.19
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

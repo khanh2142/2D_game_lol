@@ -1,7 +1,9 @@
+import {updateAllyChampionCombat} from '../src/game/champions/ioniaAlliesCombat';
+import {updatePlayerPhysics} from '../src/game/systems/physics';
 import {ZAAHEN_VFX,sampleZaahenVfx,zaahenVfxFrame,drawZaahenVfx} from '../src/game/champions/zaahenVfx';
 import {championBodySize} from '../src/game/champions/championBody';
 import {resolvePracticeConfig} from '../src/game/systems/practiceMode';
-import {ZAAHEN_SKILL_TIMING,zaahenActionDuration,zaahenRVisualLift,ZAAHEN_R_VISUAL_HEIGHT} from "../src/game/champions/zaahenTiming";
+import {ZAAHEN_SKILL_TIMING,zaahenActionDuration,zaahenRVisualLift,ZAAHEN_R_VISUAL_HEIGHT,ZAAHEN_R_RISE,ZAAHEN_R_HOVER_END} from "../src/game/champions/zaahenTiming";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {GameHud} from "../src/components/GameHud";
@@ -44,10 +46,10 @@ test('Q double strike and heal, followed by free recast and knockup',()=>game((_
  fireZaahenBasic(s);assert.equal(zaahenState(v).qPhase,0);assert.ok(e.airborneTimer>0);
 }));
 test('W thrust delays, pulls continuously, E free dash hits on arrival, R heals actual damage',()=>game((_eng,s)=>{
- const {p,e}=setup(s,210);const initial=e.hp;castZaahenSkill(s,'W');tickZaahenPlayer(s,.2);assert.equal(e.hp,initial);
+ const {p,e,v}=setup(s,210);const initial=e.hp;castZaahenSkill(s,'W');tickZaahenPlayer(s,.2);assert.equal(e.hp,initial);
  tickZaahenPlayer(s,.08);assert.ok(e.hp<initial);assert.ok(e.knockbackMotion);let x=e.x;advanceKnockback(s,e,.12);assert.ok(e.x<x);
  place(p,900);place(e,1100);let before=e.hp;castZaahenSkill(s,'E');tickZaahenPlayer(s,.12);assert.ok(p.x>900&&p.x<1080);tickZaahenPlayer(s,.12);assert.ok(e.hp<before);assert.equal(p.x,1080);
- p.hp=p.maxHp*.4;const old=p.hp;place(e,1160);castZaahenSkill(s,'R');tickZaahenPlayer(s,.55);assert.ok(p.hp>old);
+ p.hp=p.maxHp*.4;const old=p.hp;place(e,1160);castZaahenSkill(s,'R');tickZaahenPlayer(s,zaahenState(v).pending!.duration);assert.ok(p.hp>old);
 }));
 test('Determination grants bonus AD, full stack revives once with cooldown, then normal death',()=>game((_eng,s)=>{
  const {p,e,v}=setup(s);for(let i=0;i<ZAAHEN_MAX_STACKS;i++){p.basicAttackCooldown=0;fireZaahenBasic(s);}
@@ -106,13 +108,14 @@ test('Q1 and Q2 visual spans are separate, W/E/R contact matches combat timing a
  }
 });
 
-test('R visual leap rises high, descends to the exact ground impact without changing damage timing',()=>{
- const impact=ZAAHEN_SKILL_TIMING.r.impact, apex=impact*.6;
+test('R preview rises, holds at apex, and descends at the ground-impact frame',()=>{
+ const impact=ZAAHEN_SKILL_TIMING.r.impact, apex=ZAAHEN_R_RISE;
  assert.equal(zaahenRVisualLift(0),0);
  assert.equal(zaahenRVisualLift(apex),ZAAHEN_R_VISUAL_HEIGHT);
  assert.ok(ZAAHEN_R_VISUAL_HEIGHT>=100);
  assert.ok(zaahenRVisualLift(apex*.5)>0);
- assert.ok(zaahenRVisualLift((apex+impact)/2)<ZAAHEN_R_VISUAL_HEIGHT);
+ assert.equal(zaahenRVisualLift(ZAAHEN_R_HOVER_END-.01),ZAAHEN_R_VISUAL_HEIGHT);
+ assert.ok(zaahenRVisualLift((ZAAHEN_R_HOVER_END+impact)/2)<ZAAHEN_R_VISUAL_HEIGHT);
  assert.equal(zaahenRVisualLift(impact),0);
  assert.equal(zaahenRVisualLift(impact+.18),0);
 });
@@ -187,3 +190,42 @@ test('authored W VFX uses the expected atlas cell and flips without changing wor
   assert.deepEqual(draws[0].slice(1,5),[960,0,320,320]);
  }finally{releaseCachedImages([src]);globalThis.Image=old;}
 });
+
+test('R cast while falling: rises, holds 0.35s physically, then hits only when feet meet actual ground',()=>game((_eng,s)=>{
+ const {p,e,v}=setup(s);place(p,50);p.y=240;p.vy=620;p.onGround=false;place(e,160);
+ const hp=e.hp;castZaahenSkill(s,'R');const flight=zaahenState(v).pending!.flight!;
+ assert.ok(flight.duration>ZAAHEN_SKILL_TIMING.r.impact);assert.equal(flight.landY+p.h,700);
+ updateAllyChampionCombat(s,.30);updatePlayerPhysics(s,.30);assert.equal(p.y,flight.apexY);assert.equal(p.onGround,false);
+ const apex=p.y;updateAllyChampionCombat(s,.30);updatePlayerPhysics(s,.30);assert.equal(p.y,apex);assert.equal(e.hp,hp);
+ const vfx=sampleZaahenVfx(p,v)!;assert.equal(vfx.y,700);
+ updateAllyChampionCombat(s,flight.duration-.61);updatePlayerPhysics(s,.01);assert.equal(p.onGround,false);assert.equal(e.hp,hp);
+ updateAllyChampionCombat(s,.02);updatePlayerPhysics(s,.02);assert.equal(p.y+p.h,700);assert.equal(p.onGround,true);assert.ok(e.hp<hp);
+ const after=e.hp;updateAllyChampionCombat(s,.3);assert.equal(e.hp,after);
+}));
+test('R lands on the first real platform under the intended destination, not through it',()=>game((_eng,s)=>{
+ const {p,v}=setup(s);place(p,640);p.y=260;p.onGround=false;
+ castZaahenSkill(s,'R');const flight=zaahenState(v).pending!.flight!;
+ assert.equal(flight.landY+p.h,470);
+ tickZaahenPlayer(s,flight.duration);assert.equal(p.y+p.h,470);assert.equal(p.onGround,true);
+}));
+test('E dash frames 1–4 retain facing and sweep frames 5–8 reverse toward the front',()=>{
+ for(const facing of [1,-1] as const){
+  const body={x:10,y:50,w:42,h:75,defeatTimer:0,facing};
+  const duration=zaahenActionDuration('e');
+  for(let i=0;i<8;i++){
+   const t=i<4?(i+.1)*.24/4:.24+(i-4+.1)*.18/4;
+   const vfx=sampleZaahenVfx(body,{actionKind:'e',actionDuration:duration,actionTimer:duration-t})!;
+   assert.equal(vfx.frame,i);assert.equal(vfx.facing,i<4?facing:-facing);
+  }
+ }
+});
+
+test('bot R shares actual held apex and damage only on landing',()=>game((eng,s)=>{
+ eng.selectDevUnit('zaahen_bot');s.dev.panelOpen=false;const p=s.player,e=s.enemies.find((x:any)=>x.bot?.champion==='zaahen'),b=e.bot;
+ place(p,790);place(e,900);p.invulnTimer=0;b.thinkDelay=0;b.cooldowns.r=0;e.resource.current=e.resource.max;
+ const hp=p.hp;updateZaahenBot(s,e,b,.01);
+ const z=zaahenState(b.ionian.visual),flight=z.pending!.flight!;
+ updateZaahenBot(s,e,b,.30);assert.equal(e.y,flight.apexY);
+ updateZaahenBot(s,e,b,.30);assert.equal(e.y,flight.apexY);assert.equal(p.hp,hp);assert.equal(e.onGround,false);
+ updateZaahenBot(s,e,b,flight.duration-.59);assert.equal(e.y+e.h,700);assert.equal(e.onGround,true);assert.ok(p.hp<hp);
+}));

@@ -40,6 +40,7 @@ export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
   );
   if (heldByBot) return;
 
+  if(ctx.getChampion()==='zaahen'&&ctx.allyChampion.zaahen?.pending?.flight)return;
   const xinDash=ctx.getChampion()==='xinzhao'?ctx.allyChampion.xin?.pending:undefined;
   if(xinDash?.kind==='e'&&p.dashingTimer>1e-8){
     advanceXinEDash(ctx,p,xinDash,p.dashingTimer,Math.min(dt,p.dashingTimer));

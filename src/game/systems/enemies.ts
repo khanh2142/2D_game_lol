@@ -185,12 +185,13 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
        canSpendResource(e.resource,championSkillCost('xinzhao','E'))&&Math.abs(py-(e.y+e.h/2))>65&&
        Math.hypot(px-(e.x+e.w/2),py-(e.y+e.h/2))<=(xinState?.challengeUid===-1&&xinState.challengeRemaining>0?XIN_E_MARKED_RANGE:XIN_E_RANGE)&&
        !!planXinEDash(ctx,e,ctx.player)));
-    if(ireliaQTraversal||dariusSkillTraversal||xinETraversal)cancelBotPlatformRoute(e);
+    const zaahenRTraversal=e.bot?.champion==='zaahen'&&!!e.bot.ionian?.visual.zaahen?.pending?.flight;
+    if(ireliaQTraversal||dariusSkillTraversal||xinETraversal||zaahenRTraversal)cancelBotPlatformRoute(e);
     if(e.knockbackMotion)cancelBotPlatformRoute(e);
-    const followingPlatformRoute = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&!xinETraversal&&updateBotPlatformPursuit(ctx, e, dt);
-    const controlledDevDescent = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&!xinETraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
+    const followingPlatformRoute = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&!xinETraversal&&!zaahenRTraversal&&updateBotPlatformPursuit(ctx, e, dt);
+    const controlledDevDescent = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&!xinETraversal&&!zaahenRTraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
     const controlledPlatformRoute = followingPlatformRoute || controlledDevDescent;
-    if(!obscured&&!controlledDevDescent&&e.bot)tryBotHextech(ctx,e);
+    if(!obscured&&!controlledDevDescent&&!zaahenRTraversal&&e.bot)tryBotHextech(ctx,e);
     if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)&&!e.knockbackMotion) continue;
     if (!e.knockbackMotion&&consumeBotClimbFrame(e)) continue;
 

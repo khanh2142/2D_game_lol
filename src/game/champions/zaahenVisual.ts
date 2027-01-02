@@ -1,6 +1,6 @@
 import {drawZaahenVfx,prewarmZaahenVfx,sampleZaahenVfx} from './zaahenVfx';
 import {ZAAHEN_BODY_SCALE} from './championBody';
-import {zaahenSkillFrame,zaahenQStrikeFrame,zaahenRVisualLift} from './zaahenTiming';
+import {ZAAHEN_SKILL_TIMING,zaahenSkillFrame,zaahenQStrikeFrame,zaahenRVisualLift} from './zaahenTiming';
 import {getCachedImage} from '../systems/imageCache';
 import {ZAAHEN_MAX_STACKS,type ZaahenState} from './zaahenCombat';
 export const ZAAHEN_IDLE={src:'/assets/zaahen/idle.webp',w:224,h:240,cols:3,frames:6} as const;
@@ -27,7 +27,7 @@ export function selectZaahenPose(b:Body,v:Visual,time:number):{pose:Pose;frame:n
  if((v.hurtAnimTimer??0)>0&&!(v.actionTimer>0&&(v.actionKind==='w'||v.actionKind==='e'||v.actionKind==='r'||(v.actionKind==='basic'&&v.zaahen?.qVisualStrike))))return {pose:'hurt',frame:frame(1-v.hurtAnimTimer!/.36)};
  if(v.actionTimer>0){
   const elapsed=Math.max(0,v.actionDuration-v.actionTimer),progress=elapsed/Math.max(.001,v.actionDuration);
-  if(v.actionKind==='w'||v.actionKind==='e'||v.actionKind==='r')return {pose:v.actionKind,frame:zaahenSkillFrame(v.actionKind,elapsed)};
+  if(v.actionKind==='w'||v.actionKind==='e'||v.actionKind==='r')return {pose:v.actionKind,frame:zaahenSkillFrame(v.actionKind,elapsed,v.actionKind==='r'?v.actionDuration-ZAAHEN_SKILL_TIMING.r.recovery:undefined)};
   if(v.actionKind==='basic'){
    const strike=v.zaahen?.qVisualStrike;
    if(strike)return {pose:'q',frame:zaahenQStrikeFrame(strike,progress)};
@@ -47,7 +47,7 @@ export function drawZaahenModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,tim
  let choice=selectZaahenPose(b,v,time),def=ZAAHEN_SPRITES[choice.pose],image=getCachedImage(def.src);
  if(!image){choice={pose:'idle',frame:Math.floor(Math.max(0,time)*6)%6};def=ZAAHEN_SPRITES.idle;image=getCachedImage(def.src);}
  if(!image)return;const index=choice.frame,scale=106/240*ZAAHEN_BODY_SCALE;
- const lift=choice.pose==='r'?zaahenRVisualLift(v.actionDuration-v.actionTimer):0;
+ const lift=choice.pose==='r'&&!v.zaahen?.pending?.flight?zaahenRVisualLift(v.actionDuration-v.actionTimer):0;
  ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h-lift);ctx.scale(b.facing,1);
  if(b.defeatTimer>0){ctx.globalAlpha*=Math.max(0,1-Math.max(0,b.defeatTimer-.8)/1.2);}
  else if((v.zaahen?.reviving??0)>0){ctx.globalAlpha*=.65+.2*Math.sin(time*20);ctx.shadowColor='#fbbf24';ctx.shadowBlur=15;}

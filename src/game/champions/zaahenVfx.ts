@@ -1,5 +1,5 @@
 import {getCachedImage} from '../systems/imageCache';
-import {ZAAHEN_SKILL_TIMING,zaahenQStrikeFrame} from './zaahenTiming';
+import {ZAAHEN_SKILL_TIMING,zaahenQStrikeFrame,ZAAHEN_R_RISE,ZAAHEN_R_HOVER_END} from './zaahenTiming';
 
 const CELL=320;
 export const ZAAHEN_VFX={
@@ -10,12 +10,13 @@ export const ZAAHEN_VFX={
 } as const;
 type Skill=keyof typeof ZAAHEN_VFX;
 type Body={x:number;y:number;w:number;h:number;facing:1|-1;defeatTimer:number};
-type Visual={actionKind:string;actionTimer:number;actionDuration:number;zaahen?:{qVisualStrike?:1|2;reviving?:number;pending?:{kind:string;toX?:number;facing:1|-1}}};
+type Visual={actionKind:string;actionTimer:number;actionDuration:number;zaahen?:{qVisualStrike?:1|2;reviving?:number;pending?:{kind:string;toX?:number;facing:1|-1;flight?:{landY:number}}}};
 type Sample={skill:Skill;frame:number;x:number;y:number;anchorX:number;anchorY:number;sx:number;sy:number;facing:1|-1};
 const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
 /** VFX authored contact frames differ from the model (E sweep and R impact at index 4). */
-export function zaahenVfxFrame(skill:'w'|'e'|'r',elapsed:number){
- const {impact,recovery}=ZAAHEN_SKILL_TIMING[skill],contact=skill==='w'?3:4;
+export function zaahenVfxFrame(skill:'w'|'e'|'r',elapsed:number,impactOverride?:number){
+ const {recovery}=ZAAHEN_SKILL_TIMING[skill],impact=impactOverride??ZAAHEN_SKILL_TIMING[skill].impact,contact=skill==='w'?3:4;
+ if(skill==='r'&&elapsed<impact){if(elapsed<ZAAHEN_R_RISE)return 0;if(elapsed<ZAAHEN_R_HOVER_END)return 1;return elapsed<(ZAAHEN_R_HOVER_END+impact)/2?2:3;}
  return elapsed<impact?clamp(Math.floor(Math.max(0,elapsed)/impact*contact),0,contact-1):
   clamp(contact+Math.floor((elapsed-impact)/recovery*(8-contact)),contact,7);
 }
@@ -34,12 +35,12 @@ export function sampleZaahenVfx(body:Body,visual:Visual):Sample|undefined{
  }
  if(visual.actionKind==='e'){
   const frame=zaahenVfxFrame('e',elapsed),sweep=frame>=4;
-  return {skill:'e',frame,x:cx+(sweep?0:-35*facing),y:waist,anchorX:160,anchorY:165,sx:sweep?1.5:1,sy:sweep?1.5:1,facing};
+  return {skill:'e',frame,x:cx+(sweep?0:-35*facing),y:waist,anchorX:160,anchorY:165,sx:sweep?1.5:1,sy:sweep?1.5:1,facing:sweep?(facing===1?-1:1):facing};
  }
  if(visual.actionKind==='r'){
-  const frame=zaahenVfxFrame('r',elapsed);
+  const frame=zaahenVfxFrame('r',elapsed,visual.actionDuration-ZAAHEN_SKILL_TIMING.r.recovery);
   const landingLeft=visual.zaahen?.pending?.kind==='r'?visual.zaahen.pending.toX:undefined;
-  return {skill:'r',frame,x:landingLeft===undefined?cx:landingLeft+body.w/2,y:feet,anchorX:160,anchorY:260,sx:310/278,sy:310/278,facing};
+  return {skill:'r',frame,x:landingLeft===undefined?cx:landingLeft+body.w/2,y:visual.zaahen?.pending?.flight?visual.zaahen.pending.flight.landY+body.h:feet,anchorX:160,anchorY:260,sx:310/278,sy:310/278,facing};
  }
 }
 /** R's telegraph/impact stays on the ground, not attached to the airborne model. */
