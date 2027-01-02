@@ -104,3 +104,77 @@ test('practice defeat shows death pose before result and rejects late attacks',(
  const html=renderToStaticMarkup(createElement(GameModals,{hud:buildHudSnapshot(s),gameState:'GAME_OVER',activeModal:null} as ComponentProps<typeof GameModals>));
  assert.match(html,/data-practice-combat-log/);assert.match(html,/data-dev-log-id/);
 }));
+
+import {soloPlayerVitals,drawSoloPlayerVitals} from '../src/game/systems/soloOverheadVitals';
+import {YONE_COOLDOWNS} from '../src/game/yone';
+import {BOT_MOVES} from '../src/game/championBot';
+import {tryCastYoneSkill} from '../src/game/champions/yoneCombat';
+test('Solo player overhead vitals are live health, resource and shields, off outside champion duel',()=>withEngine((e,s)=>{
+ assert.equal(soloPlayerVitals(s),undefined);
+ e.startPracticeMode({level:30,player:{champion:'karma',preset:'none',gear:{}},opponent:{champion:'yone',preset:'none',gear:{}}});
+ const p=s.player;p.hp=p.maxHp*.5;p.resource.current=p.resource.max*.25;s.yone.shield=100;
+ const v=soloPlayerVitals(s);assert.ok(v);assert.equal(v.hp,p.hp);assert.equal(v.maxHp,p.maxHp);assert.equal(v.shield,100);assert.equal(v.resource?.kind,'mana');assert.equal(v.resource?.current,p.resource.current);
+ e.startPracticeMode({level:30,player:{champion:'yone',preset:'none',gear:{}},opponent:{champion:'karma',preset:'none',gear:{}}});
+ assert.equal(soloPlayerVitals(s)?.resource,undefined);
+ e.startDevMode();e.selectDevUnit('shen');e.selectDevUnit('yone_bot');assert.equal(soloPlayerVitals(s)?.resource?.kind,'energy');
+ e.selectDevUnit('dummy');assert.equal(soloPlayerVitals(s),undefined);
+}));
+test('Solo overhead bars: same 48×5 size, accurate HP/shield and MP, no MP for resource-less champion, follows head',()=>{
+ const fills:{color:string;rect:number[]}[]=[];const ctx:any={fillStyle:'',save:()=>{},restore:()=>{},fillRect(...rect:number[]){fills.push({color:this.fillStyle,rect});}};
+ const body={x:100,y:200,w:40,hp:50};
+ drawSoloPlayerVitals(ctx,body,{hp:50,maxHp:100,shield:25,resource:{kind:'mana',current:25,max:100}},'karma',10);
+ assert.ok(fills.some(x=>x.color==='#22c55e'&&x.rect.join(',')==='96,194,24,4'));
+ assert.ok(fills.some(x=>x.color==='#38bdf8'&&x.rect.join(',')==='96,201,12,5'));
+ assert.ok(fills.some(x=>x.color==='#f8fafc'&&x.rect.join(',')==='96,198,12,1'));
+ fills.length=0;drawSoloPlayerVitals(ctx,body,{hp:50,maxHp:100,shield:0},'yone');
+ assert.equal(fills.length,2);assert.equal(fills[1].rect.join(','),'96,184,24,5');
+ fills.length=0;drawSoloPlayerVitals(ctx,{...body,hp:0},{hp:0,maxHp:100,shield:0},'yone');assert.equal(fills.length,0);
+});
+test('Yone and Yasuo R have 16 second base cooldown for player and bot',()=>withEngine((e,s)=>{
+ e.startPracticeMode({level:30,player:{champion:'yone',preset:'none',gear:{}},opponent:{champion:'yone',preset:'none',gear:{}}});
+ assert.equal(YONE_COOLDOWNS.R,16);assert.equal(BOT_MOVES.yone.r?.cooldown,16);assert.equal(BOT_MOVES.yasuo.r?.cooldown,16);assert.equal(s.player.maxCdR,16);
+ s.player.cdR=0;s.player.onGround=true;tryCastYoneSkill(s,'R');assert.equal(s.player.cdR,16);
+}));
+
+import {getChampionQCooldown} from '../src/game/championData';
+import {damageAfterResistance} from '../src/game/systems/damageMath';
+import {triggerShenPassive} from '../src/game/champions/shenKit';
+test('Shen P uses 25 + 4% HP, without changing passive cooldown or duration',()=>{
+ const state:any={shenPassiveCd:0};const grants:number[][]=[];
+ triggerShenPassive(state,2000,(amount,seconds)=>grants.push([amount,seconds]));
+ assert.deepEqual(grants,[[105,2]]);assert.equal(state.shenPassiveCd,10);
+ triggerShenPassive(state,2000,(amount,seconds)=>grants.push([amount,seconds]));assert.equal(grants.length,1);
+});
+test('Yasuo Q1/Q2 scale with real attack speed and have a hard cooldown floor',()=>withEngine((e,s)=>{
+ e.startPracticeMode({level:30,player:{champion:'yasuo',preset:'none',gear:{}},opponent:{champion:'yasuo',preset:'none',gear:{}}});
+ assert.ok(getChampionQCooldown('yasuo',30)<1.25);
+ assert.equal(getChampionQCooldown('yasuo',30,{},2),.65);
+ s.save.ioniaGear={dagger:6,caulfield:true};
+ const expected=getChampionQCooldown('yasuo',30,s.save.ioniaGear);
+ assert.ok(expected<getChampionQCooldown('yasuo',30));
+ s.dev.panelOpen=false;s.dev.noCooldown=false;s.player.cdQ=0;
+ e.triggerSkillFromUi('Q');assert.equal(s.player.cdQ,expected);
+ assert.equal(buildHudSnapshot(s).cdQ,expected);
+ e.updateCooldowns(.1);assert.ok(Math.abs(s.player.cdQ-(expected-.1))<1e-8);
+ s.player.cdQ=0;s.player.qStacks=2;s.player.qStackTimer=8;
+ e.triggerSkillFromUi('Q');assert.equal(s.player.cdQ,1.25);
+ assert.equal(s.player.yasuoQAttackSpeedCooldown,false);
+}));
+test('Yasuo armor penetration affects physical armor rather than crit or magic; both HUD timers display',()=>withEngine((e,s)=>{
+ e.startPracticeMode({level:30,player:{champion:'yasuo',preset:'none',gear:{}},opponent:{champion:'yasuo',preset:'none',gear:{}}});
+ const p=s.player,b=s.enemies[0],bot=b.bot;
+ s.dev.panelOpen=false;s.dev.godMode=false;p.invulnTimer=0;
+ b.x=p.x+75;b.armor=100;b.magicResist=100;
+ const hit=(kind:'physical'|'magic')=>{b.hp=b.maxHp;bot.shield=0;bot.shieldTimer=0;bot.passiveCd=99;b.resource.current=0;return damageEnemy(s,b,100,false,false,'Test','skill',kind,undefined,false,{allowRandomCrit:false});};
+ assert.equal(hit('physical'),damageAfterResistance(100,100));
+ p.armorPenTimer=5;bot.armorPenTimer=4;
+ assert.equal(hit('physical'),damageAfterResistance(100,80));
+ assert.equal(hit('magic'),damageAfterResistance(100,100));
+ const hud=buildHudSnapshot(s);
+ assert.equal(hud.yasuoArmorPenRemaining,5);assert.equal(hud.activeBoss?.yasuoArmorPenRemaining,4);
+ const html=renderToStaticMarkup(createElement(GameHud,{hud} as ComponentProps<typeof GameHud>));
+ assert.ok((html.match(/data-skill-buff="yasuo-r-armor-pen"/g)??[]).length>=2);
+ assert.match(html,/data-skill-buff="yasuo-r-armor-pen"[\s\S]*?data-status-countdown=""[^>]*>4,0<\/span>/);
+ assert.match(html,/data-skill-buff="yasuo-r-armor-pen"[\s\S]*?data-status-countdown=""[^>]*>5,0<\/span>/);
+ e.updateCooldowns(5);assert.equal(buildHudSnapshot(s).yasuoArmorPenRemaining,0);
+}));

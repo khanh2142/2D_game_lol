@@ -129,6 +129,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                   {activeBoss.champion==='yunara'&&<YunaraESpeedStatus remaining={activeBoss.yunaraESpeedRemaining??0}/>}
                   {activeBoss.champion==='zaahen'&&<ZaahenReviveStatus remaining={activeBoss.zaahenReviveCd??0} stacks={activeBoss.zaahenStacks??0}/>}
                   {activeBoss.champion==='zaahen'&&(activeBoss.zaahenQRemaining??0)>0&&<ZaahenQStatus phase={activeBoss.zaahenQPhase} remaining={activeBoss.zaahenQRemaining!}/>}
+                  {activeBoss.champion==='yasuo'&&(activeBoss.yasuoArmorPenRemaining??0)>0&&<TimedStatusIcon src={LAST_BREATH_ICON_SRC} remaining={activeBoss.yasuoArmorPenRemaining!} maxDuration={5} title="Trăn Trối · Xuyên giáp" description="20% xuyên giáp vật lý." borderClass="border-amber-400" precision={1} skillStatusId="yasuo-r-armor-pen"/>}
                   {activeBoss.champion==='xinzhao'&&(activeBoss.xinRRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.r} remaining={activeBoss.xinRRemaining!} maxDuration={4} title="Bán Nguyệt Thương" description="Chặn sát thương từ tướng ngoài vòng." borderClass="border-amber-400"/>}
                   {(activeBoss.mpPotionRegen??0)>0&&<TimedStatusIcon src={MANA_POTION_ICON_SRC} remaining={activeBoss.mpPotionRegen!} maxDuration={6} title="Bình hồi năng lượng" description="Hồi MP trong 6 giây." borderClass="border-sky-500/70"/>}
                   {activeBoss.hpPotionRegenTimer > 0 && (
@@ -320,6 +321,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               <PassiveStatus zaahenStacks={hud.allyChampion?.zaahenStacks} zaahenStackRemaining={hud.allyChampion?.zaahenStackRemaining} xinPassive={hud.allyChampion?.xinPassive} karmaStacks={mantraStacks} yunaraStacks={hud.allyChampion?.yunaraStacks} champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
               {hud.champion==='zaahen'&&<ZaahenReviveStatus remaining={hud.allyChampion?.zaahenReviveCd??0} stacks={hud.allyChampion?.zaahenStacks??0}/>}
               {hud.champion==='zaahen'&&(hud.allyChampion?.zaahenQRemaining??0)>0&&<ZaahenQStatus phase={hud.allyChampion?.zaahenQPhase} remaining={hud.allyChampion!.zaahenQRemaining!}/>}
+              {hud.champion==='yasuo'&&(hud.yasuoArmorPenRemaining??0)>0&&<TimedStatusIcon src={LAST_BREATH_ICON_SRC} remaining={hud.yasuoArmorPenRemaining!} maxDuration={5} title="Trăn Trối · Xuyên giáp" description="20% xuyên giáp vật lý." borderClass="border-amber-400" precision={1} skillStatusId="yasuo-r-armor-pen"/>}
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinQRemaining??0)>0&&(hud.allyChampion?.xinQStacks??0)>0&&<TimedStatusIcon src={XIN_ICONS.q} remaining={hud.allyChampion!.xinQRemaining!} maxDuration={5} title="Liên Hoàn Tam Kích" description={`Còn ${hud.allyChampion!.xinQStacks} đòn cường hóa.`} borderClass="border-amber-400"/>}
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinESpeedRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.e} remaining={hud.allyChampion!.xinESpeedRemaining!} maxDuration={4} title="Can Trường" description="+40% tốc đánh." borderClass="border-amber-400"/>}
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinRRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.r} remaining={hud.allyChampion!.xinRRemaining!} maxDuration={4} title="Bán Nguyệt Thương" description="Chặn sát thương từ tướng ngoài vòng." borderClass="border-amber-400"/>}
@@ -582,7 +584,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                       disabled: Boolean(qLock),
                       lockReason: qLock,
                       cd: zaahenRecast?0:hud.cdQ,
-                      maxCd: hud.maxCdQ,
+                      maxCd: hud.qCooldownMax??hud.maxCdQ,
                       highlight: qHighlight,
                       stacks: qStacks,
                       maxStacks: maxQStacks,
@@ -654,7 +656,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                   disabled={Boolean(qLock)}
                   lockReason={qLock}
                   cd={zaahenRecast?0:hud.cdQ}
-                  maxCd={hud.maxCdQ}
+                  maxCd={hud.qCooldownMax??hud.maxCdQ}
                   highlight={qHighlight}
                   stacks={qStacks}
                   maxStacks={maxQStacks}

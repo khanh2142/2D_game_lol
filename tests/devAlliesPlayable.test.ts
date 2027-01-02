@@ -236,6 +236,7 @@ test('Shen Q crosses only targets on the blade path, and bonus damage is per tar
   assert.equal(p.resource.current,65);
   assert.equal(s.allyChampion.shenEmpowerStacks,3);
   assert.equal(s.yone.shieldTimer,2);
+  assert.equal(s.yone.shield,Math.round(25+p.maxHp*.04));
   assert.equal(s.allyChampion.shenPassiveCd,10);
   assert.equal(a.hp,hp,'pull itself does not make the old area damage');
   s.time += .23;
@@ -397,7 +398,7 @@ test('Shen solo R rechecks a safe landing and heals only on successful arrival',
   updateAllyChampionCombat(s,.01);
   assert.ok(Math.abs(p.x-from)>660,'whole-map self R exceeds its old range');
   assert.equal(p.hp,1100);
-  assert.equal(s.yone.shield,100);
+  assert.equal(s.yone.shield,80);
   assert.equal(p.vy,0);
   assert.equal(p.onGround,true);
   assert.ok(Math.abs(p.x-threat.x)>250);
@@ -3483,9 +3484,9 @@ test('Yasuo bot R grants the same 4% Flow shield and preserves unused Flow after
  updateChampionBot(s,e,b,1/60);
  assert.equal(b.action?.move,'r');assert.equal(b.shield,Math.round(e.maxHp*.04));
  for(let i=0;i<120&&b.action;i++)updateChampionBot(s,e,b,1/60);
- assert.equal(b.action,null);assert.ok(b.shieldTimer>.96&&b.shieldTimer<=1);
+ assert.equal(b.action,null);assert.ok(b.shieldTimer>1.70&&b.shieldTimer<=1.75);assert.equal(b.armorPenTimer,5);
  s.duelKnockup=0;s.duelStunnedUntilLanding=false;b.cooldowns.r=99;
- for(let i=0;i<70;i++)updateChampionBot(s,e,b,1/60);
+ for(let i=0;i<110;i++)updateChampionBot(s,e,b,1/60);
  assert.equal(b.shield,Math.round(e.maxHp*.03));assert.equal(e.resource.current,100);assert.equal(b.shieldTimer,0);
  const shield=b.shield;
  assert.equal(damageEnemy(s,e,5,false,false,'Test','skill','true',undefined,false,{allowRandomCrit:false}),0);

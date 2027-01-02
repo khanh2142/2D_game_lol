@@ -188,7 +188,8 @@ export function drawYasuo(ctx: CanvasRenderingContext2D, p: RenderPlayerState, t
     anim,
     frameIndex,
     p.attackAnimTimer,
-    p.hitFlashTimer > 0
+    p.hitFlashTimer > 0,
+    p.hp>0&&(p.armorPenTimer??0)>0 ? .82+.18*Math.sin(time*9) : 0
   );
 
   // Gathering Storm Q3 whirlwind aura sprite swirling around Yasuo
@@ -212,6 +213,28 @@ export function drawYasuo(ctx: CanvasRenderingContext2D, p: RenderPlayerState, t
   ctx.restore();
 }
 
+const bladeMasks=new WeakMap<HTMLCanvasElement,HTMLCanvasElement>();
+function yasuoBladeMask(source:HTMLCanvasElement):HTMLCanvasElement|undefined {
+  const cached=bladeMasks.get(source);
+  if(cached)return cached;
+  if(typeof document==='undefined')return;
+  const pixels=source.getContext('2d')?.getImageData(0,0,source.width,source.height);
+  if(!pixels)return;
+  const mask=document.createElement('canvas');
+  mask.width=source.width;mask.height=source.height;
+  const context=mask.getContext('2d');if(!context)return;
+  const data=pixels.data;
+  for(let i=0;i<data.length;i+=4){
+    const [red,green,blue]=[data[i],data[i+1],data[i+2]];
+    const bright=Math.min(red,green,blue);
+    const silver=bright>120&&blue>=red-4&&green>=red-5&&blue-red<80;
+    data[i+3]=silver?Math.round(data[i+3]*Math.min(1,(bright-120)/65)):0;
+    data[i]=255;data[i+1]=215;data[i+2]=117;
+  }
+  context.putImageData(pixels,0,0);
+  bladeMasks.set(source,mask);return mask;
+}
+
 export function drawYasuoSpriteFrame(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -224,11 +247,12 @@ export function drawYasuoSpriteFrame(
   anim: YasuoAnimName,
   frameIndex: number,
   attackAnimTimer: number,
-  whiteFlash: boolean
+  whiteFlash: boolean,
+  bladeGlow=0
 ): void {
   const frame = yasuoSprites.getFrame(anim, frameIndex);
   if (!frame) {
-    drawYasuoBody(ctx, x, y, w, h, facing, scaleX, scaleY, attackAnimTimer, whiteFlash);
+    drawYasuoBody(ctx, x, y, w, h, facing, scaleX, scaleY, attackAnimTimer, whiteFlash, bladeGlow);
     return;
   }
 
@@ -255,6 +279,15 @@ export function drawYasuoSpriteFrame(
     drawW,
     drawH
   );
+  if(bladeGlow>0){
+    const mask=yasuoBladeMask(frame.canvas);
+    if(mask){
+      ctx.save();ctx.filter='none';ctx.globalAlpha*=bladeGlow;
+      ctx.shadowColor='#ffc84c';ctx.shadowBlur=8;
+      ctx.drawImage(mask,-frame.bodyCenterX*uniformScale,-drawH-frame.liftFromGround*uniformScale,drawW,drawH);
+      ctx.restore();
+    }
+  }
   ctx.restore();
 }
 
@@ -268,7 +301,8 @@ function drawYasuoBody(
   scaleX: number,
   scaleY: number,
   attackAnimTimer: number,
-  whiteFlash: boolean
+  whiteFlash: boolean,
+  bladeGlow=0
 ): void {
   const cx = x + w / 2;
   const footY = y + h;
@@ -363,7 +397,8 @@ function drawYasuoBody(
   }
   ctx.fillStyle = '#fbbf24';
   ctx.fillRect(-8, -2, 10, 4);
-  ctx.fillStyle = bladeColor;
+  if(bladeGlow>0){ctx.shadowColor='#ffc84c';ctx.shadowBlur=8*bladeGlow;}
+  ctx.fillStyle = bladeGlow>0?'#ffe09a':bladeColor;
   ctx.beginPath();
   ctx.moveTo(2, -2);
   ctx.lineTo(42, -3.5);

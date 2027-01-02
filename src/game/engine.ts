@@ -1,3 +1,4 @@
+import {soloPlayerVitals} from './systems/soloOverheadVitals';
 import { backgroundMusicScene } from './systems/battleMusicScene';
 import {npcVoiceUrl,npcVoiceUrlsForRegion} from './npcVoiceAssets';
 import {resizeChampionBody} from './champions/championBody';
@@ -1410,7 +1411,7 @@ export class YasuoGameEngine {
     this.state.duelRoot = Math.max(0, (this.state.duelRoot ?? 0) - dt);
     this.state.duelStunTimer = Math.max(0, (this.state.duelStunTimer ?? 0) - dt);
     const skillDt=dt/skillCooldownScale(this.state.save.ioniaGear,p);
-    p.cdQ = Math.max(0, p.cdQ - skillDt);
+    p.cdQ = Math.max(0, p.cdQ - (this.state.getChampion()==='yasuo'&&p.yasuoQAttackSpeedCooldown?dt:skillDt));
     p.cdW = Math.max(0, p.cdW - skillDt);
     p.cdE = Math.max(0, p.cdE - skillDt);
     p.cdR = Math.max(0, p.cdR - skillDt);
@@ -1672,6 +1673,7 @@ export class YasuoGameEngine {
       region: {...region,npcs:finalAtakhanNpcs(this.state,region)},
       hideNpcs: hideDevCombatNpcs(this.state),
       isDevMode:this.state.dev.isDevMode,
+      playerOverheadVitals:soloPlayerVitals(this.state),
       cameraX: this.state.cameraX,
       cameraY: this.state.cameraY,
       shakeX,
@@ -1725,6 +1727,7 @@ export class YasuoGameEngine {
         cdE: p.cdE,
         wAnimTimer: p.wAnimTimer,
         ultTimer: p.ultTimer,
+        armorPenTimer:p.armorPenTimer,
         attackAnimTimer: p.attackAnimTimer,
         attackAnimKind: p.attackAnimKind,
         basicAttackVariant: p.basicAttackVariant,

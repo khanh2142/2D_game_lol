@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 03/01/2027 | v0.9.21 | 🔴 **Nerf** | R | Hồi chiêu **14s → 16s** cả player/bot; không đổi damage, tầm, hiệu ứng. |
 | 03/01/2027 | v0.9.20 | 🟢 **Buff** | Nội tại hai kiếm | Kiếm trái **74% → 100% AD vật lý**; kiếm phải **44,4% AD + 29,6% AP → 100% AD + 5% AP** (toàn phép, chí mạng phép). Bot dùng cùng hệ số 100% AD (trước 78%). Tốc đánh, chí mạng và kỹ năng không đổi. |
 | 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | Giữ kho VO hiện có; phát luân phiên, không lặp ngay clip vừa nghe. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Móc Diệt Thủy Quái, Cuồng Đao Guinsoo, Cung Chạng Vạng, Kiếm Vệ Quân, Vỏ Bọc Thích Nghi, Giày Phàm Ăn. Không đổi bộ kỹ năng hay chỉ số cơ sở. |

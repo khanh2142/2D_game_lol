@@ -57,15 +57,17 @@ test('Dev player Yasuo lands three non-critical R slashes and one critical finis
     state.yone.shield=Math.round(state.player.maxHp*.03);
     engine.triggerSkillFromUi('R');
     assert.ok(state.player.ultTimer > 0);
+    assert.equal(state.player.armorPenTimer,0);
     assert.equal(state.player.facing,1);
     assert.equal(state.yone.shield,Math.round(state.player.maxHp*.04));
     assert.equal(state.player.resource.current,100);
-    assert.ok(Math.abs(state.yone.shieldTimer-(.96+1))<1e-7);
+    assert.ok(Math.abs(state.yone.shieldTimer-(.96+1.75))<1e-7);
     for(let i=0;i<240&&state.player.ultTimer>0;i++)engine.update(1/120);
     assert.equal(state.player.ultTimer,0);
-    assert.ok(state.yone.shieldTimer>.98&&state.yone.shieldTimer<=1);
+    assert.equal(state.player.armorPenTimer,5);
+    assert.ok(state.yone.shieldTimer>1.73&&state.yone.shieldTimer<=1.75);
     assert.equal(state.yone.shield,Math.round(state.player.maxHp*.04));
-    for(let i=0;i<160&&state.yone.shieldTimer>0;i++)engine.update(1/120);
+    for(let i=0;i<260&&state.yone.shieldTimer>0;i++)engine.update(1/120);
     assert.equal(state.yone.shield,Math.round(state.player.maxHp*.03),'unused R shield downgrades to the ordinary prepared shield');
     assert.equal(state.player.resource.current,100);
     assert.equal(state.yone.shieldTimer,0);
@@ -98,7 +100,7 @@ test('Dev player Yasuo lands three non-critical R slashes and one critical finis
     assert.equal(damagePlayer(state,5,'skill','Test','normal','true'),0);
     assert.equal(state.player.resource.current,0);
     assert.equal(state.yone.shield,rShield-5);
-    for(let i=0;i<160&&state.yone.shieldTimer>0;i++)engine.update(1/120);
+    for(let i=0;i<260&&state.yone.shieldTimer>0;i++)engine.update(1/120);
     assert.equal(state.yone.shield,0,'a used R shield does not prepare a second shield');
   } finally {
     engine?.destroy();

@@ -4,6 +4,9 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 03/01/2027 | v0.9.21 | 🟢 **Buff** | R | Khiên sau đáp 1 → 1,75s, 20% xuyên giáp vật lý trong 5s sau khi đáp, có timer và kiếm phát sáng. |
+| 03/01/2027 | v0.9.21 | 🔴 **Nerf** | R | CD 14 → 16s. |
+| 03/01/2027 | v0.9.21 | 🟢 **Buff** | Q1/Q2 | Hồi chiêu base 1,25s giảm theo tốc đánh thực tế (trang bị và buff), sàn 0,65s; AH không giảm Q1/Q2 thêm. Q3 và damage không đổi; player/bot chung. |
 | 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | Giữ kho VO hiện có; phát luân phiên, không lặp ngay clip vừa nghe. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Móc Diệt Thủy Quái, Cung Chạng Vạng, Song Kiếm, Áo Choàng Diệt Vong, Vỏ Bọc Thích Nghi, Giày Bất Tử. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Hiệu ứng nội tại** | 6 frame khiên gió xanh bạc ôm thân, tạo màng khi đủ Nộ và tan khi vỡ; player/bot dùng chung, không đổi Q3 hay cơ chế khiên. |

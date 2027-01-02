@@ -107,6 +107,8 @@ export interface PlayerCombatState extends HextechCarrier, ArcaneCarrier {
   q3ReadyFadeTimer: number;
   cdQ: number;
   maxCdQ: number;
+  yasuoQAttackSpeedCooldown?:boolean;
+  yasuoQCooldownMax?:number;
   cdW: number;
   maxCdW: number;
   cdE: number;

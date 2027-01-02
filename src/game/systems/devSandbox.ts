@@ -243,11 +243,11 @@ export function switchDevChampion(ctx: GameEngineContext, champion: ChampionKind
     : isPlayableIonianAlly(champion)
     ? getAllyChampionCooldowns(champion, ctx.save.level)
     : { Q: getChampionQCooldown(champion, ctx.save.level), W: 8.5, E: SWEEPING_BLADE.missCooldown, R: DUELIST_R_COOLDOWN };
-  p.maxCdQ = isPlayableIonianAlly(champion) ? cooldowns.Q : Math.max(cooldowns.Q, Q3_MIN_COOLDOWN);
+  p.maxCdQ = champion==='yasuo'?getChampionQCooldown(champion,ctx.save.level,ctx.save.ioniaGear):isPlayableIonianAlly(champion)?cooldowns.Q:Math.max(cooldowns.Q,Q3_MIN_COOLDOWN);
   p.maxCdW = cooldowns.W;
   p.maxCdE = cooldowns.E;
   p.maxCdR = cooldowns.R;
-  p.cdQ = p.cdW = p.cdE = p.cdR = 0;
+  p.cdQ = p.cdW = p.cdE = p.cdR = 0;p.yasuoQAttackSpeedCooldown=undefined;p.yasuoQCooldownMax=undefined;
   p.qStacks = p.qStackTimer = 0;
   p.deathDanceMarks=undefined;p.mercurial=undefined;p.ruinedKingHits=0;p.ruinedKingSlowUntil=undefined;p.shojin=undefined;p.shieldbow=undefined;p.energizedCharge=0;p.shieldReaver=undefined;p.bloodthirster=undefined;p.cleaverHasteRemaining=0;p.cleaverShred=undefined;p.phageRageRemaining=0;p.hurtAnimReadyAt=undefined;p.hitFlashTimer=0;
   p.q3ReadyFadeTimer = 0;

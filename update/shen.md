@@ -4,6 +4,8 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 03/01/2027 | v0.9.21 | 🔴 **Nerf** | P Lá Chắn Kiếm Khí | Khiên 25 + **5% → 4%** HP tối đa. Giữ 2s, CD 10s. |
+| 03/01/2027 | v0.9.21 | 🔴 **Nerf** | R solo | Khiên sau dịch chuyển **5% → 4%** HP tối đa; giữ hồi 10% HP đã mất, R đồng minh không đổi. |
 | 02/01/2027 | v0.9.9 | 🔴 **Nerf** | **R solo · Nhất Thống** | Bỏ vòm chặn đòn thường trong 2,5 giây vận sức, player/bot cùng luật. W độc lập, hồi máu, khiên, dịch chuyển, hồi chiêu và R đồng minh giữ nguyên. |
 | 02/01/2027 | v0.9.2 | 🔴 **Nerf** | **W Bảo Hộ · hồi chiêu** | **7,5s → 8,5s** cơ bản cho player/bot/đồng minh; giữ vòm 1,5s và chờ kích hoạt 2s. |
 | 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **Q xuyên kiếm** | Hệ số SMPT mỗi đòn **15% → 12%**; Q thường 10% và % HP mục tiêu giữ nguyên. |

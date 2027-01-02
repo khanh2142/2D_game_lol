@@ -1,3 +1,4 @@
+import {getChampionQCooldown} from '../championData';
 import {finalAtakhanHint} from './finalAtakhan';
 import {zaahenBonusAD} from '../champions/zaahenCombat';
 import {getQuickItemSlots,getEquippedLethality}  from './ioniaGear';
@@ -180,12 +181,14 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     hpPotionRegenMaxDuration: p.hpPotionRegenMaxDuration,
     maxPotionCooldown: p.maxPotionCooldown,
     qStacks: p.qStacks,
+    yasuoArmorPenRemaining:champion==="yasuo"?p.armorPenTimer:0,
     qStackTimer: p.qStackTimer,
     skillHaste:skillHaste(ctx.save.ioniaGear,p),
     yoneEchoPreview:activeBossEntity?ctx.yone.spirit?.damage.get(activeBossEntity):undefined,
     zedMarkPreview:activeBossEntity?.zedMark?.recordedDamage,
-    cdQ: p.cdQ*skillCooldownScale(ctx.save.ioniaGear,p),
-    maxCdQ: p.maxCdQ*skillCooldownScale(ctx.save.ioniaGear,p),
+    cdQ:p.cdQ*(champion==='yasuo'&&p.yasuoQAttackSpeedCooldown?1:skillCooldownScale(ctx.save.ioniaGear,p)),
+    maxCdQ:champion==='yasuo'?getChampionQCooldown(champion,ctx.save.level,ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time)):p.maxCdQ*skillCooldownScale(ctx.save.ioniaGear,p),
+    qCooldownMax:champion==='yasuo'&&p.cdQ>0&&p.yasuoQCooldownMax!==undefined?p.yasuoQCooldownMax*(p.yasuoQAttackSpeedCooldown?1:skillCooldownScale(ctx.save.ioniaGear,p)):undefined,
     cdW: p.cdW*skillCooldownScale(ctx.save.ioniaGear,p),
     maxCdW: p.maxCdW*skillCooldownScale(ctx.save.ioniaGear,p),
     cdE: p.cdE*skillCooldownScale(ctx.save.ioniaGear,p),
@@ -274,6 +277,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           hpPotions:activeBossEntity.bot?.devGear?activeBossEntity.bot.hpPotions:undefined,
           mpPotions:activeBossEntity.bot?.devGear?.mpPotions,
           mpPotionRegen:activeBossEntity.bot?.devGear?.mpRegen,
+          yasuoArmorPenRemaining:activeBossEntity.bot?.champion==="yasuo"?activeBossEntity.bot.armorPenTimer:0,
           yoneShieldTimer: activeBossEntity.bot?.shieldTimer ?? 0,
           yoneSpiritTimer: activeBossEntity.bot?.spirit?.remaining ?? null,
           yoneSpiritMaxDuration: YONE_SPIRIT_DURATION,

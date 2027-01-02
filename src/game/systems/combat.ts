@@ -33,7 +33,7 @@ import {deferVowDamage,tickVowDebt} from './knightsVow';
 import {botGearDefense,botGearShield,botHelmetHit,botResolvedHit,botSkillDamageScale} from './devBotGear';
 import { recordHelmetHit } from './doranHelmet';
 import {isYoneBotUntargetable,isYonePlayerUntargetable} from '../yone';
-import { YASUO_FLOW_SHIELD_RATIO, YASUO_FLOW_SHIELD_WINDOW } from './yasuoFlow';
+import { YASUO_FLOW_SHIELD_RATIO, YASUO_FLOW_SHIELD_WINDOW, yasuoArmorFactor } from './yasuoFlow';
 import { bridgeCinematicLocked, bridgePhaseHpFloor } from './bridgeBossPhases';
 import { shenRefugeProtects } from '../champions/shenKit';
 import {infinityEdgeCritBonus} from './infinityEdge';
@@ -280,7 +280,7 @@ export function damageEnemy(
     forceCrit,
     hitType,
     kind,
-    armorPenActive: applyArmorPenBonus && ctx.player.armorPenTimer > 0,
+    armorPenActive: false,
     attackerLevel: ctx.save.level,
     attackerAttack: isIoniaGearEquipped(ctx.save.ioniaGear,'infinityEdge')?computeChampionStats(ctx.save.level,ctx.getChampion(),ctx.save.ioniaGear).attack+(ctx.getChampion()==='irelia'?ireliaPassiveAttackBonus(ctx.allyChampion.ireliaPassiveStacks??0):ctx.getChampion()==='zaahen'?zaahenBonusAD(ctx.allyChampion.zaahen):0):undefined,
     suppressCritItem:reflected||aura||itemActive,
@@ -288,7 +288,7 @@ export function damageEnemy(
     allowRandomCrit,
     splitPhysicalMagic,
     targetResistance:splitPhysicalMagic||kind==='magic'?e.magicResist:e.armor,
-    physicalArmorFactor:cleaverArmorFactor(e,ctx.time),
+    physicalArmorFactor:cleaverArmorFactor(e,ctx.time)*(applyArmorPenBonus?yasuoArmorFactor(ctx.getChampion(),ctx.player.armorPenTimer):1),
     bonusPhysicalDamage,
     bonusPhysicalResistance:e.bot?(e.armor??computePlayerDefense(e.bot.level,'physical',e.bot.champion))+botGearDefense(e,ctx.time,'physical'):e.armor,
     allowSkillMagicBonus:revolverMagic>0,
@@ -554,7 +554,7 @@ export function resetPlayerCombatState(
   p.qStacks = 0;
   p.qStackTimer = 0;
   p.q3ReadyFadeTimer = 0;
-  p.cdQ = 0;
+  p.cdQ = 0;p.yasuoQAttackSpeedCooldown=undefined;p.yasuoQCooldownMax=undefined;
   p.cdW = 0;
   p.cdE = 0;
   p.cdR = 0;
@@ -690,7 +690,7 @@ export function damagePlayer(
     hitType,
     mode,
     kind,
-    defense: atakhanRendDefense(computePlayerDefense(ctx.save.level, resistanceKind, champ) + playerBonusDefense(ctx,resistanceKind),p,ctx.time)*(resistanceKind==='physical'?cleaverArmorFactor(p,ctx.time):1),
+    defense: atakhanRendDefense(computePlayerDefense(ctx.save.level, resistanceKind, champ) + playerBonusDefense(ctx,resistanceKind),p,ctx.time)*(resistanceKind==='physical'?cleaverArmorFactor(p,ctx.time)*yasuoArmorFactor(source?.bot?.champion,source?.bot?.armorPenTimer):1),
     champion: champ,
     passiveCd: p.passiveCd,
     yoneShield: ctx.yone.shield+playerItemShield+playerBloodShield,
@@ -702,7 +702,7 @@ export function damagePlayer(
     bonusPhysicalDamage,
     criticalPhysicalDamage:ieBonus,
     lethality:getEquippedLethality(source?.bot?.devGear?.gear),
-    bonusPhysicalDefense:cleaverReducedArmor(atakhanRendDefense(computePlayerDefense(ctx.save.level,'physical',champ)+playerBonusDefense(ctx,'physical'),p,ctx.time),p,ctx.time),
+    bonusPhysicalDefense:cleaverReducedArmor(atakhanRendDefense(computePlayerDefense(ctx.save.level,'physical',champ)+playerBonusDefense(ctx,'physical'),p,ctx.time),p,ctx.time)*yasuoArmorFactor(source?.bot?.champion,source?.bot?.armorPenTimer),
     allowSkillMagicBonus:revolverMagic>0,
     bonusMagicDamage:(mixedBasicMagic?.damage??0)+slingshotMagic+revolverMagic+twilightMagic+nashorMagic+witsMagic+guinsooMagic+statikkBonus,
     bonusMagicDefense:atakhanRendDefense(computePlayerDefense(ctx.save.level,'magic',champ)+playerBonusDefense(ctx,'magic'),p,ctx.time),

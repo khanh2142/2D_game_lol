@@ -41,6 +41,7 @@ export function drawChampionBot(
     dashingTimer: move === 'e' ? remaining * 0.24 : 0,
     wAnimTimer: move === 'w' ? remaining * 0.28 : 0,
     ultTimer: move === 'r' ? remaining * 0.96 : 0,
+    armorPenTimer:bot.armorPenTimer,
     attackAnimKind,
     basicAttackVariant: bot.basicAttackVariant,
     attackAnimTimer: striking ? remaining * (isBotEQ(move) ? 0.36 : 0.30) : 0,

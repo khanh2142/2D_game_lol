@@ -1,3 +1,4 @@
+import {drawSoloPlayerVitals,type SoloVitals} from './systems/soloOverheadVitals';
 import {isAtakhanScriptedEscape} from './systems/atakhanStory';
 import {drawBeastAtakhanRend} from './systems/atakhanBeastVisual';
 import {itemVfxEnabled} from './systems/itemVfx';
@@ -157,6 +158,7 @@ export interface RenderPlayerState extends ArcaneCarrier {
   cdE?: number;
   wAnimTimer: number;
   ultTimer: number;
+  armorPenTimer?:number;
   attackAnimTimer: number;
   attackAnimKind: AttackAnimKind;
   basicAttackVariant: 1 | 2;
@@ -196,6 +198,7 @@ export interface RenderWorldState {
   templeBellRings?: Partial<Record<TempleBell,number>>;
   atakhanTrace?: { x: number; y: number } | null;
   player: RenderPlayerState;
+  playerOverheadVitals?:SoloVitals;
   playerSkillChannel?: SkillChannel;
   champion?: ChampionKind;
   allyChampion?: AllyChampionState;
@@ -610,6 +613,7 @@ export function renderGameWorld(
   }
 
   // Draw above the caster in world coordinates, after combat effects.
+  drawSoloPlayerVitals(ctx,world.player,world.playerOverheadVitals,world.champion,playerDeckOffset);
   const channelIcon = getCachedImage(CHANNELING_ICON);
   drawSkillChannelBadge(ctx, world.player, world.playerSkillChannel, playerDeckOffset, channelIcon);
   drawIreliaMarkOnPlayer(ctx, world.player, world.enemies, playerDeckOffset);

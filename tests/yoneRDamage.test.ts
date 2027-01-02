@@ -66,5 +66,5 @@ test('mixed Yone R keeps the old one-hit magic budget even when armor and magic 
 test('Yone uses the same R damage nerf for player and bot without changing recovery', () => {
  assert.equal(YONE_MOVES.r.strike.multiplier, 2.35 * 0.66);
  assert.equal(BOT_MOVES.yone.r?.power, 1.85 * 0.66);
- assert.equal(BOT_MOVES.yone.r?.cooldown, 14);
+ assert.equal(BOT_MOVES.yone.r?.cooldown, 16);
 });

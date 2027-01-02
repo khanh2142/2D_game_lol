@@ -34,7 +34,7 @@ export function computeChampionStats(level: number, champion: ChampionKind, gear
     armor: computePlayerDefense(safeLevel, 'physical', champion) + bonus.defense + bonus.armor,
     magicResist: computePlayerDefense(safeLevel, 'magic', champion) + bonus.defense + bonus.magicResist,
     omnivamp: bonus.omnivamp,
-    maxCdQ: Math.max(Q3_MIN_COOLDOWN, getChampionQCooldown(champion, safeLevel)),
+    maxCdQ: champion==='yasuo'?getChampionQCooldown(champion,safeLevel,gear):Math.max(Q3_MIN_COOLDOWN,getChampionQCooldown(champion,safeLevel)),
   };
 }
 

@@ -73,12 +73,12 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
   },
   shen: {
     accent: '#818cf8',
-    passiveDetail: 'Lá Chắn Kiếm Khí: dùng kỹ năng tạo khiên bằng 25 + 5% máu tối đa trong 2 giây, hồi 10 giây. Kỹ năng tác động lên tướng giúp giảm 4 giây hồi nội tại. Đòn đánh thường không cường hóa Q gây sát thương hoàn 3 nội năng mỗi đòn.',
+    passiveDetail: 'Lá Chắn Kiếm Khí: dùng kỹ năng tạo khiên bằng 25 + 4% máu tối đa trong 2 giây, hồi 10 giây. Kỹ năng tác động lên tướng giúp giảm 4 giây hồi nội tại. Đòn đánh thường không cường hóa Q gây sát thương hoàn 3 nội năng mỗi đòn.',
     skills: [
       { key: 'Q', name: 'Công Kích Hoàng Hôn', label: 'Kiếm Hồn', icon: SHEN_ICONS.q, detail: 'Kéo Kiếm Hồn về, cường hóa 3 đòn: lần lượt thêm 2,5% / 2,5% / 3% máu tối đa mục tiêu + 10% Sức mạnh phép mỗi đòn.\nXuyên mục tiêu: Địch chịu 3,5% / 3,5% / 4% + 12% Sức mạnh phép mỗi đòn; xuyên tướng địch còn tăng tốc đánh. Kẻ địch bị kiếm xuyên chậm 90% trong 0,25 giây.' },
       { key: 'W', name: 'Bảo Hộ Linh Hồn', label: 'Bảo Hộ', icon: SHEN_ICONS.w, detail: 'Dựng vùng quanh Kiếm Hồn chặn đòn đánh thường cho Shen và đồng minh trong 1,5 giây. Vùng kích hoạt khi đồng minh vào, hoặc sau 2 giây.' },
       { key: 'E', name: 'Vô Ảnh Bộ', label: 'Vô Ảnh Bộ', icon: SHEN_ICONS.e, detail: 'Lướt thẳng theo hướng đang quay mặt, gây sát thương phép (35 + 9% phần máu tối đa vượt 700 + 10% Sức mạnh phép) và khiêu khích 1,75 giây. Đòn Q cường hóa hoặc E gây sát thương giúp hồi 10 nội năng.' },
-      { key: 'R', name: 'Nhất Thống', label: 'Nhất Thống', icon: SHEN_ICONS.r, detail: 'Tạo khiên cho đồng minh trong 5 giây: 20% máu tối đa + 22% máu đã mất của đồng minh + 5% Sức mạnh phép của Shen. Vận sức 2,75 giây rồi cùng Kiếm Hồn dịch chuyển đến họ. Hồi chiêu cứu đồng minh 14 giây.\nKhi solo: hồi chiêu 18 giây, vận sức 2,5 giây; đòn đánh thường và kỹ năng vẫn gây sát thương, khống chế vẫn có thể ngắt vận sức. Vận sức xong dịch chuyển đến điểm an toàn xa nhất trên toàn bản đồ hiện tại (xa địch ít nhất 250 px, không vượt cổng khóa) rồi nhận khiên bằng 5% máu tối đa và hồi 10% máu đã mất. Không gây sát thương.' },
+      { key: 'R', name: 'Nhất Thống', label: 'Nhất Thống', icon: SHEN_ICONS.r, detail: 'Tạo khiên cho đồng minh trong 5 giây: 20% máu tối đa + 22% máu đã mất của đồng minh + 5% Sức mạnh phép của Shen. Vận sức 2,75 giây rồi cùng Kiếm Hồn dịch chuyển đến họ. Hồi chiêu cứu đồng minh 14 giây.\nKhi solo: hồi chiêu 18 giây, vận sức 2,5 giây; đòn đánh thường và kỹ năng vẫn gây sát thương, khống chế vẫn có thể ngắt vận sức. Vận sức xong dịch chuyển đến điểm an toàn xa nhất trên toàn bản đồ hiện tại (xa địch ít nhất 250 px, không vượt cổng khóa) rồi nhận khiên bằng 4% máu tối đa và hồi 10% máu đã mất. Không gây sát thương.' },
     ],
   },
   irelia: {

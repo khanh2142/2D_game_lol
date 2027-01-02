@@ -13,7 +13,7 @@ import {bloodthirsterShield} from '../systems/bloodthirster';
 import { eclipseShield } from '../systems/eclipse';
 import { isIoniaGearEquipped } from '../systems/ioniaGear';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
-import { yasuoUltShield,YASUO_R_SHIELD_AFTER } from '../systems/yasuoFlow';
+import { yasuoUltShield,YASUO_R_SHIELD_AFTER,YASUO_R_ARMOR_PEN_SECONDS } from '../systems/yasuoFlow';
 import { isForestYone } from '../systems/yoneForestEncounter';
 import { GRAVITY } from '../systems/physics';
 import { inferYasuoNeuralSpacing } from './yasuoNeuralSpacing';
@@ -64,7 +64,7 @@ const DEV_BOT_POTION_HEALTH_RATIO = 0.80;
 
 export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotState, dt: number, followingPlatformRoute = false): boolean {
   for (const slot of Object.keys(bot.cooldowns) as Array<keyof ChampionBotState['cooldowns']>) {
-    bot.cooldowns[slot] = Math.max(0, bot.cooldowns[slot] - (slot==='basic'?dt:dt/botSkillCooldownScale(e)));
+    bot.cooldowns[slot] = Math.max(0, bot.cooldowns[slot] - (slot==='basic'||slot==='q'&&bot.champion==='yasuo'&&bot.yasuoQAttackSpeedCooldown?dt:dt/botSkillCooldownScale(e)));
   }
   bot.qTimer = Math.max(0, bot.qTimer - dt);
   bot.q3Recovery = Math.max(0, bot.q3Recovery - dt);
@@ -108,6 +108,7 @@ export function updateChampionBot(ctx: GameEngineContext, e: EnemyEntity, bot: C
   if(mana.used){soundFX.playPotion();spawnFloatingText(ctx,e.x+e.w/2,e.y-24,'BÌNH MP · 6s','#38bdf8',.78);}
   if(mana.restored>0){ctx.hudVitalDirty=true;spawnFloatingText(ctx,e.x+e.w/2,e.y-12,`+${Math.round(mana.restored)} MP`,'#38bdf8',.78);}
   bot.targetLock = Math.max(0, bot.targetLock - dt);
+  bot.armorPenTimer=Math.max(0,(bot.armorPenTimer??0)-dt);
   const previousShield = bot.shield;
   const previousShieldTimer = bot.shieldTimer;
   Object.assign(bot, tickChampionShield(bot.shield, bot.shieldTimer, bot.passiveCd, dt,
@@ -388,7 +389,7 @@ function startBotMove(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotSt
       at: spec.at / qSpeedScale,
       cooldown: isBotEQ(move) ? SWEEPING_BLADE.missCooldown : move === 'q3'
         ? Q3_MIN_COOLDOWN
-        : getChampionQCooldown(bot.champion, bot.level),
+        : getChampionQCooldown(bot.champion,bot.level,bot.devGear?.gear,guinsooAttackSpeed(bot.devGear?.gear,bot.devGear?.guinsoo,ctx.time)),
     };
   }
   if (move === 'recall' && bot.spirit) {
@@ -427,7 +428,8 @@ function startBotMove(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotSt
   }
   if (move === 'basic' && bot.champion === 'yone') bot.nextRight = !bot.nextRight;
   if (move === 'basic' && bot.champion === 'yasuo') bot.basicAttackVariant = Math.random() < 0.5 ? 1 : 2;
-  if (isBotEQ(move)) bot.cooldowns.q = move==='eq3'?Q3_MIN_COOLDOWN:getChampionQCooldown('yasuo',bot.level);
+  if (bot.champion==='yasuo'&&(move==='q1'||move==='q2'||move==='q3'||isBotEQ(move)))bot.yasuoQAttackSpeedCooldown=move!=='q3'&&move!=='eq3';
+  if (isBotEQ(move)) bot.cooldowns.q = move==='eq3'?Q3_MIN_COOLDOWN:getChampionQCooldown('yasuo',bot.level,bot.devGear?.gear,guinsooAttackSpeed(bot.devGear?.gear,bot.devGear?.guinsoo,ctx.time));
   if (move === 'e' && bot.champion === 'yone') {
     bot.spirit = { x: e.x, y: e.y, facing, remaining: YONE_SPIRIT_DURATION, damage: 0 };
     soundFX.playYoneEVoice('cast', 'bot');
@@ -439,6 +441,7 @@ function startBotMove(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotSt
     e.facing = bot.action.facing;
   }
   if (yasuoR) {
+    bot.armorPenTimer=0;
     Object.assign(bot,yasuoUltShield(e.resource,e.maxHp,bot.shield,spec.duration,shieldGainScale(e,ctx.time)));
     ctx.hudVitalDirty=true;
     soundFX.playYasuoSfx('shieldOn');
@@ -505,7 +508,7 @@ function advanceBotMove(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBot
   }
   if (action.elapsed >= spec.duration) {
     if (spec.dash || move==='recall') Object.assign(e,safeSkillDestination(ctx,e,e.x,e.y,false,false));
-    if (bot.champion==='yasuo' && move==='r') bot.shieldTimer=Math.min(bot.shieldTimer,YASUO_R_SHIELD_AFTER);
+    if (bot.champion==='yasuo' && move==='r') {bot.shieldTimer=Math.min(bot.shieldTimer,YASUO_R_SHIELD_AFTER);bot.armorPenTimer=YASUO_R_ARMOR_PEN_SECONDS;}
     bot.action = null;
     bot.thinkDelay = Math.max(bot.thinkDelay, 0.12);
   }

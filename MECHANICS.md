@@ -76,6 +76,10 @@ Cảnh báo thấp máu: HP còn tối đa 25% hiện viền đỏ nhịp tim (h
 | Hồi MP từ trang bị | Kích hoạt bằng sát thương hợp lệ; hồi sau khoảng thời gian quy định. Không cộng dồn hoặc kéo dài nếu đang chờ hồi; chỉ áp dụng tướng có Mana. |
 | Giới hạn hồi HP | Không thể vượt HP tối đa; không tự hồi sinh từ hút máu khi đã chết. |
 | Ví dụ | Với 2,5% hút máu toàn phần, 10.000 sát thương hợp lệ hồi 250 HP nếu còn thiếu đủ lượng HP. |
+| Nội tại Shen | Lá Chắn Kiếm Khí 25 + 4% HP tối đa trong 2s, CD 10s; R solo khiên riêng 4% HP tối đa, hồi 10% HP đã mất. |
+| Xuyên giáp Trăn Trối | Yasuo nhận 20% xuyên giáp trong 5s khi đáp xong R, nhân giáp mục tiêu với 0,8 sau giảm giáp và trước sát lực; không cộng crit hay ảnh hưởng sát thương phép. Khiên R thêm 1,75s sau đáp. Icon R đếm ngược và kiếm phát sáng cho cả player/bot. |
+| Hồi Q theo tốc đánh | Yasuo Q1/Q2 (kể cả EQ1/EQ2) dùng base 1,25s × tỉ lệ thời gian đòn đánh thực tế/0,9s, sàn 0,65s; tính trang bị và buff tốc đánh, không cộng giảm CD từ AH riêng. Q3/EQ3 giữ hồi chiêu cũ. |
+| Thanh trạng thái trên đầu trong Solo | Player có HP xanh lá, thanh MP/nội năng/nộ đúng loại tài nguyên ở dưới (không có tài nguyên thì chỉ hiện HP); lá chắn hiển thị màu trắng. Cùng kích thước với thanh đối thủ, đi theo đầu model; chỉ Solo/Luyện tập hoặc Dev đấu một bot. |
 | Khống chế | Hất tung, choáng, trói, làm chậm, khiêu khích (<img src="public/assets/icons/lol-taunt.png" width="20" alt="Khiêu khích">); mỗi trạng thái có thời gian và điều kiện tác dụng. Khiêu khích chỉ hiện icon + chữ trên đầu địch; đồng hồ và số thời gian thực chỉ ở status bar. Khiêu khích buộc mục tiêu quay mặt, tiếp cận và đánh thường nguồn khiêu khích; khống chế cứng và hồi đòn đánh vẫn áp dụng. |
 | Không thể bị chọn / miễn nhiễm | Là trạng thái có thời hạn; không đồng nghĩa với khiên hoặc giảm sát thương. |
 | Projectile | Đạn có vị trí, hướng, quỹ đạo, tầm và thời gian sống; có thể bay thẳng hoặc bám mục tiêu tùy loại. |

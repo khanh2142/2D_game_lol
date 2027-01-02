@@ -175,11 +175,13 @@ export interface ChampionBotState {
   passiveCd: number;
   qStacks: number;
   qTimer: number;
+  yasuoQAttackSpeedCooldown?:boolean;
   q3ReadyFadeTimer: number;
   q3Recovery: number;
   targetLock: number;
   shield: number;
   shieldTimer: number;
+  armorPenTimer?:number;
   karmaEShieldVisual?: KarmaEShieldVisual;
   yoneWShieldRemaining?: number;
   hpPotions: number;

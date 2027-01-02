@@ -596,6 +596,8 @@ export interface HudSnapshot {
   qStackTimer: number;
   cdQ: number;
   maxCdQ: number;
+  qCooldownMax?:number;
+  yasuoArmorPenRemaining?:number;
   cdW: number;
   maxCdW: number;
   cdE: number;
@@ -706,6 +708,7 @@ export interface HudSnapshot {
     mpPotions?:number;
     mpPotionRegen?:number;
     yoneShieldTimer: number;
+    yasuoArmorPenRemaining?:number;
     yoneSpiritTimer: number | null;
     yoneSpiritMaxDuration: number;
     markedByETimer: number;

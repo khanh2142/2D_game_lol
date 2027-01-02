@@ -7,7 +7,7 @@ export function battleMusicScene(ctx:GameEngineContext):{key:string;paused:boole
   const paused=ctx.gameState==='PAUSED'||(ctx.dev.isDevMode&&(ctx.dev.panelOpen||!ctx.dev.enemyAiActive));
   if(ctx.finalAtakhan)return ctx.finalAtakhan.phase==='fight'?{key:'final:'+ctx.finalAtakhan.enemy.uid,paused}:undefined;
   if(ctx.shadowEncounter)return ctx.shadowEncounter.phase==='fight'?{key:'shadow:'+ctx.shadowEncounter.enemy.uid,paused}:undefined;
-  if(ctx.bridgeAssist)return ctx.bridgeAssist.opened&&!ctx.bridgeAssist.collapse&&!ctx.bridgeAssist.enemy.dead&&ctx.bridgeAssist.enemy.hp>0?{key:'bridge:'+ctx.bridgeAssist.enemy.uid,paused:paused||!!ctx.bridgeAssist.phaseScene}:undefined;
+  if(ctx.bridgeAssist)return ctx.bridgeAssist.opened&&!ctx.bridgeAssist.collapse&&!!ctx.bridgeAssist.enemy&&!ctx.bridgeAssist.enemy.dead&&ctx.bridgeAssist.enemy.hp>0?{key:'bridge:'+ctx.bridgeAssist.enemy.uid,paused:paused||!!ctx.bridgeAssist.phaseScene}:undefined;
   const enemy=ctx.enemies.find(e=>!e.dead&&e.hp>0&&(ctx.dev.isDevMode?(e.bot||e.isBoss):(e.isBoss&&(e.bossEngaged||e.aggroAlert))));
   if(!enemy)return;
   return {key:(ctx.dev.practice?'practice:':ctx.dev.isDevMode?'dev:':'boss:')+enemy.uid,paused};

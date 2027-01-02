@@ -17,10 +17,11 @@ import {
   YASUO_TORNADO,
   YASUO_TORNADO_RECOVERY,
   getChampionAttackSpeedScale,
+  getChampionQCooldown,
   getChampionBasicAttackTime,
 } from '../worldData';
 import {shieldGainScale} from '../systems/shieldReaver';
-import { yasuoUltShield, YASUO_R_SHIELD_AFTER } from '../systems/yasuoFlow';
+import { yasuoUltShield, YASUO_R_SHIELD_AFTER, YASUO_R_ARMOR_PEN_SECONDS } from '../systems/yasuoFlow';
 import { selectYasuoAnimFrame } from './yasuoRenderer';
 
 function isRecoveringFromTornado(ctx: GameEngineContext): boolean {
@@ -79,7 +80,9 @@ export function tryCastQ(ctx: GameEngineContext): void {
 
   const champ = ctx.getChampion();
   const qSpeedScale = getChampionAttackSpeedScale(champ, ctx.save.level);
-  p.cdQ = isQ3 ? Q3_MIN_COOLDOWN : noCd ? 0 : p.maxCdQ;
+  const normalQ=getChampionQCooldown(champ,ctx.save.level,ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time));
+  p.yasuoQAttackSpeedCooldown=!isQ3;p.yasuoQCooldownMax=isQ3?Q3_MIN_COOLDOWN:normalQ;
+  p.cdQ = isQ3 ? Q3_MIN_COOLDOWN : noCd ? 0 : normalQ;
   p.attackAnimTimer = 0.30 / qSpeedScale;
 
   const baseDmg = computeChampionStats(ctx.save.level, champ, ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).attack;
@@ -323,7 +326,7 @@ export function tryCastR(ctx: GameEngineContext): void {
   p.ultSlashStep = 0;
   p.ultTargets = targets;
   p.invulnTimer = 1.15;
-  p.armorPenTimer = 6.0;
+  p.armorPenTimer = 0;
 
   const anchor = targets[0];
   const anchorCx = anchor.x + anchor.w / 2;
@@ -432,7 +435,7 @@ export function updateUltSequence(ctx: GameEngineContext, dt: number): void {
       damageEnemy(
         ctx,
         target,
-        baseDmg * dmgMult,
+        baseDmg * dmgMult * 1.2,
         step === 4,
         step === 4,
         `R Đòn ${step}`,
@@ -454,4 +457,5 @@ export function updateUltSequence(ctx: GameEngineContext, dt: number): void {
   if (p.ultSlashStep === 1 && elapsed >= 0.42) triggerSlash(2, 0.40, 0.65);
   if (p.ultSlashStep === 2 && elapsed >= 0.65) triggerSlash(3, 0.50, -0.1);
   if (p.ultSlashStep === 3 && elapsed >= 0.82) triggerSlash(4, 0.75, 1.57);
+  if (p.ultTimer === 0) {p.armorPenTimer=YASUO_R_ARMOR_PEN_SECONDS;ctx.hudVitalDirty=true;}
 }

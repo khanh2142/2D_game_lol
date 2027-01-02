@@ -131,7 +131,7 @@ export function refreshShenPassive(state: ShenKitState): void {
 export function triggerShenPassive(state: ShenKitState, maxHp: number, grant: (shield:number, seconds:number)=>void): void {
   if ((state.shenPassiveCd ?? 0) > 0) return;
   state.shenPassiveCd = SHEN_PASSIVE_COOLDOWN;
-  grant(Math.round(25 + maxHp * .05), SHEN_PASSIVE_SHIELD_SECONDS);
+  grant(Math.round(25 + maxHp * .04), SHEN_PASSIVE_SHIELD_SECONDS);
 }
 export const SHEN_R_MAGIC_POWER_RATIO = .05;
 

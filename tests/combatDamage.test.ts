@@ -8,7 +8,7 @@ import {
   computePlayerDefense,
   tickChampionShield,
 } from '../src/game/systems/combat';
-import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN } from '../src/game/worldData';
+import { CHAMPION_BASE_STATS, getChampionQCooldown } from '../src/game/worldData';
 
 test('computeChampionStats and computePlayerDefense scale linearly with level', () => {
   const lvl1 = computeChampionStats(1, 'yasuo');
@@ -22,7 +22,7 @@ test('computeChampionStats and computePlayerDefense scale linearly with level', 
   const lvl10 = computeChampionStats(10, 'yasuo');
   assert.equal(lvl10.maxHp, Math.round(CHAMPION_BASE_STATS.hp + 9 * CHAMPION_BASE_STATS.hpPerLevel));
   assert.equal(lvl10.attack, Math.round(CHAMPION_BASE_STATS.attack + 9 * CHAMPION_BASE_STATS.attackPerLevel));
-  assert.ok(lvl10.maxCdQ >= Q3_MIN_COOLDOWN);
+  assert.equal(lvl10.maxCdQ,getChampionQCooldown("yasuo",10));
 });
 
 test('computeOutgoingDamage applies crit, armor penetration, and echo rules', () => {

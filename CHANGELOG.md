@@ -6,6 +6,19 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.21
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | Shen P | Lá Chắn Kiếm Khí: 25 + **5% → 4%** máu tối đa; giữ thời gian và hồi chiêu P. |
+| Cân bằng | 🔴 **Nerf** | Shen R solo | Khiên sau dịch chuyển **5% → 4%** máu tối đa. Giữ hồi 10% HP đã mất và R đồng minh. |
+| Cân bằng | 🟢 **Buff** | Yasuo R | Khiên sau đáp **1s → 1,75s**. Hết hoạt ảnh nhận 20% xuyên giáp vật lý trong 5s (thay bonus sát thương/chí mạng cũ); icon R đếm ngược và kiếm vàng phát sáng. Player/bot cùng cơ chế. |
+| Cân bằng | 🔴 **Nerf** | Yasuo R | Hồi chiêu **14s → 16s**. Giữ sát thương cú R. |
+| Cân bằng | 🟢 **Buff** | Yasuo Q1/Q2 | Hồi chiêu theo tốc đánh thực tế: base 1,25s, sàn 0,65s, tính cả trang bị/tốc đánh tạm thời; không nhận AH cho Q1/Q2 để bảo toàn sàn. Q3 giữ cơ chế hồi cũ; player/bot cùng công thức. |
+| Cân bằng | 🔴 **Nerf** | Yone R | Hồi chiêu **14s → 16s** cho player/bot. Damage, phạm vi, khống chế và tốc độ thi triển giữ nguyên. |
+| Sửa lỗi | 🟠 **Sửa lỗi** | Nhạc giao tranh | Không truy cập kẻ địch Cầu Gió khi chưa có thực thể, tránh lỗi lúc cập nhật HUD. |
+| Giao diện | 🔵 **Cập nhật** | Thanh trạng thái Solo | Thanh HP xanh và MP/nội năng/nộ nếu có ngay trên đầu player; cùng kích thước với đối thủ, hiển thị lá chắn thực. Áp dụng Solo/Luyện tập và Dev đấu đúng một bot, không hiện Campaign/boss scene. |
+
 ## 03/01/2027 · v0.9.20
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

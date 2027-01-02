@@ -4,7 +4,10 @@ export const YASUO_FLOW_DISTANCE = 1200;
 export const YASUO_FLOW_SHIELD_RATIO = .03;
 export const YASUO_FLOW_SHIELD_WINDOW = 1.25;
 export const YASUO_R_SHIELD_RATIO = .04;
-export const YASUO_R_SHIELD_AFTER = 1;
+export const YASUO_R_SHIELD_AFTER = 1.75;
+export const YASUO_R_ARMOR_PEN_SECONDS = 5;
+export const YASUO_R_ARMOR_PEN = .20;
+export const yasuoArmorFactor = (champion: string | undefined,remaining: number | undefined) => champion==="yasuo"&&(remaining??0)>0 ? 1-YASUO_R_ARMOR_PEN : 1;
 
 /** Last Breath restores Flow once on a valid cast, without stacking shields. */
 export function yasuoUltShield(resource: CombatResource | undefined, maxHp: number, previousShield: number, castSeconds:number,shieldScale=1) {

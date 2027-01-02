@@ -1,9 +1,8 @@
 import type { EnemyEntity } from './types';
-import { DUELIST_R_COOLDOWN } from './worldData';
 
 export const YONE_ASSETS = '/assets/yone';
 export const YONE_SPIRIT_DURATION = 4;
-export const YONE_COOLDOWNS = { Q: 0.8, W: 6, E: 10, R: DUELIST_R_COOLDOWN };
+export const YONE_COOLDOWNS = { Q: 0.8, W: 6, E: 10, R: 16 };
 export const YONE_Q3_RECOVERY = 0.25;
 export const YONE_Q3_KNOCKUP_SECONDS = 0.85;
 export const YONE_Q3_DASH = { distance: 182, start: 0.06, end: 0.32 };

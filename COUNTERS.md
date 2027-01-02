@@ -6,7 +6,7 @@ Thêm tướng mới: thêm một dòng trong bảng này và một hồ sơ run
 
 | Đối thủ | Nguy hiểm | Phản ứng ưu tiên | Thời cơ phản công |
 | :--- | :--- | :--- | :--- |
-| Yasuo | Q3/EQ3 hất tung → R; Tường Gió chặn đạn | Tránh đường lốc; giữ khoảng cách khi Q3 sẵn sàng | Q3/E trượt hoặc hết W |
+| Yasuo | Q3/EQ3 hất tung → R; Tường Gió chặn đạn; 5s xuyên giáp sau R | Tránh đường lốc; giữ khoảng cách khi Q3 sẵn sàng và khi kiếm phát sáng | Q3/E trượt hoặc hết W |
 | Yone | Q3 và R theo đường thẳng; E tích sát thương | Né động tác đã báo trước, giữ phòng ngự lúc E hoạt động | Yone vừa thu E hoặc R/Q3 trượt |
 | Irelia | E/R đánh dấu, Q reset, nội tại 4 stack, W giảm damage | Tránh E/R, không dồn sát thương vào W | Q không reset, W kết thúc |
 | Shen | E khiêu khích, W chặn đánh thường, Q cường hóa 3 nhát | Né E; dùng kỹ năng hoặc chờ W hết | E/W hết, Q đã tiêu hết |
