@@ -875,7 +875,7 @@ export class YasuoGameEngine {
     this.state.duelStunnedUntilLanding = false;
 
     const p = this.state.player;
-    if(isRestHub(regionId)&&previousRegion!==regionId&&!this.state.dev.isDevMode&&p.hp>0){
+    if((isRestHub(regionId)||regionId==='ionia_atakhan_camp')&&previousRegion!==regionId&&!this.state.dev.isDevMode&&p.hp>0){
       p.hp=p.maxHp;
       if(p.resource?.kind==='mana'||p.resource?.kind==='energy')p.resource.current=p.resource.max;
     }

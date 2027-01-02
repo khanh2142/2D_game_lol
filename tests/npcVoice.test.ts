@@ -19,7 +19,7 @@ test('every named NPC instance maps to exactly its own packaged voice, Ogg and A
    unique.add(url);total++;
   }
  }
- assert.equal(total,58);assert.equal(unique.size,56);
+ assert.equal(total,60);assert.equal(unique.size,58);
  assert.match(npcVoiceUrl('ionia_village','merchant_hayun')!,/kennen/);
  assert.match(npcVoiceUrl('rest_noxus','merchant_hayun')!,/draven/);
  assert.equal(npcVoiceUrl('rest_zaun','merchant_hayun'),undefined);
@@ -43,6 +43,12 @@ test('NPC voice preloads local current-region clips and plays once via voice bus
   assert.equal(await sound.playNpcVoice(npcVoiceUrl('ionia_village','merchant_hayun')!),true);assert.equal(started.length,1);
   sound.cancelNpcVoice();assert.equal(stops,1);
   assert.equal(await sound.playNpcVoice('https://example.com/sfx.ogg'),false);
-  sound.setMuted(true);assert.equal(await sound.playNpcVoice(urls[0]),false);assert.equal(started.length,1);
+  const camp=npcVoiceUrlsForRegion('ionia_atakhan_camp');assert.equal(camp.length,2);
+  await sound.prepareNpcVoices(camp);
+  assert.ok(camp.every(url=>fetched.includes(url)));
+  assert.equal(await sound.playNpcVoice(camp[0]),true);assert.equal(started.length,2);
+  sound.cancelNpcVoice();
+  assert.equal(await sound.playNpcVoice('/assets/audio/yunara/game-audio/wVoice-0.ogg'),false,'only authored NPC clips');
+  sound.setMuted(true);assert.equal(await sound.playNpcVoice(urls[0]),false);assert.equal(started.length,2);
  }finally{if(w)Object.defineProperty(globalThis,'window',w);else Reflect.deleteProperty(globalThis,'window');if(a)Object.defineProperty(globalThis,'Audio',a);else Reflect.deleteProperty(globalThis,'Audio');}
 });

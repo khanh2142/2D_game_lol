@@ -21,6 +21,8 @@ const THEMES = {
     rimLight:'#b2b78b',rim:'#748561',rimShade:'#47564b',front:'#475d5a',bottom:'#243a46',arch:'#243036',accent:'#b2c9a7',growth:'#80966b'},
   ionia_spirit_falls: {material:'mossy-sandstone.webp',cap:'#397263',capLight:'#93bc93',joint:'#274c4c',
     rimLight:'#91b59e',rim:'#5d8b79',rimShade:'#304f5a',front:'#3b5260',bottom:'#182d3e',arch:'#1a3040',accent:'#88e4dd',growth:'#719b78'},
+  ionia_atakhan_camp: {material:'mossy-sandstone.webp',cap:'#718866',capLight:'#becda1',joint:'#354a3e',
+    rimLight:'#b3bf8c',rim:'#81956a',rimShade:'#475b42',front:'#4b6658',bottom:'#223d39',arch:'#243c31',accent:'#d7c5a2',growth:'#829e70'},
   ionia_border_gate: {material:'mossy-sandstone.webp',cap:'#7a7963',capLight:'#c2ba98',joint:'#465346',
     rimLight:'#cbba8a',rim:'#8d8c64',rimShade:'#4e6153',front:'#566958',bottom:'#27372d',arch:'#25342b',accent:'#d9bd7a',growth:'#83946c'},
   noxus_bastion: { material: 'red-sandstone-tiles.webp', cap: '#696067', capLight: '#a9939a', joint: '#30232d',

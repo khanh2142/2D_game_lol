@@ -1,3 +1,4 @@
+import {isNpcVoiceUrl} from './npcVoiceAssets';
 import { voiceVariantCount, voiceVariantOrder } from './voiceVariants';
 import { championClipUrl, detectGameAudioSupport, gameAudioTransportUrl, supportsGameAudioCodec, yoneREffectUrl, yoneVoiceUrl, type GameAudioCodec } from './audioAssets';
 import { ionianLocalClip, ionianLocalPreload, ionianVoiceCue, isIonianAudioChampion, type IonianAudioCue, type IonianImpactCue, type IonianAudioChampion } from './ionianGameAudio';
@@ -329,7 +330,7 @@ export class SoundFXEngine {
   public async prepareNpcVoices(urls:readonly string[]):Promise<void>{
     if(this.effectiveVolume('voice')===0)return;
     const ctx=this.ensureContext();
-    await Promise.allSettled([...new Set(urls)].filter(url=>url.startsWith('/assets/audio/npc-voice/')&&url.endsWith('.ogg')).map(async url=>{
+    await Promise.allSettled([...new Set(urls)].filter(isNpcVoiceUrl).map(async url=>{
       if(ctx){await this.warmClip(ctx,url);if(this.decodedClips.has(url))return;}
       this.getChampionGameClip(url,'voice');
     }));
@@ -342,7 +343,7 @@ export class SoundFXEngine {
 
   /** One cue per opened conversation; never play a stale greeting after it closes. */
   public async playNpcVoice(url:string):Promise<boolean>{
-    if(!url.startsWith('/assets/audio/npc-voice/')||!url.endsWith('.ogg')||this.effectiveVolume('voice')===0)return false;
+    if(!isNpcVoiceUrl(url)||this.effectiveVolume('voice')===0)return false;
     this.cancelNpcVoice();
     const request=this.npcVoiceRequest,deadline=Date.now()+1200;
     this.ionianVoiceRequest.player++;this.ionianVoiceRequest.bot++;

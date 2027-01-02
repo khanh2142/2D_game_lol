@@ -1,4 +1,6 @@
 import {drawYunaraProjectile} from './yunaraVfx';
+import {YUNARA_SPRITES} from '../champions/yunaraVisual';
+import {XIN_SPRITES,xinIdleFrame} from '../champions/xinzhaoVisual';
 import {HEXTECH_CORE_ICON} from '../campaign/piltoverHextech';
 import {drawJumpDust} from './jumpDust';
 import {STARDUST_ICON} from '../campaign/targonStardust';
@@ -252,7 +254,17 @@ export function drawNpc(ctx: CanvasRenderingContext2D, npc: NpcDef, time: number
   ctx.fill();
 
     const guide=npc.id==='rest_guide'&&typeof Image!=='undefined'?getCachedImage(REST_GUIDE_IMAGE):null;
-    if(guide){const h=94,w=h*guide.naturalWidth/guide.naturalHeight;ctx.save();ctx.translate(cx,footY);ctx.scale(playerX>=cx?1:-1,1);ctx.drawImage(guide,-w/2,-h,w,h);ctx.restore();}
+    const storyIdle=npc.id==='atakhan_yunara'?YUNARA_SPRITES.idle:npc.id==='atakhan_xinzhao'?XIN_SPRITES.idle:undefined;
+    const storyImage=storyIdle&&getCachedImage(storyIdle.src);
+    if(storyIdle&&storyImage){
+      const frame=npc.id==='atakhan_xinzhao'?xinIdleFrame(time):Math.floor(Math.max(0,time)*5)%storyIdle.frames;
+      const cols='cols' in storyIdle?storyIdle.cols:storyIdle.frames;
+      const h=npc.id==='atakhan_xinzhao'?98:112,w=h*storyIdle.w/storyIdle.h;
+      ctx.save();ctx.translate(cx,footY);ctx.scale(playerX>=cx?1:-1,1);
+      ctx.drawImage(storyImage,(frame%cols)*storyIdle.w,Math.floor(frame/cols)*storyIdle.h,storyIdle.w,storyIdle.h,-w/2,-h+3,w,h);
+      ctx.restore();
+    }
+    else if(guide){const h=94,w=h*guide.naturalWidth/guide.naturalHeight;ctx.save();ctx.translate(cx,footY);ctx.scale(playerX>=cx?1:-1,1);ctx.drawImage(guide,-w/2,-h,w,h);ctx.restore();}
     else {
     ctx.fillStyle = '#451a03';
     ctx.beginPath();
@@ -281,14 +293,14 @@ export function drawNpc(ctx: CanvasRenderingContext2D, npc: NpcDef, time: number
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(7, 11, 20, 0.8)';
   const tw = ctx.measureText(npc.name).width + 14;
-  const nameplateTop = footY - (guide?117:94) + bob;
+  const nameplateTop = footY - (storyIdle?132:guide?117:94) + bob;
   ctx.fillRect(cx - tw / 2, nameplateTop, tw, 20);
   ctx.fillStyle = '#fcd34d';
   ctx.fillText(npc.name, cx, nameplateTop + 14);
 
   ctx.font = '700 16px "Beaufort for LoL", Georgia, serif';
   ctx.fillStyle = '#38bdf8';
-  ctx.fillText(npc.id==='rest_guide'?'!':'$', cx, nameplateTop - 8 + Math.sin(time * 5) * 3);
+  ctx.fillText(npc.id==='rest_guide'||storyIdle?'!':'$', cx, nameplateTop - 8 + Math.sin(time * 5) * 3);
   ctx.restore();
 }
 

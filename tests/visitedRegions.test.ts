@@ -47,7 +47,7 @@ test('world map UI keeps geographic pins, but only visited safe sites can be sel
  const {GameModals}=await import('../src/components/GameModals');
  const {isWorldMapDestination}=await import('../src/game/systems/worldMapDestination');
  const safe=REGION_ORDER.filter(id=>REGIONS[id].isSafeZone);
- assert.equal(safe.length,12);
+ assert.equal(safe.length,13);
  const hud={regionId:'ionia_forest',level:300,unlockedRegions:[...REGION_ORDER],visitedRegions:[...REGION_ORDER],legacyRouteAccess:true,firstPotionGranted:true,yoneSpiritTimer:null,isDevMode:false};
  const render=(state:any)=>renderToStaticMarkup(createElement(GameModals,{hud:state,gameState:'PLAYING',activeModal:'WORLD_MAP'} as any));
  const html=render(hud);

@@ -46,7 +46,7 @@ export function getPaintedTerrainAtlas(id:RegionId,style?:Platform['style']):str
     if(id==='ionia_border_gate'&&style==='moss')return IXTAL_STONE_ATLAS;
     return IONIA_SLATE_ATLAS;
   }
-  if(id==='ionia_forest'||id==='ionia_kennen_race'){
+  if(id==='ionia_forest'||id==='ionia_kennen_race'||id==='ionia_atakhan_camp'){
     if(style==='wood'||style==='bridge')return IXTAL_WOOD_ATLAS;
     if(style==='stone')return id==='ionia_kennen_race'?IONIA_SLATE_ATLAS:IXTAL_STONE_ATLAS;
     return IXTAL_MOSS_ATLAS;

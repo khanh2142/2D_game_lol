@@ -79,79 +79,103 @@ export function drawAtakhanAttack(ctx: CanvasRenderingContext2D, e: EnemyEntity)
 }
 
 const STRIPS = '/assets/bosses/atakhan';
-const CELL_W = 272;
-const CELL_H = 256;
-const BASELINE = 246;
+const CELL_W = 384;
+const CELL_H = 288;
+const ORIGIN_X = 180;
 const ATAKHAN_LAST_WORDS = 'Khrâ… vesh’na… thûm.';
+export const ATAKHAN_PORTRAIT = `${STRIPS}/portrait.webp`;
+export const ATAKHAN_SPRITES = ['idle','move','claw','pounce','hurt','death'] as const;
+type PoseName = typeof ATAKHAN_SPRITES[number];
+export const ATAKHAN_SPRITE_URLS = ATAKHAN_SPRITES.map(name => `${STRIPS}/${name}.webp`);
 
-function drawingFrame(e: EnemyEntity, time: number): { name: string; count: number; frame: number } {
-  if (e.dead) return { name: 'retreat', count: 1, frame: 0 };
-  if (e.aiState === 'windup') return { name: 'attack', count: 2, frame: 0 };
-  if (e.aiState === 'recover' && e.aiTimer > .14) return { name: 'attack', count: 2, frame: 1 };
-  if (e.hitFlashTimer > 0) return { name: 'hit', count: 1, frame: 0 };
-  if (Math.abs(e.vx) > 10) return { name: 'walk', count: 2, frame: Math.floor(time * 6.5) % 2 };
-  return { name: 'idle', count: 2, frame: Math.floor(time * 2.6) % 2 };
+// Measured foot anchors for the provided six-frame sheets; preserve their
+// original art scale and crouch/extension rather than resizing each pose.
+const BASELINES: Record<PoseName, readonly number[]> = {
+  idle: [242,243,241,242,244,244],
+  move: [250,251,247,244,249,250],
+  claw: [257,254,254,254,255,257],
+  pounce: [264,260,260,260,259,258],
+  hurt: [267,261,261,265,263,267],
+  death: [277,277,276,248,249,249],
+};
+const frameAt = (progress: number) => Math.min(5, Math.max(0, Math.floor(progress * 6)));
+const hurtPlayback = new WeakMap<EnemyEntity, { last: number; start: number }>();
+const deathPlayback = new WeakMap<EnemyEntity, number>();
+function defeatAge(e: EnemyEntity,time:number):number {
+  if(e.retreatTime!==undefined)return Math.max(0,time-e.retreatTime);
+  if(!deathPlayback.has(e))deathPlayback.set(e,time);
+  return Math.max(0,time-deathPlayback.get(e)!);
 }
 
-/** Called in boss-local coordinates (flips with entity facing, foot origin at 0,0). */
-export function drawAtakhanSprite(ctx: CanvasRenderingContext2D, e: EnemyEntity, time: number): boolean {
-  if (!e.dead && e.atakhanFlightPose) {
-    const flight = getCachedImage(`${STRIPS}/flight.webp`);
-    if (flight) {
-      const cell=flight.naturalWidth/3, height=flight.naturalHeight;
-      const index=e.atakhanFlightPose==='lift'?0:e.atakhanFlightPose==='glide'?1:2;
-      const drawH=e.h*1.68, drawW=drawH*cell/height;
-      ctx.save();
-      if(e.atakhanFlightPose==='dive') {
-        ctx.strokeStyle='rgba(251,113,133,.39)';
-        ctx.lineWidth=2;
-        for (const x of [-26,0,26]) {ctx.beginPath();ctx.moveTo(x-20,-drawH*.77);ctx.lineTo(x-61,-drawH*1.25);ctx.stroke();}
-      }
-      ctx.drawImage(flight,index*cell,0,cell,height,-drawW/2,-drawH,drawW,drawH);
-      ctx.restore();
-      return true;
-    }
+export function atakhanDrawingFrame(e: EnemyEntity, time: number): { name: PoseName; frame: number } {
+  if (e.dead) return { name:'death', frame:frameAt(defeatAge(e,time)/.72) };
+  deathPlayback.delete(e);
+  if (e.atakhanAction) {
+    const a=e.atakhanAction;
+    const impactFrame = a.kind==='dive' ? 4/6 : .6;
+    const progress = a.resolved ? impactFrame+(1-impactFrame)*Math.max(0,a.elapsed-a.windup)/.65 : impactFrame*a.elapsed/a.windup;
+    return { name:a.kind==='dive'?'pounce':'claw', frame:frameAt(progress) };
   }
-  const pose = drawingFrame(e, time);
-  const chosen = getCachedImage(`${STRIPS}/${pose.name}.webp`);
-  const sheet = chosen ?? (e.dead ? null : getCachedImage(`${STRIPS}/idle.webp`));
+  // Intro flight also uses the new quadruped leap, not the retired winged model.
+  if (e.atakhanFlightPose) return {name:'pounce',frame:e.atakhanFlightPose==='lift'?1:e.atakhanFlightPose==='glide'?3:4};
+  if (e.aiState === 'windup') return {name:'claw', frame:0};
+  if (e.aiState === 'recover' && e.aiTimer > .14) return {name:'claw',frame:frameAt(.6+.4*(1-e.aiTimer/.65))};
+  if (e.hitFlashTimer > 0) {
+    const previous=hurtPlayback.get(e);
+    if (!previous || e.hitFlashTimer > previous.last+.001) hurtPlayback.set(e,{last:e.hitFlashTimer,start:time});
+    else previous.last=e.hitFlashTimer;
+  } else {
+    const previous=hurtPlayback.get(e);
+    if(previous) previous.last=0;
+  }
+  const hurt=hurtPlayback.get(e);
+  if(hurt && time-hurt.start<.38) return {name:'hurt',frame:frameAt((time-hurt.start)/.38)};
+  if (!e.onGround) return {name:'pounce',frame:e.vy< -50?2:e.vy>50?4:3};
+  if (Math.abs(e.vx)>10) return {name:'move',frame:Math.floor(time*9)%6};
+  return {name:'idle',frame:Math.floor(time*5)%6};
+}
+
+/** Boss-local coordinates: enemy renderer already flips by e.facing. */
+export function drawAtakhanSprite(ctx: CanvasRenderingContext2D, e: EnemyEntity, time: number, override?:{name:PoseName;frame:number}): boolean {
+  const pose=override??atakhanDrawingFrame(e,time);
+  const chosen=getCachedImage(`${STRIPS}/${pose.name}.webp`);
+  const sheet=chosen??getCachedImage(`${STRIPS}/idle.webp`);
   if (!sheet) return false;
-  const scale = e.h * 1.37 / CELL_H;
-  const frame = chosen ? pose.frame : 0;
+  const frame=chosen?pose.frame:0;
+  const name=chosen?pose.name:'idle';
+  const scale=e.h*1.37/202;
   ctx.save();
   if (e.bridgeSkirmish && e.onGround && !e.dead) {
-    const heat = ctx.createRadialGradient(0, 0, 2, 0, 0, 33);
-    heat.addColorStop(0, 'rgba(233,105,43,.45)');
-    heat.addColorStop(.55, 'rgba(131,49,37,.31)');
-    heat.addColorStop(1, 'rgba(59,24,33,0)');
-    ctx.save();
-    ctx.scale(1, .21);
-    ctx.fillStyle = heat;
-    ctx.fillRect(-33, -33, 66, 66);
-    ctx.restore();
+    const heat=ctx.createRadialGradient(0,0,2,0,0,33);
+    heat.addColorStop(0,'rgba(233,105,43,.45)');
+    heat.addColorStop(.55,'rgba(131,49,37,.31)');
+    heat.addColorStop(1,'rgba(59,24,33,0)');
+    ctx.save();ctx.scale(1,.21);ctx.fillStyle=heat;ctx.fillRect(-33,-33,66,66);ctx.restore();
   }
-  if (!e.dead && e.hitFlashTimer > 0 && e.aiState !== 'windup') {
-    ctx.filter = 'brightness(1.3)';
-  }
-  const sx = frame * CELL_W;
-  const x = -CELL_W * scale / 2, y = -BASELINE * scale, w = CELL_W * scale;
-  if (chosen && pose.name === 'hit') {
-    // Keep the smoke baseline while correcting the lower helmet in the hit sheet.
-    const seam = 178, headCorrection = 12;
-    ctx.drawImage(sheet, sx, 0, CELL_W, seam, x, y - headCorrection * scale, w, (seam + headCorrection) * scale);
-    ctx.drawImage(sheet, sx, seam, CELL_W, CELL_H - seam, x, y + seam * scale, w, (CELL_H - seam) * scale);
-  } else {
-    ctx.drawImage(sheet, sx, 0, CELL_W, CELL_H, x, y, w, CELL_H * scale);
-  }
+  // Source art faces left; local positive x always points toward the target.
+  ctx.scale(-1,1);
+  ctx.drawImage(sheet,(frame%3)*CELL_W,Math.floor(frame/3)*CELL_H,CELL_W,CELL_H,
+    -ORIGIN_X*scale,-BASELINES[name][frame]*scale,CELL_W*scale,CELL_H*scale);
   ctx.restore();
   return true;
 }
 
 export function drawAtakhanRetreat(
-  ctx: CanvasRenderingContext2D, e: EnemyEntity, time: number, regionWidth: number, cameraX: number, viewWidth: number,
+  ctx: CanvasRenderingContext2D, e: EnemyEntity, time: number, regionWidth: number, cameraX: number, viewWidth: number, scriptedEscape = e.bridgeSkirmish === true,
 ) {
-  if (e.retreatTime === undefined) return;
-  const elapsed = Math.max(0, time - e.retreatTime);
+  if(e.kind!=='boss_azakana'||!e.dead)return;
+  const elapsed=defeatAge(e,time);
+  // A Dev kill is an actual defeat; a scripted escape uses the new living
+  // crouch/flight frames and preserves the existing dialogue and timing.
+  if(!scriptedEscape) {
+    if(elapsed<1.25){
+      ctx.save();ctx.globalAlpha*=Math.min(1,(1.25-elapsed)/.25);
+      ctx.translate(e.x+e.w/2,e.y+e.h);ctx.scale(e.facing,1);
+      drawAtakhanSprite(ctx,e,time);
+      ctx.restore();
+    }
+    return;
+  }
   if (elapsed >= ATAKHAN_OUTRO_SEC) return;
   const x = e.x + e.w / 2;
   const floor = e.y + e.h;
@@ -162,7 +186,7 @@ export function drawAtakhanRetreat(
     ctx.globalAlpha *= 1 - lift;
     ctx.translate(x + 13 * lift, floor - 57 * lift);
     ctx.scale(e.facing * (1 - lift * .5), 1 - lift * .55);
-    drawAtakhanSprite(ctx, e, time);
+    drawAtakhanSprite(ctx,e,time,{name:"pounce",frame:lift>0?Math.min(3,1+Math.floor(lift*3)):0});
     ctx.restore();
   }
 

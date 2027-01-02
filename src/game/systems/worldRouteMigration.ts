@@ -15,7 +15,7 @@ const OLD_REGIONS:RegionId[]=['wasteland_prologue','ionia_bridge','ionia_village
 export const mainQuestRegion=(q:typeof QUESTS[number])=>q.targetRegion??autoQuestRegion[q.id];
 export function refreshLegacyUnlocks(save:PlayerSaveData){
  if(!save.legacyRouteAccess)return;
- save.unlockedRegions=REGION_ORDER.filter(id=>REGION_MIN_LEVEL[id]<=save.level);
+ save.unlockedRegions=REGION_ORDER.filter(id=>REGION_MIN_LEVEL[id]<=save.level&&(id!=='ionia_atakhan_camp'||save.borderSkirmishCleared));
 }
 export function isMainQuestDone(save:Pick<PlayerSaveData,'legacyRouteAccess'|'legacyMainQuestDone'|'questIndex'>,index:number):boolean {
  return save.legacyRouteAccess?!!QUESTS[index]&&(save.legacyMainQuestDone??[]).includes(QUESTS[index].id):index<save.questIndex;

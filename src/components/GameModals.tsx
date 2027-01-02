@@ -47,6 +47,7 @@ const MAP_POINTS: Record<Exclude<RegionId,"shadow_order_ruins"|"ionia_kennen_rac
   ionia_wind_temple: { x: 62.7, y: 12.1 },
   ionia_spirit_falls: { x: 66.4, y: 14.4 },
   ionia_border_gate: { x: 68.4, y: 31.3 },
+  ionia_atakhan_camp: { x: 65.7, y: 26.6 },
   noxus_bastion: { x: 37.6, y: 28.8 },
   piltover_harbor:{x:54.5,y:47.0},piltover_academy:{x:52.5,y:44.8},piltover_hextech:{x:50.5,y:42.5},piltover_council:{x:48.5,y:39.8},
   zaun_sump:{x:48.3,y:46.5},zaun_industrial:{x:50.3,y:50.0},zaun_market:{x:49.0,y:53.5},zaun_chemtech:{x:48.0,y:57.0},

@@ -193,6 +193,10 @@ export function loadSaveData(): PlayerSaveData | null {
       if((index>0&&isMainQuestDone(save,index-1))||originalUnlocks.includes(h.next)||save.currentRegion===h.id)
         if(!save.unlockedRegions.includes(h.id))save.unlockedRegions.push(h.id);
     }
+    // Existing border veterans can visit the new branch without replaying
+    // any objective. Discovery / fast travel still requires actual entry.
+    if(!save.legacyRouteAccess&&save.borderSkirmishCleared&&!save.unlockedRegions.includes('ionia_atakhan_camp'))
+      save.unlockedRegions.push('ionia_atakhan_camp');
     sanitizeShadowQuest(save);
     sanitizeKennenRace(save);
     if(!save.legacyRouteAccess)save.visitedRegions=migrateVisitedRegions(save,parsed.visitedRegions);

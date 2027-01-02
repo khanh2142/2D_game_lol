@@ -24,7 +24,7 @@ const physical=I.attack,magic=I.magicPower,control=I.magicResist;
 function portrait(e:EnemyEntity):OpponentInspection['portrait']{
  if(e.bot)return {src:CHAMPION_PORTRAITS[e.bot.champion]};
  if(e.isDummy)return {src:'/assets/dummy/dummy_chibi_transparent.webp'};
- if(e.kind==='boss_azakana')return {src:'/assets/bosses/atakhan/idle.webp',strip:true};
+ if(e.kind==='boss_azakana')return {src:'/assets/bosses/atakhan/portrait.webp'};
  return {src:monsterModelSrc(e.kind)??I.health};
 }
 const projectileSkills:Partial<Record<EnemyKind,[string,string]>>={

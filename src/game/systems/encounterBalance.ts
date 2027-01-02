@@ -14,6 +14,7 @@ const REFERENCE_LEVELS: Record<RegionId, readonly [number,number,number]> = {
   ionia_wind_temple:[8,9,10],
   ionia_spirit_falls:[9,10,11],
   ionia_border_gate:[10,11,12],
+  ionia_atakhan_camp:[16,16,16],
   noxus_bastion:[12,14,16],
   shurima_ruins:[20,22,24],
   targon_rakkor:[22,23,24],targon_solari:[23,24,25],targon_lunari:[24,25,26],targon_summit:[25,26,27],
@@ -61,7 +62,7 @@ export const CAMPAIGN_LEVELS: Record<RegionId, readonly [number,number,number]> 
 const REFERENCE_GATES: Record<RegionId,number> = {
   ...restHubLevels,
   shadow_order_ruins:10,ionia_kennen_race:10,wasteland_prologue:1,ionia_bridge:2,
-  ionia_village:3,ionia_forest:3,ionia_wind_temple:8,ionia_spirit_falls:9,ionia_border_gate:10,
+  ionia_village:3,ionia_forest:3,ionia_wind_temple:8,ionia_spirit_falls:9,ionia_border_gate:10,ionia_atakhan_camp:16,
   noxus_bastion:10,shurima_ruins:20,targon_rakkor:22,targon_solari:23,targon_lunari:24,targon_summit:25,
   ixtal_mistwood:30,ixtal_elemental_valley:34,ixtal_axiom_ruins:38,ixtal_ixaocan:42,
   piltover_harbor:48,piltover_academy:52,piltover_hextech:56,piltover_council:60,

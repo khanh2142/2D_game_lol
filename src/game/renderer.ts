@@ -431,7 +431,7 @@ export function renderGameWorld(
       }
     }
     if (enemy.dead) {
-      drawAtakhanRetreat(ctx, enemy, time, region.width, world.cameraX, viewW);
+      drawAtakhanRetreat(ctx, enemy, time, region.width, world.cameraX, viewW, Boolean(enemy.bridgeSkirmish || (region.id==='ionia_forest'&&!world.hideNpcs)));
       continue;
     }
     if (enemy.x + enemy.w < world.cameraX - 120 || enemy.x - enemy.w > world.cameraX + viewW + 120) continue;

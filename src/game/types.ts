@@ -16,7 +16,7 @@ export type AttackAnimKind = 'basic' | 'q1' | 'q2' | 'q3' | 'eq' | 'w' | 'e' | '
 export type DevUnitKind = ChampionKind | EnemyKind;
 
 export type RestHubId = 'rest_noxus'|'rest_piltover'|'rest_zaun'|'rest_bilgewater'|'rest_isles'|'rest_ixtal'|'rest_void'|'rest_shurima'|'rest_demacia'|'rest_freljord'|'rest_targon';
-export type RegionId = RestHubId | 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'noxus_bastion' | 'shurima_ruins' | 'targon_rakkor' | 'targon_solari' | 'targon_lunari' | 'targon_summit' | 'ixtal_mistwood' | 'ixtal_elemental_valley' | 'ixtal_axiom_ruins' | 'ixtal_ixaocan' | 'piltover_harbor' | 'piltover_academy' | 'piltover_hextech' | 'piltover_council' | 'zaun_sump' | 'zaun_industrial' | 'zaun_market' | 'zaun_chemtech' | 'bilgewater_harbor' | 'bilgewater_alley' | 'bilgewater_wreck' | 'bilgewater_strait' | 'isles_shore' | 'isles_forest' | 'isles_helia' | 'isles_sanctum' | 'void_icathia' | 'void_chitin' | 'void_abyss' | 'void_rift' | 'demacia_fields' | 'demacia_petricite' | 'demacia_silver' | 'demacia_capital' | 'freljord_tundra' | 'freljord_pass' | 'freljord_ice' | 'freljord_fortress' | 'shadow_order_ruins' | 'ionia_kennen_race';
+export type RegionId = RestHubId | 'wasteland_prologue' | 'ionia_bridge' | 'ionia_village' | 'ionia_forest' | 'ionia_wind_temple' | 'ionia_spirit_falls' | 'ionia_border_gate' | 'ionia_atakhan_camp' | 'noxus_bastion' | 'shurima_ruins' | 'targon_rakkor' | 'targon_solari' | 'targon_lunari' | 'targon_summit' | 'ixtal_mistwood' | 'ixtal_elemental_valley' | 'ixtal_axiom_ruins' | 'ixtal_ixaocan' | 'piltover_harbor' | 'piltover_academy' | 'piltover_hextech' | 'piltover_council' | 'zaun_sump' | 'zaun_industrial' | 'zaun_market' | 'zaun_chemtech' | 'bilgewater_harbor' | 'bilgewater_alley' | 'bilgewater_wreck' | 'bilgewater_strait' | 'isles_shore' | 'isles_forest' | 'isles_helia' | 'isles_sanctum' | 'void_icathia' | 'void_chitin' | 'void_abyss' | 'void_rift' | 'demacia_fields' | 'demacia_petricite' | 'demacia_silver' | 'demacia_capital' | 'freljord_tundra' | 'freljord_pass' | 'freljord_ice' | 'freljord_fortress' | 'shadow_order_ruins' | 'ionia_kennen_race';
 
 export type EnemyKind =
   | 'yasuo_bot'
@@ -72,7 +72,7 @@ export interface Portal {
   requiredQuestIndex?: number;
 }
 
-export type NpcId = 'rest_guide' | 'temple_shen' | 'border_irelia' | 'merchant_hayun' | 'merchant_arelia' | 'merchant_irelia' | 'merchant_shen';
+export type NpcId = 'atakhan_yunara' | 'atakhan_xinzhao' | 'rest_guide' | 'temple_shen' | 'border_irelia' | 'merchant_hayun' | 'merchant_arelia' | 'merchant_irelia' | 'merchant_shen';
 
 export interface NpcDef {
   id: NpcId;

@@ -320,8 +320,8 @@ test('painted peach canopy is a single compact village-only cached image',async(
 });
 
 test('all campaign maps, rest camps and side routes are covered by painted atlases or the two dedicated opening maps',()=>{
- assert.equal(REGION_ORDER.length,56);
- assert.equal(Object.keys(REGIONS).length,58);
+ assert.equal(REGION_ORDER.length,57);
+ assert.equal(Object.keys(REGIONS).length,59);
  const special=Object.values(REGIONS).filter(region=>!getPaintedTerrainAtlas(region.id)).map(region=>region.id).sort();
  assert.deepEqual(special,['ionia_bridge','wasteland_prologue']);
  for(const region of Object.values(REGIONS)){

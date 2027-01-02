@@ -26,7 +26,7 @@ function withGame(fn:(e:any,s:any)=>void){
 function position(s:any,x:number,y:number){Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});}
 const route=REGION_ORDER.slice(REGION_ORDER.indexOf('noxus_bastion'));
 test('correct 12-land order, cross-chapter connectors, all 24 added maps and assets',()=>{
- assert.equal(REGION_ORDER.length,56);assert.equal(QUESTS.length,45);
+ assert.equal(REGION_ORDER.length,57);assert.equal(QUESTS.length,45);
  assert.deepEqual(route.filter(id=>!isRestHub(id)).map(id=>id.split('_')[0]).filter((p,i,arr)=>i===0||p!==arr[i-1]),['noxus','piltover','zaun','bilgewater','isles','ixtal','void','shurima','demacia','freljord','targon']);
  for(const [i,id] of route.entries()){
   const map=REGIONS[id],next=route[i+1];
@@ -43,7 +43,7 @@ test('correct 12-land order, cross-chapter connectors, all 24 added maps and ass
  assert.ok(!REGIONS.noxus_bastion.portals.some(p=>p.targetRegion==='shurima_ruins'));
 });
 test('new Campaign at high level still must finish every map objective in order; all boss defeats permanent',()=>withGame((e,s)=>{
- s.save.level=300;s.save.expToNext=getExpToNext(300);s.save.questIndex=6;s.save.borderSkirmishCleared=true;s.save.unlockedRegions=REGION_ORDER.slice(0,8);
+ s.save.level=300;s.save.expToNext=getExpToNext(300);s.save.questIndex=6;s.save.borderSkirmishCleared=true;s.save.unlockedRegions=REGION_ORDER.slice(0,REGION_ORDER.indexOf('noxus_bastion')+1);
  e.loadRegion('noxus_bastion');
  const interactions:Record<string,readonly {x:number;y:number}[]>={q_piltover_power:PILTOVER_NODES,q_zaun_vents:ZAUN_VALVES,q_ixtal_axiom:IXTAL_AXIOMS,q_targon_moon_seals:TARGON_SIGILS};
  for(const [i,id] of route.entries()){

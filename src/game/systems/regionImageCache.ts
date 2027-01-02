@@ -1,3 +1,6 @@
+import { ATAKHAN_SPRITE_URLS } from './atakhanRenderer';
+import {YUNARA_SPRITES} from '../champions/yunaraVisual';
+import {XIN_SPRITES} from '../champions/xinzhaoVisual';
 import {KENNEN_SPRITE_SRC} from './kennenModel';
 import {enabledItemVfxAssets} from './itemVfxAssets';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../campaign/piltoverHextech';
@@ -25,6 +28,7 @@ export function regionImageSources(id:RegionId):Set<string>{
  if(isTargonRegion(id))sources.add(STARDUST_ICON);
  if(showHextechWallet(id))sources.add(HEXTECH_CORE_ICON);
  if(isRestHub(id)){if(id!=='rest_zaun')sources.add(REST_CAMP_IMAGE);sources.add(restNpcAtlasSrc(id));}
+ if(id==='ionia_atakhan_camp'){sources.add(YUNARA_SPRITES.idle.src);sources.add(XIN_SPRITES.idle.src);sources.add(REST_CAMP_IMAGE);}
  if(id==='noxus_bastion'||id==='rest_noxus')sources.add(NOXUS_SCENERY_ATLAS);
  if(id==='noxus_bastion')sources.add(NOXUS_ARCHITECTURE_ATLAS);
  if(r.platforms.some(p=>isIoniaSakuraPlatform(id,p))){sources.add(IONIA_SAKURA_TREE);sources.add(IONIA_SAKURA_VINE);}
@@ -35,6 +39,7 @@ export function regionImageSources(id:RegionId):Set<string>{
  if(alternate)sources.add(alternate);for(const platform of r.platforms){const material=getCampaignTerrainMaterial(id,platform.style);if(material)sources.add(material);}
  if(r.spawns.some(s=>s.kind==='dummy')){sources.add('/assets/dummy/dummy_chibi_transparent.webp');sources.add('/assets/dummy/dummy_hit_spritesheet.webp');}
  for(const spawn of r.spawns){const animation=monsterAnimationSrc(spawn.kind),model=monsterModelSrc(spawn.kind);if(animation)sources.add(animation);if(model)sources.add(model);}
+ if(id==='ionia_bridge'||r.spawns.some(s=>s.kind==='boss_azakana'))for(const asset of ATAKHAN_SPRITE_URLS)sources.add(asset);
  if(id==='ionia_bridge')for(const asset of REFERENCE_BRIDGE_ASSETS)sources.add(asset);
  if(id==='wasteland_prologue')for(const asset of REFERENCE_RAVINE_ASSETS)sources.add(asset);
  return sources;

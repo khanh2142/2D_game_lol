@@ -21,6 +21,8 @@
 5. Atakhan bị trói bằng nhiều sợi xích của Hội Hoa Hồng Đen quấn quanh thân, tay và cổ; xích phát sáng xanh tím khi hắn nổi cơn thịnh nộ. Gợi bí ẩn và sự thao túng, không tiết lộ ngay kẻ đứng sau; nối manh mối sang Noxus.
 6. Cutscene sau khi cả ba bị đánh bại: Xin Zhao hy sinh rồi hóa thành Zaahen, tạo cơ hội để người chơi và Yunara thoát; Zaahen sau đó bỏ đi, Yunara trở về Demacia. Chương Ionia tạm khép. Không thay cảnh Cầu Gió cũ cho tới khi triển khai trọn chuỗi.
 
+**Map tập kết đã triển khai (v0.8.6): Trại Linh Sơn.** Từ Cổng Biên Ionia, sau khi hoàn tất phòng tuyến và đạt cấp 16, có lối riêng vào trại. Địa hình an toàn rộng 2.200px, có Yunara và Xin Zhao chờ với lời thoại chuẩn bị chiến đấu; khu đất phía đông dành cho trận cuối sẽ phát triển sau. Vào trại hồi đầy HP và tài nguyên; được sử dụng Thẻ Biến Đổi Champion nếu đủ điều kiện. Cổng quay lại Cổng Biên luôn mở; tuyến Noxus và trận Cầu Gió trước đó không bị thay đổi. Trận cuối, bộ kỹ năng mới và cutscene hóa Zaahen chưa triển khai ở bản này.
+
 ### Piltover – Zaun — Viktor, Tiến Hóa Huy Hoàng và Ekko
 
 - Viktor đổi 500 Lõi Hextech lấy 1 Arcane Orb. Lần đầu trao đổi Arcane Orb kích hoạt nhiệm vụ **Tiến Hóa Huy Hoàng**. Toàn bộ quái vùng Zaun trở nên mạnh hơn, có hào quang xanh tím/vết nứt Arcane để nhận biết. Đề xuất +60% HP, +40% sát thương, +25% giáp/kháng phép; 70% rơi 5–8 Lõi Hextech từ quái thường, giữ vàng/EXP như cũ.

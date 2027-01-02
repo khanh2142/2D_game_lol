@@ -29,7 +29,7 @@ export function recordCampaignChampions(ctx: GameEngineContext, ...champions: Tr
   ctx.persistSave();
 }
 
-export function isChampionTransformLocation(region:RegionId):boolean{return isMerchantHub(region);}
+export function isChampionTransformLocation(region:RegionId):boolean{return region==='ionia_atakhan_camp'||isMerchantHub(region);}
 
 export function canSelectTrialChampion(save: PlayerSaveData, choice: ChampionKind): boolean {
   return isChampionTransformLocation(save.currentRegion) && isTrialChampion(choice) && bridgeCleared(save) && choice !== (save.campaignChampion??'yasuo') && (save.trialCards??0)===1;

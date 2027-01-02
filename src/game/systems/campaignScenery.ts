@@ -19,6 +19,8 @@ export const CAMPAIGN_SCENES: Partial<Record<RegionId, Scene>> = {
     layer:'#455951', face:'#344753', shadow:'#172b34', trim:'#79694c', accent:'#c6b080', mist:'62,116,114' },
   ionia_spirit_falls: { alpha:.93, framing:.27, rate:.25, fallback:IONIA_BG, cap:'#406459', light:'#8fb492',
     layer:'#37535a', face:'#314353', shadow:'#18283b', trim:'#5c7777', accent:'#8ae9de', mist:'60,133,147' },
+  ionia_atakhan_camp:{alpha:.95,framing:.32,rate:.20,fallback:IONIA_BG,cap:'#788b63',light:'#c1caa0',
+    layer:'#5f7562',face:'#405a4a',shadow:'#243b3b',trim:'#847959',accent:'#e7c8a5',mist:'113,151,120'},
   ionia_border_gate: {alpha:.94,framing:.27,rate:.27,fallback:IONIA_BG,cap:'#65756a',light:'#b3bc8f',
     layer:'#4d5f54',face:'#38463b',shadow:'#1f302e',trim:'#857c59',accent:'#f5c97c',mist:'107,144,114'},
   ionia_kennen_race:{alpha:.93,framing:.24,rate:.24,fallback:IONIA_BG,cap:'#767d64',light:'#c5c9a2',layer:'#52675b',face:'#435a4b',shadow:'#243b39',trim:'#957b59',accent:'#f0c67d',mist:'107,144,114'},
@@ -112,7 +114,7 @@ export function drawCampaignSetDressing(
       ctx.moveTo(x + 16, y - 2);
       ctx.quadraticCurveTo(x + 21, y - 14, x + 29, y - 17);
       ctx.stroke();
-    } else if (region.id === 'ionia_forest' || region.id==='ionia_spirit_falls') {
+    } else if (region.id === 'ionia_forest' || region.id==='ionia_spirit_falls'||region.id==='ionia_atakhan_camp') {
       for (let f = -2; f <= 2; f++) {
         const dx = f * 8;
         ctx.fillStyle = f % 2 ? p.cap : p.light;

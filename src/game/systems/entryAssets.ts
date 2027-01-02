@@ -1,3 +1,4 @@
+import { ATAKHAN_SPRITE_URLS } from './atakhanRenderer';
 import {ZAAHEN_VFX} from '../champions/zaahenVfx';
 import {ZAAHEN_SPRITES} from '../champions/zaahenVisual';
 import {XIN_SPRITES,XIN_Q_GLOW,XIN_R_ORBIT_ICON,XIN_R_RING} from '../champions/xinzhaoVisual';
@@ -37,6 +38,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     ZED_SPRITE_SHEET_PACKED,
   ]);
   if(dev){images.add(CHAMPION_PORTRAITS.zaahen);for(const sprite of [...Object.values(ZAAHEN_SPRITES),...Object.values(ZAAHEN_VFX)])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.xinzhao);images.add(XIN_R_ORBIT_ICON);images.add(XIN_R_RING.src);for(const sprite of [...Object.values(XIN_SPRITES),XIN_Q_GLOW,XIN_W_SPIRIT_ATLAS])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of [...Object.values(YUNARA_SPRITES),...Object.values(YUNARA_VFX)])images.add(sprite.src);}
+  if(region==='ionia_atakhan_camp'){images.add(YUNARA_SPRITES.idle.src);images.add(XIN_SPRITES.idle.src);images.add(REST_CAMP_IMAGE);}
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);
   images.add(JUMP_DUST_SRC);
@@ -55,6 +57,9 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
   }
   if (region === 'wasteland_prologue') {
     for (const asset of REFERENCE_RAVINE_ASSETS) images.add(asset);
+  }
+  if (region === 'ionia_bridge' || REGIONS[region].spawns.some(s => s.kind==='boss_azakana')) {
+    for (const src of ATAKHAN_SPRITE_URLS) images.add(src);
   }
   if (region === 'ionia_bridge') {
     for (const asset of REFERENCE_BRIDGE_ASSETS) images.add(asset);

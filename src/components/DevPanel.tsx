@@ -62,7 +62,7 @@ export function devEnemyAvatar(kind:EnemyKind):{src:string;category:'champion'|'
  const template=ENEMY_TEMPLATES[kind];
  if(template.botChampion)return {src:CHAMPION_PORTRAITS[template.botChampion],category:template.isBoss?'boss':'champion'};
  if(template.isDummy)return {src:'/assets/dummy/dummy_chibi_transparent.webp',category:'dummy'};
- if(kind==='boss_azakana')return {src:'/assets/bosses/atakhan/idle.webp',category:'boss',strip:true};
+ if(kind==='boss_azakana')return {src:'/assets/bosses/atakhan/portrait.webp',category:'boss'};
  const src=monsterModelSrc(kind);
  if(!src)throw Error('Missing Dev opponent avatar '+kind);
  return {src,category:template.isBoss?'boss':'monster'};

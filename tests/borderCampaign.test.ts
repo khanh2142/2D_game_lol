@@ -10,7 +10,8 @@ import { soundFX } from '../src/game/audio';
 test('border route lies between Falls and Noxus, has seven nonboss patrols and reverse portals',()=>{
   const border=REGIONS.ionia_border_gate;
   assert.equal(REGION_ORDER.indexOf('ionia_border_gate'),REGION_ORDER.indexOf('ionia_spirit_falls')+1);
-  assert.equal(REGION_ORDER.indexOf('noxus_bastion'),REGION_ORDER.indexOf('ionia_border_gate')+2);
+  const mainRoute=REGION_ORDER.filter(id=>id!=='ionia_atakhan_camp');
+  assert.equal(mainRoute.indexOf('noxus_bastion'),mainRoute.indexOf('ionia_border_gate')+2);
   assert.equal(border.spawns.length,BORDER_PATROL_COUNT);
   assert.ok(border.spawns.every(sp=>!sp.kind.startsWith('boss_')));
   assert.equal(border.portals[0].targetRegion,'ionia_spirit_falls');

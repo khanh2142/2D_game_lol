@@ -29,7 +29,8 @@ test('all eleven camp maps are safe walkable connectors with shared art, regiona
   const expected=h.id==='rest_zaun'?['Viktor','Ekko']:[...REST_NPC_ROSTERS[h.id]];assert.equal(r.npcs.length,expected.length);assert.equal(new Set(r.npcs.map(n=>n.id)).size,expected.length);assert.deepEqual(r.npcs.map(n=>n.name),expected);
   assert.equal(r.bgImage,b.bgImage);assert.equal(regionImageSources(h.id).has(REST_CAMP_IMAGE),h.id!=='rest_zaun');assert.ok(regionImageSources(h.id).has(restNpcAtlasSrc(h.id)));
   assert.equal(getCampaignTerrainMaterial(h.id,r.platforms[0].style),getCampaignTerrainMaterial(h.next,r.platforms[0].style));
-  const i=REGION_ORDER.indexOf(h.id);assert.equal(REGION_ORDER[i-1],h.previous);assert.equal(REGION_ORDER[i+1],h.next);
+  const mainRoute=REGION_ORDER.filter(id=>id!=='ionia_atakhan_camp');
+  const i=mainRoute.indexOf(h.id);assert.equal(mainRoute[i-1],h.previous);assert.equal(mainRoute[i+1],h.next);
   assert.equal(REGION_MIN_LEVEL[h.id],REGION_MIN_LEVEL[h.previous]);
   const entry=a.portals.find(p=>p.targetRegion===h.id)!,exit=r.portals.find(p=>p.targetRegion===h.next)!;
   assert.ok(entry&&exit&&r.portals.some(p=>p.targetRegion===h.previous)&&b.portals.some(p=>p.targetRegion===h.id));

@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.6
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Trại Linh Sơn | Map tập kết Ionia **2.200px**, mở nhánh từ Cổng Biên sau khi hoàn thành phòng tuyến (cấp 16). Gặp Yunara và Xin Zhao, hồi HP/tài nguyên và dùng Thẻ Biến Đổi; có lối quay lại Cổng Biên, không khóa tuyến Noxus. Trận cuối và kịch bản Zaahen chưa kích hoạt. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Atakhan | Thay model bằng 6 sheet do người chơi gửi, gồm idle, chạy/đi, vồ, vuốt, bị thương và hạ gục; giữ nguyên bộ kỹ năng và thông số. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Hội thoại trại | Yunara và Xin Zhao dùng model hoạt ảnh và voice gốc có sẵn trong game, không cần tải qua trang ngoài. |
+
 ## 02/01/2027 · v0.8.5
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

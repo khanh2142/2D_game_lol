@@ -387,6 +387,8 @@ export function getPortalLockReason(ctx: GameEngineContext, portal: Portal): str
   if(!ctx.dev.isDevMode&&portal.targetRegion==='targon_summit'){
     const dustLock=targonStarGateReason(ctx.save);if(dustLock)return dustLock;
   }
+  if(!ctx.dev.isDevMode && portal.targetRegion==='ionia_atakhan_camp'&&!ctx.save.borderSkirmishCleared)
+    return 'Hoàn thành phòng tuyến Cổng Biên Ionia trước';
   if(!ctx.dev.isDevMode&&ctx.save.legacyRouteAccess){
     const level=REGION_MIN_LEVEL[portal.targetRegion];
     if(ctx.save.level<level)return `Cần cấp ${level} (hiện cấp ${ctx.save.level})`;
@@ -913,6 +915,7 @@ export function completeCurrentQuest(ctx: GameEngineContext): void {
   if (q.id===BORDER_QUEST) {
     ctx.save.borderSkirmishCleared=true;
     ctx.save.borderQuestAccepted=true;
+    if(!ctx.save.unlockedRegions.includes('ionia_atakhan_camp'))ctx.save.unlockedRegions.push('ionia_atakhan_camp');
   }
   recordQuestCompletion(ctx.save, q.id);
   if(ctx.save.legacyRouteAccess){delete ctx.save.legacyQuestProgress?.[q.id];refreshLegacyUnlocks(ctx.save);selectLegacyQuestForRegion(ctx.save,ctx.save.currentRegion,false);}

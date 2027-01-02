@@ -718,6 +718,7 @@ const BASE_REGIONS: Record<Exclude<RegionId,RestHubId>, RegionDef> = {
     ],
     portals:[
       {id:'border_back_to_falls',x:83,y:700,targetRegion:'ionia_spirit_falls',targetX:2190,targetY:765,label:'Thác Linh Thủy'},
+      {id:'border_to_atakhan_camp',x:1910,y:725,targetRegion:'ionia_atakhan_camp',targetX:150,targetY:700,label:'Trại Linh Sơn',requiredQuestIndex:6},
       {id:'border_to_noxus',x:2840,y:725,targetRegion:'noxus_bastion',targetX:160,targetY:620,label:'Pháo Đài Noxus'},
     ],
     npcs:[{id:'border_irelia',name:'Irelia',title:'Người Giữ Cổng Biên',x:295,y:700,
@@ -732,6 +733,29 @@ const BASE_REGIONS: Record<Exclude<RegionId,RestHubId>, RegionDef> = {
       {kind:'noxus_trooper',x:2270,y:725,patrolMinX:2160,patrolMaxX:2370,respawnSec:55},
       {kind:'noxus_trooper',x:2650,y:725,patrolMinX:2545,patrolMaxX:2740,respawnSec:55},
     ],
+  },
+  // Optional rendezvous before Ionia's future final Atakhan encounter. Keep
+  // the existing Noxus route available until that separate story is complete.
+  ionia_atakhan_camp: {
+    id:'ionia_atakhan_camp',name:'Trại Linh Sơn',subtitle:'Ionia · Điểm tập kết trước trận Atakhan · Cấp 16+',
+    bgImage:'/assets/terrain/campaign/rung-linh-hon.webp',
+    width:2200,height:960,groundY:700,ambientColor:'#b5c99c',skyTop:'#223b46',skyBottom:'#768f77',
+    particleType:'sakura',isSafeZone:true,spawnX:150,spawnY:700,
+    platforms:[
+      {x:0,y:700,w:2200,h:260,style:'moss'},
+      {x:260,y:590,w:270,h:26,oneWay:true,style:'stone'},
+      {x:495,y:510,w:220,h:25,oneWay:true,style:'wood'},
+    ],
+    portals:[
+      {id:'atakhan_camp_back_to_border',x:65,y:700,targetRegion:'ionia_border_gate',targetX:1800,targetY:725,label:'Cổng Biên Ionia'},
+    ],
+    npcs:[
+      {id:'atakhan_yunara',name:'Yunara',title:'Người gìn giữ linh giới',x:820,y:700,
+        dialog:'Linh khí trong rừng đang nhiễu loạn. Atakhan đã rút lui khỏi Cầu Gió nhưng mối hiểm họa chưa kết thúc. Hãy nghỉ ngơi và chuẩn bị trước khi tiến sâu vào rừng.'},
+      {id:'atakhan_xinzhao',name:'Xin Zhao',title:'Người đồng hành',x:1090,y:700,
+        dialog:'Ta sẽ sát cánh cùng mọi người khi đến lúc đối mặt Atakhan. Bãi trống phía đông là nơi tập kết. Hãy kiểm tra trang bị và giữ sức trước hành trình tới.'},
+    ],
+    spawns:[],
   },
   noxus_bastion: {
     id: 'noxus_bastion',
@@ -959,6 +983,7 @@ export const REGION_ORDER: Exclude<RegionId,"shadow_order_ruins"|"ionia_kennen_r
   'ionia_wind_temple',
   'ionia_spirit_falls',
   'ionia_border_gate',
+  'ionia_atakhan_camp',
   'rest_noxus','noxus_bastion',
   'rest_piltover',...PILTOVER_REGIONS,
   'rest_zaun',...ZAUN_REGIONS,
@@ -982,6 +1007,7 @@ export const REGION_MIN_LEVEL: Record<RegionId, number> = {
   ionia_wind_temple: 8,
   ionia_spirit_falls: 12,
   ionia_border_gate: 16,
+  ionia_atakhan_camp: 16,
   noxus_bastion: 21,
   piltover_harbor:31,piltover_academy:35,piltover_hextech:39,piltover_council:43,
   zaun_sump:57,zaun_industrial:61,zaun_market:65,zaun_chemtech:69,
