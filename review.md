@@ -1,98 +1,92 @@
-# QA Review — `2D_game_lol` (`main` @ `dddcac9` · `v0.6.78` · Deep Audit)
+# QA Review — `2D_game_lol` (`main` @ `184356b` · `v0.8.5`)
 
-> **Phạm vi kiểm thử sâu 6 tầng:** Pull `main` mới nhất (`dddcac9`, **+23 commit** sau `07fcdd8` · `v0.6.56 → v0.6.78`: buff rơi **Lõi Hextech** Piltover `v0.6.56`; 2 tướng chơi được mới **Yunara** `v0.6.57–v0.6.62` và **Xin Zhao** `v0.6.63–v0.6.78`; tách kiến trúc **kit tướng theo module** `v0.6.66`; rà soát QA `v0.6.67` + `docs/QA_RECHECK_20261231.md`; mở rộng **72 voice line gốc mới** `v0.6.70`), chạy:
-> 1. Full `npm run lint`, `npm run build`, `npm run docs:items:check`, `npm test` (`1.029` test).
-> 2. Mô phỏng offline **168 trận đối kháng 8 tướng** (`audit-high-builds.ts` 112 trận Lv.30 full đồ `High` + `audit-item-duels.ts` 56 trận có đồ vs không đồ).
-> 3. Kiểm toán nhị phân toàn bộ ảnh (`Pillow`), SVG (`ElementTree`), **đồng bộ cặp audio `.ogg`/`.m4a`** (PC/Android vs iOS/Safari) và quét đường dẫn động.
-> 4. Review mã nguồn trực tiếp các module mới (`xinzhaoCombat.ts`, `xinzhaoWVisual.ts`, `xinChallengeVisual.ts`, `yunaraCombat.ts`, `yunaraVfx.ts`, `voiceVariants.ts`, `piltoverHextech.ts`, `damageMath.ts`).
-> 5. Đối chiếu trạng thái merge của 4 nhánh `feat/*` & `idea`.
-> 6. Thử kết nối live Browser QA (`http://localhost:3000/`).
->
-> **Kết quả tổng thể:** Cả 6 tầng kiểm thử đều **PASS hoàn chỉnh** — **`1.029/1.029` test PASS**, `lint`/`build`/`docs:items:check` exit `0`, **`168/168` trận mô phỏng 0 crash / 0 NaN**, **`281/281` ảnh hợp lệ**, **`93/93` SVG hợp lệ**, **`427/427` cặp audio `.ogg`/`.m4a` khớp tuyệt đối 1-1**, dead-path **`0/264`**, và **Live Browser QA (`1280×800` + mobile `390×844`) đạt `0` lỗi Console / `0` lỗi mạng (`50/50` HTTP OK)** cho cả **Xin Zhao**, **Yunara**, `BUG-45`, `BUG-46`. Điểm chính cần anh Khánh xem là **2 outlier cân bằng Lv.30 full đồ** (**Zed `1–13` / 7,1%**, **Shen `9–2–3` / 64,3%**), 1 lưu ý code nhỏ (`xinzhaoCombat.ts:143`), và 2 điểm UX cực nhỏ trên mobile `390×844`.
+> **Phạm vi kiểm thử:** Pull `main` mới nhất (`184356b`, **+30 commit** sau `dddcac9` · `v0.6.79 → v0.8.5`: xử lý loạt mục QA cũ `v0.7.0` + `docs/QA_RECHECK_20270102.md`; nâng cấp **Xin Zhao** (`R` hất văng/chặn đạn, idle 6f vải phất, avatar Demacia, dấu Thách Thức chỉ từ W, vòng E `430px`, W tăng **`260 → 310px`**, 20 SFX gốc giảm 20% âm lượng); nâng cấp **Yunara** (Q icon sáng khi đủ 4 châu, W `510 → 460px` + 2 châu xoay + vệt tím, **W2 laser ngang `2.600 px/s`**, E `+28% MS 2s`, R phát sáng toàn thân); **Dev 0s CD miễn mana/nội năng** (`v0.7.9`); **6 trang bị hoàn chỉnh `≥4.000g` + giày** cho bot `High` từ Lv.20 (`v0.7.14`); tướng chơi được mới **Zaahen** (`v0.7.15–v0.8.1`: cầm đao tay trái, hitbox `42×75px`, 11 sheet animation, 4 atlas VFX Q/W/E/R, 19 SFX + 21 voice gốc, R bay `104px`/treo `0,15s`, hồi sinh tách ô CD `60s` + chạy ngược 6f hạ gục); **56 voice NPC offline** (`112` file OGG/M4A `v0.8.2`); **artwork Title ngang/dọc mới** (`v0.8.3`); **bỏ nút Mở cửa hàng trong bóng thoại NPC** (`v0.8.4`); **Thẻ Biến Đổi Champion dùng được tại cả 11 trạm nghỉ + Làng Ionia** (`v0.8.5`)), chạy **full** `lint`, `build`, `docs:items:check`, `npm test` (`1.093` bài), benchmark 112 trận `audit-high-builds.ts`, kiểm toán nhị phân ảnh/SVG/audio parity, và **Live Browser QA (`1280×800` + mobile `390×844`)**.  
+> **Kết quả tổng thể:** Các tính năng mới và bản vá UX (`QA-CODE-01`, `QA-MOB-01`, `QA-DEV-01`, **Zaahen**, **56 NPC voice**, **Title art mới**, **tách thoại/shop NPC**) hoạt động rất mượt — **`0` lỗi Console / `0/50` lỗi mạng**, `lint`/`build`/`docs:items:check` exit `0`, **`75/75` ảnh OK**, **`93/93` SVG OK**, **`543/543` cặp audio `.ogg`/`.m4a` khớp 100%**, dead-path **`0/287`**. Phát hiện **`1` test FAIL thật** (`BUG-47`: bot Xin Zhao kẹt leo lên `ionia_spirit_falls`), **`1` lỗi hiển thị số thực heal Zaahen** (`BUG-48`: `+81.76000000000002`), **`2` video title cũ còn sót ~`1,61 MB`** (`BUG-49`), và **Zaahen chưa vào `CHAMPS` của `selfplay-arena.ts`** (`BUG-50`).
 
 ## Tổng quan kiểm thử
 
-| Tầng | Hạng mục | Kết quả | Chi tiết |
-| :---: | :--- | :--- | :--- |
-| **1** | **Unit test / Lint / Build / Docs** | **Đạt — 100%** | `npm test`: **`1.029/1.029` PASS** (`29,04 s`); `lint`: exit `0`; `build`: `2,42 s` (`0` cảnh báo, `index`: **`448,87 kB`**); `docs:items:check`: exit `0` |
-| **2** | **Benchmark 8 tướng (168 trận)** | **Ổn định (`0` crash / `0` NaN)** | `audit-high-builds.ts` (112 trận Lv.30 full đồ, `exit 0`, `39 s`) & `audit-item-duels.ts` (56 trận, `exit 0`, `35 s`). Phát hiện outlier **Zed 1–13** & **Shen 9–2–3** (`BAL-01`, `BAL-02`) |
-| **3** | **Kiểm toán nhị phân Asset & Audio** | **Đạt — 100%** | `281/281` ảnh OK (`0` hỏng, `0` rỗng alpha); `93/93` SVG OK; **`427/427` cặp `.ogg`/`.m4a` khớp 100%** (`0` thiếu, `0` file `< 500 B`); `25/25` ref động mới tồn tại; dead-path **`0/264`** |
-| **4** | **Code audit (`v0.6.56–v0.6.78`)** | **Đạt (1 lưu ý nhỏ)** | Timing/tầm Xin Zhao (`260px`, `0,27 s`, đánh dấu 3s), Yunara (4 Linh Châu Q, R 15s giảm 80% CD còn lại), Piltover Hextech (`60%×4–6`, `80%×15–25`) khớp `CHANGELOG.md`; có 1 điểm nhỏ tại `xinzhaoCombat.ts:143` (`QA-CODE-01`) |
-| **5** | **Đối chiếu `feat/*` & `idea`** | **Chưa merge (0/5)** | `feat/the-gioi-song-dong`, `feat/goi-lmht-2d`, `feat/cam-giac-danh`, `feat/choi-2-nguoi`, và `idea` đều **chưa** nằm trong `main` |
-| **6** | **Live Browser QA (`localhost:3000`)** | **Đạt — `0` lỗi Console / `0` lỗi mạng** | Đã test trực tiếp `1280×800` + mobile `390×844` (`50/50` HTTP OK): Title `v0.6.78`, **Xin Zhao** (player + bot), **Yunara** (Q 4 châu, W/E/R `Siêu Phàm`), click chuột `BUG-45` (**GLP-800** hồi `20s`), `Kennen` chibi, `56/56` nút `Bản Đồ Runeterra` |
+| Hạng mục | Kết quả | Chi tiết |
+| :--- | :--- | :--- |
+| **Repository / Commit** | `main` @ `184356b` | `v0.8.5 allow champion transformation in all rest areas` (02/01/2027, **+30 commit** sau `dddcac9`) |
+| **Unit test (`npm test`)** | **Chưa đạt hoàn toàn (1.092/1.093 pass · 1 fail)** | `30,12 s` (`TEST_EXIT=1`, `+64` test mới so với `v0.6.78`). **1 fail thật:** `tests/selfplayOffline.test.ts:16` (`BUG-47`) |
+| **Typecheck (`npm run lint`)** | **Đạt** | `tsc --noEmit` exit `0` |
+| **Build (`npm run build`)** | **Đạt — 0 cảnh báo (4,09 s)** | `index`: **`455,49 kB`** (`140,47 kB` gzip, **`+6,62 kB`**, còn `44,5 kB` tới ngưỡng `500 kB`); `targetReticle`: `340,70 kB`; `engine`: `261,28 kB`; `GameModals`: `92,27 kB`; `GameHud`: `55,66 kB` |
+| **Docs check (`npm run docs:items:check`)** | **Đạt** | `DOCS_EXIT=0` (`ITEMS.md đúng nhóm, giá và công thức.`) |
+| **Benchmark Lv.30 (`audit-high-builds.ts`)** | **Ổn định (`0` crash / `0` NaN)** | `112` trận (`8` tướng hiện có trong `CHAMPS`, **chưa có Zaahen** — `BUG-50`); xem **Bảng 3** |
+| **Asset & Audio Parity** | **Đạt (`0` lỗi nhị phân)** | `public/`: **`1.603` file / `67,46 MB`** (`dist`: `1.632` / `69,30 MB`). `75/75` ảnh mới/cập nhật OK, `93/93` SVG OK, **`543/543` cặp `.ogg`/`.m4a` khớp 100%** (`0` `< 500 B`), dead-path **`0/287`** |
+| **Browser QA (`http://localhost:3000/`)** | **Đạt (`0` lỗi Console / `0/50` lỗi mạng)** | Đã test `1280×800` + mobile `390×844`: Title `v0.8.5` (ảnh tĩnh, `0` `<video>`), **Zaahen** (player + bot), **Xin Zhao**, **Yunara**, thoại NPC `v0.8.4`, `rest_noxus`, `QA-DEV-01`, `QA-MOB-01` |
 
 ---
 
-## Bảng 1: Vấn đề, cảnh báo cân bằng & lưu ý cần xử lý
+## Bảng 1: Danh sách lỗi & vấn đề cần xử lý
 
 | ID | Mức độ | Trạng thái | Nhóm | Mô tả chi tiết | Vị trí | Đề xuất hướng xử lý |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BAL-01** | **Trung bình** | **Mới** | Cân bằng Lv.30 full đồ | **`audit-high-builds.ts` (112 trận, 14 trận/tướng):** **Zed chỉ thắng `1–13` (`7,1%`, utility `-13,00`)** — thua gần như toàn bộ roster ở Lv.30 full đồ `High` (trận TB chỉ `13,9 s`). Lưu ý bộ đồ `High` hiện gán cho Zed thiên tốc đánh/đòn tay (`Cuồng Đao Guinsoo`, `Móc Diệt Thủy Quái`, `Cung Chạng Vạng`, `Kiếm Vệ Quân`) trùng gần hệt Yone thay vì sát lực/bùng nổ. | `src/game/systems/devBotGear.ts`<br>`scripts/audit-high-builds.ts` | Cân nhắc kiểm tra riêng bộ đồ `High` và ngưỡng sống sót/combo cho bot Zed Lv.30 (đồng thời chạy thêm `repeats=4` để loại trừ sai lệch seed). |
-| **BAL-02** | **Trung bình** | **Mới** | Cân bằng Lv.30 full đồ | **Shen áp đảo `9–2–3` (`64,3%`, utility `+7,60`, TB `27,7 s`)** ở `audit-high-builds.ts`, và trong `audit-item-duels.ts` cũng bật từ `-1,34` (không đồ) lên **`+6,83`** (có đồ — thắng 6/7, hòa 1/7 với Karma). Tổng cộng `7/11` trận timeout trong `audit-high-builds.ts` có mặt **Shen (3)** hoặc **Irelia (4)**. | `src/game/systems/devBotGear.ts`<br>`src/game/champions/shenPlayerCombat.ts` | Theo dõi tương tác cộng dồn giữa `Vỏ Bọc Thích Nghi + Áo Choàng Diệt Vong + Khiên Thái Dương + Giáp Gai + Lời Thề Hiệp Sĩ` trên bot đấu sĩ/đỡ đòn. |
-| **QA-LIVE-01** | **Trung bình** | **Đã đóng (PASS)** | Browser QA | Đã chạy hoàn tất trên `http://localhost:3000/` (`1280×800` & `390×844`): **`0` lỗi Console, `0/50` lỗi mạng**. **Xin Zhao** (Q 3 đòn + hất tung + glow, W `156` dmg + dấu **Thách Thức** xanh trên `Bot Yasuo`, E dash + buff tốc đánh `3s`, R vòng vàng + `292` dmg + buff `4s`; `Bot Xin Zhao` W gắn dấu Thách Thức lên player `Yasuo` mượt). **Yunara** (scale đứng/chạy đều, tích `0→4` Linh Châu có glow, Q `Kết Linh Thành Châu` `4s` + vòng tím, W `167` dmg, R `Siêu Phàm` `15s` + **W2** `241` dmg + **E2** lướt). **`BUG-45`** xác nhận PASS bằng click chuột trực tiếp vào ô nhanh `1` (`GLP-800` bắn băng `245` dmg lên bù nhìn, hồi chung `20s`); **`BUG-46.1`** (`Kennen` chibi) và **`BUG-46.3`** (`56/56` nút `data-world-map-region` + `aria-label`) đều PASS. | `src/game/champions/xinzhao*`<br>`src/game/champions/yunara*`<br>`src/components/MobileControls.tsx` | Không cần hành động thêm. *(Lưu ý nhỏ: chưa chụp trúng khoảnh khắc giữa đường đâm `260px` của W Xin Zhao, chỉ xác nhận khung kết thúc + dấu Thách Thức.)* |
-| **QA-MOB-01** | **Thấp** | **Mới** | UI Mobile (`390×844`) | `0` tràn ngang/dọc, toàn bộ HUD nằm gọn trong khung `390×844`. Hai điểm nhỏ: (1) bounding-box chữ nhật của nút **W (`Phán Quyết`)** và **E (`Vũ Ảnh`)** giao góc `10×6 px` (nút tròn sát nhau); (2) khi đứng sát NPC Karma, hộp `[F] Trò chuyện / Cửa hàng` hơi đè lên vùng sprite nhân vật/NPC. | `src/components/MobileControls.tsx`<br>`src/components/GameHud.tsx` | Nới nhẹ khoảng cách giữa nút `W` và `E` trên mobile; đẩy vị trí prompt NPC lên cao hoặc xuống dưới chân nếu cần thông thoáng hơn. |
-| **QA-DEV-01** | **Thấp** | **Mới** | Dev Mode | Khi bật `Bất tử: Bật` trong chế độ đấu `Bot Thử thách`, HP của Xin Zhao vẫn bị tụt về ngưỡng clamp `1–2 / 2240` (không chết) thay vì giữ nguyên máu đầy. | `src/game/systems/damageMath.ts`<br>`src/game/engine.ts` | Hành vi không chết vẫn an toàn; cân nhắc giữ nguyên HP hoặc ghi chú rõ là *"chống tử vong (giữ 1 HP)"* nếu đây là thiết kế cố ý. |
-| **QA-CODE-01** | **Thấp** | **Mới** | Code hygiene | Trong `castXinSkill('R')` (`xinzhaoCombat.ts:143`), code đọc thẳng `const challenged=s.challengeUid;` thay vì gọi helper `marked(s, uid)` như phía bot (`dòng 183`). Hiện `tick()` đã xóa `challengeUid` khi `challengeRemaining === 0` nên hiếm khi lệch, nhưng vẫn nên đồng bộ kiểm tra thời hạn để an toàn tuyệt đối. | `src/game/champions/xinzhaoCombat.ts:143` | Đổi điều kiện miễn đẩy lùi thành `e.uid === s.challengeUid && s.challengeRemaining > 0` (hoặc `marked(s, e.uid)`). |
-| **QA-SIZE-01** | **Thấp** | Theo dõi | Dung lượng / Tải đầu | Chunk **`index`** đạt **`448,87 kB`** (còn ~`51 kB` tới ngưỡng cảnh báo `500 kB` của Vite); `assets/audio/` đạt **`19,86 MB`** (`860` file); file đơn lẻ nặng nhất là `yone/sprites.webp` (`1.384,1 KB`), `kham-pha-runeterra.webm` (`1.046,3 KB`), `karma_skill_spritesheet_transparent_5ab1dbeb.webp` (`892,8 KB`). | `dist/assets/index-*.js`<br>`public/assets/audio/` | Cân nhắc tách lazy-import dữ liệu/catalogue tướng trước khi thêm tướng thứ 9+; giữ cơ chế lazy-load voice biến thể. |
-| **BUG-46.1** | **Thấp** | Theo dõi | UX / Preload | `kennen-chibi.webp` đã có trong `getEntryVisuals` và `regionImageSources`, chờ đo thực tế thời gian vẽ lại sau hồi sinh trên mobile/4G. | `src/game/systems/entryAssets.ts` | Kiểm tra lại cùng lượt `QA-LIVE-01`. |
+| **BUG-47** | **Trung bình** | **Mới** | Unit test / AI Địa hình | **`tests/selfplayOffline.test.ts:16` FAIL — `offline terrain report for xinzhao`:** trong `ionia_spirit_falls`, route **`up`** bị kẹt suốt **`12 s`** (`pass: false`, `finalX: 736, finalY: 700`). Các route còn lại (`wind_temple` up/down, `spirit_falls` down) đều pass. | `tests/selfplayOffline.test.ts:16`<br>`src/game/champions/xinzhaoCombat.ts` | Kiểm tra tương tác chiều cao/nhảy hoặc hitbox của bot Xin Zhao trên bậc đá `ionia_spirit_falls` tại `x=736, y=700` để leo lên ổn định. |
+| **BUG-48** | **Thấp** | **Mới** | UI / Floating text (`Zaahen`) | Khi `zaahen_bot` hồi máu từ **Q1**, số hồi máu nổi trên đầu hiện số thực chưa làm tròn: **`+81.76000000000002`**. | `src/game/champions/zaahenCombat.ts` | Làm tròn bằng `Math.round(...)` trước khi gọi `spawnFloatingText` cho lượng hồi máu Zaahen. |
+| **BUG-49** | **Thấp** | **Mới** | Dọn asset thừa (`v0.8.3`) | Sau khi `v0.8.3` bỏ video nền Title chuyển sang ảnh tĩnh ngang/dọc, hai file **`kham-pha-runeterra.webm` (`1.046,3 KB`)** và **`kham-pha-runeterra.mp4` (`564,1 KB`)** (~**`1,61 MB`**) vẫn còn trong `public/assets/title/` và được copy vào `dist/`. | `public/assets/title/` | Xóa 2 file video không còn dùng (nếu không còn kế hoạch tái sử dụng) để giảm **`~1,61 MB`** dung lượng tải/repo. |
+| **BUG-50** | **Thấp** | **Mới** | Coverage Benchmark | Tướng mới **Zaahen** (`v0.7.15`) **chưa được thêm vào `CHAMPS` trong `scripts/selfplay-arena.ts`**, nên `audit-high-builds.ts` mới chạy 8 tướng (112 trận). | `scripts/selfplay-arena.ts` | Bổ sung `'zaahen'` vào `CHAMPS` & `baseline` để theo dõi cân bằng 9 tướng ở các bản sau. |
+| **BAL-01** | **Trung bình** | Còn mở *(tạm giữ)* | Cân bằng Lv.30 full đồ | Sau `v0.7.14` (6 đồ hoàn chỉnh + giày), **Zed vẫn `1–13–0` (`7,1%`, utility `-13,22`)** và **Xin Zhao tụt `5–9 → 3–11–0` (`21,4%`, utility `-6,76`)**. *(Anh Khánh đã chốt tạm giữ cân bằng Zed/Shen để ưu tiên Campaign/tướng mới.)* | `src/game/systems/devBotGear.ts` | Chạy lại cân bằng khi hoàn tất tuyến tướng mới; xem lại build sát lực cho Zed thay vì build tốc đánh/đòn tay giống Yone. |
+| **BAL-02** | **Trung bình** | Cải thiện một phần | Cân bằng Lv.30 full đồ | **Shen** đã hạ nhiệt sau `v0.7.14`: từ **`9–2–3` (`+7,60`) → `6–4–4` (`+3,50`)**, vẫn đứng đầu tỷ lệ thắng và dài trận nhất (`32,2 s`/trận). | `src/game/systems/devBotGear.ts` | Tiếp tục theo dõi khi đưa Zaahen vào benchmark 9 tướng. |
+| **QA-LIVE-02** | **Thấp** | **Mới** | UX / Dev Mode nhỏ | 2 quan sát nhỏ khi test live `v0.8.5`: (1) mở lại `DevPanel` thoáng thấy ảnh thumbnail tướng tải lại/trắng nhẹ rồi mới hiện; (2) sau khi thao tác DevPanel rồi dịch chuyển sang `Trạm Biên Giới Noxus`, thấy 1 `Kẻ Truy Sát Hoang Mạc` xuất hiện cạnh Draven trong khu an toàn (cần kiểm tra có giữ địch đã spawn từ bước Dev trước không). | `src/components/DevPanel.tsx`<br>`src/game/engine.ts` | Preload/giữ cache thumbnail Dev và xác nhận `loadRegion` dọn sạch địch Dev khi vào trạm nghỉ an toàn. |
+| **QA-SIZE-01** | **Thấp** | Theo dõi | Dung lượng / Bundle | Chunk **`index`** tăng **`448,87 → 455,49 kB`** (còn `44,5 kB` trước ngưỡng cảnh báo `500 kB` của Vite); `assets/audio/` đạt **`24,85 MB`** (`1.092` file). | `dist/assets/index-*.js`<br>`public/assets/audio/` | Theo dõi và tách lazy-import dữ liệu tướng nếu thêm tướng thứ 10+. |
 
 ---
 
-## Bảng 2: Benchmark đối kháng 8 tướng (Lv.30 full đồ `High` — `audit-high-builds.ts`, 112 trận)
+## Bảng 2: Trạng thái các mục đợt trước (`v0.6.78` → `v0.8.5`)
 
-> Chạy lệnh `node --import ./scripts/test-preload.mjs scripts/audit-high-builds.ts` (`level=30`, `stock=99`, `fullStacks=true`, `repeats=2`, `seedOffset=0`, **`HIGH_EXIT=0`**, `0` crash, `0` NaN).
-
-| Tướng | Thắng | Thua | Timeout | Tỷ lệ thắng | Utility | TB giây/trận | Build `High` đang dùng |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Shen** | **9** | 2 | 3 | **64,3%** | **`+7,60`** | 27,7 s | Giày Nhanh Nhẹn · Vỏ Bọc Thích Nghi · Áo Choàng Diệt Vong · Khiên Thái Dương · Giáp Gai · Lời Thề Hiệp Sĩ |
-| **Irelia** | 6 | 4 | **4** | 42,9% | `+1,63` | **28,0 s** | Giày Bất Tử · Vỏ Bọc Thích Nghi · Áo Choàng Diệt Vong · Cuồng Đao Guinsoo · Đao Tím · Móc Diệt Thủy Quái |
-| **Karma** | 6 | 7 | 1 | 42,9% | `-1,15` | 21,7 s | Giày Khai Sáng · Gậy Bùng Nổ · Sách Quỷ · Vỏ Bọc Thích Nghi · Sách Chiêu Hồn Mejai · Nanh Nashor |
-| **Yasuo** | 6 | 8 | 0 | 42,9% | `-0,81` | 19,9 s | Giày Bất Tử · Vỏ Bọc Thích Nghi · Áo Choàng Diệt Vong · Móc Diệt Thủy Quái · Cung Chạng Vạng · Song Kiếm |
-| **Yunara** *(mới)* | 5 | 8 | 1 | 35,7% | `-1,03` | 14,5 s | Giày Bất Tử · Cuồng Đao Guinsoo · Đao Tím · Móc Diệt Thủy Quái · Cung Chạng Vạng · Song Kiếm |
-| **Xin Zhao** *(mới)* | 5 | 9 | 0 | 35,7% | `-4,35` | 14,6 s | Giày Bất Tử · Vỏ Bọc Thích Nghi · Áo Choàng Diệt Vong · Cuồng Đao Guinsoo · Móc Diệt Thủy Quái · Kiếm Vệ Quân |
-| **Yone** | 4 | 9 | 1 | 28,6% | `-6,11` | 19,3 s | Giày Phàm Ăn · Vỏ Bọc Thích Nghi · Cuồng Đao Guinsoo · Móc Diệt Thủy Quái · Cung Chạng Vạng · Kiếm Vệ Quân |
-| **Zed** | **1** | **13** | 0 | **7,1%** | **`-13,00`** | 13,9 s | Giày Phàm Ăn · Vỏ Bọc Thích Nghi · Cuồng Đao Guinsoo · Móc Diệt Thủy Quái · Cung Chạng Vạng · Kiếm Vệ Quân |
-
-> **Kết quả `audit-item-duels.ts` (56 trận có đồ vs không đồ, `DUELS_EXIT=0`):** `0` crash, `0` NaN, chỉ `1/56` timeout (`shen vs karma`, `42 s`). Điểm tổng `equipped` vs `none`: **Shen** `-1,34 → +6,83`, **Karma** `-6,97 → -6,30`, **Yasuo** `+2,41 → -0,69`, **Irelia** `+1,13 → -0,76`, **Yunara** `+1,81 → -3,75`, **Yone** `+0,04 → -3,98`, **Xin Zhao** `-2,70 → -4,27`, **Zed** `-7,18 → -7,63`. *(Lưu ý: `audit-item-duels.ts` đo theo vai trò defender vs challenger mang build khác nhau nên chênh lệch âm/dương phản ánh tương quan đồ của cả hai bên.)*
-
----
-
-## Bảng 3: Kiểm toán nhị phân Asset, Audio Parity & Mã nguồn
-
-| Hạng mục | Phạm vi kiểm tra | Kết quả | Ghi chú |
+| ID | Mô tả ngắn | Trạng thái trên `184356b` (`v0.8.5`) | Ghi chú xác minh |
 | :--- | :--- | :--- | :--- |
-| **Toàn vẹn ảnh (`Pillow`)** | `xinzhao`, `yunara`, `effects`, `items`, `npc`, `yone`, `irelia`, `karma`, `ionia-allies`, `terrain` | **`281/281` OK** | `0` ảnh hỏng, `0` ảnh `0 byte`, `0` ảnh rỗng kênh alpha |
-| **Toàn vẹn SVG (`ElementTree`)** | Toàn bộ `public/assets/**/*.svg` | **`93/93` OK** | `0` lỗi XML, `0` file `0 byte` |
-| **Đồng bộ Audio PC/iOS** | Toàn bộ `public/assets/audio/` | **`427` `.ogg` = `427` `.m4a`** | **`0` thiếu cặp**, **`0` file `< 500 B`** — Safari/iOS và Chrome/Android đủ 100% |
-| **Dynamic refs mới** | `voiceVariants.ts`, `ionianGameAudio.ts`, `xinzhao*`, `yunara*` | **`25/25` OK** | `0` đường dẫn chết |
-| **Dead-path scan toàn dự án** | Literal `/assets/...` trong `src/` | **`0/264` chết** | 1 chuỗi `/assets/terrain/painted/npc-` là tiền tố ghép tên động |
-| **Spec `xinzhaoCombat.ts` & `xinzhaoTiming.ts`** | Timing W, tầm, dấu Thách Thức, R, Q | **Khớp CHANGELOG** | `W`: `action 0,54 s`, `thrust 0,27 s`, `range 260 px`, thương khí tan tại chỗ (`xinzhaoWVisual.ts`), đánh dấu `3 s` mục tiêu sống xa nhất (`xinChallengeVisual.ts`), `R`: `150 px` / `4 s`, `Q`: 3 đòn giảm CD `1 s` mỗi đòn & hất tung đòn 3. *(Xem lưu ý nhỏ `QA-CODE-01`.)* |
-| **Spec `yunaraCombat.ts` & `yunaraVfx.ts`** | Linh Châu Q, R 15s, VFX 3×2 | **Khớp CHANGELOG** | `YUNARA_MAX_STACKS = 4`, `Q = 4 s`, `R = 15 s`, giảm `80%` CD còn lại của W/E khi **vào và ra** R, đủ 6 atlas VFX (`basic`, `w`, `w2`, `q`, `e`, `r`) căn chuẩn `W2_TIP`/`E_TIP`. |
-| **Spec `piltoverHextech.ts`** | Drop rate & đổi Arcane Orb | **Khớp CHANGELOG** | Thường `60% × 4–6` Lõi, boss `80% × 15–25` Lõi, `HEXTECH_ANOMALY_COST = 500`, `HEXTECH_GUNBLADE_COST = 300`, chặn `Dev`/bù nhìn/bot. |
+| **QA-CODE-01** | `castXinSkill('R')` chưa dùng `marked(s, e.uid)` | **Đã sửa (PASS)** | Đã cập nhật ở `v0.6.79` (`docs/QA_RECHECK_20270102.md`); test Xin Zhao R/knockback pass. |
+| **QA-MOB-01** | Mobile `390×844` nút `W/E` sát & prompt NPC đè sprite | **Đã sửa (PASS live)** | Xác minh live ở `390×844`: `W` và `E` cách mép `16,4 px` (gap dọc `4,0 px`); prompt `[F] Nói chuyện với Sion` nằm ở `y=227,2` dưới cả 2 thẻ HUD, `0` tràn ngang. |
+| **QA-DEV-01** | Nhãn `Bất tử: Bật` dễ hiểu nhầm khi clamp `1 HP` | **Đã làm rõ (PASS live)** | Nút hiển thị rõ **`Bất tử: ≥1 HP`** kèm `aria-label="Bất tử bật, giữ tối thiểu 1 HP"`. |
+| **BAL-01 / BAL-02** | Zed yếu & Shen mạnh ở Lv.30 full đồ | **Tạm giữ / Shen giảm nhẹ** | Shen hạ từ `9–2–3 (+7,60)` → `6–4–4 (+3,50)` sau `v0.7.14`; Zed vẫn `1–13 (-13,22)`. |
+| **4 nhánh `feat/*` & `idea`** | `the-gioi-song-dong`, `goi-lmht-2d`, `cam-giac-danh`, `choi-2-nguoi`, `idea` | **Chưa merge (0/5)** | Vẫn không nằm trong `git branch -a --merged main`. |
 
 ---
 
-## Bảng 4: Trạng thái các lỗi đợt trước (`v0.6.55` → `v0.6.78`) & nhánh `feat/*`
+## Bảng 3: Benchmark đối kháng 8 tướng (`v0.8.5` · `v0.7.14` 6 đồ hoàn chỉnh + giày — 112 trận)
 
-| Nhóm / ID | Trạng thái trên `dddcac9` | Ghi chú |
-| :--- | :--- | :--- |
-| **`BUG-35`, `BUG-38`, `BUG-41`–`BUG-46`** | **Đã đóng / đúng thiết kế** | Chi tiết trong `docs/QA_RECHECK_20261231.md`; `npm test` xanh **`1.029/1.029`**, `docs:items:check` exit `0`. |
-| **4 nhánh `feat/*` (`the-gioi-song-dong`, `goi-lmht-2d`, `cam-giac-danh`, `choi-2-nguoi`)** | **Chưa merge (0/4)** | Không nằm trong `git branch -a --merged main`, không có ký hiệu trùng trong `src/`. |
-| **Nhánh `idea` (`c6bf6ca`)** | **Chưa merge** | Không có `bossRush`/`hextechTower`/`runePage` trong `src/`. |
-| **`origin/dot/yasuo-yone-merge-ready` & `origin/refactor/champion-kits-v0.6.66`** | **Đã merge vào `main`** | Cả 2 đều là tổ tiên của `dddcac9`. |
+> Chạy lệnh `node --import ./scripts/test-preload.mjs scripts/audit-high-builds.ts` (`level=30`, `stock=99`, `fullStacks=true`, `repeats=2`, `HIGH_EXIT=0`, `0` crash, `0` NaN). **Zaahen chưa có trong `CHAMPS` (`BUG-50`).**
+
+| Tướng | `v0.6.78` (`W–L–T`) | `v0.8.5` (`W–L–T`) | Tỷ lệ thắng | Utility | TB/trận | Thay đổi |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Shen** | `9–2–3` | **`6–4–4`** | **42,9%** | **`+3,50`** | **32,2 s** | Hạ nhiệt từ `+7,60` |
+| **Karma** | `6–7–1` | `6–7–1` | 42,9% | `-0,80` | 22,1 s | Ổn định |
+| **Yasuo** | `6–8–0` | `6–7–1` | 42,9% | `-0,85` | 22,9 s | Ổn định |
+| **Yunara** | `5–8–1` | `5–9–0` | 35,7% | `-3,85` | 13,7 s | Giảm nhẹ |
+| **Irelia** | `6–4–4` | `4–7–3` | 28,6% | `-1,67` | 29,0 s | Giảm nhẹ |
+| **Yone** | `4–9–1` | `4–9–1` | 28,6% | `-6,00` | 24,7 s | Ổn định |
+| **Xin Zhao** | `5–9–0` | **`3–11–0`** | **21,4%** | **`-6,76`** | 18,3 s | Tụt từ `5–9` (`-4,35`) |
+| **Zed** | `1–13–0` | **`1–13–0`** | **7,1%** | **`-13,22`** | 20,1 s | Không đổi |
 
 ---
 
-## Bảng 5: Phân tích dung lượng Asset & Bundle (`07fcdd8` → `dddcac9`)
+## Bảng 4: Kết quả kiểm thử tính năng mới (`v0.6.79` → `v0.8.5`)
 
-| Hạng mục | `07fcdd8` (`v0.6.55`) | `dddcac9` (`v0.6.78`) | Thay đổi | Ghi chú |
+| Hạng mục | Phiên bản | Kết quả | Chi tiết xác minh |
+| :--- | :--- | :--- | :--- |
+| **Zaahen (player + bot)** | `v0.7.15–v0.8.1` | **Đạt** *(1 lỗi float)* | Idle cầm đao tay trái, P/Q/W/E/R icon, tách ô stack (`0–8`, 5s) và ô hồi sinh (`60s`), Q1/Q2 + đồng hồ `4s`, W kéo, E lướt + quét thuận hướng, R bay treo + giáng đất + vòng VFX đều PASS live trên `1280×800`. Lưu ý `+81.76000000000002` (`BUG-48`). |
+| **Xin Zhao nâng cấp (`W 310px`, `E 430px`, `R`, SFX)** | `v0.6.79–v0.7.13` | **Đạt live** *(1 test địa hình)* | Vải idle 6f, avatar Demacia, W `310px` (`-115` dmg) đặt dấu chỉ từ W, vòng `430px` chỉ hiện khi có dấu & E sẵn sàng, R vòng gió + buff `3,8s` đều PASS live; nhưng `selfplayOffline.test.ts` báo bot kẹt `ionia_spirit_falls` route `up` (`BUG-47`). |
+| **Yunara nâng cấp (Q sáng, W2 laser ngang, E buff, R glow)** | `v0.7.1–v0.7.12` | **Đạt live** | Q khóa xám khi `< 4` châu và mở khóa ở `4/4`, E `+28% MS (2,0s)` icon, R phát sáng toàn thân, W2 laser ngang (`-175` dmg) PASS live. |
+| **56 NPC voice offline** | `v0.8.2` | **Đạt** | `112` file OGG/M4A (`2,63 MB`) trong `public/assets/audio/npc-voice/`, `tests/npcVoice.test.ts` & parity `543/543` PASS. |
+| **Title artwork mới ngang/dọc** | `v0.8.3` | **Đạt** *(dư 2 video cũ)* | Cả `1280×800` và `390×844` hiển thị artwork tĩnh `Khám phá Runeterra` mới (`0` `<video>`); nhớ dọn `.webm`/`.mp4` thừa (`BUG-49`). |
+| **Tách nút Cửa hàng khỏi thoại NPC** | `v0.8.4` | **Đạt live** | Thoại Karma (`Làng Ionia`), Draven/LeBlanc/Sion (`rest_noxus`) chỉ còn `Xong [F]`; shop mở riêng bằng `Cửa hàng [P]`. |
+| **Thẻ Biến Đổi Champion ở 11 trạm nghỉ** | `v0.8.5` | **Đạt (unit test)** | `tests/practiceMode.test.ts` & test đổi tướng pass. *(Lưu ý live: trong ba lô Dev không thấy tên vật phẩm `Thẻ Biến Đổi Champion` hiển thị riêng trong lượt kiểm tra nhanh ở `rest_noxus`.)* |
+
+---
+
+## Bảng 5: Phân tích dung lượng Asset & Bundle (`dddcac9` → `184356b`)
+
+| Hạng mục | `dddcac9` (`v0.6.78`) | `184356b` (`v0.8.5`) | Thay đổi | Ghi chú |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tổng `public/`** | `1.110` file / `54,54 MB` | **`1.347` file / `60,32 MB`** | **`+5,78 MB`** (`+237` file) | Tăng do 2 tướng mới + 200 file audio gốc |
-| **Tổng `dist/`** | `1.141` file / `56,30 MB` | **`1.378` file / `62,12 MB`** | **`+5,82 MB`** | Build sạch, `0` warning |
-| **`assets/audio/`** | `660` file / `16,57 MB` | **`860` file / `19,86 MB`** | **`+3,29 MB`** (`+200` file) | `427` `.ogg` + `427` `.m4a` khớp 100% |
-| **`assets/yunara/`** & **`assets/xinzhao/`** | — | **`0,96 MB`** (`18` file) & **`1,53 MB`** (`19` file) | Mới | Sprite animation, VFX, avatar & icon gốc |
-| **Top 3 file đơn lẻ nặng nhất** | — | `yone/sprites.webp` (`1.384 KB`)<br>`kham-pha-runeterra.webm` (`1.046 KB`)<br>`karma_skill_spritesheet...webp` (`893 KB`) | — | Theo dõi cho tải đầu 4G |
-| **Chunk JS lớn nhất (`dist/`)** | `index`: `445,04 kB` | **`index`: `448,87 kB` (`0` warning)** | `+3,83 kB` | `combat`: `297,44 kB`, `engine`: `257,79 kB` |
+| **Tổng `public/`** | `1.347` file / `60,32 MB` | **`1.603` file / `67,46 MB`** | **`+7,14 MB`** (`+256` file) | Tăng do Zaahen + 56 NPC voice + SFX Xin Zhao + Title art |
+| **Tổng `dist/`** | `1.378` file / `62,12 MB` | **`1.632` file / `69,30 MB`** | **`+7,18 MB`** | Build sạch, `0` warning |
+| **`assets/audio/`** | `860` / `19,86 MB` | **`1.092` / `24,85 MB`** | **`+4,99 MB`** (`+232` file) | `543` `.ogg` = `543` `.m4a`, riêng `npc-voice`: `112` file / `2,63 MB` |
+| **`assets/zaahen/`** | — | **`21` file / `2,10 MB`** | Mới | 11 sheet animation, 4 VFX atlas, avatar/icon |
+| **`assets/xinzhao/`** & **`assets/yunara/`** | `1,53 MB` & `0,96 MB` | `1,64 MB` & `0,97 MB` | `+0,12 MB` | Atlas cập nhật & icon mới |
+| **`assets/title/`** | — | `4` file / `2,49 MB` | — | Gồm 2 file video cũ `.webm` + `.mp4` (`~1,61 MB`, `BUG-49`) |
+| **Chunk JS lớn nhất (`dist/`)** | `index`: `448,87 kB` | **`index`: `455,49 kB` (`0` warning)** | **`+6,62 kB`** | `targetReticle`: `340,70 kB`, `engine`: `261,28 kB` |
 
 ---
 
@@ -100,7 +94,7 @@
 
 | Ưu tiên | Nhóm | Đề xuất |
 | :--- | :--- | :--- |
-| **Trung bình** | **Cân bằng Zed & Shen Lv.30 (`BAL-01`, `BAL-02`)** | Xem lại bộ đồ `High` của **Zed** (`1–13`) và combo chống chịu của **Shen** (`9–2–3`); chạy thêm `audit-high-builds.ts` với `repeats=4` trước khi chỉnh chỉ số. |
-| **Thấp** | **UX Mobile & Dev Mode (`QA-MOB-01`, `QA-DEV-01`)** | Nới nhẹ khoảng cách nút `W`/`E` trên `390×844` (hiện giao góc box `10×6 px`); ghi chú/làm rõ hành vi `Bất tử: Bật` giữ `1 HP`. |
-| **Trung bình** | **Chốt nhánh `feat/*` & `idea`** | Quyết định giữ/loại 4 nhánh `feat/*` + `idea`; nhánh nào định merge cần rebase lên `main` sau refactor `v0.6.66`. |
-| **Thấp** | **Code & Bundle (`QA-CODE-01`, `QA-SIZE-01`)** | Dùng `marked(s, e.uid)` trong `castXinSkill('R')`; theo dõi `index` (`448,87 kB`) trước ngưỡng `500 kB` và nén thêm `karma_skill_spritesheet...webp` (`893 KB`) nếu cần. |
+| **Trung bình** | **Sửa `BUG-47` (`selfplayOffline`)** | Khắc phục lỗi bot **Xin Zhao** kẹt leo lên tại `ionia_spirit_falls` (`x=736, y=700`) để đưa toàn bộ **`1.093/1.093` test** về xanh. |
+| **Thấp** | **Sửa `BUG-48`, `BUG-49`, `BUG-50`** | Làm tròn số heal nổi của `zaahen_bot` (`+81.76000000000002`); xóa 2 video title cũ tiết kiệm `1,61 MB`; thêm `'zaahen'` vào `CHAMPS` của `selfplay-arena.ts`. |
+| **Thấp** | **Bundle & Dev UX (`QA-SIZE-01`, `QA-LIVE-02`)** | Theo dõi `index` (`455,49 kB` gần ngưỡng `500 kB`); kiểm tra cache thumbnail Dev & dọn địch Dev khi dịch chuyển vào trạm nghỉ an toàn. |
+| **Trung bình** | **Chốt nhánh `feat/*` & `idea`** | 4 nhánh `feat/*` + `idea` vẫn chưa merge — để càng lâu càng dễ conflict với Zaahen/Xin Zhao/Yunara. |
