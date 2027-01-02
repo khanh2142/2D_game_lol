@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.11
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Xin Zhao SFX | Âm lượng SFX gốc giảm 20%, giữ nguyên voice và các tướng khác. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Yunara W2 | Laser tím linh khí lõi vàng nhạt, bắt đầu tại mép hiệu ứng báo W thay vì từ người. |
+| Cơ chế | 🟢 **Buff** | Yunara W2 tốc độ | **1700 → 2600 px/s**, giữ nguyên tầm, hướng ngang, thời gian báo, damage/CD. |
+
 ## 02/01/2027 · v0.7.10
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

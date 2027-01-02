@@ -64,3 +64,19 @@ test('Xin Zhao original voices use the independent voice channel, and twenty ori
  }
  assert.equal(ionianLocalPreload('xinzhao').length,27);
 });
+
+test('Xin SFX media plays at 80% of original while voice and other champions stay unchanged',async()=>{
+ const {SoundFXEngine}=await import('../src/game/audio');
+ const played:{src:string;volume:number}[]=[];
+ class Clip { readyState=3;currentTime=0;volume=1;error=null;paused=true;ended=false;constructor(public src:string){}canPlayType(){return 'probably'}load(){}play(){played.push({src:this.src,volume:this.volume});this.paused=false;return Promise.resolve()}pause(){this.paused=true} }
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'Audio');
+ Object.defineProperty(globalThis,'Audio',{configurable:true,value:Clip});
+ try{
+  const engine=new SoundFXEngine();
+  engine.setVolume(1);engine.setChannelVolume('sfx',.5);engine.setChannelVolume('voice',.5);
+  engine.playIonianSfx('xinzhao','q');engine.playIonianImpact('xinzhao','xinQ1Hit');
+  engine.playIonianSfx('yunara','w');engine.playXinVoice('r');
+  assert.deepEqual(played.map(p=>p.volume),[.4,.4,.5,.5]);
+  engine.setChannelVolume('sfx',.8);engine.playIonianSfx('xinzhao','w');assert.ok(Math.abs(played.at(-1)!.volume-.64)<1e-8);
+ }finally{if(previous)Object.defineProperty(globalThis,'Audio',previous);else Reflect.deleteProperty(globalThis,'Audio')}
+});

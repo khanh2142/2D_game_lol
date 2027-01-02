@@ -228,7 +228,7 @@ test('W2 warns without damage, locks the aim, then pierces two enemies and never
  spawnEnemyFromTemplate(s,-1,'wasteland_stalker',1300,700,0,2000);
  const other=s.enemies.at(-1);place(other,1300);other.hp=other.maxHp=100000;s.rangedBasicTargetUid=e.uid;
  castYunaraSkill(s,'R');p.cdW=0;castYunaraSkill(s,'W');const beam=s.projectiles.at(-1),x=beam.x,y=beam.y,life=beam.life;
- assert.equal(beam.yunaraW2.windupLeft,.16);assert.ok(Math.abs(Math.hypot(beam.vx,beam.vy)-1700)<1e-6);assert.equal(beam.life,YUNARA_W2.range/1700);
+ assert.equal(beam.yunaraW2.windupLeft,.16);assert.ok(Math.abs(Math.hypot(beam.vx,beam.vy)-2600)<1e-6);assert.equal(beam.life,YUNARA_W2.range/2600);
  updateProjectiles(s,.08);assert.equal(beam.x,x);assert.equal(beam.y,y);assert.equal(beam.life,life);assert.equal(e.hp,e.maxHp);
  p.x+=80;p.facing=-1;updateProjectiles(s,.08);assert.equal(beam.x,x);
  updateProjectiles(s,.30);assert.ok(e.hp<e.maxHp);assert.ok(other.hp<other.maxHp);assert.equal(beam.hitIds.size,2);
@@ -238,7 +238,7 @@ test('W2 warns without damage, locks the aim, then pierces two enemies and never
 test('W2 shoots horizontally in facing direction, ignores elevated target, and Wind Wall blocks it',()=>game((_eng,s)=>{
  const p=s.player,e=s.enemies[0];place(p,1100);p.facing=-1;place(e,850);e.y-=100;e.hp=e.maxHp=100000;s.rangedBasicTargetUid=e.uid;
  castYunaraSkill(s,'R');castYunaraSkill(s,'W');const beam=s.projectiles.at(-1);
- assert.equal(beam.vx,-1700);assert.equal(beam.vy,0);assert.equal(beam.homing,undefined);const old=e.hp;
+ assert.equal(beam.vx,-2600);assert.equal(beam.vy,0);assert.equal(beam.homing,undefined);const old=e.hp;
  s.windWalls.push({x:1000,y:350,w:30,h:350,facing:1,life:5,maxLife:5,owner:e});
  updateProjectiles(s,.08);assert.ok(s.projectiles.includes(beam));
  updateProjectiles(s,.18);assert.ok(!s.projectiles.includes(beam));assert.equal(e.hp,old);
@@ -251,20 +251,20 @@ test('W2 renderer warning and continuous laser stay anchored at cast origin',()=
  const oldImage=globalThis.Image,calls:any[][]=[],coords:any[][]=[],angles:number[]=[],beams:any[][]=[];
  Object.assign(globalThis,{Image:class{complete=true;naturalWidth=1792;src=''}});
  releaseCachedImages([YUNARA_VFX.w2.src]);
- const ctx={save:noop,restore:noop,translate:(...x:any[])=>coords.push(x),rotate:(a:number)=>angles.push(a),globalAlpha:1,drawImage:(...args:any[])=>calls.push(args),fillRect:(...args:any[])=>beams.push(args)} as unknown as CanvasRenderingContext2D;
+ const ctx={save:noop,restore:noop,translate:(...x:any[])=>coords.push(x),rotate:(a:number)=>angles.push(a),globalAlpha:1,drawImage:(...args:any[])=>calls.push(args),fillRect:(...args:any[])=>beams.push(args),createLinearGradient:()=>({addColorStop:noop})} as unknown as CanvasRenderingContext2D;
  try{
   drawYunaraProjectile(ctx,beam,0);assert.equal(calls.length,1);assert.equal(calls[0][7],570);
   const origin=[beam.x,beam.y];updateProjectiles(s,.19);calls.length=0;coords.length=0;angles.length=0;
   drawYunaraProjectile(ctx,beam,.19);
   assert.equal(calls.length,1);assert.deepEqual(coords[0],origin);
   assert.ok(angles.every(a=>a===Math.atan2(beam.vy,beam.vx)));
-  assert.equal(calls[0][7],570);assert.equal(beams.length,4);assert.ok(beams.every(b=>b[0]===0&&Math.abs(b[2]-Math.abs(beam.x-origin[0]))<1e-6));
+  assert.equal(calls[0][7],570);assert.equal(beams.length,3);const start=20/448*570;assert.ok(beams.every(b=>Math.abs(b[0]-start)<1e-6&&Math.abs(b[2]-(Math.abs(beam.x-origin[0])-start))<1e-6));
  }finally{releaseCachedImages([YUNARA_VFX.w2.src]);Object.assign(globalThis,{Image:oldImage});}
 }));
 test('bot W2 strikes player one time but projectile keeps travelling after contact',()=>game((eng,s)=>{
  eng.selectDevUnit('yunara_bot');const bot=s.enemies.find((x:any)=>x.bot?.champion==='yunara'),p=s.player,b=bot.bot;place(p,900);place(bot,1100);p.invulnTimer=0;s.dev.panelOpen=false;s.dev.enemyAiActive=true;b.cooldowns.r=99;b.thinkDelay=0;updateYunaraBot(s,bot,b,1/60);assert.ok(s.projectiles.at(-1)?.yunaraWOrb);s.projectiles.length=0;b.ionian.visual.yunaraRRemaining=15;b.cooldowns.w=0;b.thinkDelay=0;b.ionian.visual.actionTimer=0;
  updateYunaraBot(s,bot,b,1/60);const beam=s.projectiles.at(-1);assert.ok(beam.yunaraW2);const before=p.hp;
- for(let i=0;i<20;i++){s.time+=1/60;updateProjectiles(s,1/60);}
+ for(let i=0;i<16;i++){s.time+=1/60;updateProjectiles(s,1/60);}
  assert.ok(p.hp<before);assert.ok(beam.hitIds.has(-1));assert.ok(s.projectiles.includes(beam));
  const after=p.hp;for(let i=0;i<20;i++){s.time+=1/60;updateProjectiles(s,1/60);}
  assert.equal(p.hp,after);assert.ok(!s.projectiles.includes(beam));
@@ -329,5 +329,5 @@ test('W2 does not turn toward a locked target behind Yunara or aim up and normal
  const p=s.player,e=s.enemies[0];place(p,1100);place(e,850);e.y-=100;s.rangedBasicTargetUid=e.uid;
  castYunaraSkill(s,'W');const orb=s.projectiles.at(-1);assert.ok(orb.vx<0&&orb.vy<0);
  p.facing=1;castYunaraSkill(s,'R');p.cdW=0;castYunaraSkill(s,'W');const beam=s.projectiles.at(-1);
- assert.equal(p.facing,1);assert.equal(beam.vx,1700);assert.equal(beam.vy,0);assert.equal(beam.homing,undefined);
+ assert.equal(p.facing,1);assert.equal(beam.vx,2600);assert.equal(beam.vy,0);assert.equal(beam.homing,undefined);
 }));

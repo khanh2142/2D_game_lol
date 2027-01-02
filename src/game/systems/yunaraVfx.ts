@@ -34,6 +34,9 @@ export function yunaraWSpinPose(age:number){
  const step=Math.PI/4,index=Math.min(7,Math.floor(angle/step));
  return {index,remainder:angle-index*step};
 }
+// Visible bounds of the supplied W2 warning (frame 1, alpha > 65).
+export const YUNARA_W2_LASER_START=20/448*YUNARA_W2.range;
+const YUNARA_W2_LASER_END=431/448*YUNARA_W2.range;
 const E_TIP=[361,404,493,496,477,397].map(x=>x/512);
 export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectile,time:number):boolean{
  const kind=yunaraProjectileVfx(proj);
@@ -50,13 +53,21 @@ export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectil
   if(warning){ctx.restore();return true;}
   // Continuous magical beam from cast origin to the actual swept front.
   // Collision remains the same, including Wind Wall clipping the moving front.
-  const length=Math.min(YUNARA_W2.range,Math.hypot(proj.x-state.originX,proj.y-state.originY));
-  const opacity=Math.max(.2,1-Math.max(0,progress-.68)/.32*.8);
+  const start=YUNARA_W2_LASER_START;
+  const length=Math.max(0,Math.min(YUNARA_W2_LASER_END,Math.hypot(proj.x-state.originX,proj.y-state.originY))-start);
+  const opacity=Math.max(.2,1-Math.max(0,progress-.75)/.25*.8);
   if(length>0){
-   for(const [width,color,alpha,blur] of [[30,'#8d62ff',.36,18],[18,'#67b8ff',.7,11],[10,'#bde4ff',.9,6],[4,'#fff3ff',1,2]] as const){
-    ctx.globalAlpha=opacity*alpha;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=blur;
-    ctx.fillRect(0,-width/2,length,width);
-   }
+   // Lavender spirit energy with a pale gold core and feathered violet edges.
+   const aura=ctx.createLinearGradient(0,-24,0,24);
+   aura.addColorStop(0,'rgba(142,68,232,0)');aura.addColorStop(.22,'rgba(132,67,213,0.35)');
+   aura.addColorStop(.5,'rgba(211,151,255,0.88)');aura.addColorStop(.78,'rgba(132,67,213,0.35)');aura.addColorStop(1,'rgba(142,68,232,0)');
+   ctx.globalAlpha=opacity;ctx.fillStyle=aura;ctx.shadowColor='#b16eff';ctx.shadowBlur=12;
+   ctx.fillRect(start,-24,length,48);
+   const core=ctx.createLinearGradient(0,-9,0,9);
+   core.addColorStop(0,'rgba(223,177,255,0)');core.addColorStop(.28,'#bd88f4');core.addColorStop(.5,'#fff2cc');core.addColorStop(.72,'#bd88f4');core.addColorStop(1,'rgba(223,177,255,0)');
+   ctx.fillStyle=core;ctx.shadowBlur=4;ctx.fillRect(start,-9,length,18);
+   ctx.fillStyle='#fff5dc';ctx.globalAlpha=opacity*.9;ctx.shadowColor='#f3d593';ctx.shadowBlur=5;
+   ctx.fillRect(start,-1.3,length,2.6);
   }
   ctx.restore();return true;
  }

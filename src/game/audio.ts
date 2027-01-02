@@ -28,6 +28,8 @@ const STARTUP_CUES = {
 const DECODE_TIMEOUT_MS = 3_500;
 const MAX_DECODED_BYTES = 24 * 1024 * 1024;
 const MAX_PENDING_DECODES = 16;
+// Only the original Xin Zhao combat pack is quieter; VO and other champions are unchanged.
+const nativeSfxTrim = (url: string) => url.includes('/xinzhao/sfx/') ? .8 : 1;
 
 export class SoundFXEngine {
   private yoneRClips: Partial<Record<YoneRClipName, HTMLAudioElement>> = {};
@@ -257,7 +259,7 @@ export class SoundFXEngine {
     if (this.effectiveVolume('sfx') > 0) {
       const url = ionianLocalClip(champion, cue, 'sfx');
       const buffer = ctx && url ? this.getBuffer(ctx, url) : undefined;
-      const buffered = ctx && buffer && this.playBuffer(ctx, buffer, 'sfx', .84);
+      const buffered = ctx && buffer && this.playBuffer(ctx, buffer, 'sfx', .84 * nativeSfxTrim(url!));
       if (!buffered && !(url && (!ctx || !this.pendingDecodes.has(url)) && this.playIonianSfxMedia(url, fallback))) fallback();
     }
   }
@@ -330,7 +332,7 @@ export class SoundFXEngine {
     const now = Date.now();
     if (now - (this.recentIonianImpacts.get(url) ?? -Infinity) < 75) return true;
     const buffer = ctx && this.getBuffer(ctx, url);
-    if (!(ctx && buffer && this.playBuffer(ctx, buffer, 'sfx', .84)) &&
+    if (!(ctx && buffer && this.playBuffer(ctx, buffer, 'sfx', .84 * nativeSfxTrim(url!))) &&
         !((!ctx || !this.pendingDecodes.has(url)) && this.playIonianSfxMedia(url, () => this.playHit(cue === 'wHit')))) return false;
     this.recentIonianImpacts.set(url, now);
     return true;
@@ -393,7 +395,7 @@ export class SoundFXEngine {
     for (const audio of Object.values(this.yoneRClips)) {
       if (audio) this.syncClipVolume(audio, 'sfx', YONE_R_SFX_TRIM);
     }
-    for (const { clips, channel } of this.championGameClips.values()) for (const audio of clips) this.syncClipVolume(audio, channel);
+    for (const [url,{ clips, channel }] of this.championGameClips) for (const audio of clips) this.syncClipVolume(audio, channel, channel === 'sfx' ? nativeSfxTrim(url) : 1);
     if (this.yasuoWindLoop) this.syncClipVolume(this.yasuoWindLoop, 'sfx', .68);
     for (const clip of [...Object.values(this.yoneRVoices), ...Object.values(this.yoneEVoices)]) {
       if (clip) this.syncClipVolume(clip, 'voice');
@@ -623,7 +625,7 @@ export class SoundFXEngine {
     const audio = this.makeMediaClip(url);
     if (!audio) return;
     audio.preload = 'auto';
-    this.routeClip(audio, channel);
+    this.routeClip(audio, channel, channel === 'sfx' ? nativeSfxTrim(url) : 1);
     this.championGameClips.set(url, { clips: [...clips, audio], channel });
     audio.load?.();
     return audio;
