@@ -48,7 +48,7 @@ test('Q double strike and heal, followed by free recast and knockup',()=>game((_
 }));
 test('W thrust delays, pulls continuously, E free dash hits on arrival, R heals actual damage',()=>game((_eng,s)=>{
  const {p,e,v}=setup(s,210);const initial=e.hp;castZaahenSkill(s,'W');tickZaahenPlayer(s,.2);assert.equal(e.hp,initial);
- tickZaahenPlayer(s,.08);assert.ok(e.hp<initial);assert.ok(e.knockbackMotion);let x=e.x;advanceKnockback(s,e,.12);assert.ok(e.x<x);
+ tickZaahenPlayer(s,.08);assert.ok(e.hp<initial);assert.ok(e.knockbackMotion);assert.equal(e.stunTimer,.25);let x=e.x;advanceKnockback(s,e,.12);assert.ok(e.x<x);
  place(p,900);place(e,1100);let before=e.hp;castZaahenSkill(s,'E');tickZaahenPlayer(s,.12);assert.ok(p.x>900&&p.x<1080);tickZaahenPlayer(s,.12);assert.ok(e.hp<before);assert.equal(p.x,1080);
  p.hp=p.maxHp*.4;const old=p.hp;place(e,1160);castZaahenSkill(s,'R');tickZaahenPlayer(s,zaahenState(v).pending!.duration);assert.ok(p.hp>old);
 }));
@@ -311,4 +311,19 @@ test('Zaahen heal floating text rounds decimal HP while restoring precise health
  castZaahenSkill(s,'Q');fireZaahenBasic(s);
  assert.equal(p.hp,p.maxHp,'fractional missing HP is restored exactly');
  assert.ok(s.floatingTexts.some((t:any)=>t.text==='+82'),'display is rounded, not +81.760000000000...');
+}));
+
+test('Zaahen W stuns only a landed eligible target, reduced by tenacity; Mercurial prevents control',()=>game((_eng,s)=>{
+ const {p,e}=setup(s,210);e.bot.devGear.gear={sterak:true};castZaahenSkill(s,'W');tickZaahenPlayer(s,.28);
+ assert.ok(Math.abs(e.stunTimer-.20)<1e-8);
+ e.stunTimer=0;e.knockbackMotion=undefined;e.mercurial={readyAt:s.time+45,immuneUntil:s.time+1,untargetableUntil:s.time+.75};
+ p.cdW=0;place(p,900);place(e,1110);const hp=e.hp;castZaahenSkill(s,'W');tickZaahenPlayer(s,.28);assert.ok(e.hp<hp);assert.equal(e.stunTimer,0);assert.equal(e.knockbackMotion,undefined);
+ e.mercurial=undefined;p.cdW=0;place(e,1450);castZaahenSkill(s,'W');tickZaahenPlayer(s,.28);assert.equal(e.stunTimer,0);
+}));
+test('Zaahen bot W applies same stun to player on actual hit',()=>game((eng,s)=>{
+ eng.selectDevUnit('zaahen_bot');const e=s.enemies.find((x:any)=>x.bot?.champion==='zaahen')!,b=e.bot!,p=s.player;
+ place(e,900);place(p,1080);s.dev.panelOpen=false;s.dev.enemyAiActive=true;p.invulnTimer=0;
+ s.save.ioniaGear={};b.cooldowns.r=99;b.cooldowns.w=0;b.cooldowns.e=99;b.cooldowns.q=99;b.cooldowns.basic=99;b.thinkDelay=0;
+ updateZaahenBot(s,e,b,.01);assert.equal(b.ionian.visual.zaahen.pending?.kind,'w');updateZaahenBot(s,e,b,.28);
+ assert.equal(s.duelStunTimer,.25);assert.ok(p.knockbackMotion);
 }));

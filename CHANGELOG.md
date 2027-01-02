@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.19
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🟢 **Buff** | Zaahen W | Kéo trúng choáng **0 → 0,25s**, chịu kháng hiệu ứng; player và AI. Không đổi sát thương, tầm, lực kéo; boss không bị kéo/choáng. |
+
 ## 03/01/2027 · v0.9.18
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

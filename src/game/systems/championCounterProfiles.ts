@@ -46,7 +46,7 @@ export const CHAMPION_COUNTER_PROFILES:Readonly<Record<ChampionKind,ChampionCoun
     punishWindow:'Sau E trượt, W hết hoặc ba đòn Q đã dùng.',
     signals:['shenDash'],
   },
-  zaahen:{danger:'Q tái kích hoạt hất tung; W kéo, E áp sát, R giáng hồi máu; đủ 8 Quyết Đoán có thể hồi sinh nếu CD sẵn sàng.',response:'Né W/R theo tín hiệu đang vận chiêu và ngắt trao đổi 5 giây để mất stack. Không khô máu khi đủ stack và hồi sinh sẵn sàng.',punishWindow:'Sau W trượt, R tiếp đất không trúng hoặc hết stack; tận dụng 60s hồi chiêu hồi sinh.',signals:['zaahenWindup']},
+  zaahen:{danger:'Q tái kích hoạt hất tung; W kéo và choáng 0,25s, E áp sát, R giáng hồi máu; đủ 8 Quyết Đoán có thể hồi sinh nếu CD sẵn sàng.',response:'Né W/R theo tín hiệu đang vận chiêu và ngắt trao đổi 5 giây để mất stack. Không khô máu khi đủ stack và hồi sinh sẵn sàng.',punishWindow:'Sau W trượt, R tiếp đất không trúng hoặc hết stack; tận dụng 60s hồi chiêu hồi sinh.',signals:['zaahenWindup']},
   xinzhao:{danger:'Tam Kích hất tung, W đánh dấu và E áp sát.',response:'Né đâm W; vào vòng Bán Nguyệt Thương để gây sát thương.',punishWindow:'Sau Tam Kích hoặc khi R hết hiệu lực.',signals:['lineWindup']},
   yunara:{danger:'Đòn đánh xa, Q tăng tốc đánh và R cường hóa W/E.',response:'Né W, giữ thế phòng thủ khi R đang hoạt động.',punishWindow:'Khi R kết thúc hoặc E vừa dùng.',signals:['lineWindup']},
   zed:{

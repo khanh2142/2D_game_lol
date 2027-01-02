@@ -1,3 +1,5 @@
+import {stunEnemy} from './ionianPlayerActions';
+import {crowdControlScale} from '../systems/bootEffects';
 import {mercurialImmune} from '../systems/mercurialState';
 import {isSkillHittable} from '../systems/meleeTargeting';
 import {planZaahenRFlight,zaahenRTargetInReach,advanceZaahenRFlight,type ZaahenRFlight} from './zaahenRFlight';
@@ -27,6 +29,7 @@ export const ZAAHEN_STACK_WINDOW=5;
 export const ZAAHEN_REVIVE_CD=60;
 export const ZAAHEN_REVIVE_DURATION=1.25;
 export const ZAAHEN_Q_WINDOW=4;
+export const ZAAHEN_W_STUN_SECONDS=.25;
 const CDs={Q:6,W:9,E:8,R:30} as const;
 type Body={x:number;y:number;w:number;h:number;facing:1|-1;vx:number;vy:number;onGround:boolean;hp:number;maxHp:number;grievousUntil?:number;knockbackMotion?:{toX:number;remaining:number}};
 type Task={kind:'w'|'e'|'r';remaining:number;duration:number;facing:1|-1;toX?:number;fromX?:number;flight?:ZaahenRFlight};
@@ -118,7 +121,7 @@ export function tickZaahenPlayer(ctx:GameEngineContext,dt:number){
  const p=ctx.player,v=ctx.allyChampion,s=zaahenState(v);tick(s,dt);if(s.reviving>0){p.invulnTimer=Math.max(p.invulnTimer,s.reviving);p.vx=0;return;}
  if(s.pending?.flight&&(p.knockbackMotion||ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0)){s.pending=undefined;v.actionTimer=0;v.actionKind='none';return;}
  const kind=advanceTask(ctx,p,s,dt);if(!kind)return;const ad=currentAd(ctx);
- if(kind==='w'){for(const e of ctx.enemies.filter(e=>isSkillHittable(ctx,e)&&line(p,e,p.facing,240)))if(playerHit(ctx,e,45+.65*ad,'W Kinh Hoàng Tái Khởi','skill','wHit')&&!e.isBoss&&!e.dead){pull(ctx,p,e);zaahenSfx('zaahenWPull');}}
+ if(kind==='w'){for(const e of ctx.enemies.filter(e=>isSkillHittable(ctx,e)&&line(p,e,p.facing,240)))if(playerHit(ctx,e,45+.65*ad,'W Kinh Hoàng Tái Khởi','skill','wHit')&&!e.isBoss&&!e.dead){pull(ctx,p,e);if(!mercurialImmune(e,ctx.time)){stunEnemy(e,ZAAHEN_W_STUN_SECONDS,ctx.time);ctx.hudVitalDirty=true;}zaahenSfx('zaahenWPull');}}
  else{zaahenSfx(kind==='e'?'zaahenESweep':'zaahenRSlam',()=>soundFX.playSlash());const radius=kind==='e'?110:155;
   let dealt=0;for(const e of ctx.enemies.filter(e=>isSkillHittable(ctx,e)&&distance(p,e)<=radius)){const old=e.hp;playerHit(ctx,e,kind==='e'?45+.6*ad:100+.95*ad,'Zaahen '+kind.toUpperCase(),'skill',kind==='e'?'eHit':'rHit');dealt+=Math.max(0,old-Math.max(e.hp,0));}
   if(kind==='r'){p.jumpsLeft=2;heal(ctx,p,dealt*.3);}
@@ -131,7 +134,7 @@ export function updateZaahenBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBo
  const ad=e.atk+zaahenBonusAD(s),hit=(raw:number,label:string,type:'basic'|'skill'='skill',sameStrike=false,impact?:IonianImpactCue)=>dealChampionHit(ctx,{source:e,attacker:b,raw,label,type,kind:'physical',sameStrike,impact,onLanded:()=>recordZaahenHit(s,true)});
  const hadPending=!!s.pending,kind=advanceTask(ctx,e,s,dt);
  if(hadPending){
-  if(kind==='w'&&line(e,p,e.facing,240)&&hit(45+.65*ad,'W Kinh Hoàng Tái Khởi','skill',false,'wHit')){pull(ctx,e,p);zaahenSfx('zaahenWPull');}
+  if(kind==='w'&&line(e,p,e.facing,240)&&hit(45+.65*ad,'W Kinh Hoàng Tái Khởi','skill',false,'wHit')){pull(ctx,e,p);if(!mercurialImmune(p,ctx.time)&&p.hp>0){ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,ZAAHEN_W_STUN_SECONDS*crowdControlScale(ctx.save.ioniaGear,p,ctx.time));p.vx=0;p.dashingTimer=0;ctx.jumpBufferTimer=0;ctx.hudVitalDirty=true;}zaahenSfx('zaahenWPull');}
   if((kind==='e'||kind==='r')){zaahenSfx(kind==='e'?'zaahenESweep':'zaahenRSlam',()=>soundFX.playSlash());const radius=kind==='e'?110:155;if(distance(e,p)<=radius){const old=p.hp;hit(kind==='e'?45+.6*ad:100+.95*ad,'Zaahen '+kind.toUpperCase(),'skill',false,kind==='e'?'eHit':'rHit');if(kind==='r')heal(ctx,e,Math.max(0,old-p.hp)*.3);}}
   return true;
  }

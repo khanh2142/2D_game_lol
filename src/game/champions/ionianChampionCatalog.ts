@@ -35,7 +35,7 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
 }> = {
   zaahen:{accent:'#dc2626',passiveDetail:'Đánh hoặc dùng kỹ năng trúng tướng tích Quyết Đoán (8 tối đa). Mỗi điểm +2 SMCK, đầy điểm tăng gấp đôi phần cộng thêm. Đủ điểm và nội tại sẵn sàng: hồi sinh với 35% máu; hồi nội tại 60 giây.',skills:[
     {key:'Q',name:'Đại Đao Darkin',label:'Đại Đao',icon:ZAAHEN_ICONS.q,detail:'Đòn đánh tiếp theo chém hai nhịp và hồi máu.\nTái kích hoạt: đòn tiếp theo gây thêm sát thương vật lý và hất tung 0,75s.'},
-    {key:'W',name:'Kinh Hoàng Tái Khởi',label:'Kinh Hoàng',icon:ZAAHEN_ICONS.w,detail:'Đâm theo hướng mặt 240px, gây sát thương vật lý rồi kéo địch trúng về phía mình; không kéo boss hoặc xuyên tường.'},
+    {key:'W',name:'Kinh Hoàng Tái Khởi',label:'Kinh Hoàng',icon:ZAAHEN_ICONS.w,detail:'Đâm theo hướng mặt 240px, gây sát thương vật lý rồi kéo địch trúng về phía mình, choáng 0,25s (chịu kháng hiệu ứng); không kéo/choáng boss hoặc xuyên tường.'},
     {key:'E',name:'Hoàng Kim Tốc Trảm',label:'Tốc Trảm',icon:ZAAHEN_ICONS.e,detail:'Lướt 180px theo hướng mặt, quét quanh người bán kính 110px, gây sát thương vật lý. Không xuyên tường.'},
     {key:'R',name:'Định Thần Quyết',label:'Định Thần',icon:ZAAHEN_ICONS.r,detail:'Bật lên, treo trên không 0,15s rồi lao xuống vị trí mục tiêu trong tầm 110px; nếu không có mục tiêu, lao theo hướng mặt. Chỉ gây sát thương diện rộng khi chạm đất; hồi 30% sát thương máu thực tế gây ra.'},
   ]},

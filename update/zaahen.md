@@ -6,12 +6,13 @@ Tham chiếu [Riot Games – chi tiết kỹ năng](https://www.leagueoflegends.
 | :--- | :--- |
 | P – Kết Tinh Chiến Ý | Đòn trúng tướng/bot/boss/bù nhìn cộng 1 Quyết Đoán; tối đa 8, mỗi điểm +2 SMCK; đầy điểm gấp đôi phần AD cộng thêm. Hết 5s không trúng mất điểm. Đủ điểm và nội tại sẵn sàng: hồi sinh 35% HP, miễn sát thương 1,25s, hồi 60s. |
 | Q – Đại Đao Darkin | 25 MP, hồi 6s. Đòn thường tiếp chém thêm 25 + 55% SMCK, hồi 18 + 2,5% máu tối đa + 8% SMCK. Tái kích hoạt miễn mana trong 4s để đòn kế tiếp thêm 35 + 50% SMCK, hất tung 0,75s. |
-| W – Kinh Hoàng Tái Khởi | 50 MP, hồi 9s. Sau 0,27s đâm 240px, 45 + 65% SMCK vật lý, kéo địch về trong 0,24s; không kéo boss hoặc xuyên tường. |
+| W – Kinh Hoàng Tái Khởi | 50 MP, hồi 9s. Sau 0,27s đâm 240px, 45 + 65% SMCK vật lý, kéo địch về trong 0,24s và choáng 0,25s (chịu kháng hiệu ứng); không kéo/choáng boss hoặc xuyên tường. |
 | E – Hoàng Kim Tốc Trảm | 40 MP, hồi 8s. Lướt 180px/0,24s theo hướng mặt; quét bán kính 110px, 45 + 60% SMCK vật lý. |
 | R – Định Thần Quyết | 100 MP, hồi 30s. Bật lên tối đa 104px/0,30s, treo 0,15s rồi lao xuống đúng tâm mục tiêu trong tầm 110px, hoặc theo hướng mặt khi không có mục tiêu; giáng sau ít nhất 0,65s khi chạm đất; bán kính 155px, 100 + 95% SMCK vật lý, hồi 30% HP thực tế gây mất. |
 
 | Ngày | Bản | Nội dung |
 | --- | --- | --- |
+| 03/01/2027 | v0.9.19 | 🟢 W kéo trúng gây choáng **0 → 0,25s** (chịu kháng hiệu ứng), áp dụng player/bot. Giữ sát thương, tầm và lực kéo. |
 | 02/01/2027 | v0.8.19 | 🟠 Số hồi máu nổi làm tròn; 🔵 thêm Zaahen vào huấn luyện offline với Q tái kích hoạt, W/E/R, policy và route thật. |
 | 02/01/2027 | v0.8.1 | 🔵 Ô timer hồi sinh riêng 60s và animation die phát ngược 6 frame khi hồi sinh. |
 | 02/01/2027 | v0.8.0 | 🟢 R treo 0,35s → 0,15s, mốc giáng thường 0,85s → 0,65s, ưu tiên đáp giữa mục tiêu trong tầm; 🟠 badge stack dùng chung với Irelia, đếm ngược thời hạn 5s; 🟠 đồng bộ run theo idle. |
