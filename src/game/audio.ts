@@ -1,3 +1,4 @@
+import { BATTLE_MUSIC_TRACKS, IONIA_EXPLORATION_TRACK, chooseBattleTrack } from './battleMusic';
 import {isNpcVoiceUrl} from './npcVoiceAssets';
 import { voiceVariantCount, voiceVariantOrder } from './voiceVariants';
 import { championClipUrl, detectGameAudioSupport, gameAudioTransportUrl, supportsGameAudioCodec, yoneREffectUrl, yoneVoiceUrl, type GameAudioCodec } from './audioAssets';
@@ -62,7 +63,12 @@ export class SoundFXEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
   private gameVolume = loadGameVolume();
-  private channelVolume = { sfx: loadChannelVolume('sfx'), voice: loadChannelVolume('voice') };
+  private channelVolume = { sfx: loadChannelVolume('sfx'), voice: loadChannelVolume('voice'), music: loadChannelVolume('music') };
+  private battleMusic?: HTMLAudioElement;
+  private battleMusicKey?: string;
+  private battleMusicPaused = false;
+  private lastBattleTrack?: number;
+  private battlePlayAttempted = false;
   private master: GainNode | null = null;
   private buses: Partial<Record<AudioChannel, GainNode>> = {};
   private routedClips = new WeakSet<HTMLAudioElement>();
@@ -71,6 +77,7 @@ export class SoundFXEngine {
   /** Call directly from the first real user gesture so iOS Safari can start Web Audio. */
   public unlockFromUserGesture(): void {
     this.ensureContext();
+    if(this.battleMusicKey&&this.battleMusic?.paused){this.battlePlayAttempted=false;this.syncBattleMusicPlayback();}
   }
 
   /** Decode a small, selected-champion pack. Missing audio must not block entry. */
@@ -442,6 +449,47 @@ export class SoundFXEngine {
     void this.prepareChampionAudio(champion);
   }
 
+  public stopBattleMusic(): void {
+    if(this.battleMusic){this.battleMusic.pause();this.battleMusic.removeAttribute?.('src');this.battleMusic.load?.();}
+    this.battleMusicKey=undefined;this.battleMusicPaused=false;this.battlePlayAttempted=false;
+  }
+
+  public resetBattleMusicEncounter():void {
+    if(this.battleMusicKey&&this.battleMusicKey!=='map:ionia')this.stopBattleMusic();
+  }
+
+  public setBattleMusicScene(scene:{key:string;paused:boolean;kind?:'map'|'battle'}|undefined):void {
+    if(!scene){if(this.battleMusicKey)this.stopBattleMusic();return;}
+    if(typeof Audio==='undefined')return;
+    if(this.battleMusicKey!==scene.key){
+      this.stopBattleMusic();
+      const index=scene.kind==='map'?-1:chooseBattleTrack(this.lastBattleTrack);
+      const url=scene.kind==='map'?IONIA_EXPLORATION_TRACK:BATTLE_MUSIC_TRACKS[index];
+      if(!url)return;
+      const audio=this.battleMusic??=new Audio();
+      if(index>=0)this.lastBattleTrack=index;this.battleMusicKey=scene.key;
+      this.battleMusicPaused=scene.paused;this.battlePlayAttempted=false;
+      audio.preload='auto';audio.loop=true;
+      audio.src=gameAudioTransportUrl(url,this.audioTransportCodec());
+      this.ensureContext();this.routeClip(audio,'music');
+    }else if(this.battleMusicPaused!==scene.paused){
+      this.battleMusicPaused=scene.paused;this.battlePlayAttempted=false;
+    }
+    this.syncBattleMusicPlayback();
+  }
+
+  private syncBattleMusicPlayback():void {
+    const audio=this.battleMusic;
+    if(!audio||!this.battleMusicKey)return;
+    if(this.battleMusicPaused||this.effectiveVolume('music')===0){
+      if(!audio.paused)audio.pause();
+      this.battlePlayAttempted=false;return;
+    }
+    if(!audio.paused||this.battlePlayAttempted)return;
+    this.battlePlayAttempted=true;
+    try{void audio.play().catch(()=>{/* A later real gesture retries autoplay. */});}catch{/* no media support */}
+  }
+
   public getVolume(): number { return this.gameVolume; }
 
   public setVolume(value: number): void {
@@ -466,7 +514,7 @@ export class SoundFXEngine {
 
   private syncVolume(): void {
     if (this.master) this.master.gain.value = this.muted ? 0 : this.gameVolume;
-    for (const channel of ['sfx', 'voice'] as const) {
+    for (const channel of ['sfx', 'voice', 'music'] as const) {
       const bus = this.buses[channel];
       if (bus) bus.gain.value = this.channelVolume[channel];
     }
@@ -479,6 +527,7 @@ export class SoundFXEngine {
       if (clip) this.syncClipVolume(clip, 'voice');
     }
     this.syncYasuoWindPlayback();
+    if(this.battleMusic){this.syncClipVolume(this.battleMusic,'music');this.syncBattleMusicPlayback();}
   }
 
   private routeClip(audio: HTMLAudioElement, channel: AudioChannel, trim = 1): void {
@@ -519,13 +568,14 @@ export class SoundFXEngine {
         this.ctx = new AudioCtx();
         this.master = this.ctx.createGain();
         this.master.connect(this.ctx.destination);
-        for (const channel of ['sfx', 'voice'] as const) {
+        for (const channel of ['sfx', 'voice', 'music'] as const) {
           const bus = this.ctx.createGain();
           bus.connect(this.master);
           this.buses[channel] = bus;
         }
         for (const { clips, channel } of this.championGameClips.values()) for (const audio of clips) this.routeClip(audio, channel);
         if (this.yasuoWindLoop) this.routeClip(this.yasuoWindLoop, 'sfx', .68);
+        if(this.battleMusic)this.routeClip(this.battleMusic,'music');
         this.syncVolume();
       }
     }

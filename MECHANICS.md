@@ -269,3 +269,10 @@ Mỗi nhân vật chỉ đeo tối đa một Arcane, độc lập với một He
 | Khối Cầu Ori | 1 Arcane Orb · Lv20 | Cầu bay theo quỹ đạo 2.5D, nửa vòng ở lớp sau thân, nửa vòng ở trước; nhận đòn sát thương hợp lệ tạo khiên 8% HP tối đa, 2s, hồi 8s, kể cả khi lớp khiên khác đã hấp thụ đòn. Hiện số khiên và vòng sáng ngay khi kích hoạt; nếu mất hết trong một đòn, vòng sáng vẫn hiện thoáng qua. Sát thương HP nhận trong 6s đạt 30% max HP thì cầu lao tới địch gần nhất trong 450px, xoáy tầm 150px, gây 150 + 40% AP phép và choáng 1,25s; hồi 16s, không có cầu/khiên trong lúc hồi. Player và bot dùng chung. |
 
 Mỗi món là một trang bị duy nhất, chiếm một ô thường, không bán lấy vàng. Chế tạo chỉ tại Viktor ở Trạm An Toàn Zaun, không trừ vàng và không cấp miễn phí vào Campaign từ Dev/Luyện tập. Targon vẫn không rơi vàng nền.
+
+### Nhạc nền
+
+| Mục | Cơ chế |
+| :--- | :--- |
+| Ionia | Nhạc nền khám phá phát lặp ở map thường; dừng khi vào boss, cutscene, Luyện tập/solo hoặc ra vùng khác. |
+| Cài đặt | Âm lượng Nhạc nền độc lập, lưu trong trình duyệt và chịu âm lượng tổng/tắt tiếng. |

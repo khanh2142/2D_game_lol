@@ -1,3 +1,4 @@
+import { backgroundMusicScene } from './systems/battleMusicScene';
 import {npcVoiceUrl,npcVoiceUrlsForRegion} from './npcVoiceAssets';
 import {resizeChampionBody} from './champions/championBody';
 import {itemVfxEnabled} from './systems/itemVfx';
@@ -336,6 +337,7 @@ export class YasuoGameEngine {
   }
 
   public destroy(): void {
+    soundFX.stopBattleMusic();
     soundFX.setYasuoWindWallActive(false);
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -838,6 +840,7 @@ export class YasuoGameEngine {
   }
 
   public loadRegion(regionId: RegionId, spawnOverride?: { x: number; y: number }): void {
+    soundFX.resetBattleMusicEncounter();
     clearOriTransient(this.state.player);this.state.player.arcaneHandFlight=undefined;this.state.player.atakhanRend=undefined;
     this.cancelMeleeOrder();
     const region = REGIONS[regionId];
@@ -1632,6 +1635,7 @@ export class YasuoGameEngine {
   }
 
   private emitHud(): void {
+    soundFX.setBattleMusicScene(backgroundMusicScene(this.state));
     this.state.hudVitalDirty = false;
     this.state.callbacks.onHudUpdate(buildHudSnapshot(this.state));
   }

@@ -58,19 +58,22 @@ test('SFX and voice sliders have independent defaults and saved values', () => {
   try {
     assert.equal(loadChannelVolume('sfx'), .05);
     assert.equal(loadChannelVolume('voice'), .20);
+    assert.equal(loadChannelVolume('music'), .14);
     saveGameVolume(.25);
     saveChannelVolume('sfx', 0);
     saveChannelVolume('voice', .62);
+    saveChannelVolume('music', .31);
     const engine = new SoundFXEngine();
     assert.equal(engine.getVolume(), .25);
     assert.equal(engine.getChannelVolume('sfx'), 0);
     assert.equal(engine.getChannelVolume('voice'), .62);
     const html = renderToStaticMarkup(createElement(GameModals, {
       gameState: 'PAUSED', activeModal: 'AUDIO',
-      channelVolumes: { sfx: engine.getChannelVolume('sfx'), voice: engine.getChannelVolume('voice') },
+      channelVolumes: { sfx: engine.getChannelVolume('sfx'), voice: engine.getChannelVolume('voice'), music: engine.getChannelVolume('music') },
     } as ComponentProps<typeof GameModals>));
     assert.match(html, /aria-label="Hiệu ứng \(SFX\)"[^>]*value="0"/);
     assert.match(html, /aria-label="Giọng tướng"[^>]*value="62"/);
+    assert.match(html, /aria-label="Nhạc nền"[^>]*value="31"/);
   } finally {
     if (original) Object.defineProperty(globalThis, 'localStorage', original);
     else Reflect.deleteProperty(globalThis, 'localStorage');

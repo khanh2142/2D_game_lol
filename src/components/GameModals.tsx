@@ -143,6 +143,7 @@ function AudioMixer({ muted, onToggleMute, volume = DEFAULT_GAME_VOLUME, onVolum
       <VolumeSlider label="Âm lượng game" value={volume} onChange={onVolume} />
       <VolumeSlider label="Hiệu ứng (SFX)" value={channelVolumes.sfx} onChange={value => onChannelVolume?.('sfx', value)} />
       <VolumeSlider label="Giọng tướng" value={channelVolumes.voice} onChange={value => onChannelVolume?.('voice', value)} />
+      <VolumeSlider label="Nhạc nền" value={channelVolumes.music ?? DEFAULT_CHANNEL_VOLUME.music} onChange={value => onChannelVolume?.('music', value)} />
       <button type="button" onClick={onToggleMute}
         className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-none border border-slate-700 bg-slate-900 px-3 text-sm text-slate-200 hover:border-teal-400 focus-visible:ring-2 focus-visible:ring-teal-400">
         {muted ? <VolumeX aria-hidden="true" className="size-4" /> : <Volume2 aria-hidden="true" className="size-4" />}

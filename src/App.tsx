@@ -148,6 +148,7 @@ export default function App() {
   const [channelVolumes, setChannelVolumes] = useState(() => ({
     sfx: soundFX.getChannelVolume('sfx'),
     voice: soundFX.getChannelVolume('voice'),
+    music: soundFX.getChannelVolume('music'),
   }));
   const handleChannelVolume = (channel: AudioChannel, value: number) => {
     soundFX.setChannelVolume(channel, value);
@@ -178,9 +179,9 @@ export default function App() {
     // Safari/iOS only allows audio playback after a real user gesture. Unlock it
     // before the game loop tries to emit combat sounds from its animation frame.
     const unlockAudio = () => soundFX.unlockFromUserGesture();
-    window.addEventListener('pointerdown', unlockAudio, { capture: true, once: true });
-    window.addEventListener('touchstart', unlockAudio, { capture: true, once: true, passive: true });
-    window.addEventListener('keydown', unlockAudio, { capture: true, once: true });
+    window.addEventListener('pointerdown', unlockAudio, { capture: true });
+    window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+    window.addEventListener('keydown', unlockAudio, { capture: true });
     return () => {
       window.removeEventListener('pointerdown', unlockAudio, true);
       window.removeEventListener('touchstart', unlockAudio, true);

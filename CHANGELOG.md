@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.3
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Nhạc nền Ionia | BGM gốc do người chơi cung cấp (90s); nén 3,6 MB → khoảng 896 KB, phát lặp khi khám phá Ionia, không chạy trong boss/cutscene/solo; giữ âm thanh cũ. |
+| Giao diện | 🔵 **Cập nhật** | Âm lượng nhạc nền | Thêm thanh chỉnh Nhạc nền độc lập với SFX và giọng tướng, lưu tùy chọn, tuân theo âm lượng tổng/tắt tiếng. |
+
 ## 02/01/2027 · v0.9.2
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
