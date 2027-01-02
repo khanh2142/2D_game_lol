@@ -41,7 +41,7 @@ test('kill at impact exactly once, retain corpse and does not touch ally/player 
 });
 test('cinematic uses authored assets, graceful timing, reverse direction, and enough post-impact viewing time',()=>{
  for(const path of FINAL_ZAAHEN_CINEMATIC_ASSETS)assert.ok(existsSync('public'+path),path);
- assert.ok(T.end>=15&&T.end<=18);assert.ok(T.descend-T.apex>=.5);assert.ok(T.fade-T.impact>=2.5);
+ assert.ok(T.end>=13&&T.end<=15);assert.ok(Math.abs(T.apex-T.cast-.30)<1e-6);assert.ok(Math.abs(T.descend-T.apex-.15)<1e-6);assert.ok(Math.abs(T.impact-T.descend-.25)<1e-6);assert.ok(Math.abs(T.impact-T.cast-.70)<1e-6);assert.ok(T.fade-T.impact>=2.5);
  const reversed=sampleFinalZaahenCinematic(T.impact,{...points,startX:2000});
  assert.equal(reversed.facing,-1);assert.equal(reversed.x,points.bossX+57);
  assert.ok(sampleFinalZaahenCinematic(T.end,points).fade>.8);

@@ -4,7 +4,7 @@ export const XIN_DISSOLVE_SRC='/assets/xinzhao/dissolve.webp';
 export const ZAAHEN_SUMMON_SRC='/assets/zaahen/vfx/summon.webp';
 export const ZAAHEN_SUMMON_SECONDS=2.4;
 export const FINAL_ZAAHEN_CINEMATIC={
-  dissolve: XIN_DISSOLVE_SECONDS,summonEnd:4.8,appear:4.2, cast:10.50, apex:11.32, descend:12.10, impact:12.65, recover:13.20, fade:15.40, end:16.05,
+  dissolve: XIN_DISSOLVE_SECONDS,summonEnd:4.8,appear:4.2, cast:10.50, apex:10.80, descend:10.95, impact:11.20, recover:11.45, fade:13.95, end:14.60,
   height:218,
 } as const;
 export const FINAL_ZAAHEN_LINES=[

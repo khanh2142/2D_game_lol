@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.13
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh | 🟠 **Sửa lỗi** | R Zaahen trong cutscene | Bay–treo–giáng **2,15s → 0,70s** (lên 0,30s, treo 0,15s, giáng 0,25s), giữ độ cao 218px, Atakhan chết đúng frame va chạm. Phần thoại, triệu hồi, idle của boss và thời gian xem xác gục giữ nguyên. |
+
 ## 02/01/2027 · v0.8.12
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
