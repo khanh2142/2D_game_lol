@@ -106,7 +106,7 @@ test('Yunara voices play on legal skill cast and projectile release, not windup'
  }finally{soundFX.playIonianCue=old;}
 }));
 
-import {drawYunaraOrbGlow,yunaraOrbGlowMode,YUNARA_ORB_CENTERS} from '../src/game/champions/yunaraVisual';
+import {drawYunaraOrbGlow,yunaraOrbGlowMode,YUNARA_ORB_CENTERS,drawYunaraBody} from '../src/game/champions/yunaraVisual';
 test('Yunara bead glow is driven by live Q or R timers, with R priority and no defeat glow',()=>{
  assert.equal(yunaraOrbGlowMode(0,{}),null);
  assert.equal(yunaraOrbGlowMode(0,{yunaraQRemaining:1}), 'q');
@@ -202,3 +202,18 @@ test('Bot normal W is same persistent orb and W2 remains ordinary piercing beam'
  b.ionian.visual.yunaraRRemaining=15;b.cooldowns.w=0;b.thinkDelay=0;b.ionian.visual.actionTimer=0;updateYunaraBot(s,e,b,1/60);
  const beam=s.projectiles.at(-1);assert.ok(beam.piercing);assert.equal(beam.yunaraWOrb,undefined);
 }));
+
+test('R lights the full live sprite silhouette continuously, Q and expired/defeated stay normal',()=>{
+ const sprite={} as CanvasImageSource;
+ for(const [mode,pose,expected] of [['r','idle',3],['r','run',3],['r','jump',3],['r','basic',3],['q','idle',1],[null,'idle',1],['r','defeat',1]] as const){
+  const calls:any[]=[],stack:any[]=[];
+  const ctx:any={globalAlpha:1,shadowColor:'transparent',shadowBlur:0,globalCompositeOperation:'source-over',
+   save(){stack.push({globalAlpha:this.globalAlpha,shadowColor:this.shadowColor,shadowBlur:this.shadowBlur,globalCompositeOperation:this.globalCompositeOperation});},
+   restore(){Object.assign(this,stack.pop());},
+   drawImage(...args:any[]){calls.push({args,shadowColor:this.shadowColor,shadowBlur:this.shadowBlur,blend:this.globalCompositeOperation,alpha:this.globalAlpha});}};
+  drawYunaraBody(ctx,sprite,pose,0,94,mode,7.4);
+  assert.equal(calls.length,expected);
+  if(expected===3){assert.match(calls[0].shadowColor,/169,85,255/);assert.match(calls[1].shadowColor,/255,222,139/);assert.equal(calls[2].blend,'screen');assert.ok(calls[2].alpha<.25);assert.deepEqual(calls[0].args,calls[1].args);assert.deepEqual(calls[1].args,calls[2].args);}
+  assert.equal(ctx.shadowBlur,0);assert.equal(ctx.globalAlpha,1);assert.equal(ctx.globalCompositeOperation,'source-over');assert.equal(stack.length,0);
+ }
+});

@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.1
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | R Yunara | Siêu Phàm phát sáng toàn thân tím-vàng liên tục trong 15s (mọi pose, cả player/bot); giữ halo bốn Linh Châu, Q chỉ sáng châu, hết R/ngã gục tắt. Không đổi chỉ số/CD. |
+| Campaign & bản đồ | 🟣 **Thử nghiệm** | Thiết kế trận cuối Ionia | Ghi kịch bản bắt buộc thua Atakhan, player gục trước không mở Game Over; hết trận chuyển cutscene Xin Zhao hy sinh hóa Zaahen. Chưa triển khai trận/cutscene. |
+
 ## 02/01/2027 · v0.7.0
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

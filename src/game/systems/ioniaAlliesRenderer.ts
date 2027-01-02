@@ -1,7 +1,7 @@
 import {drawXinModel} from '../champions/xinzhaoVisual';
 import type {XinState} from '../champions/xinzhaoCombat';
 import {drawYunaraCastVfx,prewarmYunaraVfx} from './yunaraVfx';
-import {selectYunaraPose,YUNARA_SPRITES,yunaraOrbGlowMode,drawYunaraOrbGlow} from '../champions/yunaraVisual';
+import {selectYunaraPose,YUNARA_SPRITES,yunaraOrbGlowMode,drawYunaraOrbGlow,drawYunaraBody} from '../champions/yunaraVisual';
 import {drawKennenModel} from './kennenModel';
 import { ATAKHAN_PHASE_LINES, BRIDGE_PHASE_SCENE_SECONDS } from './bridgeBossPhases';
 import { shenWeaponPose, type ShenWeaponPose } from './shenWeaponPose';
@@ -610,8 +610,8 @@ export function drawPlayableIonianChampion(
     ctx.save();ctx.translate(cx,floor);ctx.scale(player.facing,1);
     drawYunaraCastVfx(ctx,allyState,player.defeatTimer,player.facing);
     if(sprite?.complete&&sprite.naturalWidth){
-      const h=94,w=h*def.w/def.h;
-      ctx.drawImage(sprite,index*def.w,0,def.w,def.h,-w/2,-h,w,h);
+      const h=94;
+      drawYunaraBody(ctx,sprite,pose,index,h,glow,time);
       if(glow)drawYunaraOrbGlow(ctx,pose,index,h,glow,time);
     }
     ctx.restore();return;

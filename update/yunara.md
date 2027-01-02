@@ -4,6 +4,7 @@ Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueofleg
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.1 | 🔵 **Cập nhật** | R hào quang Siêu Phàm | Toàn thân phát tím-vàng bám theo sprite trong 15s, Q chỉ sáng châu; hết buff/ngã gục tắt. Cả player/bot, không đổi gameplay. |
 | 02/01/2027 | v0.6.80 | 🔵 **Cập nhật** | W Niệm Châu Phán Quyết | Châu quay thật, chậm lại khi chạm địch, đòn đầu 70% damage cũ và DPS 10%/0,25s (tối đa 4 nhịp mỗi địch). Tới 510px nở bán kính 56px trong 1s; không đổi W2. Player/bot đồng nhất. |
 | 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | 18 clip VO gốc theo hành động, 5 câu di chuyển, 3 đòn thường, 2 mỗi kỹ năng; phát luân phiên, AAC iOS. |
 | 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |

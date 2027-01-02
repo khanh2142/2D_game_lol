@@ -97,3 +97,23 @@ export function drawYunaraOrbGlow(ctx:CanvasRenderingContext2D, pose:Pose, index
  }
  ctx.restore();
 }
+
+/** R-only body light, driven by the alpha of the live pose. Q keeps bead glow only.
+ * Two short shadow passes follow the silhouette; a dim additive layer lifts the clothes/face
+ * without bleaching the painted texture. No new bitmap, no change to model scale. */
+export function drawYunaraBody(ctx:CanvasRenderingContext2D,sprite:CanvasImageSource,pose:Pose,index:number,height:number,mode:'q'|'r'|null,time:number){
+ const def=YUNARA_SPRITES[pose],width=height*def.w/def.h;
+ const draw=()=>ctx.drawImage(sprite,index*def.w,0,def.w,def.h,-width/2,-height,width,height);
+ if(mode!=='r'||pose==='defeat'){draw();return;}
+ const pulse=.82+.18*Math.sin(time*7);
+ ctx.save();
+ ctx.globalAlpha*=.86;
+ ctx.shadowColor='rgba(169,85,255,0.98)';ctx.shadowBlur=16+5*pulse;
+ draw();ctx.restore();
+ ctx.save();
+ ctx.shadowColor='rgba(255,222,139,0.94)';ctx.shadowBlur=6+3*pulse;
+ draw();ctx.restore();
+ ctx.save();
+ ctx.globalCompositeOperation='screen';ctx.globalAlpha*=.14+.07*pulse;
+ draw();ctx.restore();
+}
