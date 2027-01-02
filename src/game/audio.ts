@@ -18,6 +18,7 @@ const SYNTH_SFX_REFERENCE = .16;
 // Keep Fate Sealed at 5% when SFX is at its default.
 const YONE_R_SFX_TRIM = Math.min(1, .05 / DEFAULT_CHANNEL_VOLUME.sfx);
 
+export const GUARDIAN_ANGEL_REVIVE_SFX='/assets/audio/effects/guardian_angel_revive.ogg';
 export const XIN_DISSOLVE_SFX='/assets/audio/cinematic/xin_dissolve.ogg';
 export const ATAKHAN_DEFEAT_SFX='/assets/audio/atakhan/defeat.ogg';
 
@@ -384,7 +385,7 @@ export class SoundFXEngine {
       for(const cue of ['r','zaahenRSlam','rHit','zaahenRevive'] as const){
         const url=ionianLocalClip('zaahen',cue,'sfx');if(url)urls.push({url,channel:'sfx'});
       }
-      urls.push({url:XIN_DISSOLVE_SFX,channel:'sfx'});
+      urls.push({url:XIN_DISSOLVE_SFX,channel:'sfx'},{url:GUARDIAN_ANGEL_REVIVE_SFX,channel:'sfx'});
     }
     if(this.effectiveVolume('voice')>0)for(const cue of ['move','r'] as const){
       const url=ionianLocalClip('zaahen',cue,'voice');if(url)urls.push({url,channel:'voice'});
@@ -679,9 +680,17 @@ export class SoundFXEngine {
     const fallback=()=>{this.playNoiseBurst(.75,2200,.035);this.playNoiseBurst(.68,1200,.045,.25);};
     if(!(ctx&&buffer&&this.playBuffer(ctx,buffer,'sfx'))&&!this.playIonianSfxMedia(XIN_DISSOLVE_SFX,fallback))fallback();
   }
-  public playCinematicRevive():void{
-    this.playNoiseBurst(1.15,1800,.055);this.playTone(320,660,.85,'sine',.065);
-    this.playNoiseBurst(.42,3400,.075,1.08);this.playTone(720,980,.55,'sine',.05,1.08);
+  public playCinematicRevive():void{this.playGuardianAngelRevive();}
+
+  /** Reusable resurrection cue for story effects and future Guardian Angel item. */
+  public playGuardianAngelRevive():void{
+    if(this.effectiveVolume('sfx')===0)return;
+    const ctx=this.ensureContext(),buffer=ctx&&this.getBuffer(ctx,GUARDIAN_ANGEL_REVIVE_SFX);
+    const fallback=()=>{
+      this.playNoiseBurst(1.15,1800,.055);this.playTone(320,660,.85,'sine',.065);
+      this.playNoiseBurst(.42,3400,.075,1.08);this.playTone(720,980,.55,'sine',.05,1.08);
+    };
+    if(!(ctx&&buffer&&this.playBuffer(ctx,buffer,'sfx'))&&!this.playIonianSfxMedia(GUARDIAN_ANGEL_REVIVE_SFX,fallback))fallback();
   }
 
   public playAtakhanCollapseRoar(): void {

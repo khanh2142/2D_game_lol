@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.6
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | SFX hồi sinh | Hiệu ứng hồi sinh người chơi sau Atakhan dùng SFX **2,4 giây** được cung cấp, bùng sáng ở giữa, tải trước và có thể tái sử dụng cho Giáp Thiên Thần. |
+
 ## 02/01/2027 · v0.9.5
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
