@@ -74,7 +74,7 @@ export function finalAtakhanHint(ctx:GameEngineContext){
  const f=ctx.finalAtakhan;
  if(f?.phase==='fight')return 'Atakhan · Cùng Yunara và Xin Zhao cầm cự!';
  if(f?.phase==='fall')return 'Atakhan đã áp đảo đội hình…';
- if(f?.phase==='reveal')return f.sceneAge<FINAL_ZAAHEN_CINEMATIC.dissolve?'Xin Zhao đang tan biến…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.appear?'Triệu hồi Zaahen…':'Zaahen đã xuất hiện…';
+ if(f?.phase==='reveal')return f.sceneAge<FINAL_ZAAHEN_CINEMATIC.farewellEnd?'Lời từ biệt của Xin Zhao…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.dissolve?'Xin Zhao đang tan biến…':f.sceneAge<FINAL_ZAAHEN_CINEMATIC.appear?'Triệu hồi Zaahen…':'Zaahen đã xuất hiện…';
  if(ctx.save.finalAtakhanCleared)return ctx.save.darkinQuestStarted?'Darkin · Chuỗi nhiệm vụ đã mở.':'Atakhan đã bị tiêu diệt · Gặp Yunara và Zaahen tại trại.';
  return (ctx.finalAtakhanBriefings?.length??0)===2
   ? 'Đã tập hợp đồng đội · Đi sang phải đến bãi tập kết, nhấn F để đối đầu Atakhan.'
@@ -361,10 +361,11 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
     prepareFinalZaahenStaging(f,ctx.player.x+ctx.player.w/2,FINAL_ATAKHAN_BOUNDS);
     // Keep both allies down. Zaahen is a separate visual presence at Xin
     // Zhao's fall location, not a resurrected or controllable NPC.
-    ctx.showBanner('Xin Zhao đang tan biến…');ctx.emitHud();
+    ctx.showBanner('Lời từ biệt của Xin Zhao…');ctx.emitHud();
    }
  } else {
    const shot=advanceFinalZaahenCinematic(f,ctx.time,previousAge);
+   if(previousAge<FINAL_ZAAHEN_CINEMATIC.farewellEnd&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.farewellEnd){ctx.showBanner('Xin Zhao đang tan biến…');ctx.emitHud();}
    if(previousAge<FINAL_ZAAHEN_CINEMATIC.dissolve&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.dissolve){ctx.showBanner('Triệu hồi Zaahen…');soundFX.playFinalZaahenCue('zaahenRevive');ctx.emitHud();}
    if(previousAge<FINAL_ZAAHEN_CINEMATIC.appear&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.appear){ctx.showBanner('Zaahen xuất hiện…');addShake(ctx,6,.2);ctx.emitHud();}
    for(const line of FINAL_ZAAHEN_LINES)if(previousAge<line.from&&f.sceneAge>=line.from)soundFX.playIonianCue('zaahen','move',undefined,'bot');

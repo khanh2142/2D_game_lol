@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.16
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cutscene | 🔵 **Cập nhật** | Lời từ biệt Xin Zhao | Thêm bốn lượt thoại Yunara–Xin Zhao trước khi tan biến; camera lấy cả hai, hiện tên người nói. Sau đó phát sheet tan biến mới, giữ nguyên 2,4s triệu hồi và nhịp R 0,70s. |
+
 ## 02/01/2027 · v0.8.15
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
