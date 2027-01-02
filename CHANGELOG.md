@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.2
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Mô tả kỹ năng | Tách hiệu ứng đặc biệt (Siêu Phàm, Mantra, Q3, tái kích hoạt, dấu ấn...) thành các đoạn riêng có nhãn nổi bật; áp dụng bảng kỹ năng player và đối thủ. Không đổi gameplay. |
+
 ## 02/01/2027 · v0.7.1
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

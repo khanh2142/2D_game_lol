@@ -4,6 +4,7 @@ import {IONIA_GEAR,getGearDescription,type IoniaGear} from '../game/systems/ioni
 import {itemBorderClass} from '../game/systems/bagItems';
 import {resourceStyle} from '../game/systems/combatResource';
 import {ItemDescription} from './ItemTooltip';
+import {SkillDescription} from './SkillDescription';
 
 type Opponent=NonNullable<HudSnapshot['activeBoss']>;
 const number=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1});
@@ -41,7 +42,7 @@ export function OpponentInspectionPanel({target}:{target:Opponent}){
        <span className="absolute bottom-0 right-0 bg-slate-950 px-1 text-[10px]">{s.key.length<=2?s.key:''}</span>
        {s.remaining!==undefined&&s.remaining>0&&<span className="absolute inset-0 grid place-items-center bg-black/50 text-xs font-bold">{fmt(s.remaining)}</span>}
       </button>)}</div>
-      {activeSkill&&<article className="mt-2 border border-slate-700 p-2 text-xs text-slate-200"><strong>{activeSkill.name}</strong>{activeSkill.remaining!==undefined&&<span className="ml-1 text-teal-200">{activeSkill.remaining>0?'Hồi '+fmt(activeSkill.remaining)+'s':'Sẵn sàng'}</span>}<p className="mt-1 leading-relaxed">{activeSkill.detail}</p></article>}
+      {activeSkill&&<article className="mt-2 border border-slate-700 p-2 text-xs text-slate-200"><strong>{activeSkill.name}</strong>{activeSkill.remaining!==undefined&&<span className="ml-1 text-teal-200">{activeSkill.remaining>0?'Hồi '+fmt(activeSkill.remaining)+'s':'Sẵn sàng'}</span>}<SkillDescription detail={activeSkill.detail}/></article>}
      </>}
     </div>}
    </div>
