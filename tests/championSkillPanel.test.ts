@@ -51,3 +51,23 @@ test('special skill modes have separate readable sections with clear headings',(
  const special=renderToStaticMarkup(createElement(SkillDescription,{detail:'Hiệu ứng thường.\nĐặc biệt: hiệu ứng bổ sung.'}));
  assert.match(special,/>Đặc biệt: <\/strong>/);
 });
+
+test('three new champion skill descriptions and live preview give explicit formulas and current values',()=>{
+ const h={attackDamage:200,magicPower:100,maxHp:2000,hp:1500,level:30,ioniaGear:{}} as HudSnapshot;
+ const y={...h,champion:'yunara'} as HudSnapshot;
+ assert.deepEqual(getSkillPreview(y,'Nội tại').map(x=>x.value),[200,16,60]);
+ assert.deepEqual(getSkillPreview(y,'Q').map(x=>x.value),[30,46,76,'45% / 4s']);
+ assert.deepEqual(getSkillPreview(y,'W').map(x=>x.value),[126,18,198,270]);
+ for(const skill of ['Nội tại','Q','W','E','R'])assert.ok(getSkillPreview(y,skill).length>0,skill);
+ const x={...h,champion:'xinzhao'} as HudSnapshot;
+ assert.equal(getSkillPreview(x,'R')[0].value,320);
+ assert.deepEqual(getSkillPreview(x,'W').map(x=>x.value),['115 / 200',315]);
+ const z={...h,champion:'zaahen'} as HudSnapshot;
+ assert.equal(getSkillPreview(z,'R')[0].value,290);
+ assert.deepEqual(getSkillPreview(z,'Q').slice(0,4).map(x=>x.value),[325,135,84,325]);
+ for(const champ of ['yunara','xinzhao','zaahen'] as const){
+  const meta=ALLY_CHAMPION_SKILLS[champ];
+  assert.match(meta.passiveDetail,/\d/);
+  for(const skill of meta.skills)assert.match(skill.detail,/\d/,champ+skill.key);
+ }
+});

@@ -16,7 +16,7 @@ for(const c of CHAMPS)test('offline terrain report for '+c,()=>{
  assert.ok(results.every(r=>r.pass),JSON.stringify(results));
 });
 
-test('Zed vs Karma selfplay completes when defeat clears player projectiles during projectile update',()=>{
+test('Zed vs Karma selfplay completes when defeat clears player projectiles during projectile update',{skip:!CHAMPS.includes('zed')},()=>{
  const r=duel('zed','karma',STYLES[1],baseline('karma'),1966439025);
  assert.ok(['challenger','defender','draw','timeout'].includes(r.winner));
  assert.ok(r.frames.length>2);
@@ -35,4 +35,11 @@ test('Zaahen self-play drives real Q recasts, W/E/R, and defender moves with vis
  const againstRanged=duel('karma','zaahen',STYLES[2],base,733);
  for(const move of ['Q','W','E','R','BASIC'])
   assert.ok(againstRanged.events.some(e=>e.side==='defender'&&e.action===move),move);
+});
+
+test('Zed temporarily excluded on either side and from terrain training',()=>{
+ assert.equal(CHAMPS.length,8);assert.ok(!CHAMPS.includes('zed'));
+ assert.throws(()=>duel('zed','yasuo',STYLES[0],baseline('yasuo'),1),/Inactive champion/);
+ assert.throws(()=>duel('yasuo','zed',STYLES[0],baseline('zed'),1),/Inactive champion/);
+ assert.throws(()=>probeTerrain('zed',baseline('zed')),/Inactive champion/);
 });

@@ -4,6 +4,7 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 03/01/2027 | v0.9.23 | 🔵 **Cập nhật** | Mô tả kỹ năng | Đầy đủ hệ số, loại sát thương và số xem trước theo chỉ số thực, không đổi cân bằng. |
 | 02/01/2027 | v0.8.19 | 🟠 **Sửa lỗi** | AI địa hình | E chỉ bắt đầu khi có nền và sẵn sàng; không ngắt leo dây Thác Linh Thủy. |
 | 02/01/2027 | v0.8.7 | 🟠 **Sửa lỗi** | Model NPC Trại Linh Sơn | Chiều cao hiển thị **98 → 104px**, dùng chung mức ở trại và khi đánh Atakhan; không đổi hitbox/chỉ số player hoặc bot. |
 | 02/01/2027 | v0.7.15 | 🟠 **Sửa lỗi** | Jump | Model nhảy tăng 12%, làm sạch viền trắng, giữ chân/tư thế/hitbox. |

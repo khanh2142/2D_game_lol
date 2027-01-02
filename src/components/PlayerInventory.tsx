@@ -4,7 +4,7 @@ import {isTargonRegion} from '../game/campaign/targon';
 import { itemPotionTier, PotionTierFrame, hasPotionTierFrame } from './PotionTierFrame';
 import {ItemTooltip,ItemDescription,describeItem,itemPriceLabel,itemLevelLabel} from './ItemTooltip';
 import {listShopSales} from '../game/systems/shopResale';
-import { TRIAL_ITEM_ICON, TRIAL_CHAMPIONS, isChampionTransformLocation, type TrialChampion } from '../game/systems/championTrial';
+import { TRIAL_ITEM_ICON, AVAILABLE_TRIAL_CHAMPIONS, isChampionTransformLocation, type TrialChampion } from '../game/systems/championTrial';
 import { useEffect,useRef,useState,type DragEvent,type PointerEvent as ReactPointerEvent } from 'react';
 import {createPortal} from 'react-dom';
 import {useShowTouchControls} from './MobileControls';
@@ -262,7 +262,7 @@ export function TrialChampionDialog({hud,onCancel,onConfirm}:{hud:HudSnapshot;on
     if(dialog&&!dialog.open)dialog.showModal();
     return ()=>{if(dialog?.open)dialog.close();};
   },[]);
-  const champions=TRIAL_CHAMPIONS;
+  const champions=AVAILABLE_TRIAL_CHAMPIONS;
   return <dialog ref={ref} aria-modal="true" aria-label="Chọn champion biến đổi" onCancel={e=>{e.preventDefault();onCancel();}}
     onKeyDown={e=>e.stopPropagation()}
     className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[22rem] overflow-y-auto rounded-lg border border-amber-400/70 bg-[#101827] p-4 text-slate-100 shadow-2xl backdrop:bg-black/75">

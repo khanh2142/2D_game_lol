@@ -4,6 +4,7 @@ Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueofleg
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 03/01/2027 | v0.9.23 | 🔵 **Cập nhật** | Mô tả kỹ năng | Đầy đủ hệ số, loại sát thương và số xem trước theo chỉ số thực, không đổi cân bằng. |
 | 02/01/2027 | v0.8.19 | 🔵 **Cập nhật** | Cutscene Atakhan | Dùng frame thương tiếc 5–8 khi Xin Zhao tan biến, chuyển idle lúc triệu hồi và hồi phục sau trận. |
 | 02/01/2027 | v0.8.7 | 🟠 **Sửa lỗi** | Model NPC Trại Linh Sơn | Chiều cao hiển thị **112 → 94px**, dùng chung mức ở trại và khi đánh Atakhan; không đổi hitbox/chỉ số player hoặc bot. |
 | 02/01/2027 | v0.7.12 | 🟠 **Sửa lỗi** | Q icon | Dùng [icon có màu gốc](https://wiki.leagueoflegends.com/en-us/images/Yunara_Cultivation_of_Spirit.png) khi sẵn sàng/đang cường hóa, icon xám khi chưa đủ điều kiện. |

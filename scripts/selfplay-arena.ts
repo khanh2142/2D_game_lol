@@ -15,7 +15,8 @@ import {createDevBotGear} from '../src/game/systems/devBotGear';
 import {computeChampionStats} from '../src/game/systems/combat';
 import {ioniaGearBonus} from '../src/game/systems/ioniaGear';
 import type {PlayerSaveData} from '../src/game/types';
-export const CHAMPS=['yasuo','yone','karma','shen','irelia','zed','yunara','xinzhao','zaahen'] as const;
+import {ACTIVE_CHAMPIONS,isActiveChampion} from '../src/game/championAvailability';
+export const CHAMPS=ACTIVE_CHAMPIONS;
 export type Style={name:string;range:number;retreat:number;think:number;defend:boolean;combo:boolean};
 export const STYLES:Style[]=[
  {name:'rush',range:72,retreat:0,think:.12,defend:false,combo:false},
@@ -42,6 +43,7 @@ export function variants(champ:ChampionKind,base:Defense):Defense[]{
 export const rng=(seed:number)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const noop=()=>{};
 export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Defense,seed:number,record=true,loadout:{equipped?:boolean;stock?:number;leftGear?:PlayerSaveData['ioniaGear'];rightGear?:PlayerSaveData['ioniaGear'];level?:number;fullStacks?:boolean}={}){
+ if(!isActiveChampion(left)||!isActiveChampion(right))throw Error("Inactive champion excluded from self-play");
  const original=Math.random,random=rng(seed);Math.random=rng(seed);
  Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop},Image:class{}});
  soundFX.setMuted(true);
@@ -189,6 +191,7 @@ export function duel(left:ChampionKind,right:ChampionKind,style:Style,policy:Def
 }
 
 export function probeTerrain(champ:ChampionKind,policy:Defense){
+ if(!isActiveChampion(champ))throw Error("Inactive champion excluded from training terrain probes");
  const original=Math.random;Math.random=rng(61001);
  Object.assign(globalThis,{window:{innerWidth:1280,innerHeight:720,addEventListener:noop,removeEventListener:noop},Image:class{}});
  soundFX.setMuted(true);

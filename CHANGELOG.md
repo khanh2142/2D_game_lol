@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.23
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Zed tạm ẩn | Bỏ khỏi chọn tướng Dev/Luyện tập, đối thủ Dev và thẻ biến đổi. Save Zed tạm chơi Yasuo nhưng giữ nguyên thông tin, trang bị, tiến độ; Zed cốt truyện, code/asset giữ nguyên. |
+| Giao diện | 🔵 **Cập nhật** | Yunara / Xin Zhao / Zaahen | Mô tả P/Q/W/E/R ghi rõ hệ số công/phép/HP, damage, hồi máu, mana, thời lượng và giới hạn; bảng xem trước tính sát thương thực theo chỉ số hiện tại. Không đổi cân bằng. |
+| AI & bot | 🔵 **Cập nhật** | Training | Zed không tham gia offline self-play, đối thủ/terrain probe/benchmark; còn 8 tướng. |
+
 ## 03/01/2027 · v0.9.22
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

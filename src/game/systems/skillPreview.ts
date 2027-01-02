@@ -1,3 +1,5 @@
+import {xinQBonus,xinPassiveBonus,xinPassiveHeal,xinWSweep,xinWThrust,xinEDamage,xinRDamage,zaahenQ1Bonus,zaahenQ2Bonus,zaahenQHeal,zaahenWDamage,zaahenEDamage,zaahenRDamage,yunaraBasicMagic,yunaraQMagic,yunaraQSplash,yunaraWRaw} from '../champions/newChampionDamage';
+import {YUNARA_W_ORB} from '../champions/yunaraWBalance';
 import {infinityEdgeCritBonus} from './infinityEdge';
 import type {HudSnapshot} from '../types';
 import {SWEEPING_BLADE} from '../worldData';
@@ -64,18 +66,25 @@ export function getSkillPreview(hud:HudSnapshot,skill:string):SkillPreviewRow[]{
    return [row('physical','Công cộng hiện tại / tối đa',stacks*IRELIA_PASSIVE_ATTACK+' / '+IRELIA_PASSIVE_MAX*IRELIA_PASSIVE_ATTACK),row('speed','Tốc đánh cộng hiện tại / tối đa',pct(stacks*IRELIA_PASSIVE_ATTACK_SPEED)+' / '+pct(IRELIA_PASSIVE_MAX*IRELIA_PASSIVE_ATTACK_SPEED))];
  }
  if(hud.champion==='zaahen'){
-   if(skill==='Q')return [row('physical','Q1 thêm',25+.55*ad),row('heal','Hồi máu',18+hp*.025+ad*.08),row('physical','Q2 thêm',35+.5*ad),row('control','Hất tung','0,75s')];
-   if(skill==='W')return [row('physical','Đâm',45+.65*ad),row('control','Kéo','240px')];
-   if(skill==='E')return [row('physical','Quét',45+.6*ad)];
-   if(skill==='R')return [row('physical','Bổ xuống',100+.95*ad),row('heal','Hồi theo sát thương','30%')];
-   return [row('heal','Hồi sinh','35% máu')];
+   if(skill==='Q')return [row('physical','Q1 tổng 2 nhát (chưa crit)',sum(.95*ad,zaahenQ1Bonus(ad))),row('physical','Q1 nhát thứ hai',zaahenQ1Bonus(ad)),row('heal','Hồi Q1',zaahenQHeal(ad,hp)),row('physical','Q2 đòn đánh + thêm',.95*ad+zaahenQ2Bonus(ad)),row('control','Hất tung','0,75s')];
+   if(skill==='W')return [row('physical','Đâm',zaahenWDamage(ad)),row('control','Tầm / choáng','240px / 0,25s')];
+   if(skill==='E')return [row('physical','Quét',zaahenEDamage(ad)),row('control','Lướt / bán kính','180 / 110px')];
+   if(skill==='R')return [row('physical','Bổ xuống',zaahenRDamage(ad)),row('heal','Hồi trên HP thực tế gây mất','30%'),row('control','Bán kính chạm đất','155px')];
+   return [row('physical','SMCK cộng tối đa',32),row('heal','Hồi sinh',hp*.35),row('time','Hồi nội tại','60s')];
  }
  if(hud.champion==='xinzhao'){
-   if(skill==='Q')return [row('physical','Mỗi đòn thêm',25+.25*ad),row('control','Đòn 3 hất tung','0,75s')];
-   if(skill==='W')return [row('physical','Quét / đâm',Math.round(25+.45*ad)+' / '+Math.round(40+.8*ad)),row('physical','Tổng',sum(25+.45*ad,40+.8*ad))];
-   if(skill==='E')return [row('magic','Sát thương phép',40+.4*ap),row('speed','Tốc đánh trong 4s','40%')];
-   if(skill==='R')return [row('physical','Sát thương cơ bản (chưa tính HP địch)',90+.65*ad),row('physical','Thêm máu hiện tại mục tiêu','10%'),row('time','Vòng miễn sát thương','4s')];
-   return [row('physical','Đòn 3 thêm',20+.15*ad),row('heal','Đòn 3 hồi',12+.02*hp+.08*ad)];
+   if(skill==='Q')return [row('physical','Mỗi đòn thêm',xinQBonus(ad)),row('physical','Mỗi đòn trước crit/nội tại',ad*.95+xinQBonus(ad)),row('control','Đòn 3 hất tung','0,75s')];
+   if(skill==='W')return [row('physical','Quét / đâm',Math.round(xinWSweep(ad))+' / '+Math.round(xinWThrust(ad))),row('physical','Tổng',sum(xinWSweep(ad),xinWThrust(ad)))];
+   if(skill==='E')return [row('magic','Sát thương phép',xinEDamage(ap)),row('speed','Tốc đánh trong 4s','40%')];
+   if(skill==='R')return [row('physical','Sát thương với HP hiện tại'+(hud.activeBoss?' · '+hud.activeBoss.name:' · VD địch 1.000 HP'),xinRDamage(ad,hud.activeBoss?.hp??1000,!!hud.activeBoss&&!hud.activeBoss.champion&&!hud.activeBoss.isDummy)),row('time','Vòng miễn sát thương','4s')];
+   return [row('physical','Đòn 3 thêm',xinPassiveBonus(ad)),row('heal','Đòn 3 hồi',xinPassiveHeal(ad,hp))];
+ }
+ if(hud.champion==='yunara'){
+   if(skill==='Q')return [row('magic','Phép thêm mỗi đòn cường hóa',yunaraQMagic(ap)),row('magic','Tổng phép mỗi đòn cường hóa',yunaraBasicMagic(ad,ap,false,true)),row('physical','Lan mỗi mục tiêu',yunaraQSplash(ad)),row('speed','Tốc đánh thêm','45% / 4s')];
+   if(skill==='W'){const raw=yunaraWRaw(ad,ap,false);return [row('magic','Thường · đòn đầu',raw*YUNARA_W_ORB.initialRatio),row('magic','Thường · mỗi nhịp xoáy',raw*YUNARA_W_ORB.pulseRatio),row('magic','Thường · tối đa 5 hit',sum(raw*YUNARA_W_ORB.initialRatio,...Array(YUNARA_W_ORB.maxPulses).fill(raw*YUNARA_W_ORB.pulseRatio))),row('magic','Siêu Phàm · laser/mục tiêu',yunaraWRaw(ad,ap,true))];}
+   if(skill==='E')return [row('speed','Thường · tốc chạy','28% / 2s'),row('control','Siêu Phàm · lướt','150px / 0,18s')];
+   if(skill==='R')return [row('time','Thời gian Siêu Phàm','15s'),row('magic','Phép thêm mỗi đòn',yunaraQMagic(ap)),row('magic','W laser mỗi mục tiêu',yunaraWRaw(ad,ap,true)),row('speed','Tốc đánh thêm','45%')];
+   return [row('physical','Đòn thường',ad),row('magic','Phép kèm đòn thường',yunaraBasicMagic(ad,ap,false,false)),row('magic','Phép kèm khi crit',yunaraBasicMagic(ad,ap,true,false))];
  }
  if(hud.champion==='zed'){
    const base=hud.level*3+60; // Zed currently resolves these coefficients from level, not equipped AD.

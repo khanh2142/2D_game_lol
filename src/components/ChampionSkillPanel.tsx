@@ -15,6 +15,7 @@ const previewColor={physical:'text-orange-300',magic:'text-sky-300',shield:'text
 export function SkillPreviewValues({hud,skill}:{hud:HudSnapshot;skill:string}){
  const values=getSkillPreview(hud,skill);if(!values.length)return null;
  return <div data-skill-preview="" className="mt-2 space-y-1 border-t border-slate-700 pt-2">
+  <p className="text-[10px] text-slate-400">Theo chỉ số hiện tại · sát thương trước giáp/kháng phép</p>
   {values.map(({kind,label,value},i)=><div key={i} data-skill-value={kind} className="flex items-center justify-between gap-1.5 text-[11px]">
     <span className="inline-flex min-w-0 items-center gap-1 text-slate-400"><img src={previewIcon[kind]} alt="" className="size-[13.6px] shrink-0 object-contain"/>{label}</span>
     <strong className={`shrink-0 font-mono-num ${previewColor[kind]}`}>{typeof value==='number'?vi.format(value):value}</strong>

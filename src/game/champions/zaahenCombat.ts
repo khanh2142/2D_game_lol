@@ -1,3 +1,4 @@
+import {zaahenQ1Bonus,zaahenQ2Bonus,zaahenQHeal,zaahenWDamage,zaahenEDamage,zaahenRDamage} from './newChampionDamage';
 import {stunEnemy} from './ionianPlayerActions';
 import {crowdControlScale} from '../systems/bootEffects';
 import {mercurialImmune} from '../systems/mercurialState';
@@ -99,9 +100,9 @@ export function fireZaahenBasic(ctx:GameEngineContext,directional=false){
  const ad=currentAd(ctx),q=s.qPhase;s.qVisualStrike=q===1?1:q===3?2:undefined;s.basicVariant=s.basicVariant===0?1:0;
  p.basicAttackCooldown=getChampionBasicAttackTime('zaahen',ctx.save.level,1,ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time));pose(v,'basic',.32);p.attackAnimKind='basic';p.attackAnimTimer=.32;if(q===1||q===3)zaahenSfx(q===1?'zaahenQStrike':'zaahenQ2Strike',()=>soundFX.playSlash());else zaahenCue('basic','player',()=>soundFX.playSlash());
  if(!e)return;
- if(!playerHit(ctx,e,ad*.95+(q===3?35+ad*.5:0),q===3?'Q2 Đại Đao Darkin':'Đánh thường Zaahen','basic',q===3?'zaahenQ2Hit':'basicHit'))return;
+ if(!playerHit(ctx,e,ad*.95+(q===3?zaahenQ2Bonus(ad):0),q===3?'Q2 Đại Đao Darkin':'Đánh thường Zaahen','basic',q===3?'zaahenQ2Hit':'basicHit'))return;
  if(q===1){s.qPhase=2;s.qRemaining=ZAAHEN_Q_WINDOW;
-  if(!e.dead&&e.hp>0)playerHit(ctx,e,25+ad*.55,'Q1 Đại Đao Darkin','skill','zaahenQStrikeHit');heal(ctx,p,18+p.maxHp*.025+ad*.08);
+  if(!e.dead&&e.hp>0)playerHit(ctx,e,zaahenQ1Bonus(ad),'Q1 Đại Đao Darkin','skill','zaahenQStrikeHit');heal(ctx,p,zaahenQHeal(ad,p.maxHp));
  }else if(q===3){s.qPhase=0;s.qRemaining=0;if(!e.dead&&!e.isBoss)knockupEnemy(ctx,e,.75);}
 }
 export function castZaahenSkill(ctx:GameEngineContext,skill:CombatSkill){
@@ -121,9 +122,9 @@ export function tickZaahenPlayer(ctx:GameEngineContext,dt:number){
  const p=ctx.player,v=ctx.allyChampion,s=zaahenState(v);tick(s,dt);if(s.reviving>0){p.invulnTimer=Math.max(p.invulnTimer,s.reviving);p.vx=0;return;}
  if(s.pending?.flight&&(p.knockbackMotion||ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0)){s.pending=undefined;v.actionTimer=0;v.actionKind='none';return;}
  const kind=advanceTask(ctx,p,s,dt);if(!kind)return;const ad=currentAd(ctx);
- if(kind==='w'){for(const e of ctx.enemies.filter(e=>isSkillHittable(ctx,e)&&line(p,e,p.facing,240)))if(playerHit(ctx,e,45+.65*ad,'W Kinh Hoàng Tái Khởi','skill','wHit')&&!e.isBoss&&!e.dead){pull(ctx,p,e);if(!mercurialImmune(e,ctx.time)){stunEnemy(e,ZAAHEN_W_STUN_SECONDS,ctx.time);ctx.hudVitalDirty=true;}zaahenSfx('zaahenWPull');}}
+ if(kind==='w'){for(const e of ctx.enemies.filter(e=>isSkillHittable(ctx,e)&&line(p,e,p.facing,240)))if(playerHit(ctx,e,zaahenWDamage(ad),'W Kinh Hoàng Tái Khởi','skill','wHit')&&!e.isBoss&&!e.dead){pull(ctx,p,e);if(!mercurialImmune(e,ctx.time)){stunEnemy(e,ZAAHEN_W_STUN_SECONDS,ctx.time);ctx.hudVitalDirty=true;}zaahenSfx('zaahenWPull');}}
  else{zaahenSfx(kind==='e'?'zaahenESweep':'zaahenRSlam',()=>soundFX.playSlash());const radius=kind==='e'?110:155;
-  let dealt=0;for(const e of ctx.enemies.filter(e=>isSkillHittable(ctx,e)&&distance(p,e)<=radius)){const old=e.hp;playerHit(ctx,e,kind==='e'?45+.6*ad:100+.95*ad,'Zaahen '+kind.toUpperCase(),'skill',kind==='e'?'eHit':'rHit');dealt+=Math.max(0,old-Math.max(e.hp,0));}
+  let dealt=0;for(const e of ctx.enemies.filter(e=>isSkillHittable(ctx,e)&&distance(p,e)<=radius)){const old=e.hp;playerHit(ctx,e,kind==='e'?zaahenEDamage(ad):zaahenRDamage(ad),'Zaahen '+kind.toUpperCase(),'skill',kind==='e'?'eHit':'rHit');dealt+=Math.max(0,old-Math.max(e.hp,0));}
   if(kind==='r'){p.jumpsLeft=2;heal(ctx,p,dealt*.3);}
  }
 }
@@ -134,8 +135,8 @@ export function updateZaahenBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBo
  const ad=e.atk+zaahenBonusAD(s),hit=(raw:number,label:string,type:'basic'|'skill'='skill',sameStrike=false,impact?:IonianImpactCue)=>dealChampionHit(ctx,{source:e,attacker:b,raw,label,type,kind:'physical',sameStrike,impact,onLanded:()=>recordZaahenHit(s,true)});
  const hadPending=!!s.pending,kind=advanceTask(ctx,e,s,dt);
  if(hadPending){
-  if(kind==='w'&&line(e,p,e.facing,240)&&hit(45+.65*ad,'W Kinh Hoàng Tái Khởi','skill',false,'wHit')){pull(ctx,e,p);if(!mercurialImmune(p,ctx.time)&&p.hp>0){ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,ZAAHEN_W_STUN_SECONDS*crowdControlScale(ctx.save.ioniaGear,p,ctx.time));p.vx=0;p.dashingTimer=0;ctx.jumpBufferTimer=0;ctx.hudVitalDirty=true;}zaahenSfx('zaahenWPull');}
-  if((kind==='e'||kind==='r')){zaahenSfx(kind==='e'?'zaahenESweep':'zaahenRSlam',()=>soundFX.playSlash());const radius=kind==='e'?110:155;if(distance(e,p)<=radius){const old=p.hp;hit(kind==='e'?45+.6*ad:100+.95*ad,'Zaahen '+kind.toUpperCase(),'skill',false,kind==='e'?'eHit':'rHit');if(kind==='r')heal(ctx,e,Math.max(0,old-p.hp)*.3);}}
+  if(kind==='w'&&line(e,p,e.facing,240)&&hit(zaahenWDamage(ad),'W Kinh Hoàng Tái Khởi','skill',false,'wHit')){pull(ctx,e,p);if(!mercurialImmune(p,ctx.time)&&p.hp>0){ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,ZAAHEN_W_STUN_SECONDS*crowdControlScale(ctx.save.ioniaGear,p,ctx.time));p.vx=0;p.dashingTimer=0;ctx.jumpBufferTimer=0;ctx.hudVitalDirty=true;}zaahenSfx('zaahenWPull');}
+  if((kind==='e'||kind==='r')){zaahenSfx(kind==='e'?'zaahenESweep':'zaahenRSlam',()=>soundFX.playSlash());const radius=kind==='e'?110:155;if(distance(e,p)<=radius){const old=p.hp;hit(kind==='e'?zaahenEDamage(ad):zaahenRDamage(ad),'Zaahen '+kind.toUpperCase(),'skill',false,kind==='e'?'eHit':'rHit');if(kind==='r')heal(ctx,e,Math.max(0,old-p.hp)*.3);}}
   return true;
  }
  const f:1|-1=cx(p)>=cx(e)?1:-1,d=distance(e,p);e.facing=f;
@@ -150,7 +151,7 @@ export function updateZaahenBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBo
  if(!taunted&&isMeleeBasicInRange('zaahen',e,p)&&(s.qPhase===2||s.qPhase===0&&cd.q<=0&&pay('Q'))){if(s.qPhase===0)cd.q=CDs.Q;s.qPhase=s.qPhase===2?3:1;s.qRemaining=ZAAHEN_Q_WINDOW;cd.basic=0;pose(v,'q',.12);zaahenCue(s.qPhase===3?'zaahenQ2':'q','bot',()=>soundFX.playSlash());return false;}
  if(cd.basic<=0&&isMeleeBasicInRange('zaahen',e,p)){cd.basic=getChampionBasicAttackTime('zaahen',b.level,1,b.devGear?.gear,guinsooAttackSpeed(b.devGear?.gear,b.devGear?.guinsoo,ctx.time));pose(v,'basic',.32);s.basicVariant=s.basicVariant===0?1:0;const q=s.qPhase;s.qVisualStrike=q===1?1:q===3?2:undefined;
   if(q===1||q===3)zaahenSfx(q===1?'zaahenQStrike':'zaahenQ2Strike',()=>soundFX.playSlash());else zaahenCue('basic','bot',()=>soundFX.playSlash());if(hit(ad*.95+(q===3?35+.5*ad:0),q===3?'Q2 Đại Đao Darkin':'Đánh thường Zaahen','basic',false,q===3?'zaahenQ2Hit':'basicHit')){
-   if(q===1){s.qPhase=2;s.qRemaining=ZAAHEN_Q_WINDOW;hit(25+.55*ad,'Q1 Đại Đao Darkin','skill',true,'zaahenQStrikeHit');heal(ctx,e,18+e.maxHp*.025+ad*.08);}
+   if(q===1){s.qPhase=2;s.qRemaining=ZAAHEN_Q_WINDOW;hit(25+.55*ad,'Q1 Đại Đao Darkin','skill',true,'zaahenQStrikeHit');heal(ctx,e,zaahenQHeal(ad,e.maxHp));}
    if(q===3){s.qPhase=0;s.qRemaining=0;knockupDuelPlayer(ctx,.75);}
   }
  }

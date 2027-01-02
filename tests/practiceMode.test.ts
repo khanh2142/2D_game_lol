@@ -1,3 +1,4 @@
+import {ACTIVE_CHAMPIONS} from '../src/game/championAvailability';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement,type ComponentProps} from 'react';
@@ -70,8 +71,9 @@ test('practice title exposes player-facing menu and only discreet icon for Dev; 
  const title=renderToStaticMarkup(createElement(TitleScreen,{existingSave:null,muted:true} as ComponentProps<typeof TitleScreen>));
  assert.match(title,/>Luyện Tập<\/button>/);assert.doesNotMatch(title,/>Chế Độ Dev<\/button>/);assert.match(title,/data-title-dev-icon=""[^>]*aria-label="Dev"/);
  const html=renderToStaticMarkup(createElement(PracticeSetup,{onStart:()=>{},onClose:()=>{}}));
- assert.equal((html.match(/data-practice-champion=/g)||[]).length,Object.keys(CHAMPION_NAMES).length*2);
+ assert.equal((html.match(/data-practice-champion=/g)||[]).length,ACTIVE_CHAMPIONS.length*2);
  assert.equal((html.match(/data-practice-preset=/g)||[]).length,6);
+ assert.doesNotMatch(html,/data-practice-champion="zed"/);
  assert.match(html,/aria-label="Cấp độ chung"[^>]*value="30"/);
 });
 test('practice HUD lacks map/potions/dev panel, outcome is the practice rematch instead of campaign victory',()=>withEngine((e,s)=>{
@@ -177,4 +179,13 @@ test('Yasuo armor penetration affects physical armor rather than crit or magic; 
  assert.match(html,/data-skill-buff="yasuo-r-armor-pen"[\s\S]*?data-status-countdown=""[^>]*>4,0<\/span>/);
  assert.match(html,/data-skill-buff="yasuo-r-armor-pen"[\s\S]*?data-status-countdown=""[^>]*>5,0<\/span>/);
  e.updateCooldowns(5);assert.equal(buildHudSnapshot(s).yasuoArmorPenRemaining,0);
+}));
+
+test('Zed is hidden from practice and Dev selection while legacy campaign save stays intact',()=>withEngine((e,s)=>{
+ const cfg=resolvePracticeConfig({level:30,player:{champion:'zed',preset:'none',gear:{}},opponent:{champion:'zed',preset:'none',gear:{}}});
+ assert.equal(cfg.player.champion,'yasuo');assert.equal(cfg.opponent.champion,'irelia');
+ s.save.campaignChampion='zed';s.save.metChampions=['zed'];assert.equal(s.getChampion(),'yasuo');assert.equal(s.save.campaignChampion,'zed');
+ e.startDevMode();e.selectAvailableDevUnit('zed');assert.equal(s.getChampion(),'yasuo');
+ e.selectAvailableDevUnit('zed_bot');assert.ok(!s.enemies.some((x:any)=>x.bot?.champion==='zed'));
+ e.selectAvailableDevUnit('irelia');assert.equal(s.getChampion(),'irelia');
 }));

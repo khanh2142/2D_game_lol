@@ -8,6 +8,7 @@ import { AnimationInspector } from './AnimationInspector';
 import {DevCombatLog} from './DevCombatLog';
 import { DevUnitKind, EnemyKind, HudSnapshot, RegionId } from '../game/types';
 import type { ChampionKind } from '../game/types';
+import {ACTIVE_CHAMPIONS} from '../game/championAvailability';
 import { CHAMPION_NAMES, CHAMPION_PORTRAITS, DEV_LEVEL_LIMIT, ENEMY_TEMPLATES, isChampionKind } from '../game/worldData';
 import { YONE_SPIRIT_TRAVEL_HINT } from '../game/yone';
 
@@ -36,7 +37,7 @@ interface DevPanelProps {
   onExitDevMode: () => void;
 }
 
-const CHAMPION_ROSTER = Object.keys(CHAMPION_NAMES) as ChampionKind[];
+const CHAMPION_ROSTER = ACTIVE_CHAMPIONS;
 export const ENEMY_UNIT_ORDER: EnemyKind[] = [
   ...CHAMPION_ROSTER.map(champion => `${champion}_bot` as const),
   'dummy',

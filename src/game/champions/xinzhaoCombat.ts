@@ -1,3 +1,4 @@
+import {xinQBonus as qBonus,xinPassiveBonus as pBonus,xinPassiveHeal as passiveHeal,xinWSweep as wSweepRaw,xinWThrust as wThrustRaw,xinEDamage as eRaw,xinRDamage as rRaw} from './newChampionDamage';
 import {isSkillHittable} from '../systems/meleeTargeting';
 import {mercurialImmune,mercurialUntargetable} from '../systems/mercurialState';
 import type {GameEngineContext} from '../systems/context';
@@ -39,13 +40,7 @@ const challenge=(s:XinState,uid:number)=>{s.challengeUid=uid;s.challengeRemainin
 const marked=(s:XinState,uid:number)=>s.challengeRemaining>0&&s.challengeUid===uid;
 const line=(a:Body,b:Body,f:1|-1,range:number,halfHeight:number)=>((cx(b)-cx(a))*f>=-14)&&((cx(b)-cx(a))*f-b.w/2<=range)&&Math.abs(cy(b)-cy(a))<=halfHeight+b.h*.18;
 // These formulas are shared by the human and AI kit; no duplicated balance values.
-const qBonus=(ad:number)=>25+.25*ad;
-const pBonus=(ad:number)=>20+.15*ad;
 const basicRaw=(ad:number,third:boolean,empowered:boolean)=>ad*.95+(third?pBonus(ad):0)+(empowered?qBonus(ad):0);
-const passiveHeal=(ad:number,maxHp:number)=>12+.02*maxHp+.08*ad;
-const wSweepRaw=(ad:number)=>25+.45*ad;
-const wThrustRaw=(ad:number)=>40+.8*ad;
-const eRaw=(ap:number)=>40+.4*ap;
 const Q_ACTION_SECONDS=.2, W_ACTION_SECONDS=XIN_W_TIMING.action, W_THRUST_DELAY=XIN_W_TIMING.thrust;
 const XIN_COOLDOWN={W:7,E:9,R:24} as const;
 function activateQ(s:XinState){s.qStacks=3;s.qRemaining=XIN_Q_DURATION;}
@@ -122,7 +117,6 @@ function playerEHit(ctx:GameEngineContext,pending:Extract<Pending,{kind:'e'}>){
  }
  spawnBurst(ctx,cx(p),cy(p),'#fcd34d',12,120);
 }
-function rRaw(ad:number,hp:number,monster:boolean){return 90+.65*ad+(monster?Math.min(180,hp*.1):hp*.1);}
 export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
  const p=ctx.player,v=ctx.allyChampion,s=xinState(v);
  const cd=skill==='Q'?'cdQ':skill==='W'?'cdW':skill==='E'?'cdE':'cdR';

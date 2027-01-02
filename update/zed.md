@@ -2,6 +2,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 03/01/2027 | v0.9.23 | 🔵 **Cập nhật** | Tạm ẩn | Không xuất hiện ở Dev, Luyện tập, thẻ biến đổi và training; giữ code/asset, cốt truyện và save. |
 | 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | 18 clip VO gốc theo hành động, 5 câu di chuyển, 3 đòn thường, 2 mỗi kỹ năng; phát luân phiên, AAC iOS. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Kiếm Vệ Quân, Móc Diệt Thủy Quái, Cung Chạng Vạng, Cuồng Đao Guinsoo, Vỏ Bọc Thích Nghi, Giày Phàm Ăn. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 25/12/2026 | v0.4.3 | 🟠 **Sửa lỗi** | Hồi sinh/đổi map | Dọn bóng W/R và lịch sử mục tiêu ở map cũ khi tải vùng mới; tránh trở về tọa độ cũ sau hồi sinh. |

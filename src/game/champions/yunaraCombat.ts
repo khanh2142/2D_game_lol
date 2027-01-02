@@ -12,6 +12,7 @@ import {limitSkillTravelX} from '../systems/skillTerrain';
 import {botMoveSpeed} from '../systems/devBotGear';
 import {getWalkableSpanAt,canStepInDirection} from '../systems/terrainAwareness';
 import {soundFX} from '../audio';
+import {yunaraBasicMagic,yunaraWRaw} from './newChampionDamage';
 import {newYunaraWOrb,YUNARA_W_ORB} from './yunaraWOrb';
 import {newYunaraW2,YUNARA_W2} from './yunaraW2';
 import {YUNARA_MAX_STACKS,YUNARA_ATTACK_DURATION} from './yunaraVisual';
@@ -28,12 +29,12 @@ const pose=(v:AllyChampionState,kind:AllyChampionState['actionKind'],duration=.2
 export function yunaraBasicResolved(v:AllyChampionState){if(!active(v))v.yunaraStacks=Math.min(YUNARA_MAX_STACKS,(v.yunaraStacks??0)+1);}
 function basicProjectile(body:Body,target:Body,v:AllyChampionState,damage:number,ap:number,crit:boolean,owner?:EnemyEntity):Projectile {
  const o=center(body);o.x+=body.facing*20;o.y-=body.h*.07;const t=center(target),angle=Math.atan2(t.y-o.y,t.x-o.x),empowered=active(v);
- return {x:o.x,y:o.y,vx:Math.cos(angle)*720,vy:Math.sin(angle)*720,homing:{target:owner?{kind:'player'}:{kind:'enemy',uid:(target as EnemyEntity).uid},turnRate:RANGED_BASIC_TURN_RATE},lockedTargetOnly:!owner,radius:9,damage,color:'#dac4ff',glowColor:'#b16eff',style:'orb',fromPlayer:!owner,owner,life:.85,isSkill:false,damageKind:'physical',sourceName:empowered?'Đánh thường Yunara (Cường hóa)':'Đánh thường Yunara',yunaraLaunchDelay:v.actionDuration/3,yunaraBasic:{critical:crit,magic:8+.08*ap+(crit?damage*.22:0)+(empowered?18+.12*ap:0),empowered},hitIds:new Set()};
+ return {x:o.x,y:o.y,vx:Math.cos(angle)*720,vy:Math.sin(angle)*720,homing:{target:owner?{kind:'player'}:{kind:'enemy',uid:(target as EnemyEntity).uid},turnRate:RANGED_BASIC_TURN_RATE},lockedTargetOnly:!owner,radius:9,damage,color:'#dac4ff',glowColor:'#b16eff',style:'orb',fromPlayer:!owner,owner,life:.85,isSkill:false,damageKind:'physical',sourceName:empowered?'Đánh thường Yunara (Cường hóa)':'Đánh thường Yunara',yunaraLaunchDelay:v.actionDuration/3,yunaraBasic:{critical:crit,magic:yunaraBasicMagic(damage,ap,crit,empowered),empowered},hitIds:new Set()};
 }
 function wProjectile(body:Body,target:Body|undefined,v:AllyChampionState,ad:number,ap:number,owner?:EnemyEntity):Projectile{
  const o=center(body),superMode=transcendent(v),angle=!superMode&&target?Math.atan2(center(target).y-o.y,center(target).x-o.x):body.facing===1?0:Math.PI;
  const speed=superMode?YUNARA_W2.speed:YUNARA_W_ORB.speed;
- return {x:o.x,y:o.y,vx:superMode?body.facing*speed:Math.cos(angle)*speed,vy:superMode?0:Math.sin(angle)*speed,radius:superMode?YUNARA_W2.radius:16,damage:(superMode?65:35)+(superMode?.85:.55)*ad+.35*ap,color:superMode?'#f3ceff':'#c084fc',glowColor:'#a855f7',style:'orb',fromPlayer:!owner,owner,life:superMode?YUNARA_W2.range/speed:4,isSkill:true,damageKind:'magic',sourceName:superMode?'W Hồ Quang Hủy Diệt':'W Niệm Châu Phán Quyết',piercing:superMode,yunaraSlow:superMode?.5:.35,hitIds:new Set(),...(superMode?{yunaraW2:newYunaraW2(o.x,o.y)}:{yunaraWOrb:newYunaraWOrb()})};
+ return {x:o.x,y:o.y,vx:superMode?body.facing*speed:Math.cos(angle)*speed,vy:superMode?0:Math.sin(angle)*speed,radius:superMode?YUNARA_W2.radius:16,damage:yunaraWRaw(ad,ap,superMode),color:superMode?'#f3ceff':'#c084fc',glowColor:'#a855f7',style:'orb',fromPlayer:!owner,owner,life:superMode?YUNARA_W2.range/speed:4,isSkill:true,damageKind:'magic',sourceName:superMode?'W Hồ Quang Hủy Diệt':'W Niệm Châu Phán Quyết',piercing:superMode,yunaraSlow:superMode?.5:.35,hitIds:new Set(),...(superMode?{yunaraW2:newYunaraW2(o.x,o.y)}:{yunaraWOrb:newYunaraWOrb()})};
 }
 function expire(v:AllyChampionState,dt:number,reduce:()=>void){
  const was=transcendent(v);v.yunaraQRemaining=Math.max(0,(v.yunaraQRemaining??0)-dt);v.yunaraRRemaining=Math.max(0,(v.yunaraRRemaining??0)-dt);

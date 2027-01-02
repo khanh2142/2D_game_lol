@@ -1,3 +1,4 @@
+import {activeCampaignChampion,isSelectableDevUnit} from './championAvailability';
 import {soloPlayerVitals} from './systems/soloOverheadVitals';
 import { backgroundMusicScene } from './systems/battleMusicScene';
 import {npcVoiceUrl,npcVoiceUrlsForRegion} from './npcVoiceAssets';
@@ -276,7 +277,7 @@ export class YasuoGameEngine {
         ult: false,
       },
       callbacks,
-      getChampion: () => (this.state.dev.isDevMode ? this.state.dev.champion : this.state.save.campaignChampion ?? 'yasuo'),
+      getChampion: () => (this.state.dev.isDevMode ? this.state.dev.champion : activeCampaignChampion(this.state.save.campaignChampion)),
       getViewportSize: () => ({
         viewW: this.canvas.clientWidth || window.innerWidth,
         viewH: this.canvas.clientHeight || window.innerHeight,
@@ -734,6 +735,7 @@ export class YasuoGameEngine {
     updateCamera(this.state,1);
   }
   public selectDevUnit(unit: DevUnitKind): void { selectDevUnit(this.state, unit); }
+  public selectAvailableDevUnit(unit:DevUnitKind):void {if(isSelectableDevUnit(unit))this.selectDevUnit(unit);}
   public spawnDevSelectedEnemy(): void { spawnDevSelectedEnemy(this.state); }
   public spawnDevPracticeLine(count: 10 | 15): void {
     if (!this.state.dev.isDevMode) return;

@@ -1,3 +1,4 @@
+import {activeCampaignChampion} from './game/championAvailability';
 import {npcVoiceUrlsForRegion} from './game/npcVoiceAssets';
 import {LowHealthHeartbeat} from './components/LowHealthHeartbeat';
 import {GameRecovery} from './components/GameRecovery';
@@ -294,7 +295,7 @@ export default function App() {
         await Promise.allSettled(getEntryVisuals(region, kind === 'dev'||kind==='practice').map(job =>
           Promise.resolve().then(() => job(signal))));
       },
-      async () => { const champion=practice?.player.champion??continuedSave?.campaignChampion??'yasuo'; if(champion==='yasuo'||champion==='yone')await soundFX.prepareChampionAudio(champion);else soundFX.preloadChampionGameAudio(champion); },
+      async () => { const champion=practice?.player.champion??activeCampaignChampion(continuedSave?.campaignChampion); if(champion==='yasuo'||champion==='yone')await soundFX.prepareChampionAudio(champion);else soundFX.preloadChampionGameAudio(champion); },
       async () => { if(kind!=='practice')await soundFX.prepareNpcVoices(npcVoiceUrlsForRegion(region)); },
     ];
     if (!gameplayUiRef.current) jobs.unshift(async signal => {
@@ -457,7 +458,7 @@ export default function App() {
         <Suspense fallback={null}>
         <DevPanel
           hud={hud}
-          onSelectUnit={(unit: DevUnitKind) => engineRef.current?.selectDevUnit(unit)}
+          onSelectUnit={(unit: DevUnitKind) => engineRef.current?.selectAvailableDevUnit(unit)}
           onStartBossScenario={(id,cutsceneOnly)=>engineRef.current?.startDevBossScenario(id,cutsceneOnly)}
           onLeaveBossScenario={()=>engineRef.current?.leaveDevBossScenario()}
           onSpawnUnit={() => engineRef.current?.spawnDevSelectedEnemy()}

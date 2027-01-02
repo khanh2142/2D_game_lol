@@ -3499,7 +3499,8 @@ test('Champion transformation picker includes every playable alternate, confirma
  const mod=TRIAL_TEST_DIALOG;
  const html=renderToStaticMarkup(createElement(mod,{hud,onCancel(){},onConfirm(){return {ok:true,message:''};}}));
  assert.match(html,/<dialog[^>]+aria-modal="true"[^>]+aria-label="Chọn champion biến đổi"/);
- for(const name of ['Yasuo','Karma','Shen','Irelia','Yone','Zed'])assert.match(html,new RegExp(name));
+ for(const name of ['Yasuo','Karma','Shen','Irelia','Yone','Yunara','Xin Zhao','Zaahen'])assert.match(html,new RegExp(name));
+ assert.doesNotMatch(html,/>Zed[<]/);
  assert.match(html,/disabled="">Xác nhận biến đổi/);
  assert.match(html,/vĩnh viễn/);assert.match(html,/11,1%/);
  const source=readFileSync('src/components/PlayerInventory.tsx','utf8');

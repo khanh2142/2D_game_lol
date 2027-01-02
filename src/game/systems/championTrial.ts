@@ -2,6 +2,7 @@ import type { ChampionKind, PlayerSaveData, RegionId } from '../types';
 import type { GameEngineContext } from './context';
 import { bridgeCleared } from './bridgeWave';
 import {isMerchantHub} from '../campaign/restHubs';
+import {activeCampaignChampion,isActiveChampion} from '../championAvailability';
 
 export const TRIAL_ITEM_ICON = '/assets/items/champion-trial.png';
 export const TRIAL_COST = 0;
@@ -9,6 +10,7 @@ export const TRIAL_CAPACITY = 1;
 // The permanent card can switch freely among all playable champions.
 export const TRIAL_CHAMPIONS = ['yasuo', 'karma', 'shen', 'irelia', 'yone', 'zed', 'yunara','xinzhao','zaahen'] as const;
 export type TrialChampion = typeof TRIAL_CHAMPIONS[number];
+export const AVAILABLE_TRIAL_CHAMPIONS=TRIAL_CHAMPIONS.filter(isActiveChampion);
 
 export function isTrialChampion(value: unknown): value is TrialChampion {
   return TRIAL_CHAMPIONS.some(champion => champion === value);
@@ -32,7 +34,7 @@ export function recordCampaignChampions(ctx: GameEngineContext, ...champions: Tr
 export function isChampionTransformLocation(region:RegionId):boolean{return region==='ionia_atakhan_camp'||isMerchantHub(region);}
 
 export function canSelectTrialChampion(save: PlayerSaveData, choice: ChampionKind): boolean {
-  return isChampionTransformLocation(save.currentRegion) && isTrialChampion(choice) && bridgeCleared(save) && choice !== (save.campaignChampion??'yasuo') && (save.trialCards??0)===1;
+  return isChampionTransformLocation(save.currentRegion) && isTrialChampion(choice) && isActiveChampion(choice) && bridgeCleared(save) && choice !== activeCampaignChampion(save.campaignChampion) && (save.trialCards??0)===1;
 }
 
 /** Unique reusable story reward, granted once even after replay or save migration. */

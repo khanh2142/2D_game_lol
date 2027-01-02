@@ -324,8 +324,9 @@ test('Atakhan card permanently transforms a campaign champion and restores the o
   s.enemies=[];
   s.player.resource.current=Math.round(s.player.resource.max*.25);
   const manaBefore=s.player.resource.current/s.player.resource.max;
-  assert.equal(engine.startChampionTrial('zed').ok,true,'reusable transformation');
-  assert.equal(s.getChampion(),'zed');assert.equal(s.save.trialCards,1);
+  assert.equal(engine.startChampionTrial('zed').ok,false,'disabled champion cannot transform');
+  assert.equal(engine.startChampionTrial('yone').ok,true,'reusable transformation to resource-free champion');
+  assert.equal(s.getChampion(),'yone');assert.equal(s.save.trialCards,1);
   assert.equal(engine.startChampionTrial('irelia').ok,true);
   assert.ok(Math.abs(s.player.resource.current/s.player.resource.max-manaBefore)<.01,'resource-free form cannot refill mana');
   assert.equal(engine.startChampionTrial('yasuo').ok,true,'can return to Yasuo');

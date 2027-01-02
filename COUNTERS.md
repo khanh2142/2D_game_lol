@@ -17,3 +17,5 @@ Thêm tướng mới: thêm một dòng trong bảng này và một hồ sơ run
 | Zaahen | Q tái kích hoạt hất tung; W kéo và choáng 0,25s, E áp sát, R giáng xuống hồi máu; 8 cộng dồn Quyết Đoán kích hoạt hồi sinh khi hồi chiêu 60s sẵn sàng | Rời khỏi tầm W/R theo hướng đã báo; ngắt trao đổi ít nhất 5s để mất stack thay vì khô máu khi đã đủ 8 stack; giữ khống chế/thoát thân cho cửa sổ sau hồi sinh | Khi W trượt, R tiếp đất không trúng; khi stack hết hoặc hồi sinh đang hồi chiêu |
 
 Runtime đã tích hợp: chọn hồ sơ đối thủ cho đo tín hiệu đe dọa, né đường R/Q3 Yone, giãn khoảng cách Q3 Yasuo, nhận diện lưỡi E Irelia, phản ứng trước các đòn đã báo của Karma/Shen/Zed tín hiệu Zaahen W/E/R đang vận chiêu và lựa chọn policy Irelia vs Yone hiện có. Những khuyến nghị chiến thuật ngoài tín hiệu đã triển khai cần thêm hành vi chung và kiểm chứng trước khi bật mặc định.
+
+> Từ v0.9.23, Zed tạm ẩn khỏi roster chơi/Dev/Luyện tập và huấn luyện; giữ hồ sơ đối phó cho cốt truyện và khi bật lại.

@@ -75,3 +75,8 @@
 ## Hồ sơ khắc chế tướng
 
 - Mỗi khi thêm tướng chơi được, cập nhật cùng commit hồ sơ runtime trong `src/game/systems/championCounterProfiles.ts` và một dòng đúng tên trong `COUNTERS.md`: nguy hiểm, cách đối phó, cửa sổ phản công. Phân biệt hành vi AI đã tích hợp với khuyến nghị chưa tích hợp; chạy `tests/championCounterProfiles.test.ts` để kiểm tra đủ danh sách tướng và tín hiệu quan sát thực tế.
+
+## Mô tả kỹ năng và số sát thương
+
+- Mỗi tướng mới hoặc mỗi lần chỉnh P/Q/W/E/R phải cập nhật đồng thời tooltip/mô tả trong game (kể cả bản cường hóa, tái kích hoạt, đối thủ và bot) và bảng xem trước sát thương theo chỉ số hiện tại. Ghi đầy đủ sát thương cơ bản, hệ số SMCK/SMPT/HP và loại sát thương, điều kiện crit, từng nhịp và tổng tối đa hợp lệ, hồi máu/khiên, thời gian hiệu ứng, phạm vi, mana/nội năng và hồi chiêu; không ghi mơ hồ chỉ “gây sát thương”. Dùng cùng công thức/hằng số với combat runtime, không trùng lặp hệ số dễ lệch. Bảng xem trước ghi rõ sát thương thô trước giáp/kháng phép, các điều kiện và giới hạn; kiểm tra cả player/bot, cập nhật update/<tướng>.md và CHANGELOG.md cùng commit. Thêm testcase so khớp mô tả và bảng tính với sát thương thật.
+- Khi tạm ẩn một tướng, dùng DISABLED_CHAMPIONS trong championAvailability.ts để đồng bộ chọn tướng, đối thủ và roster training; giữ code/assets/cốt truyện/save, không train tướng bị ẩn cho đến khi Khánh bật lại.

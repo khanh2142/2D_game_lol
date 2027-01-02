@@ -1,5 +1,5 @@
 import type {ChampionKind,PlayerSaveData} from '../types';
-import {isChampionKind} from '../worldData';
+import {isActiveChampion} from '../championAvailability';
 import {createDevBotGear} from './devBotGear';
 import {canEquipIoniaGear,equippedGearInSlot,gearCount,QUICK_ITEM_CAPACITY,IONIA_GEAR,IONIA_GEAR_IDS,isStackableGear,type IoniaGear} from './ioniaGear';
 
@@ -30,7 +30,7 @@ export function selectPracticePreset(side:PracticeSide,preset:PracticePreset):Pr
 export function resolvePracticeConfig(config:PracticeConfig):PracticeConfig{
  const level=practiceLevel(config.level);
  const side=(value:PracticeSide,fallback:ChampionKind):PracticeSide=>{
-  const champion=isChampionKind(value.champion)?value.champion:fallback;
+  const champion=isActiveChampion(value.champion)?value.champion:fallback;
   const preset=value.preset==='none'||value.preset==='custom'?value.preset:'high';
   const gear=preset==='none'?{}:preset==='high'?createDevBotGear(champion,level,'high').gear:legalPracticeGear(value.gear,level);
   return {champion,preset,gear};

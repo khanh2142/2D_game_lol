@@ -1,6 +1,7 @@
 import {advanceYunaraW2Windup,yunaraW2Touches} from '../champions/yunaraW2';
 import {moveYunaraWOrb,resolveYunaraWOrb} from '../champions/yunaraWOrb';
 import {findXinRingIntercept} from './xinRingIntercept';
+import {yunaraQSplash} from '../champions/newChampionDamage';
 import {yunaraBasicResolved} from '../champions/yunaraCombat';
 import {isIoniaGearEquipped} from './ioniaGear';
 import {tickHextechVolleys} from './hextechActive';
@@ -309,7 +310,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
             (deadEnemy) => handleEnemyDeath(ctx, deadEnemy), false, {ireliaPassive:proj.ireliaPassiveCast,itemActive:proj.hextechFrost||!!proj.hextechRocketHits,mixedBasicMagic:yunara?{damage:yunara.magic,onResolved:()=>{yunaraLanded=true;yunaraBasicResolved(ctx.allyChampion);ctx.hudVitalDirty=true;}}:undefined,allowRandomCrit:!rVolley&&!yunara&&!proj.hextechFrost&&!proj.hextechRocketHits&&!proj.yunaraSlow,applyArmorPenBonus:!proj.hextechFrost&&!proj.hextechRocketHits}
           );
           if(yunaraLanded&&yunara?.empowered)for(const other of ctx.enemies.slice()){
-            if(other!==e&&!other.dead&&Math.hypot(other.x+other.w/2-e.x-e.w/2,other.y+other.h/2-e.y-e.h/2)<85)damageEnemy(ctx,other,proj.damage*.38,false,false,'Q Kết Linh Thành Châu (lan)','skill','physical',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,itemActive:true});
+            if(other!==e&&!other.dead&&Math.hypot(other.x+other.w/2-e.x-e.w/2,other.y+other.h/2-e.y-e.h/2)<85)damageEnemy(ctx,other,yunaraQSplash(proj.damage),false,false,'Q Kết Linh Thành Châu (lan)','skill','physical',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,itemActive:true});
           }
           if(proj.yunaraSlow&&dealt>0&&!e.dead)applyHextechSlow(e,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(e.bot?.devGear?.gear,e,ctx.time),false);
           if(proj.hextechFrost&&!e.dead)applyHextechSlow(e,ctx.time,.65,2*crowdControlScale(e.bot?.devGear?.gear,e,ctx.time),true);

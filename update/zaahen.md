@@ -12,6 +12,7 @@ Tham chiếu [Riot Games – chi tiết kỹ năng](https://www.leagueoflegends.
 
 | Ngày | Bản | Nội dung |
 | --- | --- | --- |
+| 03/01/2027 | v0.9.23 | 🔵 Mô tả kỹ năng đầy đủ hệ số, loại sát thương, hồi máu, tầm và bảng xem trước theo chỉ số thực; không đổi cân bằng. |
 | 03/01/2027 | v0.9.19 | 🟢 W kéo trúng gây choáng **0 → 0,25s** (chịu kháng hiệu ứng), áp dụng player/bot. Giữ sát thương, tầm và lực kéo. |
 | 02/01/2027 | v0.8.19 | 🟠 Số hồi máu nổi làm tròn; 🔵 thêm Zaahen vào huấn luyện offline với Q tái kích hoạt, W/E/R, policy và route thật. |
 | 02/01/2027 | v0.8.1 | 🔵 Ô timer hồi sinh riêng 60s và animation die phát ngược 6 frame khi hồi sinh. |
