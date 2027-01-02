@@ -1,3 +1,4 @@
+import {drawZaahenVfx,prewarmZaahenVfx,sampleZaahenVfx} from './zaahenVfx';
 import {ZAAHEN_BODY_SCALE} from './championBody';
 import {zaahenSkillFrame,zaahenQStrikeFrame,zaahenRVisualLift} from './zaahenTiming';
 import {getCachedImage} from '../systems/imageCache';
@@ -7,8 +8,8 @@ export const ZAAHEN_SPRITES={
  idle:{...ZAAHEN_IDLE,pivots:[236,236,236,236,236,236]},
  attack1:{src:'/assets/zaahen/attack1.webp',w:224,h:240,cols:3,frames:6,pivots:[236,236,236,236,236,236]},
  attack2:{src:'/assets/zaahen/attack2.webp',w:224,h:240,cols:3,frames:6,pivots:[236,236,236,236,236,236]},
- run:{src:'/assets/zaahen/run.webp',w:224,h:240,cols:3,frames:6,pivots:[236,236,236,236,236,236]},
- jump:{src:'/assets/zaahen/jump.webp',w:224,h:272,cols:3,frames:6,pivots:[267,252,231,215,250,267]},
+ run:{src:'/assets/zaahen/run.webp',w:320,h:256,cols:3,frames:6,pivots:[236,236,236,236,236,236]},
+ jump:{src:'/assets/zaahen/jump.webp',w:256,h:288,cols:3,frames:6,pivots:[267,252,231,215,250,267]},
  die:{src:'/assets/zaahen/die.webp',w:256,h:240,cols:3,frames:6,pivots:[236,236,236,236,236,236]},
  hurt:{src:'/assets/zaahen/hurt.webp',w:224,h:240,cols:3,frames:6,pivots:[236,236,236,236,236,236]},
  q:{src:'/assets/zaahen/q.webp',w:320,h:320,cols:4,frames:8,pivots:[284,284,284,284,284,284,284,284]},
@@ -39,6 +40,9 @@ export function selectZaahenPose(b:Body,v:Visual,time:number):{pose:Pose;frame:n
  return {pose:'idle',frame:Math.floor(Math.max(0,time)*6)%6};
 }
 export function drawZaahenModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:number){
+ prewarmZaahenVfx(time);
+ const vfx=sampleZaahenVfx(b,v);
+ if(vfx?.skill==='r')drawZaahenVfx(ctx,vfx);
 
  let choice=selectZaahenPose(b,v,time),def=ZAAHEN_SPRITES[choice.pose],image=getCachedImage(def.src);
  if(!image){choice={pose:'idle',frame:Math.floor(Math.max(0,time)*6)%6};def=ZAAHEN_SPRITES.idle;image=getCachedImage(def.src);}
@@ -50,4 +54,5 @@ export function drawZaahenModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,tim
  else if((v.zaahen?.stacks??0)>=ZAAHEN_MAX_STACKS){ctx.shadowColor='#ef4444';ctx.shadowBlur=9;}
  ctx.drawImage(image,index%def.cols*def.w,Math.floor(index/def.cols)*def.h,def.w,def.h,-def.w/2*scale,-def.pivots[index]*scale,def.w*scale,def.h*scale);
  ctx.restore();
+ if(vfx&&vfx.skill!=='r')drawZaahenVfx(ctx,vfx);
 }

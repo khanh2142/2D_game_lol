@@ -1,3 +1,4 @@
+import {ZAAHEN_VFX,sampleZaahenVfx,zaahenVfxFrame,drawZaahenVfx} from '../src/game/champions/zaahenVfx';
 import {championBodySize} from '../src/game/champions/championBody';
 import {resolvePracticeConfig} from '../src/game/systems/practiceMode';
 import {ZAAHEN_SKILL_TIMING,zaahenActionDuration,zaahenRVisualLift,ZAAHEN_R_VISUAL_HEIGHT} from "../src/game/champions/zaahenTiming";
@@ -121,7 +122,7 @@ import {releaseCachedImages} from '../src/game/systems/imageCache';
 test('R renderer actually uses the lift with a loaded atlas and restores the floor at impact',()=>{
  const oldImage=globalThis.Image,src=ZAAHEN_SPRITES.r.src;
  globalThis.Image=class {complete=true;naturalWidth=1280;} as unknown as typeof Image;
- releaseCachedImages([src]);
+ releaseCachedImages([src,ZAAHEN_VFX.r.src]);
  const b={x:10,y:50,w:44,h:96,vx:0,vy:0,defeatTimer:0,onGround:true,facing:1 as const};
  const translations:number[][]=[];
  const ctx={save:noop,restore:noop,translate:(...args:number[])=>translations.push(args),scale:noop,drawImage:noop,globalAlpha:1} as unknown as CanvasRenderingContext2D;
@@ -130,8 +131,8 @@ test('R renderer actually uses the lift with a loaded atlas and restores the flo
   for(const elapsed of [0,impact*.6,impact+.001]){
    drawZaahenModel(ctx,b,{actionTimer:duration-elapsed,actionDuration:duration,actionKind:'r'},0);
   }
-  assert.deepEqual(translations,[[32,146],[32,42],[32,146]]);
- }finally{releaseCachedImages([src]);globalThis.Image=oldImage;}
+  assert.deepEqual(translations,[[32,146],[32,146],[32,146],[32,42],[32,146],[32,146]]);
+ }finally{releaseCachedImages([src,ZAAHEN_VFX.r.src]);globalThis.Image=oldImage;}
 });
 
 test('Zaahen model hitbox is 10% larger for player and opponent, with stable feet and center on form change',()=>game((eng,s)=>{
@@ -149,3 +150,40 @@ test('Zaahen model hitbox is 10% larger for player and opponent, with stable fee
  eng.startPracticeMode(resolvePracticeConfig({level:30,player:{champion:'zaahen',preset:'custom',gear:{}},opponent:{champion:'zaahen',preset:'custom',gear:{}}}));
  assert.deepEqual([s.player.w,s.player.h,s.enemies[0].w,s.enemies[0].h],[size.w,size.h,size.w,size.h]);
 }));
+
+test('Zaahen authored VFX atlases have alpha, correct split Q phases, and W/E/R impact frames',()=>{
+ for(const def of Object.values(ZAAHEN_VFX)){
+  const art=spriteImageHeader(readFileSync('public'+def.src));
+  assert.deepEqual([art.width,art.height,art.alpha],[1280,640,true]);
+ }
+ const body={x:10,y:50,w:42,h:75,defeatTimer:0,facing:1 as const};
+ const base={actionDuration:.32,actionTimer:.32,actionKind:'basic'};
+ const a=sampleZaahenVfx(body,{...base,zaahen:{qVisualStrike:1}}),b=sampleZaahenVfx(body,{...base,zaahen:{qVisualStrike:2}});
+ assert.equal(a?.frame,0);assert.equal(b?.frame,4);assert.equal(b?.y,125);
+ for(const skill of ['w','e','r'] as const){
+  const {impact}=ZAAHEN_SKILL_TIMING[skill],duration=zaahenActionDuration(skill),index=skill==='w'?3:4;
+  assert.equal(zaahenVfxFrame(skill,0),0);assert.equal(zaahenVfxFrame(skill,impact-.00001),index-1);
+  assert.equal(zaahenVfxFrame(skill,impact),index);assert.equal(zaahenVfxFrame(skill,duration-.001),7);
+ }
+ const pending={kind:'r',toX:120,facing:-1 as const};
+ const r=sampleZaahenVfx(body,{actionKind:'r',actionDuration:.73,actionTimer:.4,zaahen:{pending}});
+ assert.equal(r?.x,141);assert.equal(r?.y,125);assert.equal(r?.facing,-1);
+ assert.equal(sampleZaahenVfx({...body,defeatTimer:.1},base),undefined);
+ assert.equal(sampleZaahenVfx(body,{...base,actionKind:'none'}),undefined);
+});
+
+test('authored W VFX uses the expected atlas cell and flips without changing world origin',()=>{
+ const src=ZAAHEN_VFX.w.src,old=globalThis.Image;
+ globalThis.Image=class{complete=true;naturalWidth=1280;} as unknown as typeof Image;
+ releaseCachedImages([src]);
+ const moves:number[][]=[],scales:number[][]=[],draws:any[][]=[];
+ const ctx={save:noop,restore:noop,translate:(...v:number[])=>moves.push(v),scale:(...v:number[])=>scales.push(v),drawImage:(...args:any[])=>draws.push(args)} as unknown as CanvasRenderingContext2D;
+ try{
+  const body={x:100,y:200,w:42,h:75,defeatTimer:0,facing:-1 as const};
+  const sample=sampleZaahenVfx(body,{actionKind:'w',actionTimer:.18,actionDuration:.45})!;
+  assert.equal(sample.frame,3);
+  assert.equal(drawZaahenVfx(ctx,sample),true);
+  assert.deepEqual(moves,[[121,237.5]]);assert.deepEqual(scales,[[-1,1]]);
+  assert.deepEqual(draws[0].slice(1,5),[960,0,320,320]);
+ }finally{releaseCachedImages([src]);globalThis.Image=old;}
+});

@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.19
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🟠 **Sửa lỗi** | Zaahen | Theo ảnh tư thế LMHT người chơi gửi: tay trái cầm ngang hông, lưỡi đao chéo xuống phía trước, cán chéo lên sau vai, tay phải tự do. Đồng bộ các frame nghỉ trong 11 sheet; giữ các động tác tấn công, model và hitbox bản trước. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Zaahen VFX | Thêm bốn atlas Q/W/E/R riêng (32 frame), bỏ hiệu ứng hình học tạm. Q tách hai pha, W kéo, E lao/quét, R vòng đáp và cột giáng bám mốc va chạm thật. Không đổi sát thương/tầm/CD. |
+
 ## 02/01/2027 · v0.7.18
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

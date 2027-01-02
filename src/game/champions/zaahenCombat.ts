@@ -48,7 +48,6 @@ const cx=(a:Body)=>a.x+a.w/2,cy=(a:Body)=>a.y+a.h/2;
 const distance=(a:Body,b:Body)=>Math.hypot(cx(a)-cx(b),cy(a)-cy(b));
 const line=(a:Body,b:Body,f:1|-1,range:number)=>((cx(b)-cx(a))*f>=-15)&&((cx(b)-cx(a))*f-b.w/2<=range)&&Math.abs(cy(b)-cy(a))<=48+b.h*.18;
 const pose=(v:AllyChampionState,kind:AllyChampionState['actionKind'],duration:number)=>{v.actionKind=kind;v.actionTimer=v.actionDuration=duration;};
-function effect(ctx:GameEngineContext,a:Body,radius:number,kind:'q_thrust'|'q_spin'|'e_dash'|'r_slash',life=.3){ctx.slashArcs.push({x:cx(a),y:cy(a),facing:a.facing,angle:0,radius,life,maxLife:life,color:'#f3bd59',kind});}
 function heal(ctx:GameEngineContext,a:Body,raw:number){if(a.hp<=0)return;const amount=Math.max(0,Math.min(a.maxHp-a.hp,Math.round(raw*healingScale(a,ctx.time))));if(amount){a.hp+=amount;spawnFloatingText(ctx,cx(a),a.y-15,'+'+amount,'#4ade80',.7);ctx.hudVitalDirty=true;}}
 function pull(ctx:GameEngineContext,a:Body,b:Body){const direction=Math.sign(cx(b)-cx(a))||a.facing;let goal=limitSkillTravelX(ctx,b,cx(a)+direction*58-b.w/2);
  const span=b.onGround?getWalkableSpanAt(REGIONS[ctx.save.currentRegion],cx(b),b.y+b.h,b.w):null;
@@ -61,7 +60,6 @@ function task(ctx:GameEngineContext,a:Body,v:AllyChampionState,kind:'w'|'e'|'r',
  const toX=range?limitSkillTravelX(ctx,a,a.x+a.facing*range):undefined;
  zaahenState(v).pending={kind,remaining:duration,duration,facing:a.facing,fromX:a.x,toX};
  pose(v,kind,zaahenActionDuration(kind));a.vx=0;zaahenCue(kind,owner,()=>soundFX.playSlash());
- if(kind==='w')effect(ctx,a,240,'q_thrust',duration);
 }
 function advanceTask(ctx:GameEngineContext,a:Body,s:ZaahenState,dt:number){
  const t=s.pending;if(!t)return undefined;
@@ -103,7 +101,7 @@ export function tickZaahenPlayer(ctx:GameEngineContext,dt:number){
  const p=ctx.player,v=ctx.allyChampion,s=zaahenState(v);tick(s,dt);if(s.reviving>0){p.invulnTimer=Math.max(p.invulnTimer,s.reviving);p.vx=0;return;}
  const kind=advanceTask(ctx,p,s,dt);if(!kind)return;const ad=currentAd(ctx);
  if(kind==='w'){for(const e of ctx.enemies.filter(e=>isBasicTargetable(ctx,e)&&line(p,e,p.facing,240)))if(playerHit(ctx,e,45+.65*ad,'W Kinh Hoàng Tái Khởi','skill','wHit')&&!e.isBoss&&!e.dead){pull(ctx,p,e);zaahenSfx('zaahenWPull');}}
- else{zaahenSfx(kind==='e'?'zaahenESweep':'zaahenRSlam',()=>soundFX.playSlash());const radius=kind==='e'?110:155;effect(ctx,p,radius,kind==='e'?'q_spin':'r_slash',.38);
+ else{zaahenSfx(kind==='e'?'zaahenESweep':'zaahenRSlam',()=>soundFX.playSlash());const radius=kind==='e'?110:155;
   let dealt=0;for(const e of ctx.enemies.filter(e=>isBasicTargetable(ctx,e)&&distance(p,e)<=radius)){const old=e.hp;playerHit(ctx,e,kind==='e'?45+.6*ad:100+.95*ad,'Zaahen '+kind.toUpperCase(),'skill',kind==='e'?'eHit':'rHit');dealt+=Math.max(0,old-Math.max(e.hp,0));}
   if(kind==='r')heal(ctx,p,dealt*.3);
  }
@@ -116,7 +114,7 @@ export function updateZaahenBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBo
  const hadPending=!!s.pending,kind=advanceTask(ctx,e,s,dt);
  if(hadPending){
   if(kind==='w'&&line(e,p,e.facing,240)&&hit(45+.65*ad,'W Kinh Hoàng Tái Khởi','skill',false,'wHit')){pull(ctx,e,p);zaahenSfx('zaahenWPull');}
-  if((kind==='e'||kind==='r')){zaahenSfx(kind==='e'?'zaahenESweep':'zaahenRSlam',()=>soundFX.playSlash());const radius=kind==='e'?110:155;effect(ctx,e,radius,kind==='e'?'q_spin':'r_slash');if(distance(e,p)<=radius){const old=p.hp;hit(kind==='e'?45+.6*ad:100+.95*ad,'Zaahen '+kind.toUpperCase(),'skill',false,kind==='e'?'eHit':'rHit');if(kind==='r')heal(ctx,e,Math.max(0,old-p.hp)*.3);}}
+  if((kind==='e'||kind==='r')){zaahenSfx(kind==='e'?'zaahenESweep':'zaahenRSlam',()=>soundFX.playSlash());const radius=kind==='e'?110:155;if(distance(e,p)<=radius){const old=p.hp;hit(kind==='e'?45+.6*ad:100+.95*ad,'Zaahen '+kind.toUpperCase(),'skill',false,kind==='e'?'eHit':'rHit');if(kind==='r')heal(ctx,e,Math.max(0,old-p.hp)*.3);}}
   return true;
  }
  const f:1|-1=cx(p)>=cx(e)?1:-1,d=distance(e,p);e.facing=f;
