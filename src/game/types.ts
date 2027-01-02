@@ -223,6 +223,7 @@ export interface AtakhanAction {
 }
 
 export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
+  knockbackMotion?:import('./systems/knockbackMotion').KnockbackMotion;
   grievousUntil?:number;
   grievousThornmailUntil?:number;
   thornReaction?:import('./systems/thornReactionVisual').ThornReaction;

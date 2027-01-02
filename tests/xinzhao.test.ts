@@ -2,8 +2,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
-import {castXinSkill,fireXinBasic,tickXinPlayer,updateXinBot,xinState,XIN_R_RADIUS} from '../src/game/champions/xinzhaoCombat';
+import {castXinSkill,fireXinBasic,tickXinPlayer,updateXinBot,xinState,XIN_R_RADIUS,xinDistance} from '../src/game/champions/xinzhaoCombat';
 import {damageEnemy,damagePlayer} from '../src/game/systems/combat';
+import {updateEnemies} from '../src/game/systems/enemies';
+import {updateProjectiles,updateTornadoes} from '../src/game/systems/projectiles';
+import {REGIONS} from '../src/game/worldData';
 import {updatePlayerPhysics} from '../src/game/systems/physics';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 import {GameHud} from '../src/components/GameHud';
@@ -60,7 +63,7 @@ test('E cannot dash through solid wall/locked temple gate, and does not spend ma
  const mp=p.resource.current;castXinSkill(s,'E');assert.equal(p.resource.current,mp);assert.equal(p.dashingTimer,0);
 }));
 test('R challenges, shoves unchallenged targets, blocks outside champion damage only and expires',()=>game((eng,s)=>{
- const {p,e,v}=setup(s,85);const start=e.x;castXinSkill(s,'R');assert.ok(e.x>start);assert.equal(xinState(v).rRemaining,4);
+ const {p,e,v}=setup(s,85);const start=e.x;castXinSkill(s,'R');assert.equal(e.x,start);assert.ok(e.airborneTimer>0&&e.vy<0);for(let i=0;i<20;i++)updateEnemies(s,1/60);assert.ok(e.x>start&&xinDistance(p,e)>XIN_R_RADIUS);assert.equal(xinState(v).rRemaining,4);
  p.invulnTimer=0;place(e,p.x+XIN_R_RADIUS+80);const hp=p.hp;
  assert.equal(damagePlayer(s,100,'skill','Bot Yasuo','normal','physical',false,false,undefined,false,e),null);assert.equal(p.hp,hp);
  place(e,p.x+65);p.invulnTimer=0;assert.ok((damagePlayer(s,100,'skill','Bot Yasuo','normal','physical',false,false,undefined,false,e)??0)>0);
@@ -272,4 +275,48 @@ test('official Challenge icon is drawn above only the marked target and not afte
  drawXinChallengeOnPlayer(ctx,p,[bot],0,icon);assert.equal(calls.length,2);assert.ok(calls[1][2]<p.y-50);
  const h=spriteImageHeader(readFileSync('public'+XIN_CHALLENGE_ICON));assert.deepEqual([h.width,h.height,h.alpha],[96,96,true]);
  const wh=spriteImageHeader(readFileSync('public'+XIN_W_SPIRIT_ATLAS.src));assert.deepEqual([wh.width,wh.height,wh.alpha],[1152,192,true]);
+}));
+
+test('R launches unmarked enemies upward and outward over frames; expired mark does not exempt, live mark does',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s,24);
+ const left={...e,uid:1010,bot:undefined},markedEnemy={...e,uid:1011,bot:undefined};
+ place(left,p.x-24);place(markedEnemy,p.x+60);s.enemies=[e,left,markedEnemy];
+ const st=xinState(v);st.challengeUid=markedEnemy.uid;st.challengeRemaining=3;
+ const first=e.x,firstLeft=left.x,ground=e.y,markX=markedEnemy.x;
+ castXinSkill(s,'R');assert.equal(e.x,first);assert.equal(left.x,firstLeft);assert.equal(markedEnemy.x,markX);
+ assert.ok(e.vy<0&&left.vy<0&&e.airborneTimer>=.55&&!markedEnemy.knockbackMotion);
+ updateEnemies(s,1/60);assert.ok(e.x>first&&e.y<ground&&left.x<firstLeft);assert.ok(xinDistance(p,e)<XIN_R_RADIUS);
+ for(let i=0;i<19;i++)updateEnemies(s,1/60);
+ assert.ok(e.x+p.w/2>p.x+XIN_R_RADIUS);assert.ok(xinDistance(p,left)>XIN_R_RADIUS);assert.equal(e.knockbackMotion,undefined);
+ p.cdR=0;p.resource.current=p.resource.max;place(markedEnemy,p.x+60);st.rRemaining=0;st.challengeRemaining=0;st.challengeUid=markedEnemy.uid;
+ castXinSkill(s,'R');assert.ok(markedEnemy.knockbackMotion);
+}));
+test('R throw stops at solid wall without teleporting, still lifts the target',()=>game((eng,s)=>{
+ const {p,e}=setup(s,25);const region=REGIONS[s.save.currentRegion as keyof typeof REGIONS],old=region.platforms;
+ const wallX=e.x+e.w+35,start=e.x;region.platforms=[...old,{x:wallX,y:p.y-140,w:20,h:220,oneWay:false}];
+ try{castXinSkill(s,'R');assert.equal(e.x,start);for(let i=0;i<30;i++){updateEnemies(s,1/60);assert.ok(e.x+e.w<=wallX+1e-6);}
+ assert.ok(e.x>start&&Math.abs(e.x+e.w-wallX)<1e-5);}
+ finally{region.platforms=old;}
+}));
+test('Bot R launches the player over time and honors live challenge',()=>game((eng,s)=>{
+ eng.selectDevUnit('xinzhao_bot');const e=s.enemies.find((x:any)=>x.bot?.champion==='xinzhao'),p=s.player,b=e.bot;place(e,950);place(p,970);p.invulnTimer=0;b.thinkDelay=0;s.dev.enemyAiActive=true;s.dev.panelOpen=false;
+ const start=p.x;updateXinBot(s,e,b,1/60);assert.equal(p.x,start);assert.ok(p.knockbackMotion&&p.vy<0&&s.duelKnockup>0);
+ for(let i=0;i<20;i++)updatePlayerPhysics(s,1/60);assert.ok(xinDistance(e,p)>XIN_R_RADIUS);
+ const st=xinState(b.ionian.visual);st.rRemaining=0;st.challengeUid=-1;st.challengeRemaining=3;b.cooldowns.r=0;b.thinkDelay=0;b.ionian.visual.actionTimer=0;place(p,970);p.invulnTimer=0;s.duelKnockup=0;
+ updateXinBot(s,e,b,1/60);assert.equal(p.knockbackMotion,undefined);assert.equal(p.y+p.h,700);
+}));
+function shot(x:number,y:number,vx:number,fromPlayer:boolean,owner?:any){return {x,y,vx,vy:0,radius:5,damage:100,color:'#fff',glowColor:'#fff',fromPlayer,owner,life:2,style:'arrow',isSkill:true};}
+test('R ring intercepts inbound enemy projectiles and tornadoes at rim even across a long frame; inside shots and expired rings pass',()=>game((eng,s)=>{
+ const {p,e,v}=setup(s,280);const x=p.x+p.w/2,y=p.y+p.h/2,st=xinState(v);st.rRemaining=4;const hp=p.hp;
+ s.projectiles=[shot(x+220,y,-3000,false,e)];updateProjectiles(s,.04);assert.equal(s.projectiles.length,0);assert.equal(p.hp,hp);
+ s.tornadoes=[{x:x+220,y,vx:-3000,radius:12,life:1,damage:100,hitIds:new Set(),rotation:0,owner:e}];updateTornadoes(s,.04);assert.equal(s.tornadoes.length,0);assert.equal(p.hp,hp);
+ s.projectiles=[shot(x+70,y,-20,false,e)];updateProjectiles(s,1/60);assert.equal(s.projectiles.length,1);
+ st.rRemaining=0;s.projectiles=[shot(x+220,y,-3000,false,e)];updateProjectiles(s,.04);assert.equal(s.projectiles.length,1);
+}));
+test('Bot R intercepts player projectiles and tornadoes only while active; never blocks outgoing shots',()=>game((eng,s)=>{
+ eng.selectDevUnit('xinzhao_bot');const e=s.enemies.find((x:any)=>x.bot?.champion==='xinzhao'),p=s.player,b=e.bot;place(p,650);place(e,950);b.thinkDelay=0;updateXinBot(s,e,b,1/60);
+ const st=xinState(b.ionian.visual);st.rRemaining=4;const x=e.x+e.w/2,y=e.y+e.h/2,hp=e.hp;
+ s.projectiles=[shot(x-220,y,3000,true)];updateProjectiles(s,.04);assert.equal(s.projectiles.length,0);assert.equal(e.hp,hp);
+ s.tornadoes=[{x:x-220,y,vx:3000,radius:12,life:1,damage:100,hitIds:new Set(),rotation:0}];updateTornadoes(s,.04);assert.equal(s.tornadoes.length,0);assert.equal(e.hp,hp);
+ s.projectiles=[shot(x+40,y,100,false,e)];updateProjectiles(s,.1);assert.equal(s.projectiles.length,1);
 }));

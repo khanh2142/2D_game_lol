@@ -6,6 +6,7 @@ import {spawnDeadMansDust} from './deadMansDust';
 import {tickAdaptiveShell} from './adaptiveShell';
 import {tickEnemyVowDebt,tickEnemyImmolate,tickEnemyDespair} from './combat';
 import {limitSolidHorizontalTravel} from './skillTerrain';
+import {advanceKnockback} from './knockbackMotion';
 import {ixtalBrushHidesFrom,revealIxtalBrush} from '../campaign/ixtalBrush';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss,dariusPullOpportunity } from '../champions/dariusKit';
@@ -178,12 +179,13 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
         Math.abs(py-(e.y+e.h/2))>76&&ireliaQInRange(e,ctx.player)&&
         planIreliaQDash(ctx,e,ctx.player,e.facing,20,false).contact));
     if(ireliaQTraversal||dariusSkillTraversal)cancelBotPlatformRoute(e);
-    const followingPlatformRoute = !isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&updateBotPlatformPursuit(ctx, e, dt);
-    const controlledDevDescent = !isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
+    if(e.knockbackMotion)cancelBotPlatformRoute(e);
+    const followingPlatformRoute = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal&&updateBotPlatformPursuit(ctx, e, dt);
+    const controlledDevDescent = !e.knockbackMotion&&!isRocketDashing(e)&&!ireliaQTraversal&&!dariusSkillTraversal && !shenTaunt && !followingPlatformRoute && updateFallbackBossDescent(ctx, e);
     const controlledPlatformRoute = followingPlatformRoute || controlledDevDescent;
     if(!obscured&&!controlledDevDescent&&e.bot)tryBotHextech(ctx,e);
-    if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)) continue;
-    if (consumeBotClimbFrame(e)) continue;
+    if (!controlledDevDescent && e.bot && updateChampionBot(ctx, e, e.bot, dt, followingPlatformRoute)&&!e.knockbackMotion) continue;
+    if (!e.knockbackMotion&&consumeBotClimbFrame(e)) continue;
 
     e.vy = Math.min(920, e.vy + GRAVITY * dt);
 
@@ -307,7 +309,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     const walkX=e.x;
     const intentionalWalk=!!e.bot&&e.onGround&&!controlledDevDescent&&!stunned&&!shenTaunt&&!e.bot.action&&!e.bot.ionian?.cast&&!e.bot.zed?.animation&&e.bot.q3Recovery<=0;
     const nextX=e.x+e.vx*dt*reduceSlow(Math.min(slow,wallSlow,hextechSlowScale(e,ctx.time),(e.slingshotSlowUntil??0)>ctx.time?.1:1,(e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1),e.bot?.devGear?.gear);
-    e.x=controlledPlatformRoute||shenTaunt?limitSolidHorizontalTravel(region,e,nextX):nextX;
+    if(!advanceKnockback(ctx,e,dt))e.x=controlledPlatformRoute||shenTaunt?limitSolidHorizontalTravel(region,e,nextX):nextX;
     e.x = Math.max(20, Math.min(region.width - e.w - 20, e.x));
     if (!stunned && groundedSpan && !controlledPlatformRoute && e.onGround) {
       const clampedX = clampLeftXToSpan(e.x, e.w, groundedSpan);
@@ -360,6 +362,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       e.vy = 0;
       e.onGround = true;
       e.airborneTimer = 0;
+      e.knockbackMotion=undefined;
       e.stunnedUntilLanding = false;
       e.devDrop = undefined;
       cancelBotPlatformRoute(e);

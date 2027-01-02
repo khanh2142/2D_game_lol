@@ -14,13 +14,14 @@ import {healingScale} from '../systems/grievousWounds';
 import {applyHextechSlow} from '../systems/hextechItemRules';
 import {crowdControlScale} from '../systems/bootEffects';
 import {limitSkillTravelX} from '../systems/skillTerrain';
+import {beginRadialKnockback} from '../systems/knockbackMotion';
 import {canStepInDirection,getWalkableSpanAt} from '../systems/terrainAwareness';
 import {botMoveSpeed} from '../systems/devBotGear';
 import {soundFX} from '../audio';
-import {XIN_W_TIMING,XIN_W_RANGE} from './xinzhaoTiming';
-export {XIN_W_RANGE} from './xinzhaoTiming';
+import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS} from './xinzhaoTiming';
+export {XIN_W_RANGE,XIN_R_RADIUS} from './xinzhaoTiming';
 
-export const XIN_R_RADIUS=150,XIN_R_DURATION=4,XIN_Q_DURATION=5,XIN_E_SPEED_DURATION=4;
+export const XIN_R_DURATION=4,XIN_Q_DURATION=5,XIN_E_SPEED_DURATION=4;
 export const XIN_E_RANGE=260,XIN_E_MARKED_RANGE=430;
 export const XIN_BASIC_REACH=100;
 type Body={x:number;y:number;w:number;h:number;hp:number;maxHp:number;facing:1|-1;vx:number;onGround:boolean;grievousUntil?:number};
@@ -60,11 +61,21 @@ const eligible=(ctx:GameEngineContext)=>ctx.enemies.filter(e=>isBasicTargetable(
 const damage=(ctx:GameEngineContext,e:EnemyEntity,raw:number,label:string,type:'basic'|'skill'='skill',kind:'physical'|'magic'='physical',landed?:()=>void)=>dealChampionHit(ctx,{target:e,raw,label,type,kind,onLanded:landed});
 const skillCost=(skill:CombatSkill)=>championSkillCost('xinzhao',skill);
 const stats=(ctx:GameEngineContext)=>computeChampionStats(ctx.save.level,'xinzhao',ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
-function pushAway(ctx:GameEngineContext,holder:Body,target:Body){
- const f=cx(target)>=cx(holder)?1:-1;let end=limitSkillTravelX(ctx,target,target.x+f*95);
- const span=target.onGround?getWalkableSpanAt(REGIONS[ctx.save.currentRegion],cx(target),target.y+target.h,target.w):undefined;
- if(span)end=Math.max(span.minCenter-target.w/2,Math.min(span.maxCenter-target.w/2,end));
- target.x=end;target.vx=0;
+const XIN_R_THROW_TIME=.32,XIN_R_AIRBORNE=.55,XIN_R_LIFT=430;
+function throwEnemy(ctx:GameEngineContext,holder:Body,target:EnemyEntity){
+ if(target.dead||target.isBoss||target.suspendedTimer>0)return;
+ // Plan on the original footing before applying the lift; do not cross gaps or walls.
+ beginRadialKnockback(ctx,holder,target,XIN_R_RADIUS,XIN_R_THROW_TIME);
+ knockupEnemy(ctx,target,XIN_R_AIRBORNE);
+ if(target.onGround){target.knockbackMotion=undefined;return;}
+ target.vy=-XIN_R_LIFT;
+}
+function throwPlayer(ctx:GameEngineContext,holder:Body){
+ const p=ctx.player;
+ if(p.hp<=0||p.ultTimer>0||(ctx.getChampion()==='yone'&&(ctx.yone.action?.kind==='r'||ctx.yone.action?.kind==='eBack')))return;
+ beginRadialKnockback(ctx,holder,p,XIN_R_RADIUS,XIN_R_THROW_TIME);
+ knockupDuelPlayer(ctx,XIN_R_AIRBORNE);
+ p.vy=-XIN_R_LIFT;
 }
 export function fireXinBasic(ctx:GameEngineContext,directional=false){
  const p=ctx.player,v=ctx.allyChampion,s=xinState(v);if(p.hp<=0||p.basicAttackCooldown>0||p.dashingTimer>0||s.pending)return;
@@ -137,10 +148,10 @@ export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
   s.pending={kind:'e',remaining:.2,targetUid:target.uid,dest,facing:p.facing};soundFX.playDash();soundFX.playXinVoice('e');
  }
  if(skill==='R'){
-  const challenged=s.challengeUid;s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);soundFX.playSlash();soundFX.playXinVoice('r');visual(ctx,p,XIN_R_RADIUS,'r_slash',.32);
+  s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);soundFX.playSlash();soundFX.playXinVoice('r');visual(ctx,p,XIN_R_RADIUS,'r_slash',.32);
   for(const e of targets)if(xinDistance(p,e)<=XIN_R_RADIUS){
    let hit=false;damage(ctx,e,rRaw(ad,e.isDummy?(e.dummyHealth?.hp??0):e.hp,!e.bot&&!e.isDummy),'R Bán Nguyệt Thương','skill','physical',()=>{hit=true;});
-   if(hit&&!e.dead&&!e.isBoss&&e.uid!==challenged)pushAway(ctx,p,e);
+   if(hit&&!marked(s,e.uid))throwEnemy(ctx,p,e);
   }
  }
  ctx.emitHud();
@@ -189,7 +200,7 @@ export function updateXinBot(ctx:GameEngineContext,e:EnemyEntity,b:ChampionBotSt
  if(v.actionTimer>0||b.thinkDelay>0)return false;b.thinkDelay=policy.think;
  if(!taunted&&cd.r<=0&&!s.rRemaining&&(d<=XIN_R_RADIUS||e.hp<e.maxHp*.35&&d<400)&&pay('R')){
   const challenged=marked(s,-1);soundFX.playSlash();soundFX.playXinVoice('r','bot');cd.r=XIN_COOLDOWN.R;s.rRemaining=XIN_R_DURATION;pose(v,'r',.4);visual(ctx,e,XIN_R_RADIUS,'r_slash',.32);
-  if(d<=XIN_R_RADIUS&&doHit(rRaw(ad,p.hp,false),'R Bán Nguyệt Thương')&&!challenged&&p.hp>0)pushAway(ctx,e,p);return false;
+  if(d<=XIN_R_RADIUS&&doHit(rRaw(ad,p.hp,false),'R Bán Nguyệt Thương')&&!challenged&&p.hp>0)throwPlayer(ctx,e);return false;
  }
  if(!taunted&&cd.w<=0&&d<XIN_W_RANGE&&Math.abs(cy(p)-cy(e))<62&&pay('W')){
   soundFX.playSlash();cd.w=XIN_COOLDOWN.W;pose(v,'w',W_ACTION_SECONDS);const firstHit=line(e,p,f,130,48)&&doHit(wSweepRaw(ad),'W Phong Lôi Thương · Quét');

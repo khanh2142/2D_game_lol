@@ -2,7 +2,7 @@ import type {XinState} from './xinzhaoCombat';
 import {getCachedImage} from '../systems/imageCache';
 import {drawXinWSpirit,sampleXinWSpirit,XIN_W_SPIRIT_ATLAS} from './xinzhaoWVisual';
 import {XIN_CHALLENGE_ICON} from '../systems/xinChallengeVisual';
-import {XIN_W_TIMING,XIN_W_RANGE} from './xinzhaoTiming';
+import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS} from './xinzhaoTiming';
 export const XIN_SPRITES={
  idle:{src:'/assets/xinzhao/idle.webp',frames:16,cols:4,w:416,h:240},
  run:{src:'/assets/xinzhao/run.webp',frames:6,cols:6,w:416,h:240},
@@ -74,7 +74,7 @@ export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:n
  if(b.defeatTimer<=0&&(v.xin?.rRemaining??0)>0){
   // Render the actual world-space damage immunity boundary, not a larger decorative dome.
   ctx.save();ctx.translate(x,b.y+b.h/2);
-  ctx.strokeStyle='rgba(255,211,111,.8)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,150,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='rgba(255,211,111,.8)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,XIN_R_RADIUS,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle='rgba(253,230,138,.045)';ctx.fill();ctx.restore();
  }
  if(im?.complete&&im.naturalWidth){

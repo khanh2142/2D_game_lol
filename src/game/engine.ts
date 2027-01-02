@@ -860,6 +860,7 @@ export class YasuoGameEngine {
     resetAllyChampionState(this.state.allyChampion);
     if (yasuoDefense) Object.assign(this.state.yone, yasuoDefense);
     this.state.duelKnockup = 0;
+    this.state.player.knockbackMotion=undefined;
     this.state.duelRoot = 0;
     this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;
     this.state.dariusSlowUntil=0;
@@ -1267,6 +1268,7 @@ export class YasuoGameEngine {
       this.state.allyChampion.actionTimer = 0;
       this.state.fallsClimb = undefined;
       this.state.duelKnockup = this.state.duelRoot = this.state.duelStunTimer = 0;
+      p.knockbackMotion=undefined;
       this.state.duelStunnedUntilLanding = false;
       this.state.jumpBufferTimer = 0;
       this.cancelMeleeOrder();

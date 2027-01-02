@@ -453,6 +453,7 @@ export function resetPlayerCombatState(
   p.vx = 0;
   if (!keepVy) p.vy = 0;
   p.dashingTimer = 0;
+  p.knockbackMotion=undefined;
   p.dashVx = 0;
   p.wAnimTimer = 0;
   p.attackAnimTimer = 0;

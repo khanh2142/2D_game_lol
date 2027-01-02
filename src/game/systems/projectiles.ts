@@ -1,3 +1,4 @@
+import {findXinRingIntercept} from './xinRingIntercept';
 import {yunaraBasicResolved} from '../champions/yunaraCombat';
 import {isIoniaGearEquipped} from './ioniaGear';
 import {tickHextechVolleys} from './hextechActive';
@@ -24,6 +25,11 @@ import { GRAVITY } from './physics';
 import { handleEnemyDeath } from './quests';
 import { damageBridgeAlly } from './bridgeEncounter';
 
+function flashXinRingBlock(ctx:GameEngineContext,hit:{x:number;y:number}){
+  soundFX.playBlockProjectile();
+  spawnBurst(ctx,hit.x,hit.y,'#fde68a',10,140);
+  spawnFloatingText(ctx,hit.x,hit.y-10,'CHẶN!','#fde68a',.85);
+}
 export function updateTornadoes(ctx: GameEngineContext, dt: number): void {
   for (let i = ctx.tornadoes.length - 1; i >= 0; i--) {
     const tor = ctx.tornadoes[i];
@@ -43,6 +49,9 @@ export function updateTornadoes(ctx: GameEngineContext, dt: number): void {
       spawnBurst(ctx, tor.x, tor.y, '#5eead4', 9, 135);
       continue;
     }
+
+    const ringHit=findXinRingIntercept(ctx,!tor.owner,{x:previousX,y:tor.y},{x:tor.x,y:tor.y},tor.radius);
+    if(ringHit){flashXinRingBlock(ctx,ringHit);ctx.tornadoes.splice(i,1);continue;}
 
     if (tor.owner) {
       const p = ctx.player;
@@ -179,6 +188,12 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
           break;
         }
       }
+    }
+
+    // Xin Zhao's R is a swept circular projectile barrier; no allied fire or inside-origin shot is swallowed.
+    if(!removed&&!proj.bridgeAlly){
+      const ringHit=findXinRingIntercept(ctx,proj.fromPlayer,{x:previousX,y:previousY},proj,proj.radius);
+      if(ringHit){flashXinRingBlock(ctx,ringHit);removeProjectile(proj);continue;}
     }
 
     // Shen Spirit's Refuge dome blocks enemy projectiles

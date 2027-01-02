@@ -510,6 +510,7 @@ export function resetDevPlayerState(ctx: GameEngineContext): void {
     enemy.bot = { ...createChampionBot(champion, level), yasuoPolicy, yonePolicy };
     applyDevEnemyEquipment(ctx,enemy);
     enemy.airborneTimer = enemy.suspendedTimer = enemy.stunTimer = 0;
+    enemy.knockbackMotion=undefined;
     enemy.stunnedUntilLanding = false;
     enemy.knockedUpAt = -Infinity;
     enemy.devDrop = undefined;

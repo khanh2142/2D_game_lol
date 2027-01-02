@@ -35,7 +35,7 @@ export const ALLY_CHAMPION_SKILLS: Record<PlayableIonianAlly, {
     {key:'Q',name:'Liên Hoàn Tam Kích',label:'Tam Kích',icon:XIN_ICONS.q,detail:'Đặt lại đòn đánh; 3 đòn trúng kế tiếp trong 5s thêm 25 + 25% SMCK, giảm hồi W/E/R 1s mỗi đòn, đòn 3 hất tung 0,75s.'},
     {key:'W',name:'Phong Lôi Thương',label:'Phong Lôi',icon:XIN_ICONS.w,detail:`Quét 130px: 25 + 45% SMCK; sau ${XIN_W_TIMING.thrust.toFixed(2).replace('.',',')}s đâm ${XIN_W_RANGE}px: 40 + 80% SMCK vật lý. Đâm trúng làm chậm 50% trong 1s; kẻ địch xa nhất còn sống trúng đâm bị đánh dấu Thách Thức 3s.`},
     {key:'E',name:'Can Trường',label:'Can Trường',icon:XIN_ICONS.e,detail:'Lướt tới địch trong 260px (430px nếu Thách Thức), gây 40 + 40% SMPT phép trong 100px, chậm 30% trong 0,6s; tăng 40% tốc đánh 4s. Không xuyên tường/cổng.'},
-    {key:'R',name:'Bán Nguyệt Thương',label:'Bán Nguyệt',icon:XIN_ICONS.r,detail:'Quét 150px gây 90 + 65% SMCK + 10% máu hiện tại; đẩy lùi mục tiêu không bị thách thức. Trong 4s miễn sát thương từ tướng ngoài vòng.'},
+    {key:'R',name:'Bán Nguyệt Thương',label:'Bán Nguyệt',icon:XIN_ICONS.r,detail:'Quét 150px gây 90 + 65% SMCK + 10% máu hiện tại; hất tung 0,55s và hất văng ra ngoài vòng mục tiêu không còn Thách Thức (trừ boss); gặp tường thì bị chặn. Trong 4s miễn sát thương từ tướng ngoài vòng và chặn projectile từ ngoài chạm viền.'},
   ]},
   yunara:{
     accent:'#c084fc',passiveDetail:`Thệ Ước Khởi Nguyên: chí mạng gây thêm sát thương phép; đánh trúng tích 1 Linh Châu (tối đa ${YUNARA_MAX_STACKS}).`,

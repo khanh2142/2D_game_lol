@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.6.79
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | R Xin Zhao | **95px đẩy tức thời → hất tung 0,55s, văng theo quỹ đạo 0,32s ra ngoài vòng 150px**. Địch còn dấu Thách Thức ở lại, dấu hết hạn không còn miễn hất; boss vẫn không bị đẩy, tường/cổng và mép sàn giới hạn quỹ đạo. |
+| Cơ chế | 🟢 **Buff** | R Xin Zhao · Chặn đạn | Vòng vàng 4s chặn projectile và lốc từ ngoài chạm biên, cả player/bot. Đạn phát trong vòng vẫn hoạt động; giữ nguyên tầm, sát thương, CD. |
+
 ## 31/12/2026 · v0.6.78
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

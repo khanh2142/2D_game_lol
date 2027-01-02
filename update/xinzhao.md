@@ -4,6 +4,8 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.6.79 | 🔵 **Cập nhật** | R hất văng | Mục tiêu không còn Thách Thức hất tung 0,55s rồi bay theo quỹ đạo 0,32s ra ngoài vòng 150px, không teleport. Tường/cổng/mép sàn chặn; boss giữ miễn hất. |
+| 02/01/2027 | v0.6.79 | 🟢 **Buff** | R chặn projectile | Trong 4s, đạn và lốc từ ngoài tan khi chạm viền vàng; player/bot đồng nhất. Đạn từ trong không chặn. Giữ damage/CD. |
 | 31/12/2026 | v0.6.78 | 🔵 **Cập nhật** | W thương khí & Thách Thức | Mẫu B: thương khí gió từ sprite, tan ngay ở tầm 260px. [Icon mark gốc](https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_Challenged_Mark.png) trên đầu mục tiêu xa nhất còn sống trúng đâm 3s. |
 | 31/12/2026 | v0.6.77 | 🔴 **Nerf** | W tầm đâm | **320 → 260px** (player/bot), giữ quét 130px, damage và CD; tooltip đúng mốc 0,27s. |
 | 31/12/2026 | v0.6.77 | 🔵 **Cập nhật** | W thương ảo | Thương thật giữ nguyên kích thước frame; thương ảo xanh trong suốt nối từ mũi tới 260px, rồi thu và tan dần. |
