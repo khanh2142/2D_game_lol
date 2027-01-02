@@ -323,6 +323,7 @@ export function damageEnemy(
   e.hitFlashTimer = e.isDummy ? 0.46 : 0.12;
   if(dmg>0&&e.bot?.champion==='xinzhao'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=.36;
   if(dmg>0&&e.bot?.champion==='yunara'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=YUNARA_HURT_DURATION;
+  if(dmg>0&&e.bot?.champion==='zaahen'&&e.bot.ionian)e.bot.ionian.visual.hurtAnimTimer=.36;
   if (hitAudio) {
     const cue = ctx.getChampion() === 'yasuo' ? yasuoImpactCue(skillLabel, hitType, result.isCrit,
       e.kind === 'sand_sentinel' ? 'stone' : e.kind === 'noxus_trooper' ? 'metal' : 'flesh') : undefined;
@@ -666,6 +667,7 @@ export function damagePlayer(
     p.hitFlashTimer = 0.16;
     if(champ==='yunara')ctx.allyChampion.hurtAnimTimer=YUNARA_HURT_DURATION;
     if(champ==='xinzhao')ctx.allyChampion.hurtAnimTimer=.36;
+    if (champ === 'zaahen') ctx.allyChampion.hurtAnimTimer=.36;
     if (champ === 'karma') ctx.allyChampion.hurtAnimTimer = 0.48;
     if (champ === 'shen') ctx.allyChampion.hurtAnimTimer = SHEN_HURT_DURATION;
     if (!periodic) {

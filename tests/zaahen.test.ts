@@ -1,3 +1,6 @@
+import {createElement} from "react";
+import {renderToStaticMarkup} from "react-dom/server";
+import {GameHud} from "../src/components/GameHud";
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +11,7 @@ import {damagePlayer,damageEnemy} from '../src/game/systems/combat';
 import {advanceKnockback} from '../src/game/systems/knockbackMotion';
 import {handleEnemyDeath} from '../src/game/systems/quests';
 import {ZAAHEN_ICONS,CHAMPION_PORTRAITS} from '../src/game/worldData';
-import {ZAAHEN_IDLE} from '../src/game/champions/zaahenVisual';
+import {ZAAHEN_IDLE,ZAAHEN_SPRITES,selectZaahenPose} from '../src/game/champions/zaahenVisual';
 import {spriteImageHeader} from './helpers/spriteImageHeader';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 import {TRIAL_CHAMPIONS} from '../src/game/systems/championTrial';
@@ -53,3 +56,33 @@ test('Bot Zaahen spawns with six-item high build and can revive with full stacks
  b.cooldowns.w=99;b.cooldowns.e=99;b.cooldowns.r=99;b.thinkDelay=0;updateZaahenBot(s,e,b,.01);
  const a=zaahenState(b.ionian.visual);a.stacks=ZAAHEN_MAX_STACKS;a.stackTime=5;e.hp=1;damageEnemy(s,e,99999,false,false,'test','skill','true',(x)=>handleEnemyDeath(s,x));assert.ok(e.hp>0);assert.equal(e.dead,false);assert.equal(a.reviveCd,60);
 }));
+
+test('Zaahen Q uses distinct original SFX for two attack phases and impact events',()=>game((_eng,s)=>{
+ const {p}=setup(s);const casts:string[]=[],hits:string[]=[];
+ const originalSfx=soundFX.playIonianSfx,originalHit=soundFX.playIonianImpact;
+ try{
+  soundFX.playIonianSfx=(_champ,cue)=>{casts.push(cue)};
+  soundFX.playIonianImpact=(_champ,cue)=>{hits.push(cue);return true;};
+  castZaahenSkill(s,'Q');fireZaahenBasic(s);castZaahenSkill(s,'Q');p.basicAttackCooldown=0;fireZaahenBasic(s);
+  assert.deepEqual(casts,['q','zaahenQStrike','zaahenQ2','zaahenQ2Strike']);
+  assert.deepEqual(hits,['basicHit','zaahenQStrikeHit','zaahenQ2Hit']);
+ }finally{soundFX.playIonianSfx=originalSfx;soundFX.playIonianImpact=originalHit;}
+}));
+
+test('Q status tracks all three phases and expires',()=>game((_eng,s)=>{
+ const {p}=setup(s);
+ const render=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
+ assert.doesNotMatch(render(),/data-zaahen-q-status/);
+ castZaahenSkill(s,'Q');assert.match(render(),/data-zaahen-q-status="1"/);assert.equal(buildHudSnapshot(s).allyChampion?.zaahenQRemaining,4);
+ fireZaahenBasic(s);assert.match(render(),/data-zaahen-q-status="2"/);
+ castZaahenSkill(s,'Q');assert.match(render(),/data-zaahen-q-status="3"/);p.basicAttackCooldown=0;
+ fireZaahenBasic(s);assert.doesNotMatch(render(),/data-zaahen-q-status/);
+}));
+
+test('all seven authored Zaahen atlases stay transparent, same scale, and correct pose selection',()=>{
+ for(const [name,def] of Object.entries(ZAAHEN_SPRITES)){const art=spriteImageHeader(readFileSync('public'+def.src));assert.deepEqual([art.width,art.height,art.alpha],[def.w*3,def.h*2,true],name);}
+ const b={x:0,y:0,w:44,h:96,vx:0,vy:0,defeatTimer:0,onGround:true,facing:1 as const};const v:any={actionTimer:0,actionDuration:.32,actionKind:'none',hurtAnimTimer:0};
+ assert.equal(selectZaahenPose(b,v,0).pose,'idle');assert.equal(selectZaahenPose({...b,vx:200},v,0).pose,'run');assert.equal(selectZaahenPose({...b,onGround:false,vy:-350},v,0).pose,'jump');
+ v.actionKind='basic';v.actionTimer=.2;v.zaahen={basicVariant:0};assert.equal(selectZaahenPose(b,v,0).pose,'attack1');
+ v.zaahen.basicVariant=1;assert.equal(selectZaahenPose(b,v,0).pose,'attack2');v.hurtAnimTimer=.2;assert.equal(selectZaahenPose(b,v,0).pose,'hurt');assert.equal(selectZaahenPose({...b,defeatTimer:.8},v,0).pose,'die');
+});

@@ -46,6 +46,7 @@ export const LOCAL_VOICE_COUNTS = {
     "rVoice": 2,
     "wVoice": 2
   },
+  "zaahen": { "moveVoice":5,"basicVoice":3,"qVoice":3,"wVoice":2,"eVoice":2,"rVoice":3,"deathVoice":3 },
   "zed": {
     "basicVoice": 3,
     "deathVoice": 2,

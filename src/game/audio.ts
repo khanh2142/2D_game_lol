@@ -28,8 +28,8 @@ const STARTUP_CUES = {
 const DECODE_TIMEOUT_MS = 3_500;
 const MAX_DECODED_BYTES = 24 * 1024 * 1024;
 const MAX_PENDING_DECODES = 16;
-// Only the original Xin Zhao combat pack is quieter; VO and other champions are unchanged.
-const nativeSfxTrim = (url: string) => url.includes('/xinzhao/sfx/') ? .8 : 1;
+// Keep the newer original combat packs modest; VO and older champions remain unchanged.
+const nativeSfxTrim = (url: string) => (url.includes('/xinzhao/sfx/')||url.includes('/zaahen/sfx/')) ? .8 : 1;
 
 export class SoundFXEngine {
   private yoneRClips: Partial<Record<YoneRClipName, HTMLAudioElement>> = {};
@@ -268,6 +268,7 @@ export class SoundFXEngine {
     this.playIonianSfx(champion,cue,fallback);
     if (champion === 'xinzhao') { this.playXinVoice(cue, owner); return; }
     if (champion === 'zed') { this.playZedVoice(cue, owner); return; }
+    if (champion === 'zaahen') { this.playVoiceOnly('zaahen',cue,owner); return; }
     const basic = cue === 'basic' || cue === 'empoweredBasic';
     if (basic && Math.random() >= .28) return;
     const priority = (cue === 'r' || cue === 'death' || (champion === 'irelia' && (cue === 'wcharge' || cue === 'w'))) &&
@@ -287,7 +288,7 @@ export class SoundFXEngine {
     this.playVoiceOnly('zed', cue, owner);
   }
 
-  private playVoiceOnly(champion: 'xinzhao' | 'zed', cue: IonianAudioCue, owner: VoiceOwner): void {
+  private playVoiceOnly(champion: 'xinzhao' | 'zed' | 'zaahen', cue: IonianAudioCue, owner: VoiceOwner): void {
     if (this.effectiveVolume('voice') === 0) return;
     const clip = ionianVoiceCue(champion, cue);
     if (!clip) return;

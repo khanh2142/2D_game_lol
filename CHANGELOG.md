@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.16
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh | 🔵 **Cập nhật** | Zaahen animation | 6 sheet mới × 6 frame: attack1/attack2 luân phiên, chạy, nhảy, hurt, die; cùng tỉ lệ idle, tách nền hurt, chết/hồi sinh dùng sheet die. |
+| Âm thanh | 🔵 **Cập nhật** | Zaahen | 19 SFX và 21 voice line LoL gốc tải nội bộ OGG/AAC; Q1/Q2 có âm riêng, W kéo, E/R, hồi sinh/gục. |
+| Giao diện | 🔵 **Cập nhật** | Zaahen Q | Status bar hiển thị Q1 đang kích hoạt, Q2 sẵn tái kích hoạt hoặc Q2 đang kích hoạt, cùng timer 4 giây. Player/bot. |
+
 ## 02/01/2027 · v0.7.15
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

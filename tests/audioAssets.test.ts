@@ -80,3 +80,14 @@ test('Xin SFX media plays at 80% of original while voice and other champions sta
   engine.setChannelVolume('sfx',.8);engine.playIonianSfx('xinzhao','w');assert.ok(Math.abs(played.at(-1)!.volume-.64)<1e-8);
  }finally{if(previous)Object.defineProperty(globalThis,'Audio',previous);else Reflect.deleteProperty(globalThis,'Audio')}
 });
+
+test('Zaahen packs all original combat sounds and voice variants offline',async()=>{
+ const {voiceVariantCount}=await import('../src/game/voiceVariants');
+ const sfx=['basic','basicHit','q','zaahenQStrike','zaahenQStrikeHit','zaahenQ2','zaahenQ2Strike','zaahenQ2Hit','w','wHit','zaahenWPull','e','zaahenESweep','eHit','r','zaahenRSlam','rHit','zaahenRevive','death'] as const;
+ for(const cue of sfx){const url=ionianLocalClip('zaahen',cue,'sfx');assert.ok(url);assert.ok(existsSync('public'+url));assert.ok(existsSync('public'+url.replace('.ogg','.m4a')));}
+ for(const [cue,n] of Object.entries({moveVoice:5,basicVoice:3,qVoice:3,wVoice:2,eVoice:2,rVoice:3,deathVoice:3})){
+  assert.equal(voiceVariantCount('zaahen',cue),n);for(let i=0;i<n;i++){const url=championClipUrl('zaahen',cue,i);assert.ok(existsSync('public'+url));assert.ok(existsSync('public'+url.replace('.ogg','.m4a')));}
+ }
+ assert.equal(ionianImpactCue('Q2 Đại Đao Darkin',true),'zaahenQ2Hit');
+ assert.equal(ionianLocalClip('zaahen','q','voice'),ionianLocalClip('zaahen','zaahenQ2','voice'));
+});

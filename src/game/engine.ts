@@ -1127,8 +1127,8 @@ export class YasuoGameEngine {
         } else if (this.state.getChampion() === 'yasuo') {
           soundFX.playYasuoSfx('death');
           soundFX.playYasuoVoice('deathVoice', true);
-        } else if (this.state.getChampion() === 'xinzhao') {
-          soundFX.playIonianCue('xinzhao','death',()=>soundFX.playHurt());
+        } else if (this.state.getChampion() === 'xinzhao'||this.state.getChampion()==='zaahen') {
+          soundFX.playIonianCue(this.state.getChampion() as 'xinzhao'|'zaahen','death',()=>soundFX.playHurt());
         } else if (this.state.getChampion() === 'zed') {
           soundFX.playZedVoice('death');
         } else if (this.state.getChampion() === 'yunara') {

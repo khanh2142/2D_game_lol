@@ -1,4 +1,4 @@
-import {ZAAHEN_MAX_STACKS} from '../game/champions/zaahenCombat';
+import {ZAAHEN_MAX_STACKS,ZAAHEN_Q_WINDOW} from '../game/champions/zaahenCombat';
 import {YUNARA_MAX_STACKS} from '../game/champions/yunaraVisual';
 import {getGearDescription,getQuickItemSlots} from '../game/systems/ioniaGear';
 import {activeHextech,isManualHextech,isHextechItem,type HextechItem} from '../game/systems/hextechItemRules';
@@ -26,7 +26,7 @@ import { Droplet, Link2, Map as MapIcon, Pause, ScrollText } from 'lucide-react'
 import React, { useRef } from 'react';
 import { HudSnapshot } from '../game/types';
 import {
-  CHAMPION_NAMES, CHAMPION_PASSIVES, CHAMPION_PORTRAITS, KARMA_ICONS,YUNARA_ICONS,XIN_ICONS, LAST_BREATH_ICON_SRC, PORO_POTION_ICON_SRC, IRELIA_ICONS, SHEN_ICONS,
+  CHAMPION_NAMES, CHAMPION_PASSIVES, CHAMPION_PORTRAITS, KARMA_ICONS,YUNARA_ICONS,XIN_ICONS,ZAAHEN_ICONS, LAST_BREATH_ICON_SRC, PORO_POTION_ICON_SRC, IRELIA_ICONS, SHEN_ICONS,
   SWEEPING_BLADE,
 } from '../game/worldData';
 import { ALLY_CHAMPION_SKILLS, IRELIA_W_MAX_HOLD, SHEN_Q_EMPOWER_STACKS, isPlayableIonianAlly } from '../game/champions/ioniaAlliesCombat';
@@ -124,6 +124,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                   <PassiveStatus zaahenStacks={activeBoss.zaahenStacks} zaahenReviveCd={activeBoss.zaahenReviveCd} xinPassive={activeBoss.xinPassive} karmaStacks={activeBoss.karmaMantraStacks} yunaraStacks={activeBoss.yunaraStacks} champion={activeBoss.champion} cd={activeBoss.passiveCd} maxCd={activeBoss.champion === 'shen' ? 10 : 0} shieldWindow={activeBoss.yoneShieldTimer} shield={activeBoss.shield} />
                   )}
                   {activeBoss.champion==='yunara'&&<YunaraESpeedStatus remaining={activeBoss.yunaraESpeedRemaining??0}/>}
+                  {activeBoss.champion==='zaahen'&&(activeBoss.zaahenQRemaining??0)>0&&<ZaahenQStatus phase={activeBoss.zaahenQPhase} remaining={activeBoss.zaahenQRemaining!}/>}
                   {activeBoss.champion==='xinzhao'&&(activeBoss.xinRRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.r} remaining={activeBoss.xinRRemaining!} maxDuration={4} title="Bán Nguyệt Thương" description="Chặn sát thương từ tướng ngoài vòng." borderClass="border-amber-400"/>}
                   {(activeBoss.mpPotionRegen??0)>0&&<TimedStatusIcon src={MANA_POTION_ICON_SRC} remaining={activeBoss.mpPotionRegen!} maxDuration={6} title="Bình hồi năng lượng" description="Hồi MP trong 6 giây." borderClass="border-sky-500/70"/>}
                   {activeBoss.hpPotionRegenTimer > 0 && (
@@ -310,6 +311,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               {(hud.grievousRemaining??0)>0&&<GrievousStatus source={hud.grievousSource} remaining={hud.grievousRemaining!}/>}
               {(hud.dariusBleedStacks??0)>0&&<StatusTooltip label="Xuất Huyết" detail={`${hud.dariusBleedStacks}/5 cộng dồn · sát thương vật lý mỗi giây.`}><span data-darius-bleed-stacks={hud.dariusBleedStacks} className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/><span className="absolute bottom-0 right-0 bg-black text-[10px] text-white">{hud.dariusBleedStacks}</span></span></StatusTooltip>}
               <PassiveStatus zaahenStacks={hud.allyChampion?.zaahenStacks} zaahenReviveCd={hud.allyChampion?.zaahenReviveCd} xinPassive={hud.allyChampion?.xinPassive} karmaStacks={mantraStacks} yunaraStacks={hud.allyChampion?.yunaraStacks} champion={hud.champion} cd={hud.passiveCd} maxCd={hud.passiveMaxCd} shieldWindow={hud.yasuoShieldWindow} shield={hud.yoneShield} ireliaStacks={hud.allyChampion?.ireliaPassiveStacks} ireliaRemaining={hud.allyChampion?.ireliaPassiveRemaining} />
+              {hud.champion==='zaahen'&&(hud.allyChampion?.zaahenQRemaining??0)>0&&<ZaahenQStatus phase={hud.allyChampion?.zaahenQPhase} remaining={hud.allyChampion!.zaahenQRemaining!}/>}
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinQRemaining??0)>0&&(hud.allyChampion?.xinQStacks??0)>0&&<TimedStatusIcon src={XIN_ICONS.q} remaining={hud.allyChampion!.xinQRemaining!} maxDuration={5} title="Liên Hoàn Tam Kích" description={`Còn ${hud.allyChampion!.xinQStacks} đòn cường hóa.`} borderClass="border-amber-400"/>}
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinESpeedRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.e} remaining={hud.allyChampion!.xinESpeedRemaining!} maxDuration={4} title="Can Trường" description="+40% tốc đánh." borderClass="border-amber-400"/>}
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinRRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.r} remaining={hud.allyChampion!.xinRRemaining!} maxDuration={4} title="Bán Nguyệt Thương" description="Chặn sát thương từ tướng ngoài vòng." borderClass="border-amber-400"/>}
@@ -931,6 +933,12 @@ function DarkSealStatus({stacks}: {stacks?: number}) {
   </StatusTooltip>;
 }
 
+function ZaahenQStatus({phase,remaining}:{phase?:number;remaining:number}){
+  if(!phase||remaining<=0)return null;
+  const label=phase===1?'Q1 đang kích hoạt':phase===2?'Q2 sẵn sàng tái kích hoạt':'Q2 đang kích hoạt';
+  const detail=phase===1?'Đòn đánh kế tiếp chém hai nhịp và hồi máu.':phase===2?'Dùng Q lần nữa trước khi hết thời gian.':'Đòn đánh kế tiếp gây thêm sát thương và hất tung.';
+  return <span data-zaahen-q-status={phase}><TimedStatusIcon src={ZAAHEN_ICONS.q} remaining={remaining} maxDuration={ZAAHEN_Q_WINDOW} title={label} description={detail} borderClass="border-amber-400"/></span>;
+}
 function PassiveStatus({ zaahenStacks=0,zaahenReviveCd=0,champion, cd, maxCd, shieldWindow = 0, shield = 0, ireliaStacks = 0, ireliaRemaining = 0,karmaStacks=0,yunaraStacks=0,xinPassive=0 }: { zaahenStacks?:number;zaahenReviveCd?:number;xinPassive?:number;karmaStacks?:number;yunaraStacks?:number;champion: HudSnapshot['champion']; cd: number; maxCd: number; shieldWindow?: number; shield?:number; ireliaStacks?: number; ireliaRemaining?: number }) {
   const passive = CHAMPION_PASSIVES[champion];
   if(champion==='karma'){
