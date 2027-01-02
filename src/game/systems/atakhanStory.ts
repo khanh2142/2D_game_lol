@@ -9,6 +9,10 @@ export const ATAKHAN_QUEST = 'q_ionia_boss';
 export const ATAKHAN_SPEECH_SEC = 1.45;
 export const ATAKHAN_LIFT_SEC = 0.43;
 export const ATAKHAN_OUTRO_SEC = 2.75;
+/** Bridge encounter and forest Campaign are escapes, not actual deaths. */
+export function isAtakhanScriptedEscape(e:Pick<EnemyEntity,'bridgeSkirmish'>,region:RegionDef['id'],dev:boolean):boolean{
+ return e.bridgeSkirmish===true||(region==='ionia_forest'&&!dev);
+}
 export const ATAKHAN_TRACE_HINT = 'Atakhan chưa biến mất. Một dấu Hoa Hồng Đen đang hiện ra.';
 export const ATAKHAN_TRACE_RECOVERY_HINT = 'Nếu bỏ lỡ cảnh Atakhan rút lui, kiểm tra dấu Hoa Hồng Đen gần lối đông.';
 

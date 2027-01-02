@@ -47,7 +47,7 @@ import {
 import { grantFirstPoroPotions } from '../save';
 import { isIoniaGearActive, IONIA_GEAR, isStackableGear,gearCount,ownedGearCount,setStackableCount,removeStackableCopies,addStackableCopy,DEMON_BOOK_RECIPE, MEJAI_UPGRADE_COST, getGearCraftPlan, grantMejaiKill, gearPurchasePrice, isUpgradedBoots, ownsBasicBoots, canEquipIoniaGear, equipIoniaGear, isIoniaGearEquipped, scytheKillGold, grantDarkSealKill, loseDarkSealStacks, type IoniaGear } from './ioniaGear';
 import { bridgeCleared, bridgeWaveRemaining } from './bridgeWave';
-import { ATAKHAN_LEGACY_KIND, ATAKHAN_QUEST, ATAKHAN_TRACE_HINT, getAtakhanTracePosition, hasPendingAtakhanTrace, isAtakhanOutroPlaying, unlockTempleFromAtakhan } from './atakhanStory';
+import { ATAKHAN_LEGACY_KIND, isAtakhanScriptedEscape, ATAKHAN_QUEST, ATAKHAN_TRACE_HINT, getAtakhanTracePosition, hasPendingAtakhanTrace, isAtakhanOutroPlaying, unlockTempleFromAtakhan } from './atakhanStory';
 import { YONE_SPIRIT_TRAVEL_HINT } from '../yone';
 import { addShake, resetPlayerCombatState, spawnBurst, spawnFloatingText } from './combat';
 import { getWalkableSpanAt } from './terrainAwareness';
@@ -990,7 +990,10 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   if(e.bot?.champion==='zaahen')soundFX.playIonianCue('zaahen','death',()=>soundFX.playHurt(),'bot');
   if (e.bot?.champion === 'zed' && ctx.dev.isDevMode) soundFX.playZedVoice('death','bot');
   if (ctx.getChampion() === 'yone' && !e.isDummy) soundFX.playYoneGameVoice('kill');
-  if (e.kind === ATAKHAN_LEGACY_KIND) e.retreatTime = ctx.time;
+  if (e.kind === ATAKHAN_LEGACY_KIND) {
+    e.retreatTime = ctx.time;
+    if(!isAtakhanScriptedEscape(e,ctx.save.currentRegion,ctx.dev.isDevMode))soundFX.playAtakhanDefeat();
+  }
   if (e.bridgeSkirmish) {
     if(!ctx.dev.isDevMode&&!ctx.dev.practice&&!bridgeCleared(ctx.save)){
       ctx.save.bridgeAtakhanPendingRewardLevel=e.level??getCampaignEnemyBaseLevel('ionia_bridge',e.kind);

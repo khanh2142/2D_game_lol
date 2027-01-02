@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.18
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Atakhan bị hạ gục | Cơ thể chuyển thành bóng khói bị chém đôi, nứt đỏ rồi tan biến qua 8 frame trong 2,4 giây; SFX hai nhịp nổ và khói tan đồng bộ, tải trước cho bản đầu. Áp dụng trận cuối và hạ boss thật trong Dev, không đổi cảnh Atakhan rút lui tại Cầu Gió/Rừng Linh Hồn. |
+
 ## 02/01/2027 · v0.8.17
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

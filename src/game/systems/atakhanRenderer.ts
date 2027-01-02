@@ -2,6 +2,7 @@ import type { EnemyEntity } from '../types';
 import { ATAKHAN_SPEECH_SEC, ATAKHAN_LIFT_SEC, ATAKHAN_OUTRO_SEC } from './atakhanStory';
 import { getCachedImage } from './imageCache';
 import { ATAKHAN_SKILLS } from './atakhanCombat';
+import {ATAKHAN_DISSOLVE_SECONDS,drawAtakhanDissolve} from './atakhanDeathVisual';
 import {drawBeastAtakhanCast,drawBeastAtakhanAttack} from './atakhanBeastVisual';
 
 /** World-space telegraphs use the same locked rectangles as damage checks. */
@@ -163,6 +164,20 @@ export function drawAtakhanSprite(ctx: CanvasRenderingContext2D, e: EnemyEntity,
   return true;
 }
 
+/** Shared actual kill visual. The story retreat is deliberately separate. */
+export function drawAtakhanDefeat(ctx:CanvasRenderingContext2D,e:EnemyEntity,time:number,age=defeatAge(e,time)){
+ if(age<0||age>=ATAKHAN_DISSOLVE_SECONDS)return;
+ ctx.save();ctx.translate(e.x+e.w/2,e.y+e.h);ctx.scale(e.facing,1);
+ const fade=Math.max(0,1-age/.24);
+ // The first frames blend the physical collapse into the torn smoke silhouette.
+ if(fade>0){ctx.save();ctx.globalAlpha*=fade;drawAtakhanSprite(ctx,e,time);ctx.restore();}
+ if(!drawAtakhanDissolve(ctx,e.h,age)&&fade===0){
+  // If the new atlas is unavailable, keep and fade the original body smoothly.
+  ctx.save();ctx.globalAlpha*=Math.max(0,1-age/ATAKHAN_DISSOLVE_SECONDS);drawAtakhanSprite(ctx,e,time);ctx.restore();
+ }
+ ctx.restore();
+}
+
 export function drawAtakhanRetreat(
   ctx: CanvasRenderingContext2D, e: EnemyEntity, time: number, regionWidth: number, cameraX: number, viewWidth: number, scriptedEscape = e.bridgeSkirmish === true,
 ) {
@@ -171,12 +186,7 @@ export function drawAtakhanRetreat(
   // A Dev kill is an actual defeat; a scripted escape uses the new living
   // crouch/flight frames and preserves the existing dialogue and timing.
   if(!scriptedEscape) {
-    if(elapsed<1.25){
-      ctx.save();ctx.globalAlpha*=Math.min(1,(1.25-elapsed)/.25);
-      ctx.translate(e.x+e.w/2,e.y+e.h);ctx.scale(e.facing,1);
-      drawAtakhanSprite(ctx,e,time);
-      ctx.restore();
-    }
+    drawAtakhanDefeat(ctx,e,time,elapsed);
     return;
   }
   if (elapsed >= ATAKHAN_OUTRO_SEC) return;

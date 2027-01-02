@@ -1,3 +1,4 @@
+import {ATAKHAN_DISSOLVE_SRC} from './atakhanDeathVisual';
 import {REVIVE_VFX_SECONDS,REVIVE_VFX_SRC} from './reviveVisual';
 /** Pure timing and asset URLs. Safe to import from combat/encounter/entry without circular render dependencies. */
 export const XIN_DISSOLVE_SECONDS=2.4;
@@ -28,4 +29,4 @@ export const FINAL_ZAAHEN_LINES=[
   {from:offset+5.30,to:offset+7.65,speaker:'zaahen',text:'Xin Zhao… lời hứa của ngươi, ta sẽ giữ.'},
   {from:offset+7.75,to:offset+10.40,speaker:'zaahen',text:'Atakhan, cơn đói của ngươi kết thúc ở đây.'},
 ] as const;
-export const FINAL_ZAAHEN_CINEMATIC_ASSETS=[REVIVE_VFX_SRC,'/assets/zaahen/run.webp',XIN_DISSOLVE_SRC,ZAAHEN_SUMMON_SRC,YUNARA_GRIEF_SRC,'/assets/zaahen/idle.webp','/assets/zaahen/r.webp','/assets/zaahen/vfx/r.webp','/assets/bosses/atakhan/death.webp'] as const;
+export const FINAL_ZAAHEN_CINEMATIC_ASSETS=[ATAKHAN_DISSOLVE_SRC,REVIVE_VFX_SRC,'/assets/zaahen/run.webp',XIN_DISSOLVE_SRC,ZAAHEN_SUMMON_SRC,YUNARA_GRIEF_SRC,'/assets/zaahen/idle.webp','/assets/zaahen/r.webp','/assets/zaahen/vfx/r.webp','/assets/bosses/atakhan/death.webp'] as const;

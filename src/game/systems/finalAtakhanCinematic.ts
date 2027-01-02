@@ -1,7 +1,7 @@
 import type {FinalAtakhanEncounter} from './finalAtakhan';
 import {drawReviveVfx} from './reviveVisual';
 import {YUNARA_SPRITES,drawYunaraBody} from '../champions/yunaraVisual';
-import {drawAtakhanSprite} from './atakhanRenderer';
+import {drawAtakhanDefeat} from './atakhanRenderer';
 import {getCachedImage} from './imageCache';
 import {ZAAHEN_BODY_SCALE} from '../champions/championBody';
 import {ZAAHEN_SPRITES} from '../champions/zaahenVisual';
@@ -214,11 +214,7 @@ export function drawFinalZaahenCinematic(ctx:CanvasRenderingContext2D,f:FinalAta
   if(f.phase!=='reveal')return;
   const s=finalZaahenCinematicSample(f);
   if(f.enemy.dead){
-    ctx.save();ctx.translate(s.bossX,s.bossFootY);ctx.scale(f.enemy.facing,1);
-    // Uses the actual six new defeat frames; no custom substitute or premature
-    // fade, even if the generic Dev death renderer would normally hide it.
-    drawAtakhanSprite(ctx,f.enemy,time);
-    ctx.restore();
+    drawAtakhanDefeat(ctx,f.enemy,time,s.deathAge??0);
   }
   if(s.postYunaraX!==undefined){
     const pose=s.postMoving?'run':'idle',def=YUNARA_SPRITES[pose],img=getCachedImage(def.src);

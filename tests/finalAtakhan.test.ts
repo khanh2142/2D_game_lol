@@ -185,3 +185,11 @@ test('final beast energy and shrinking ring apply real hit stacks to nearby alli
  beginAtakhanAttack(s,b,'rings');b.atakhanAction.elapsed=b.atakhanAction.windup-.001;
  advance(e,.025);assert.ok(x.hp<old);assert.ok(atakhanRendStacks(x,s.time)>=5);
 }));
+
+test('cutscene plays the Atakhan defeat clip once at the actual R impact, never during the retreat or revival',t=>withGame((e,s)=>{
+ const cue=t.mock.method(soundFX,'playAtakhanDefeat',()=>{});
+ const f=startFight(e,s);killPlayer(s,f);advance(e,3);assert.equal(f.phase,'reveal');
+ advance(e,SCENE.impact-.04-f.sceneAge);assert.equal(cue.mock.callCount(),0);assert.equal(f.enemy.dead,false);
+ advance(e,.1);assert.equal(cue.mock.callCount(),1);assert.equal(f.enemy.dead,true);
+ advance(e,SCENE.end+.1-f.sceneAge);assert.equal(cue.mock.callCount(),1);assert.equal(f.revivedPlayer,true);assert.equal(s.gameState,'PLAYING');
+}));

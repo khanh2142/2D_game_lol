@@ -17,6 +17,8 @@ const SYNTH_SFX_REFERENCE = .16;
 // Keep Fate Sealed at 5% when SFX is at its default.
 const YONE_R_SFX_TRIM = Math.min(1, .05 / DEFAULT_CHANNEL_VOLUME.sfx);
 
+export const ATAKHAN_DEFEAT_SFX='/assets/audio/atakhan/defeat.ogg';
+
 const YONE_R_CLIP_NAMES = ['charge', 'charge-alt', 'dash', 'hit', 'gust'] as const;
 type YoneRClipName = (typeof YONE_R_CLIP_NAMES)[number];
 
@@ -594,6 +596,26 @@ export class SoundFXEngine {
     gain.connect(this.buses.sfx);
 
     source.start(ctx.currentTime + delay);
+  }
+
+  public async prepareAtakhanDefeatAudio():Promise<void>{
+    if(this.effectiveVolume('sfx')===0)return;
+    const ctx=this.ensureContext();
+    if(ctx){await this.warmClip(ctx,ATAKHAN_DEFEAT_SFX);if(this.decodedClips.has(ATAKHAN_DEFEAT_SFX))return;}
+    this.getChampionGameClip(ATAKHAN_DEFEAT_SFX,'sfx');
+  }
+
+  public playAtakhanDefeat():void{
+    if(this.effectiveVolume('sfx')===0)return;
+    const ctx=this.ensureContext(),buffer=ctx&&this.getBuffer(ctx,ATAKHAN_DEFEAT_SFX);
+    const fallback=()=>{
+      this.playNoiseBurst(.18,1700,.12);
+      this.playTone(110,37,.27,'triangle',.12);
+      this.playTone(85,29,.34,'triangle',.14,.64);
+      this.playNoiseBurst(.35,450,.11,.64);
+      this.playNoiseBurst(1.25,680,.055,.91);
+    };
+    if(!(ctx&&buffer&&this.playBuffer(ctx,buffer,'sfx',.85))&&!this.playIonianSfxMedia(ATAKHAN_DEFEAT_SFX,fallback))fallback();
   }
 
   public playAtakhanCollapseRoar(): void {

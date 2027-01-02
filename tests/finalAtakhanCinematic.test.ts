@@ -47,7 +47,7 @@ test('cinematic uses authored assets, graceful timing, reverse direction, and en
  assert.equal(reversed.facing,-1);assert.equal(reversed.x,points.bossX+57);
  assert.ok(sampleFinalZaahenCinematic(T.end,points).fade>.8);
 });
-test('cinematic draws actual six-frame corpse atlas, R atlas and ground VFX exactly at impact',()=>{
+test('cinematic blends physical defeat into smoke, then removes Atakhan before revival',()=>{
   const prev=globalThis.Image;
   class MockImage{complete=true;naturalWidth=1152;naturalHeight=576;src='';}
   globalThis.Image=MockImage as any;
@@ -56,10 +56,10 @@ test('cinematic draws actual six-frame corpse atlas, R atlas and ground VFX exac
   try{
    const f={phase:'reveal',sceneAge:T.impact,allies:{xinzhao:{x:1178,w:44,y:628,h:72}},enemy:{kind:'boss_azakana',x:1812,w:76,y:604,h:96,hp:0,dead:true,vx:0,vy:0,facing:-1,retreatTime:20}} as unknown as FinalAtakhanEncounter;
    drawFinalZaahenCinematic(ctx,f,20,1300,100,960,720);
-   assert.deepEqual(images,['/assets/bosses/atakhan/death.webp','/assets/zaahen/vfx/r.webp','/assets/zaahen/r.webp']);
+   assert.deepEqual(images,['/assets/bosses/atakhan/death.webp','/assets/bosses/atakhan/dissolve.webp','/assets/zaahen/vfx/r.webp','/assets/zaahen/r.webp']);
    images.length=0;f.sceneAge=T.reviveStart-.1;
    drawFinalZaahenCinematic(ctx,f,22.5,1300,100,960,720);
-   assert.deepEqual(images,['/assets/bosses/atakhan/death.webp','/assets/zaahen/idle.webp']);
+   assert.deepEqual(images,['/assets/zaahen/idle.webp']);
    images.length=0;f.enemy.dead=false;f.sceneAge=T.farewellEnd+(T.dissolve-T.farewellEnd)*.6;drawFinalZaahenCinematic(ctx,f,22,1300,100,960,720);assert.deepEqual(images,['/assets/xinzhao/dissolve.webp']);
    images.length=0;f.sceneAge=T.dissolve+.5;drawFinalZaahenCinematic(ctx,f,23,1300,100,960,720);assert.deepEqual(images,['/assets/zaahen/vfx/summon.webp']);
   }finally{globalThis.Image=prev;}

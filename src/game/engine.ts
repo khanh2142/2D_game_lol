@@ -837,6 +837,7 @@ export class YasuoGameEngine {
     const region = REGIONS[regionId];
     if(!this.state.dev.practice)void soundFX.prepareNpcVoices(npcVoiceUrlsForRegion(regionId));
     if(regionId==='ionia_atakhan_camp'&&!this.state.dev.practice)void soundFX.prepareFinalZaahenAudio();
+    if(this.state.dev.isDevMode||regionId==='ionia_atakhan_camp'||region.spawns.some(s=>s.kind==='boss_azakana'))void soundFX.prepareAtakhanDefeatAudio();
     const previousRegion=this.state.save.currentRegion;
     if(this.state.save.currentRegion!==regionId)trimRegionImages(this.state.save.currentRegion,regionId,this.state.getViewportSize().viewW);
     this.stashCurrentRespawns();
@@ -1642,6 +1643,7 @@ export class YasuoGameEngine {
       time: this.state.time,
       region: {...region,npcs:finalAtakhanNpcs(this.state,region)},
       hideNpcs: hideDevCombatNpcs(this.state),
+      isDevMode:this.state.dev.isDevMode,
       cameraX: this.state.cameraX,
       cameraY: this.state.cameraY,
       shakeX,

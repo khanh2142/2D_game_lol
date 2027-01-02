@@ -322,6 +322,7 @@ export function updateFinalAtakhanAllies(ctx:GameEngineContext,dt:number){
 export function beginFinalAtakhanDefeat(ctx:GameEngineContext){
  const f=ctx.finalAtakhan;if(!f||f.phase!=='fight')return;
  void soundFX.prepareFinalZaahenAudio();
+ void soundFX.prepareAtakhanDefeatAudio();
  f.phase='fall';f.sceneAge=0;f.nextFallAt=.7;
  f.remainingFalls=FINAL_ALLY_IDS.filter(id=>f.allies[id].hp>0);
  f.nextFallAt=f.remainingFalls.length?.7:.45;
@@ -371,7 +372,7 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
    if(previousAge<FINAL_ZAAHEN_CINEMATIC.appear&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.appear){ctx.showBanner('Zaahen xuất hiện…');addShake(ctx,6,.2);ctx.emitHud();}
    for(const line of FINAL_ZAAHEN_LINES)if(previousAge<line.from&&f.sceneAge>=line.from)soundFX.playIonianCue('zaahen','move',undefined,'bot');
    if(shot.cast)soundFX.playFinalZaahenCue('r',()=>soundFX.playSlash());
-   if(shot.impact){soundFX.playFinalZaahenCue('zaahenRSlam',()=>soundFX.playSlash());soundFX.playFinalZaahenCue('rHit');addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
+   if(shot.impact){soundFX.playAtakhanDefeat();addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
    const c=FINAL_ZAAHEN_CINEMATIC;
    if(previousAge<c.reviveStart&&f.sceneAge>=c.reviveStart){
     f.allies.yunara.hp=f.allies.yunara.maxHp;f.allies.yunara.defeatAge=0;

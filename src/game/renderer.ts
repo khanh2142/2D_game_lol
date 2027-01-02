@@ -1,3 +1,4 @@
+import {isAtakhanScriptedEscape} from './systems/atakhanStory';
 import {drawBeastAtakhanRend} from './systems/atakhanBeastVisual';
 import {itemVfxEnabled} from './systems/itemVfx';
 import type {ArcaneCarrier} from './systems/arcaneItemRules';
@@ -172,6 +173,7 @@ export interface RenderWorldState {
   time: number;
   region: RegionDef;
   hideNpcs?: boolean;
+  isDevMode?:boolean;
   cameraX: number;
   cameraY: number;
   shakeX: number;
@@ -439,7 +441,7 @@ export function renderGameWorld(
     }
     if (enemy.dead) {
       if(world.finalAtakhan?.phase==='reveal'&&world.finalAtakhan.enemy===enemy)continue;
-      drawAtakhanRetreat(ctx, enemy, time, region.width, world.cameraX, viewW, Boolean(enemy.bridgeSkirmish || (region.id==='ionia_forest'&&!world.hideNpcs)));
+      drawAtakhanRetreat(ctx, enemy, time, region.width, world.cameraX, viewW, isAtakhanScriptedEscape(enemy,region.id,!!world.isDevMode));
       continue;
     }
     if (enemy.x + enemy.w < world.cameraX - 120 || enemy.x - enemy.w > world.cameraX + viewW + 120) continue;

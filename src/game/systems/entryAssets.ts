@@ -1,3 +1,4 @@
+import {ATAKHAN_DISSOLVE_SRC} from './atakhanDeathVisual';
 import {ATAKHAN_BEAST_SPRITE_URLS} from './atakhanBeastVisual';
 import {FINAL_ZAAHEN_CINEMATIC_ASSETS} from './finalAtakhanCinematicTiming';
 import { ATAKHAN_SPRITE_URLS } from './atakhanRenderer';
@@ -40,7 +41,7 @@ export function getEntryVisuals(region: RegionId, dev: boolean): EntryAsset[] {
     ZED_SPRITE_SHEET_PACKED,
   ]);
   if(dev){images.add(CHAMPION_PORTRAITS.zaahen);for(const sprite of [...Object.values(ZAAHEN_SPRITES),...Object.values(ZAAHEN_VFX)])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.xinzhao);images.add(XIN_R_ORBIT_ICON);images.add(XIN_R_RING.src);for(const sprite of [...Object.values(XIN_SPRITES),XIN_Q_GLOW,XIN_W_SPIRIT_ATLAS])images.add(sprite.src);images.add(CHAMPION_PORTRAITS.yunara);for(const sprite of [...Object.values(YUNARA_SPRITES),...Object.values(YUNARA_VFX)])images.add(sprite.src);}
-  if(dev||region==='ionia_atakhan_camp'||(region!=='ionia_bridge'&&REGIONS[region].spawns.some(s=>s.kind==='boss_azakana')))for(const src of ATAKHAN_BEAST_SPRITE_URLS)images.add(src);
+  if(dev||region==='ionia_atakhan_camp'||(region!=='ionia_bridge'&&REGIONS[region].spawns.some(s=>s.kind==='boss_azakana'))){for(const src of ATAKHAN_BEAST_SPRITE_URLS)images.add(src);images.add(ATAKHAN_DISSOLVE_SRC);}
   if(region==='ionia_atakhan_camp'){for(const pose of ['idle','run','basic','hurt','defeat'] as const){images.add(YUNARA_SPRITES[pose].src);images.add(XIN_SPRITES[pose].src);}for(const pose of ['qAttack','w','e','r'] as const)images.add(XIN_SPRITES[pose].src);for(const vfx of Object.values(YUNARA_VFX))images.add(vfx.src);images.add(XIN_W_SPIRIT_ATLAS.src);images.add(XIN_Q_GLOW.src);images.add(XIN_R_RING.src);images.add(XIN_R_ORBIT_ICON);for(const src of FINAL_ZAAHEN_CINEMATIC_ASSETS)images.add(src);for(const src of ATAKHAN_SPRITE_URLS)images.add(src);}
   if(IXTAL_BRUSHES.some(b=>b.region===region))images.add(IXTAL_BRUSH_IMAGE);
   images.add(CHANNELING_ICON);

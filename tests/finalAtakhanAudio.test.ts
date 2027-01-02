@@ -43,3 +43,22 @@ test('while native decode is pending on first play, finale cue uses an already-r
   finish();await prep;assert.equal(heard.length,2,'no stale delayed impact');
  }finally{finish?.();if(beforeW)Object.defineProperty(globalThis,'window',beforeW);else Reflect.deleteProperty(globalThis,'window');if(beforeA)Object.defineProperty(globalThis,'Audio',beforeA);else Reflect.deleteProperty(globalThis,'Audio');}
 });
+
+test('cold Atakhan defeat SFX is preloaded, plays as one synchronized clip, obeys mute and never starts late',async t=>{
+ const fetched:string[]=[],heard:string[]=[];
+ class Gain{gain={value:1};connect(){}disconnect(){}}
+ class Ctx{state='running';destination={};resume(){return Promise.resolve()}createGain(){return new Gain()}async decodeAudioData(){return{length:1,numberOfChannels:1}}}
+ class MockAudio{readyState=3;paused=true;ended=false;error=null;currentTime=0;volume=1;preload='';constructor(public src:string){}canPlayType(){return 'probably'}load(){}play(){heard.push(this.src);return Promise.resolve()}pause(){}}
+ let finish!:()=>void;const pending=new Promise<void>(r=>finish=r);
+ t.mock.method(globalThis,'fetch',async(url:string)=>{fetched.push(url);await pending;return{ok:true,arrayBuffer:async()=>new ArrayBuffer(1)}})
+ const beforeW=Object.getOwnPropertyDescriptor(globalThis,'window'),beforeA=Object.getOwnPropertyDescriptor(globalThis,'Audio');
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{AudioContext:Ctx}});
+ Object.defineProperty(globalThis,'Audio',{configurable:true,value:MockAudio});
+ try{
+  const sound=new SoundFXEngine();sound.setVolume(1);sound.setChannelVolume('sfx',1);
+  const prep=sound.prepareAtakhanDefeatAudio();sound.playAtakhanDefeat();
+  assert.deepEqual(heard,['/assets/audio/atakhan/defeat.ogg']);
+  finish();await prep;assert.deepEqual(fetched,['/assets/audio/atakhan/defeat.ogg']);assert.equal(heard.length,1);
+  sound.setMuted(true);sound.playAtakhanDefeat();assert.equal(heard.length,1);
+ }finally{finish?.();if(beforeW)Object.defineProperty(globalThis,'window',beforeW);else Reflect.deleteProperty(globalThis,'window');if(beforeA)Object.defineProperty(globalThis,'Audio',beforeA);else Reflect.deleteProperty(globalThis,'Audio');}
+});

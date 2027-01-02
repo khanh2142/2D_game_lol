@@ -75,9 +75,34 @@ test('missing death timestamp still animates; scripted bridge retreat never uses
   try{
     const dead=boss({dead:true,retreatTime:10,x:10,y:10,facing:1});
     drawAtakhanRetreat(ctx,dead,10.4,1000,0,700,false);
-    assert.match(images.pop()!,/death\.webp$/);
+    assert.match(images.pop()!,/dissolve\.webp$/);
+    images.length=0;drawAtakhanRetreat(ctx,dead,12.5,1000,0,700,false);assert.deepEqual(images,[]);
     dead.bridgeSkirmish=true;
     drawAtakhanRetreat(ctx,dead,11.6,1000,0,700,true);
     assert.match(images.pop()!,/pounce\.webp$/);
   }finally{globalThis.Image=original;}
+});
+
+test('Atakhan defeat uses exactly eight transparent smoke frames without an opaque JPEG background',async()=>{
+ const {ATAKHAN_DISSOLVE_SRC,ATAKHAN_DISSOLVE_SECONDS,atakhanDissolveFrame,drawAtakhanDissolve}=await import('../src/game/systems/atakhanDeathVisual');
+ assert.deepEqual(spriteImageHeader(readFileSync('public'+ATAKHAN_DISSOLVE_SRC)),{width:1536,height:768,alpha:true,lossless:false,format:'webp'});
+ assert.equal(ATAKHAN_DISSOLVE_SECONDS,2.4);
+ assert.equal(atakhanDissolveFrame(-.01),undefined);assert.equal(atakhanDissolveFrame(2.4),undefined);
+ const original=globalThis.Image;class MockImage{complete=true;naturalWidth=1536;naturalHeight=768;src='';}
+ globalThis.Image=MockImage as any;
+ const frames:number[][]=[];
+ const ctx={save(){},restore(){},scale(x:number,y:number){assert.equal(x,-1);assert.equal(y,1)},drawImage(img:MockImage,x:number,y:number,w:number,h:number){assert.equal(img.src,ATAKHAN_DISSOLVE_SRC);frames.push([x,y,w,h]);}} as any;
+ try{
+  for(let i=0;i<8;i++){const age=(i+.5)*2.4/8;assert.equal(atakhanDissolveFrame(age),i);assert.equal(drawAtakhanDissolve(ctx,96,age),true);}
+  drawAtakhanDissolve(ctx,96,2.4);
+  assert.deepEqual(frames,Array.from({length:8},(_,i)=>[i%4*384,Math.floor(i/4)*384,384,384]));
+ }finally{globalThis.Image=original;}
+});
+
+test('actual Dev kills dissolve even in forest, whereas bridge and campaign forest retreats stay alive',async()=>{
+ const {isAtakhanScriptedEscape}=await import('../src/game/systems/atakhanStory');
+ assert.equal(isAtakhanScriptedEscape(boss(),'ionia_forest',true),false);
+ assert.equal(isAtakhanScriptedEscape(boss(),'ionia_forest',false),true);
+ assert.equal(isAtakhanScriptedEscape(boss({bridgeSkirmish:true}),'ionia_bridge',true),true);
+ assert.equal(isAtakhanScriptedEscape(boss(),'ionia_atakhan_camp',false),false);
 });
