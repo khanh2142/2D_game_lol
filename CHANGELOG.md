@@ -6,6 +6,13 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.4
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🟢 **Buff** | W2 Yunara | Tốc độ projectile **1400 → 1700 px/s**; giữ nguyên báo trước 0,16s, dải thẳng, tầm 570px, sát thương và hồi chiêu. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Yunara | Atlas 8 frame hai Linh Châu xoay 360° theo mặt phẳng dọc, nội suy giữa frame cho mượt. Giữ nguyên DPS, tầm và kích thước hiệu lực. |
+
 ## 02/01/2027 · v0.7.3
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

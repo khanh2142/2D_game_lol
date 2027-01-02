@@ -136,14 +136,14 @@ test('Yunara halos use existing bead centers in every live atlas frame, and neve
  drawYunaraOrbGlow({} as CanvasRenderingContext2D,'defeat',0,height,'r',0);
 });
 
-import {YUNARA_VFX,drawYunaraProjectile,yunaraProjectileVfx,yunaraCastVfx,drawYunaraCastVfx,yunaraVfxFrame} from '../src/game/systems/yunaraVfx';
+import {YUNARA_VFX,drawYunaraProjectile,yunaraProjectileVfx,yunaraCastVfx,drawYunaraCastVfx,yunaraVfxFrame,yunaraWSpinPose} from '../src/game/systems/yunaraVfx';
 import {YUNARA_W2,yunaraW2Touches} from '../src/game/champions/yunaraW2';
 import {releaseCachedImages} from '../src/game/systems/imageCache';
 test('Yunara VFX atlases have transparent frames and a small transfer size',()=>{
  let bytes=0;
  for(const [kind,def] of Object.entries(YUNARA_VFX)){
   const data=readFileSync('public'+def.src),h=spriteImageHeader(data);
-  assert.equal(h.width,def.w*(kind==='w2'?4:3));assert.equal(h.height,def.h*2);assert.ok(h.alpha);bytes+=data.length;
+  assert.equal(h.width,def.w*(kind==='w2'||kind==='w'?4:3));assert.equal(h.height,def.h*2);assert.ok(h.alpha);bytes+=data.length;
  }
  assert.ok(bytes<400000); assert.deepEqual([0,.17,.34,.51,.67,.84,1].map(yunaraVfxFrame),[0,1,2,3,4,5,5]);
 });
@@ -225,7 +225,7 @@ test('W2 warns without damage, locks the aim, then pierces two enemies and never
  spawnEnemyFromTemplate(s,-1,'wasteland_stalker',1300,700,0,2000);
  const other=s.enemies.at(-1);place(other,1300);other.hp=other.maxHp=100000;s.rangedBasicTargetUid=e.uid;
  castYunaraSkill(s,'R');p.cdW=0;castYunaraSkill(s,'W');const beam=s.projectiles.at(-1),x=beam.x,y=beam.y,life=beam.life;
- assert.equal(beam.yunaraW2.windupLeft,YUNARA_W2.windup);
+ assert.equal(beam.yunaraW2.windupLeft,.16);assert.ok(Math.abs(Math.hypot(beam.vx,beam.vy)-1700)<1e-6);assert.equal(beam.life,YUNARA_W2.range/1700);
  updateProjectiles(s,.08);assert.equal(beam.x,x);assert.equal(beam.y,y);assert.equal(beam.life,life);assert.equal(e.hp,e.maxHp);
  p.x+=80;p.facing=-1;updateProjectiles(s,.08);assert.equal(beam.x,x);
  updateProjectiles(s,.30);assert.ok(e.hp<e.maxHp);assert.ok(other.hp<other.maxHp);assert.equal(beam.hitIds.size,2);
@@ -266,3 +266,12 @@ test('bot W2 strikes player one time but projectile keeps travelling after conta
  const after=p.hp;for(let i=0;i<20;i++){s.time+=1/60;updateProjectiles(s,1/60);}
  assert.equal(p.hp,after);assert.ok(!s.projectiles.includes(beam));
 }));
+
+
+test('normal W uses all eight two-bead orbit frames with continuous fractional rotation',()=>{
+ for(let index=0;index<8;index++){
+  const angle=(index+.25)*Math.PI/4,pose=yunaraWSpinPose(angle/13);
+  assert.equal(pose.index,index);assert.ok(Math.abs(pose.remainder-Math.PI/16)<1e-6);
+ }
+ const loop=yunaraWSpinPose(Math.PI*2/13);assert.equal(loop.index,0);assert.ok(loop.remainder<1e-6);
+});

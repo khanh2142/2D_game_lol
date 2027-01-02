@@ -1,5 +1,5 @@
 /** W2 locks its line on cast; only the travelling needle deals damage. */
-export const YUNARA_W2={range:570,speed:1400,windup:.16,radius:18} as const;
+export const YUNARA_W2={range:570,speed:1700,windup:.16,radius:18} as const;
 export interface YunaraW2State {originX:number;originY:number;windupLeft:number}
 export function newYunaraW2(x:number,y:number):YunaraW2State{
  return {originX:x,originY:y,windupLeft:YUNARA_W2.windup};

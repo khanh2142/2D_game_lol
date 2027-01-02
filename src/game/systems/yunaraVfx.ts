@@ -5,7 +5,7 @@ import {getCachedImage} from './imageCache';
 // Player-provided atlases; W2 contains 3 warning frames and 5 needle frames.
 export const YUNARA_VFX={
  basic:{src:'/assets/yunara/vfx/basic.webp',w:112,h:112},
- w:{src:'/assets/yunara/vfx/w.webp',w:144,h:144},
+ w:{src:'/assets/yunara/vfx/w.webp',w:144,h:144,cols:4},
  w2:{src:'/assets/yunara/vfx/w2.webp',w:448,h:64,cols:4},
  q:{src:'/assets/yunara/vfx/q.webp',w:176,h:176},
  e:{src:'/assets/yunara/vfx/e.webp',w:224,h:120},
@@ -17,7 +17,7 @@ function frame(ctx:CanvasRenderingContext2D,kind:YunaraVfxKind,i:number,x:number
  const def=YUNARA_VFX[kind],img=getCachedImage(def.src);
  if(!img)return false;
  ctx.save();ctx.globalAlpha*=alpha;
- const cols=kind==='w2'?4:3;
+ const cols=kind==='w'||kind==='w2'?4:3;
  ctx.drawImage(img,i%cols*def.w,Math.floor(i/cols)*def.h,def.w,def.h,x,y,w,h);
  ctx.restore();return true;
 }
@@ -25,6 +25,13 @@ export function yunaraProjectileVfx(proj:Projectile):'basic'|'w'|'w2'|undefined 
  if(proj.yunaraBasic)return 'basic';
  if(proj.yunaraSlow)return proj.piercing?'w2':'w';
  return undefined;
+}
+// The eight authored frames already turn the two beads by 45° each.
+// Rotate only the fractional remainder between them for smooth motion.
+export function yunaraWSpinPose(age:number){
+ const angle=((age*13)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+ const step=Math.PI/4,index=Math.min(7,Math.floor(angle/step));
+ return {index,remainder:angle-index*step};
 }
 const E_TIP=[361,404,493,496,477,397].map(x=>x/512);
 export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectile,time:number):boolean{
@@ -47,9 +54,10 @@ export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectil
   const ok=frame(ctx,'w2',Math.min(6,2+Math.floor(progress*5)),-shotWidth*.94,-shotHeight/2,shotWidth,shotHeight);
   ctx.restore();return ok;
  }
- const life=kind==='basic'?.85:kind==='w'?510/690:570/1400;
+ const life=kind==='basic'?.85:kind==='w'?510/690:YUNARA_W2.range/YUNARA_W2.speed;
  const age=proj.yunaraWOrb?.age??Math.max(0,life-proj.life);
- const i=kind==='w2'?yunaraVfxFrame(age/life):Math.floor(age*14)%6;
+ const spin=kind==='w'?yunaraWSpinPose(age):undefined;
+ const i=kind==='w2'?yunaraVfxFrame(age/life):spin?.index??Math.floor(age*14)%6;
  ctx.save();ctx.translate(proj.x,proj.y);
  let ok=false;
  if(kind==='w2'){
@@ -58,7 +66,7 @@ export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectil
   ok=frame(ctx,kind,Math.min(6,2+i),-w*.94,-h*.5,w,h);
  }else{
   const size=kind==='basic'?(proj.yunaraBasic?.empowered?42:36):proj.yunaraWOrb?.expanded?118:64;
-  if(kind==='w'){ctx.rotate(age*13);if(proj.yunaraWOrb?.expanded)ctx.globalAlpha*=Math.min(1,proj.yunaraWOrb.lingerLeft/.18);}
+  if(kind==='w'){ctx.rotate(spin!.remainder);if(proj.yunaraWOrb?.expanded)ctx.globalAlpha*=Math.min(1,proj.yunaraWOrb.lingerLeft/.18);}
   if(kind==='basic'&&proj.yunaraBasic?.empowered){
    // Distinguish empowered shots without duplicating the sprite.
    ctx.shadowColor='#c084fc';ctx.shadowBlur=4;

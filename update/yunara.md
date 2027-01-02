@@ -4,6 +4,8 @@ Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueofleg
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.4 | 🟢 **Buff** | W2 tốc độ tia | **1400 → 1700 px/s**, giữ nguyên đường báo 0,16s, tầm, sát thương và hồi chiêu. |
+| 02/01/2027 | v0.7.4 | 🔵 **Cập nhật** | W xoáy Linh Châu | 8 frame hai Linh Châu xoay 360° theo mặt phẳng dọc, nội suy xoay giữa các frame, giữ nguyên DPS và phạm vi. |
 | 02/01/2027 | v0.7.3 | 🔵 **Cập nhật** | W2 Hồ Quang Hủy Diệt | Atlas 8 frame người chơi cung cấp: báo dải thẳng 0,16s, tia xanh bay xuyên trục ngắm; không đổi tầm/tốc/damage/CD, W thường giữ nguyên. |
 | 02/01/2027 | v0.7.1 | 🔵 **Cập nhật** | R hào quang Siêu Phàm | Toàn thân phát tím-vàng bám theo sprite trong 15s, Q chỉ sáng châu; hết buff/ngã gục tắt. Cả player/bot, không đổi gameplay. |
 | 02/01/2027 | v0.6.80 | 🔵 **Cập nhật** | W Niệm Châu Phán Quyết | Châu quay thật, chậm lại khi chạm địch, đòn đầu 70% damage cũ và DPS 10%/0,25s (tối đa 4 nhịp mỗi địch). Tới 510px nở bán kính 56px trong 1s; không đổi W2. Player/bot đồng nhất. |
