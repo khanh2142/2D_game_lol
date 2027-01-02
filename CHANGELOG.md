@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.20
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🟢 **Buff** | Yone nội tại hai kiếm | Kiếm trái **74% → 100% AD vật lý**; kiếm phải **44,4% AD + 29,6% AP → 100% AD + 5% AP** toàn phép, chí mạng phép. Player và bot dùng cùng hệ số 100% AD (bot trước 78%). Không đổi tốc đánh, tỷ lệ/hệ số chí mạng hoặc Q/W/E/R. |
+
 ## 03/01/2027 · v0.9.19
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

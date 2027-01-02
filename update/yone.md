@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 03/01/2027 | v0.9.20 | 🟢 **Buff** | Nội tại hai kiếm | Kiếm trái **74% → 100% AD vật lý**; kiếm phải **44,4% AD + 29,6% AP → 100% AD + 5% AP** (toàn phép, chí mạng phép). Bot dùng cùng hệ số 100% AD (trước 78%). Tốc đánh, chí mạng và kỹ năng không đổi. |
 | 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | Giữ kho VO hiện có; phát luân phiên, không lặp ngay clip vừa nghe. |
 | 27/12/2026 | Bản vá | 🔵 **Cập nhật** | **Build Cao Dev** | Móc Diệt Thủy Quái, Cuồng Đao Guinsoo, Cung Chạng Vạng, Kiếm Vệ Quân, Vỏ Bọc Thích Nghi, Giày Phàm Ăn. Không đổi bộ kỹ năng hay chỉ số cơ sở. |
 | 25/12/2026 | v0.4.1 | 🔵 **Cập nhật** | Q3 → R | Bỏ bộ đệm 0,2 giây; R phải nhấn lại khi Q3 hết khóa. Q3 hất tung 0,85 giây, R cast 0,55 giây và mọi chỉ số giữ nguyên. |

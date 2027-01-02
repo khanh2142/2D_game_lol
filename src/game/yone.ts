@@ -40,15 +40,16 @@ export interface YoneMove {
   strike?: YoneStrike;
 }
 
-/** Steel sword uses AD; magic sword blends 60% AD / 40% AP, preserving its old multiplier. */
-export function yoneBasicStrikeDamage(attack:number,magicPower:number,magicSword:boolean,multiplier=.74):number {
+/** Steel sword uses AD; right sword remains entirely magic, scales mainly with AD
+ * plus a small AP ratio. Both player and bot alternate the same 100% AD attacks. */
+export function yoneBasicStrikeDamage(attack:number,magicPower:number,magicSword:boolean,multiplier=1):number {
   const ad=Math.max(0,attack),ap=Math.max(0,magicPower);
-  return (magicSword?ad*.60+ap*.40:ad)*multiplier;
+  return (magicSword?ad+ap*.05:ad)*multiplier;
 }
 
 export const YONE_MOVES = {
-  slashLeft: { duration: 0.36, strike: { at: 0.16, reach: 84, height: 46, multiplier: 0.74, label: 'Chém trái' } },
-  slashRight: { duration: 0.36, strike: { at: 0.16, reach: 84, height: 46, multiplier: 0.74, label: 'Chém phải' } },
+  slashLeft: { duration: 0.36, strike: { at: 0.16, reach: 84, height: 46, multiplier: 1, label: 'Chém trái' } },
+  slashRight: { duration: 0.36, strike: { at: 0.16, reach: 84, height: 46, multiplier: 1, label: 'Chém phải' } },
   qLeft: { duration: 0.36, strike: { at: 0.16, reach: 172, height: 37, multiplier: 1.00, label: 'Q1 Tử Kiếm' } },
   qRight: { duration: 0.36, strike: { at: 0.16, reach: 172, height: 37, multiplier: 1.00, label: 'Q2 Tử Kiếm' } },
   q3: { duration: 0.46, strike: { at: 0.17, reach: 248, height: 54, multiplier: 1.50, label: 'Q3 Tử Kiếm' } },

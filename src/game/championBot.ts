@@ -34,7 +34,7 @@ export const BOT_MOVES: Record<ChampionKind, Partial<Record<BotMoveId, BotMove>>
       dash: { distance: 350, start: 0.14, end: 0.32 } },
   },
   yone: {
-    basic: { duration: YONE_MOVES.slashLeft.duration, at: 0.16, reach: 84, power: 0.78, slot: 'basic', cooldown: 0.9 },
+    basic: { duration: YONE_MOVES.slashLeft.duration, at: 0.16, reach: 84, power: YONE_MOVES.slashLeft.strike.multiplier, slot: 'basic', cooldown: 0.9 },
     q1: { duration: 0.42, at: 0.20, reach: YONE_MOVES.qLeft.strike.reach, power: 0.95, slot: 'q', cooldown: 0.93 },
     q2: { duration: 0.42, at: 0.20, reach: YONE_MOVES.qRight.strike.reach, power: 0.95, slot: 'q', cooldown: 0.93 },
     q3: { duration: YONE_MOVES.q3.duration, at: 0.22, reach: YONE_MOVES.q3.strike.reach, power: 1.39,

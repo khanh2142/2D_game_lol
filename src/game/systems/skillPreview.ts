@@ -35,7 +35,7 @@ export function getSkillPreview(hud:HudSnapshot,skill:string):SkillPreviewRow[]{
    if(skill==='W'){const d=ad*YONE_MOVES.w.strike.multiplier;return [row('magic','Sát thương',d),row('shield','Khiên 1 mục tiêu / tối đa 3',Math.round(d*.75)+' / '+Math.round(d*1.15))];}
    if(skill==='E')return [row('physical',hud.yoneEchoPreview!==undefined?'Sát thương nhập xác hiện tại':'Mỗi 100 sát thương ghi dấu', (hud.yoneEchoPreview??100)*YONE_E_ECHO_RATIO),row('control','Ngưỡng kết liễu'+targetLabel,targetHp*YONE_EXECUTE_HP_RATIO)];
    if(skill==='R'){const d=Math.round(ad*YONE_MOVES.r.strike.multiplier*CRIT);return [row('physical','Phần vật lý',Math.ceil(d/2)+Math.round(ie)),row('magic','Phần phép',Math.floor(d/2)),row('physical','Tổng · chí mạng',d+Math.round(ie))];}
-   return [row('physical','Kiếm trái · 74% công',yoneBasicStrikeDamage(ad,ap,false,YONE_MOVES.slashLeft.strike.multiplier)),row('magic','Kiếm phải · 44,4% công + 29,6% SMPT',yoneBasicStrikeDamage(ad,ap,true,YONE_MOVES.slashRight.strike.multiplier))];
+   return [row('physical','Kiếm trái · 100% công',yoneBasicStrikeDamage(ad,ap,false,YONE_MOVES.slashLeft.strike.multiplier)),row('magic','Kiếm phải · 100% công + 5% SMPT',yoneBasicStrikeDamage(ad,ap,true,YONE_MOVES.slashRight.strike.multiplier))];
  }
  if(hud.champion==='karma'){
    if(skill==='Q')return [row('magic','Q thường',ap*1.3),row('magic','Mantra Q · lần đầu / nổ sau',Math.round(ap*2.1)+' / '+Math.round(ap*KARMA_BLAST_POWER)),row('magic','Mantra Q · tổng nếu trúng cả hai',sum(ap*2.1,ap*KARMA_BLAST_POWER))];
