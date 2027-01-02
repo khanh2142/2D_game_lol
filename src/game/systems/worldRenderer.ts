@@ -483,6 +483,13 @@ export function drawDrop(ctx: CanvasRenderingContext2D, drop: DropItem, time: nu
 export function drawParticles(ctx: CanvasRenderingContext2D, particles: Particle[]): void {
   for (const p of particles) {
     if(p.kind==='jumpDust'){drawJumpDust(ctx,p);continue;}
+    if(p.kind==='statikkArc'&&p.endX!==undefined&&p.endY!==undefined){
+      const dx=p.endX-p.x,dy=p.endY-p.y,len=Math.max(1,Math.hypot(dx,dy));
+      ctx.save();ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.beginPath();ctx.moveTo(p.x,p.y);
+      for(let i=1;i<5;i++){const t=i/5,offset=(i%2?1:-1)*Math.min(13,len*.08);ctx.lineTo(p.x+dx*t-dy/len*offset,p.y+dy*t+dx/len*offset);}
+      ctx.lineTo(p.endX,p.endY);ctx.strokeStyle='#22d3ee';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#f0fdff';ctx.lineWidth=1.8;ctx.stroke();ctx.restore();continue;
+    }
     if(p.kind==='deadMansDust'){continue;} // Rendered under actors in the ground-effect pass.
     ctx.save();
     ctx.globalAlpha = Math.max(0, (p.life / p.maxLife) * p.alpha);

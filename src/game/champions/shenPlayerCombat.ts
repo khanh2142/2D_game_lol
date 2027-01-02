@@ -1,3 +1,6 @@
+import {isSkillHittable} from '../systems/meleeTargeting';
+import {mercurialImmune} from '../systems/mercurialState';
+import {shieldGainScale} from '../systems/shieldReaver';
 import { healingScale, type ThornStrike } from '../systems/grievousWounds';
 import { botCrowdControlScale } from '../systems/devBotGear';
 import { safeSkillDestination } from '../systems/skillTerrain';
@@ -65,7 +68,7 @@ export function castShenPlayerSkill(ctx: GameEngineContext, skill: CombatSkill, 
   if (!action) return;
   const { p, state, stats, px, py, cds, spend } = action;
   const passive = () => triggerShenPassive(state, p.maxHp, (amount, seconds) => {
-    ctx.yone.shield = Math.max(ctx.yone.shield, amount);
+    ctx.yone.shield = Math.max(ctx.yone.shield, amount*shieldGainScale(p,ctx.time));
     ctx.yone.shieldTimer = Math.max(ctx.yone.shieldTimer, seconds);
   });
   if (skill === 'Q') {
@@ -157,8 +160,8 @@ export function tickShenPlayer(ctx: GameEngineContext, dt: number): void {
   const p = ctx.player;
   const allies = shenPlayerAllies(ctx);
   if(p.cdR<=0&&!state.shenR)p.maxCdR=shenRCooldown(allies.length===0);
-  tickShenKit(state, p, ctx.time, dt, ctx.enemies.filter(e => isBasicTargetable(ctx,e)), enemy => {
-    enemy.shenQSlowUntil = Math.max(enemy.shenQSlowUntil ?? 0, ctx.time + SHEN_Q_SLOW_SECONDS*botCrowdControlScale(enemy));
+  tickShenKit(state, p, ctx.time, dt, ctx.enemies.filter(e => isSkillHittable(ctx,e)), enemy => {
+    if(!mercurialImmune(enemy,ctx.time))enemy.shenQSlowUntil = Math.max(enemy.shenQSlowUntil ?? 0, ctx.time + SHEN_Q_SLOW_SECONDS*botCrowdControlScale(enemy,ctx.time));
     return !!enemy.bot;
   }, allies.map(bridgeAllyBox));
   if (state.shenR) {
@@ -189,7 +192,7 @@ export function tickShenPlayer(ctx: GameEngineContext, dt: number): void {
           const {heal:rawHeal,shield} = shenSoloRecovery(p);
           const heal=Math.round(rawHeal*healingScale(p,ctx.time));
           p.hp = Math.min(p.maxHp,p.hp + heal);
-          ctx.yone.shield = Math.max(ctx.yone.shield,shield);
+          ctx.yone.shield = Math.max(ctx.yone.shield,shield*shieldGainScale(p,ctx.time));
           ctx.yone.shieldTimer = Math.max(ctx.yone.shieldTimer,2);
           if (heal > 0) spawnFloatingText(ctx,p.x+p.w/2,p.y-22,`+${heal} HP`,'#4ade80',.8);
           ctx.emitHud();
@@ -201,7 +204,7 @@ export function tickShenPlayer(ctx: GameEngineContext, dt: number): void {
         state.shenBlade = { ...shenCenter(p), hits: new Set() };
         refreshShenPassive(state);
         triggerShenPassive(state, p.maxHp, (amount, seconds) => {
-          ctx.yone.shield = Math.max(ctx.yone.shield, amount);
+          ctx.yone.shield = Math.max(ctx.yone.shield, amount*shieldGainScale(p,ctx.time));
           ctx.yone.shieldTimer = Math.max(ctx.yone.shieldTimer, seconds);
         });
         ctx.emitHud();
@@ -214,14 +217,14 @@ export function tickShenPlayer(ctx: GameEngineContext, dt: number): void {
     const p = ctx.player;
     const ap = computeChampionStats(ctx.save.level, 'shen', ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).magicPower;
     for (const e of ctx.enemies) {
-      if (!isBasicTargetable(ctx,e) || state.dashHitIds.has(e.uid)) continue;
+      if (!isSkillHittable(ctx,e) || state.dashHitIds.has(e.uid)) continue;
       if (e.x + e.w >= p.x - 10 && e.x <= p.x + p.w + 10 && e.y + e.h >= p.y - 10 && e.y <= p.y + p.h + 10) {
         state.dashHitIds.add(e.uid);
         const dealt = damageEnemy(ctx, e, shenEDamage(p.maxHp, ap), false, true, 'E Vô Ảnh Bộ', 'skill', 'magic', (dead) => handleEnemyDeath(ctx, dead));
         if (dealt > 0 && !state.shenERefunded) { state.shenERefunded = true; refundShenEnergy(p.resource); }
         if (e.bot) refreshShenPassive(state);
-        if (!e.dead && !e.isDummy) {
-          e.shenTauntMaxDuration = SHEN_E_TAUNT_SECONDS*botCrowdControlScale(e);
+        if (!e.dead && !e.isDummy&&!mercurialImmune(e,ctx.time)) {
+          e.shenTauntMaxDuration = SHEN_E_TAUNT_SECONDS*botCrowdControlScale(e,ctx.time);
           e.shenTauntedUntil = ctx.time + e.shenTauntMaxDuration;
           ctx.hudVitalDirty=true;
           e.facing = e.x + e.w / 2 < p.x + p.w / 2 ? 1 : -1;

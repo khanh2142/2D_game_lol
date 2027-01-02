@@ -1,10 +1,11 @@
+import {shieldGainScale,type ShieldReaverCarrier} from './shieldReaver';
 import {isIoniaGearEquipped} from './ioniaGear';
 import type {PlayerSaveData} from '../types';
 export const ORI_SHIELD_RATIO=.08,ORI_SHIELD_TIME=2,ORI_SHIELD_CD=8,ORI_TRIGGER_RATIO=.30,ORI_WINDOW=6,ORI_CD=16,ORI_RANGE=450,ORI_RADIUS=150,ORI_STUN=1.25,ORI_FLIGHT=.28;
 export const HAND_CD=5,HAND_RANGE=350,HAND_THRESHOLD=.10,HAND_FLIGHT=.28;
 type Gear=PlayerSaveData['ioniaGear'];
 export type ArcaneFlight={start:number;fromX:number;fromY:number;toX:number;toY:number;targetUid:number;resolved?:boolean};
-export type ArcaneCarrier={arcaneOri?:{shield:number;shieldUntil:number;shieldReadyAt:number;shieldFlashUntil?:number;readyAt:number;hits:{at:number;amount:number}[];flight?:ArcaneFlight};arcaneHandReadyAt?:number;arcaneHandFlight?:ArcaneFlight;arcaneBagPauseUntil?:number};
+export type ArcaneCarrier=ShieldReaverCarrier&{arcaneOri?:{shield:number;shieldUntil:number;shieldReadyAt:number;shieldFlashUntil?:number;readyAt:number;hits:{at:number;amount:number}[];flight?:ArcaneFlight};arcaneHandReadyAt?:number;arcaneHandFlight?:ArcaneFlight;arcaneBagPauseUntil?:number};
 export const oriEquipped=(gear:Gear)=>isIoniaGearEquipped(gear,'arcaneOri');
 export const handEquipped=(gear:Gear)=>isIoniaGearEquipped(gear,'arcaneHand');
 export function oriRemaining(body:ArcaneCarrier,time:number){return Math.max(0,(body.arcaneOri?.readyAt??0)-time);}
@@ -18,7 +19,7 @@ export function absorbOriShield(body:ArcaneCarrier,gear:Gear,time:number,maxHp:n
  if(!canShield||triggerDamage<=0||!oriEquipped(gear)||oriRemaining(body,time)>0||oriInFlight(body,time))return 0;
  const s=oriState(body);
  if(s.shieldUntil<=time)s.shield=0;
- if(s.shieldReadyAt<=time&&(!noCooldown||s.shield<=0)){s.shield=Math.max(1,Math.round(maxHp*ORI_SHIELD_RATIO));s.shieldUntil=time+ORI_SHIELD_TIME;s.shieldReadyAt=time+(noCooldown?0:ORI_SHIELD_CD);s.shieldFlashUntil=time+.38;}
+ if(s.shieldReadyAt<=time&&(!noCooldown||s.shield<=0)){s.shield=Math.max(1,Math.round(maxHp*ORI_SHIELD_RATIO*shieldGainScale(body,time)));s.shieldUntil=time+ORI_SHIELD_TIME;s.shieldReadyAt=time+(noCooldown?0:ORI_SHIELD_CD);s.shieldFlashUntil=time+.38;}
  const consumed=Math.min(Math.max(0,incoming),s.shield);s.shield-=consumed;if(consumed>0)s.shieldFlashUntil=time+.38;return consumed;
 }
 export function recordOriHit(body:ArcaneCarrier,gear:Gear,time:number,actualHpDamage:number){

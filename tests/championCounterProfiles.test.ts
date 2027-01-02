@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CHAMPION_NAMES} from '../src/game/worldData';
@@ -19,4 +20,17 @@ test('counter sensor reads only chosen opponent visible cues; ready tornado is s
  champion='karma';assert.equal(observeCounterThreat(ctx),true);champion='shen';assert.equal(observeCounterThreat(ctx),false);ctx.player.dashingTimer=.1;assert.equal(observeCounterThreat(ctx),true);
  champion='yasuo';assert.equal(observeCounterThreat(ctx),false);
  champion='zed';assert.equal(observeCounterThreat(ctx),false);ctx.projectiles=[{fromPlayer:true,isSkill:true,life:1}];assert.equal(observeCounterThreat(ctx),true);
+});
+
+test('COUNTERS.md documents every playable champion exactly once, including Zaahen',()=>{
+ const markdown=readFileSync('COUNTERS.md','utf8');
+ const names=[...markdown.matchAll(/^\| ([^|]+) \|/gm)].map(m=>m[1].trim()).filter(name=>name!=='Đối thủ'&&name!==':---');
+ assert.deepEqual(names.sort(),Object.values(CHAMPION_NAMES).sort());
+ assert.match(markdown,/Zaahen[^\n]*8 cộng dồn[^\n]*5s/);
+});
+test('Zaahen counter observes actual W/E/R windups rather than a Yone action',()=>{
+ const ctx:any={getChampion:()=> 'zaahen',allyChampion:{zaahen:{stacks:8}},yone:{action:{kind:'r'}}};
+ assert.equal(observeCounterThreat(ctx),false);
+ for(const kind of ['w','e','r']){ctx.allyChampion.zaahen.pending={kind,remaining:.4};assert.equal(observeCounterThreat(ctx),true);}
+ ctx.allyChampion.zaahen.pending=undefined;assert.equal(observeCounterThreat(ctx),false);
 });

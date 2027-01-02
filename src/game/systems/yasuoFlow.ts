@@ -7,9 +7,9 @@ export const YASUO_R_SHIELD_RATIO = .04;
 export const YASUO_R_SHIELD_AFTER = 1;
 
 /** Last Breath restores Flow once on a valid cast, without stacking shields. */
-export function yasuoUltShield(resource: CombatResource | undefined, maxHp: number, previousShield: number, castSeconds:number) {
+export function yasuoUltShield(resource: CombatResource | undefined, maxHp: number, previousShield: number, castSeconds:number,shieldScale=1) {
   if (resource?.kind === 'rage') resource.current = resource.max;
-  return {shield:Math.max(previousShield,Math.round(maxHp*YASUO_R_SHIELD_RATIO)),
+  return {shield:Math.max(previousShield,Math.round(maxHp*YASUO_R_SHIELD_RATIO*shieldScale)),
     shieldTimer:castSeconds+YASUO_R_SHIELD_AFTER};
 }
 

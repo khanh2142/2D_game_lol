@@ -152,7 +152,7 @@ export const SWEEPING_BLADE = {
 };
 
 export function getGearMoveSpeedMultiplier(gear?:PlayerSaveData['ioniaGear']):number {
-  return 1+(gearCount(gear,'deadMansPlate')>0?IONIA_GEAR.deadMansPlate.moveSpeedPercent:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'swiftBelt'))*IONIA_GEAR.swiftBelt.moveSpeedPercent+(gearCount(gear,'krakenSlayer')>0?IONIA_GEAR.krakenSlayer.moveSpeedPercent:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'songSwords'))*IONIA_GEAR.songSwords.moveSpeedPercent+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'tailFeather'))*IONIA_GEAR.tailFeather.moveSpeedPercent;
+  return 1+(gearCount(gear,'statikkShiv')>0?IONIA_GEAR.statikkShiv.moveSpeedPercent:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'aetherWisp'))*IONIA_GEAR.aetherWisp.moveSpeedPercent+(gearCount(gear,'deadMansPlate')>0?IONIA_GEAR.deadMansPlate.moveSpeedPercent:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'swiftBelt'))*IONIA_GEAR.swiftBelt.moveSpeedPercent+(gearCount(gear,'krakenSlayer')>0?IONIA_GEAR.krakenSlayer.moveSpeedPercent:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'songSwords'))*IONIA_GEAR.songSwords.moveSpeedPercent+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'tailFeather'))*IONIA_GEAR.tailFeather.moveSpeedPercent;
 }
 export function getChampionMoveSpeed(champion: ChampionKind, gear?: PlayerSaveData['ioniaGear']): number {
   return (getBaseChampionMoveSpeed(champion) + getEquippedMoveSpeedBonus(gear))*getGearMoveSpeedMultiplier(gear);

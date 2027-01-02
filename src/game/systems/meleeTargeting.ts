@@ -1,3 +1,4 @@
+import {mercurialUntargetable} from './mercurialState';
 import {limitSolidHorizontalTravel} from './skillTerrain';
 import {jumpSpeedScale} from './bootEffects';
 import {isYoneBotUntargetable} from '../yone';
@@ -43,8 +44,11 @@ export function canAttackFromApproach(ctx: GameEngineContext, p: Body, target: E
   return playerSpan?.y === targetSpan.y && playerSpan.minX === targetSpan.minX && playerSpan.maxX === targetSpan.maxX;
 }
 
-export function isBasicTargetable(ctx: GameEngineContext, e: EnemyEntity): boolean {
+export function isSkillHittable(ctx: GameEngineContext, e: EnemyEntity): boolean {
   return !e.dead && !isYoneBotUntargetable(e) && (!e.bridgeSkirmish || Boolean(ctx.bridgeAssist?.opened));
+}
+export function isBasicTargetable(ctx: GameEngineContext, e: EnemyEntity): boolean {
+  return isSkillHittable(ctx,e)&&!mercurialUntargetable(e,ctx.time);
 }
 
 export function getLockedBasicTarget(ctx: GameEngineContext): EnemyEntity | undefined {

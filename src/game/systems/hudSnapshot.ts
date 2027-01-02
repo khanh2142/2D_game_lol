@@ -16,8 +16,14 @@ import {buildOpponentInspection} from './opponentInspection';
 import {guinsooAttackSpeed,guinsooActive} from './guinsoo';
 import {twilightRemaining,twilightPhase} from './twilightBow';
 import {slingshotCooldown} from './slingshot';
+import {mercurialCooldown,mercurialRemaining} from './mercurialState';
+import {ruinedKingHits} from './ruinedKing';
+import {shojinRemaining,shojinDamageRemaining,shojinStacks} from './shojin';
+import {shieldbowShield,shieldbowCooldown,shieldbowRemaining,sterakRemaining} from './shieldbow';
+import {energizedCharge} from './energized';
+import {shieldReaverRemaining,shieldReaverReduction} from './shieldReaver';
 import {bloodthirsterShield,bloodthirsterBuff,bloodthirsterCooldown,effectiveLifesteal} from './bloodthirster';
-import {eclipseShield,eclipseCooldown} from './eclipse';
+import {eclipseShield,eclipseCooldown,eclipseMarkRemaining} from './eclipse';
 import { equippedGearIds } from './ioniaGear';
 import { getQuestAcceptedIds, getQuestCompletionOrder } from './questJournal';
 import {bootOmnivamp,bootProc,skillCooldownScale,skillHaste} from './bootEffects';
@@ -162,11 +168,11 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     darkSealStacks:ctx.save.darkSealStacks,
     mejaiStacks:ctx.save.mejaiStacks,
     bootBuff:bootProc(ctx)>0&&ctx.bootProc?{id:ctx.bootProc.id,bonus:ctx.bootProc.bonus,remaining:ctx.bootProc.until-ctx.time}:undefined,
-    vowDebtRemaining:vowDebtRemaining(p),
+    vowDebtRemaining:vowDebtRemaining(p,'knightsVow'),deathDanceDebtRemaining:vowDebtRemaining(p,'deathDance'),
     doranHelmetStacks:helmetStacks(ctx),
     doranHelmetRemaining:helmetStacks(ctx)>0&&ctx.doranHelmet?Math.max(0,ctx.doranHelmet.lastHitAt+HELMET_HOLD_SECONDS+HELMET_DECAY_SECONDS-ctx.time):undefined,
-    scytheProcRemaining:ctx.scytheProc&&ctx.player.hp>0&&ctx.time<ctx.scytheProc.until&&isIoniaGearEquipped(ctx.save.ioniaGear,'scythe')?ctx.scytheProc.until-ctx.time:undefined,
-    scytheProcGold:ctx.scytheProc&&ctx.player.hp>0&&ctx.time<ctx.scytheProc.until&&isIoniaGearEquipped(ctx.save.ioniaGear,'scythe')?ctx.scytheProc.gold:undefined,
+    scytheProcRemaining:ctx.scytheProc&&ctx.player.hp>0&&ctx.time<ctx.scytheProc.until&&(isIoniaGearEquipped(ctx.save.ioniaGear,'scythe')||isIoniaGearEquipped(ctx.save.ioniaGear,'collector'))?ctx.scytheProc.until-ctx.time:undefined,
+    scytheProcGold:ctx.scytheProc&&ctx.player.hp>0&&ctx.time<ctx.scytheProc.until&&(isIoniaGearEquipped(ctx.save.ioniaGear,'scythe')||isIoniaGearEquipped(ctx.save.ioniaGear,'collector'))?ctx.scytheProc.gold:undefined,
     firstPotionGranted: ctx.save.firstPotionGranted,
     hpPotionHealPercent: ctx.save.hpPotionHealPercent,
     hpPotionCooldown: p.hpPotionCooldown,
@@ -175,17 +181,17 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     maxPotionCooldown: p.maxPotionCooldown,
     qStacks: p.qStacks,
     qStackTimer: p.qStackTimer,
-    skillHaste:skillHaste(ctx.save.ioniaGear),
+    skillHaste:skillHaste(ctx.save.ioniaGear,p),
     yoneEchoPreview:activeBossEntity?ctx.yone.spirit?.damage.get(activeBossEntity):undefined,
     zedMarkPreview:activeBossEntity?.zedMark?.recordedDamage,
-    cdQ: p.cdQ*skillCooldownScale(ctx.save.ioniaGear),
-    maxCdQ: p.maxCdQ*skillCooldownScale(ctx.save.ioniaGear),
-    cdW: p.cdW*skillCooldownScale(ctx.save.ioniaGear),
-    maxCdW: p.maxCdW*skillCooldownScale(ctx.save.ioniaGear),
-    cdE: p.cdE*skillCooldownScale(ctx.save.ioniaGear),
-    maxCdE: p.maxCdE*skillCooldownScale(ctx.save.ioniaGear),
-    cdR: p.cdR*skillCooldownScale(ctx.save.ioniaGear),
-    maxCdR: p.maxCdR*skillCooldownScale(ctx.save.ioniaGear),
+    cdQ: p.cdQ*skillCooldownScale(ctx.save.ioniaGear,p),
+    maxCdQ: p.maxCdQ*skillCooldownScale(ctx.save.ioniaGear,p),
+    cdW: p.cdW*skillCooldownScale(ctx.save.ioniaGear,p),
+    maxCdW: p.maxCdW*skillCooldownScale(ctx.save.ioniaGear,p),
+    cdE: p.cdE*skillCooldownScale(ctx.save.ioniaGear,p),
+    maxCdE: p.maxCdE*skillCooldownScale(ctx.save.ioniaGear,p),
+    cdR: p.cdR*skillCooldownScale(ctx.save.ioniaGear,p),
+    maxCdR: p.maxCdR*skillCooldownScale(ctx.save.ioniaGear,p),
     rReadyAirborne,
     regionId: region.id,
     regionName: region.name,
@@ -221,7 +227,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     activeBoss: activeBossEntity
       ? {
           uid: activeBossEntity.uid,
-          vowDebtRemaining:vowDebtRemaining(activeBossEntity),
+          vowDebtRemaining:vowDebtRemaining(activeBossEntity,'knightsVow'),deathDanceDebtRemaining:vowDebtRemaining(activeBossEntity,'deathDance'),
           grievousRemaining:grievousRemaining(activeBossEntity,ctx.time),
           grievousSource:grievousSource(activeBossEntity,ctx.time),
           inspection:buildOpponentInspection(activeBossEntity,ctx.time),
@@ -232,6 +238,13 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           maxHp: activeBossEntity.dummyHealth?.maxHp ?? activeBossEntity.maxHp,
           shield: activeBossEntity.bot?.shield ?? 0,
           eclipseShield:eclipseShield(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
+          eclipseMarkRemaining:eclipseMarkRemaining(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
+          mercurialCooldown:mercurialCooldown(activeBossEntity,ctx.time),mercurialRemaining:mercurialRemaining(activeBossEntity,ctx.time),
+          ruinedKingHits:ruinedKingHits(activeBossEntity,activeBossEntity.bot?.devGear?.gear),
+          shojinRemaining:shojinRemaining(activeBossEntity,activeBossEntity.bot?.devGear?.gear),shojinDamageRemaining:shojinDamageRemaining(activeBossEntity,activeBossEntity.bot?.devGear?.gear),shojinStacks:shojinStacks(activeBossEntity,activeBossEntity.bot?.devGear?.gear),
+          shieldbowShield:shieldbowShield(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time),shieldbowRemaining:shieldbowRemaining(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time,'shieldbow'),shieldbowCooldown:shieldbowCooldown(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time,'shieldbow'),sterakRemaining:sterakRemaining(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time),sterakCooldown:shieldbowCooldown(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time,'sterak'),
+          energizedCharge:Math.floor(energizedCharge(activeBossEntity,activeBossEntity.bot?.devGear?.gear)),
+          shieldReaverRemaining:shieldReaverRemaining(activeBossEntity,ctx.time),shieldReaverReduction:shieldReaverReduction(activeBossEntity,ctx.time),
           bloodthirsterShield:bloodthirsterShield(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time),bloodthirsterBuff:bloodthirsterBuff(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time),bloodthirsterCooldown:bloodthirsterCooldown(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time),
           guinsoo:guinsooActive(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.guinsoo,ctx.time),
           adaptiveShellActive:adaptiveShellActive(activeBossEntity.bot?.devGear?.gear,activeBossEntity.adaptiveShell),
@@ -291,6 +304,13 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     champion,
     yoneShield: ctx.yone.shield,
     eclipseShield:eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
+    eclipseMarkRemaining:eclipseMarkRemaining(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
+    mercurialCooldown:mercurialCooldown(ctx.player,ctx.time),mercurialRemaining:mercurialRemaining(ctx.player,ctx.time),
+    ruinedKingHits:ruinedKingHits(ctx.player,ctx.save.ioniaGear),
+    shojinRemaining:shojinRemaining(ctx.player,ctx.save.ioniaGear),shojinDamageRemaining:shojinDamageRemaining(ctx.player,ctx.save.ioniaGear),shojinStacks:shojinStacks(ctx.player,ctx.save.ioniaGear),
+    shieldbowShield:shieldbowShield(ctx.player,ctx.save.ioniaGear,ctx.time),shieldbowRemaining:shieldbowRemaining(ctx.player,ctx.save.ioniaGear,ctx.time,'shieldbow'),shieldbowCooldown:shieldbowCooldown(ctx.player,ctx.save.ioniaGear,ctx.time,'shieldbow'),sterakRemaining:sterakRemaining(ctx.player,ctx.save.ioniaGear,ctx.time),sterakCooldown:shieldbowCooldown(ctx.player,ctx.save.ioniaGear,ctx.time,'sterak'),
+    energizedCharge:Math.floor(energizedCharge(ctx.player,ctx.save.ioniaGear)),
+    shieldReaverRemaining:shieldReaverRemaining(ctx.player,ctx.time),shieldReaverReduction:shieldReaverReduction(ctx.player,ctx.time),
     bloodthirsterShield:bloodthirsterShield(ctx.player,ctx.save.ioniaGear,ctx.time),bloodthirsterBuff:bloodthirsterBuff(ctx.player,ctx.save.ioniaGear,ctx.time),bloodthirsterCooldown:bloodthirsterCooldown(ctx.player,ctx.save.ioniaGear,ctx.time),
     guinsoo:guinsooActive(ctx.save.ioniaGear,ctx.guinsoo,ctx.time),
     adaptiveShellActive:adaptiveShellActive(ctx.save.ioniaGear,ctx.player.adaptiveShell),

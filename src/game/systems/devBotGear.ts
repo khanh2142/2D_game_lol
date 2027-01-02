@@ -4,7 +4,7 @@ import {twilightDefense} from './twilightBow';
 import {applyLifesteal} from './bloodthirster';
 import {phageBonusSpeed} from './phage';
 import {getEnemyMoveSpeed} from './encounterBalance';
-import {procEclipse,type EclipseState} from './eclipse';
+import type {EclipseState} from './eclipse';
 import type {ChampionKind,EnemyEntity,PlayerSaveData} from '../types';
 import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,canEquipIoniaGear,equippedGearIds,equippedGearInSlot,isStackableGear,gearCount,QUICK_ITEM_CAPACITY,type IoniaGear} from './ioniaGear';
 import {helmetDefense,recordHelmetHit,type DoranHelmetState} from './doranHelmet';
@@ -30,21 +30,24 @@ export type DevBotGearPreset='none'|'medium'|'high';
  * intended completed builds (Lv20+, 4000 gold+), not starter/farming,
  * low-tier ingredients or disabled gear. Special currency items stay manual. */
 const HIGH_BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
- // Attack-speed duelist, completed on-hit items with sustain plus mixed defenses.
- yasuo:['krakenSlayer','twilightBow','guinsoo','unendingDespair','jaksho','witsEnd','songSwords','guardianSword','doranBlade','critCloak','critCloak','dagger','longSword'],
- // Hybrid attack-speed swordsman with HP/haste for repeated skill combos.
- yone:['krakenSlayer','guinsoo','twilightBow','witsEnd','jaksho','unendingDespair','guardianSword','agileAxe','recurveBow','songSwords','doranBlade','longSword','dagger'],
- // Ability-led physical damage plus a durability/haste slot; no farm item.
- zed:['krakenSlayer','twilightBow','guinsoo','jaksho','deadMansPlate','unendingDespair','guardianSword','pickaxe','kindlegem','longSword','doranBlade','glowingDust','silkArmor'],
- // On-hit fighter with enough resistance and self-heal to stay on targets.
- xinzhao:['krakenSlayer','twilightBow','guinsoo','jaksho','unendingDespair','deadMansPlate','guardianSword','agileAxe','doranBlade','doranHelmet','dagger'],
- zaahen:['krakenSlayer','twilightBow','guinsoo','jaksho','unendingDespair','deadMansPlate','guardianSword','agileAxe','doranBlade','dagger'],
- yunara:['krakenSlayer','guinsoo','twilightBow','nashorsTooth','witsEnd','mejai','songSwords','guardianSword','doranBlade','critCloak','dagger'],
- irelia:['krakenSlayer','guinsoo','witsEnd','jaksho','unendingDespair','twilightBow','agileAxe','recurveBow','scoutSlingshot','guardianSword','doranBlade','doranHelmet','dagger'],
- // AP/haste, Nashor ranged basics and one hybrid resistance slot.
- karma:['mejai','nashorsTooth','guinsoo','witsEnd','jaksho','twilightBow','blastingWand','demonBook','doranRing','darkSeal','oldBook','demonBook','silverCloak','glowingDust'],
- // Tanking, magic/resistance scaling, grievous wounds, aura and sustain.
- shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','deadMansPlate','brambleVest','bamisCinder','kindlegem','chainVest','silverCloak','doran','doranHelmet','rubyCrystal','silkArmor','clothRobe'],
+ // Crit/on-hit duelist; lifeline and sustain.
+ yasuo:['infinityEdge','shieldbow','krakenSlayer','ruinedKing','statikkShiv','deathDance','noonquiver','vampiricScepter','bfSword','songSwords','recurveBow','doranBlade','critCloak','dagger','longSword'],
+ // Crit with sustained physical and hybrid magic hits.
+ yone:['infinityEdge','shieldbow','bloodthirster','krakenSlayer','witsEnd','deathDance','noonquiver','vampiricScepter','bfSword','songSwords','agileAxe','doranBlade','longSword','dagger'],
+ // Lethality/haste assassin, shield counter and active cleanse.
+ zed:['collector','serpentsFang','eclipseReworked','shojin','mercurial','blackCleaver','serratedDirk','caulfieldsWarhammer','bfSword','pickaxe','tunneler','longSword','doranBlade','glowingDust','silkArmor'],
+ // On-hit bruiser for long trades.
+ xinzhao:['ruinedKing','blackCleaver','shojin','sterak','deathDance','witsEnd','phage','tunneler','caulfieldsWarhammer','vampiricScepter','recurveBow','doranBlade','doranHelmet','dagger'],
+ // Ability-led AD fighter with health, delay and sustain.
+ zaahen:['eclipseReworked','shojin','sterak','deathDance','blackCleaver','bloodthirster','tunneler','caulfieldsWarhammer','steelSigil','bfSword','doranBlade','longSword','rubyCrystal','dagger'],
+ // Ranged crit and attack speed, one lifeline.
+ yunara:['statikkShiv','infinityEdge','shieldbow','bloodthirster','krakenSlayer','guinsoo','noonquiver','vampiricScepter','scoutSlingshot','bfSword','songSwords','doranBlade','critCloak','dagger'],
+ // On-hit duelist with hybrid defense and delayed damage.
+ irelia:['ruinedKing','guinsoo','witsEnd','deathDance','sterak','statikkShiv','vampiricScepter','recurveBow','tunneler','steelSigil','agileAxe','doranBlade','doranHelmet','dagger'],
+ // AP/AS with Statikk hybrid and MR.
+ karma:['mejai','nashorsTooth','statikkShiv','guinsoo','witsEnd','jaksho','aetherWisp','blastingWand','demonBook','doranRing','darkSeal','oldBook','demonBook','silverCloak','glowingDust'],
+ // Tank and one lifeline, no second damage-delay item.
+ shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','sterak','brambleVest','kindlegem','chainVest','silverCloak','steelSigil','doran','doranHelmet','rubyCrystal','silkArmor','clothRobe'],
 };
 export interface DevBotGearState {
  gear:NonNullable<PlayerSaveData['ioniaGear']>;
@@ -77,8 +80,8 @@ export function createDevBotGear(champion:ChampionKind,level:number,preset:DevBo
 }
 export const botGear=(e:EnemyEntity)=>e.bot?.devGear?.gear;
 export const botMoveSpeed=(e:EnemyEntity)=>(getEnemyMoveSpeed(e)+getEquippedMoveSpeedBonus(botGear(e)))*getGearMoveSpeedMultiplier(botGear(e))+phageBonusSpeed(e,botGear(e),e.bot?.champion);
-export const botSkillCooldownScale=(e:EnemyEntity)=>skillCooldownScale(botGear(e));
-export const botCrowdControlScale=(e:EnemyEntity)=>crowdControlScale(botGear(e));
+export const botSkillCooldownScale=(e:EnemyEntity)=>skillCooldownScale(botGear(e),e);
+export const botCrowdControlScale=(e:EnemyEntity,now?:number)=>crowdControlScale(botGear(e),e,now);
 export const botJumpSpeedScale=(e:EnemyEntity)=>jumpSpeedScale(botGear(e));
 export function botGearDefense(e:EnemyEntity,time:number,kind:'physical'|'magic'|'true'='physical'):number{
  const s=e.bot?.devGear;if(!s||kind==='true')return 0;
@@ -91,7 +94,6 @@ export function botHelmetHit(e:EnemyEntity,time:number,damage:number):void{
 }
 export function botResolvedHit(source:EnemyEntity|undefined,damage:number,execute=false,time=0,physical=false,basic=false):void{
  const s=source?.bot?.devGear;if(!s||!source||source.dead||source.hp<=0||execute||damage<=0)return;
- if(physical)s.eclipse=procEclipse(s.gear,s.eclipse,time,source.maxHp,damage);
  const heal=getOmnivampHeal(damage,source.hp,source.maxHp,ioniaGearBonus(s.gear).omnivamp*healingScale(source,time));
  source.hp=Math.min(source.maxHp,source.hp+heal);
  if(basic)applyLifesteal(source,s.gear,time,damage,healingScale(source,time));

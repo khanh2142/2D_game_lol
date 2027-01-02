@@ -1,3 +1,4 @@
+import {mercurialUntargetable,mercurialImmune} from '../systems/mercurialState';
 import {advanceZaahenDetermination} from './zaahenCombat';
 import {isRocketDashing} from '../systems/hextechItemRules';
 import {spawnJumpDust} from '../systems/jumpDust';
@@ -6,6 +7,8 @@ import {healingScale} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear} from '../systems/devBotGear';
+import {shieldGainScale} from '../systems/shieldReaver';
+import {shieldbowShield} from '../systems/shieldbow';
 import {bloodthirsterShield} from '../systems/bloodthirster';
 import { eclipseShield } from '../systems/eclipse';
 import { isIoniaGearEquipped } from '../systems/ioniaGear';
@@ -316,7 +319,7 @@ export function yoneBotEchoLethal(ctx:GameEngineContext,bot:ChampionBotState):bo
    !(ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0||(ctx.duelRoot??0)>0);
  return computeIncomingDamage({
    rawAtk:recorded*YONE_E_ECHO_RATIO,mode:'echo',hitType:'skill',defense:0,champion:champ,
-   passiveCd:p.passiveCd,yoneShield:ctx.yone.shield+eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time)+bloodthirsterShield(p,ctx.save.ioniaGear,ctx.time),
+   passiveCd:p.passiveCd,yoneShield:ctx.yone.shield+eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time)+bloodthirsterShield(p,ctx.save.ioniaGear,ctx.time)+shieldbowShield(p,ctx.save.ioniaGear,ctx.time),
    maxHp:p.maxHp,currentHp:p.hp,doranShield:ctx.save.level>=3&&isIoniaGearEquipped(ctx.save.ioniaGear,'doran'),
    ireliaWHolding:guardingIrelia,
  }).finalDamage>=p.hp;
@@ -371,6 +374,7 @@ export function canSpendYoneEForThreat(ctx:GameEngineContext,e:EnemyEntity,facin
 }
 
 function startBotMove(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotState, move: BotMoveId): void {
+  if(mercurialUntargetable(ctx.player,ctx.time)&&(move==='basic'||bot.champion==='yasuo'&&move==='r'))return;
   let spec = BOT_MOVES[bot.champion][move];
   if (!spec) return;
   if (move === 'basic') spec = { ...spec, cooldown: getChampionBasicAttackTime(bot.champion, bot.level, 1, bot.devGear?.gear,guinsooAttackSpeed(bot.devGear?.gear,bot.devGear?.guinsoo,ctx.time)) };
@@ -435,10 +439,10 @@ function startBotMove(ctx: GameEngineContext, e: EnemyEntity, bot: ChampionBotSt
     e.facing = bot.action.facing;
   }
   if (yasuoR) {
-    Object.assign(bot,yasuoUltShield(e.resource,e.maxHp,bot.shield,spec.duration));
+    Object.assign(bot,yasuoUltShield(e.resource,e.maxHp,bot.shield,spec.duration,shieldGainScale(e,ctx.time)));
     ctx.hudVitalDirty=true;
     soundFX.playYasuoSfx('shieldOn');
-    ctx.duelStunnedUntilLanding = true;
+    if(!mercurialImmune(p,ctx.time))ctx.duelStunnedUntilLanding = true;
     p.vx = p.vy = 0;
   }
   if (move === 'r') {
@@ -647,7 +651,7 @@ function resolveBotMove(
     bot.qStacks = Math.min(2, bot.qStacks + 1);
     bot.qTimer = 8;
   } else if (move === 'w' && !yasuo) {
-    bot.shield = Math.round(damage * 0.72);
+    bot.shield = Math.round(damage * 0.72 * shieldGainScale(e,ctx.time));
     bot.shieldTimer = 2;
     bot.yoneWShieldRemaining = bot.shieldTimer;
     soundFX.playYoneGameSfx('wShield');

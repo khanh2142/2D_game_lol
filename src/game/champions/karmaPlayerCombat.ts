@@ -1,3 +1,5 @@
+import {mercurialImmune} from '../systems/mercurialState';
+import {shieldGainScale} from '../systems/shieldReaver';
 import { healingScale } from '../systems/grievousWounds';
 import { karmaHandOrigin, karmaProjectileFlight } from '../systems/karmaProjectileOrigin';
 import { karmaWireBlocked } from '../systems/karmaWindWall';
@@ -128,7 +130,7 @@ export function castKarmaPlayerSkill(ctx: GameEngineContext, skill: CombatSkill,
       ctx.emitHud();
       return;
     }
-    const target = selectRangedBasicTarget(champ, p, ctx.enemies, ctx.rangedBasicTargetUid, KARMA_TARGET_RANGE.w, true);
+    const target = selectRangedBasicTarget(champ, p, ctx.enemies.filter(e=>isBasicTargetable(ctx,e)), ctx.rangedBasicTargetUid, KARMA_TARGET_RANGE.w, true);
     if (!target) return;
     spend();
     p.facing = target.x + target.w / 2 < px ? -1 : 1;
@@ -168,7 +170,7 @@ export function castKarmaPlayerSkill(ctx: GameEngineContext, skill: CombatSkill,
     state.actionDuration = 0.52;
     state.actionKind = 'e';
     const effect = mantra ? KARMA_MANTRA_E : KARMA_E;
-    const shieldAmt = Math.round(p.maxHp * effect.shieldRatio);
+    const shieldAmt = Math.round(p.maxHp * effect.shieldRatio*shieldGainScale(p,ctx.time));
     ctx.yone.shield = Math.max(ctx.yone.shield, shieldAmt);
     ctx.yone.shieldTimer = Math.max(ctx.yone.shieldTimer, effect.shieldSeconds);
     state.karmaEShieldVisual = makeKarmaEShieldVisual(ctx.time, ctx.yone.shieldTimer);
@@ -242,7 +244,7 @@ export function tickKarmaPlayer(ctx: GameEngineContext, dt: number): void {
         if (!blocked) {
           deal(KARMA_W_BURST_RATIO, 'Nổ');
           if (target.dead) return;
-          stunEnemy(target, KARMA_W_STUN_SECONDS);
+          if(!mercurialImmune(target,ctx.time))stunEnemy(target, KARMA_W_STUN_SECONDS,ctx.time);
           if (!soundFX.playIonianImpact('karma', 'wHit')) soundFX.playBlockProjectile();
           ctx.hudVitalDirty = true;
         }
@@ -275,7 +277,7 @@ export function tickKarmaPlayer(ctx: GameEngineContext, dt: number): void {
         for (let i = 0; i < due && !enemy.dead; i++) deal(KARMA_MANTRA_W_TICK_RATIO, 'Dây');
         if (finished && !enemy.dead) {
           deal(KARMA_MANTRA_W_BURST_RATIO, 'Nổ');
-          if (!enemy.dead) stunEnemy(enemy, KARMA_MANTRA_W_STUN_SECONDS);
+          if (!enemy.dead&&!mercurialImmune(enemy,ctx.time)) stunEnemy(enemy, KARMA_MANTRA_W_STUN_SECONDS,ctx.time);
           burstHit = true;
         }
       }

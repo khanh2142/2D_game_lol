@@ -35,13 +35,14 @@ import { YONE_W_SHIELD_DURATION } from '../game/champions/yoneWShield';
 import { KARMA_MANTRA_MAX_STACKS } from '../game/champions/karmaPassive';
 import { MobileMovePad, useShowTouchControls, WildRiftCombatCluster } from './MobileControls';
 
-const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['bloodthirster','blackCleaver','phage','arcaneHand','arcaneOri','hextechGunblade','hextechGlp','hextechRevolver','hextechProtobelt','hextechAlternator','jaksho','unendingDespair','bamisCinder','sunfireAegis','deadMansPlate','brambleVest','thornmail','doran','doranRing','doranHelmet','scythe','darkSeal','mejai','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
+const STATUS_EFFECT_ITEMS=new Set<IoniaGear>(['sterak','mercurial','ruinedKing','shojin','shieldbow','collector','statikkShiv','eclipseReworked','bloodthirster','blackCleaver','phage','arcaneHand','arcaneOri','hextechGunblade','hextechGlp','hextechRevolver','hextechProtobelt','hextechAlternator','jaksho','unendingDespair','bamisCinder','sunfireAegis','deadMansPlate','brambleVest','thornmail','doran','doranRing','doranHelmet','scythe','darkSeal','mejai','bootsGlutton','bootsInsight','bootsImmortal','bootsSilver','recurveBow','scoutSlingshot','twilightBow','krakenSlayer','nashorsTooth','witsEnd','guinsoo']);
 export const hasStatusEffect=(id:IoniaGear)=>STATUS_EFFECT_ITEMS.has(id);
 /** Lower-tier copies with the same passive remain equipped but do not duplicate HUD status. */
-export function statusEffectGearIds(ids:readonly IoniaGear[],vowDebtRemaining=0):IoniaGear[]{
- const items=ids.filter(id=>hasStatusEffect(id)&&!(id==='bamisCinder'&&ids.includes('sunfireAegis'))&&!(id==='brambleVest'&&ids.includes('thornmail')));
+export function statusEffectGearIds(ids:readonly IoniaGear[],vowDebtRemaining=0,deathDanceDebtRemaining=0):IoniaGear[]{
+ const items=ids.filter(id=>hasStatusEffect(id)&&!(id==='scythe'&&ids.includes('collector'))&&!(id==='bamisCinder'&&ids.includes('sunfireAegis'))&&!(id==='brambleVest'&&ids.includes('thornmail')));
  // Vow is an item status, visible only while debt exists (even after unequipping).
  if(vowDebtRemaining>0)items.push('knightsVow');
+ if(deathDanceDebtRemaining>0)items.push('deathDance');
  return items;
 }
 const NPC_PROMPT_BUTTON = "pointer-events-auto min-h-11 border border-amber-400/80 bg-[#090f1c]/95 px-4 py-2 text-center text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20 cursor-pointer";
@@ -96,8 +97,8 @@ export const GameHud: React.FC<GameHudProps> = ({
   const statusTimer = hud.yoneRecallTimer ?? hud.yoneSpiritTimer;
   const activeBoss = hud.activeBoss;
   const quickSlots=getQuickItemSlots(hud);
-  const playerGear = statusEffectGearIds(equippedGearIds(hud.ioniaGear),hud.vowDebtRemaining);
-  const enemyGear=statusEffectGearIds(activeBoss?.devGear??[],activeBoss?.vowDebtRemaining);
+  const playerGear = statusEffectGearIds(equippedGearIds(hud.ioniaGear),hud.vowDebtRemaining,hud.deathDanceDebtRemaining);
+  const enemyGear=statusEffectGearIds(activeBoss?.devGear??[],activeBoss?.vowDebtRemaining,activeBoss?.deathDanceDebtRemaining);
   const showTouchControls = useShowTouchControls();
   const pendingQuests=buildQuestJournal(hud).pending.length;
 
@@ -106,13 +107,14 @@ export const GameHud: React.FC<GameHudProps> = ({
               <div className="mb-1 flex items-center gap-1">
                 {activeBoss.inspection&&<button type="button" data-opponent-avatar={activeBoss.uid} aria-label={`Xem thông tin ${activeBoss.name}`} title="Xem thông tin đối thủ" onClick={()=>onInspectOpponent?.(activeBoss.uid)} className="pointer-events-auto relative size-9 shrink-0 overflow-hidden border border-rose-400/70 bg-slate-950 focus-visible:ring-2 focus-visible:ring-teal-400"><img src={activeBoss.inspection.portrait.src} alt="" className={activeBoss.inspection.portrait.strip?'absolute left-0 top-0 h-full w-[200%] max-w-none object-fill':'h-full w-full object-contain'}/></button>}
                 <div className="min-w-0 flex-1"><VitalCaption boss label={<>{activeBoss.name}{activeBoss.level !== undefined && <span className="ml-1 text-amber-300">Lv.{activeBoss.level}</span>}</>}
-                value={<>{activeBoss.isDummy ? '∞/∞' : `${Math.ceil(activeBoss.hp)}/${Math.ceil(activeBoss.maxHp)}`}{activeBoss.shield+((activeBoss.eclipseShield??0)+(activeBoss.oriShield??0)+(activeBoss.bloodthirsterShield??0))>0 && <span className="ml-1 text-white">+{Math.ceil(activeBoss.shield+((activeBoss.eclipseShield??0)+(activeBoss.oriShield??0)+(activeBoss.bloodthirsterShield??0)))}</span>}</>} /></div></div>
-              <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} itemShield={(activeBoss.eclipseShield??0)+(activeBoss.oriShield??0)+(activeBoss.bloodthirsterShield??0)} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
+                value={<>{activeBoss.isDummy ? '∞/∞' : `${Math.ceil(activeBoss.hp)}/${Math.ceil(activeBoss.maxHp)}`}{activeBoss.shield+((activeBoss.eclipseShield??0)+(activeBoss.oriShield??0)+(activeBoss.bloodthirsterShield??0)+(activeBoss.shieldbowShield??0))>0 && <span className="ml-1 text-white">+{Math.ceil(activeBoss.shield+((activeBoss.eclipseShield??0)+(activeBoss.oriShield??0)+(activeBoss.bloodthirsterShield??0)+(activeBoss.shieldbowShield??0)))}</span>}</>} /></div></div>
+              <HealthBar hp={activeBoss.hp} maxHp={activeBoss.maxHp} shield={activeBoss.shield} itemShield={(activeBoss.eclipseShield??0)+(activeBoss.oriShield??0)+(activeBoss.bloodthirsterShield??0)+(activeBoss.shieldbowShield??0)} executeReady={activeBoss.yoneExecuteReady} infinite={activeBoss.isDummy} />
               {activeBoss.resource && <CombatResourceBar boss champion={activeBoss.champion} resource={activeBoss.resource} />}
               <div data-status-layout="enemy" className="mt-1 flex items-start justify-between gap-1">
-              {((activeBoss.cleaverShredRemaining??0)>0 || (activeBoss.grievousRemaining??0)>0 || activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
+              {((activeBoss.shieldReaverRemaining??0)>0 || (activeBoss.cleaverShredRemaining??0)>0 || (activeBoss.grievousRemaining??0)>0 || activeBoss.isDummy || activeBoss.champion || (activeBoss.mpPotionRegen??0)>0 || activeBoss.hpPotionRegenTimer > 0 || activeBoss.shield > 0 ||
                 activeBoss.dariusBloodrage || activeBoss.yoneSpiritTimer !== null || activeBoss.markedByETimer > 0 || (activeBoss.tauntRemaining??0)>0 || activeBoss.crowdControl) && (
                 <div data-status-effects="enemy" className="grid min-w-0 flex-1 min-h-6 grid-cols-[repeat(auto-fill,1.5rem)] auto-rows-[1.5rem] items-start gap-1" aria-label="Trạng thái kẻ địch">
+                  {(activeBoss.shieldReaverRemaining??0)>0&&<ShieldReaverStatus reduction={activeBoss.shieldReaverReduction??0} remaining={activeBoss.shieldReaverRemaining!}/>}
                   {(activeBoss.cleaverShredRemaining??0)>0&&<CleaverShredStatus stacks={activeBoss.cleaverShredStacks??0} remaining={activeBoss.cleaverShredRemaining!}/>}
                   {(activeBoss.grievousRemaining??0)>0&&<GrievousStatus source={activeBoss.grievousSource} remaining={activeBoss.grievousRemaining!}/>}
                   {activeBoss.dariusBloodrage&&<StatusTooltip label="Huyết Nộ" detail="Darius đủ 5 cộng dồn, tăng 25% công vật lý."><span className="relative block h-6 w-6 border border-red-500 text-red-400"><Droplet className="h-full w-full"/></span></StatusTooltip>}
@@ -209,7 +211,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 </div>
               )}
                 {!!enemyGear.length && <div data-dev-bot-gear="" data-status-items="enemy" aria-label="Trang bị kẻ địch" className={`ml-auto grid shrink-0 justify-items-end gap-1 ${gearGridColumns(enemyGear.length)}`}>
-                  {enemyGear.map((id,i)=>id==='arcaneHand'||id==='arcaneOri'?<ArcaneStatus key={id+i} id={id} remaining={id==='arcaneHand'?activeBoss.arcaneHandCooldown??0:(activeBoss.oriCooldown||activeBoss.oriShieldCooldown||0)} max={id==='arcaneHand'?5:activeBoss.oriCooldown?16:8}/>:isHextechItem(id)?<HextechItemStatus key={id+i} id={id} remaining={activeBoss.hextechCooldown??0} max={activeBoss.hextechCooldownMax??20}/>:id==='knightsVow'?<VowDebtStatus key={id+i} debt={activeBoss.vowDebtRemaining!}/>:id==='jaksho'&&activeBoss.adaptiveShellActive?<AdaptiveShellStatus key={id+i}/>:id==='jaksho'&&(activeBoss.adaptiveShellRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.adaptiveShellRemaining!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Vỏ Bọc Hư Không · Đang tích tụ'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='unendingDespair'&&(activeBoss.despairNext??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.despairNext!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Đau Đớn · Thời gian đến nhịp kế'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='guinsoo'?<GuinsooStatus key={id+i} stacks={activeBoss.guinsoo?.stacks??0} fullHits={activeBoss.guinsoo?.fullHits??0}/>:id==='bloodthirster'?<BloodthirsterStatus key={id+i} buff={activeBoss.bloodthirsterBuff??0} cd={activeBoss.bloodthirsterCooldown??0} shield={activeBoss.bloodthirsterShield??0}/>:id==='blackCleaver'&&(activeBoss.cleaverHasteRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.cleaverHasteRemaining!} maxDuration={2} title={IONIA_GEAR[id].title} description={'Hăng Hái · +15 tốc chạy (tay dài +7,5)'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='phage'&&(activeBoss.phageRageRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.phageRageRemaining!} maxDuration={2} title={IONIA_GEAR[id].title} description={'Cuồng Bạo · +10 tốc chạy (tay dài +5)'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='deadMansPlate'?<DeadMansStatus key={id+i} charge={activeBoss.deadMansCharge??0}/>:id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipse'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
+                  {enemyGear.map((id,i)=>id==='arcaneHand'||id==='arcaneOri'?<ArcaneStatus key={id+i} id={id} remaining={id==='arcaneHand'?activeBoss.arcaneHandCooldown??0:(activeBoss.oriCooldown||activeBoss.oriShieldCooldown||0)} max={id==='arcaneHand'?5:activeBoss.oriCooldown?16:8}/>:isHextechItem(id)?<HextechItemStatus key={id+i} id={id} remaining={activeBoss.hextechCooldown??0} max={activeBoss.hextechCooldownMax??20}/>:id==='deathDance'?<VowDebtStatus key={id+i} id={id} debt={activeBoss.deathDanceDebtRemaining!}/>:id==='knightsVow'?<VowDebtStatus key={id+i} debt={activeBoss.vowDebtRemaining!}/>:id==='jaksho'&&activeBoss.adaptiveShellActive?<AdaptiveShellStatus key={id+i}/>:id==='jaksho'&&(activeBoss.adaptiveShellRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.adaptiveShellRemaining!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Vỏ Bọc Hư Không · Đang tích tụ'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='unendingDespair'&&(activeBoss.despairNext??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.despairNext!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Đau Đớn · Thời gian đến nhịp kế'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='guinsoo'?<GuinsooStatus key={id+i} stacks={activeBoss.guinsoo?.stacks??0} fullHits={activeBoss.guinsoo?.fullHits??0}/>:id==='mercurial'?<MercurialStatus key={id+i} remaining={activeBoss.mercurialRemaining??0} cd={activeBoss.mercurialCooldown??0}/>:id==='ruinedKing'?<RuinedKingStatus key={id+i} hits={activeBoss.ruinedKingHits??0}/>:id==='shojin'?<ShojinStatus key={id+i} remaining={activeBoss.shojinRemaining??0} stackRemaining={activeBoss.shojinDamageRemaining??0} stacks={activeBoss.shojinStacks??0}/>:id==='sterak'?<SterakStatus key={id+i} remaining={activeBoss.sterakRemaining??0} cd={activeBoss.sterakCooldown??0} shield={activeBoss.shieldbowShield??0}/>:id==='shieldbow'?<ShieldbowStatus key={id+i} remaining={activeBoss.shieldbowRemaining??0} cd={activeBoss.shieldbowCooldown??0} shield={activeBoss.shieldbowShield??0}/>:id==='statikkShiv'?<StatikkStatus key={id+i} charge={activeBoss.energizedCharge??0}/>:id==='bloodthirster'?<BloodthirsterStatus key={id+i} buff={activeBoss.bloodthirsterBuff??0} cd={activeBoss.bloodthirsterCooldown??0} shield={activeBoss.bloodthirsterShield??0}/>:id==='blackCleaver'&&(activeBoss.cleaverHasteRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.cleaverHasteRemaining!} maxDuration={2} title={IONIA_GEAR[id].title} description={'Hăng Hái · +15 tốc chạy (tay dài +7,5)'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='phage'&&(activeBoss.phageRageRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.phageRageRemaining!} maxDuration={2} title={IONIA_GEAR[id].title} description={'Cuồng Bạo · +10 tốc chạy (tay dài +5)'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='deadMansPlate'?<DeadMansStatus key={id+i} charge={activeBoss.deadMansCharge??0}/>:id==='krakenSlayer'?<KrakenStatus key={id+i} hits={activeBoss.krakenHits??0}/>:id==='twilightBow'&&(activeBoss.twilightRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='scoutSlingshot'&&(activeBoss.slingshotCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipseReworked'&&(activeBoss.eclipseMarkRemaining??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseMarkRemaining!} maxDuration={2} title={IONIA_GEAR[id].title} description={'Ánh Trăng Công Kích · 1/2'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:id==='eclipseReworked'&&(activeBoss.eclipseCooldown??0)>0?<TimedStatusIcon key={id+i} src={IONIA_GEAR[id].icon} remaining={activeBoss.eclipseCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi Ánh Trăng Công Kích'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>:<GearStatusIcon key={id+'-'+i} id={id}/>)}
                 </div>}
               </div>
             </div>
@@ -294,9 +296,9 @@ export const GameHud: React.FC<GameHudProps> = ({
 
           <div className="w-28 sm:w-36 md:w-40 space-y-1">
             <div className="space-y-1">
-              <VitalCaption label={<>HP{hud.yoneShield+((hud.eclipseShield??0)+(hud.oriShield??0)+(hud.bloodthirsterShield??0))>0 && <span className="ml-1 text-white">+{Math.ceil(hud.yoneShield+((hud.eclipseShield??0)+(hud.oriShield??0)+(hud.bloodthirsterShield??0)))}</span>}</>}
+              <VitalCaption label={<>HP{hud.yoneShield+((hud.eclipseShield??0)+(hud.oriShield??0)+(hud.bloodthirsterShield??0)+(hud.shieldbowShield??0))>0 && <span className="ml-1 text-white">+{Math.ceil(hud.yoneShield+((hud.eclipseShield??0)+(hud.oriShield??0)+(hud.bloodthirsterShield??0)+(hud.shieldbowShield??0)))}</span>}</>}
                 value={`${hud.hp}/${hud.maxHp}`} />
-              <HealthBar hp={hud.hp} maxHp={hud.maxHp} shield={hud.yoneShield} itemShield={(hud.eclipseShield??0)+(hud.oriShield??0)+(hud.bloodthirsterShield??0)} executeReady={hud.duelPlayerExecuteReady} />
+              <HealthBar hp={hud.hp} maxHp={hud.maxHp} shield={hud.yoneShield} itemShield={(hud.eclipseShield??0)+(hud.oriShield??0)+(hud.bloodthirsterShield??0)+(hud.shieldbowShield??0)} executeReady={hud.duelPlayerExecuteReady} />
             </div>
             {hud.resource && <CombatResourceBar champion={hud.champion} resource={hud.resource} />}
             {!hud.isPracticeMode&&<div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-300 font-mono-num whitespace-nowrap">
@@ -310,6 +312,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           </div>
           <div data-status-layout="player" className="col-span-2 flex items-start justify-between gap-1">
             <div data-status-effects="player" className="grid min-w-0 flex-1 min-h-6 grid-cols-[repeat(auto-fill,1.5rem)] auto-rows-[1.5rem] items-start gap-1" aria-label="Trạng thái">
+              {(hud.shieldReaverRemaining??0)>0&&<ShieldReaverStatus reduction={hud.shieldReaverReduction??0} remaining={hud.shieldReaverRemaining!}/>}
               {(hud.cleaverShredRemaining??0)>0&&<CleaverShredStatus stacks={hud.cleaverShredStacks??0} remaining={hud.cleaverShredRemaining!}/>}
               {(hud.grievousRemaining??0)>0&&<GrievousStatus source={hud.grievousSource} remaining={hud.grievousRemaining!}/>}
               {(hud.atakhanRendStacks??0)>0&&(hud.atakhanRendRemaining??0)>0&&<StatusTooltip label="Atakhan · Giảm chống chịu" detail={`-${hud.atakhanRendStacks} giáp và kháng phép · Còn ${hud.atakhanRendRemaining!.toFixed(1)}s`}><span className="relative block h-6 w-6 overflow-hidden border border-rose-500" data-atakhan-rend={hud.atakhanRendStacks}><img src="/assets/bosses/atakhan/portrait.webp" alt="" className="h-full w-full object-cover"/><CooldownClock cd={hud.atakhanRendRemaining!} maxCd={4}/><StatusStackBadge count={hud.atakhanRendStacks!}/><StatusCountdownBadge remaining={hud.atakhanRendRemaining!} precision={1}/></span></StatusTooltip>}
@@ -389,11 +392,18 @@ export const GameHud: React.FC<GameHudProps> = ({
               {playerGear.map((id,i)=>{
                 if(id==='arcaneHand'||id==='arcaneOri')return <ArcaneStatus key={id} id={id} remaining={id==='arcaneHand'?hud.arcaneHandCooldown??0:(hud.oriCooldown||hud.oriShieldCooldown||0)} max={id==='arcaneHand'?5:hud.oriCooldown?16:8}/>;
                 if(isHextechItem(id))return <HextechItemStatus key={id} id={id} remaining={hud.hextechCooldown??0} max={hud.hextechCooldownMax??20}/>;
+                if (id==='deathDance') return <VowDebtStatus key={id} id={id} debt={hud.deathDanceDebtRemaining!}/>;
                 if (id==='knightsVow') return <VowDebtStatus key={id} debt={hud.vowDebtRemaining!}/>;
                 if (id==='guinsoo') return <GuinsooStatus key={id} stacks={hud.guinsoo?.stacks??0} fullHits={hud.guinsoo?.fullHits??0}/>;
                 if (id==='jaksho'&&hud.adaptiveShellActive)return <AdaptiveShellStatus key={id}/>;
                 if (id==='jaksho'&&(hud.adaptiveShellRemaining??0)>0)return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.adaptiveShellRemaining!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Vỏ Bọc Hư Không · Đang tích tụ'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='unendingDespair'&&(hud.despairNext??0)>0)return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.despairNext!} maxDuration={4} title={IONIA_GEAR[id].title} description={'Đau Đớn · Thời gian đến nhịp kế'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+                if (id==='mercurial') return <MercurialStatus key={id} remaining={hud.mercurialRemaining??0} cd={hud.mercurialCooldown??0}/>;
+                if (id==='ruinedKing') return <RuinedKingStatus key={id} hits={hud.ruinedKingHits??0}/>;
+                if (id==='shojin') return <ShojinStatus key={id} remaining={hud.shojinRemaining??0} stackRemaining={hud.shojinDamageRemaining??0} stacks={hud.shojinStacks??0}/>;
+                if (id==='sterak') return <SterakStatus key={id} remaining={hud.sterakRemaining??0} cd={hud.sterakCooldown??0} shield={hud.shieldbowShield??0}/>;
+                if (id==='shieldbow') return <ShieldbowStatus key={id} remaining={hud.shieldbowRemaining??0} cd={hud.shieldbowCooldown??0} shield={hud.shieldbowShield??0}/>;
+                if (id==='statikkShiv') return <StatikkStatus key={id} charge={hud.energizedCharge??0}/>;
                 if (id==='bloodthirster') return <BloodthirsterStatus key={id} buff={hud.bloodthirsterBuff??0} cd={hud.bloodthirsterCooldown??0} shield={hud.bloodthirsterShield??0}/>;
                 if (id==='blackCleaver'&&(hud.cleaverHasteRemaining??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.cleaverHasteRemaining!} maxDuration={2} title={IONIA_GEAR[id].title} description={'Hăng Hái · +15 tốc chạy (tay dài +7,5)'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='phage'&&(hud.phageRageRemaining??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.phageRageRemaining!} maxDuration={2} title={IONIA_GEAR[id].title} description={'Cuồng Bạo · +10 tốc chạy (tay dài +5)'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
@@ -403,9 +413,10 @@ export const GameHud: React.FC<GameHudProps> = ({
                 if (id==='darkSeal') return <DarkSealStatus key={id} stacks={hud.darkSealStacks}/>;
                 if (id==='twilightBow'&&(hud.twilightRemaining??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.twilightRemaining!} maxDuration={3.5} title={IONIA_GEAR[id].title} description={'Ánh Sáng · +15 Giáp/Kháng phép'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='scoutSlingshot'&&(hud.slingshotCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.slingshotCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi nội tại Hồng Tâm'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
-                if (id==='eclipse'&&(hud.eclipseCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.eclipseCooldown!} maxDuration={7} title={IONIA_GEAR[id].title} description={'Hồi nội tại khiên'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+                if (id==='eclipseReworked'&&(hud.eclipseMarkRemaining??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.eclipseMarkRemaining!} maxDuration={2} title={IONIA_GEAR[id].title} description={'Ánh Trăng Công Kích · 1/2'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+                if (id==='eclipseReworked'&&(hud.eclipseCooldown??0)>0) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.eclipseCooldown!} maxDuration={6} title={IONIA_GEAR[id].title} description={'Hồi Ánh Trăng Công Kích'} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 if (id==='doranHelmet') return <DoranHelmetStatus key={id} stacks={hud.doranHelmetStacks} remaining={hud.doranHelmetRemaining??0}/>;
-                if (id==='scythe') return <ScytheStatus key={id} gold={hud.scytheProcGold??0} remaining={hud.scytheProcRemaining??0} total={hud.scytheGoldEarned??0}/>;
+                if (id==='scythe'||id==='collector') return <ScytheStatus key={id} id={id} gold={hud.scytheProcGold??0} remaining={hud.scytheProcRemaining??0} total={hud.scytheGoldEarned??0}/>;
                 if (hud.bootBuff?.id===id) return <TimedStatusIcon key={id} src={IONIA_GEAR[id].icon} remaining={hud.bootBuff.remaining} maxDuration={BOOT_PROC_SECONDS}
                   title={IONIA_GEAR[id].title} description={`+${Math.round(hud.bootBuff.bonus*100)}% hiệu ứng khi kết liễu.`} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
                 return <GearStatusIcon key={id+'-'+i} id={id}/>;
@@ -521,10 +532,10 @@ export const GameHud: React.FC<GameHudProps> = ({
           const eHighlight = yunaraR||mantraActive || (isYone && spiritActive) || (hud.champion === 'irelia' && (hud.allyChampion?.ireliaERecastRemaining ?? 0) > 0);
           const rHighlight = xinR||yunaraR||hud.rReadyAirborne;
           const quickButtons=quickSlots.map((id,index)=>{
-            const hp=id==='hp',mp=id==='mp',potion=hp||mp,manual=id!=='hp'&&id!=='mp'&&isManualHextech(id??undefined);
+            const hp=id==='hp',mp=id==='mp',potion=hp||mp,manual=id==='mercurial'||(id!=='hp'&&id!=='mp'&&isManualHextech(id??undefined));
             const title=id===null?'Ô nhanh trống':hp?'Bình máu Poro':mp?'Bình hồi năng lượng':IONIA_GEAR[id].title;
-            const cd=hp?hud.hpPotionCooldown:mp?hud.manaPotionCooldown??0:manual?hud.hextechCooldown??0:0;
-            const maxCd=potion?hud.maxPotionCooldown:manual?hud.hextechCooldownMax??(id==='hextechGunblade'?10:20):0;
+            const cd=hp?hud.hpPotionCooldown:mp?hud.manaPotionCooldown??0:id==='mercurial'?hud.mercurialCooldown??0:manual?hud.hextechCooldown??0:0;
+            const maxCd=potion?hud.maxPotionCooldown:id==='mercurial'?45:manual?hud.hextechCooldownMax??(id==='hextechGunblade'?10:20):0;
             const quantity=hp?hud.hpPotions:mp?hud.manaPotions??0:undefined;
             const disabled=cd>0||(hp&&(!quantity||hud.hp>=hud.maxHp))||(mp&&(!quantity||hud.resource?.kind!=='mana'||hud.resource.current>=hud.resource.max));
             if (!potion && !manual) {
@@ -862,6 +873,35 @@ function TimedStatusIcon({ src, remaining, maxDuration, title, description, bord
   );
 }
 
+function MercurialStatus({remaining,cd}:{remaining:number;cd:number}){
+ const id='mercurial';if(remaining>0)return <TimedStatusIcon src={IONIA_GEAR[id].icon} remaining={remaining} maxDuration={1} title="Giải Thuật" description="Miễn hiệu ứng bất lợi" borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+ if(cd>0)return <TimedStatusIcon src={IONIA_GEAR[id].icon} remaining={cd} maxDuration={45} title="Giải Thuật" description="Hồi chủ động" borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+ return <GearStatusIcon id={id}/>;
+}
+function RuinedKingStatus({hits}:{hits:number}){
+ const id='ruinedKing';return <StatusTooltip label="Hút Hồn" detail={`Đòn thường ${hits}/3 · đòn thứ 3 làm chậm 25% trong 2s`}><span data-ruined-king-hits={hits} className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass(id)}`}><img src={IONIA_GEAR[id].icon} alt="" className="h-full w-full object-cover"/><span className="absolute bottom-0 right-0 bg-slate-950/90 px-0.5 text-[8px] font-bold text-cyan-200">{hits}/3</span></span></StatusTooltip>;
+}
+function ShojinStatus({remaining,stackRemaining,stacks}:{remaining:number;stackRemaining:number;stacks:number}){
+ const id='shojin';if(!remaining&&!stackRemaining)return <GearStatusIcon id={id}/>;
+ return <StatusTooltip label="Ngọn Giáo Shojin" detail={`Nội Lực: +15 AH, còn ${remaining.toFixed(1)}s · Ngoại Lực: +${stacks*3}% sát thương kỹ năng, còn ${stackRemaining.toFixed(1)}s`}><span data-shojin-stacks={stacks} className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass(id)}`}><img src={IONIA_GEAR[id].icon} alt="" className="h-full w-full object-cover"/><CooldownClock cd={stacks?stackRemaining:remaining} maxCd={3}/><StatusCountdownBadge remaining={stacks?stackRemaining:remaining} precision={1}/><span className="absolute top-0 right-0 bg-slate-950/90 px-0.5 text-[8px] font-bold text-emerald-200">{stacks}/4</span></span></StatusTooltip>;
+}
+function SterakStatus({remaining,cd,shield}:{remaining:number;cd:number;shield:number}){
+ const id='sterak';if(remaining>0)return <TimedStatusIcon src={IONIA_GEAR[id].icon} remaining={remaining} maxDuration={3} title="Sức Mạnh Sterak" description={`Khiên còn ${Math.ceil(shield)} · 50% kháng hiệu ứng từ Sterak`} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+ if(cd>0)return <TimedStatusIcon src={IONIA_GEAR[id].icon} remaining={cd} maxDuration={45} title="Sức Mạnh Sterak" description="Hồi cứu nguy chung với Nỏ Tử Thủ" borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+ return <GearStatusIcon id={id}/>;
+}
+function ShieldbowStatus({remaining,cd,shield}:{remaining:number;cd:number;shield:number}){
+ const id='shieldbow',src=IONIA_GEAR[id].icon;
+ if(remaining>0)return <TimedStatusIcon src={src} remaining={remaining} maxDuration={3} title="Bảo Hiểm Ma Pháp" description={`Khiên còn ${Math.ceil(shield)}`} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+ if(cd>0)return <TimedStatusIcon src={src} remaining={cd} maxDuration={45} title="Bảo Hiểm Ma Pháp" description="Hồi nội tại cứu nguy" borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
+ return <GearStatusIcon id={id}/>;
+}
+function StatikkStatus({charge}:{charge:number}){
+ return <StatusTooltip label="Tích Điện" detail={`${charge}/100 · đủ 100 đòn thường tiếp theo phóng điện.`}><span data-statikk-charge={charge} className={`relative block h-6 w-6 overflow-hidden border ${charge>=100?'border-cyan-300':itemBorderClass('statikkShiv')}`}><img src={IONIA_GEAR.statikkShiv.icon} alt="" className="h-full w-full object-cover"/><span className="absolute bottom-0 right-0 bg-slate-950/90 px-0.5 text-[8px] font-bold text-cyan-200">{charge}</span></span></StatusTooltip>;
+}
+function ShieldReaverStatus({reduction,remaining}:{reduction:number;remaining:number}){
+ return <TimedStatusIcon src={IONIA_GEAR.serpentsFang.icon} remaining={remaining} maxDuration={3} title="Phá Khiên" description={`Giảm ${Math.round(reduction*100)}% lá chắn nhận được`} borderClass="border-rose-500" precision={1} statusId="serpentsFang"/>;
+}
 function BloodthirsterStatus({buff,cd,shield}:{buff:number;cd:number;shield:number}){
  const id='bloodthirster',src=IONIA_GEAR[id].icon;
  if(buff>0)return <TimedStatusIcon src={src} remaining={buff} maxDuration={2} title="Huyết Kiếm" description={`30% hút máu · Khiên ${Math.ceil(shield)}`} borderClass={itemBorderClass(id)} precision={1} statusId={id}/>;
@@ -896,8 +936,8 @@ function HextechItemStatus({id,remaining,max}:{id:HextechItem;remaining:number;m
   <span data-hextech-status={id} className={`relative block size-6 border ${itemBorderClass(id)}`}><img src={IONIA_GEAR[id].icon} alt="" className="size-full object-cover"/><CooldownClock cd={remaining} maxCd={max}/><StatusCountdownBadge remaining={remaining}/></span>
  </StatusTooltip>;
 }
-function VowDebtStatus({debt}:{debt:number}){
- return <StatusTooltip label="Hy Sinh Xứng Đáng" detail={`Còn ${Math.ceil(debt)} sát thương đang được chuyển hoá thành các tick sát thương chuẩn.`}><span data-vow-debt-status="" className="relative grid size-6 place-items-center border border-rose-400 bg-slate-950"><img src={IONIA_GEAR.knightsVow.icon} alt="" className="absolute inset-0 size-full opacity-60"/><b className="relative bg-black/70 px-0.5 text-[9px] font-bold text-white">{Math.ceil(debt)}</b></span></StatusTooltip>;
+function VowDebtStatus({debt,id='knightsVow'}:{debt:number;id?:'knightsVow'|'deathDance'}){
+ return <StatusTooltip label={id==='deathDance'?'Đối Mặt Với Cái Chết':'Hy Sinh Xứng Đáng'} detail={`Còn ${Math.ceil(debt)} sát thương đang được chuyển hoá thành các tick sát thương chuẩn.`}><span data-vow-debt-status="" className="relative grid size-6 place-items-center border border-rose-400 bg-slate-950"><img src={IONIA_GEAR[id].icon} alt="" className="absolute inset-0 size-full opacity-60"/><b className="relative bg-black/70 px-0.5 text-[9px] font-bold text-white">{Math.ceil(debt)}</b></span></StatusTooltip>;
 }
 function AdaptiveShellStatus(){return <StatusTooltip label="Vỏ Bọc Hư Không" detail="Đang kích hoạt: +30% giáp và kháng phép cộng thêm."><span data-adaptive-shell-active="" className="relative block size-6 overflow-hidden border border-violet-400"><img src={IONIA_GEAR.jaksho.icon} alt="" className="size-full object-cover"/><span className="absolute bottom-0 right-0 bg-slate-950/90 px-0.5 text-[8px] font-bold text-violet-200">30%</span></span></StatusTooltip>;}
 function DeadMansStatus({charge}:{charge:number}){return <StatusTooltip label="Nhịp Độ Đáy Sâu" detail={`Tích tụ: ${charge}/100. Đòn thường trúng khi đầy tiêu hao toàn bộ.`}><span data-dead-mans-status="" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('deadMansPlate')}`}><img src={IONIA_GEAR.deadMansPlate.icon} alt="" className="size-full object-cover"/><span className="absolute bottom-0 right-0 bg-slate-950/90 px-0.5 text-[8px] font-bold text-amber-200">{charge}</span></span></StatusTooltip>;}
@@ -910,11 +950,11 @@ function KrakenStatus({hits}:{hits:number}) {
   </StatusTooltip>;
 }
 
-function ScytheStatus({gold,remaining,total}:{gold:number;remaining:number;total:number}) {
+function ScytheStatus({id='scythe',gold,remaining,total}:{id?:'scythe'|'collector';gold:number;remaining:number;total:number}) {
   const active=gold>0&&remaining>0;
-  return <StatusTooltip label="Lưỡi hái" detail={`Vàng đã kiếm thêm: ${total.toLocaleString('vi-VN')} vàng.${active?` Vừa nhận +${gold} vàng.`:''}`}>
-    <span data-scythe-status={active?"":undefined} data-equipped-status-item={active?undefined:"scythe"} data-item-rarity="normal" className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass('scythe')}`}>
-      <img src={IONIA_GEAR.scythe.icon} alt="" className="h-full w-full object-cover" />
+  return <StatusTooltip label={IONIA_GEAR[id].title} detail={`Vàng đã kiếm thêm: ${total.toLocaleString('vi-VN')} vàng.${active?` Vừa nhận +${gold} vàng.`:''}`}>
+    <span data-scythe-status={active?"":undefined} data-equipped-status-item={active?undefined:id} data-item-rarity={itemRarity(id)} className={`relative block h-6 w-6 overflow-hidden border ${itemBorderClass(id)}`}>
+      <img src={IONIA_GEAR[id].icon} alt="" className="h-full w-full object-cover" />
       {active&&<><CooldownClock cd={remaining} maxCd={1.5} />
       <StatusCountdownBadge remaining={remaining} precision={1} />
       <span data-scythe-gold="" aria-hidden="true" className="absolute top-0 right-0 z-10 bg-slate-950/90 px-0.5 text-[8px] font-bold leading-none text-amber-200 font-mono-num">+{gold}</span></>}

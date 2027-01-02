@@ -3,7 +3,7 @@ import type {GameEngineContext} from './context';
 
 /** Target-indexed, reusable combat knowledge. Rules only observe actual/telegraphed
  * game state. No future inputs, extra invulnerability or cooldown bypass. */
-export type CounterSignal='lineWindup'|'ireliaCut'|'karmaCast'|'shenDash'|'zedShadowCast'|'yasuoReadyTornado';
+export type CounterSignal='lineWindup'|'ireliaCut'|'karmaCast'|'shenDash'|'zedShadowCast'|'yasuoReadyTornado'|'zaahenWindup';
 export interface ChampionCounterProfile {
   readonly danger:string;
   readonly response:string;
@@ -46,7 +46,7 @@ export const CHAMPION_COUNTER_PROFILES:Readonly<Record<ChampionKind,ChampionCoun
     punishWindow:'Sau E trượt, W hết hoặc ba đòn Q đã dùng.',
     signals:['shenDash'],
   },
-  zaahen:{danger:'Tích Quyết Đoán, kéo W và hồi phục trong giao tranh.',response:'Giữ khoảng cách, ngắt giao tranh trước khi đủ cộng dồn.',punishWindow:'Né R và tận dụng hồi chiêu W.',signals:['lineWindup']},
+  zaahen:{danger:'Q tái kích hoạt hất tung; W kéo, E áp sát, R giáng hồi máu; đủ 8 Quyết Đoán có thể hồi sinh nếu CD sẵn sàng.',response:'Né W/R theo tín hiệu đang vận chiêu và ngắt trao đổi 5 giây để mất stack. Không khô máu khi đủ stack và hồi sinh sẵn sàng.',punishWindow:'Sau W trượt, R tiếp đất không trúng hoặc hết stack; tận dụng 60s hồi chiêu hồi sinh.',signals:['zaahenWindup']},
   xinzhao:{danger:'Tam Kích hất tung, W đánh dấu và E áp sát.',response:'Né đâm W; vào vòng Bán Nguyệt Thương để gây sát thương.',punishWindow:'Sau Tam Kích hoặc khi R hết hiệu lực.',signals:['lineWindup']},
   yunara:{danger:'Đòn đánh xa, Q tăng tốc đánh và R cường hóa W/E.',response:'Né W, giữ thế phòng thủ khi R đang hoạt động.',punishWindow:'Khi R kết thúc hoặc E vừa dùng.',signals:['lineWindup']},
   zed:{
@@ -68,6 +68,7 @@ export function observeCounterThreat(ctx:GameEngineContext,profile=getChampionCo
       case 'ireliaCut':return Boolean(ctx.allyChampion?.ireliaECut||ctx.allyChampion?.ireliaRLaunch);
       case 'karmaCast':return (ctx.allyChampion?.actionTimer??0)>0&&(ctx.allyChampion?.actionKind==='q'||ctx.allyChampion?.actionKind==='w'||ctx.allyChampion?.actionKind==='r');
       case 'shenDash':return (ctx.player?.dashingTimer??0)>0;
+      case 'zaahenWindup':return Boolean(ctx.allyChampion?.zaahen?.pending&&['w','e','r'].includes(ctx.allyChampion.zaahen.pending.kind));
       case 'zedShadowCast':return Boolean(ctx.projectiles?.some(p=>p.fromPlayer&&p.isSkill&&p.life>0));
       // Ready tornado is a spacing risk, not an actual damage windup.
       case 'yasuoReadyTornado':return false;

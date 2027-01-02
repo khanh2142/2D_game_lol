@@ -23,7 +23,7 @@ test('every active equipment item has exactly one regional vendor and all existi
  assert.deepEqual(stock.map(s=>s.id).sort(),active.slice().sort());
  assert.equal(new Set(stock.map(s=>s.id)).size,stock.length);
  for(const {region,npc,id} of stock){
-  assert.equal(region,id.startsWith('hextech')?'rest_piltover':id.startsWith('arcane')?'rest_zaun':'ionia_village');assert.equal(gearShopRegion(id),region);assert.equal(npc,IONIA_GEAR[id].merchant);
+  assert.equal(region,id.startsWith('hextech')?'rest_piltover':id.startsWith('arcane')?'rest_zaun':id==='ruinedKing'?'rest_isles':'ionia_village');assert.equal(gearShopRegion(id),region);assert.equal(npc,IONIA_GEAR[id].merchant);
   assert.equal(isGearSoldAt(region,npc,id),true);
   assert.equal(isGearSoldAt('ionia_forest',npc,id),false);
   for(const hub of REST_HUBS)assert.equal(isGearSoldAt(hub.id,npc,id),hub.id===region);

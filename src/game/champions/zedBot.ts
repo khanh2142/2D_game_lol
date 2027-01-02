@@ -1,3 +1,5 @@
+import {sterakBonusAttack} from '../systems/shieldbow';
+import {mercurialImmune,mercurialUntargetable} from '../systems/mercurialState';
 import {soundFX} from '../audio';
 import {spawnJumpDust} from '../systems/jumpDust';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
@@ -27,7 +29,7 @@ export const createZedBotState=():ZedBotState=>({...createZedState(),invulnerabl
 const center=(b:{x:number;y:number;w:number;h:number}):Point=>({x:b.x+b.w/2,y:b.y+b.h/2});
 const gap=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const activeW=(z:ZedBotState)=>z.shadows.find(s=>s.kind==='w'&&s.life>0);
-const attackBase=(bot:ChampionBotState)=>bot.level*3+60;
+const attackBase=(bot:ChampionBotState)=>bot.level*3+60+sterakBonusAttack(bot.devGear?.gear,60+Math.max(0,bot.level-1)*3);
 const crit=()=>CRITICAL_DAMAGE_MULTIPLIER;
 export const DEV_ZED_Q_WINDUP=.20;
 export const DEV_ZED_R_IMMUNITY=.40;
@@ -101,7 +103,7 @@ function castE(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBot
  if(sources.some(s=>gap(s,point)<=112)){
   const critical=!ctx.dev.isDevMode||Math.random()<getChampionCritChance(bot.level,bot.devGear?.gear);
   damageDevBotPlayer(ctx,e,attackBase(bot)*.95*(critical?crit():1),'skill',e.name+' (E Đường Kiếm Bóng Tối)','normal',critical?'crit':'physical',critical);
-  if(sources.length>1)p.vx*=.45;
+  if(sources.length>1&&!mercurialImmune(p,ctx.time))p.vx*=.45;
  }
  bot.cooldowns.e=5.5;animate(ctx,e,z,'e','E');spawnBurst(ctx,e.x+e.w/2,e.y+e.h/2,'#991b1b',14,170);
 }
@@ -109,7 +111,7 @@ function castR(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBot
  const p=ctx.player,origin=center(e),point=center(p),facing=point.x>=origin.x?1:-1;
  z.rShadow={...origin,life:3.75,maxLife:3.75,kind:'r'};z.shadows.push(z.rShadow);z.rReturned=false;
  relocate(ctx,e,{x:point.x-facing*(p.w/2+18),y:p.y+p.h-e.h/2},p.onGround);
- z.mark={remaining:3,recordedDamage:0};z.invulnerableUntil=ctx.time+(ctx.dev.isDevMode?DEV_ZED_R_IMMUNITY:.65);bot.cooldowns.r=16;
+ if(!mercurialImmune(p,ctx.time))z.mark={remaining:3,recordedDamage:0};z.invulnerableUntil=ctx.time+(ctx.dev.isDevMode?DEV_ZED_R_IMMUNITY:.65);bot.cooldowns.r=16;
  animate(ctx,e,z,'r','R · DẤU ẤN TỬ THẦN');
 }
 function castBasic(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBotState){
@@ -160,7 +162,7 @@ export function updateZedBot(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBot
    }
    // W placed before R/Q creates more launch angles without attacking through terrain.
    if(policy.combo&&!w&&bot.cooldowns.w<=0&&d>65&&d<320&&(bot.cooldowns.q<.5||bot.cooldowns.r<.5)){castW(ctx,e,bot,z);return false;}
-   if(bot.cooldowns.r<=0&&!r&&d<460&&Math.abs(dy)<125&&canHit&&
+   if(!mercurialUntargetable(p,ctx.time)&&bot.cooldowns.r<=0&&!r&&d<460&&Math.abs(dy)<125&&canHit&&
       (bot.cooldowns.q<.6||bot.cooldowns.e<.6||p.hp<p.maxHp*.45)){castR(ctx,e,bot,z);return false;}
    const sources=[origin,...z.shadows];
    if(bot.cooldowns.e<=0&&canHit&&sources.some(s=>gap(s,point)<=112)){castE(ctx,e,bot,z);return false;}
@@ -169,7 +171,7 @@ export function updateZedBot(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBot
    if(bot.cooldowns.q<=0&&canHit&&d<620&&
       sources.some(s=>gap(s,historicalAim(ctx,z))<700)&&
       (gap(historicalAim(ctx,z),point)<150||opening||d<112)){castQ(ctx,e,bot,z);return false;}
-   if(bot.cooldowns.basic<=0&&canHit&&castBasic(ctx,e,bot,z))return false;
+   if(!mercurialUntargetable(p,ctx.time)&&bot.cooldowns.basic<=0&&canHit&&castBasic(ctx,e,bot,z))return false;
    if(w&&!z.wReturned&&gap(w,origin)<=460&&gap(w,point)<d-70&&distance>135&&health>.34){z.wReturned=true;swap(ctx,e,w);animate(ctx,e,z,'w','W ↩');return false;}
   }
   if(bot.jumpCooldown<=0&&e.onGround&&dy<-72&&distance<310){

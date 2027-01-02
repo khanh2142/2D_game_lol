@@ -1,3 +1,4 @@
+import {mercurialImmune} from './mercurialState';
 import type {PlayerSaveData} from '../types';
 import {isIoniaGearEquipped} from './ioniaGear';
 
@@ -25,7 +26,7 @@ export function cleaverReducedArmor(armor:number,target:Carrier,now:number):numb
 }
 export function triggerBlackCleaver(attacker:Attacker,gear:Gear,target:Carrier,now:number):boolean{
  if(!isIoniaGearEquipped(gear,'blackCleaver'))return false;
- target.cleaverShred={stacks:Math.min(CLEAVER_SHRED_MAX,cleaverStacks(target,now)+1),expiresAt:now+CLEAVER_SHRED_DURATION};
+ if(!mercurialImmune(target,now))target.cleaverShred={stacks:Math.min(CLEAVER_SHRED_MAX,cleaverStacks(target,now)+1),expiresAt:now+CLEAVER_SHRED_DURATION};
  attacker.cleaverHasteRemaining=CLEAVER_HASTE_DURATION;
  return true;
 }

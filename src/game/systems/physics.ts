@@ -1,3 +1,4 @@
+import {mercurialImmune} from './mercurialState';
 import {finalZaahenCinematicSample,finalZaahenCameraY} from './finalAtakhanCinematic';
 import { limitSkillTravelX } from './skillTerrain';
 import {advanceXinEDash} from '../champions/xinzhaoDash';
@@ -73,7 +74,7 @@ export function updatePlayerPhysics(ctx: GameEngineContext, dt: number): void {
   const prevX = p.x;
   const poolDrag = region.id==='ionia_spirit_falls' && p.x+p.w/2>=FALLS_GROTTO.left && p.x+p.w/2<=FALLS_GROTTO.right &&
     p.y+p.h>=FALLS_GROTTO.floor-24 ? .78 : 1;
-  const walkScale = dashDt > 0 ? 1 : reduceSlow(getIreliaRMoveScale(ctx.slashArcs, p, p.x + p.w / 2, p.y + p.h, true),ctx.save.ioniaGear);
+  const walkScale = dashDt > 0 ? 1 : reduceSlow(mercurialImmune(p,ctx.time)?1:getIreliaRMoveScale(ctx.slashArcs, p, p.x + p.w / 2, p.y + p.h, true),ctx.save.ioniaGear);
   if (!advanceKnockback(ctx,p,dt)) p.x = Math.max(12, Math.min(region.width - p.w - 12, p.x + p.vx * (dashDt || dt) * walkScale * poolDrag));
 
   if (dashDt > 0 || region.id==='ionia_wind_temple' || region.id==='ionia_spirit_falls' || region.id==='ionia_border_gate' || (!region.resetOnFall&&region.platforms.some(f=>!f.oneWay&&f.y!==region.groundY))) {

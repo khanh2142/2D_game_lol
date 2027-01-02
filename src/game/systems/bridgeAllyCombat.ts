@@ -1,3 +1,4 @@
+import {shieldGainScale} from './shieldReaver';
 import {healingScale} from './grievousWounds';
 import { karmaHandOrigin, karmaProjectileFlight } from './karmaProjectileOrigin';
 import type { BridgeAssist, BridgeAllyState, BridgeAllyId } from './bridgeEncounter';
@@ -108,7 +109,7 @@ export function updateBridgeAllyTactics(ctx:GameEngineContext,fight:BridgeAssist
   const party=()=>[{id:'player' as const,body:p,hp:p.hp,maxHp:p.maxHp},...Object.values(allies).filter(live).map(a=>({id:a.id,body:bridgeAllyBox(a),hp:a.hp,maxHp:a.maxHp}))];
   const shield=(id:Recipient,amount:number,seconds:number,source:'karma'|'shen')=>{
     if(id==='player'){
-      fight.guardHp=Math.max(ctx.time<fight.guardUntil?fight.guardHp:0,amount);
+      fight.guardHp=Math.max(ctx.time<fight.guardUntil?fight.guardHp:0,amount*shieldGainScale(p,ctx.time));
       fight.guardUntil=Math.max(fight.guardUntil,now+seconds);fight.guardSource=source;
       if(source==='karma')fight.playerKarmaShieldAt=now;
       spawnFloatingText(ctx,p.x+p.w/2,p.y-25,names[source]+' · LÁ CHẮN','#a7f3d0',.75);

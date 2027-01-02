@@ -1,3 +1,4 @@
+import {sterakBonusAttack} from './shieldbow';
 // Numerical combat rules. No engine state, UI, audio or side effects.
 import type { ChampionKind, DamageKind, PlayerSaveData, PhysicalMagicDamageSplit } from '../types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, getChampionQCooldown } from '../championData';
@@ -25,9 +26,10 @@ export function computeChampionStats(level: number, champion: ChampionKind, gear
   const safeLevel = Math.max(1, level);
   const delta = safeLevel - 1;
   const bonus = ioniaGearBonus(gear,darkSealStacks,mejaiStacks);
+  const baseAttack=Math.round(CHAMPION_BASE_STATS.attack+delta*CHAMPION_BASE_STATS.attackPerLevel);
   return {
     maxHp: Math.round(CHAMPION_BASE_STATS.hp + delta * CHAMPION_BASE_STATS.hpPerLevel) + bonus.maxHp,
-    attack: Math.round(CHAMPION_BASE_STATS.attack + delta * CHAMPION_BASE_STATS.attackPerLevel) + bonus.attack,
+    attack: baseAttack + bonus.attack + sterakBonusAttack(gear,baseAttack),
     magicPower: Math.round(CHAMPION_BASE_STATS.magicPower + delta * CHAMPION_BASE_STATS.magicPowerPerLevel) + bonus.magicPower,
     armor: computePlayerDefense(safeLevel, 'physical', champion) + bonus.defense + bonus.armor,
     magicResist: computePlayerDefense(safeLevel, 'magic', champion) + bonus.defense + bonus.magicResist,

@@ -1,3 +1,5 @@
+import {isSkillHittable} from '../systems/meleeTargeting';
+import {mercurialImmune} from '../systems/mercurialState';
 import { type ThornStrike } from '../systems/grievousWounds';
 import { guinsooAttackSpeed } from '../systems/guinsoo';
 import { botCrowdControlScale } from '../systems/devBotGear';
@@ -82,16 +84,16 @@ export function hitEnemiesInBox(
 ): EnemyEntity[] {
   const hit: EnemyEntity[] = [];
   for (const e of ctx.enemies) {
-    if (!isBasicTargetable(ctx, e) || (opts.onlyUid !== undefined && e.uid !== opts.onlyUid)) continue;
+    if (!(hitType==='basic'||opts.onlyUid!==undefined?isBasicTargetable(ctx,e):isSkillHittable(ctx,e)) || (opts.onlyUid !== undefined && e.uid !== opts.onlyUid)) continue;
     if (e.x + e.w >= minX && e.x <= maxX && e.y + e.h >= minY && e.y <= maxY && (!opts.filter || opts.filter(e))) {
       hit.push(e);
-      if (opts.ireliaMark) e.ireliaMarkTimer = IRELIA_MARK_SECONDS;
+      if (opts.ireliaMark&&!mercurialImmune(e,ctx.time)) e.ireliaMarkTimer = IRELIA_MARK_SECONDS;
       const dealt = damageEnemy(ctx, e, rawDamage, false, Boolean(opts.heavy), label, hitType, kind, (dead) => handleEnemyDeath(ctx, dead),
         false, {ireliaPassive: opts.ireliaPassive, thornStrike:opts.thornStrike, ...(opts.fixedRatio ? {allowRandomCrit:false,applyArmorPenBonus:false} : {})});
       opts.onDamage?.(dealt);
-      if (!e.dead && opts.stunSec) stunEnemy(e,opts.stunSec);
+      if (!e.dead && opts.stunSec&&!mercurialImmune(e,ctx.time)) stunEnemy(e,opts.stunSec,ctx.time);
       if (!e.dead && opts.knockup) knockupEnemy(ctx, e);
-      if (!e.dead && opts.suspendSec) {
+      if (!e.dead && opts.suspendSec&&!mercurialImmune(e,ctx.time)) {
         if(opts.suspendSec>=e.suspendedTimer)e.suspendedMaxDuration=opts.suspendSec;
         e.suspendedTimer = Math.max(e.suspendedTimer, opts.suspendSec);
         e.vx = 0;
@@ -101,8 +103,8 @@ export function hitEnemiesInBox(
   return hit;
 }
 
-export function stunEnemy(target: EnemyEntity, seconds: number): void {
-  const duration=seconds*botCrowdControlScale(target);
+export function stunEnemy(target: EnemyEntity, seconds: number,now?:number): void {
+  const duration=seconds*botCrowdControlScale(target,now);
   if(duration >= (target.stunTimer??0))target.stunMaxDuration=duration;
   target.stunTimer = Math.max(target.stunTimer ?? 0, duration);
   target.vx = 0;

@@ -1,3 +1,6 @@
+import {mercurialImmune} from '../systems/mercurialState';
+import {isSkillHittable} from '../systems/meleeTargeting';
+import {shieldGainScale} from '../systems/shieldReaver';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
 import { addYoneWHitEffect, preloadYoneWHitEffect } from './yoneWHitEffect';
@@ -266,7 +269,7 @@ function updateYoneRTargets(ctx: GameEngineContext, action: YoneAction): void {
   const holdTime = Math.max(0, action.duration - action.elapsed) + 0.04;
 
   targets.forEach(({ enemy, startX, startY }, index) => {
-    if (enemy.dead) return;
+    if (enemy.dead||mercurialImmune(enemy,ctx.time)) return;
     const spread = (index - (targets.length - 1) / 2) * 30;
     const targetCenterX = groupCenterX + spread;
     const targetX = targetCenterX - enemy.w / 2;
@@ -313,7 +316,7 @@ function applyYoneStrike(ctx: GameEngineContext, action: YoneAction, strike: Non
   }
 
   for (const enemy of ctx.enemies) {
-    if (!isBasicTargetable(ctx, enemy) ||
+    if (!(hitType==='basic'?isBasicTargetable(ctx,enemy):isSkillHittable(ctx,enemy)) ||
         (hitType === 'basic' && action.basicTargetUid !== undefined && enemy.uid !== action.basicTargetUid)) continue;
     const ex = enemy.x + enemy.w / 2;
     const ey = enemy.y + enemy.h / 2;
@@ -371,7 +374,7 @@ function applyYoneStrike(ctx: GameEngineContext, action: YoneAction, strike: Non
     p.qStacks = Math.min(2, p.qStacks + 1);
     p.qStackTimer = 8;
   } else if (action.kind === 'w') {
-    ctx.yone.shield = Math.round(damage * (0.55 + Math.min(hits, 3) * 0.2));
+    ctx.yone.shield = Math.round(damage * (0.55 + Math.min(hits, 3) * 0.2)*shieldGainScale(ctx.player,ctx.time));
     ctx.yone.shieldTimer = 2;
     soundFX.playYoneGameSfx('wShield');
     ctx.hudVitalDirty = true;

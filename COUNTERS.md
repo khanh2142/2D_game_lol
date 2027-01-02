@@ -2,7 +2,7 @@
 
 Nguồn runtime duy nhất: `src/game/systems/championCounterProfiles.ts`.
 Bot lấy `getChampionCounterProfile(đối thủ hiện tại)`. Các quy tắc chung chỉ đọc tín hiệu đã xuất hiện trong game; vẫn tuân theo hồi chiêu, tầm đánh, địa hình và khống chế.
-Thêm tướng mới: thêm một hồ sơ, khai báo tín hiệu nhận diện và tái sử dụng hành vi chung trước khi viết ngoại lệ riêng. Không dùng số thắng mô phỏng thay cho việc kiểm tra kèo.
+Thêm tướng mới: thêm một dòng trong bảng này và một hồ sơ runtime, khai báo tín hiệu nhận diện và tái sử dụng hành vi chung trước khi viết ngoại lệ riêng. Không dùng số thắng mô phỏng thay cho việc kiểm tra kèo.
 
 | Đối thủ | Nguy hiểm | Phản ứng ưu tiên | Thời cơ phản công |
 | :--- | :--- | :--- | :--- |
@@ -14,5 +14,6 @@ Thêm tướng mới: thêm một hồ sơ, khai báo tín hiệu nhận diện 
 | Zed | W/R bóng, nhiều Q, E và dấu R | Né phi tiêu đã phóng, giữ phòng thủ khi bị đánh dấu | Q hụt, bóng hoặc dấu R hết |
 | Yunara | Đòn đánh xa, Q tăng tốc đánh, R cường hóa W/E | Né W và bám sát khi an toàn | R hết hoặc E vừa dùng |
 | Xin Zhao | Tam Kích hất tung, W đánh dấu và E lao tới | Né W đâm, vào vòng R nếu cần gây sát thương | Sau Q hoặc R hết |
+| Zaahen | Q tái kích hoạt hất tung; W kéo, E áp sát, R giáng xuống hồi máu; 8 cộng dồn Quyết Đoán kích hoạt hồi sinh khi hồi chiêu 60s sẵn sàng | Rời khỏi tầm W/R theo hướng đã báo; ngắt trao đổi ít nhất 5s để mất stack thay vì khô máu khi đã đủ 8 stack; giữ khống chế/thoát thân cho cửa sổ sau hồi sinh | Khi W trượt, R tiếp đất không trúng; khi stack hết hoặc hồi sinh đang hồi chiêu |
 
-Runtime đã tích hợp: chọn hồ sơ đối thủ cho đo tín hiệu đe dọa, né đường R/Q3 Yone, giãn khoảng cách Q3 Yasuo, nhận diện lưỡi E Irelia, phản ứng trước các đòn đã báo của Karma/Shen/Zed và lựa chọn policy Irelia vs Yone hiện có. Những khuyến nghị chiến thuật ngoài tín hiệu đã triển khai cần thêm hành vi chung và kiểm chứng trước khi bật mặc định.
+Runtime đã tích hợp: chọn hồ sơ đối thủ cho đo tín hiệu đe dọa, né đường R/Q3 Yone, giãn khoảng cách Q3 Yasuo, nhận diện lưỡi E Irelia, phản ứng trước các đòn đã báo của Karma/Shen/Zed tín hiệu Zaahen W/E/R đang vận chiêu và lựa chọn policy Irelia vs Yone hiện có. Những khuyến nghị chiến thuật ngoài tín hiệu đã triển khai cần thêm hành vi chung và kiểm chứng trước khi bật mặc định.

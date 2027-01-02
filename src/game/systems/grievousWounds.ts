@@ -1,3 +1,4 @@
+import {mercurialImmune} from './mercurialState';
 import type {PlayerSaveData} from '../types';
 import {isIoniaGearEquipped} from './ioniaGear';
 export const GRIEVOUS_REDUCTION=.4,GRIEVOUS_CHAMPION_SECONDS=3,GRIEVOUS_MONSTER_SECONDS=1.5;
@@ -22,7 +23,7 @@ export function grievousSource(target:Vital,time:number):ThornItem|undefined{
 export function healingScale(target:Vital,time:number):number{return grievousRemaining(target,time)>0?1-GRIEVOUS_REDUCTION:1;}
 export function applyGrievousWounds(gear:PlayerSaveData['ioniaGear'],attacker:Vital,time:number,longDuration:boolean):boolean{
  const item=activeThornItem(gear);
- if(!item)return false;
+ if(!item||mercurialImmune(attacker,time))return false;
  const until=time+(longDuration?GRIEVOUS_CHAMPION_SECONDS:GRIEVOUS_MONSTER_SECONDS);
  attacker.grievousUntil=Math.max(attacker.grievousUntil??0,until);
  if(item==='thornmail')attacker.grievousThornmailUntil=Math.max(attacker.grievousThornmailUntil??0,until);

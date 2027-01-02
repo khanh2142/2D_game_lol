@@ -6,6 +6,29 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.18
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Kiếm Ác Xà | Lv20 tại Irelia, +55 AD, +15 sát lực; Dao Hung Tàn + Cuốc Chim + 1.500 vàng (tổng 4.000). Phá Khiên 3s: cận chiến giảm 50% lá chắn, tay dài 35%; lần đầu giảm khiên hiện tại, đòn tiếp làm mới. |
+| Cơ chế | 🔵 **Cập nhật** | Búa Chiến Caulfield | Lv15 tại Irelia, +20 AD, +10 điểm hồi kỹ năng; 2 Kiếm Dài + Bụi Lấp Lánh + 400 vàng (tổng 2.000). |
+| Cơ chế | 🔵 **Cập nhật** | Nguyệt Đao (mới) | Lv20 tại Irelia, +60 AD, +15 AH. Búa Chiến Caulfield + Cuốc Chim + Kiếm Dài + 1.400 vàng (5.000). Ánh Trăng Công Kích: 2 đòn riêng biệt trúng cùng tướng trong 2s; sát thương vật lý 6%/4% HP tối đa (cận chiến/tay dài), khiên 100 +30% AD cộng thêm / 60 +15% trong 2s, CD 6s. Bản cũ ngừng hoạt động. |
+| Cơ chế | 🔵 **Cập nhật** | Linh Hồn Lạc Lõng | Lv15 tại Karma, Sách Cũ + 600 vàng (tổng 1.200), +30 SMPT +4% tốc chạy mỗi món. |
+| Cơ chế | 🔵 **Cập nhật** | Dao Điện Statikk | Lv20 tại Irelia, +45 AD, +45 AP, +30% tốc đánh, +4% tốc chạy; Ná Cao Su + Linh Hồn Lạc Lõng + Cuốc Chim + 1.300 vàng (tổng 5.000). Tích Điện 100, +15 mỗi đòn thường; phóng sét 60 phép lên tướng / 90 lên quái, tối đa 4–7 mục tiêu, kèm on-hit. |
+| Cơ chế | 🔵 **Cập nhật** | Súng Hải Tặc | Lv20 tại Irelia, +60 AD, +10 sát lực, +25% chí mạng. Cuốc Chim + Dao Hung Tàn + Áo Choàng Tím + Lưỡi Hái + 1.050 vàng (tổng 5.000). Lợi Tức gấp đôi vàng Lưỡi Hái, không cộng dồn. Kết Liễu 100% nếu đòn gây mất HP để mục tiêu còn dưới 5% HP, không phá mốc kịch bản. |
+| Cơ chế | 🔵 **Cập nhật** | Bó Tên Ánh Sáng | Lv15 tại Irelia, +15 AD, +20% chí mạng mỗi món; Kiếm Dài + Áo Choàng Tím + 400 vàng (tổng 1.800), mỗi bản một ô thường. |
+| Cơ chế | 🔵 **Cập nhật** | Nỏ Tử Thủ | Lv20 tại Irelia, +55 AD, +25% crit; Cuốc Chim + Bó Tên Ánh Sáng + 1.700 vàng (4.500). Bảo Hiểm Ma Pháp: đòn khiến HP tụt dưới 30% tạo khiên ngay: 18% HP tối đa tối đa 450 (tay dài 14,4% tối đa 360) trong 3s, hồi 45s. |
+| Cơ chế | 🔵 **Cập nhật** | Mũi Khoan | Lv15 tại Irelia, +15 AD, +200 HP mỗi món; Kiếm Dài + Hồng Ngọc + 400 vàng (tổng 1.500). Một ô thường, không nội tại. |
+| Cơ chế | 🔵 **Cập nhật** | Ngọn Giáo Shojin | Lv20 tại Irelia, +45 AD, +400 HP; Cuốc Chim + Mũi Khoan + Hồng Ngọc + 1.500 vàng (4.500). Nội Lực +15 AH trong 3s khi gây sát thương; Ngoại Lực tăng 3% sát thương kỹ năng mỗi lần kỹ năng trúng, tối đa 4 (12%) trong 3s; tối đa 1 cộng dồn mỗi 0,25s. |
+| Cơ chế | 🔵 **Cập nhật** | Gươm Suy Vong | Lv20 tại Kalista, Quần Đảo Bóng Đêm; +40 AD, +25% tốc đánh, +10% hút máu. Huyết Trượng + Cuốc Chim + Cung Gỗ + 1.550 vàng (5.000). Đòn thường thêm 9%/6% HP hiện tại (cận chiến/tay dài) sát thương vật lý, trần 200 lên quái/boss. Đòn thường thứ 3 làm chậm 25% trong 2s. |
+| Cơ chế | 🔵 **Cập nhật** | Đao Thủy Ngân | Lv20 tại Irelia, +70 AD, +35 kháng phép, +10% hút máu; Cuốc Chim + Huyết Trượng + Kiếm B.F. + 1.700 vàng (5.500). Giải Thuật chủ động 45s: xóa/miễn hiệu ứng bất lợi 1s, không thể khóa mục tiêu 0,75s nhưng kỹ năng vùng/đạn trúng vẫn gây sát thương. |
+| Cơ chế | 🔵 **Cập nhật** | Ấn Thép | Lv15 tại Shen, +15 AD, +30 giáp mỗi món; 2 Giáp Lụa + Kiếm Dài + 200 vàng (2.000). Một ô thường. |
+| Cơ chế | 🔵 **Cập nhật** | Vũ Điệu Tử Thần | Lv20 tại Irelia, +60 AD, +50 giáp, +15 AH; Ấn Thép + Cuốc Chim + Búa Chiến Caulfield + 1.000 vàng (6.000). Hạ địch từng trao đổi damage trong 3s hồi 10% HP tối đa (tướng/boss) hoặc 3% (quái). Chịu thêm 5% sát thương HP; hoãn 25%/15% (cận/tay dài) trong 3s. |
+| Cơ chế | 🔵 **Cập nhật** | Quy tắc cộng dồn đồ hoãn sát thương | Cộng tỷ lệ hoãn, tối đa 45% tổng sát thương vào HP sau chống chịu/khiên. 2 món chịu thêm 15% sát thương, 3 món chịu thêm 25%; Lời Thề một mình vẫn 30% hoãn, không chịu thêm. Nợ không xóa khi hạ địch hoặc tháo đồ. Không áp dụng kết liễu. |
+| Cơ chế | 🔵 **Cập nhật** | Móng Vuốt Sterak | Lv20 tại Irelia, +450 HP, +20% kháng hiệu ứng, cộng 50% AD gốc theo cấp (trần +100 AD, không AD cố định). Cuốc Chim + Mũi Khoan + Hồng Ngọc + 2.000 vàng (5.000). Khi đòn khiến HP dưới 30%: khiên 20% HP tối đa trần 650 (tay dài 16%, trần 520), kháng hiệu ứng từ Sterak tăng lên 50% trong 3s. CD45s. Nhóm Cứu Nguy: không đeo cùng Nỏ Tử Thủ; đổi món giữ hồi chiêu chung. |
+| AI & bot | 🔵 **Cập nhật** | Trang bị High của 9 tướng | 6 món hoàn chỉnh + 1 giày theo vai trò: Yasuo/Yone/Yunara chí mạng, Zed sát lực/hồi kỹ năng, Irelia/Xin Zhao/Zaahen đấu sĩ, Karma AP/hybrid, Shen tank. Có đồ mới và lựa chọn thành phần ở cấp thấp; kiểm giới hạn Cứu Nguy. Medium/None giữ nguyên. |
+| AI & bot | 🟠 **Sửa lỗi** | Hồ sơ khắc chế Zaahen | Bổ sung COUNTERS.md và tín hiệu runtime W/E/R đang vận chiêu; kiểm thử tài liệu đủ cả 9 tướng. |
+
 ## 02/01/2027 · v0.9.17
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

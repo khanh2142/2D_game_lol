@@ -246,20 +246,20 @@ test('Thornmail hides its lower bramble status for player and bot without deleti
 
 test('level-30 High gear uses distinct role-specific new items and never a starter, farming item or inactive Eclipse',()=>{
  const expected={
-  yasuo:['krakenSlayer','twilightBow','guinsoo','unendingDespair','jaksho','witsEnd','bootsImmortal'],
-  yone:['krakenSlayer','guinsoo','twilightBow','witsEnd','jaksho','unendingDespair','bootsGlutton'],
-  zed:['krakenSlayer','twilightBow','guinsoo','jaksho','deadMansPlate','unendingDespair','bootsGlutton'],
-  irelia:['krakenSlayer','guinsoo','witsEnd','jaksho','unendingDespair','twilightBow','bootsImmortal'],
-  karma:['mejai','nashorsTooth','guinsoo','witsEnd','jaksho','twilightBow','bootsInsight'],
-  shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','deadMansPlate','bootsAgility'],
-  xinzhao:['krakenSlayer','twilightBow','guinsoo','jaksho','unendingDespair','deadMansPlate','bootsImmortal'],
-  zaahen:['krakenSlayer','twilightBow','guinsoo','jaksho','unendingDespair','deadMansPlate','bootsImmortal'],
-  yunara:['krakenSlayer','guinsoo','twilightBow','nashorsTooth','witsEnd','mejai','bootsImmortal'],
+  yasuo:['infinityEdge','shieldbow','krakenSlayer','ruinedKing','statikkShiv','deathDance','bootsImmortal'],
+  yone:['infinityEdge','shieldbow','bloodthirster','krakenSlayer','witsEnd','deathDance','bootsGlutton'],
+  zed:['collector','serpentsFang','eclipseReworked','shojin','mercurial','blackCleaver','bootsGlutton'],
+  xinzhao:['ruinedKing','blackCleaver','shojin','sterak','deathDance','witsEnd','bootsImmortal'],
+  zaahen:['eclipseReworked','shojin','sterak','deathDance','blackCleaver','bloodthirster','bootsImmortal'],
+  yunara:['statikkShiv','infinityEdge','shieldbow','bloodthirster','krakenSlayer','guinsoo','bootsImmortal'],
+  irelia:['ruinedKing','guinsoo','witsEnd','deathDance','sterak','statikkShiv','bootsImmortal'],
+  karma:['mejai','nashorsTooth','statikkShiv','guinsoo','witsEnd','jaksho','bootsInsight'],
+  shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','sterak','bootsAgility'],
  } as const;
  for(const champion of Object.keys(expected) as (keyof typeof expected)[]){
   const current=equippedGearIds(createDevBotGear(champion,30,'high').gear);
   assert.deepEqual([...current].sort(),[...expected[champion]].sort(),champion);
-  assert.equal(current.length,IONIA_EQUIPMENT_CAPACITY);assert.ok(!current.includes('scythe')&&!current.includes('eclipse'));
+  assert.equal(current.length,IONIA_EQUIPMENT_CAPACITY);assert.ok(!current.includes('scythe')&&!current.includes('eclipse'));assert.ok(current.filter(id=>IONIA_GEAR[id].slot==='shieldbow').length<=1);
   for(const level of [20,30]){const full=equippedGearIds(createDevBotGear(champion,level,'high').gear).filter(id=>IONIA_GEAR[id].slot!=='boots');assert.equal(full.length,QUICK_ITEM_CAPACITY);assert.ok(full.every(id=>IONIA_GEAR[id].minLevel===20&&IONIA_GEAR[id].cost>=4000));}
  }
 });

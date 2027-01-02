@@ -71,3 +71,7 @@
 - Mejai là trang bị duy nhất (chỉ 1 cuốn), chiếm 1 ô thường. Vinh quang chỉ cộng khi đeo và hạ quái/boss thật trong Campaign và Dev Mode; tử vong giảm một nửa stack đúng một lần, tháo giữ stack, bán/thả xóa.
 
 - Giáp/kháng phép dùng chung đường cong phòng thủ `max(0.25,130/(130+phòng thủ))` cho sát thương thường vật lý/phép, giáp ≥390 chạm trần giảm 75%; true damage bỏ qua. Khiên/giảm thiểu đặc thù áp dụng sau phòng thủ.
+
+## Hồ sơ khắc chế tướng
+
+- Mỗi khi thêm tướng chơi được, cập nhật cùng commit hồ sơ runtime trong `src/game/systems/championCounterProfiles.ts` và một dòng đúng tên trong `COUNTERS.md`: nguy hiểm, cách đối phó, cửa sổ phản công. Phân biệt hành vi AI đã tích hợp với khuyến nghị chưa tích hợp; chạy `tests/championCounterProfiles.test.ts` để kiểm tra đủ danh sách tướng và tín hiệu quan sát thực tế.

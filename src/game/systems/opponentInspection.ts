@@ -83,8 +83,8 @@ export function buildOpponentInspection(e:EnemyEntity,time:number):OpponentInspe
    const m=b.champion==='irelia'?ireliaPassiveAttackSpeedMultiplier(v?.ireliaPassiveStacks??0):b.champion==='shen'&&v?shenQSpeed(v):b.champion==='xinzhao'&&(v?.xin?.eSpeedRemaining??0)>0?1.4:1;
    add('Tốc đánh',1/getChampionBasicAttackTime(b.champion,b.level,m,g,guinsooAttackSpeed(g,b.devGear?.guinsoo,time)),I.attackSpeed,'decimal');
    if(!e.isBoss)add('Hồi HP/giây',baseHealthRegen(g)*healingScale(e,time),I.health,'decimal');
-   add('Điểm hồi kỹ năng',skillHaste(g),I.skillHaste);
-   add('Kháng hiệu ứng',1-crowdControlScale(g),I.magicResist,'percent');
+   add('Điểm hồi kỹ năng',skillHaste(g,e),I.skillHaste);
+   add('Kháng hiệu ứng',1-crowdControlScale(g,e,time),I.magicResist,'percent');
    add('Sát lực',getEquippedLethality(g),I.attack);
    add('Hút máu đòn đánh',effectiveLifesteal(e,g,time),I.lifesteal,'percent');
    add('Hút máu toàn phần',ioniaGearBonus(g).omnivamp,I.omnivamp,'percent');

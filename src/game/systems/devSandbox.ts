@@ -1,3 +1,4 @@
+import {sterakBonusAttack} from './shieldbow';
 import {resizeChampionBody} from '../champions/championBody';
 import {REGION_ORDER} from '../worldData';
 import {createDevBotGear,DEV_POTION_STOCK,type DevBotGearPreset} from './devBotGear';
@@ -248,7 +249,7 @@ export function switchDevChampion(ctx: GameEngineContext, champion: ChampionKind
   p.maxCdR = cooldowns.R;
   p.cdQ = p.cdW = p.cdE = p.cdR = 0;
   p.qStacks = p.qStackTimer = 0;
-  p.bloodthirster=undefined;p.cleaverHasteRemaining=0;p.cleaverShred=undefined;p.phageRageRemaining=0;p.hurtAnimReadyAt=undefined;p.hitFlashTimer=0;
+  p.deathDanceMarks=undefined;p.mercurial=undefined;p.ruinedKingHits=0;p.ruinedKingSlowUntil=undefined;p.shojin=undefined;p.shieldbow=undefined;p.energizedCharge=0;p.shieldReaver=undefined;p.bloodthirster=undefined;p.cleaverHasteRemaining=0;p.cleaverShred=undefined;p.phageRageRemaining=0;p.hurtAnimReadyAt=undefined;p.hitFlashTimer=0;
   p.q3ReadyFadeTimer = 0;
   p.attackAnimTimer = p.wAnimTimer = p.dashingTimer = p.ultTimer = p.armorPenTimer = 0;
   p.basicAttackCooldown = 0;
@@ -281,11 +282,11 @@ export function startDevDuel(ctx: GameEngineContext, kind: EnemyKind): void {
 function applyDevEnemyEquipment(ctx:GameEngineContext,enemy:EnemyEntity):void{
  const bot=enemy.bot;if(!bot)return;
  const level=ctx.save.level;
- bot.level=level;enemy.level=level;enemy.bloodthirster=undefined;enemy.cleaverHasteRemaining=0;enemy.cleaverShred=undefined;enemy.phageRageRemaining=0;enemy.deadMansCharge=0;enemy.deadMansConsumedAt=undefined;enemy.immolate=undefined;enemy.despair=undefined;enemy.despairPulseAt=undefined;enemy.adaptiveShell=undefined;bot.devGear=createDevBotGear(bot.champion,level,ctx.dev.practice?'none':ctx.dev.botGearPreset);
+ bot.level=level;enemy.level=level;enemy.deathDanceMarks=undefined;enemy.mercurial=undefined;enemy.ruinedKingHits=0;enemy.ruinedKingSlowUntil=undefined;enemy.shojin=undefined;enemy.shieldbow=undefined;enemy.energizedCharge=0;enemy.shieldReaver=undefined;enemy.bloodthirster=undefined;enemy.cleaverHasteRemaining=0;enemy.cleaverShred=undefined;enemy.phageRageRemaining=0;enemy.deadMansCharge=0;enemy.deadMansConsumedAt=undefined;enemy.immolate=undefined;enemy.despair=undefined;enemy.despairPulseAt=undefined;enemy.adaptiveShell=undefined;bot.devGear=createDevBotGear(bot.champion,level,ctx.dev.practice?'none':ctx.dev.botGearPreset);
  if(ctx.dev.practice)bot.devGear.gear={...ctx.dev.practice.opponent.gear};
  const base=computeChampionStats(level,bot.champion),gear=ioniaGearBonus(bot.devGear.gear,ctx.dev.practice?60:0,ctx.dev.practice?25:0);
  enemy.hp=enemy.maxHp=base.maxHp+gear.maxHp;
- enemy.atk=Math.round(base.attack*.84)+gear.attack;
+ enemy.atk=Math.round(base.attack*.84)+gear.attack+sterakBonusAttack(bot.devGear.gear,base.attack);
  enemy.magicPower=base.magicPower+gear.magicPower;
  enemy.resource=newCombatResource(CHAMPION_RESOURCE[bot.champion],level,bot.devGear.gear.hextechGlp?600:0);
  bot.hpPotions=ctx.dev.practice||ctx.dev.botGearPreset==='none'?0:DEV_POTION_STOCK;bot.hpPotionCooldown=bot.hpPotionRegenTimer=bot.hpPotionRegenTickTimer=bot.hpPotionRegenMaxDuration=0;
@@ -532,7 +533,7 @@ export function resetDevPlayerState(ctx: GameEngineContext): void {
     enemy.devDrop = undefined;
     cancelBotPlatformRoute(enemy);
     enemy.vx = enemy.vy = 0;
-    enemy.ireliaMarkTimer = enemy.markedByETimer = enemy.hitFlashTimer = 0;enemy.bloodthirster=undefined;enemy.cleaverHasteRemaining=0;enemy.cleaverShred=undefined;enemy.phageRageRemaining=0;enemy.hurtAnimReadyAt=undefined;
+    enemy.ireliaMarkTimer = enemy.markedByETimer = enemy.hitFlashTimer = 0;enemy.deathDanceMarks=undefined;enemy.mercurial=undefined;enemy.ruinedKingHits=0;enemy.ruinedKingSlowUntil=undefined;enemy.shojin=undefined;enemy.shieldbow=undefined;enemy.energizedCharge=0;enemy.shieldReaver=undefined;enemy.bloodthirster=undefined;enemy.cleaverHasteRemaining=0;enemy.cleaverShred=undefined;enemy.phageRageRemaining=0;enemy.hurtAnimReadyAt=undefined;
     enemy.shenTauntedUntil=enemy.shenTauntMaxDuration=undefined;
     enemy.attackCooldown = enemy.aiTimer = 0;
     enemy.aiState = 'patrol';

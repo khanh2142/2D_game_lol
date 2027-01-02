@@ -507,10 +507,10 @@ export const GameModals: React.FC<GameModalsProps> = ({
           disabledReason:equipped?'Đã trang bị':!hud.isDevMode&&stored?'Đã có trong ba lô':hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:!hud.isDevMode&&balance<amount?'Cần '+amount+' '+currency.label:undefined,
           buy:()=>hud.isDevMode&&stored?(onBagAction?.(id,'equip')??unavailable()):(onBuyIoniaGear?.(id)??unavailable())};
       }
-      if(id==='serratedDirk'||id==='bloodthirster'||id==='infinityEdge'||id==='blackCleaver'||id==='phage'||id==='recurveBow'||id==='scoutSlingshot'||id==='twilightBow'||id==='nashorsTooth'||id==='krakenSlayer'||id==='witsEnd'||id==='guinsoo'||id==='brambleVest'||id==='thornmail'||id==='deadMansPlate'||id==='bamisCinder'||id==='sunfireAegis'||id==='unendingDespair'||id==='jaksho'){
+      if(id==='sterak'||id==='deathDance'||id==='mercurial'||id==='ruinedKing'||id==='shojin'||id==='shieldbow'||id==='collector'||id==='statikkShiv'||id==='serpentsFang'||id==='serratedDirk'||id==='bloodthirster'||id==='infinityEdge'||id==='blackCleaver'||id==='phage'||id==='recurveBow'||id==='scoutSlingshot'||id==='twilightBow'||id==='nashorsTooth'||id==='krakenSlayer'||id==='witsEnd'||id==='guinsoo'||id==='brambleVest'||id==='thornmail'||id==='deadMansPlate'||id==='bamisCinder'||id==='sunfireAegis'||id==='unendingDespair'||id==='jaksho'){
         return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:equipped||stored?'Đã sở hữu '+gear.title:hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
       }
-      if(id==='eclipse'){
+      if(id==='eclipse'||id==='eclipseReworked'){
         return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?'Cần cấp 20':equipped||stored?'Đã sở hữu Nguyệt Đao':hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
       }
       if(id==='knightsVow'){
@@ -524,7 +524,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       }
       if(isStackableGear(id)){
         const material=ownedGearCount(hud,'oldBook');
-        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:id==='vampiricScepter'||id==='demonBook'||id==='songSwords'||id==='agileAxe'||id==='tailFeather'||id==='kindlegem'||id==='swiftBelt'||id==='giantsBelt'?'Ghép':undefined,
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:id==='steelSigil'||id==='tunneler'||id==='noonquiver'||id==='aetherWisp'||id==='caulfieldsWarhammer'||id==='vampiricScepter'||id==='demonBook'||id==='songSwords'||id==='agileAxe'||id==='tailFeather'||id==='kindlegem'||id==='swiftBelt'||id==='giantsBelt'?'Ghép':undefined,
           description:getGearDescription(id)+(id==='demonBook'?` · Nguyên liệu: ${material}/1 Sách Cũ, ${ownedGearCount(hud,'glowingDust')}/1 Bụi Lấp Lánh.`:''),
           disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:hud.gold<price?'Không đủ vàng':undefined,
           buy:()=>onBuyIoniaGear?.(id)??unavailable()};

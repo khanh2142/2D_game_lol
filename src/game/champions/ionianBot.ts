@@ -1,3 +1,5 @@
+import {mercurialImmune,mercurialUntargetable} from '../systems/mercurialState';
+import {shieldGainScale} from '../systems/shieldReaver';
 import {healingScale,type ThornStrike} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getEquippedCritChanceBonus} from '../systems/ioniaGear';
@@ -130,12 +132,12 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
   brain.marked = Math.max(0, brain.marked - dt);
   const shenAllies = champ === 'shen' ? ctx.enemies.filter(ally => ally !== e && !ally.dead && ally.hp > 0 && ally.bot) : [];
   const shenPassive = () => triggerShenPassive(v,e.maxHp,(amount,seconds) => {
-    bot.shield = Math.max(bot.shield,amount);
+    bot.shield = Math.max(bot.shield,amount*shieldGainScale(e,ctx.time));
     bot.shieldTimer = Math.max(bot.shieldTimer,seconds);
   });
   if (champ === 'shen') {
     tickShenKit(v,e,ctx.time,dt,p.hp > 0 ? [p] : [], () => {
-      ctx.shenQSlowUntil = Math.max(ctx.shenQSlowUntil ?? 0,ctx.time + SHEN_Q_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear));
+      if(!mercurialImmune(p,ctx.time))ctx.shenQSlowUntil = Math.max(ctx.shenQSlowUntil ?? 0,ctx.time + SHEN_Q_SLOW_SECONDS*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time));
       return true;
     },shenAllies);
     if (v.shenRBot) {
@@ -159,7 +161,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
             const {heal:rawHeal,shield} = shenSoloRecovery(e);
             const heal=Math.round(rawHeal*healingScale(e,ctx.time));
             e.hp = Math.min(e.maxHp,e.hp+heal);
-            bot.shield = Math.max(bot.shield,shield);
+            bot.shield = Math.max(bot.shield,shield*shieldGainScale(e,ctx.time));
             bot.shieldTimer = Math.max(bot.shieldTimer,2);
             if (heal > 0) spawnFloatingText(ctx,e.x+e.w/2,e.y-22,`+${heal} HP`,'#4ade80',.8);
             ctx.hudVitalDirty = true;
@@ -197,12 +199,12 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         if (ireliaECutHits(cut, p)) {
           const dealt = damageDevBotPlayer(ctx,e,getEnemyOffense(e, 'magic') * IRELIA_E_MAGIC_RATIO,'skill',e.name+' · E','normal','magic',false,false,{champion:'irelia',impact:'eHit'});
           if (dealt !== null) {
-            brain.marked = 3;
-            ctx.duelStunTimer = Math.max(ctx.duelStunTimer ?? 0, IRELIA_E_STUN_SECONDS*crowdControlScale(ctx.save.ioniaGear));
+            if(!mercurialImmune(p,ctx.time)){brain.marked = 3;
+            ctx.duelStunTimer = Math.max(ctx.duelStunTimer ?? 0, IRELIA_E_STUN_SECONDS*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time));
             p.vx = 0;
             p.dashingTimer = 0;
             ctx.jumpBufferTimer = 0;
-            spawnFloatingText(ctx,b.x,p.y-18,'CHOÁNG!','#bfddff',.75,false,'status');
+            spawnFloatingText(ctx,b.x,p.y-18,'CHOÁNG!','#bfddff',.75,false,'status');}
             if (dealt > 0) recordIreliaPassiveHit(v,newIreliaPassiveCast(),true);
           }
         }
@@ -290,7 +292,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
   if (taunted || bot.thinkDelay <= 0) {
     bot.thinkDelay = policy.think + (e.uid % 3) * .025;
     let move: Move | undefined;
-    const canCast = (skill: 'Q' | 'W' | 'E' | 'R') => (e.shenTauntedUntil ?? 0) <= ctx.time && canSpendResource(e.resource, championSkillCost(champ, skill));
+    const canCast = (skill: 'Q' | 'W' | 'E' | 'R') => !(mercurialUntargetable(p,ctx.time)&&((champ==='irelia'&&skill==='Q')||(champ==='karma'&&skill==='W')))&& (e.shenTauntedUntil ?? 0) <= ctx.time && canSpendResource(e.resource, championSkillCost(champ, skill));
     if (taunted) {
       if (cd.basic<=0&&inTauntReach) move='basic';
     } else if (champ === 'karma') {
@@ -322,6 +324,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       else if (vulnerable && cd.q <= 0 && canCast('Q') && d>=25 && qCanDash) move = 'q';
       else if (vulnerable && cd.basic <= 0 && x <= IRELIA_BOT_BASIC_CAST_REACH && y <= 53) move = 'basic';
     }
+    if(move==='basic'&&mercurialUntargetable(p,ctx.time))move=undefined;
     if (move) {
       if (move !== 'basic') spendResource(e.resource, championSkillCost(champ, move.toUpperCase() as 'Q' | 'W' | 'E' | 'R'));
       if (move === 'basic' || (champ === 'karma' ? move === 'q' || move === 'w'
@@ -409,7 +412,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       return dealt;
     };
     const shield = (amount: number, seconds: number) => {
-      bot.shield = Math.max(bot.shield, Math.round(e.maxHp * amount));
+      bot.shield = Math.max(bot.shield, Math.round(e.maxHp * amount*shieldGainScale(e,ctx.time)));
       bot.shieldTimer = Math.max(bot.shieldTimer, seconds);
     };
     const ring = (maxRadius: number, color: string) => {
@@ -446,7 +449,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         // Dev champion bots are on the opponent side; do not affect the human player or ordinary enemies.
         if (mantra) for (const ally of ctx.enemies) {
           if (ally === e || ally.dead || ally.hp <= 0 || !ally.bot || Math.hypot(center(ally).x - a.x, center(ally).y - a.y) > KARMA_MANTRA_E_RADIUS) continue;
-          ally.bot.shield = Math.max(ally.bot.shield, Math.round(ally.maxHp * effect.shieldRatio));
+          ally.bot.shield = Math.max(ally.bot.shield, Math.round(ally.maxHp * effect.shieldRatio*shieldGainScale(ally,ctx.time)));
           ally.bot.shieldTimer = Math.max(ally.bot.shieldTimer, effect.shieldSeconds);
           ally.bot.karmaEShieldVisual = makeKarmaEShieldVisual(ctx.time, ally.bot.shieldTimer);
           healRecipient(ally);
@@ -479,7 +482,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
       if (move === 'r') {
         const ally = shenAllies.sort((left,right) => left.hp / left.maxHp - right.hp / right.maxHp)[0];
         if (ally?.bot) {
-          ally.bot.shield = Math.max(ally.bot.shield,shenRShield(ally,ap));
+          ally.bot.shield = Math.max(ally.bot.shield,shenRShield(ally,ap)*shieldGainScale(ally,ctx.time));
           ally.bot.shieldTimer = Math.max(ally.bot.shieldTimer,SHEN_R_SHIELD_SECONDS);
           v.shenRBot = {uid:ally.uid,until:ctx.time + SHEN_R_CHANNEL_SECONDS};
           ctx.hudVitalDirty = true;
@@ -509,8 +512,8 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
           if (dealt !== null) {
             if (dealt > 0) refundShenEnergy(e.resource);
             refreshShenPassive(v);
-            const maxDuration=SHEN_E_TAUNT_SECONDS*crowdControlScale(ctx.save.ioniaGear);
-            ctx.shenTaunt = {uid:e.uid,until:ctx.time + maxDuration,maxDuration};
+            const maxDuration=SHEN_E_TAUNT_SECONDS*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time);
+            if(!mercurialImmune(p,ctx.time))ctx.shenTaunt = {uid:e.uid,until:ctx.time + maxDuration,maxDuration};
             ctx.hudVitalDirty=true;
           }
         }
@@ -584,7 +587,8 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
 }
 
 function stunKarmaWPlayer(ctx: GameEngineContext, duration: number) {
-  ctx.duelStunTimer = Math.max(ctx.duelStunTimer ?? 0, duration*crowdControlScale(ctx.save.ioniaGear));
+  if(mercurialImmune(ctx.player,ctx.time))return;
+  ctx.duelStunTimer = Math.max(ctx.duelStunTimer ?? 0, duration*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time));
   ctx.player.vx = 0;
   ctx.player.dashingTimer = 0;
   ctx.jumpBufferTimer = 0;

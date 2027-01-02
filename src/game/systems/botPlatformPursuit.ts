@@ -1,3 +1,5 @@
+import {mercurialImmune} from './mercurialState';
+import {ruinedKingSlowScale} from './ruinedKing';
 import {spawnJumpDust} from './jumpDust';
 import {botMoveSpeed,botJumpSpeedScale} from './devBotGear';
 import type { EnemyEntity } from '../types';
@@ -106,7 +108,7 @@ export function updateBotPlatformPursuit(ctx: GameEngineContext, e: EnemyEntity,
   const region=REGIONS[ctx.save.currentRegion];
   const x=e.x+e.w/2,foot=e.y+e.h;
   const speed=botMoveSpeed(e);
-  const scale=reduceSlow(Math.min((e.slingshotSlowUntil??0)>ctx.time?.1:1,getIreliaRMoveScale(ctx.slashArcs,e,x,foot,false),
+  const scale=mercurialImmune(e,ctx.time)?1:reduceSlow(Math.min(ruinedKingSlowScale(e,ctx.time),(e.slingshotSlowUntil??0)>ctx.time?.1:1,getIreliaRMoveScale(ctx.slashArcs,e,x,foot,false),
     (e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1),e.bot?.devGear?.gear);
   const steer=(goalX:number)=>{
     const offset=goalX-x;

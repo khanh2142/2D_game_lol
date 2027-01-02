@@ -1,3 +1,4 @@
+import {mercurialImmune} from './mercurialState';
 import {isIoniaGearEquipped,type IoniaGear} from './ioniaGear';
 import type {PlayerSaveData} from '../types';
 export type HextechItem='hextechGunblade'|'hextechGlp'|'hextechRevolver'|'hextechProtobelt'|'hextechAlternator';
@@ -16,5 +17,5 @@ export function hextechRemaining(body:HextechCarrier,time:number){return Math.ma
 export function armHextech(body:HextechCarrier,time:number,cd:number){body.hextechReadyAt=time+cd;body.hextechCooldownMax=cd;}
 export function levelDamage(level:number,min:number,max:number){return min+(max-min)*Math.max(0,Math.min(29,level-1))/29;}
 export function hextechProcDamage(gear:PlayerSaveData['ioniaGear'],body:HextechCarrier|undefined,level:number,time:number,hitType:'basic'|'skill'|'echo'){if(!body||hextechRemaining(body,time)>0||hitType==='echo')return 0;if(isIoniaGearEquipped(gear,'hextechAlternator'))return 65;return hitType==='basic'&&isIoniaGearEquipped(gear,'hextechRevolver')?levelDamage(level,50,125):0;}
-export function applyHextechSlow(body:HextechCarrier,time:number,strength:number,duration:number,decay:boolean){body.hextechSlow={start:time,end:time+duration,strength,decay};}
+export function applyHextechSlow(body:HextechCarrier,time:number,strength:number,duration:number,decay:boolean){if(mercurialImmune(body,time))return;body.hextechSlow={start:time,end:time+duration,strength,decay};}
 export function hextechSlowScale(body:HextechCarrier,time:number){const slow=body.hextechSlow;if(!slow||slow.end<=time)return 1;return 1-slow.strength*(slow.decay?(slow.end-time)/Math.max(.0001,slow.end-slow.start):1);}

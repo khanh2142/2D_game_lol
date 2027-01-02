@@ -13,6 +13,11 @@ import {ixtalBrushHidesFrom,revealIxtalBrush} from '../campaign/ixtalBrush';
 import {isPermanentCampaignEnemy,isRecordedCampaignDefeat} from './campaignDefeats';
 import { addDariusBleed,dariusAttack,cancelDariusAction,createDariusKitState,tickDariusKit,updateDariusBoss,dariusPullOpportunity } from '../champions/dariusKit';
 import { recordCampaignChampions } from './championTrial';
+import {chargeEnergized} from './energized';
+import {tryBotMercurial} from './mercurial';
+import {mercurialImmune} from './mercurialState';
+import {ruinedKingSlowScale} from './ruinedKing';
+import {tickShojin} from './shojin';
 import {tickPhageRage} from './phage';
 import {chargeDeadMansPlate,reduceSlow} from './deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from '../champions/shenKit';
@@ -129,10 +134,12 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     if (e.dead || (e.bridgeSkirmish && (!ctx.bridgeAssist?.opened || ctx.bridgeAssist.phaseScene || ctx.bridgeAssist.collapse))) continue;
     const tmpl = ENEMY_TEMPLATES[e.kind];
 
+    if(e.bot)tryBotMercurial(ctx,e);
     updateResource(e.resource, dt);
     if(e.kind==='boss_darius')tickDariusKit(ctx,e,dt);
     if (e.onGround && e.bot) e.bot.jumpCount = 0;
 
+    if(tickShojin(e,e.bot?.devGear?.gear,dt))ctx.hudVitalDirty=true;
     if(tickPhageRage(e,e.bot?.devGear?.gear,dt))ctx.hudVitalDirty=true;
     e.hitFlashTimer = Math.max(0, e.hitFlashTimer - dt);
     if (e.dummyHealth?.recoveryTimer && e.dummyHealth.recoveryTimer > 0) {
@@ -322,10 +329,10 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
     }
 
     const slow = e.bridgeSkirmish && (ctx.bridgeAssist?.slowUntil ?? 0) > ctx.time ? .62 : 1;
-    const wallSlow = getIreliaRMoveScale(ctx.slashArcs, e, e.x + e.w / 2, e.y + e.h, false);
+    const wallSlow = mercurialImmune(e,ctx.time)?1:getIreliaRMoveScale(ctx.slashArcs, e, e.x + e.w / 2, e.y + e.h, false);
     const walkX=e.x;
     const intentionalWalk=!!e.bot&&e.onGround&&!controlledDevDescent&&!stunned&&!shenTaunt&&!e.bot.action&&!e.bot.ionian?.cast&&!e.bot.zed?.animation&&e.bot.q3Recovery<=0;
-    const nextX=e.x+e.vx*dt*reduceSlow(Math.min(slow,wallSlow,hextechSlowScale(e,ctx.time),(e.slingshotSlowUntil??0)>ctx.time?.1:1,(e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1),e.bot?.devGear?.gear);
+    const nextX=e.x+e.vx*dt*reduceSlow(Math.min(slow,wallSlow,ruinedKingSlowScale(e,ctx.time),hextechSlowScale(e,ctx.time),(e.slingshotSlowUntil??0)>ctx.time?.1:1,(e.shenQSlowUntil??0)>ctx.time?SHEN_Q_SLOW_MOVE_SCALE:1),e.bot?.devGear?.gear);
     if(!advanceKnockback(ctx,e,dt))e.x=controlledPlatformRoute||shenTaunt?limitSolidHorizontalTravel(region,e,nextX):nextX;
     e.x = Math.max(20, Math.min(region.width - e.w - 20, e.x));
     if (!stunned && groundedSpan && !controlledPlatformRoute && e.onGround) {
@@ -345,6 +352,7 @@ export function updateEnemies(ctx: GameEngineContext, dt: number): void {
       }
     }
 
+    if(intentionalWalk&&chargeEnergized(e,e.bot?.devGear?.gear,Math.abs(e.x-walkX)))ctx.hudVitalDirty=true;
     if(intentionalWalk&&chargeDeadMansPlate(e,e.bot?.devGear?.gear,Math.abs(e.x-walkX),ctx.time))ctx.hudVitalDirty=true;
     const prevFootY = e.y + e.h;
     e.y += e.vy * dt;

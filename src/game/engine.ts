@@ -26,6 +26,8 @@ import {ixtalBrushHidden} from './campaign/ixtalBrush';
 import {inRace,raceDialogue,raceGateVisible,RACE_REGION,leaveRace,tickKennenRace} from './systems/kennenRace';
 import {shadowQuestDialogue,shadowSceneLocked,tickShadowEncounter,SHADOW_REGION} from './systems/shadowQuest';
 import {PRACTICE_RESULT_DELAY,type PracticeConfig} from './systems/practiceMode';
+import {chargeEnergized} from './systems/energized';
+import {reducedShield} from './systems/shieldReaver';
 import {eclipseShield} from './systems/eclipse';
 import { starterQuestDialogue } from './systems/starterQuests';
 import {recordQuestAcceptance} from './systems/questJournal';
@@ -43,6 +45,10 @@ import type { BagAction,BagItemId } from './systems/bagItems';
 import { bridgeCinematicLocked, clampBridgeCombatant } from './systems/bridgeBossPhases';
 import { DARIUS } from './champions/dariusKit';
 import {tickAdaptiveShell,adaptiveShellActive} from './systems/adaptiveShell';
+import {activatePlayerMercurial,maintainMercurial} from './systems/mercurial';
+import {mercurialImmune} from './systems/mercurialState';
+import {ruinedKingSlowScale} from './systems/ruinedKing';
+import {tickShojin} from './systems/shojin';
 import {phageBonusSpeed,tickPhageRage} from './systems/phage';
 import {chargeDeadMansPlate,reduceSlow,hasDeadMansPlate} from './systems/deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from './champions/shenKit';
@@ -427,7 +433,7 @@ export class YasuoGameEngine {
     const motion = {vx:p.vx, cdQ:p.cdQ, cdW:p.cdW, cdE:p.cdE, cdR:p.cdR,
       basicAttackCooldown:p.basicAttackCooldown, passiveCd:p.passiveCd, manaPotionCooldown:p.manaPotionCooldown, hpPotionCooldown:p.hpPotionCooldown,
       hpPotionRegenTimer:p.hpPotionRegenTimer,hpPotionRegenMaxDuration:p.hpPotionRegenMaxDuration,
-      hpPotionRegenTickTimer:p.hpPotionRegenTickTimer,invulnTimer:p.invulnTimer,dropThroughTimer:p.dropThroughTimer,vowDebt:p.vowDebt};
+      hpPotionRegenTickTimer:p.hpPotionRegenTickTimer,invulnTimer:p.invulnTimer,dropThroughTimer:p.dropThroughTimer,vowDebt:p.vowDebt,mercurial:p.mercurial};
     const cc = {duelKnockup:s.duelKnockup,duelStunTimer:s.duelStunTimer,duelStunnedUntilLanding:s.duelStunnedUntilLanding};
     const guard = s.bridgeAssist && {guardHp:s.bridgeAssist.guardHp,guardUntil:s.bridgeAssist.guardUntil};
     resetPlayerCombatState(s,{keepVy:true,keepDefeatTimer:true});
@@ -630,7 +636,7 @@ export class YasuoGameEngine {
   public setGameState(state: GameScreenState): void {
     if(state==='PAUSED'&&this.state.dev.practice&&(this.state.dev.practiceEnding||this.state.player.hp<=0))return;
     if(state==='GAME_OVER'&&this.state.gameState!=='GAME_OVER'&&halveMejaiStacks(this.state.save))this.state.persistSave();
-    if(state==='GAME_OVER'){this.state.player.arcaneOri=undefined;this.state.player.arcaneHandReadyAt=undefined;this.state.player.arcaneHandFlight=undefined;this.state.player.hextechReadyAt=undefined;this.state.player.hextechCooldownMax=undefined;this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.bloodthirster=undefined;this.state.player.cleaverHasteRemaining=0;this.state.player.cleaverShred=undefined;this.state.player.phageRageRemaining=0;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
+    if(state==='GAME_OVER'){this.state.player.arcaneOri=undefined;this.state.player.arcaneHandReadyAt=undefined;this.state.player.arcaneHandFlight=undefined;this.state.player.hextechReadyAt=undefined;this.state.player.hextechCooldownMax=undefined;this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deathDanceMarks=undefined;this.state.player.mercurial=undefined;this.state.player.ruinedKingHits=0;this.state.player.ruinedKingSlowUntil=undefined;this.state.player.shojin=undefined;this.state.player.shieldbow=undefined;this.state.player.energizedCharge=0;this.state.player.shieldReaver=undefined;this.state.player.bloodthirster=undefined;this.state.player.cleaverHasteRemaining=0;this.state.player.cleaverShred=undefined;this.state.player.phageRageRemaining=0;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
@@ -810,7 +816,7 @@ export class YasuoGameEngine {
     if(champion!=='shen'||restoreFull||p.cdR<=0)p.maxCdR=cds.R;
     if (restoreFull) {
       this.trialResourceFractions={};
-      this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.bloodthirster=undefined;this.state.player.cleaverHasteRemaining=0;this.state.player.cleaverShred=undefined;this.state.player.phageRageRemaining=0;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;
+      this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deathDanceMarks=undefined;this.state.player.mercurial=undefined;this.state.player.ruinedKingHits=0;this.state.player.ruinedKingSlowUntil=undefined;this.state.player.shojin=undefined;this.state.player.shieldbow=undefined;this.state.player.energizedCharge=0;this.state.player.shieldReaver=undefined;this.state.player.bloodthirster=undefined;this.state.player.cleaverHasteRemaining=0;this.state.player.cleaverShred=undefined;this.state.player.phageRageRemaining=0;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;
       this.state.scytheProc=undefined;
       this.state.bootProc=undefined;
       p.hp = p.maxHp;
@@ -841,6 +847,7 @@ export class YasuoGameEngine {
   }
 
   public loadRegion(regionId: RegionId, spawnOverride?: { x: number; y: number }): void {
+    this.state.player.deathDanceMarks=undefined;
     soundFX.resetBattleMusicEncounter();
     clearOriTransient(this.state.player);this.state.player.arcaneHandFlight=undefined;this.state.player.atakhanRend=undefined;
     this.cancelMeleeOrder();
@@ -954,6 +961,7 @@ export class YasuoGameEngine {
     const item=getQuickItemSlots(s.save)[index];
     if(item==='hp'){const before=s.save.hpPotions;useHpPotion(s);return s.save.hpPotions<before;}
     if(item==='mp')return useManaPotion(s);
+    if(item==='mercurial')return activatePlayerMercurial(s);
     if(isManualHextech(item??undefined))return this.activateHextechItem();
     return false;
   }
@@ -1178,6 +1186,7 @@ export class YasuoGameEngine {
       this.lastDeathGoldFooting = resolveDeathGoldFooting(this.state.save.currentRegion, p.x + p.w / 2, p.y + p.h)
         ?? this.lastDeathGoldFooting;
     }
+    maintainMercurial(this.state);
     this.updateCooldowns(dt);
     // Mana does not refill just by waiting in Ionia Village.
     if (this.state.save.currentRegion !== 'ionia_village' || p.resource?.kind !== 'mana') {
@@ -1198,7 +1207,7 @@ export class YasuoGameEngine {
     const approachSpeed = this.windBridge && !wasGrounded ? Math.max(0, p.vy) : 0;
     if ((this.state.shenQSlowUntil ?? 0) > this.state.time && p.dashingTimer <= 0) p.vx *= reduceSlow(SHEN_Q_SLOW_MOVE_SCALE,this.state.save.ioniaGear);
     if(p.dashingTimer<=0)p.vx*=reduceSlow(hextechSlowScale(p,this.state.time),this.state.save.ioniaGear);
-    if ((this.state.slingshotSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=reduceSlow(.1,this.state.save.ioniaGear);
+    if(p.dashingTimer<=0)p.vx*=reduceSlow(Math.min((this.state.slingshotSlowUntil??0)>this.state.time?.1:1,ruinedKingSlowScale(p,this.state.time)),this.state.save.ioniaGear);
     if ((this.state.dariusSlowUntil??0)>this.state.time&&p.dashingTimer<=0)p.vx*=reduceSlow(DARIUS.w.slowScale,this.state.save.ioniaGear);
     const intentionalWalk=wasGrounded&&p.dashingTimer<=0&&p.ultTimer<=0&&!this.state.yone.action&&!this.state.allyChampion.shenR&&!this.state.fallsClimb&&!this.state.shenTaunt&&!this.state.duelStunnedUntilLanding&&this.state.duelKnockup<=0&&(this.state.duelStunTimer??0)<=0&&(this.state.duelRoot??0)<=0&&(this.heldKeys.has('ArrowLeft')!==this.heldKeys.has('ArrowRight')||!!this.meleeAttackOrder);
     applyIslesMist(this.state);
@@ -1247,10 +1256,10 @@ export class YasuoGameEngine {
       const shield = chargeYasuoFlow(p.resource,p.x-beforeWalkX,dt,flowSpeed,
         p.maxHp,this.state.yone.shield,this.state.yone.shieldTimer);
       if (shield > 0) {
-        this.state.yone.shield = shield;
+        this.state.yone.shield = reducedShield(shield,p,this.state.time);
         this.state.hudVitalDirty = true;
         if (!soundFX.playYasuoSfx('shieldOn')) soundFX.playBlockProjectile();
-        spawnFloatingText(this.state,p.x+p.w/2,p.y-16,`KHIÊN +${shield}`,'#67e8f9',.95);
+        spawnFloatingText(this.state,p.x+p.w/2,p.y-16,`KHIÊN +${Math.round(this.state.yone.shield)}`,'#67e8f9',.95);
       }
     }
     const invalidPosition = !Number.isFinite(p.x) || !Number.isFinite(p.y);
@@ -1303,6 +1312,7 @@ export class YasuoGameEngine {
       this.state.showBanner(retry ? 'Thử lại từ đầu đoạn đường.' : 'Đã đưa nhân vật về vị trí an toàn.');
     } else if (!climbed && intentionalWalk && Math.sign(p.x-beforeWalkX)===Math.sign(intentionalVx)) {
       const walkDx=Math.sign(intentionalVx)*Math.min(Math.abs(p.x-beforeWalkX),Math.abs(intentionalVx*dt));
+      if(chargeEnergized(p,this.state.save.ioniaGear,Math.abs(walkDx)))this.state.hudVitalDirty=true;
       if(chargeDeadMansPlate(p,this.state.save.ioniaGear,Math.abs(walkDx),this.state.time))this.state.hudVitalDirty=true;
       if(itemVfxEnabled('deadMansPlate'))spawnDeadMansDust(this.state,p,this.state.save.ioniaGear,walkDx,dt);
     }
@@ -1322,14 +1332,16 @@ export class YasuoGameEngine {
     const flowTrack = this.state.enemies.filter(e=>e.bot?.champion==='yasuo' && !e.dead &&
       e.airborneTimer<=0 && e.suspendedTimer<=0 && !e.stunnedUntilLanding && (e.stunTimer??0)<=0)
       .map(e=>({e,x:e.x,dash:['e','eq1','eq2','eq3'].includes(e.bot?.action?.move??'')}));
+    maintainMercurial(this.state);
     updateEnemies(this.state, dt);
+    maintainMercurial(this.state);
     for(const {e,x,dash} of flowTrack) {
       const bot=e.bot!;
       const shield=chargeYasuoFlow(e.resource,e.x-x,dt,dash?1000:getChampionMoveSpeed('yasuo'),e.maxHp,bot.shield,bot.shieldTimer);
       if(shield>0) {
-        bot.shield=shield;
+        bot.shield=reducedShield(shield,e,this.state.time);
         this.state.hudVitalDirty=true;
-        spawnFloatingText(this.state,e.x+e.w/2,e.y-16,`KHIÊN +${shield}`,'#67e8f9',.78);
+        spawnFloatingText(this.state,e.x+e.w/2,e.y-16,`KHIÊN +${Math.round(bot.shield)}`,'#67e8f9',.78);
       }
     }
     if (this.state.bridgeAssist) clampBridgeCombatant(this.state.bridgeAssist,this.state.bridgeAssist.enemy);
@@ -1375,6 +1387,7 @@ export class YasuoGameEngine {
     ));
     updateProjectiles(this.state, dt);
     tickArcaneItems(this.state,dt);
+    maintainMercurial(this.state);
     updateDrops(this.state, dt);
     updateEffects(this.state, dt);
     updateCamera(this.state, dt);
@@ -1396,12 +1409,13 @@ export class YasuoGameEngine {
     this.state.duelKnockup = Math.max(0, this.state.duelKnockup - dt);
     this.state.duelRoot = Math.max(0, (this.state.duelRoot ?? 0) - dt);
     this.state.duelStunTimer = Math.max(0, (this.state.duelStunTimer ?? 0) - dt);
-    const skillDt=dt/skillCooldownScale(this.state.save.ioniaGear);
+    const skillDt=dt/skillCooldownScale(this.state.save.ioniaGear,p);
     p.cdQ = Math.max(0, p.cdQ - skillDt);
     p.cdW = Math.max(0, p.cdW - skillDt);
     p.cdE = Math.max(0, p.cdE - skillDt);
     p.cdR = Math.max(0, p.cdR - skillDt);
     p.hitFlashTimer = Math.max(0, p.hitFlashTimer - dt);
+    if(tickShojin(p,this.state.save.ioniaGear,dt))this.state.hudVitalDirty=true;
     if(tickPhageRage(p,this.state.save.ioniaGear,dt))this.state.hudVitalDirty=true;
     p.invulnTimer = Math.max(0, p.invulnTimer - dt);
     p.wAnimTimer = Math.max(0, p.wAnimTimer - dt);
@@ -1458,6 +1472,8 @@ export class YasuoGameEngine {
 
   private handleInputs(dt: number): void {
     const p = this.state.player;
+    const slots=getQuickItemSlots(this.state.save);
+    for(let i=0;i<6;i++)if(slots[i]==='mercurial'&&this.justPressedKeys.has('Digit'+(i+1))){this.activateQuickItem(i);this.justPressedKeys.delete('Digit'+(i+1));}
     if(isRocketDashing(p)){this.cancelMeleeOrder();p.vx=0;return;}
     if(this.state.getChampion()==='zaahen'&&this.state.allyChampion.zaahen?.pending?.flight){this.cancelMeleeOrder();p.vx=0;return;}
     if (this.state.getChampion() === 'irelia' && this.state.allyChampion.ireliaWHold !== undefined) return;

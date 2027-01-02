@@ -1,3 +1,4 @@
+import {mercurialImmune} from '../systems/mercurialState';
 import {healingScale} from '../systems/grievousWounds';
 import {getEnemyMoveSpeed} from '../systems/encounterBalance';
 /** Reusable boss kit; does not register Darius as a playable champion. */
@@ -43,7 +44,7 @@ export function dariusPullPathClear(region:RegionDef,body:Body,to:{x:number;y:nu
 }
 export function cancelDariusAction(e:EnemyEntity){if(e.darius){e.darius.action=undefined;}e.aiState='patrol';e.aiTimer=0;}
 function canControlPlayer(ctx:GameEngineContext){
- return ctx.player.hp>0&&!isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)&&
+ return ctx.player.hp>0&&!mercurialImmune(ctx.player,ctx.time)&&!isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)&&
  !(ctx.getChampion()==='yone'&&(ctx.yone.action?.kind==='r'||ctx.yone.action?.kind==='eBack'))&&ctx.player.ultTimer<=0;
 }
 /** Pull only if the locked cone can reach the target and the destination/path is safe.
@@ -101,11 +102,11 @@ function impact(ctx:GameEngineContext,e:EnemyEntity,s:DariusKitState,a:DariusAct
  if(a.move==='q'){
   const zone=dariusQZone(at,target);if(!zone)return;
   const dealt=hit(ctx,e,ad*(zone==='outer'?DARIUS.q.outerRatio:DARIUS.q.innerRatio),'q');
-  if(dealt!==null&&dealt>0&&zone==='outer'){addDariusBleed(s);const heal=Math.round((e.maxHp-e.hp)*DARIUS.q.healMissing*healingScale(e,ctx.time));e.hp=Math.min(e.maxHp,e.hp+heal);if(heal>0)spawnFloatingText(ctx,at.x,e.y-15,'+'+heal+' HP','#4ade80',.8);}
+  if(dealt!==null&&dealt>0&&zone==='outer'){if(!mercurialImmune(p,ctx.time))addDariusBleed(s);const heal=Math.round((e.maxHp-e.hp)*DARIUS.q.healMissing*healingScale(e,ctx.time));e.hp=Math.min(e.maxHp,e.hp+heal);if(heal>0)spawnFloatingText(ctx,at.x,e.y-15,'+'+heal+' HP','#4ade80',.8);}
  }else if(a.move==='basic'||a.move==='w'){
   const spec=DARIUS[a.move];if(dist>spec.range||((target.x-at.x)*a.facing)<-p.w/2)return;
   const dealt=hit(ctx,e,ad*spec.ratio,a.move);
-  if(dealt!==null&&dealt>0){addDariusBleed(s);if(a.move==='w')ctx.dariusSlowUntil=Math.max(ctx.dariusSlowUntil??0,ctx.time+DARIUS.w.slowSeconds*crowdControlScale(ctx.save.ioniaGear));}
+  if(dealt!==null&&dealt>0){if(!mercurialImmune(p,ctx.time))addDariusBleed(s);if(a.move==='w'&&!mercurialImmune(p,ctx.time))ctx.dariusSlowUntil=Math.max(ctx.dariusSlowUntil??0,ctx.time+DARIUS.w.slowSeconds*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time));}
  }else if(a.move==='e'){
   if(!canControlPlayer(ctx)||!dariusConeHits(a.origin,a.angle,target))return;
   const region=REGIONS[ctx.save.currentRegion],side=Math.cos(a.angle)>=0?1:-1;
@@ -140,7 +141,7 @@ export function updateDariusBoss(ctx:GameEngineContext,e:EnemyEntity,dt:number){
    Object.assign(p,next,{vx:0,vy:0,onGround:false,dashingTimer:0});
    p.dropThroughTimer=Math.max(p.dropThroughTimer,DARIUS.e.pull-pull.elapsed+.05);
    ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,DARIUS.e.pull-pull.elapsed);
-   if(t>=1){a.pull=undefined;ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,DARIUS.e.stun*crowdControlScale(ctx.save.ioniaGear));}
+   if(t>=1){a.pull=undefined;ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,DARIUS.e.stun*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time));}
    return;
   }
   a.elapsed+=dt;

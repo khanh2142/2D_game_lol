@@ -1,3 +1,4 @@
+import {shieldGainScale} from './shieldReaver';
 import type { EnemyEntity, PlayerSaveData, RegionId, NpcId } from '../types';
 import type { GameEngineContext } from './context';
 import { REGIONS } from '../worldData';
@@ -87,7 +88,7 @@ export function beginShadowRescue(ctx:GameEngineContext):void{
  if(scene.enemy.bot!.zed){scene.enemy.bot!.zed.animation={move:'r',remaining:3};scene.enemy.bot!.zed.mark=undefined;}
  ctx.projectiles=[];ctx.karmaBlasts=[];ctx.tornadoes=[];ctx.windWalls=[];ctx.slashArcs=[];
  ctx.yone.action=null;ctx.yone.spirit=null;ctx.allyChampion.actionTimer=0;ctx.allyChampion.ireliaWHold=undefined;
- ctx.yone.shield=Math.max(ctx.yone.shield,shenRShield(p,60));ctx.yone.shieldTimer=5;
+ ctx.yone.shield=Math.max(ctx.yone.shield,shenRShield(p,60)*shieldGainScale(p,ctx.time));ctx.yone.shieldTimer=5;
  scene.phase='channel';scene.elapsed=0;scene.duration=3;
  soundFX.playIonianCue('shen','r',()=>soundFX.playLevelUp());
  ctx.showBanner('Shen: Dừng lại! Ta đang tới.');ctx.emitHud();

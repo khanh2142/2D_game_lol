@@ -1,3 +1,5 @@
+import {isSkillHittable} from './meleeTargeting';
+import {mercurialImmune,mercurialUntargetable} from './mercurialState';
 import type {GameEngineContext,PlayerCombatState} from './context';
 import type {EnemyEntity} from '../types';
 import {handEquipped,oriEquipped,oriCharged,oriState,oriRemaining,oriOrbitPose,clearOriTransient,handRemaining,ORI_RANGE,ORI_RADIUS,ORI_CD,ORI_FLIGHT,ORI_STUN,HAND_THRESHOLD,HAND_RANGE,HAND_CD,HAND_FLIGHT} from './arcaneItemRules';
@@ -31,14 +33,14 @@ function oriTick(ctx:GameEngineContext,body:Body,owner?:EnemyEntity){
    const ap=owner?getEnemyOffense(owner,'magic'):computeChampionStats(ctx.save.level,ctx.getChampion(),gear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).magicPower;
    const raw=150+.4*ap;
    spawnBurst(ctx,flight.toX,flight.toY,'#fbbf24',18,190);
-   if(owner){if(Math.hypot(center(ctx.player).x-flight.toX,center(ctx.player).y-flight.toY)<=ORI_RADIUS){const dealt=damagePlayer(ctx,raw,'skill',owner.name+' · Bùng Nổ Ori','normal','magic',false,false,undefined,false,owner,undefined,false,false,undefined,true);if(dealt!==null&&ctx.player.hp>0)ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,ORI_STUN*crowdControlScale(ctx.save.ioniaGear));}}
-   else for(const e of ctx.enemies){const c=center(e);if(live(ctx,e)&&Math.hypot(c.x-flight.toX,c.y-flight.toY)<=ORI_RADIUS){damageEnemy(ctx,e,raw,false,true,'Bùng Nổ Ori','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,applyArmorPenBonus:false,itemActive:true});if(!e.dead)e.stunTimer=Math.max(e.stunTimer??0,ORI_STUN*crowdControlScale(e.bot?.devGear?.gear));}}
+   if(owner){if(Math.hypot(center(ctx.player).x-flight.toX,center(ctx.player).y-flight.toY)<=ORI_RADIUS){const dealt=damagePlayer(ctx,raw,'skill',owner.name+' · Bùng Nổ Ori','normal','magic',false,false,undefined,false,owner,undefined,false,false,undefined,true);if(dealt!==null&&ctx.player.hp>0&&!mercurialImmune(ctx.player,ctx.time))ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,ORI_STUN*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time));}}
+   else for(const e of ctx.enemies){const c=center(e);if(isSkillHittable(ctx,e)&&Math.hypot(c.x-flight.toX,c.y-flight.toY)<=ORI_RADIUS){damageEnemy(ctx,e,raw,false,true,'Bùng Nổ Ori','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,applyArmorPenBonus:false,itemActive:true});if(!e.dead&&!mercurialImmune(e,ctx.time))e.stunTimer=Math.max(e.stunTimer??0,ORI_STUN*crowdControlScale(e.bot?.devGear?.gear,e,ctx.time));}}
    ctx.hudVitalDirty=true;
   }
   if(ctx.time-flight.start>ORI_FLIGHT+.45)s.flight=undefined;
  }
  if(!oriCharged(body,gear,ctx.time,body.maxHp))return;
- const target=owner?(distance(owner,ctx.player)<=ORI_RANGE?ctx.player:undefined):nearest(ctx,body,ORI_RANGE,e=>live(ctx,e));
+ const target=owner?(!mercurialUntargetable(ctx.player,ctx.time)&&distance(owner,ctx.player)<=ORI_RANGE?ctx.player:undefined):nearest(ctx,body,ORI_RANGE,e=>live(ctx,e));
  if(!target)return;
  const c=oriOrbitPose(body,ctx.time),t=center(target);s.flight={start:ctx.time,fromX:c.x,fromY:c.y,toX:t.x,toY:t.y,targetUid:owner?-1:(target as EnemyEntity).uid};
  s.shield=0;s.shieldUntil=0;s.hits=[];s.readyAt=ctx.time+(!owner&&ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.dev.noCooldown?0:ORI_CD);ctx.hudVitalDirty=true;

@@ -1,3 +1,6 @@
+import {sterakBonusAttack} from './shieldbow';
+import {isSkillHittable} from './meleeTargeting';
+import {mercurialUntargetable} from './mercurialState';
 import {limitSkillTravelX} from './skillTerrain';
 import {getWalkableSpanAt,clampLeftXToSpan} from './terrainAwareness';
 import {REGIONS} from '../worldData';
@@ -24,14 +27,14 @@ function fire(ctx:GameEngineContext,body:Body,target:Body|undefined,owner?:Enemy
  const level=owner?.bot?.level??ctx.save.level,stats=computeChampionStats(level,owner?.bot?.champion??ctx.getChampion(),gear,owner?0:ctx.save.darkSealStacks,owner?0:ctx.save.mejaiStacks);
  const ap=owner?.magicPower??stats.magicPower;
  if(id==='hextechGunblade'){
-  if(!target||dist(body,target)>HEXTECH_GUNBLADE_RANGE)return false;
+  if(!target||mercurialUntargetable(target,ctx.time)||dist(body,target)>HEXTECH_GUNBLADE_RANGE)return false;
   armHextech(body,ctx.time,noCd?0:HEXTECH_GUNBLADE_CD);
-  const raw=levelDamage(level,175,253)+.3*ioniaGearBonus(gear).attack+.3*ap;
+  const raw=levelDamage(level,175,253)+.3*(ioniaGearBonus(gear).attack+sterakBonusAttack(gear,computeChampionStats(level,owner?.bot?.champion??ctx.getChampion()).attack))+.3*ap;
   if(owner){const dealt=damagePlayer(ctx,raw,'skill',owner.name+' · Kiếm Súng Hextech','normal','magic',false,false,undefined,false,owner,undefined,false,false,undefined,true);
-   if(dealt!==null)applyHextechSlow(ctx.player,ctx.time,.40,2*crowdControlScale(ctx.save.ioniaGear),false);
+   if(dealt!==null)applyHextechSlow(ctx.player,ctx.time,.40,2*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time),false);
   }else{const e=target as EnemyEntity;
    damageEnemy(ctx,e,raw,false,true,'Kiếm Súng Hextech','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,applyArmorPenBonus:false,itemActive:true});
-   if(!e.dead)applyHextechSlow(e,ctx.time,.40,2*crowdControlScale(e.bot?.devGear?.gear),false);
+   if(!e.dead)applyHextechSlow(e,ctx.time,.40,2*crowdControlScale(e.bot?.devGear?.gear,e,ctx.time),false);
   }
   const c=center(target),origin=center(body);ctx.slashArcs.push({x:origin.x,y:origin.y,facing:body.facing,angle:0,radius:1,life:.18,maxLife:.18,color:'#67e8f9',kind:'hextech_shock',hextechEnd:c});spawnBurst(ctx,c.x,c.y,'#67e8f9',12,175);
  }else if(id==='hextechProtobelt'){
@@ -78,7 +81,7 @@ function tickRocketDash(ctx:GameEngineContext,body:Body,owner?:EnemyEntity){
  if(owner){
   if(!v.hitIds.has(-1)&&swept(ctx.player)){const hit=damagePlayer(ctx,v.damage,'skill',owner.name+' · Hỏa Tiễn Hextech','normal','magic',false,false,undefined,false,owner,undefined,false,false,undefined,true);if(hit!==null)v.hitIds.add(-1);}
  }else{
-  for(const e of ctx.enemies)if(!v.hitIds.has(e.uid)&&targetable(ctx,e)&&swept(e)){v.hitIds.add(e.uid);damageEnemy(ctx,e,v.damage,false,true,'Hỏa Tiễn Hextech','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,applyArmorPenBonus:false,itemActive:true});}
+  for(const e of ctx.enemies)if(!v.hitIds.has(e.uid)&&isSkillHittable(ctx,e)&&swept(e)){v.hitIds.add(e.uid);damageEnemy(ctx,e,v.damage,false,true,'Hỏa Tiễn Hextech','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,applyArmorPenBonus:false,itemActive:true});}
  }
  if(body.hextechVolley!==v||body.hp<=0)return false;
  if(progress<1&&Math.abs(body.x-intended)<.01)return false;

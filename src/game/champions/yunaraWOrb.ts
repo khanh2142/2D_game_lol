@@ -43,8 +43,8 @@ function hit(ctx:GameEngineContext,p:Projectile,t:ReturnType<typeof targets>[num
  const dealt=t.enemy?damageEnemy(ctx,t.enemy,p.damage*ratio,false,true,label,'skill','magic',handle=>handleEnemyDeath(ctx,handle),false,{allowRandomCrit:false})
  :damagePlayer(ctx,p.damage*ratio,'skill',label,'normal','magic',false,false,undefined,!initial,p.owner);
  if(dealt!==null&&dealt>0&&initial){
-  if(t.enemy)applyHextechSlow(t.enemy,ctx.time,p.yunaraSlow??.35,1.5*crowdControlScale(t.enemy.bot?.devGear?.gear),false);
-  else applyHextechSlow(ctx.player,ctx.time,p.yunaraSlow??.35,1.5*crowdControlScale(ctx.save.ioniaGear),false);
+  if(t.enemy)applyHextechSlow(t.enemy,ctx.time,p.yunaraSlow??.35,1.5*crowdControlScale(t.enemy.bot?.devGear?.gear,t.enemy,ctx.time),false);
+  else applyHextechSlow(ctx.player,ctx.time,p.yunaraSlow??.35,1.5*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time),false);
  }
 }
 /** Called after projectile barriers, before generic hit/removal. Per-target tick cap bounds DPS. */

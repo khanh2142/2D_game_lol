@@ -286,7 +286,7 @@ function finalizeBridgeVictory(ctx:GameEngineContext,level:number):void{
   delete ctx.save.bridgeWaveKills;
   const scytheBonus=scytheKillGold(ctx.save.ioniaGear,true,ctx.save.level,Math.min(level,getCampaignEnemyBaseLevel('ionia_bridge',ATAKHAN_LEGACY_KIND)));
   const winGold = BRIDGE_WIN_GOLD + scytheBonus;
-  if(scytheBonus>0)ctx.scytheProc={gold:scytheBonus,until:ctx.time+1.5};
+  if(scytheBonus>0){ctx.scytheProc={gold:scytheBonus,until:ctx.time+1.5};ctx.save.scytheGoldEarned=Math.min(Number.MAX_SAFE_INTEGER,(ctx.save.scytheGoldEarned??0)+scytheBonus);}
   ctx.save.gold += winGold;
   grantDarkSealKill(ctx.save,true);
   grantMejaiKill(ctx.save,level);

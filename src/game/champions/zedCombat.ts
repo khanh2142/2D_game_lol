@@ -1,3 +1,4 @@
+import {mercurialImmune,mercurialUntargetable} from '../systems/mercurialState';
 import {soundFX} from '../audio';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 ﻿import type { GameEngineContext } from '../systems/context';
@@ -78,7 +79,7 @@ export function castZedSkill(ctx: GameEngineContext, skill: 'Q' | 'W' | 'E' | 'R
       if (enemy.dead || hit.has(enemy.uid) || Math.hypot(enemy.x + enemy.w / 2 - source.x, enemy.y + enemy.h / 2 - source.y) > 112) continue;
       hit.add(enemy.uid);
       damageEnemy(ctx, enemy, attack * .95, true, true, 'Đường Kiếm Bóng Tối', 'skill', 'physical', dead => handleEnemyDeath(ctx, dead));
-      if (sources.length > 1) enemy.vx *= .45;
+      if (sources.length > 1&&!mercurialImmune(enemy,ctx.time)) enemy.vx *= .45;
     }
     spawnBurst(ctx, origin.x, origin.y, '#991b1b', 14, 170);
     p.cdE = p.maxCdE = 5.5;
@@ -89,13 +90,13 @@ export function castZedSkill(ctx: GameEngineContext, skill: 'Q' | 'W' | 'E' | 'R
       z.rShadow.x = old.x; z.rShadow.y = old.y;
       return true;
     }
-    const target = ctx.enemies.filter(e => !e.dead && Math.hypot(e.x + e.w / 2 - origin.x, e.y + e.h / 2 - origin.y) < 460)
+    const target = ctx.enemies.filter(e => !e.dead && !mercurialUntargetable(e,ctx.time) && Math.hypot(e.x + e.w / 2 - origin.x, e.y + e.h / 2 - origin.y) < 460)
       .sort((a, b) => Math.hypot(a.x + a.w / 2 - origin.x, a.y + a.h / 2 - origin.y) - Math.hypot(b.x + b.w / 2 - origin.x, b.y + b.h / 2 - origin.y))[0];
     if (!target) { ctx.showBanner('Không có mục tiêu trong tầm Dấu Ấn Tử Thần'); return false; }
     z.rShadow = { ...origin, life: 3.75, maxLife: 3.75, kind: 'r' }; z.shadows.push(z.rShadow);
     const dir = target.x + target.w / 2 >= origin.x ? 1 : -1;
     p.x = target.x + target.w / 2 - p.w / 2 - dir * (target.w / 2 + 18); p.y = target.y + target.h - p.h;
-    p.invulnTimer = .65; target.zedMark = { remaining: 3, recordedDamage: 0 };
+    p.invulnTimer = .65; if(!mercurialImmune(target,ctx.time))target.zedMark = { remaining: 3, recordedDamage: 0 };
     p.cdR = p.maxCdR = 16;
     spawnFloatingText(ctx, target.x + target.w / 2, target.y - 16, 'DẤU ẤN TỬ THẦN', '#fb7185', 1);
   }

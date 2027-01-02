@@ -242,6 +242,14 @@ export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
   despairPulseAt?:number;
   immolate?:import('./systems/immolate').ImmolateState;
   bloodthirster?:import('./systems/bloodthirster').BloodthirsterState;
+  shieldReaver?:import('./systems/shieldReaver').ShieldReaverState;
+  energizedCharge?:number;
+  deathDanceMarks?:Map<number,number>;
+  mercurial?:import('./systems/mercurialState').MercurialState;
+  ruinedKingHits?:number;
+  ruinedKingSlowUntil?:number;
+  shojin?:import('./systems/shojin').ShojinState;
+  shieldbow?:import('./systems/shieldbow').ShieldbowState;
   phageRageRemaining?:number;
   cleaverHasteRemaining?:number;
   cleaverShred?:import('./systems/blackCleaver').CleaverShred;
@@ -426,7 +434,9 @@ export interface DropItem {
 }
 
 export interface Particle {
-  kind?: 'jumpDust'|'deadMansDust';
+  kind?: 'jumpDust'|'deadMansDust'|'statikkArc';
+  endX?:number;
+  endY?:number;
   facing?:1|-1;
   visualOffsetY?:number;
   x: number;
@@ -535,12 +545,28 @@ export interface HudSnapshot {
   scytheProcGold?: number;
   scytheProcRemaining?: number;
   doranHelmetRemaining?: number;
+  deathDanceDebtRemaining?:number;
   vowDebtRemaining?:number;
   eclipseShield?:number;
   bloodthirsterShield?:number;
   bloodthirsterBuff?:number;
   bloodthirsterCooldown?:number;
+  mercurialCooldown?:number;
+  mercurialRemaining?:number;
+  ruinedKingHits?:number;
+  shojinRemaining?:number;
+  shojinDamageRemaining?:number;
+  shojinStacks?:number;
+  shieldbowShield?:number;
+  sterakRemaining?:number;
+  sterakCooldown?:number;
+  shieldbowRemaining?:number;
+  shieldbowCooldown?:number;
+  shieldReaverRemaining?:number;
+  shieldReaverReduction?:number;
+  energizedCharge?:number;
   eclipseCooldown?:number;
+  eclipseMarkRemaining?:number;
   hextechCooldown?:number;
   hextechCooldownMax?:number;
   oriCooldown?:number;
@@ -616,7 +642,8 @@ export interface HudSnapshot {
   dariusBleedStacks?:number;
   dariusBleedRemaining?:number;
   activeBoss: {
-    vowDebtRemaining?:number;
+    deathDanceDebtRemaining?:number;
+  vowDebtRemaining?:number;
     grievousRemaining?:number;
     grievousSource?:import('./systems/grievousWounds').ThornItem;
     inspection?:import('./systems/opponentInspection').OpponentInspection;
@@ -631,7 +658,22 @@ export interface HudSnapshot {
   bloodthirsterShield?:number;
   bloodthirsterBuff?:number;
   bloodthirsterCooldown?:number;
+  mercurialCooldown?:number;
+  mercurialRemaining?:number;
+  ruinedKingHits?:number;
+  shojinRemaining?:number;
+  shojinDamageRemaining?:number;
+  shojinStacks?:number;
+  shieldbowShield?:number;
+  sterakRemaining?:number;
+  sterakCooldown?:number;
+  shieldbowRemaining?:number;
+  shieldbowCooldown?:number;
+  shieldReaverRemaining?:number;
+  shieldReaverReduction?:number;
+  energizedCharge?:number;
     eclipseCooldown?:number;
+  eclipseMarkRemaining?:number;
   hextechCooldown?:number;
   hextechCooldownMax?:number;
   oriCooldown?:number;

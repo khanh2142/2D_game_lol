@@ -11,6 +11,7 @@ import {grantStardust} from '../campaign/targonStardust';
 import {getEquippedCritChanceBonus} from './ioniaGear';
 import { onBridgeAllyProjectileHit } from './bridgeAllyCombat';
 import { bridgeCinematicLocked } from './bridgeBossPhases';
+import {mercurialUntargetable,mercurialImmune} from './mercurialState';
 import {isYoneBotUntargetable,isYonePlayerUntargetable} from '../yone';
 import { placeIreliaRVisual } from './ireliaRVisual';
 import { IRELIA_MARK_SECONDS, recordIreliaPassiveHit } from '../champions/ireliaPassive';
@@ -272,7 +273,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       const kind = proj.damageKind ?? (proj.style === 'orb' || proj.style === 'sunbolt' ? 'magic' : 'physical');
       const ordered = rVolley ? [...ctx.enemies].sort((a,b) => rVolley.facing > 0 ? a.x - b.x : b.x + b.w - a.x - a.w) : ctx.enemies;
       for (const e of ordered) {
-        if (e.dead || isYoneBotUntargetable(e) || ((proj.hextechFrost||proj.hextechRocketHits)&&((e.bot?.zed?.invulnerableUntil??0)>ctx.time||e.bridgeSkirmish&&!ctx.bridgeAssist?.opened)) || proj.hitIds?.has(e.uid) || (lock?.kind === 'enemy' && e.uid !== lock.uid)) continue;
+        if (e.dead || (!proj.isSkill&&mercurialUntargetable(e,ctx.time)) || isYoneBotUntargetable(e) || ((proj.hextechFrost||proj.hextechRocketHits)&&((e.bot?.zed?.invulnerableUntil??0)>ctx.time||e.bridgeSkirmish&&!ctx.bridgeAssist?.opened)) || proj.hitIds?.has(e.uid) || (lock?.kind === 'enemy' && e.uid !== lock.uid)) continue;
         if (rVolley && e.bridgeSkirmish && !ctx.bridgeAssist?.opened) continue;
         if (w2 ? yunaraW2Touches(previousX,previousY,proj.x,proj.y,proj.radius,e) : (
           (rVolley ? Math.max(previousX,proj.x) : proj.x) + proj.radius >= e.x &&
@@ -302,7 +303,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
             removed = true;
             break;
           }
-          if (proj.markOnHit && (!e.bridgeSkirmish || ctx.bridgeAssist?.opened)) e.ireliaMarkTimer = IRELIA_MARK_SECONDS;
+          if (proj.markOnHit && !mercurialImmune(e,ctx.time) && (!e.bridgeSkirmish || ctx.bridgeAssist?.opened)) e.ireliaMarkTimer = IRELIA_MARK_SECONDS;
           if (rVolley) placeIreliaRVisual(ctx.slashArcs, rVolley, e, { x:rVolley.facing > 0 ? Math.max(previousX,e.x) : Math.min(previousX,e.x+e.w), y:proj.y });
           const rBladeHits = rVolley ? ctx.projectiles.filter(candidate => candidate.ireliaRVolleyVisual === rVolley &&
             candidate.life > 0 && candidate.y + candidate.radius >= e.y && candidate.y - candidate.radius <= e.y + e.h).length : 1;
@@ -316,8 +317,8 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
           if(yunaraLanded&&yunara?.empowered)for(const other of ctx.enemies.slice()){
             if(other!==e&&!other.dead&&Math.hypot(other.x+other.w/2-e.x-e.w/2,other.y+other.h/2-e.y-e.h/2)<85)damageEnemy(ctx,other,proj.damage*.38,false,false,'Q Kết Linh Thành Châu (lan)','skill','physical',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,itemActive:true});
           }
-          if(proj.yunaraSlow&&dealt>0&&!e.dead)applyHextechSlow(e,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(e.bot?.devGear?.gear),false);
-          if(proj.hextechFrost&&!e.dead)applyHextechSlow(e,ctx.time,.65,2*crowdControlScale(e.bot?.devGear?.gear),true);
+          if(proj.yunaraSlow&&dealt>0&&!e.dead)applyHextechSlow(e,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(e.bot?.devGear?.gear,e,ctx.time),false);
+          if(proj.hextechFrost&&!e.dead)applyHextechSlow(e,ctx.time,.65,2*crowdControlScale(e.bot?.devGear?.gear,e,ctx.time),true);
           if (ctx.getChampion() === 'zed' && proj.sourceName === 'Zed') {
             (e.zedHitSources ??= new Set<string>()).add('Zed');
           }
@@ -330,7 +331,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
     }
 
     // Hit Player
-    if (!removed && !proj.fromPlayer && p.hp > 0 && !(w2&&proj.hitIds?.has(-1)) && !isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)) {
+    if (!removed && !proj.fromPlayer && p.hp > 0 && !(w2&&proj.hitIds?.has(-1)) && (proj.isSkill||!mercurialUntargetable(p,ctx.time)) && !isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)) {
       if (w2 ? yunaraW2Touches(previousX,previousY,proj.x,proj.y,proj.radius,p) : (
         (rVolley||proj.atakhanEnergyShot ? Math.max(previousX,proj.x) : proj.x) + proj.radius >= p.x &&
         (rVolley||proj.atakhanEnergyShot ? Math.min(previousX,proj.x) : proj.x) - proj.radius <= p.x + p.w &&
@@ -357,9 +358,9 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         const hit = damagePlayer(ctx, rawProjectileDamage * (rocketRepeat?.1:1) * (critical&&!proj.preScaledCrit?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&!proj.preScaledCrit&&kind==='physical'?'crit':kind,
           critical||undefined, zedSameStrike||rocketRepeat||proj.atakhanEnergyShot, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner,proj.yunaraBasic?{damage:proj.yunaraBasic.magic,onResolved:()=>{if(proj.owner?.bot?.ionian)yunaraBasicResolved(proj.owner.bot.ionian.visual);}}:undefined,false,false,undefined,proj.hextechFrost||!!proj.hextechRocketHits);
         if(proj.atakhanEnergyShot&&hit!==null&&hit>0&&p.hp>0){applyAtakhanRend(p,ctx.time,5);ctx.hudVitalDirty=true;}
-        if(proj.yunaraSlow&&hit!==null)applyHextechSlow(p,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(ctx.save.ioniaGear),false);
+        if(proj.yunaraSlow&&hit!==null)applyHextechSlow(p,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time),false);
         if(proj.hextechRocketHits&&hit!==null)proj.hextechRocketHits.add(-1);
-        if(proj.hextechFrost&&hit!==null){proj.hitIds?.add(-1);applyHextechSlow(p,ctx.time,.65,2*crowdControlScale(ctx.save.ioniaGear),true);}
+        if(proj.hextechFrost&&hit!==null){proj.hitIds?.add(-1);applyHextechSlow(p,ctx.time,.65,2*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time),true);}
         if(hit!==null&&ownerChampion==='zed'&&proj.isSkill)proj.hitIds?.add(-1);
         const bot = proj.owner?.bot;
         if (hit !== null && hit > 0 && proj.ireliaPassiveCast && bot?.champion === 'irelia' && bot.ionian) {
@@ -367,7 +368,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         }
         if (hit !== null && rVolley) placeIreliaRVisual(ctx.slashArcs, rVolley, p, { x:rVolley.facing > 0 ? Math.max(previousX,p.x) : Math.min(previousX,p.x+p.w), y:proj.y }, true);
         if (hit !== null && bot) {
-          if (proj.markOnHit && bot.ionian) bot.ionian.marked = IRELIA_MARK_SECONDS;
+          if (proj.markOnHit && bot.ionian && !mercurialImmune(p,ctx.time)) bot.ionian.marked = IRELIA_MARK_SECONDS;
         }
         if (proj.karmaMantraBlastDamage) {
           queueKarmaBlast(ctx, { x: proj.x, y: proj.y, radius: 125, damage: proj.karmaMantraBlastDamage, hostile: true,owner:proj.owner });

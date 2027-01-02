@@ -1,3 +1,4 @@
+import {shieldGainScale,type ShieldReaverCarrier} from './shieldReaver';
 import type {PlayerSaveData} from '../types';
 import {getEquippedLifesteal,isIoniaGearEquipped} from './ioniaGear';
 
@@ -9,7 +10,7 @@ export const BLOODTHIRSTER_BONUS_LS=.15;
 export const BLOODTHIRSTER_BUFF_DURATION=2;
 export const BLOODTHIRSTER_COOLDOWN=20;
 export type BloodthirsterState={shield:number;shieldExpiresAt:number;buffExpiresAt:number;readyAt:number};
-type Actor={hp:number;maxHp:number;bloodthirster?:BloodthirsterState};
+type Actor=ShieldReaverCarrier&{hp:number;maxHp:number;bloodthirster?:BloodthirsterState};
 
 function state(actor:Actor):BloodthirsterState{
  return actor.bloodthirster??=( {shield:0,shieldExpiresAt:0,buffExpiresAt:0,readyAt:0} );
@@ -41,7 +42,7 @@ export function applyLifesteal(actor:Actor,gear:Gear,now:number,damage:number,he
  actor.hp=Math.min(actor.maxHp,actor.hp+heal);
  const overflow=amount-heal;
  if(overflow>0&&isIoniaGearEquipped(gear,'bloodthirster')){
-  const s=state(actor);s.shield=Math.min(actor.maxHp*BLOODTHIRSTER_SHIELD_CAP,bloodthirsterShield(actor,gear,now)+overflow);s.shieldExpiresAt=now+BLOODTHIRSTER_SHIELD_DURATION;return true;
+  const s=state(actor);s.shield=Math.min(actor.maxHp*BLOODTHIRSTER_SHIELD_CAP,bloodthirsterShield(actor,gear,now)+overflow*shieldGainScale(actor,now));s.shieldExpiresAt=now+BLOODTHIRSTER_SHIELD_DURATION;return true;
  }
  return armed||heal>0;
 }

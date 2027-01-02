@@ -1,3 +1,4 @@
+import {clearUnequippedLifeline} from './shieldbow';
 import {getQuickItemSlots,bindQuickPotion,QUICK_ITEM_CAPACITY} from './ioniaGear';
 import {clearOriTransient,oriEquipped} from './arcaneItemRules';
 import {rollHextechCore,HEXTECH_CORE_LIFE_SECONDS,exchangeHextechAnomaly,HEXTECH_ANOMALY_COST,HEXTECH_ANOMALY_COST_LABEL,HEXTECH_GUNBLADE_COST,cleanHextechCores} from '../campaign/piltoverHextech';
@@ -49,6 +50,7 @@ import { isIoniaGearActive, IONIA_GEAR, isStackableGear,gearCount,ownedGearCount
 import { bridgeCleared, bridgeWaveRemaining } from './bridgeWave';
 import { ATAKHAN_LEGACY_KIND, isAtakhanScriptedEscape, ATAKHAN_QUEST, ATAKHAN_TRACE_HINT, getAtakhanTracePosition, hasPendingAtakhanTrace, isAtakhanOutroPlaying, unlockTempleFromAtakhan } from './atakhanStory';
 import { YONE_SPIRIT_TRAVEL_HINT } from '../yone';
+import {claimDeathDanceHeal} from './deathDance';
 import { addShake, resetPlayerCombatState, spawnBurst, spawnFloatingText } from './combat';
 import { getWalkableSpanAt } from './terrainAwareness';
 import type { GameEngineContext } from './context';
@@ -234,7 +236,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     ctx.recalcPlayerStats();soundFX.playCoin();ctx.persistSave();ctx.emitHud();
     return {ok:true,message:(ctx.dev.isDevMode?'Đã nhận thử ':'Đã đổi '+cores+' Lõi lấy ')+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
   }
-  if(key==='serratedDirk'||key==='bloodthirster'||key==='infinityEdge'||key==='blackCleaver'||key==='phage'||key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||key==='witsEnd'||key==='guinsoo'||key==='brambleVest'||key==='thornmail'||key==='deadMansPlate'||key==='bamisCinder'||key==='sunfireAegis'||key==='unendingDespair'||key==='jaksho'||isStackableGear(key)){
+  if(key==='sterak'||key==='deathDance'||key==='mercurial'||key==='ruinedKing'||key==='shojin'||key==='shieldbow'||key==='collector'||key==='statikkShiv'||key==='eclipseReworked'||key==='serpentsFang'||key==='serratedDirk'||key==='bloodthirster'||key==='infinityEdge'||key==='blackCleaver'||key==='phage'||key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||key==='witsEnd'||key==='guinsoo'||key==='brambleVest'||key==='thornmail'||key==='deadMansPlate'||key==='bamisCinder'||key==='sunfireAegis'||key==='unendingDespair'||key==='jaksho'||isStackableGear(key)){
     const s=ctx.save;
     if(!isStackableGear(key)&&ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
     if(isStackableGear(key)&&ownedGearCount(s,key)>=Number.MAX_SAFE_INTEGER-6)return {ok:false,message:'Số lượng vượt phạm vi lưu trữ.'};
@@ -244,7 +246,13 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     if(plan){
       for(const material of Object.keys(plan.consume) as IoniaGear[]){
         if(isStackableGear(material))removeStackableCopies(s,material,plan.consume[material]??0);
-        else if(material==='phage'){
+        else if(material==='scythe'){
+          s.ioniaGear={...s.ioniaGear,scythe:false};s.ioniaGearStored={...s.ioniaGearStored,scythe:false};ctx.scytheProc=undefined;
+        }else if(material==='scoutSlingshot'){
+          s.ioniaGear={...s.ioniaGear,scoutSlingshot:false};s.ioniaGearStored={...s.ioniaGearStored,scoutSlingshot:false};ctx.slingshotReadyAt=undefined;
+        }else if(material==='serratedDirk'){
+          s.ioniaGear={...s.ioniaGear,serratedDirk:false};s.ioniaGearStored={...s.ioniaGearStored,serratedDirk:false};
+        }else if(material==='phage'){
           s.ioniaGear={...s.ioniaGear,phage:false};s.ioniaGearStored={...s.ioniaGearStored,phage:false};ctx.player.phageRageRemaining=0;
         }else if(material==='darkSeal'){
           s.ioniaGear={...s.ioniaGear,darkSeal:false};s.ioniaGearStored={...s.ioniaGearStored,darkSeal:false};
@@ -268,6 +276,8 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     if(key==='mejai'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,mejai:true};
       s.mejaiStacks=0;
+    }else if(key==='serpentsFang'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,serpentsFang:true};
     }else if(key==='serratedDirk'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,serratedDirk:true};
     }else if(key==='bloodthirster'){
@@ -280,6 +290,24 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,phage:true};ctx.player.phageRageRemaining=0;
     }else if(key==='knightsVow'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,knightsVow:true};
+    }else if(key==='deathDance'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,deathDance:true};ctx.player.deathDanceMarks=undefined;
+    }else if(key==='mercurial'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,mercurial:true};
+    }else if(key==='ruinedKing'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,ruinedKing:true};ctx.player.ruinedKingHits=0;
+    }else if(key==='shojin'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,shojin:true};ctx.player.shojin=undefined;
+    }else if(key==='sterak'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,sterak:true};clearUnequippedLifeline(ctx.player,s.ioniaGear);
+    }else if(key==='shieldbow'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,shieldbow:true};clearUnequippedLifeline(ctx.player,s.ioniaGear);
+    }else if(key==='collector'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,collector:true};ctx.scytheProc=undefined;
+    }else if(key==='statikkShiv'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,statikkShiv:true};ctx.player.energizedCharge=0;
+    }else if(key==='eclipseReworked'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,eclipseReworked:true};ctx.eclipse=undefined;
     }else if(key==='eclipse'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,eclipse:true};ctx.eclipse=undefined;
     }else if(key==='jaksho'){
@@ -346,7 +374,7 @@ export function sellShopItem(ctx:GameEngineContext,item:BagItemId,quantity:numbe
   if(!isBagItem(item))return {ok:false,message:'Vật phẩm không hợp lệ.'};
   const gold=removeShopSale(ctx.save,item,quantity);
   if(gold===undefined)return {ok:false,message:'Không có đủ vật phẩm mua từ cửa hàng để bán.'};
-  if(isGear(item)){if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'bloodthirster'))ctx.player.bloodthirster=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'blackCleaver'))ctx.player.cleaverHasteRemaining=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'phage'))ctx.player.phageRageRemaining=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair')){ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;}if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate')){ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranHelmet'))ctx.doranHelmet=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'scythe'))ctx.scytheProc=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
+  if(isGear(item)){if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deathDance'))ctx.player.deathDanceMarks=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'mercurial')&&ctx.player.mercurial){ctx.player.mercurial.immuneUntil=ctx.player.mercurial.untargetableUntil=0;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'ruinedKing'))ctx.player.ruinedKingHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'shojin'))ctx.player.shojin=undefined;clearUnequippedLifeline(ctx.player,ctx.save.ioniaGear);if(!isIoniaGearEquipped(ctx.save.ioniaGear,'statikkShiv'))ctx.player.energizedCharge=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'bloodthirster'))ctx.player.bloodthirster=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'blackCleaver'))ctx.player.cleaverHasteRemaining=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'phage'))ctx.player.phageRageRemaining=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipseReworked'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair')){ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;}if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate')){ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranHelmet'))ctx.doranHelmet=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'scythe'))ctx.scytheProc=undefined;ctx.scytheProc=undefined;ctx.recalcPlayerStats();}
   soundFX.playCoin();ctx.persistSave();ctx.emitHud();
   return {ok:true,message:`Đã bán ${quantity} × ${BAG_ITEM_LABELS[item]} · +${gold} vàng.`};
 }
@@ -564,7 +592,7 @@ export function actOnBagItem(ctx:GameEngineContext,item:BagItemId,action:BagActi
       ctx.save.ioniaGearStored={...ctx.save.ioniaGearStored,[item]:true};
     }
     if(!equip&&IONIA_GEAR[item].slot!=='boots'){const slot=index!==undefined&&quick[index]===item?index:quick.lastIndexOf(item);if(slot>=0)quick[slot]=null;ctx.save.quickSlots=getQuickItemSlots({...ctx.save,quickSlots:quick});}
-    if(!isIoniaGearEquipped(ctx.save.ioniaGear,'bloodthirster'))ctx.player.bloodthirster=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'blackCleaver'))ctx.player.cleaverHasteRemaining=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'phage'))ctx.player.phageRageRemaining=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipse'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair')){ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;}if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate')){ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;
+    if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deathDance'))ctx.player.deathDanceMarks=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'mercurial')&&ctx.player.mercurial){ctx.player.mercurial.immuneUntil=ctx.player.mercurial.untargetableUntil=0;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'ruinedKing'))ctx.player.ruinedKingHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'shojin'))ctx.player.shojin=undefined;clearUnequippedLifeline(ctx.player,ctx.save.ioniaGear);if(!isIoniaGearEquipped(ctx.save.ioniaGear,'statikkShiv'))ctx.player.energizedCharge=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'bloodthirster'))ctx.player.bloodthirster=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'blackCleaver'))ctx.player.cleaverHasteRemaining=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'phage'))ctx.player.phageRageRemaining=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'doranRing'))ctx.doranRingRecovery=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'eclipseReworked'))ctx.eclipse=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'twilightBow'))ctx.twilightBow=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'jaksho'))ctx.player.adaptiveShell=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'unendingDespair')){ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;}if(ctx.player.immolate&&immolateItem(ctx.save.ioniaGear)!==ctx.player.immolate.item)ctx.player.immolate=undefined;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'deadMansPlate')){ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;}if(!isIoniaGearEquipped(ctx.save.ioniaGear,'krakenSlayer'))ctx.krakenHits=0;if(!isIoniaGearEquipped(ctx.save.ioniaGear,'guinsoo'))ctx.guinsoo=undefined;
     if(!oriEquipped(ctx.save.ioniaGear))clearOriTransient(ctx.player);
     if(IONIA_GEAR[item].slot==='boots')ctx.bootProc=undefined;
     if(IONIA_GEAR[item].slot==='advanced'){ctx.doranHelmet=undefined;ctx.scytheProc=undefined;}
@@ -992,7 +1020,7 @@ export function completeRecordedCampaignQuest(ctx:GameEngineContext):boolean{
 export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   if(isFinalAtakhanBoss(ctx,e)){e.hp=Math.max(e.hp,finalAtakhanHpFloor(e));e.dead=false;return;}
   if (e.dead) return;
-  e.dead = true;e.bloodthirster=undefined;e.cleaverHasteRemaining=0;e.cleaverShred=undefined;e.phageRageRemaining=0;e.grievousUntil=undefined;e.grievousThornmailUntil=undefined;e.hpRegenTickTimer=0;e.vowDebt=undefined;e.deadMansCharge=0;e.deadMansConsumedAt=undefined;e.immolate=undefined;e.despair=undefined;e.despairPulseAt=undefined;e.adaptiveShell=undefined;
+  e.dead = true;e.deathDanceMarks=undefined;e.mercurial=undefined;e.ruinedKingHits=0;e.ruinedKingSlowUntil=undefined;e.shojin=undefined;e.shieldbow=undefined;e.energizedCharge=0;e.shieldReaver=undefined;e.bloodthirster=undefined;e.cleaverHasteRemaining=0;e.cleaverShred=undefined;e.phageRageRemaining=0;e.grievousUntil=undefined;e.grievousThornmailUntil=undefined;e.hpRegenTickTimer=0;e.vowDebt=undefined;e.deadMansCharge=0;e.deadMansConsumedAt=undefined;e.immolate=undefined;e.despair=undefined;e.despairPulseAt=undefined;e.adaptiveShell=undefined;
   if(!ctx.dev.isDevMode&&!ctx.dev.practice&&isRecordedCampaignDefeat(ctx.save,ctx.save.currentRegion,e.spawnIndex,e.kind)){
     // A stale duplicate cannot grant a second boss kill or item proc.
     completeRecordedCampaignQuest(ctx);
@@ -1017,6 +1045,10 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
     return;
   }
 
+  if(!e.isDummy&&!(e.kind===ATAKHAN_LEGACY_KIND&&isAtakhanScriptedEscape(e,ctx.save.currentRegion,ctx.dev.isDevMode))){
+    const healed=claimDeathDanceHeal(ctx.player,ctx.save.ioniaGear,e.uid,ctx.time,e.isBoss||!!e.bot);
+    if(healed>0){spawnFloatingText(ctx,ctx.player.x+ctx.player.w/2,ctx.player.y-20,'+'+Math.round(healed)+' HP · Vũ Điệu','#4ade80',.85);ctx.hudVitalDirty=true;}
+  }
   if(ctx.dev.practice&&e.bot){
     e.hp=0;e.vx=e.vy=0;e.practiceDefeatedAt=ctx.time;
     if(!ctx.dev.practiceEnding)ctx.dev.practiceEnding={result:ctx.player.hp>0?'VICTORY':'GAME_OVER',elapsed:0};
@@ -1055,7 +1087,7 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
     ctx.save.gold+=scytheBonus;
     ctx.save.scytheGoldEarned=Math.min(Number.MAX_SAFE_INTEGER,(ctx.save.scytheGoldEarned??0)+scytheBonus);
     ctx.scytheProc={gold:scytheBonus,until:ctx.time+1.5};
-    spawnFloatingText(ctx,e.x+e.w/2,e.y-16,`+${scytheBonus} vàng · Lưỡi hái`,'#facc15',.8);
+    spawnFloatingText(ctx,e.x+e.w/2,e.y-16,`+${scytheBonus} vàng · ${isIoniaGearEquipped(ctx.save.ioniaGear,'collector')?'Lợi Tức':'Lưỡi hái'}`,'#facc15',.8);
   }
   ctx.save.totalKills += 1;
   grantExp(ctx,getCampaignEnemyExperience(region.id,e.kind,e.expReward));

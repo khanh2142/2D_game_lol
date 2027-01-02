@@ -1,3 +1,4 @@
+import {mercurialImmune} from './mercurialState';
 import type { GameEngineContext } from './context';
 import { limitSkillTravelX } from './skillTerrain';
 import { getWalkableSpanAt } from './terrainAwareness';
@@ -8,6 +9,7 @@ type Body={x:number;y:number;w:number;h:number;vx:number;onGround:boolean;knockb
 const cx=(b:Body)=>b.x+b.w/2;
 /** Plan a safe outward landing; obstacles/edges are allowed to shorten the throw. */
 export function beginRadialKnockback(ctx:GameEngineContext,holder:Body&{facing:1|-1},target:Body,radius:number,seconds:number):void {
+ if(mercurialImmune(target,ctx.time))return;
  const direction=Math.sign(cx(target)-cx(holder))||holder.facing;
  const goal=cx(holder)+direction*(radius+target.w/2+8)-target.w/2;
  let end=limitSkillTravelX(ctx,target,goal);

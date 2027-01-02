@@ -1,3 +1,5 @@
+import {isSkillHittable} from '../systems/meleeTargeting';
+import {mercurialImmune} from '../systems/mercurialState';
 import { bridgeAllyHit } from '../systems/bridgeAllyCombat';
 import { damageEnemy, damagePlayer, spawnBurst } from '../systems/combat';
 import { safeSkillDestination,limitSkillTravelX } from '../systems/skillTerrain';
@@ -48,21 +50,21 @@ function resolveKarmaR(ctx:GameEngineContext,blast:KarmaBlast){
     const p=ctx.player;
     if(p.hp<=0||!within(blast,p)||isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action))return;
     const hit=damagePlayer(ctx,blast.damage,'skill','Bot Karma · R Linh Trận','normal','magic',false,false,undefined,false,blast.owner);
-    if(hit===null||p.hp<=0||ctx.getChampion()==='yone'&&(ctx.yone.action?.kind==='r'||ctx.yone.action?.kind==='eBack'))return;
+    if(hit===null||p.hp<=0||mercurialImmune(p,ctx.time)||ctx.getChampion()==='yone'&&(ctx.yone.action?.kind==='r'||ctx.yone.action?.kind==='eBack'))return;
     const x=limitSkillTravelX(ctx,p,blast.x-p.w/2);
     Object.assign(p,safeSkillDestination(ctx,p,x,p.onGround?p.y:blast.y-p.h/2,p.onGround));
     p.vx=0;p.dashingTimer=0;ctx.jumpBufferTimer=0;
-    ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,KARMA_R_STUN_SECONDS*crowdControlScale(ctx.save.ioniaGear));
+    ctx.duelStunTimer=Math.max(ctx.duelStunTimer??0,KARMA_R_STUN_SECONDS*crowdControlScale(ctx.save.ioniaGear,ctx.player,ctx.time));
     return;
   }
   for(const enemy of ctx.enemies){
-    if(!isBasicTargetable(ctx,enemy)||!within(blast,enemy))continue;
+    if(!isSkillHittable(ctx,enemy)||!within(blast,enemy))continue;
     if(enemy.bot?.champion==='zed'&&(enemy.bot.zed?.invulnerableUntil??0)>ctx.time)continue;
     damageEnemy(ctx,enemy,blast.damage,false,false,'R Linh Trận','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false});
-    if(enemy.dead||enemy.isBoss&&!enemy.bot||enemy.bridgeSkirmish||enemy.suspendedTimer>0)continue;
+    if(enemy.dead||mercurialImmune(enemy,ctx.time)||enemy.isBoss&&!enemy.bot||enemy.bridgeSkirmish||enemy.suspendedTimer>0)continue;
     const x=limitSkillTravelX(ctx,enemy,blast.x-enemy.w/2,12,false);
     Object.assign(enemy,safeSkillDestination(ctx,enemy,x,enemy.onGround?enemy.y:blast.y-enemy.h/2,enemy.onGround,false));
-    const duration=KARMA_R_STUN_SECONDS*botCrowdControlScale(enemy);
+    const duration=KARMA_R_STUN_SECONDS*botCrowdControlScale(enemy,ctx.time);
     if(duration>=(enemy.stunTimer??0))enemy.stunMaxDuration=duration;
     enemy.stunTimer=Math.max(enemy.stunTimer??0,duration);
     enemy.vx=0;if(enemy.aiState==='windup'){enemy.aiState='patrol';enemy.aiTimer=0;}

@@ -1,3 +1,4 @@
+import {mercurialUntargetable} from '../systems/mercurialState';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import { safeSkillDestination } from '../systems/skillTerrain';
 import {isYoneBotUntargetable} from '../yone';
@@ -18,6 +19,7 @@ import {
   getChampionAttackSpeedScale,
   getChampionBasicAttackTime,
 } from '../worldData';
+import {shieldGainScale} from '../systems/shieldReaver';
 import { yasuoUltShield, YASUO_R_SHIELD_AFTER } from '../systems/yasuoFlow';
 import { selectYasuoAnimFrame } from './yasuoRenderer';
 
@@ -284,7 +286,7 @@ export function getLastBreathTargets(ctx: GameEngineContext): EnemyEntity[] {
   const px = p.x + p.w / 2;
   const py = p.y + p.h / 2;
   const candidates = ctx.enemies.flatMap((enemy) => {
-    if (enemy.dead || isYoneBotUntargetable(enemy) || (enemy.onGround && enemy.kind !== ATAKHAN_LEGACY_KIND) || enemy.airborneTimer <= 0 || enemy.knockedUpAt === -Infinity || enemy.stunnedUntilLanding) return [];
+    if (enemy.dead || mercurialUntargetable(enemy,ctx.time) || isYoneBotUntargetable(enemy) || (enemy.onGround && enemy.kind !== ATAKHAN_LEGACY_KIND) || enemy.airborneTimer <= 0 || enemy.knockedUpAt === -Infinity || enemy.stunnedUntilLanding) return [];
     const x = enemy.x + enemy.w / 2;
     const y = enemy.y + enemy.h / 2;
     const distance = Math.hypot(x - px, y - py);
@@ -315,7 +317,7 @@ export function tryCastR(ctx: GameEngineContext): void {
   p.cdR = noCd ? 0 : p.maxCdR;
   ctx.tutorialFlags.ult = true;
   p.ultTimer = LAST_BREATH.duration;
-  Object.assign(ctx.yone,yasuoUltShield(p.resource,p.maxHp,ctx.yone.shield,p.ultTimer));
+  Object.assign(ctx.yone,yasuoUltShield(p.resource,p.maxHp,ctx.yone.shield,p.ultTimer,shieldGainScale(p,ctx.time)));
   ctx.hudVitalDirty = true;
   soundFX.playYasuoSfx('shieldOn');
   p.ultSlashStep = 0;
