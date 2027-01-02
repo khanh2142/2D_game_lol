@@ -2,19 +2,22 @@ import type { EnemyKind, RegionId } from '../types';
 import { ENEMY_TEMPLATES, REGIONS, REGION_MIN_LEVEL, REGION_ORDER } from '../worldData';
 import { ATAKHAN_LEGACY_KIND } from './atakhanStory';
 
+export const DEV_FINAL_ATAKHAN_SCENARIO='atakhan_zaahen' as const;
+export type DevBossScenarioId=EnemyKind|typeof DEV_FINAL_ATAKHAN_SCENARIO;
 export interface DevBossScenario {
-  id: EnemyKind;
+  id: DevBossScenarioId;
   regionId: RegionId;
   label: string;
   recommendedLevel: number;
-  /** -1 means a scripted encounter instead of an authored static spawn. */
+  /** -1: opening bridge; -2: finale quick scene; >=0: authored static spawn. */
   spawnIndex: number;
 }
 
 /** The bridge is a scripted spawn; all other choices use actual campaign boss placements.
- * Safe hubs and optional PvP/practice maps cannot appear in this catalog. */
+ * The only safe-hub entry is the dedicated scripted finale rehearsal. */
 export const DEV_BOSS_SCENARIOS: readonly DevBossScenario[] = [
   {id:ATAKHAN_LEGACY_KIND,regionId:'ionia_bridge',label:'Atakhan · Cầu Gió Ionia',recommendedLevel:3,spawnIndex:-1},
+  {id:DEV_FINAL_ATAKHAN_SCENARIO,regionId:'ionia_atakhan_camp',label:'Atakhan – Zaahen · Xem cảnh cuối',recommendedLevel:16,spawnIndex:-2},
   ...REGION_ORDER.flatMap(regionId => {
     const region=REGIONS[regionId];
     if(region.isSafeZone)return [];
@@ -24,6 +27,6 @@ export const DEV_BOSS_SCENARIOS: readonly DevBossScenario[] = [
   }),
 ];
 
-export function getDevBossScenario(id:EnemyKind):DevBossScenario|undefined{
+export function getDevBossScenario(id:DevBossScenarioId):DevBossScenario|undefined{
   return DEV_BOSS_SCENARIOS.find(s=>s.id===id);
 }

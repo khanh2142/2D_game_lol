@@ -653,7 +653,7 @@ export interface HudSnapshot {
   isPracticeMode?: boolean;
   practiceOpponent?: ChampionKind;
   devDuel: boolean;
-  devBossScenarioId?: EnemyKind;
+  devBossScenarioId?: import('./systems/devBossScenarios').DevBossScenarioId;
   devBossScenarioCompleted?: boolean;
   duelPlayerExecuteReady: boolean;
   champion: ChampionKind;

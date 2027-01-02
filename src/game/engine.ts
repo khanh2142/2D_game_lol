@@ -713,7 +713,7 @@ export class YasuoGameEngine {
   public startPracticeMode(config:PracticeConfig):void{
     this.stashCurrentRespawns();startPracticeMode(this.state,config);
   }
-  public startDevBossScenario(kind: import('./types').EnemyKind):boolean{
+  public startDevBossScenario(kind: import('./systems/devBossScenarios').DevBossScenarioId):boolean{
     if(!startDevBossScenario(this.state,kind))return false;
     this.cancelMeleeOrder();this.heldKeys.clear();this.justPressedKeys.clear();
     updateCamera(this.state,1);

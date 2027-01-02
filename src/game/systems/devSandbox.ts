@@ -35,7 +35,8 @@ import { travelToRegion } from './quests';
 import { cancelBotPlatformRoute } from './botPlatformPursuit';
 import { castZedSkill,createZedState } from '../champions/zedCombat';
 import {resolvePracticeConfig,type PracticeConfig} from './practiceMode';
-import {getDevBossScenario} from './devBossScenarios';
+import {DEV_FINAL_ATAKHAN_SCENARIO,getDevBossScenario,type DevBossScenarioId} from './devBossScenarios';
+import {FINAL_ATAKHAN_START_X,tryFinalAtakhanStart,beginFinalAtakhanDefeat} from './finalAtakhan';
 import {BRIDGE_FIGHT_X,updateBridgeEncounter} from './bridgeEncounter';
 
 /** The permanent map dummy is not one of the manually spawned sparring targets. */
@@ -130,23 +131,32 @@ export function startPracticeMode(ctx:GameEngineContext,request:PracticeConfig):
 
 /** Reproduce a real boss encounter without touching Campaign persistence or
  * replaying the quests / regular mobs which lead up to it. */
-export function startDevBossScenario(ctx:GameEngineContext,id:EnemyKind):boolean{
+export function startDevBossScenario(ctx:GameEngineContext,id:DevBossScenarioId):boolean{
  if(!ctx.dev.isDevMode||ctx.dev.practice)return false;
  const scenario=getDevBossScenario(id);
  if(!scenario)return false;
  const same=ctx.dev.bossScenarioId===id;
  ctx.dev.bossScenarioId=id;ctx.dev.bossScenarioCompleted=false;
- ctx.dev.selectedUnit=id;ctx.dev.animationOverride='auto';
+ ctx.dev.selectedUnit=id===DEV_FINAL_ATAKHAN_SCENARIO?'boss_azakana':id;ctx.dev.animationOverride='auto';
  ctx.dev.panelOpen=false;ctx.dev.enemyAiActive=true;
  if(!same){
    ctx.save.level=scenario.recommendedLevel;
    ctx.dev.timeScale=1;ctx.dev.godMode=false;ctx.dev.noCooldown=false;
  }
  // The Cầu Gió cutscene and its story party are authored for Yasuo.
- if(scenario.spawnIndex===-1)switchDevChampion(ctx,'yasuo');
+ if(scenario.spawnIndex<0)switchDevChampion(ctx,'yasuo');
  resetDevPlayerState(ctx);
  const map=REGIONS[scenario.regionId],p=ctx.player;
- if(scenario.spawnIndex===-1){
+ if(id===DEV_FINAL_ATAKHAN_SCENARIO){
+  // Direct preview: instantiate the exact finale party and boss, then enter
+  // the same scripted defeat state, without requiring NPCs or a 60s fight.
+  ctx.dev.timeScale=1;ctx.dev.godMode=false;ctx.dev.noCooldown=false;
+  ctx.loadRegion(map.id,{x:FINAL_ATAKHAN_START_X-p.w/2,y:map.groundY});
+  p.onGround=true;p.jumpsLeft=2;p.facing=1;p.defeatTimer=0;
+  ctx.finalAtakhanBriefings=['yunara','xinzhao'];
+  if(!tryFinalAtakhanStart(ctx)||!ctx.finalAtakhan)return false;
+  beginFinalAtakhanDefeat(ctx);
+ }else if(scenario.spawnIndex===-1){
   ctx.loadRegion(map.id,{x:BRIDGE_FIGHT_X-p.w/2+1,y:map.groundY});
   ctx.enemies=[];ctx.respawnTimers=[];
   p.onGround=true;p.jumpsLeft=2;p.facing=1;
@@ -178,7 +188,7 @@ export function leaveDevBossScenario(ctx:GameEngineContext):void{
 
 export function updateDevBossScenario(ctx:GameEngineContext):void{
  const id=ctx.dev.bossScenarioId;
- if(!ctx.dev.isDevMode||!id||id==='boss_azakana'||ctx.dev.bossScenarioCompleted)return;
+ if(!ctx.dev.isDevMode||!id||id==='boss_azakana'||id===DEV_FINAL_ATAKHAN_SCENARIO||ctx.dev.bossScenarioCompleted)return;
  if(ctx.enemies.some(e=>e.kind===id&&e.dead)){
   ctx.dev.bossScenarioCompleted=true;
   ctx.showBanner('Kịch bản Dev · Đã hạ '+ENEMY_TEMPLATES[id].name+'. Mở bảng Dev để đánh lại.');

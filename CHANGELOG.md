@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.9
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Kịch bản Boss Dev · Atakhan – Zaahen | Mục riêng **Xem cảnh cuối** đưa thẳng vào đoạn đội hình thất bại tại Trại Linh Sơn, bỏ qua hội thoại và trận đánh. Giữ hình Zaahen **3 → 6s** trong lối thử nhanh; xem lại hoặc về sân Dev, không ảnh hưởng Campaign hay Atakhan Cầu Gió. |
+
 ## 02/01/2027 · v0.8.8
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

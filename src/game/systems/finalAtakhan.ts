@@ -8,12 +8,14 @@ import {addShake,resetPlayerCombatState,spawnBurst,spawnDamageText,spawnFloating
 import {beginAtakhanAttack,cancelAtakhanAttack} from './atakhanCombat';
 import {REGIONS} from '../worldData';
 import {soundFX} from '../audio';
+import {DEV_FINAL_ATAKHAN_SCENARIO} from './devBossScenarios';
 
 export const FINAL_ATAKHAN_REGION='ionia_atakhan_camp';
 export const FINAL_ATAKHAN_START_X=1360;
 export const FINAL_ATAKHAN_BOUNDS={left:1200,right:2180};
 export const FINAL_ATAKHAN_LIMIT_SECONDS=60;
 export const FINAL_ATAKHAN_REVEAL_SECONDS=3;
+export const FINAL_ATAKHAN_DEV_REVEAL_SECONDS=6;
 export const FINAL_ALLY_IDS=['yunara','xinzhao'] as const;
 export type FinalAllyId=typeof FINAL_ALLY_IDS[number];
 export type FinalAlly={
@@ -44,7 +46,7 @@ export function finalAtakhanHint(ctx:GameEngineContext){
  if(f?.phase==='fight')return 'Atakhan · Cùng Yunara và Xin Zhao cầm cự!';
  if(f?.phase==='fall')return 'Atakhan đã áp đảo đội hình…';
  if(f?.phase==='reveal')return 'Zaahen đã xuất hiện…';
- if(f?.phase==='aftermath')return 'Kịch bản tạm kết thúc · Quay về Cổng Biên để tiếp tục hoặc vào lại để thử lại.';
+ if(f?.phase==='aftermath')return ctx.dev.bossScenarioId===DEV_FINAL_ATAKHAN_SCENARIO?'Zaahen đã xuất hiện · Mở bảng Dev để xem lại hoặc trở về sân thử.':'Kịch bản tạm kết thúc · Quay về Cổng Biên để tiếp tục hoặc vào lại để thử lại.';
  return (ctx.finalAtakhanBriefings?.length??0)===2
   ? 'Đã tập hợp đồng đội · Đi sang phải đến bãi tập kết, nhấn F để đối đầu Atakhan.'
   : 'Trại Linh Sơn · Nói chuyện với Yunara và Xin Zhao ('+(ctx.finalAtakhanBriefings?.length??0)+'/2).';
@@ -191,14 +193,18 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
     spawnBurst(ctx,a.x+a.w/2,a.y+a.h/2,'#fcd34d',30,230);addShake(ctx,12,.32);
     ctx.showBanner('Zaahen xuất hiện…');ctx.emitHud();
    }
- } else if(f.sceneAge>=FINAL_ATAKHAN_REVEAL_SECONDS){
+ } else if(f.sceneAge>=(ctx.dev.bossScenarioId===DEV_FINAL_ATAKHAN_SCENARIO?FINAL_ATAKHAN_DEV_REVEAL_SECONDS:FINAL_ATAKHAN_REVEAL_SECONDS)){
    f.phase='aftermath';ctx.enemies=ctx.enemies.filter(e=>e!==f.enemy);ctx.projectiles=[];
    if(f.devRestore&&ctx.dev.isDevMode)Object.assign(ctx.dev,f.devRestore);
    const p=ctx.player,r=REGIONS[FINAL_ATAKHAN_REGION];
    resetPlayerCombatState(ctx);ctx.recalcPlayerStats(true);
    p.x=r.spawnX;p.y=r.spawnY-p.h;p.vx=p.vy=0;p.onGround=true;p.jumpsLeft=2;p.defeatTimer=0;
    for(const point of p.scarfPoints){point.x=p.x+p.w/2;point.y=p.y+18;}
-   ctx.showBanner('Kịch bản tạm kết thúc · Trở về Cổng Biên hoặc vào lại để thử lại.');ctx.emitHud();
+   if(ctx.dev.isDevMode&&ctx.dev.bossScenarioId===DEV_FINAL_ATAKHAN_SCENARIO){
+    ctx.dev.bossScenarioCompleted=true;
+    ctx.showBanner('Kịch bản Dev · Zaahen đã xuất hiện. Mở bảng Dev để xem lại.');
+   }else ctx.showBanner('Kịch bản tạm kết thúc · Trở về Cổng Biên hoặc vào lại để thử lại.');
+   ctx.emitHud();
  }
  return true;
 }

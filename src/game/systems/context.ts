@@ -109,7 +109,7 @@ export interface DevSandboxState {
   practice?: import('./practiceMode').PracticeConfig;
   practiceEnding?: { result: 'VICTORY'|'GAME_OVER'; elapsed: number };
   /** Active authored encounter, kept only in the Dev sandbox. */
-  bossScenarioId?: EnemyKind;
+  bossScenarioId?: import('./devBossScenarios').DevBossScenarioId;
   bossScenarioCompleted?: boolean;
   selectedUnit: DevUnitKind;
   champion: ChampionKind;
