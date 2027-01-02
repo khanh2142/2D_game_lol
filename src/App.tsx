@@ -510,6 +510,7 @@ export default function App() {
         onConfirmNewGame={confirmNewGame}
         onRespawn={handleRespawn}
         onChoosePractice={openPracticeReselect}
+        getPracticeReplay={()=>engineRef.current?.getPracticeReplay()??[]}
         onReturnTitle={handleReturnTitle}
         onBuyPotion={(type)=>trade(engine=>engine.buyPotion(type))}
         onSellShopItem={(item,quantity)=>trade(engine=>engine.sellShopItem(item,quantity))}

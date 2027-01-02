@@ -1,3 +1,4 @@
+import {PracticeReplayBuffer, type PracticeReplayFrame} from './systems/practiceReplay';
 import {activeCampaignChampion,isSelectableDevUnit} from './championAvailability';
 import {soloPlayerVitals} from './systems/soloOverheadVitals';
 import { backgroundMusicScene } from './systems/battleMusicScene';
@@ -183,6 +184,7 @@ export class YasuoGameEngine {
   private rafId: number | null = null;
   private lastTimestamp = 0;
   private mobileVisualLimit=false;
+  private readonly practiceReplay=new PracticeReplayBuffer();
   private readonly mobileFrameGate=new MobileFrameGate();
   private hudSyncTimer = 0;
   /** Reusable card cannot refill mana by switching through resource-free forms. */
@@ -346,6 +348,7 @@ export class YasuoGameEngine {
   }
 
   public destroy(): void {
+    this.practiceReplay.reset();
     soundFX.stopBattleMusic();
     soundFX.setYasuoWindWallActive(false);
     if (this.rafId !== null) {
@@ -620,10 +623,16 @@ export class YasuoGameEngine {
       const dt = Math.max(0, Math.min(rawDt, 0.05));
 
       try{
+        const recording=!!this.state.dev.practice&&this.state.gameState==='PLAYING'&&(!this.inputPaused||!!this.state.dev.practiceEnding||this.state.player.hp<=0);
+        if(recording)this.practiceReplay.advance(dt);
         this.update(dt);
         if (this.state.hudVitalDirty) this.emitHud();
         // The title is opaque and does not display the world canvas.
-        if (this.state.gameState !== 'TITLE_MENU'&&(!this.mobileVisualLimit||this.mobileFrameGate.ready(now))) this.render();
+        const completed=recording&&(this.state.gameState==='VICTORY'||this.state.gameState==='GAME_OVER');
+        if (this.state.gameState !== 'TITLE_MENU'&&(completed||!this.mobileVisualLimit||this.mobileFrameGate.ready(now))){
+          this.render();
+          if(recording)this.practiceReplay.capture(this.canvas,completed);
+        }
       }catch(error){
         // Stop the failing frame loop; the UI offers reload from the saved checkpoint.
         console.error('Runeterra frame recovery:',error);
@@ -641,6 +650,7 @@ export class YasuoGameEngine {
     if(state==='GAME_OVER'){this.state.player.arcaneOri=undefined;this.state.player.arcaneHandReadyAt=undefined;this.state.player.arcaneHandFlight=undefined;this.state.player.hextechReadyAt=undefined;this.state.player.hextechCooldownMax=undefined;this.state.player.hextechVolley=undefined;this.state.player.hextechSlow=undefined;this.state.doranHelmet=undefined;this.state.eclipse=undefined;this.state.slingshotReadyAt=undefined;this.state.twilightBow=undefined;this.state.krakenHits=0;this.state.guinsoo=undefined;this.state.player.grievousUntil=undefined;this.state.player.grievousThornmailUntil=undefined;this.state.player.thornReaction=undefined;this.state.player.hpRegenTickTimer=0;this.state.player.vowDebt=undefined;this.state.player.deathDanceMarks=undefined;this.state.player.mercurial=undefined;this.state.player.ruinedKingHits=0;this.state.player.ruinedKingSlowUntil=undefined;this.state.player.shojin=undefined;this.state.player.shieldbow=undefined;this.state.player.energizedCharge=0;this.state.player.shieldReaver=undefined;this.state.player.bloodthirster=undefined;this.state.player.cleaverHasteRemaining=0;this.state.player.cleaverShred=undefined;this.state.player.phageRageRemaining=0;this.state.player.deadMansCharge=0;this.state.player.deadMansConsumedAt=undefined;this.state.player.immolate=undefined;this.state.player.despair=undefined;this.state.player.despairPulseAt=undefined;this.state.player.adaptiveShell=undefined;this.state.slingshotSlowUntil=undefined;this.state.scytheProc=undefined;this.state.bootProc=undefined;if(loseDarkSealStacks(this.state.save))this.state.persistSave();}
     if (state !== 'PLAYING') { cancelIreliaW(this.state); soundFX.setYasuoWindWallActive(false); }
     this.cancelMeleeOrder();
+    if(state==='TITLE_MENU')this.practiceReplay.reset();
     if (state === 'TITLE_MENU' && this.state.dev.isDevMode) {
       this.state.dev.practice=undefined;
       this.state.dev.practiceEnding=undefined;
@@ -664,6 +674,7 @@ export class YasuoGameEngine {
   }
 
   public startOrContinueGame(): void {
+    this.practiceReplay.reset();
     soundFX.playUiClick();
     if (this.state.dev.isDevMode) {
       switchDevChampion(this.state, 'yasuo');
@@ -693,6 +704,7 @@ export class YasuoGameEngine {
   }
 
   public startNewGame(): void {
+    this.practiceReplay.reset();
     soundFX.playUiClick();
     switchDevChampion(this.state, 'yasuo');
     this.state.dev.practice=undefined;
@@ -718,6 +730,7 @@ export class YasuoGameEngine {
   }
 
   public startDevMode(): void {
+    this.practiceReplay.reset();
     this.stashCurrentRespawns();
     startDevMode(this.state);
   }
@@ -725,7 +738,11 @@ export class YasuoGameEngine {
     const config=this.state.dev.practice;
     return config?{level:config.level,player:{...config.player,gear:{...config.player.gear}},opponent:{...config.opponent,gear:{...config.opponent.gear}}}:undefined;
   }
+  public getPracticeReplay():readonly PracticeReplayFrame[]{
+    return this.state.dev.practice&&(this.state.gameState==='VICTORY'||this.state.gameState==='GAME_OVER')?this.practiceReplay.snapshot():[];
+  }
   public startPracticeMode(config:PracticeConfig):void{
+    this.practiceReplay.reset();
     this.stashCurrentRespawns();startPracticeMode(this.state,config);
   }
   public startDevBossScenario(kind: import('./systems/devBossScenarios').DevBossScenarioId,cutsceneOnly=false):boolean{
@@ -784,7 +801,7 @@ export class YasuoGameEngine {
 
   public respawnInVillage(): void {
     if(this.state.dev.isDevMode&&this.state.dev.bossScenarioId){this.startDevBossScenario(this.state.dev.bossScenarioId,this.state.dev.bossScenarioCutsceneOnly);return;}
-    if(this.state.dev.practice){startPracticeMode(this.state,this.state.dev.practice);return;}
+    if(this.state.dev.practice){this.practiceReplay.reset();startPracticeMode(this.state,this.state.dev.practice);return;}
     if (getEngagedForestYone(this.state)) {
       this.state.respawnTimers = [];
       this.offscreenRespawns.delete('ionia_forest');

@@ -212,3 +212,44 @@ test('practice result has reselect on win/loss, opens original configuration and
  assert.equal(s.gameState,'PLAYING');assert.equal(s.getChampion(),'yunara');assert.equal(s.enemies[0].bot.champion,'zaahen');
  assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.dev.damageLogs.length,0);assert.deepEqual([...stored],saveBefore);
 }));
+
+test('death cam only exposes recording after outcome and clears on rematch without changing campaign save or combat result',()=>withEngine((e,s,stored)=>{
+ const initial=[...stored];
+ e.startPracticeMode(PRACTICE_DEFAULT_CONFIG);
+ const source={width:640,height:360} as HTMLCanvasElement;
+ const mockFrame=()=>({width:0,height:0,getContext:()=>({drawImage:()=>{}})} as unknown as HTMLCanvasElement);
+ e.practiceReplay.makeCanvas=mockFrame;
+ for(let i=0;i<12;i++){e.practiceReplay.advance(.1);e.practiceReplay.capture(source);}
+ assert.equal(e.getPracticeReplay().length,0);
+ const bot=s.enemies[0];damageEnemy(s,bot,1e7,false,true,'Q','skill','true',x=>handleEnemyDeath(s,x));
+ e.update(PRACTICE_RESULT_DELAY);assert.equal(s.gameState,'VICTORY');
+ const hp=s.player.hp,logs=s.dev.damageLogs.length;
+ assert.equal(e.getPracticeReplay().length,12);
+ const html=renderToStaticMarkup(createElement(GameModals,{hud:buildHudSnapshot(s),gameState:'VICTORY',activeModal:null,getPracticeReplay:()=>e.getPracticeReplay()} as ComponentProps<typeof GameModals>));
+ assert.match(html,/data-practice-death-cam/);
+ assert.equal(s.player.hp,hp);assert.equal(s.dev.damageLogs.length,logs);assert.deepEqual([...stored],initial);
+ e.respawnInVillage();assert.equal(e.getPracticeReplay().length,0);
+ assert.equal(e.practiceReplay.snapshot().length,0);assert.equal(s.gameState,'PLAYING');
+}));
+
+test('engine animation loop records rendered practice frames, stops at pause/result and forces final pose frame',()=>withEngine((e,s)=>{
+ const oldRaf=globalThis.requestAnimationFrame,oldCancel=globalThis.cancelAnimationFrame;
+ let tick:FrameRequestCallback|undefined;
+ globalThis.requestAnimationFrame=(cb)=>{tick=cb;return 1;};globalThis.cancelAnimationFrame=()=>{};
+ try{
+  e.practiceReplay.makeCanvas=()=>({width:0,height:0,getContext:()=>({drawImage:()=>{}})} as unknown as HTMLCanvasElement);
+  let renders=0;e.render=()=>{renders++;};
+  e.startPracticeMode(PRACTICE_DEFAULT_CONFIG);e.startLoop();
+  let now=performance.now();const advance=(n:number)=>{for(let i=0;i<n;i++){now+=1000/60;tick!(now);}};
+  advance(30);const captured=e.practiceReplay.snapshot().length;
+  assert.ok(captured>=5&&captured<=10);assert.equal(renders,30);
+  e.setGameState('PAUSED');advance(30);assert.equal(e.practiceReplay.snapshot().length,captured);
+  e.setGameState('PLAYING');advance(15);assert.ok(e.practiceReplay.snapshot().length>captured);
+  const enemy=s.enemies[0];damageEnemy(s,enemy,1e7,false,true,'Q','skill','true',x=>handleEnemyDeath(s,x));
+  for(let i=0;i<100&&s.gameState==='PLAYING';i++)advance(1);
+  assert.equal(s.gameState,'VICTORY');const final=e.getPracticeReplay();
+  assert.ok(final.length>captured);const end=final.at(-1)!.time;
+  advance(30);assert.equal(e.getPracticeReplay().at(-1)!.time,end);
+  e.setGameState('TITLE_MENU');assert.equal(e.practiceReplay.snapshot().length,0);
+ }finally{e.rafId=null;globalThis.requestAnimationFrame=oldRaf;globalThis.cancelAnimationFrame=oldCancel;}
+}));

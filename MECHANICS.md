@@ -78,6 +78,7 @@ Cảnh báo thấp máu: HP còn tối đa 25% hiện viền đỏ nhịp tim (h
 | Ví dụ | Với 2,5% hút máu toàn phần, 10.000 sát thương hợp lệ hồi 250 HP nếu còn thiếu đủ lượng HP. |
 | R Irelia | 175% AD sát thương phép một lần khi volley trúng mục tiêu đầu tiên, không chí mạng hoặc nhân damage theo số lưỡi. 4 lưỡi vẫn hiển thị, dấu và tường kiếm giữ nguyên. CD 20s. |
 | W Irelia | Gồng giảm 50% sát thương vật lý/phép và 40% sát thương chuẩn; không có khiên. |
+| Death cam Luyện tập | Phát lại tối đa 8 giây hình ảnh cuối trận (15 mẫu/giây, tối đa 121 khung 384×216), 0,5× hoặc 1×, có tua/dừng; không ghi audio, không mô phỏng lại, chỉ lưu tạm trong RAM và xóa khi rời/đấu lại. |
 | Tóm tắt giao tranh | Kết quả Luyện tập tách sát thương gây/nhận theo loại và HP thực mất (không tính khiên hay overkill); hỗn hợp chia theo tỷ lệ sau giảm, khiên hiển thị riêng; timeline có thể mở để xem chi tiết. |
 | Luyện tập chọn lại | Tại kết quả thắng/thua, Chọn lại mở thiết lập từ bản cấu hình trận vừa xong, không thay đổi kết quả cũ khi hủy; bắt đầu trận mới độc lập, không lưu Campaign. |
 | Tướng tạm ẩn | Tướng bị vô hiệu hóa không xuất hiện trong chọn Dev/Luyện tập, thẻ biến đổi hoặc training; giữ danh tính, code, asset, cốt truyện và save. |

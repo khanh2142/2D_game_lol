@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 03/01/2027 · v0.9.27
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Death cam Luyện tập | Nút Xem lại giao tranh ở kết quả thắng/thua phát tối đa 8 giây cuối từ khung hình thật; mặc định 0,5×, đổi 1×, tạm dừng, tua và xem lại; không âm thanh, không chạy lại mô phỏng, không đổi kết quả/save. Bộ đệm giới hạn và xóa khi đấu lại/rời trận. |
+
 ## 03/01/2027 · v0.9.26
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

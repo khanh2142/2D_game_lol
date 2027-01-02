@@ -7,6 +7,8 @@ import {OpponentInspectionPanel} from './OpponentInspectionPanel';
 import { QuestJournal } from './QuestJournal';
 import {DevCombatLog} from './DevCombatLog';
 import {CombatRecap} from './CombatRecap';
+import {PracticeReplay} from './PracticeReplay';
+import type {PracticeReplayFrame} from '../game/systems/practiceReplay';
 import {ShopTradeTabs,type ShopSellAction,type ShopOffer} from './ShopTradeTabs';
 import { GameVersionLabel } from './GameVersionLabel';
 import { type TrialChampion } from '../game/systems/championTrial';
@@ -99,6 +101,7 @@ interface GameModalsProps {
   onConfirmNewGame?: () => void;
   onRespawn: () => void;
   onChoosePractice?:()=>void;
+  getPracticeReplay?:()=>readonly PracticeReplayFrame[];
   onReturnTitle: () => void;
   onBagAction?: BagItemAction;
   onBuyTrial?: () => {ok:boolean;message:string};
@@ -266,6 +269,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onConfirmNewGame,
   onRespawn,
   onChoosePractice,
+  getPracticeReplay,
   onReturnTitle,
   onBuyPotion,
   onBagAction,
@@ -277,6 +281,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onUpgradeManaPotion,
   onTravelRegion,
 }) => {
+  const [replay,setReplay]=useState<readonly PracticeReplayFrame[]>();
   const [playerTab, setPlayerTab] = useState<'stats' | 'skills'>('stats');
   const audioMixer = { muted, onToggleMute, volume, onVolume, channelVolumes, onChannelVolume };
   const combatSettings = { meleeTargeting, onMeleeTargeting, autoAttackOnFocus, onAutoAttackOnFocus };
@@ -285,6 +290,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
 
   if (hud?.isPracticeMode && (gameState==='PAUSED'||gameState==='VICTORY'||gameState==='GAME_OVER')) {
     const paused=gameState==='PAUSED';
+    if(!paused&&replay)return <ModalShell title="Xem lại giao tranh"><PracticeReplay frames={replay} onClose={()=>setReplay(undefined)}/></ModalShell>;
     return <ModalShell title={paused?'Tạm dừng Luyện tập':gameState==='VICTORY'?'Chiến thắng!':'Thất bại'}>
       <div data-practice-result={paused?'paused':gameState==='VICTORY'?'win':'loss'} className="space-y-4">
         <p className="text-sm text-slate-300">{CHAMPION_NAMES[hud.champion]} đấu {hud.practiceOpponent?CHAMPION_NAMES[hud.practiceOpponent]:'bot'} · Cấp {hud.level}</p>
@@ -296,6 +302,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
         <div className="grid gap-2">
           {paused&&<button type="button" onClick={onResume} className="min-h-11 rounded bg-teal-400 font-bold text-slate-950">Tiếp tục</button>}
           <button type="button" onClick={onRespawn} className="min-h-11 rounded border border-teal-400 bg-teal-950 text-teal-100 font-semibold">Đấu lại</button>
+          {!paused&&getPracticeReplay&&<button type="button" data-practice-death-cam="" onClick={()=>setReplay(getPracticeReplay())} className="min-h-11 rounded border border-sky-400/80 bg-sky-950/50 text-sky-100 font-semibold">▶ Xem lại giao tranh</button>}
           {!paused&&<button type="button" data-practice-reselect="" onClick={onChoosePractice} className="min-h-11 rounded border border-amber-300/70 bg-amber-950/40 text-amber-100 font-semibold">Chọn lại</button>}
           {paused&&<button type="button" onClick={onOpenSettings} className="min-h-11 rounded border border-slate-700">Cài đặt</button>}
           <button type="button" onClick={onReturnTitle} className="min-h-11 rounded border border-slate-700">Về màn hình chính</button>
