@@ -5,7 +5,7 @@ import {atakhanAudioPreload} from '../src/game/atakhanAudio';
 import {SoundFXEngine} from '../src/game/audio';
 test('all selected Atakhan voice and effects have local Ogg and AAC assets, no music',()=>{
  for(const channel of ['voice','sfx'] as const){
-  const urls=atakhanAudioPreload(channel);assert.equal(urls.length,channel==='voice'?13:12);
+  const urls=atakhanAudioPreload(channel);assert.equal(urls.length,channel==='voice'?13:14);
   for(const url of urls){assert.ok(existsSync('public'+url),url);assert.ok(existsSync('public'+url.replace('.ogg','.m4a')),url);}
  }
 });

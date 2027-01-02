@@ -36,7 +36,7 @@ const DECODE_TIMEOUT_MS = 3_500;
 const MAX_DECODED_BYTES = 24 * 1024 * 1024;
 const MAX_PENDING_DECODES = 16;
 // Keep the newer original combat packs modest; VO and older champions remain unchanged.
-const nativeSfxTrim = (url: string) => url.includes('/atakhan/sfx_') ? .75 : (url.includes('/xinzhao/sfx/')||url.includes('/zaahen/sfx/')) ? .8 : 1;
+const nativeSfxTrim = (url: string) => url.includes('/atakhan/sfx_growl_') ? .45 : url.includes('/atakhan/sfx_roar_') ? .65 : url.includes('/atakhan/sfx_') ? .75 : (url.includes('/xinzhao/sfx/')||url.includes('/zaahen/sfx/')) ? .8 : 1;
 
 export class SoundFXEngine {
   private yoneRClips: Partial<Record<YoneRClipName, HTMLAudioElement>> = {};
@@ -692,7 +692,7 @@ export class SoundFXEngine {
     if(this.effectiveVolume('sfx')===0)return false;
     const url=this.nextAtakhanAudio('sfx',cue,ATAKHAN_SFX_COUNTS[cue]);
     const ctx=this.ensureContext(),buffer=ctx&&this.getBuffer(ctx,url);
-    return Boolean((ctx&&buffer&&this.playBuffer(ctx,buffer,'sfx',.75))||this.playIonianSfxMedia(url,()=>{}));
+    return Boolean((ctx&&buffer&&this.playBuffer(ctx,buffer,'sfx',nativeSfxTrim(url)))||this.playIonianSfxMedia(url,()=>{}));
   }
 
   public async prepareAtakhanDefeatAudio():Promise<void>{

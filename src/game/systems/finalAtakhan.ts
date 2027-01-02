@@ -375,6 +375,8 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number,skip=false
    const c=FINAL_ZAAHEN_CINEMATIC;
    if(!skip){
     if(previousAge<c.farewellEnd&&f.sceneAge>=c.farewellEnd)soundFX.playCinematicPetals();
+    if(previousAge<c.bossGrowl&&f.sceneAge>=c.bossGrowl)soundFX.playAtakhanSfx('growl');
+    if(previousAge<c.bossRoar&&f.sceneAge>=c.bossRoar)soundFX.playAtakhanSfx('roar');
     if(previousAge<c.dissolve+.35&&f.sceneAge>=c.dissolve+.35)soundFX.playFinalZaahenCue('zaahenRevive');
     if(previousAge<c.appear&&f.sceneAge>=c.appear){addShake(ctx,6,.2);ctx.emitHud();}
     if(shot.cast)soundFX.playFinalZaahenCue('r',()=>soundFX.playSlash());

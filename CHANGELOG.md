@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.8
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Cutscene Atakhan | Tiếng gầm gừ khi Xin Zhao tan biến và gào khi triệu hồi Zaahen; tránh đè thoại. Thay SFX hồi sinh bằng bản v2, giữ 2,4 giây. |
+
 ## 02/01/2027 · v0.9.7
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
