@@ -9,11 +9,10 @@ import {damageEnemy,damagePlayer} from '../src/game/systems/combat';
 import {createBridgeAllies} from '../src/game/systems/bridgeEncounter';
 import {createInitialAllyChampionState,getAllyChampionCooldowns,updateAllyChampionCombat,tryCastAllyChampionSkill} from '../src/game/champions/ioniaAlliesCombat';
 import {updateIonianBot} from '../src/game/champions/ionianBot';
-import {shenSoloRefugeRemaining} from '../src/game/champions/shenKit';
 import {selectShenPose} from '../src/game/systems/shenSprites';
 import {drawPlayableIonianChampion} from '../src/game/systems/ioniaAlliesRenderer';
 import {previewPlayer} from '../src/game/systems/animationPreview';
-import {SHEN_W_DOME_SRC,shenRefugeLayout} from '../src/game/systems/shenRefugeVisual';
+import {SHEN_W_DOME_SRC} from '../src/game/systems/shenRefugeVisual';
 import {spriteImageHeader} from './helpers/spriteImageHeader';
 
 function withEngine(run:(engine:YasuoGameEngine,s:any)=>void){
@@ -25,7 +24,7 @@ function withEngine(run:(engine:YasuoGameEngine,s:any)=>void){
   finally {engine.destroy();soundFX.setMuted(muted);Object.assign(globalThis,{window:w,Image:img});}
 }
 
-test('Shen solo R takes 18s, protects against basic attacks only, independent of W; CC cancels',()=>withEngine((e,s)=>{
+test('Shen solo R takes 18s, grants no free W; basic attacks and skills hit, CC cancels',()=>withEngine((e,s)=>{
   e.selectDevUnit('shen');s.dev.noCooldown=false;
   const p=s.player,v=s.allyChampion;
   s.enemies=[];s.save.currentRegion='ionia_village';
@@ -33,13 +32,15 @@ test('Shen solo R takes 18s, protects against basic attacks only, independent of
   v.shenDomeTimer=0;v.shenBlade={x:200,y:0,hits:new Set()};
   e.triggerSkillFromUi('R');
   assert.equal(p.cdR,18);assert.equal(p.maxCdR,18);assert.equal(p.cdW,4);
-  assert.equal(v.shenDomeTimer,0);assert.equal(shenSoloRefugeRemaining(v,s.time),2.5);
+  assert.equal(v.shenDomeTimer,0);assert.equal(v.shenR.until-s.time,2.5);
   const hp=p.hp;
-  assert.equal(damagePlayer(s,100,'basic'),0);assert.equal(p.hp,hp);
-  assert.ok(damagePlayer(s,100,'skill')!>0);assert.ok(p.hp<hp);
+  assert.ok(damagePlayer(s,100,'basic')!>0);assert.ok(p.hp<hp);
+  p.invulnTimer=0;assert.ok(damagePlayer(s,100,'skill')!>0);assert.ok(p.hp<hp);
   assert.equal(selectShenPose(p,v).kind,'r','damage itself does not interrupt R pose');
+  p.invulnTimer=0;v.shenDomeTimer=1.5;v.shenBlade={x:p.x+p.w/2,y:p.y+p.h/2,hits:new Set()};
+  assert.equal(damagePlayer(s,100,'basic'),0,'actual W still protects Shen during R');v.shenDomeTimer=0;
   const x=p.x;s.duelStunTimer=.6;s.time+=.2;updateAllyChampionCombat(s,.2);
-  assert.equal(v.shenR,undefined);assert.equal(shenSoloRefugeRemaining(v,s.time),0);assert.equal(p.x,x);
+  assert.equal(v.shenR,undefined);assert.equal(p.x,x);
   p.invulnTimer=0;
   assert.ok(damagePlayer(s,80,'basic')!>0,'basic attacks resume after interrupt');
   assert.notEqual(selectShenPose(p,v).kind,'r');
@@ -54,12 +55,12 @@ test('Shen ally R remains 14s and has no solo dome; a basic attack still hits Sh
   s.bridgeAssist={opened:true,allies,enemy:s.enemies[0]};
   tryCastAllyChampionSkill(s,'R');
   assert.equal(p.cdR,14);assert.equal(p.maxCdR,14);
-  assert.equal(shenSoloRefugeRemaining(v,s.time),0);
+  assert.equal(v.shenR?.soloRoll,undefined);
   assert.ok(damagePlayer(s,100,'basic')!>0);
   assert.equal(selectShenPose(p,v).kind,'r');
 }));
 
-test('Shen bot starts actual solo R at 18s and blocks only basic attacks until CC interrupts',()=>withEngine((e,s)=>{
+test('Shen bot starts actual solo R at 18s and takes basic attacks until CC interrupts',()=>withEngine((e,s)=>{
   e.selectDevUnit('shen_bot');
   s.dev.panelOpen=false;s.dev.enemyAiActive=true;s.save.currentRegion='ionia_village';
   const p=s.player,botEnemy=s.enemies[0],b=botEnemy.bot;
@@ -70,10 +71,10 @@ test('Shen bot starts actual solo R at 18s and blocks only basic attacks until C
   updateIonianBot(s,botEnemy,b,'shen',.01);assert.equal(b.ionian.cast.move,'r');assert.equal(b.cooldowns.r,18);
   s.time+=.35;updateIonianBot(s,botEnemy,b,'shen',.35);
   const v=b.ionian.visual;
-  assert.equal(shenSoloRefugeRemaining(v,s.time),2.5);
+  assert.equal(v.shenRBot.until-s.time,2.5);
   assert.equal(v.shenDomeTimer,0);
   const health=botEnemy.hp;
-  assert.equal(damageEnemy(s,botEnemy,60,false,false,'A','basic'),0);assert.equal(botEnemy.hp,health);
+  assert.ok(damageEnemy(s,botEnemy,60,false,false,'A','basic')>0);assert.ok(botEnemy.hp<health);
   assert.ok(damageEnemy(s,botEnemy,60,false,false,'Q','skill')>0);
   assert.equal(selectShenPose({...botEnemy,defeatTimer:0},v).kind,'r');
   botEnemy.stunTimer=.5;s.time+=.1;updateIonianBot(s,botEnemy,b,'shen',.1);
@@ -95,13 +96,13 @@ test('Shen allied bot and campaign ally configuration retain the 14s R',()=>with
   s.time+=.35;updateIonianBot(s,enemy,b,'shen',.35);
   const v=b.ionian.visual;
   assert.equal(v.shenRBot?.uid,ally.uid);
-  assert.equal(shenSoloRefugeRemaining(v,s.time),0);assert.ok(ally.bot.shield>0);
+  assert.equal(v.shenRBot?.soloRoll,undefined);assert.ok(ally.bot.shield>0);
   assert.ok(damageEnemy(s,enemy,60,false,false,'A','basic')>0);
   assert.equal(getAllyChampionCooldowns('shen',30,true).R,14);
   assert.equal(getAllyChampionCooldowns('shen',30).R,18);
 }));
 
-test('solo R renders the existing two-layer W dome centered on Shen, not remote spirit blade, and keeps R pose through hits',()=>{
+test('solo R renders no free dome while keeping R pose through hits; actual W still draws',()=>{
   const old=globalThis.Image;
   class TestImage{complete=true;src='';get naturalWidth(){return spriteImageHeader(readFileSync('public'+this.src)).width;}get naturalHeight(){return spriteImageHeader(readFileSync('public'+this.src)).height;}}
   globalThis.Image=TestImage as unknown as typeof Image;
@@ -114,15 +115,17 @@ test('solo R renders the existing two-layer W dome centered on Shen, not remote 
     Object.assign(v,{actionKind:'r',actionDuration:2.5,actionTimer:1.5,hurtAnimTimer:.2,shenR:{soloRoll:0,until:2.5},shenBlade:{x:800,y:500,hits:new Set()}});
     drawPlayableIonianChampion(ctx,'shen',p,v,0,1);
     const dome=images.filter(x=>x.src===SHEN_W_DOME_SRC);
-    assert.equal(dome.length,2);
-    const expected=shenRefugeLayout(3,p.x+p.w/2,p.y+p.h,86);
-    assert.ok(dome.every(x=>Math.abs(x.args[4]-expected.x)<1e-8));
+    assert.equal(dome.length,0);
     assert.ok(images.some(x=>x.src.endsWith('/remodel/r.webp')));
     assert.ok(!images.some(x=>x.src.endsWith('/remodel/hit.webp')));
     // Same behavior for bot and no dome during allied channel.
     images.length=0;v.shenR=undefined;v.shenRBot={soloRoll:0,until:2.5};
     drawPlayableIonianChampion(ctx,'shen',p,v,0,1);
-    assert.equal(images.filter(x=>x.src===SHEN_W_DOME_SRC).length,2);
+    assert.equal(images.filter(x=>x.src===SHEN_W_DOME_SRC).length,0);
+    images.length=0;v.shenDomeTimer=1.2;
+    drawPlayableIonianChampion(ctx,'shen',p,v,0,1);
+    assert.equal(images.filter(x=>x.src===SHEN_W_DOME_SRC).length,2,'a separately cast W is still rendered');
+    v.shenDomeTimer=0;
     images.length=0;v.shenRBot={uid:42,until:2.75};
     drawPlayableIonianChampion(ctx,'shen',p,v,0,1);
     assert.equal(images.filter(x=>x.src===SHEN_W_DOME_SRC).length,0);

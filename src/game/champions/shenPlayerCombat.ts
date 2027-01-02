@@ -48,7 +48,7 @@ export function fireShenPlayerBasic(ctx: GameEngineContext, directional = false)
   if (empowered && hits.length > 0) {
     let dealt = false;
     for (const enemy of hits) {
-      if (enemy.dead || ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' && guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual, enemy, ctx.time, guard))) continue;
+      if (enemy.dead || ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' && guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual, enemy))) continue;
       const bonus = shenQDamage(combatTargetMaxHp(enemy), stats.magicPower, state.shenBlade?.hits.has(enemy) ?? false, state.shenEmpowerStacks);
       dealt = damageEnemy(ctx, enemy, bonus, false, false, 'Q Kiếm Hồn', 'skill', 'magic',
         dead => handleEnemyDeath(ctx, dead), false, { allowRandomCrit: false, thornStrike }) > 0 || dealt;

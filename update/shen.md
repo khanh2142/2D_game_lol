@@ -4,6 +4,7 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.9.9 | 🔴 **Nerf** | **R solo · Nhất Thống** | Bỏ vòm chặn đòn thường trong 2,5 giây vận sức, player/bot cùng luật. W độc lập, hồi máu, khiên, dịch chuyển, hồi chiêu và R đồng minh giữ nguyên. |
 | 02/01/2027 | v0.9.2 | 🔴 **Nerf** | **W Bảo Hộ · hồi chiêu** | **7,5s → 8,5s** cơ bản cho player/bot/đồng minh; giữ vòm 1,5s và chờ kích hoạt 2s. |
 | 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **Q xuyên kiếm** | Hệ số SMPT mỗi đòn **15% → 12%**; Q thường 10% và % HP mục tiêu giữ nguyên. |
 | 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **W Bảo Hộ** | Thời gian vòm **1,75s → 1,5s**; hồi chiêu, chờ kích hoạt và vòm R solo không đổi. |

@@ -8,7 +8,7 @@ import {drawKennenModel} from './kennenModel';
 import { ATAKHAN_PHASE_LINES, BRIDGE_PHASE_SCENE_SECONDS } from './bridgeBossPhases';
 import { shenWeaponPose, type ShenWeaponPose } from './shenWeaponPose';
 import { drawShenRefuge, SHEN_W_DOME_SRC } from './shenRefugeVisual';
-import { SHEN_W_RADIUS, SHEN_R_SOLO_CHANNEL_SECONDS, shenSoloRefugeRemaining, type ShenBlade } from '../champions/shenKit';
+import { SHEN_W_RADIUS, type ShenBlade } from '../champions/shenKit';
 import { drawShenSpiritBlade, sampleShenSpiritBlade, SHEN_SPIRIT_BLADE_SRC } from './shenSpiritBlade';
 import { prewarmKarmaQFireballs } from './karmaQVisual';
 import { drawKarmaRGroundEffect, prewarmKarmaRGroundEffect } from './karmaRGroundVisual';
@@ -766,10 +766,6 @@ export function drawPlayableIonianChampion(
     const deckProjection=allyState.shenBlade?(effectDeckProjection?.(anchor.x,anchor.y)??0):0;
     const groundY=anchor.y+deckProjection+size*.31;
     drawShenRefuge(ctx,anchor.x,groundY,SHEN_W_RADIUS,allyState.shenDomeTimer,allyState.shenDomeTimer<=0,layer);
-  }
-  if(ally==='shen'&&player.defeatTimer<=0){
-    const soloRemaining=shenSoloRefugeRemaining(allyState,time);
-    if(soloRemaining>0)drawShenRefuge(ctx,cx,floor,SHEN_W_RADIUS,soloRemaining,false,layer,SHEN_R_SOLO_CHANNEL_SECONDS);
   }
   };
   drawRefugeLayer('back');

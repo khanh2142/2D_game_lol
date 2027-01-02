@@ -22,7 +22,7 @@ export const FINAL_AFTER_LINES=[
  {from:reviveEnd+5.00,to:reviveEnd+7.60,speaker:'zaahen',text:'Đừng để sự hy sinh của hắn vô nghĩa. Chúng ta còn việc phải làm.'},
 ] as const;
 export const FINAL_ZAAHEN_CINEMATIC={
-  farewellEnd:offset,bossGrowl:offset+.05,dissolve:offset+XIN_DISSOLVE_SECONDS,bossRoar:offset+XIN_DISSOLVE_SECONDS+.05,summonEnd:offset+4.8,appear:offset+4.2, cast:offset+10.50, apex:offset+10.80, descend:offset+10.95, impact:offset+11.20, recover:offset+11.45, reviveStart,revivePeak:reviveStart+1.20,reviveEnd,fade:reviveEnd+7.80,end:reviveEnd+8.45,
+  farewellEnd:offset,bossGrowls:[.15,2.95,5.75,8.55,offset+5.3,offset+8.1] as const,dissolve:offset+XIN_DISSOLVE_SECONDS,bossRoar:offset+XIN_DISSOLVE_SECONDS+.05,summonEnd:offset+4.8,appear:offset+4.2, cast:offset+10.50, apex:offset+10.80, descend:offset+10.95, impact:offset+11.20, recover:offset+11.45, reviveStart,revivePeak:reviveStart+1.20,reviveEnd,fade:reviveEnd+7.80,end:reviveEnd+8.45,
   height:218,
 } as const;
 export const FINAL_ZAAHEN_LINES=[

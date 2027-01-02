@@ -23,7 +23,7 @@ import { recordHelmetHit } from './doranHelmet';
 import {isYoneBotUntargetable,isYonePlayerUntargetable} from '../yone';
 import { YASUO_FLOW_SHIELD_RATIO, YASUO_FLOW_SHIELD_WINDOW } from './yasuoFlow';
 import { bridgeCinematicLocked, bridgePhaseHpFloor } from './bridgeBossPhases';
-import { shenRefugeProtects, shenSoloRefugeRemaining } from '../champions/shenKit';
+import { shenRefugeProtects } from '../champions/shenKit';
 import {tryZaahenRevive} from '../champions/zaahenCombat';
 import { isChampionTarget } from './targetKind';
 import { recordIreliaPassiveHit, type IreliaPassiveCast } from '../champions/ireliaPassive';
@@ -216,10 +216,10 @@ export function damageEnemy(
   revealIxtalBrush(ctx);
   if (e.bridgeSkirmish && (!ctx.bridgeAssist?.opened || bridgeCinematicLocked(ctx.bridgeAssist))) return 0;
   if (hitType === 'basic' && !!e.bot && ctx.enemies.some(guard => !guard.dead && guard.bot?.champion === 'shen' &&
-      guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual,e,ctx.time,guard))) {
+      guard.bot.ionian && shenRefugeProtects(guard.bot.ionian.visual,e))) {
     if (!soundFX.playIonianImpact('shen', 'wHit')) soundFX.playBlockProjectile();
     spawnFloatingText(ctx, e.x + e.w / 2, e.y - 14, 'BẢO HỘ · CHẶN', '#93c5fd', .75);
-    pushDevLog(ctx,{sourceName:CHAMPION_NAMES[ctx.getChampion()]+' ('+skillLabel+')',targetName:e.name,sourceChampion:ctx.getChampion(),targetChampion:e.bot?.champion,direction:'outgoing',hitType:'basic',damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawDamage+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)),finalDamage:0,note:e.bot?.champion==='shen'&&e.bot.ionian&&shenSoloRefugeRemaining(e.bot.ionian.visual,ctx.time)>0?'Chặn hoàn toàn bởi Nhất Thống (R solo)':'Chặn hoàn toàn bởi Bảo Hộ (W)'});
+    pushDevLog(ctx,{sourceName:CHAMPION_NAMES[ctx.getChampion()]+' ('+skillLabel+')',targetName:e.name,sourceChampion:ctx.getChampion(),targetChampion:e.bot?.champion,direction:'outgoing',hitType:'basic',damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawDamage+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)),finalDamage:0,note:'Chặn hoàn toàn bởi Bảo Hộ (W)'});
     return 0;
   }
   const deadMansBonus=hitType==='basic'&&kind!=='true'&&rawDamage>0?deadMansHit(ctx.player,ctx.save.ioniaGear,playerBonusDefense(ctx,'physical')):0;
@@ -560,10 +560,10 @@ export function damagePlayer(
   let bonusPhysicalDamage=hitType==='basic'&&mode==='normal'&&kind!=='true'?getEquippedBasicHitPhysicalBonus(source?.bot?.devGear?.gear):0;
   const assist = ctx.bridgeAssist;
   const shenAlly=assist?.opened?assist.allies?.shen:undefined;
-  if (((champ === 'shen' && shenRefugeProtects(ctx.allyChampion,p,ctx.time,p)) || (shenAlly&&!shenAlly.defeated&&shenAlly.brain&&shenRefugeProtects(shenAlly.brain.visual,p))) && hitType === 'basic' && mode === 'normal') {
+  if (((champ === 'shen' && shenRefugeProtects(ctx.allyChampion,p)) || (shenAlly&&!shenAlly.defeated&&shenAlly.brain&&shenRefugeProtects(shenAlly.brain.visual,p))) && hitType === 'basic' && mode === 'normal') {
     if (!soundFX.playIonianImpact('shen', 'wHit')) soundFX.playBlockProjectile();
     spawnFloatingText(ctx, p.x + p.w / 2, p.y - 22, 'BẢO HỘ · CHẶN', '#93c5fd', 0.85);
-    pushDevLog(ctx,{sourceName,targetName:CHAMPION_NAMES[champ],sourceChampion:source?.bot?.champion??ionianAudio?.champion,targetChampion:champ,direction:'incoming',hitType:'basic',damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawAtk+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)),finalDamage:0,note:champ==='shen'&&shenSoloRefugeRemaining(ctx.allyChampion,ctx.time)>0?'Chặn hoàn toàn bởi Nhất Thống (R solo)':'Chặn hoàn toàn bởi Bảo Hộ (W)'});
+    pushDevLog(ctx,{sourceName,targetName:CHAMPION_NAMES[champ],sourceChampion:source?.bot?.champion??ionianAudio?.champion,targetChampion:champ,direction:'incoming',hitType:'basic',damageKind:kind,hpDamage:0,shieldAbsorbed:0,rawDamage:Math.round(rawAtk+bonusPhysicalDamage+(mixedBasicMagic?.damage??0)),finalDamage:0,note:'Chặn hoàn toàn bởi Bảo Hộ (W)'});
     return 0;
   }
   const doranShield = isIoniaGearEquipped(ctx.save.ioniaGear,'doran') && ctx.save.level >= 3;

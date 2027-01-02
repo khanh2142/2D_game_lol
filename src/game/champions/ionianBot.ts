@@ -522,7 +522,7 @@ export function updateIonianBot(ctx: GameEngineContext, e: EnemyEntity, bot: Cha
         if (empowered) v.shenEmpowerStacks--;
         const dealt = hit(.85, false, 100, 62);
         if (!empowered && (dealt ?? 0) > 0) refundShenEnergy(e.resource, SHEN_BASIC_ENERGY_REFUND);
-        if (empowered && dealt !== null && !shenRefugeProtects(ctx.allyChampion,p,ctx.time,p)) {
+        if (empowered && dealt !== null && !shenRefugeProtects(ctx.allyChampion,p)) {
           const bonus = shenQDamage(p.maxHp,ap,v.shenBlade?.hits.has(p) ?? false,v.shenEmpowerStacks);
           const extra = damageDevBotPlayer(ctx,e,bonus,'skill',e.name+' · Q Kiếm Hồn','normal','magic',false,true,undefined,false,undefined,thornStrike);
           if ((extra ?? 0) > 0) refundShenEnergy(e.resource);

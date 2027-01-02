@@ -8,7 +8,7 @@
 
 ## Quy ước phiên bản
 
-- Phiên bản hiển thị lấy từ version trong package.json; đồng bộ trường phiên bản gốc của package-lock.json trong mỗi lần phát hành. Dùng SemVer MAJOR.MINOR.PATCH (bản nhỏ) hoặc tăng MINOR khi thêm tính năng/campaign lớn; MAJOR khi thay đổi lớn, không tương thích. Bản khởi đầu v0.1.0. Không tự tăng nhiều lần trong một gói đã gộp. Mã Git Vercel ngắn chỉ là định danh bản build, không thay số phiên bản. Từ v0.7.0, PATCH tối đa 20; sau v0.7.20 phát hành v0.8.0 (không v0.7.21 trở lên).
+- Phiên bản hiển thị lấy từ version trong package.json; đồng bộ trường phiên bản gốc của package-lock.json trong mỗi lần phát hành. Dùng SemVer MAJOR.MINOR.PATCH (bản nhỏ) hoặc tăng MINOR khi thêm tính năng/campaign lớn; MAJOR khi thay đổi lớn, không tương thích. Bản khởi đầu v0.1.0. Không tự tăng nhiều lần trong một gói đã gộp. Mã Git Vercel ngắn chỉ là định danh bản build, không thay số phiên bản. PATCH tối đa 30; sau x.y.30 phát hành x.(y+1).0 (ví dụ v0.9.30 → v0.10.0, không v0.9.31).
 
 ## Quy trình kiểm thử trước khi gửi bản vá
 

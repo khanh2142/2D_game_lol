@@ -218,12 +218,16 @@ test('postTalk faces the actual speaker and revival and petal sound fire once',t
  assert.equal(s.player.facing,-side);assert.equal(petals.mock.callCount(),1);assert.equal(revive.mock.callCount(),1);
 }));
 
-test('Atakhan growls during petals and roars during summon once, with no late cue when skipping',t=>withGame((e,s)=>{
+test('Atakhan growls regularly through farewell and reveal, roars during summon and is silent after R or skip',t=>withGame((e,s)=>{
  const cue=t.mock.method(soundFX,'playAtakhanSfx',()=>true);
  const f=startFight(e,s);killPlayer(s,f);advance(e,3);assert.equal(f.phase,'reveal');
  const count=(key:string)=>cue.mock.calls.filter(c=>c.arguments[0]===key).length;
- advance(e,SCENE.bossGrowl-.06-f.sceneAge);assert.equal(count('growl'),0);assert.equal(count('roar'),0);
- advance(e,.12);assert.equal(count('growl'),1);assert.equal(count('roar'),0);
- advance(e,SCENE.bossRoar+.06-f.sceneAge);assert.equal(count('growl'),1);assert.equal(count('roar'),1);
- assert.equal(e.skipFinalCutscene(),true);assert.equal(count('growl'),1);assert.equal(count('roar'),1);
+ const already=SCENE.bossGrowls.filter(at=>at<=f.sceneAge).length;
+ assert.equal(count('growl'),already);
+ for(const at of SCENE.bossGrowls.filter(at=>at>f.sceneAge)){
+  advance(e,at+.04-f.sceneAge);
+  assert.equal(count('growl'),SCENE.bossGrowls.filter(t=>t<=f.sceneAge).length);
+ }
+ assert.equal(count('growl'),6);assert.equal(count('roar'),1);
+ advance(e,SCENE.end+.1-f.sceneAge);assert.equal(count('growl'),6);assert.equal(count('roar'),1);
 }));

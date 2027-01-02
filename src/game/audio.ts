@@ -36,7 +36,7 @@ const DECODE_TIMEOUT_MS = 3_500;
 const MAX_DECODED_BYTES = 24 * 1024 * 1024;
 const MAX_PENDING_DECODES = 16;
 // Keep the newer original combat packs modest; VO and older champions remain unchanged.
-const nativeSfxTrim = (url: string) => url.includes('/atakhan/sfx_growl_') ? .45 : url.includes('/atakhan/sfx_roar_') ? .65 : url.includes('/atakhan/sfx_') ? .75 : (url.includes('/xinzhao/sfx/')||url.includes('/zaahen/sfx/')) ? .8 : 1;
+const nativeSfxTrim = (url: string) => url.includes('/atakhan/sfx_growl_') ? .90 : url.includes('/atakhan/sfx_roar_') ? .90 : url.includes('/atakhan/sfx_') ? .75 : (url.includes('/xinzhao/sfx/')||url.includes('/zaahen/sfx/')) ? .8 : 1;
 
 export class SoundFXEngine {
   private yoneRClips: Partial<Record<YoneRClipName, HTMLAudioElement>> = {};
