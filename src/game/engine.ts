@@ -1,3 +1,4 @@
+import {npcVoiceUrl,npcVoiceUrlsForRegion} from './npcVoiceAssets';
 import {resizeChampionBody} from './champions/championBody';
 import {itemVfxEnabled} from './systems/itemVfx';
 import {tickArcaneItems} from './systems/arcaneItems';
@@ -455,6 +456,7 @@ export class YasuoGameEngine {
     if (!npc || (requireNearby && Math.hypot(npc.x - p.x - p.w/2, npc.y - p.y - p.h) > 112)) return null;
     return {
       name: npc.name,
+      voiceUrl:npcVoiceUrl(this.state.save.currentRegion,npcId),
       line: npcId==='rest_guide' ? this.restGuideLine() : npcId==='border_irelia'
         ? this.state.save.borderSkirmishCleared ? BORDER_FINISHED
           : this.state.save.borderQuestAccepted && (this.state.save.borderWaveKills?.length??0)>0
@@ -832,6 +834,7 @@ export class YasuoGameEngine {
     clearOriTransient(this.state.player);this.state.player.arcaneHandFlight=undefined;
     this.cancelMeleeOrder();
     const region = REGIONS[regionId];
+    if(!this.state.dev.practice)void soundFX.prepareNpcVoices(npcVoiceUrlsForRegion(regionId));
     const previousRegion=this.state.save.currentRegion;
     if(this.state.save.currentRegion!==regionId)trimRegionImages(this.state.save.currentRegion,regionId,this.state.getViewportSize().viewW);
     this.stashCurrentRespawns();

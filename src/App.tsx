@@ -1,3 +1,4 @@
+import {npcVoiceUrlsForRegion} from './game/npcVoiceAssets';
 import {LowHealthHeartbeat} from './components/LowHealthHeartbeat';
 import {GameRecovery} from './components/GameRecovery';
 import { getExpToNext } from './game/systems/experienceCurve';
@@ -117,6 +118,7 @@ export default function App() {
   const [introAnchor, setIntroAnchor] = useState<{ id: NpcId; name: string; line: string; mode: NpcDialogueMode } | null>(null);
   const closeIntro = useCallback(() => {
     introOpen.current = false;
+    soundFX.cancelNpcVoice();
     setIntroAnchor(null);
   }, []);
   const openNpcMenu = useCallback(() => {
@@ -215,6 +217,7 @@ export default function App() {
         const mode = needsIntro ? 'intro' : 'merchant';
         const line = npc.line;
         introOpen.current = true;
+        if(npc.voiceUrl)void soundFX.playNpcVoice(npc.voiceUrl);
         setIntroAnchor({ id: npcId, ...npc, mode, line });
       },
       onToggleMap: () => {
@@ -296,6 +299,7 @@ export default function App() {
           Promise.resolve().then(() => job(signal))));
       },
       async () => { const champion=practice?.player.champion??continuedSave?.campaignChampion??'yasuo'; if(champion==='yasuo'||champion==='yone')await soundFX.prepareChampionAudio(champion);else soundFX.preloadChampionGameAudio(champion); },
+      async () => { if(kind!=='practice')await soundFX.prepareNpcVoices(npcVoiceUrlsForRegion(region)); },
     ];
     if (!gameplayUiRef.current) jobs.unshift(async signal => {
       const [{ GameHud }, { NpcDialogue }] = await Promise.all([

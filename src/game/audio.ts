@@ -40,6 +40,8 @@ export class SoundFXEngine {
   private yoneEVoices: Partial<Record<YoneEVoiceLine, HTMLAudioElement>> = {};
   private activeVoiceOwner?: VoiceOwner;
   private voicePlaybackAttempt = 0;
+  private npcVoiceRequest=0;
+  private npcVoiceActive=false;
   private activeChampionVoice?: HTMLAudioElement;
   private activeBufferedVoice?: AudioBufferSourceNode;
   private activeWindBuffer?: AudioBufferSourceNode;
@@ -205,12 +207,14 @@ export class SoundFXEngine {
   }
 
   private allowsVoice(owner: VoiceOwner, priority: boolean): boolean {
+    if(this.npcVoiceActive&&this.voiceIsPlaying())return false;
     if (owner === 'bot' && (Date.now() < this.ionianPriorityUntil.player ||
         (this.activeVoiceOwner === 'player' && this.voiceIsPlaying()))) return false;
     return priority || !this.voiceIsPlaying() || (owner === 'player' && this.activeVoiceOwner === 'bot');
   }
 
   private stopVoice(): void {
+    this.npcVoiceActive=false;
     this.voicePlaybackAttempt++;
     this.activeVoiceOwner = undefined;
     this.activeChampionVoice?.pause();
@@ -319,6 +323,44 @@ export class SoundFXEngine {
     } finally {
       if (priority && request === this.ionianVoiceRequest[owner]) this.ionianPriorityUntil[owner] = 0;
     }
+  }
+
+  /** Load only local dialogue clips in the current region, using the existing Safari codec resolver. */
+  public async prepareNpcVoices(urls:readonly string[]):Promise<void>{
+    if(this.effectiveVolume('voice')===0)return;
+    const ctx=this.ensureContext();
+    await Promise.allSettled([...new Set(urls)].filter(url=>url.startsWith('/assets/audio/npc-voice/')&&url.endsWith('.ogg')).map(async url=>{
+      if(ctx){await this.warmClip(ctx,url);if(this.decodedClips.has(url))return;}
+      this.getChampionGameClip(url,'voice');
+    }));
+  }
+
+  public cancelNpcVoice():void{
+    this.npcVoiceRequest++;
+    if(this.npcVoiceActive)this.stopVoice();
+  }
+
+  /** One cue per opened conversation; never play a stale greeting after it closes. */
+  public async playNpcVoice(url:string):Promise<boolean>{
+    if(!url.startsWith('/assets/audio/npc-voice/')||!url.endsWith('.ogg')||this.effectiveVolume('voice')===0)return false;
+    this.cancelNpcVoice();
+    const request=this.npcVoiceRequest,deadline=Date.now()+1200;
+    this.ionianVoiceRequest.player++;this.ionianVoiceRequest.bot++;
+    const ctx=this.ensureContext();
+    if(ctx)void this.warmClip(ctx,url);
+    while(request===this.npcVoiceRequest&&this.effectiveVolume('voice')>0){
+      const buffer=ctx&&this.getBuffer(ctx,url);
+      if(ctx&&buffer&&ctx.state==='running'&&this.playBufferedVoice(ctx,buffer,'player')){
+        this.npcVoiceActive=true;return true;
+      }
+      if(!ctx||!this.pendingDecodes.has(url)){
+        const clip=this.getChampionGameClip(url,'voice');
+        if(clip&&clip.readyState>=3){this.playChampionVoiceClip(clip,'player');this.npcVoiceActive=this.activeChampionVoice===clip;return this.npcVoiceActive;}
+      }
+      if(Date.now()>=deadline)return false;
+      await new Promise<void>(resolve=>setTimeout(resolve,40));
+    }
+    return false;
   }
 
   private recentIonianImpacts = new Map<string, number>();

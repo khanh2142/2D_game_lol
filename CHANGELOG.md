@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.2
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Voice NPC | 56 tướng, 58 vị trí hội thoại có một voice EN gốc ngắn từ CommunityDragon, đóng gói 112 file OGG/M4A (2,76 MB), preload theo vùng, phát đúng một câu khi mở hội thoại; không nhúng link ngoài. |
+
 ## 02/01/2027 · v0.8.1
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |
