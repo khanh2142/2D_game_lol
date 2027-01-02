@@ -1,6 +1,6 @@
 import {finalAtakhanHint} from './finalAtakhan';
 import {zaahenBonusAD} from '../champions/zaahenCombat';
-import {getQuickItemSlots}  from './ioniaGear';
+import {getQuickItemSlots,getEquippedLethality}  from './ioniaGear';
 import {oriRemaining,oriShieldRemaining,oriShieldCooldown,handRemaining,oriEquipped} from './arcaneItemRules';
 import {hextechRemaining} from './hextechItemRules';
 import {cleaverHasteRemaining,cleaverStacks,cleaverShredRemaining,cleaverReducedArmor} from './blackCleaver';
@@ -130,6 +130,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     attackDamage: computedStats.attack + ireliaPassiveAttackBonus(ireliaStacks) + (champion==='zaahen'?zaahenBonusAD(ctx.allyChampion.zaahen):0),
     omnivamp:computedStats.omnivamp+bootOmnivamp(ctx),
     lifesteal:effectiveLifesteal(ctx.player,ctx.save.ioniaGear,ctx.time),
+    lethality:getEquippedLethality(ctx.save.ioniaGear),
     magicPower: computedStats.magicPower,
     armor: cleaverReducedArmor(atakhanRendDefense(computePlayerDefense(ctx.save.level,'physical',champion)+playerBonusDefense(ctx,'physical'),p,ctx.time),p,ctx.time),
     magicResist: atakhanRendDefense(computePlayerDefense(ctx.save.level,'magic',champion)+playerBonusDefense(ctx,'magic'),p,ctx.time),

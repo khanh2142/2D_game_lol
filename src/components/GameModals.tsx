@@ -435,6 +435,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       { label: 'Kháng phép', value: num(hud.magicResist), icon: CHAMPION_STAT_ICONS.magicResist, detail: 'Giảm sát thương phép nhận vào.' },
       { label: 'Tốc độ đánh', value: hud.attackSpeed.toFixed(2), icon: CHAMPION_STAT_ICONS.attackSpeed, detail: 'Số đòn đánh thường mỗi giây.' },
       { label: 'Tốc độ di chuyển', value: num(Math.round(hud.moveSpeed)), icon: CHAMPION_STAT_ICONS.moveSpeed, detail: 'Tốc độ di chuyển tính theo đơn vị mỗi giây.' },
+      { label: 'Sát lực', value: num(hud.lethality??0), icon: CHAMPION_STAT_ICONS.attack, detail: 'Bỏ qua số điểm giáp vật lý tương ứng, sau hiệu ứng giảm giáp của mục tiêu. Không giảm kháng phép.' },
       { label: 'Hút máu đòn đánh', value: percent(hud.lifesteal ?? 0), icon: CHAMPION_STAT_ICONS.lifesteal, color: '#34d399', detail: 'Hồi máu theo sát thương đòn đánh thường sau giảm thiểu, không áp dụng cho kỹ năng.' },
       { label: 'Hút máu toàn phần', value: percent(hud.omnivamp ?? 0), icon: CHAMPION_STAT_ICONS.omnivamp, color: '#34d399', detail: 'Hồi máu theo sát thương đòn đánh và kỹ năng sau giảm thiểu, tính cả khiên, bù nhìn và sát thương dư. Không tính kết liễu tức thì.' },
       { label: 'Điểm hồi kỹ năng', value: num(hud.skillHaste??0), icon: CHAMPION_STAT_ICONS.skillHaste, detail: '' },
@@ -506,7 +507,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
           disabledReason:equipped?'Đã trang bị':!hud.isDevMode&&stored?'Đã có trong ba lô':hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:!hud.isDevMode&&balance<amount?'Cần '+amount+' '+currency.label:undefined,
           buy:()=>hud.isDevMode&&stored?(onBagAction?.(id,'equip')??unavailable()):(onBuyIoniaGear?.(id)??unavailable())};
       }
-      if(id==='bloodthirster'||id==='infinityEdge'||id==='blackCleaver'||id==='phage'||id==='recurveBow'||id==='scoutSlingshot'||id==='twilightBow'||id==='nashorsTooth'||id==='krakenSlayer'||id==='witsEnd'||id==='guinsoo'||id==='brambleVest'||id==='thornmail'||id==='deadMansPlate'||id==='bamisCinder'||id==='sunfireAegis'||id==='unendingDespair'||id==='jaksho'){
+      if(id==='serratedDirk'||id==='bloodthirster'||id==='infinityEdge'||id==='blackCleaver'||id==='phage'||id==='recurveBow'||id==='scoutSlingshot'||id==='twilightBow'||id==='nashorsTooth'||id==='krakenSlayer'||id==='witsEnd'||id==='guinsoo'||id==='brambleVest'||id==='thornmail'||id==='deadMansPlate'||id==='bamisCinder'||id==='sunfireAegis'||id==='unendingDespair'||id==='jaksho'){
         return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:equipped||stored?'Đã sở hữu '+gear.title:hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
       }
       if(id==='eclipse'){

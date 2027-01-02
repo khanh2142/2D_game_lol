@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.17
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Dao Hung Tàn | Lv15 tại Irelia, +20 công kích. Cào Xé +10 sát lực tổng (không tính hai lần). Ghép 2 Kiếm Dài + 300 vàng (tổng 1.500). Sát lực xuyên giáp theo điểm cố định sau giảm giáp, không ảnh hưởng kháng phép. |
+
 ## 02/01/2027 · v0.9.16
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

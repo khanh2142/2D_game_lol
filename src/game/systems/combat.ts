@@ -41,7 +41,7 @@ import {
   CHAMPION_NAMES,
 } from '../worldData';
 import {bootOmnivamp,bootSkillDamageScale} from './bootEffects';
-import { ioniaGearBonus, getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVAL, isIoniaGearEquipped, loseDarkSealStacks, getEquippedBasicHitPhysicalBonus, getNashorHitDamage, getWitsEndHitDamage, type IoniaGear } from './ioniaGear';
+import { ioniaGearBonus, getEquippedLethality,getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVAL, isIoniaGearEquipped, loseDarkSealStacks, getEquippedBasicHitPhysicalBonus, getNashorHitDamage, getWitsEndHitDamage, type IoniaGear } from './ioniaGear';
 import { changeResource } from './combatResource';
 import {combatLogChampion,combatLogAction,combatLogHpDamage,DEV_COMBAT_LOG_LIMIT} from './devCombatLog';
 import {handleEnemyDeath} from './quests';
@@ -638,6 +638,7 @@ export function damagePlayer(
     bridgeShield: guarded && doranShield && mode !== 'execute' ? assist.guardHp : undefined,
     bonusPhysicalDamage,
     criticalPhysicalDamage:ieBonus,
+    lethality:getEquippedLethality(source?.bot?.devGear?.gear),
     bonusPhysicalDefense:cleaverReducedArmor(atakhanRendDefense(computePlayerDefense(ctx.save.level,'physical',champ)+playerBonusDefense(ctx,'physical'),p,ctx.time),p,ctx.time),
     allowSkillMagicBonus:revolverMagic>0,
     bonusMagicDamage:(mixedBasicMagic?.damage??0)+slingshotMagic+revolverMagic+twilightMagic+nashorMagic+witsMagic+guinsooMagic,
