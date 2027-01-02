@@ -5,7 +5,7 @@ import type {AllyChampionState} from './ionianChampionState';
 import {createInitialAllyChampionState} from './ionianChampionState';
 import {computeChampionStats,knockupEnemy,knockupDuelPlayer,spawnFloatingText,spawnBurst} from '../systems/combat';
 import {dealChampionHit} from '../systems/championHit';
-import {canSpendResource,championSkillCost,spendResource} from '../systems/combatResource';
+import {canSpendResource,championSkillCost,spendResource,playerSkillResourceCost} from '../systems/combatResource';
 import {aimMeleeBasicAttack,isBasicTargetable,isMeleeBasicInRange} from '../systems/meleeTargeting';
 import {selectRangedBasicTarget} from '../systems/rangedBasicTarget';
 import {getChampionBasicAttackTime,getChampionQCooldown,REGIONS} from '../worldData';
@@ -127,8 +127,9 @@ export function castXinSkill(ctx:GameEngineContext,skill:CombatSkill){
   dash=planXinEDash(ctx,p,target);
   if(!dash)return;
  }
- if(!canSpendResource(p.resource,skillCost(skill))){spawnFloatingText(ctx,cx(p),p.y-18,'THIẾU MANA','#7dd3fc',.7);return;}
- spendResource(p.resource,skillCost(skill));
+ const cost=playerSkillResourceCost(ctx,skillCost(skill));
+ if(!canSpendResource(p.resource,cost)){spawnFloatingText(ctx,cx(p),p.y-18,'THIẾU MANA','#7dd3fc',.7);return;}
+ spendResource(p.resource,cost);
  p[cd]=ctx.dev.isDevMode&&ctx.dev.noCooldown?0:skill==='Q'?getChampionQCooldown('xinzhao',ctx.save.level):XIN_COOLDOWN[skill];
  const ad=stats(ctx).attack;
  if(skill==='Q'){activateQ(s);p.basicAttackCooldown=0;pose(v,'q',Q_ACTION_SECONDS);soundFX.playSlash();}

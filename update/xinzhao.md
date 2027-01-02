@@ -4,6 +4,9 @@ Bộ kỹ năng tham chiếu [Riot Games](https://www.leagueoflegends.com/vi-vn/
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.9 | 🔵 **Cập nhật** | R biểu tượng Demacia | Tăng độ rõ icon, giảm tốc độ quay **1,08 → 1,45s/vòng**, không đổi vòng vàng R. |
+| 02/01/2027 | v0.7.9 | 🔵 **Cập nhật** | Idle vải phất | Dây thương và vạt vải xanh đung đưa nhẹ, neo cố định vào đầu thương/thắt lưng; giữ 6 frame/6 fps và kích cỡ. |
+| 02/01/2027 | v0.7.9 | 🔵 **Cập nhật** | R vòng gió ngoài | Atlas mới 6 frame xanh-vàng thay vòng viền vàng, giữ bán kính chặn 150px và hai biểu tượng sát thân. |
 | 02/01/2027 | v0.7.8 | 🔵 **Cập nhật** | Idle | **16 → 6 frame**, 6 fps giống Yasuo/Yone; giữ hình dáng, chân và tỷ lệ. |
 | 02/01/2027 | v0.7.8 | 🔵 **Cập nhật** | R biểu tượng Demacia | Hai icon quay đối diện sát thân, chia tầng trước/sau trong 4s R, không theo vòng 150px. |
 | 02/01/2027 | v0.7.8 | 🔵 **Cập nhật** | Vòng tầm E | Chỉ hiển thị khi có dấu Thách Thức và E sẵn sàng; ẩn khi hồi chiêu hoặc đang lướt. Dấu trên địch giữ nguyên. |

@@ -2,7 +2,7 @@ import { type ThornStrike } from '../systems/grievousWounds';
 import { guinsooAttackSpeed } from '../systems/guinsoo';
 import { botCrowdControlScale } from '../systems/devBotGear';
 import { shenQSpeed } from './shenKit';
-import { canSpendResource, championSkillCost, spendResource } from '../systems/combatResource';
+import { canSpendResource, championSkillCost, spendResource, playerSkillResourceCost } from '../systems/combatResource';
 import { IRELIA_MARK_SECONDS, ireliaPassiveAttackSpeedMultiplier, type IreliaPassiveCast } from './ireliaPassive';
 import { aimMeleeBasicAttack, isBasicTargetable } from '../systems/meleeTargeting';
 import { selectRangedBasicTarget } from '../systems/rangedBasicTarget';
@@ -55,7 +55,7 @@ export function beginLegacyCast(ctx: GameEngineContext, champ: LegacyChampion, s
   if (skill === 'E' && (p.cdE > 0 || state.ireliaECutDelay !== undefined)) return;
   if (skill === 'R' && p.cdR > 0) return;
 
-  const cost = championSkillCost(champ, skill, Boolean(state.ireliaEPlacement));
+  const cost = playerSkillResourceCost(ctx,championSkillCost(champ, skill, Boolean(state.ireliaEPlacement)));
   if (!canSpendResource(p.resource, cost)) {
     spawnFloatingText(ctx, px, p.y - 24, champ === 'shen' ? 'THIẾU NỘI NĂNG' : 'THIẾU MANA', champ === 'shen' ? '#facc15' : '#7dd3fc', .65, false, 'status');
     return;

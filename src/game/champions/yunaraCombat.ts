@@ -3,7 +3,7 @@ import type {CombatSkill,EnemyEntity,Projectile} from '../types';
 import type {ChampionBotState} from '../championBot';
 import {createInitialAllyChampionState,type AllyChampionState} from './ionianChampionState';
 import {computeChampionStats,getChampionCritChance,spawnBurst,spawnFloatingText} from '../systems/combat';
-import {canSpendResource,championSkillCost,spendResource} from '../systems/combatResource';
+import {canSpendResource,championSkillCost,spendResource,playerSkillResourceCost} from '../systems/combatResource';
 import {getChampionBasicAttackTime,getChampionQCooldown,REGIONS} from '../worldData';
 import {selectRangedBasicTarget,RANGED_BASIC_TURN_RATE} from '../systems/rangedBasicTarget';
 import {isBasicTargetable} from '../systems/meleeTargeting';
@@ -51,7 +51,7 @@ export function castYunaraSkill(ctx:GameEngineContext,skill:CombatSkill){
  const p=ctx.player,v=ctx.allyChampion,s=transcendent(v),dev=ctx.dev.isDevMode&&ctx.dev.noCooldown;
  const cd=skill==='Q'?'cdQ':skill==='W'?'cdW':skill==='E'?'cdE':'cdR';
  if(p.hp<=0||p[cd]>0||p.dashingTimer>0||(skill==='Q'&&(s||(v.yunaraQRemaining??0)>0||(!dev&&(v.yunaraStacks??0)<YUNARA_MAX_STACKS)))||(skill==='R'&&s))return;
- const cost=s&&skill!=='R'?0:championSkillCost('yunara',skill);if(!canSpendResource(p.resource,cost)){spawnFloatingText(ctx,center(p).x,p.y-15,'THIẾU MANA','#7dd3fc',.65);return;}
+ const cost=playerSkillResourceCost(ctx,s&&skill!=='R'?0:championSkillCost('yunara',skill));if(!canSpendResource(p.resource,cost)){spawnFloatingText(ctx,center(p).x,p.y-15,'THIẾU MANA','#7dd3fc',.65);return;}
  spendResource(p.resource,cost);p[cd]=dev?0:skill==='Q'?getChampionQCooldown('yunara',ctx.save.level):YUNARA_COOLDOWNS[skill];
  const o=center(p);const stats=computeChampionStats(ctx.save.level,'yunara',ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks);
  if(skill==='Q'){beginQ(v);pose(v,'q');spawnBurst(ctx,o.x,o.y,'#c084fc',12,120);}

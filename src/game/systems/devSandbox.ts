@@ -2,7 +2,7 @@ import {REGION_ORDER} from '../worldData';
 import {createDevBotGear,DEV_POTION_STOCK,type DevBotGearPreset} from './devBotGear';
 import {isIoniaGearActive,ioniaGearBonus,IONIA_GEAR_IDS,isStackableGear,gearCount} from './ioniaGear';
 import { DEV_MANA_POTION_STARTING_STOCK } from './bagItems';
-import { CHAMPION_RESOURCE, newCombatResource } from './combatResource';
+import { CHAMPION_RESOURCE, newCombatResource, refillDevPlayerResource } from './combatResource';
 import { createChampionBot, HARD_DEV_YASUO_BOT_POLICY, HARD_DEV_YONE_BOT_POLICY } from '../championBot';
 import { soundFX } from '../audio';
 import { tryCastQ } from '../champions/yasuo';
@@ -453,6 +453,7 @@ export function setDevConfig(
   if (typeof opts.noCooldown === 'boolean') {
     ctx.dev.noCooldown = opts.noCooldown;
     if (ctx.dev.noCooldown) {
+      refillDevPlayerResource(ctx);
       ctx.player.cdQ = 0;
       ctx.player.cdW = 0;
       ctx.player.cdE = 0;

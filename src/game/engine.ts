@@ -42,7 +42,7 @@ import { DARIUS } from './champions/dariusKit';
 import {tickAdaptiveShell,adaptiveShellActive} from './systems/adaptiveShell';
 import {chargeDeadMansPlate,reduceSlow,hasDeadMansPlate} from './systems/deadMansPlate';
 import { SHEN_Q_SLOW_MOVE_SCALE } from './champions/shenKit';
-import { CHAMPION_RESOURCE, newCombatResource, updateResource } from './systems/combatResource';
+import { CHAMPION_RESOURCE, newCombatResource, updateResource, refillDevPlayerResource } from './systems/combatResource';
 import { playerSkillChannel } from './systems/skillChannel';
 import { recordDeathGold, resolveDeathGoldFooting, type DeathGoldFooting } from './systems/deathGold';
 import { advanceIonianMoveAudio, createIonianMoveAudio, type IonianAudioChampion } from './ionianGameAudio';
@@ -1158,6 +1158,7 @@ export class YasuoGameEngine {
     if (this.state.save.currentRegion !== 'ionia_village' || p.resource?.kind !== 'mana') {
       updateResource(p.resource, dt);
     }
+    refillDevPlayerResource(this.state);
     tickManaPotion(this.state,dt);
     tickDoranRing(this.state,dt);
     if (!this.state.fallsClimb) this.handleInputs(dt);

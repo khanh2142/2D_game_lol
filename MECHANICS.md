@@ -35,6 +35,7 @@ Cảnh báo thấp máu: HP còn tối đa 25% hiện viền đỏ nhịp tim (h
 | Nội năng | Tiêu hao theo kỹ năng; hồi theo thời gian. | 100 tối đa, hồi 5/s. |
 | Nộ | Tích theo hành động phù hợp; không hồi tự động theo giây. Nộ dùng để chuẩn bị khiên giữ đầy đến lúc khiên thực sự hấp thụ sát thương. | 100 tối đa. |
 | Không tài nguyên | Không có thanh tài nguyên và không mất MP khi tung chiêu. | — |
+| Dev 0s CD | Chỉ trong Dev sandbox: bật 0s CD thì mana/nội năng player luôn đầy, kỹ năng miễn chi phí tài nguyên; tắt thì trở lại tiêu hao bình thường. | Không đổi Nộ, HP, bot, Campaign hay Luyện tập. Mục Bất tử là công tắc riêng. |
 | Thiếu tài nguyên | Không thể tung kỹ năng nếu không đủ chi phí. | Không trừ tài nguyên cho lượt tung không hợp lệ. |
 | Dùng lại / vận chiêu | Một số kỹ năng có lần nhấn thứ hai hoặc gồng/thả. | Chi phí và thời điểm bắt đầu CD tùy luật kỹ năng; không mặc định trừ hai lần. |
 | Hồi chiêu | Hồi chiêu thường tính bằng giây. Một số chiêu có thể giảm theo tốc đánh. | CD Q cơ sở tối thiểu theo hệ thống: 1,25s. Điểm hồi kỹ năng H cộng dồn: CD thực tế = CD gốc × 100/(100+H). Giày Khai Sáng và Bụi Lấp Lánh +5; Sách Quỷ, Hoả Ngọc, Mejai và Kiếm Vệ Quân +10. % giảm hồi kỹ năng trực tiếp tạm khóa. Không giảm hồi đánh thường hoặc bình. |

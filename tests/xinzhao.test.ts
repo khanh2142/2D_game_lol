@@ -98,7 +98,7 @@ test('Xin Zhao six-frame idle matches Yasuo/Yone 6 fps cadence and loops',()=>{
  assert.equal(XIN_SPRITES.idle.frames,6);assert.equal(XIN_SPRITES.idle.cols,3);
 });
 
-import {drawXinModel,drawXinRIcons,sampleXinRIcons,XIN_R_ORBIT_ICON} from '../src/game/champions/xinzhaoVisual';
+import {drawXinModel,drawXinRIcons,sampleXinRIcons,XIN_R_ORBIT_ICON,drawXinRBoundary,XIN_R_RING} from '../src/game/champions/xinzhaoVisual';
 import {releaseCachedImages} from '../src/game/systems/imageCache';
 test('Xin idle renderer reads the correct cell of the 3x2 atlas',()=>{
  const old=globalThis.Image, paths=Object.values(XIN_SPRITES).map(x=>x.src);
@@ -415,8 +415,19 @@ test('R draws two nearby Demacia icons on opposite sides, one back and one front
  const orbs=sampleXinRIcons(remaining);assert.equal(orbs.length,2);assert.ok(Math.abs(orbs[0].x+orbs[1].x)<1e-6&&Math.abs(orbs[0].y+orbs[1].y)<1e-6);assert.ok(orbs.every(o=>Math.hypot(o.x,o.y)<=37.01));
  assert.notEqual(orbs[0].front,orbs[1].front);
  drawXinRIcons(ctx,b,remaining,false,icon);assert.equal(calls.length,1);drawXinRIcons(ctx,b,remaining,true,icon);assert.equal(calls.length,2);
- assert.deepEqual(alphas,[.58,.94]);assert.ok(calls.every(a=>a[0]===icon));assert.equal(ctx.globalAlpha,1);
+ assert.deepEqual(alphas,[.84,1]);assert.ok(calls.every(a=>a[0]===icon));assert.equal(ctx.globalAlpha,1);
  assert.notDeepEqual(sampleXinRIcons(remaining-.2),orbs);
  drawXinRIcons(ctx,b,0,true,icon);drawXinRIcons(ctx,{...b,defeatTimer:1},remaining,false,icon);assert.equal(calls.length,2);
  assert.equal(readFileSync('public'+XIN_R_ORBIT_ICON).subarray(1,4).toString(),'PNG');
+});
+
+
+test('R outer ring uses the provided 6-frame atlas rather than gold outline, with unchanged combat radius',()=>{
+ const art={} as CanvasImageSource,calls:any[][]=[],positions:any[][]=[];
+ const ctx:any={save:noop,restore:noop,translate:(...p:any[])=>positions.push(p),drawImage:(...args:any[])=>calls.push(args),arc(){throw Error('fallback ring must not draw with asset')}};
+ for(const remaining of [4,3.875,3.75,3.625,3.5,3.375])drawXinRBoundary(ctx,100,200,remaining,art);
+ assert.equal(calls.length,6);assert.ok(positions.every(p=>p[0]===100&&p[1]===200));assert.equal(new Set(calls.map(c=>c[1]+':'+c[2])).size,6);
+ assert.ok(calls.every(c=>c[0]===art&&c[7]===XIN_R_RADIUS*2*1.09));
+ drawXinRBoundary(ctx,100,200,0,art);assert.equal(calls.length,6);
+ const header=spriteImageHeader(readFileSync('public'+XIN_R_RING.src));assert.deepEqual([header.width,header.height,header.alpha],[960,288,true]);
 });

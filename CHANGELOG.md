@@ -6,6 +6,15 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.9
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Dev 0s CD | Khi bật, mana/nội năng player luôn đầy và kỹ năng không tiêu hao; không ảnh hưởng Nộ, HP, bot, Campaign hay Luyện tập. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | R Xin Zhao | Hai biểu tượng Demacia rõ hơn, quay chậm **1,08 → 1,45s/vòng**, vẫn sát thân; vòng R và cơ chế giữ nguyên. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Idle Xin Zhao | Dây buộc thương và vạt vải xanh ở thắt lưng phất theo nhịp thở trên 6 frame; giữ nguyên chân, tỷ lệ, ngọn giáo và nhịp 6 fps. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Vòng ngoài R Xin Zhao | Dùng atlas vòng gió xanh-vàng 6 frame người chơi gửi thay viền vàng; bán kính cơ chế 150px và hai icon sát thân giữ nguyên. |
+
 ## 02/01/2027 · v0.7.8
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

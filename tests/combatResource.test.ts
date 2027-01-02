@@ -579,7 +579,7 @@ test('base mana stays depleted in Campaign, Dev player and Dev enemy without ite
    assert.equal(p.resource.perSecond,0);
    for(let i=0;i<600;i++)engine.update(1/60);
    assert.equal(p.resource.current,0,champ+' campaign');
-   engine.startDevMode();engine.setDevConfig({level:10,botGearPreset:'none'});
+   engine.startDevMode();engine.setDevConfig({level:10,botGearPreset:'none',noCooldown:false});
    engine.selectDevUnit(champ);engine.selectDevUnit(champ+'_bot');
    s.dev.panelOpen=false;s.dev.enemyAiActive=false;
    const bot=s.enemies.find((e:any)=>e.bot?.champion===champ);
@@ -589,4 +589,22 @@ test('base mana stays depleted in Campaign, Dev player and Dev enemy without ite
    assert.equal(p.resource.current,0,champ+' Dev player');
    assert.equal(bot.resource.current,0,champ+' Dev bot');
  }
+}));
+
+
+test('Dev 0s CD keeps player mana and Shen energy full but never changes HP, Rage or enemy resources',()=>withEngine((engine,s)=>{
+ engine.startDevMode();engine.setDevConfig({godMode:false,noCooldown:true,enemyAiActive:false});
+ for(const champ of ['karma','irelia','yunara','xinzhao','shen'] as const){
+  engine.selectDevUnit(champ);s.dev.panelOpen=false;s.enemies=[];
+  const p=s.player;p.hp=Math.round(p.maxHp*.5);const hp=p.hp;
+  p.resource.current=0;engine.setDevConfig({noCooldown:true});assert.equal(p.resource.current,p.resource.max,champ+' toggle');assert.equal(p.hp,hp,champ+' toggle does not heal');assert.equal(s.dev.godMode,false);
+  p.resource.current=0;engine.triggerSkillFromUi('E');assert.equal(p.resource.current,p.resource.max,champ+' cast');assert.equal(p.cdE,0);
+  for(let i=0;i<3;i++){engine.update(1/60);engine.triggerSkillFromUi('E');assert.equal(p.resource.current,p.resource.max,champ+' repeated cast');}
+  assert.equal(s.dev.godMode,false,champ+' does not set God Mode');
+ }
+ engine.selectDevUnit('yasuo');s.player.resource.current=0;engine.setDevConfig({noCooldown:true});assert.equal(s.player.resource.current,0);
+ engine.selectDevUnit('karma');engine.selectDevUnit('karma_bot');s.dev.panelOpen=false;s.dev.enemyAiActive=false;engine.setDevConfig({noCooldown:true});
+ const bot=s.enemies.find((e:any)=>e.bot?.champion==='karma');bot.resource.current=0;s.player.resource.current=0;engine.update(1/60);
+ assert.equal(s.player.resource.current,s.player.resource.max);assert.equal(bot.resource.current,0);
+ engine.setDevConfig({noCooldown:false});s.player.resource.current=0;engine.update(1/60);assert.equal(s.player.resource.current,0);
 }));

@@ -15,6 +15,7 @@ export const XIN_SPRITES={
  r:{src:'/assets/xinzhao/r.webp',frames:6,cols:3,w:512,h:288},
  defeat:{src:'/assets/xinzhao/death.webp',frames:5,cols:5,w:416,h:240},
 } as const;
+export const XIN_R_RING={src:'/assets/xinzhao/rRing.webp',w:320,h:144,cols:3,frames:6} as const;
 export const XIN_R_ORBIT_ICON='/assets/xinzhao/icons/demacia-r.png';
 export const XIN_Q_GLOW={src:'/assets/xinzhao/qGlow.webp',frames:4,w:128,h:48} as const;
 type Body={onGround:boolean;vx:number;vy?:number;hitFlashTimer:number;defeatTimer:number;facing:1|-1; x:number;y:number;w:number;h:number};
@@ -66,10 +67,10 @@ const TIP:Partial<Record<keyof typeof XIN_SPRITES,readonly ((readonly [number,nu
 export function xinSpearGlows(b:Pick<Body,'defeatTimer'>,v:Visual){return b.defeatTimer<=0&&(v.xin?.qStacks??0)>0&&(v.xin?.qRemaining??0)>0;}
 export function sampleXinRIcons(remaining:number){
  if(remaining<=0)return [];
- const phase=-remaining*Math.PI*2/1.08;
+ const phase=-remaining*Math.PI*2/1.45;
  return [0,Math.PI].map(delta=>{
   const angle=phase+delta,depth=Math.sin(angle);
-  return {x:Math.cos(angle)*37,y:depth*10,front:depth>=0,alpha:depth>=0?.94:.58,size:depth>=0?27:24};
+  return {x:Math.cos(angle)*37,y:depth*10,front:depth>=0,alpha:depth>=0?1:.84,size:depth>=0?32:29};
  });
 }
 export function drawXinRIcons(ctx:CanvasRenderingContext2D,b:Pick<Body,'x'|'y'|'w'|'h'|'defeatTimer'>,remaining:number,front:boolean,
@@ -80,21 +81,33 @@ export function drawXinRIcons(ctx:CanvasRenderingContext2D,b:Pick<Body,'x'|'y'|'
  const x=b.x+b.w/2,y=b.y+b.h*.47;
  for(const orb of sampleXinRIcons(remaining)){
   if(orb.front!==front)continue;
-  ctx.save();ctx.globalAlpha*=orb.alpha;
+  ctx.save();ctx.globalAlpha*=orb.alpha;ctx.shadowColor='rgba(255,219,145,.68)';ctx.shadowBlur=3;
   ctx.drawImage(icon,x+orb.x-orb.size/2,y+orb.y-orb.size/2,orb.size,orb.size);ctx.restore();
  }
 }
+export function drawXinRBoundary(ctx:CanvasRenderingContext2D,x:number,y:number,remaining:number,image?:CanvasImageSource|null){
+ if(remaining<=0)return;
+ const art=image===undefined?getCachedImage(XIN_R_RING.src):image;
+ ctx.save();ctx.translate(x,y);
+ if(art){
+  const f=((Math.floor(-remaining*8)%XIN_R_RING.frames)+XIN_R_RING.frames)%XIN_R_RING.frames;
+  // The authored perspective ring replaces the flat gold outline. Its long
+  // axis matches the 300px diameter of the unchanged gameplay boundary.
+  const w=XIN_R_RADIUS*2*1.09,h=w*XIN_R_RING.h/XIN_R_RING.w;
+  ctx.drawImage(art,(f%3)*XIN_R_RING.w,Math.floor(f/3)*XIN_R_RING.h,XIN_R_RING.w,XIN_R_RING.h,-w/2,-h/2,w,h);
+ }else{
+  ctx.strokeStyle='rgba(255,211,111,.8)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,XIN_R_RADIUS,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore();
+}
 let last=-Infinity;
 export function drawXinModel(ctx:CanvasRenderingContext2D,b:Body,v:Visual,time:number){
- if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);getCachedImage(XIN_W_SPIRIT_ATLAS.src);getCachedImage(XIN_CHALLENGE_ICON);getCachedImage(XIN_R_ORBIT_ICON);}
+ if(time<last||time-last>=2){last=time;for(const def of Object.values(XIN_SPRITES))getCachedImage(def.src);getCachedImage(XIN_Q_GLOW.src);getCachedImage(XIN_W_SPIRIT_ATLAS.src);getCachedImage(XIN_CHALLENGE_ICON);getCachedImage(XIN_R_ORBIT_ICON);getCachedImage(XIN_R_RING.src);}
  const p=selectXinPose(b,v,time);let pose=p.pose,def=XIN_SPRITES[pose],im=getCachedImage(def.src),i=p.frame;
  if(!im){pose='idle';def=XIN_SPRITES.idle;im=getCachedImage(def.src);i=0;}
  const x=b.x+b.w/2,y=b.y+b.h;
  if(b.defeatTimer<=0&&(v.xin?.rRemaining??0)>0){
-  // Render the actual world-space damage immunity boundary, not a larger decorative dome.
-  ctx.save();ctx.translate(x,b.y+b.h/2);
-  ctx.strokeStyle='rgba(255,211,111,.8)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,XIN_R_RADIUS,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle='rgba(253,230,138,.045)';ctx.fill();ctx.restore();
+  drawXinRBoundary(ctx,x,b.y+b.h/2,v.xin!.rRemaining);
   drawXinRIcons(ctx,b,v.xin!.rRemaining,false);
  }
  if(im?.complete&&im.naturalWidth){

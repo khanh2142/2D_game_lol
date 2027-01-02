@@ -15,7 +15,7 @@ import { IONIA_GEAR, equippedGearIds, isIoniaGearEquipped, type IoniaGear, sanit
 import { GameVersionLabel } from './GameVersionLabel';
 import { MANA_POTION_ICON_SRC, sanitizeManaPotionPercent, MANA_POTION_SECONDS } from '../game/systems/bagItems';
 import { SkillResourceCost, type SkillResourceCostValue } from './SkillResourceCost';
-import { championSkillCost, RESOURCE_STYLE, resourceStyle, type ResourceMeter } from '../game/systems/combatResource';
+import { championSkillCost, usesDevFreeSkillResource, RESOURCE_STYLE, resourceStyle, type ResourceMeter } from '../game/systems/combatResource';
 import type { CombatSkill } from '../game/types';
 import { SHEN_R_CHANNEL_SECONDS, SHEN_E_TAUNT_SECONDS } from '../game/champions/shenKit';
 import { TAUNT_ICON } from '../game/systems/shenTauntVisual';
@@ -525,7 +525,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               iconSrc={hp?PORO_POTION_ICON_SRC:mp?MANA_POTION_ICON_SRC:id?IONIA_GEAR[id].icon:undefined} onClick={()=>onActivateQuickItem?.(index)}/>;
           });
           const costBadge = (skill: CombatSkill): SkillResourceCostValue | undefined => {
-            if (!hud.resource || (skill === 'W' && ireliaWRemaining > 0)) return;
+            if (!hud.resource || (skill === 'W' && ireliaWRemaining > 0) || usesDevFreeSkillResource(hud.isDevMode,hud.devNoCooldown,!!hud.isPracticeMode,hud.resource.kind)) return;
             const amount = yunaraR&&skill!=='R'?0:championSkillCost(hud.champion, skill, (hud.allyChampion?.ireliaERecastRemaining ?? 0) > 0);
             return amount > 0 ? { kind: hud.resource.kind, amount } : undefined;
           };

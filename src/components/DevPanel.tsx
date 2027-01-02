@@ -430,6 +430,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
             <button
               type="button"
               onClick={() => onUpdateConfig({ noCooldown: !hud.devNoCooldown })}
+              title="0 giây hồi chiêu và mana/nội năng vô hạn cho player trong Dev Mode."
               className={`flex items-center justify-center gap-1 h-7 border px-1.5 text-[10px] font-medium cursor-pointer ${
                 hud.devNoCooldown
                   ? 'border-sky-400/70 bg-sky-950/50 text-sky-200'

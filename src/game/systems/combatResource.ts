@@ -1,3 +1,4 @@
+import type {GameEngineContext} from './context';
 import type { ChampionKind, CombatSkill } from '../types';
 
 export type CombatResourceKind = 'mana' | 'energy' | 'rage';
@@ -80,4 +81,21 @@ export function updateResource(resource: CombatResource | undefined, dt: number)
 export function snapshotResource(resource: CombatResource | undefined): ResourceMeter | undefined {
   if (!resource) return;
   return { kind: resource.kind, current: Math.floor(resource.current + 1e-8), max: resource.max };
+}
+
+
+/** Dev sandbox's 0s CD toggle intentionally grants unlimited *player* mana/energy.
+ * Rage is a champion mechanic and enemies/Practice/Campaign stay untouched.
+ */
+export function usesDevFreeSkillResource(devMode:boolean,noCooldown:boolean,practice:boolean,kind?:CombatResourceKind):boolean{
+ return devMode&&noCooldown&&!practice&&(kind==='mana'||kind==='energy');
+}
+export function refillDevPlayerResource(ctx:GameEngineContext):boolean{
+ const r=ctx.player.resource;
+ if(!r||!usesDevFreeSkillResource(ctx.dev.isDevMode,ctx.dev.noCooldown,!!ctx.dev.practice,r.kind)||r.current>=r.max)return false;
+ r.current=r.max;ctx.hudVitalDirty=true;return true;
+}
+export function playerSkillResourceCost(ctx:GameEngineContext,cost:number):number{
+ if(!usesDevFreeSkillResource(ctx.dev.isDevMode,ctx.dev.noCooldown,!!ctx.dev.practice,ctx.player.resource?.kind))return cost;
+ refillDevPlayerResource(ctx);return 0;
 }
