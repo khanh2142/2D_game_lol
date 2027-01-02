@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.4
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | Âm lượng nhạc nền | Tăng mặc định **14% → 20%**, giữ tùy chỉnh đã lưu và âm lượng SFX/giọng tướng. |
+
 ## 02/01/2027 · v0.9.3
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

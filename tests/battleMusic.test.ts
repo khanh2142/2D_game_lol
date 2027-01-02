@@ -41,7 +41,7 @@ test('music reuses one media element, loops selected track, preserves pause, cle
  const previous=Object.getOwnPropertyDescriptor(globalThis,'Audio');
  Object.defineProperty(globalThis,'Audio',{configurable:true,value:FakeAudio});
  try{
- const s=new SoundFXEngine();s.setVolume(.5);s.setChannelVolume('music',.2);
+ const s=new SoundFXEngine();s.setVolume(.5);assert.equal(s.getChannelVolume('music'),.20);
  s.setBattleMusicScene({key:'map:ionia',paused:false,kind:'map'});const first=audio.src;
  assert.equal(first,IONIA_EXPLORATION_TRACK);assert.equal(audio.loop,true);assert.equal(audio.volume,.1);assert.equal(playCount,1);
  s.setBattleMusicScene({key:'map:ionia',paused:false,kind:'map'});assert.equal(playCount,1);

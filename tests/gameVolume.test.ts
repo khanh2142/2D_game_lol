@@ -58,7 +58,7 @@ test('SFX and voice sliders have independent defaults and saved values', () => {
   try {
     assert.equal(loadChannelVolume('sfx'), .05);
     assert.equal(loadChannelVolume('voice'), .20);
-    assert.equal(loadChannelVolume('music'), .14);
+    assert.equal(loadChannelVolume('music'), .20);
     saveGameVolume(.25);
     saveChannelVolume('sfx', 0);
     saveChannelVolume('voice', .62);
@@ -67,6 +67,7 @@ test('SFX and voice sliders have independent defaults and saved values', () => {
     assert.equal(engine.getVolume(), .25);
     assert.equal(engine.getChannelVolume('sfx'), 0);
     assert.equal(engine.getChannelVolume('voice'), .62);
+    assert.equal(engine.getChannelVolume('music'), .31);
     const html = renderToStaticMarkup(createElement(GameModals, {
       gameState: 'PAUSED', activeModal: 'AUDIO',
       channelVolumes: { sfx: engine.getChannelVolume('sfx'), voice: engine.getChannelVolume('voice'), music: engine.getChannelVolume('music') },
@@ -138,6 +139,7 @@ test('settings includes all audio controls and mute from the title and pause', (
     assert.match(markup, /aria-label="Âm lượng game"[^>]*value="28"/);
     assert.match(markup, /aria-label="Hiệu ứng \(SFX\)"[^>]*value="5"/);
     assert.match(markup, /aria-label="Giọng tướng"[^>]*value="20"/);
+    assert.match(markup, /aria-label="Nhạc nền"[^>]*value="20"/);
     assert.match(markup, /Tắt tiếng tất cả/);
     assert.match(markup, /Đóng cài đặt/);
     assert.doesNotMatch(markup, /Tiếp Tục/);

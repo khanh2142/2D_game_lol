@@ -19,7 +19,7 @@ export function saveAutoAttackOnFocus(on: boolean): void {
 }
 
 export const DEFAULT_GAME_VOLUME = .55;
-export const DEFAULT_CHANNEL_VOLUME = { sfx: .05, voice: .20, music: .14 } as const;
+export const DEFAULT_CHANNEL_VOLUME = { sfx: .05, voice: .20, music: .20 } as const;
 export type AudioChannel = keyof typeof DEFAULT_CHANNEL_VOLUME;
 const GAME_VOLUME_KEY = 'yasuo-game:volume';
 const channelVolumeKey = (channel: AudioChannel) => `yasuo-game:volume:${channel}`;

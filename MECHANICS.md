@@ -275,4 +275,4 @@ Mỗi món là một trang bị duy nhất, chiếm một ô thường, không b
 | Mục | Cơ chế |
 | :--- | :--- |
 | Ionia | Nhạc nền khám phá phát lặp ở map thường; dừng khi vào boss, cutscene, Luyện tập/solo hoặc ra vùng khác. |
-| Cài đặt | Âm lượng Nhạc nền độc lập, lưu trong trình duyệt và chịu âm lượng tổng/tắt tiếng. |
+| Cài đặt | Âm lượng Nhạc nền độc lập, mặc định 20%, lưu trong trình duyệt và chịu âm lượng tổng/tắt tiếng. |
