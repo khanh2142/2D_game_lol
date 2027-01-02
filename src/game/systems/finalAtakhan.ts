@@ -140,7 +140,7 @@ export function damageFinalAtakhanAlly(ctx:GameEngineContext,id:FinalAllyId,raw:
  const amount=Math.min(a.hp,Math.max(1,Math.round(raw*(kind==='true'?1:130/(130+defense)))));
  a.hp-=amount;a.hitTimer=.32;
  spawnDamageText(ctx,a.x+a.w/2,a.y-10,amount,kind,false);
- if(a.hp<=0){a.vx=0;a.attackTimer=0;a.attackCooldown=0;a.impactPending=false;a.firstImpactPending=false;a.action=undefined;f.fallOrder.push(id);soundFX.playIonianCue(id,'death',undefined,'bot');}
+ if(a.hp<=0){a.vx=0;a.attackTimer=0;a.attackCooldown=0;a.impactPending=false;a.firstImpactPending=false;a.action=undefined;f.fallOrder.push(id);soundFX.playIonianCue(id,'death',undefined,'bot');soundFX.playAtakhanVoice('kill');}
  ctx.hudVitalDirty=true;return amount;
 }
 export function clampFinalAtakhan(ctx:GameEngineContext,body:{x:number;w:number;vx:number}){
@@ -378,7 +378,7 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number,skip=false
     if(previousAge<c.dissolve+.35&&f.sceneAge>=c.dissolve+.35)soundFX.playFinalZaahenCue('zaahenRevive');
     if(previousAge<c.appear&&f.sceneAge>=c.appear){addShake(ctx,6,.2);ctx.emitHud();}
     if(shot.cast)soundFX.playFinalZaahenCue('r',()=>soundFX.playSlash());
-    if(shot.impact){soundFX.playAtakhanDefeat();ctx.hitstopTimer=Math.max(ctx.hitstopTimer,.07);addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
+    if(shot.impact){soundFX.playAtakhanDefeat();soundFX.playAtakhanVoice('death');ctx.hitstopTimer=Math.max(ctx.hitstopTimer,.07);addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}
    }
    if(shot.sample.stage==='postTalk'&&(shot.sample.speaker==='yunara'||shot.sample.speaker==='zaahen')){
     const speakerX=shot.sample.speaker==='yunara'?shot.sample.postYunaraX!:shot.sample.x;

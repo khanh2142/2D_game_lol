@@ -1,3 +1,4 @@
+import {ATAKHAN_VOICE_COUNTS,ATAKHAN_SFX_COUNTS,atakhanAudioUrl,atakhanAudioPreload,type AtakhanVoiceCue,type AtakhanSfxCue} from './atakhanAudio';
 import { BATTLE_MUSIC_TRACKS, IONIA_EXPLORATION_TRACK, chooseBattleTrack } from './battleMusic';
 import {isNpcVoiceUrl} from './npcVoiceAssets';
 import { voiceVariantCount, voiceVariantOrder } from './voiceVariants';
@@ -35,7 +36,7 @@ const DECODE_TIMEOUT_MS = 3_500;
 const MAX_DECODED_BYTES = 24 * 1024 * 1024;
 const MAX_PENDING_DECODES = 16;
 // Keep the newer original combat packs modest; VO and older champions remain unchanged.
-const nativeSfxTrim = (url: string) => (url.includes('/xinzhao/sfx/')||url.includes('/zaahen/sfx/')) ? .8 : 1;
+const nativeSfxTrim = (url: string) => url.includes('/atakhan/sfx_') ? .75 : (url.includes('/xinzhao/sfx/')||url.includes('/zaahen/sfx/')) ? .8 : 1;
 
 export class SoundFXEngine {
   private yoneRClips: Partial<Record<YoneRClipName, HTMLAudioElement>> = {};
@@ -651,6 +652,47 @@ export class SoundFXEngine {
     gain.connect(this.buses.sfx);
 
     source.start(ctx.currentTime + delay);
+  }
+
+  private atakhanAudioCursor=new Map<string,number>();
+  private atakhanAudioWarm?:Promise<void>;
+  /** Warm the local boss pack in small batches to avoid the general decode cap. */
+  public prepareAtakhanCombatAudio():Promise<void>{
+    if(this.atakhanAudioWarm)return this.atakhanAudioWarm;
+    const pending=(['voice','sfx'] as const).flatMap(channel=>this.effectiveVolume(channel)>0?atakhanAudioPreload(channel).map(url=>({url,channel})):[]);
+    if(!pending.length)return Promise.resolve();
+    const ctx=this.ensureContext();
+    const warm=async()=>{
+      for(let i=0;i<pending.length;i+=5)await Promise.allSettled(pending.slice(i,i+5).map(async({url,channel})=>{
+        if(ctx){await this.warmClip(ctx,url);if(this.decodedClips.has(url))return;}
+        this.getChampionGameClip(url,channel);
+      }));
+    };
+    this.atakhanAudioWarm=warm().finally(()=>{this.atakhanAudioWarm=undefined;});
+    return this.atakhanAudioWarm;
+  }
+
+  private nextAtakhanAudio(channel:'voice'|'sfx',cue:string,count:number){
+    const key=channel+':'+cue,index=(this.atakhanAudioCursor.get(key)??0)%count;
+    this.atakhanAudioCursor.set(key,index+1);
+    return atakhanAudioUrl(channel,cue,index);
+  }
+
+  public playAtakhanVoice(cue:AtakhanVoiceCue):boolean{
+    if(this.effectiveVolume('voice')===0||!this.allowsVoice('bot',cue==='death'))return false;
+    const url=this.nextAtakhanAudio('voice',cue,ATAKHAN_VOICE_COUNTS[cue]);
+    const ctx=this.ensureContext(),buffer=ctx&&this.getBuffer(ctx,url);
+    if(ctx&&buffer&&ctx.state==='running'&&this.playBufferedVoice(ctx,buffer,'bot'))return true;
+    const clip=this.getChampionGameClip(url,'voice');
+    if(clip&&clip.readyState>=3){this.playChampionVoiceClip(clip,'bot');return true;}
+    return false;
+  }
+
+  public playAtakhanSfx(cue:AtakhanSfxCue):boolean{
+    if(this.effectiveVolume('sfx')===0)return false;
+    const url=this.nextAtakhanAudio('sfx',cue,ATAKHAN_SFX_COUNTS[cue]);
+    const ctx=this.ensureContext(),buffer=ctx&&this.getBuffer(ctx,url);
+    return Boolean((ctx&&buffer&&this.playBuffer(ctx,buffer,'sfx',.75))||this.playIonianSfxMedia(url,()=>{}));
   }
 
   public async prepareAtakhanDefeatAudio():Promise<void>{

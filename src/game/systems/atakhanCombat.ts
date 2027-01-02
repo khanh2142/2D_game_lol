@@ -1,3 +1,4 @@
+import {soundFX} from '../audio';
 import {capFinalAtakhanRaw,damageFinalAtakhanAlly,finalAtakhanTargets,isFinalAtakhanBoss,FINAL_ATAKHAN_BOUNDS,type FinalAllyId} from './finalAtakhan';
 import {applyAtakhanRend,ATAKHAN_REND_AURA_RANGE,ATAKHAN_REND_AURA_SECONDS,type AtakhanRendCarrier} from './atakhanRend';
 import {getEnemyMoveSpeed} from './encounterBalance';
@@ -22,6 +23,14 @@ export const ATAKHAN_SKILLS = {
 } as const;
 const RANGED_ROTATION = ['volley', 'rupture'] as const;
 const RECOVERY = .65;
+// Voice lines are throttled per encounter; never queue dialogue during cinematics.
+const voiceAt=new WeakMap<EnemyEntity,number>();
+export function playAtakhanCombatVoice(ctx:GameEngineContext,e:EnemyEntity,kind:AtakhanAction['kind']){
+ if(isFinalAtakhanBoss(ctx,e)&&ctx.finalAtakhan?.phase!=='fight')return;
+ const next=voiceAt.get(e);
+ if(next===undefined){voiceAt.set(e,ctx.time+5);soundFX.playAtakhanVoice(isFinalAtakhanBoss(ctx,e)?'intro':'aggro');soundFX.playAtakhanSfx('aggro');}
+ else if(ctx.time>=next){voiceAt.set(e,ctx.time+5);soundFX.playAtakhanVoice(kind==='cleave'?'basic':'cast');}
+}
 export const ATAKHAN_ENERGY={windup:.5,channelDuration:1.75,count:4,range:460,speed:840} as const;
 export const ATAKHAN_RINGS={windup:.5,channelDuration:2.75,count:8,startRadius:420,endRadius:105,width:70,height:90,cooldown:7.5} as const;
 export function atakhanEnergyOrigin(originX:number,originY:number,facing:1|-1,bodyH:number){return{x:originX+facing*bodyH*.92,y:originY-bodyH*.82};}
@@ -156,6 +165,8 @@ export function beginAtakhanAttack(
     ...(kind==='energy'||kind==='rings'?{channelDuration:kind==='energy'?ATAKHAN_ENERGY.channelDuration:ATAKHAN_RINGS.channelDuration,pulseIndex:0,nextPulseAt:.5}:{}),
     ...(kind==='rings'?{ringRadius:ATAKHAN_RINGS.startRadius,ringWidth:ATAKHAN_RINGS.width}:{}),
   };
+  playAtakhanCombatVoice(ctx,e,kind);
+  soundFX.playAtakhanSfx(kind==='cleave'?'claw':kind==='energy'||kind==='volley'?'energy_cast':'ring_cast');
 }
 
 // Structural damage is measured in bridge-integrity percentage points, not champion HP.
@@ -185,16 +196,20 @@ function damageBridgeFromStrike(ctx: GameEngineContext, e: EnemyEntity, a: Atakh
 const intersects=(body:{x:number;y:number;w:number;h:number},zones:AtakhanAction['zones'])=>zones.some(z=>body.x+body.w>z.x&&body.x<z.x+z.w&&body.y+body.h>z.y&&body.y<z.y+z.h);
 function beastDamageZone(ctx:GameEngineContext,e:EnemyEntity,a:AtakhanAction,kind:'cleave'|'rings'){
  const ring=kind==='rings',p=ctx.player,stacks=ring?5:1,damageKind=ring?'magic':'physical';
+ let contacted=false;
  const raw=(hp:number)=>ring?atakhanBeastBase(e.level??ctx.save.level,'rings')+.08*hp:getEnemyOffense(e,'physical')+.03*hp;
  if(p.hp>0&&intersects(p,a.zones)){
+   contacted=true;
    // Distinct rings are separate damage events, not an accidental multi-hit
    // from one ring's two edge bands. Ring-specific cap avoids burst lockouts.
    const hit=damagePlayer(ctx,capFinalAtakhanRaw(ctx,e,raw(p.hp),p.maxHp,false,ring),'skill',e.name,'normal',damageKind,false,ring,undefined,ring,e);
    if(hit!==null&&hit>0&&p.hp>0){applyAtakhanRend(p,ctx.time,stacks);ctx.hudVitalDirty=true;}
  }
  if(isFinalAtakhanBoss(ctx,e))for(const ally of finalAtakhanTargets(ctx))if(intersects(ally,a.zones)){
+  contacted=true;
   if(damageFinalAtakhanAlly(ctx,ally.id,raw(ally.hp),damageKind,e,false,ring)>0&&ally.hp>0){applyAtakhanRend(ally,ctx.time,stacks);ctx.hudVitalDirty=true;}
  }
+ if((ring&&((a.pulseIndex??0)===0||(a.pulseIndex??0)===4))||(!ring&&contacted))soundFX.playAtakhanSfx(ring?'ring_hit':'hit');
  for(const z of a.zones)spawnBurst(ctx,z.x+z.w/2,z.y+z.h-8,'#fb7185',ring?5:12,ring?80:145);
 }
 /** Emit once per pulse index even if a simulation frame crosses multiple
@@ -205,12 +220,14 @@ function updateBeastChannel(ctx:GameEngineContext,e:EnemyEntity,a:AtakhanAction,
  let index=a.pulseIndex??0;
  while(index<spec.count&&a.elapsed+1e-8>=a.windup+spec.channelDuration*index/spec.count){
   if(energy){
+   soundFX.playAtakhanSfx('energy_shot');
    const {x,y}=atakhanEnergyOrigin(a.originX,a.originY,a.facing,e.h);
    ctx.projectiles.push({owner:e,x,y,vx:Math.cos(a.angle)*ATAKHAN_ENERGY.speed,vy:Math.sin(a.angle)*ATAKHAN_ENERGY.speed,
     radius:13,damage:atakhanBeastBase(e.level??ctx.save.level,'energy'),damageKind:'magic',color:'#fb7185',glowColor:'#e11d48',
     fromPlayer:false,life:ATAKHAN_ENERGY.range/ATAKHAN_ENERGY.speed,style:'orb',isSkill:true,sourceName:e.name,
     atakhanEnergyShot:true,atakhanEnergyIndex:index});
   }else{
+   a.pulseIndex=index;
    a.ringRadius=atakhanRingRadius(index);a.zones=atakhanRingZones(a.originX,a.originY,index);
    beastDamageZone(ctx,e,a,'rings');
   }
@@ -243,6 +260,7 @@ function resolveAttack(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction)
   const spec = ATAKHAN_SKILLS[a.kind];
   if(a.beast&&a.kind==='cleave'){beastDamageZone(ctx,e,a,'cleave');return;}
   if (a.kind === 'volley') {
+    soundFX.playAtakhanSfx('energy_shot');
     const count = a.enraged ? 5 : 3;
     const speed = a.enraged ? 410 : 370;
     const homingTarget: HomingTarget = a.targetRef ?? { kind: 'player' };
@@ -259,6 +277,7 @@ function resolveAttack(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction)
       });
     }
   } else {
+    soundFX.playAtakhanSfx(a.kind==='cleave'?'hit':'ring_hit');
     const damageKind = a.kind === 'rupture' || a.kind === 'dive' ? 'magic' : 'physical';
     const damage = getEnemyOffense(e, damageKind) * spec.power;
     const p = ctx.player;

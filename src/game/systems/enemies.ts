@@ -1,3 +1,4 @@
+import {soundFX} from '../audio';
 import {advanceZaahenDetermination} from '../champions/zaahenCombat';
 import {itemVfxEnabled} from './itemVfx';
 import {tryBotHextech} from './hextechActive';
@@ -51,6 +52,7 @@ export function spawnEnemyFromTemplate(
 ): void {
   // Discard stale pending timers and revisits for defeated authored bosses/champions.
   if(!ctx.dev.isDevMode&&!ctx.dev.practice&&isRecordedCampaignDefeat(ctx.save,ctx.save.currentRegion,spawnIndex,kind))return;
+  if(kind==='boss_azakana')void soundFX.prepareAtakhanCombatAudio();
   const tmpl = ENEMY_TEMPLATES[kind];
   // Snapshot on spawn so enemies do not gain HP in the middle of a fight.
   const campaignBoss=(!ctx.dev.isDevMode||ctx.dev.bossScenarioId===kind)&&!ctx.dev.practice&&isCampaignBossKind(kind)&&

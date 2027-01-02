@@ -992,7 +992,7 @@ export function handleEnemyDeath(ctx: GameEngineContext, e: EnemyEntity): void {
   if (ctx.getChampion() === 'yone' && !e.isDummy) soundFX.playYoneGameVoice('kill');
   if (e.kind === ATAKHAN_LEGACY_KIND) {
     e.retreatTime = ctx.time;
-    if(!isAtakhanScriptedEscape(e,ctx.save.currentRegion,ctx.dev.isDevMode))soundFX.playAtakhanDefeat();
+    if(!isAtakhanScriptedEscape(e,ctx.save.currentRegion,ctx.dev.isDevMode)){soundFX.playAtakhanDefeat();soundFX.playAtakhanVoice('death');}
   }
   if (e.bridgeSkirmish) {
     if(!ctx.dev.isDevMode&&!ctx.dev.practice&&!bridgeCleared(ctx.save)){
