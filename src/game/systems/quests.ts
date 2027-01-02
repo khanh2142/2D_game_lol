@@ -234,7 +234,7 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     ctx.recalcPlayerStats();soundFX.playCoin();ctx.persistSave();ctx.emitHud();
     return {ok:true,message:(ctx.dev.isDevMode?'Đã nhận thử ':'Đã đổi '+cores+' Lõi lấy ')+item.title+'.'+(equipped?' Đã trang bị.':' Đưa vào ba lô.')};
   }
-  if(key==='blackCleaver'||key==='phage'||key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||key==='witsEnd'||key==='guinsoo'||key==='brambleVest'||key==='thornmail'||key==='deadMansPlate'||key==='bamisCinder'||key==='sunfireAegis'||key==='unendingDespair'||key==='jaksho'||isStackableGear(key)){
+  if(key==='infinityEdge'||key==='blackCleaver'||key==='phage'||key==='mejai'||key==='knightsVow'||key==='eclipse'||key==='recurveBow'||key==='scoutSlingshot'||key==='twilightBow'||key==='nashorsTooth'||key==='krakenSlayer'||key==='witsEnd'||key==='guinsoo'||key==='brambleVest'||key==='thornmail'||key==='deadMansPlate'||key==='bamisCinder'||key==='sunfireAegis'||key==='unendingDespair'||key==='jaksho'||isStackableGear(key)){
     const s=ctx.save;
     if(!isStackableGear(key)&&ownedGearCount(s,key))return {ok:false,message:'Chỉ sở hữu một '+item.title+'.'};
     if(isStackableGear(key)&&ownedGearCount(s,key)>=Number.MAX_SAFE_INTEGER-6)return {ok:false,message:'Số lượng vượt phạm vi lưu trữ.'};
@@ -268,6 +268,8 @@ export function buyIoniaGear(ctx: GameEngineContext, key: IoniaGear): { ok: bool
     if(key==='mejai'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,mejai:true};
       s.mejaiStacks=0;
+    }else if(key==='infinityEdge'){
+      if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,infinityEdge:true};
     }else if(key==='blackCleaver'){
       if(equipped)equipIoniaGear(s,key);else s.ioniaGearStored={...s.ioniaGearStored,blackCleaver:true};ctx.player.cleaverHasteRemaining=0;
     }else if(key==='phage'){

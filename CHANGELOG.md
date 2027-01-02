@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.14
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Vô Cực Kiếm | Lv20 tại Irelia, +75 công kích, +25% chí mạng; mỗi đòn chí mạng hợp lệ cộng thêm sát thương vật lý bằng 30% tổng công kích, không chí mạng lần nữa. Kiếm B.F. + Cuốc Chim + Áo Choàng Tím + 1.600 vàng (tổng 5.000). |
+
 ## 02/01/2027 · v0.9.13
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

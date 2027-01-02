@@ -327,6 +327,7 @@ export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
 }
 
 export interface Projectile {
+  preScaledCrit?:boolean;
   atakhanEnergyShot?:boolean;
   atakhanEnergyIndex?:number;
   yunaraWOrb?:import('./champions/yunaraWOrb').YunaraWOrbState;

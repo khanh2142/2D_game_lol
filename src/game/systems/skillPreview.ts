@@ -1,3 +1,4 @@
+import {infinityEdgeCritBonus} from './infinityEdge';
 import type {HudSnapshot} from '../types';
 import {SWEEPING_BLADE} from '../worldData';
 import {CRITICAL_DAMAGE_MULTIPLIER as CRIT} from './combat';
@@ -20,19 +21,20 @@ const pct=(ratio:number)=>Math.round(ratio*100)+'%';
 export function getSkillPreview(hud:HudSnapshot,skill:string):SkillPreviewRow[]{
  const ad=hud.attackDamage??0,ap=hud.magicPower??0,hp=hud.maxHp??0,current=Number.isFinite(hud.hp)?hud.hp:hp;
  const targetHp=hud.activeBoss?.maxHp??1000,targetLabel=hud.activeBoss?' · '+hud.activeBoss.name:' · VD địch 1.000 HP';
- const crit=(raw:number)=>raw*CRIT;
+ const ie=infinityEdgeCritBonus(hud.ioniaGear,ad);
+ const crit=(raw:number)=>raw*CRIT+ie;
  if(hud.champion==='yasuo'){
    if(skill==='Q')return [row('physical','Q1/Q2 · 100% công',ad),row('physical','Q3 · 135% công, chí mạng',crit(ad*1.35)),row('physical','E-Q / E-Q3 · chí mạng',Math.round(crit(ad*1.2))+' / '+Math.round(crit(ad*1.55)))];
    if(skill==='W')return [row('shield','Chặn đạn bay','100%')];
    if(skill==='E')return [row('magic','90% SMPT',ap*SWEEPING_BLADE.apRatio)];
-   if(skill==='R'){const hits=[.4,.4,.5,.75*CRIT].map(r=>Math.round(ad*r*1.2));return [row('physical','Tổng trên mỗi mục tiêu',sum(...hits)),row('shield','Khiên R',hp*YASUO_R_SHIELD_RATIO)];}
+   if(skill==='R'){const hits=[.4,.4,.5,.75*CRIT].map(r=>Math.round(ad*r*1.2));return [row('physical','Tổng trên mỗi mục tiêu',sum(...hits)+Math.round(ie)),row('shield','Khiên R',hp*YASUO_R_SHIELD_RATIO)];}
    return [row('shield','Khiên đầy Nộ',hp*YASUO_FLOW_SHIELD_RATIO)];
  }
  if(hud.champion==='yone'){
    if(skill==='Q')return [row('physical','Q1/Q2',ad*YONE_MOVES.qLeft.strike.multiplier),row('physical','Q3 · chí mạng',crit(ad*YONE_MOVES.q3.strike.multiplier))];
    if(skill==='W'){const d=ad*YONE_MOVES.w.strike.multiplier;return [row('magic','Sát thương',d),row('shield','Khiên 1 mục tiêu / tối đa 3',Math.round(d*.75)+' / '+Math.round(d*1.15))];}
    if(skill==='E')return [row('physical',hud.yoneEchoPreview!==undefined?'Sát thương nhập xác hiện tại':'Mỗi 100 sát thương ghi dấu', (hud.yoneEchoPreview??100)*YONE_E_ECHO_RATIO),row('control','Ngưỡng kết liễu'+targetLabel,targetHp*YONE_EXECUTE_HP_RATIO)];
-   if(skill==='R'){const d=Math.round(crit(ad*YONE_MOVES.r.strike.multiplier));return [row('physical','Phần vật lý',Math.ceil(d/2)),row('magic','Phần phép',Math.floor(d/2)),row('physical','Tổng · chí mạng',d)];}
+   if(skill==='R'){const d=Math.round(ad*YONE_MOVES.r.strike.multiplier*CRIT);return [row('physical','Phần vật lý',Math.ceil(d/2)+Math.round(ie)),row('magic','Phần phép',Math.floor(d/2)),row('physical','Tổng · chí mạng',d+Math.round(ie))];}
    return [row('physical','Kiếm trái · 74% công',yoneBasicStrikeDamage(ad,ap,false,YONE_MOVES.slashLeft.strike.multiplier)),row('magic','Kiếm phải · 44,4% công + 29,6% SMPT',yoneBasicStrikeDamage(ad,ap,true,YONE_MOVES.slashRight.strike.multiplier))];
  }
  if(hud.champion==='karma'){

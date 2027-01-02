@@ -2,6 +2,7 @@
 import type { ChampionKind, DamageKind, PlayerSaveData, PhysicalMagicDamageSplit } from '../types';
 import { CHAMPION_BASE_STATS, Q3_MIN_COOLDOWN, getChampionQCooldown } from '../championData';
 import { ioniaGearBonus, getDoranShieldReduction, getEquippedCritChanceBonus, type IoniaGear } from './ioniaGear';
+import {infinityEdgeCritBonus} from './infinityEdge';
 import { ireliaWGuardMultiplier } from '../champions/ireliaWBalance';
 
 export const CRITICAL_DAMAGE_MULTIPLIER = 1.3;
@@ -54,6 +55,9 @@ export interface OutgoingDamageInput {
   kind?: DamageKind;
   armorPenActive: boolean;
   attackerLevel?: number;
+  attackerAttack?: number;
+  /** Indirect/reflected damage does not receive on-crit item effects. */
+  suppressCritItem?: boolean;
   attackerGear?:Partial<Record<IoniaGear,boolean|number>>;
   allowRandomCrit?: boolean;
   splitPhysicalMagic?: boolean;
@@ -85,6 +89,7 @@ export interface OutgoingDamageInput {
 export interface OutgoingDamageResult {
   finalDamage: number;
   isCrit: boolean;
+  critItemRawDamage?:number;
   damageSplit?: PhysicalMagicDamageSplit;
   shieldAbsorbed: number;
   note: string;
@@ -139,18 +144,21 @@ export function computeOutgoingDamage(input: OutgoingDamageInput): OutgoingDamag
   }
 
   let mixedPhysicalShare:number|undefined;
-  const physicalBonus=hitType==='basic'&&kind!=='true'&&(input.bonusPhysicalDamage??0)>0
-    ? damageAfterResistance(input.bonusPhysicalDamage!,(input.bonusPhysicalResistance??(kind==='physical'?(targetResistance??(bot?computePlayerDefense(bot.level,'physical',bot.champion):0))+(bot?.gearDefense??0):0))*(input.physicalArmorFactor??1)):0;
+  const ieBonus=isCrit&&rawDamage>0&&hitType!=='echo'&&!input.suppressCritItem&&input.attackerGear?.infinityEdge===true?infinityEdgeCritBonus(input.attackerGear,input.attackerAttack??computeChampionStats(attackerLevel,'yasuo',input.attackerGear).attack):0;
+  const rawPhysicalBonus=(hitType==='basic'&&kind!=='true'?Math.max(0,input.bonusPhysicalDamage??0):0)+ieBonus;
+  const physicalBonus=rawPhysicalBonus>0
+    ? damageAfterResistance(rawPhysicalBonus,(input.bonusPhysicalResistance??((kind==='physical'||kind==='crit')&&!splitPhysicalMagic?(targetResistance??(bot?computePlayerDefense(bot.level,'physical',bot.champion):0))+(bot?.gearDefense??0):0))*(input.physicalArmorFactor??1)):0;
   if(physicalBonus>0){
-    if(kind==='magic')mixedPhysicalShare=physicalBonus/(incoming+physicalBonus);
+    if(splitPhysicalMagic)mixedPhysicalShare=(Math.ceil(incoming/2)+physicalBonus)/(incoming+physicalBonus);
+    else if(kind==='magic')mixedPhysicalShare=physicalBonus/(incoming+physicalBonus);
     incoming+=physicalBonus;
   }
   if((hitType==='basic'||input.allowSkillMagicBonus)&&kind!=='true'&&(input.bonusMagicDamage??0)>0){
     const magic=bot||input.bonusMagicResistance!==undefined
       ? damageAfterResistance(input.bonusMagicDamage!,input.bonusMagicResistance??(bot?computePlayerDefense(bot.level,'magic',bot.champion):0))
       : Math.round(input.bonusMagicDamage!);
-    if(kind==='physical'||kind==='crit')mixedPhysicalShare=incoming+magic>0?incoming/(incoming+magic):1;
-    else if(mixedPhysicalShare!==undefined)mixedPhysicalShare=incoming*mixedPhysicalShare/(incoming+magic);
+    if(mixedPhysicalShare!==undefined)mixedPhysicalShare=incoming*mixedPhysicalShare/(incoming+magic);
+    else if(kind==='physical'||kind==='crit')mixedPhysicalShare=incoming+magic>0?incoming/(incoming+magic):1;
     incoming+=magic;
   }
 
@@ -171,6 +179,7 @@ export function computeOutgoingDamage(input: OutgoingDamageInput): OutgoingDamag
   return {
     finalDamage,
     isCrit,
+    ...(ieBonus>0?{critItemRawDamage:ieBonus}:{}),
     ...(damageSplit ? { damageSplit } : {}),
     shieldAbsorbed,
     note: shieldAbsorbed > 0 ? `Khiên chặn ${shieldAbsorbed}` : isCrit ? 'Chí mạng' : 'Thường',
@@ -197,6 +206,7 @@ export interface IncomingDamageInput {
   bonusMagicDefense?:number;
   bonusPhysicalDamage?:number;
   bonusPhysicalDefense?:number;
+  criticalPhysicalDamage?:number;
 }
 
 export interface IncomingDamageResult {
@@ -228,8 +238,8 @@ export function computeIncomingDamage(input: IncomingDamageInput): IncomingDamag
     ? damageAfterResistance(rawAtk,defense)
     : Math.round(rawAtk);
   let mixedPhysicalShare:number|undefined;
-  const physicalBonus=input.hitType==='basic'&&mode==='normal'&&kind!=='true'&&(input.bonusPhysicalDamage??0)>0
-    ? damageAfterResistance(input.bonusPhysicalDamage!,input.bonusPhysicalDefense??(kind==='physical'||kind==='crit'?defense:0)):0;
+  const rawPhysicalBonus=mode==='normal'&&kind!=='true'?((input.hitType==='basic'?Math.max(0,input.bonusPhysicalDamage??0):0)+Math.max(0,input.criticalPhysicalDamage??0)):0;
+  const physicalBonus=rawPhysicalBonus>0?damageAfterResistance(rawPhysicalBonus,input.bonusPhysicalDefense??(kind==='physical'||kind==='crit'?defense:0)):0;
   if(physicalBonus>0){
     if(kind==='magic')mixedPhysicalShare=physicalBonus/(mitigated+physicalBonus);
     mitigated+=physicalBonus;

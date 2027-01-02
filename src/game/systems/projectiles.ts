@@ -349,12 +349,12 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         // is accepted, the remaining shadows may land as part of that same strike.
         const zedSameStrike=ownerChampion==='zed'&&Boolean(proj.isSkill&&proj.hitIds?.has(-1));
         const extraCrit=ownerChampion==='karma'&&!proj.isSkill?getEquippedCritChanceBonus(proj.owner?.bot?.devGear?.gear):0;
-        const critical=proj.yunaraBasic?.critical??(extraCrit>0&&Math.random()<extraCrit);
+        const critical=proj.preScaledCrit??proj.yunaraBasic?.critical??(extraCrit>0&&Math.random()<extraCrit);
         if(proj.hextechFrost&&proj.hitIds?.has(-1)){removeProjectile(proj);continue;}
         const rocketRepeat=!!proj.hextechRocketHits?.has(-1);
         const baseProjectileDamage=proj.damage+(proj.atakhanEnergyShot?p.hp*.02:0);
         const rawProjectileDamage=proj.owner?capFinalAtakhanRaw(ctx,proj.owner,baseProjectileDamage,p.maxHp,true):baseProjectileDamage;
-        const hit = damagePlayer(ctx, rawProjectileDamage * (rocketRepeat?.1:1) * (critical?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&kind==='physical'?'crit':kind,
+        const hit = damagePlayer(ctx, rawProjectileDamage * (rocketRepeat?.1:1) * (critical&&!proj.preScaledCrit?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&!proj.preScaledCrit&&kind==='physical'?'crit':kind,
           critical||undefined, zedSameStrike||rocketRepeat||proj.atakhanEnergyShot, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner,proj.yunaraBasic?{damage:proj.yunaraBasic.magic,onResolved:()=>{if(proj.owner?.bot?.ionian)yunaraBasicResolved(proj.owner.bot.ionian.visual);}}:undefined,false,false,undefined,proj.hextechFrost||!!proj.hextechRocketHits);
         if(proj.atakhanEnergyShot&&hit!==null&&hit>0&&p.hp>0){applyAtakhanRend(p,ctx.time,5);ctx.hudVitalDirty=true;}
         if(proj.yunaraSlow&&hit!==null)applyHextechSlow(p,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(ctx.save.ioniaGear),false);

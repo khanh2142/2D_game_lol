@@ -79,10 +79,11 @@ function launchQ(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedB
  const hitIds=new Set<number>();
  // Preserve the old bot Q power (1.08 × bot AD) and crit chance, while using
  // Zed's actual projectile speed/lifetime and one projectile per active shadow.
- const raw=e.atk*(BOT_MOVES.zed.q1?.power??1.08)*(Math.random()<getChampionCritChance(bot.level,bot.devGear?.gear)?crit():1);
+ const critical=Math.random()<getChampionCritChance(bot.level,bot.devGear?.gear);
+ const raw=e.atk*(BOT_MOVES.zed.q1?.power??1.08)*(critical?crit():1);
  for(const [i,origin] of [center(e),...z.shadows].entries()){
   const dx=aim.x-origin.x,dy=aim.y-(origin.y-8),len=Math.hypot(dx,dy)||1;
-  ctx.projectiles.push({owner:e,x:origin.x,y:origin.y-8,vx:dx/len*760,vy:dy/len*760,radius:9,damage:raw,color:'#7f1d1d',glowColor:'#991b1b',fromPlayer:false,life:.95,style:'arrow',isSkill:true,sourceName:e.name+(i?' (Q Bóng)':' (Q Phi Tiêu)'),damageKind:'physical',hitIds});
+  ctx.projectiles.push({owner:e,x:origin.x,y:origin.y-8,vx:dx/len*760,vy:dy/len*760,radius:9,damage:raw,color:'#7f1d1d',glowColor:'#991b1b',fromPlayer:false,life:.95,style:'arrow',isSkill:true,sourceName:e.name+(i?' (Q Bóng)':' (Q Phi Tiêu)'),damageKind:'physical',preScaledCrit:critical,hitIds});
  }
 }
 function castQ(ctx:GameEngineContext,e:EnemyEntity,bot:ChampionBotState,z:ZedBotState){
