@@ -435,6 +435,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       { label: 'Kháng phép', value: num(hud.magicResist), icon: CHAMPION_STAT_ICONS.magicResist, detail: 'Giảm sát thương phép nhận vào.' },
       { label: 'Tốc độ đánh', value: hud.attackSpeed.toFixed(2), icon: CHAMPION_STAT_ICONS.attackSpeed, detail: 'Số đòn đánh thường mỗi giây.' },
       { label: 'Tốc độ di chuyển', value: num(Math.round(hud.moveSpeed)), icon: CHAMPION_STAT_ICONS.moveSpeed, detail: 'Tốc độ di chuyển tính theo đơn vị mỗi giây.' },
+      { label: 'Hút máu đòn đánh', value: percent(hud.lifesteal ?? 0), icon: CHAMPION_STAT_ICONS.lifesteal, color: '#34d399', detail: 'Hồi máu theo sát thương đòn đánh thường sau giảm thiểu, không áp dụng cho kỹ năng.' },
       { label: 'Hút máu toàn phần', value: percent(hud.omnivamp ?? 0), icon: CHAMPION_STAT_ICONS.omnivamp, color: '#34d399', detail: 'Hồi máu theo sát thương đòn đánh và kỹ năng sau giảm thiểu, tính cả khiên, bù nhìn và sát thương dư. Không tính kết liễu tức thì.' },
       { label: 'Điểm hồi kỹ năng', value: num(hud.skillHaste??0), icon: CHAMPION_STAT_ICONS.skillHaste, detail: '' },
       { label: 'Tỉ lệ chí mạng', value: percent(getChampionCritChance(hud.level,hud.ioniaGear)), icon: CRITICAL_HIT_ICON_SRC, detail: `Sát thương chí mạng: ${percent(CRITICAL_DAMAGE_MULTIPLIER)} sát thương gốc, trước giáp hoặc kháng phép.` },
@@ -522,7 +523,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
       }
       if(isStackableGear(id)){
         const material=ownedGearCount(hud,'oldBook');
-        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:id==='demonBook'||id==='songSwords'||id==='agileAxe'||id==='tailFeather'||id==='kindlegem'||id==='swiftBelt'||id==='giantsBelt'?'Ghép':undefined,
+        return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:id==='vampiricScepter'||id==='demonBook'||id==='songSwords'||id==='agileAxe'||id==='tailFeather'||id==='kindlegem'||id==='swiftBelt'||id==='giantsBelt'?'Ghép':undefined,
           description:getGearDescription(id)+(id==='demonBook'?` · Nguyên liệu: ${material}/1 Sách Cũ, ${ownedGearCount(hud,'glowingDust')}/1 Bụi Lấp Lánh.`:''),
           disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:hud.gold<price?'Không đủ vàng':undefined,
           buy:()=>onBuyIoniaGear?.(id)??unavailable()};

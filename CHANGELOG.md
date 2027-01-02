@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.15
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Huyết Trượng | Lv15 tại Irelia, +15 AD, +7% hút máu đòn đánh thường. Kiếm Dài + 600 vàng (tổng 1.200). Mỗi bản chiếm một ô thường; cộng dồn chỉ số, không hút máu từ kỹ năng. |
+
 ## 02/01/2027 · v0.9.14
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

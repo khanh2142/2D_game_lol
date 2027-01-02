@@ -494,6 +494,7 @@ export interface HudSnapshot {
   attackDamage: number;
   healthRegen?:number;
   omnivamp?: number;
+  lifesteal?: number;
   skillHaste?: number;
   yoneEchoPreview?:number;
   zedMarkPreview?:number;
