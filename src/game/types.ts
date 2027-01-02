@@ -616,7 +616,7 @@ export interface HudSnapshot {
     champion?: ChampionKind;
     level?: number;
     passiveCd: number;
-    karmaMantraStacks?:number; yunaraStacks?:number; xinPassive?:number; xinQStacks?:number; xinRRemaining?:number;
+    karmaMantraStacks?:number; yunaraStacks?:number; yunaraESpeedRemaining?:number; xinPassive?:number; xinQStacks?:number; xinRRemaining?:number;
     dariusBloodrage?:boolean;
     hpPotionRegenTimer: number;
     hpPotionRegenMaxDuration: number;

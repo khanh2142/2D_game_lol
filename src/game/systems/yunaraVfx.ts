@@ -1,3 +1,4 @@
+import {YUNARA_W_ORB} from '../champions/yunaraWBalance';
 import {YUNARA_W2} from '../champions/yunaraW2';
 import type {Projectile} from '../types';
 import {getCachedImage} from './imageCache';
@@ -54,7 +55,7 @@ export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectil
   const ok=frame(ctx,'w2',Math.min(6,2+Math.floor(progress*5)),-shotWidth*.94,-shotHeight/2,shotWidth,shotHeight);
   ctx.restore();return ok;
  }
- const life=kind==='basic'?.85:kind==='w'?510/690:YUNARA_W2.range/YUNARA_W2.speed;
+ const life=kind==='basic'?.85:kind==='w'?YUNARA_W_ORB.range/YUNARA_W_ORB.speed:YUNARA_W2.range/YUNARA_W2.speed;
  const age=proj.yunaraWOrb?.age??Math.max(0,life-proj.life);
  const spin=kind==='w'?yunaraWSpinPose(age):undefined;
  const i=kind==='w2'?yunaraVfxFrame(age/life):spin?.index??Math.floor(age*14)%6;
@@ -72,6 +73,9 @@ export function drawYunaraProjectile(ctx:CanvasRenderingContext2D,proj:Projectil
    ctx.shadowColor='#c084fc';ctx.shadowBlur=4;
   }
   ok=frame(ctx,kind,i,-size/2,-size/2,size,size);
+  // Source-over reinforces translucent trails while fully opaque bead pixels
+  // remain unchanged. Same frame/transform, so no new beads or visual reach.
+  if(kind==='w'&&ok)frame(ctx,kind,i,-size/2,-size/2,size,size,.45);
  }
  ctx.restore();return ok;
 }

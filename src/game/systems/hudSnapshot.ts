@@ -240,7 +240,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           level: activeBossEntity.bot?.level ?? activeBossEntity.level,
           dariusBloodrage:(activeBossEntity.darius?.bleedStacks??0)>=5,
           karmaMantraStacks:activeBossEntity.bot?.ionian?.visual.karmaMantraStacks,
-          yunaraStacks:activeBossEntity.bot?.ionian?.visual.yunaraStacks,xinPassive:activeBossEntity.bot?.ionian?.visual.xin?.passive,xinQStacks:activeBossEntity.bot?.ionian?.visual.xin?.qStacks,xinRRemaining:activeBossEntity.bot?.ionian?.visual.xin?.rRemaining,
+          yunaraStacks:activeBossEntity.bot?.ionian?.visual.yunaraStacks,yunaraESpeedRemaining:activeBossEntity.bot?.champion==='yunara'?activeBossEntity.bot.ionian?.visual.moveBoostTimer:undefined,xinPassive:activeBossEntity.bot?.ionian?.visual.xin?.passive,xinQStacks:activeBossEntity.bot?.ionian?.visual.xin?.qStacks,xinRRemaining:activeBossEntity.bot?.ionian?.visual.xin?.rRemaining,
           passiveCd: (activeBossEntity.bot?.champion === 'shen' ? activeBossEntity.bot.ionian?.visual.shenPassiveCd : activeBossEntity.bot?.passiveCd) ?? 0,
           hpPotionRegenTimer: activeBossEntity.bot?.hpPotionRegenTimer ?? 0,
           hpPotionRegenMaxDuration: activeBossEntity.bot?.hpPotionRegenMaxDuration ?? 0,

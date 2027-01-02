@@ -1,7 +1,7 @@
 import {drawXinModel} from '../champions/xinzhaoVisual';
 import type {XinState} from '../champions/xinzhaoCombat';
 import {drawYunaraCastVfx,prewarmYunaraVfx} from './yunaraVfx';
-import {selectYunaraPose,YUNARA_SPRITES,yunaraOrbGlowMode,drawYunaraOrbGlow,drawYunaraBody} from '../champions/yunaraVisual';
+import {selectYunaraPose,YUNARA_SPRITES,yunaraOrbGlowMode,drawYunaraOrbGlow,drawYunaraBody,drawYunaraRunTrail,yunaraE2Pose} from '../champions/yunaraVisual';
 import {drawKennenModel} from './kennenModel';
 import { ATAKHAN_PHASE_LINES, BRIDGE_PHASE_SCENE_SECONDS } from './bridgeBossPhases';
 import { shenWeaponPose, type ShenWeaponPose } from './shenWeaponPose';
@@ -557,7 +557,7 @@ export function drawPlayableIonianChampion(
   },
   allyState: {
     xin?:XinState;
-    yunaraQRemaining?:number;yunaraRRemaining?:number;yunaraEVisualFacing?:1|-1;
+    yunaraQRemaining?:number;yunaraRRemaining?:number;yunaraEVisualFacing?:1|-1;yunaraE2Visual?:boolean;
     actionTimer: number;
     actionDuration: number;
     actionKind: 'none' | 'basic' | 'q' | 'w' | 'e' | 'r';
@@ -607,12 +607,17 @@ export function drawPlayableIonianChampion(
     let pose=choice.pose,def=YUNARA_SPRITES[pose],sprite=getCachedImage(def.src),index=choice.frame;
     if(!sprite){pose='idle';def=YUNARA_SPRITES.idle;sprite=getCachedImage(def.src);index=0;}
     const glow=yunaraOrbGlowMode(player.defeatTimer,allyState);
-    ctx.save();ctx.translate(cx,floor);ctx.scale(player.facing,1);
-    drawYunaraCastVfx(ctx,allyState,player.defeatTimer,player.facing);
+    const e2=player.defeatTimer<=0?yunaraE2Pose(allyState):undefined;
+    const facing=e2?allyState.yunaraEVisualFacing??player.facing:player.facing;
+    ctx.save();ctx.translate(cx,floor);ctx.scale(facing,1);
+    drawYunaraCastVfx(ctx,allyState,player.defeatTimer,facing);
     if(sprite?.complete&&sprite.naturalWidth){
       const h=94;
+      if(!e2)drawYunaraRunTrail(ctx,sprite,pose,index,h,player,allyState.moveBoostTimer);
+      if(e2){ctx.save();ctx.translate(0,-h*.48);ctx.rotate(e2.lean);ctx.translate(0,h*.48);}
       drawYunaraBody(ctx,sprite,pose,index,h,glow,time);
       if(glow)drawYunaraOrbGlow(ctx,pose,index,h,glow,time);
+      if(e2)ctx.restore();
     }
     ctx.restore();return;
   }

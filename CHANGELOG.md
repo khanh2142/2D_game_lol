@@ -6,6 +6,15 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.5
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | W Yunara | Vệt tím mờ sau hai Linh Châu đậm hơn qua lớp phủ 45% cùng khung hình; giữ nguyên số châu, tốc độ xoay, kích thước, DPS và W2. |
+| Giao diện | 🔵 **Cập nhật** | E Yunara | Status bar hiện icon E và bộ đếm buff tốc chạy +28% trong 2 giây (player/bot); E Siêu Phàm không tạo buff giả. |
+| Cân bằng | 🔴 **Nerf** | W thường Yunara | Tầm bay **510 → 460px**; giữ W2 570px, DPS và thời gian xoáy. |
+| Hình ảnh & âm thanh | 🔵 **Cập nhật** | E Yunara | E thường dùng hai bóng mờ từ sheet chạy khi đang tăng tốc; E2 nghiêng thân lao theo hướng lướt rồi về tư thế thường. Không đổi cơ chế lướt. |
+
 ## 02/01/2027 · v0.7.4
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

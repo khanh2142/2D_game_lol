@@ -11,12 +11,13 @@ export const YUNARA_SPRITES={
 } as const;
 type Pose='idle'|'run'|'jump'|'basic'|'hurt'|'defeat';
 type Body={onGround:boolean;vx:number;vy?:number;hitFlashTimer:number;defeatTimer:number};
-type State={actionTimer:number;actionDuration:number;actionKind:string;hurtAnimTimer:number};
+type State={actionTimer:number;actionDuration:number;actionKind:string;hurtAnimTimer:number;yunaraE2Visual?:boolean};
 const frame=(n:number,t:number)=>Math.min(n-1,Math.max(0,Math.floor(n*t)));
 export function selectYunaraPose(body:Body,state:State,time:number):{pose:Pose;frame:number}{
  if(body.defeatTimer>0)return {pose:'defeat',frame:frame(5,body.defeatTimer/.72)};
  if(state.hurtAnimTimer>0)return {pose:'hurt',frame:frame(4,1-state.hurtAnimTimer/YUNARA_HURT_DURATION)};
  if(state.actionTimer>0&&(state.actionKind==='basic'||state.actionKind==='w'))return {pose:'basic',frame:frame(6,1-state.actionTimer/Math.max(.001,state.actionDuration))};
+ const dash=yunaraE2Pose(state);if(dash)return {pose:'run',frame:dash.frame};
  if(!body.onGround){const vy=body.vy??0;return {pose:'jump',frame:vy< -550?0:vy< -250?1:vy< -70?2:vy<100?3:4};}
  if(Math.abs(body.vx)>22)return {pose:'run',frame:Math.floor(Math.max(0,time)*12)%6};
  return {pose:'idle',frame:Math.floor(Math.max(0,time)*5)%4};
@@ -116,4 +117,25 @@ export function drawYunaraBody(ctx:CanvasRenderingContext2D,sprite:CanvasImageSo
  ctx.save();
  ctx.globalCompositeOperation='screen';ctx.globalAlpha*=.14+.07*pulse;
  draw();ctx.restore();
+}
+
+
+/** E2 uses the existing run atlas for a forward lean, then recovers to upright. */
+export function yunaraE2Pose(state:State):{frame:number;lean:number}|undefined{
+ if(!state.yunaraE2Visual||state.actionKind!=='e'||state.actionTimer<=0||state.actionDuration<=0)return;
+ const progress=Math.max(0,Math.min(1,1-state.actionTimer/state.actionDuration));
+ const reach=Math.min(1,progress/.18),recover=Math.max(0,1-Math.max(0,progress-.55)/.45);
+ return {frame:progress<.2?0:progress<.6?2:4,lean:.32*reach*recover};
+}
+/** Two real run-sheet afterimages, behind motion; no extra image or simulation state. */
+export function drawYunaraRunTrail(ctx:CanvasRenderingContext2D,sprite:CanvasImageSource,pose:Pose,index:number,height:number,body:{onGround:boolean;vx:number;facing:1|-1;defeatTimer:number},remaining:number){
+ if(pose!=='run'||remaining<=0||body.defeatTimer>0||!body.onGround||Math.abs(body.vx)<=22)return;
+ const def=YUNARA_SPRITES.run,width=height*def.w/def.h,back=-Math.sign(body.vx)*body.facing;
+ const distance=Math.max(12,Math.min(24,Math.abs(body.vx)*.085)),fade=Math.min(1,remaining/.16);
+ for(const step of [2,1]){
+  ctx.save();ctx.globalAlpha*=fade*(step===2?.12:.26);
+  const prev=(index-step+def.frames)%def.frames;
+  ctx.drawImage(sprite,prev*def.w,0,def.w,def.h,back*distance*step-width/2,-height,width,height);
+  ctx.restore();
+ }
 }

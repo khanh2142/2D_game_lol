@@ -122,6 +122,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                   {activeBoss.champion && (
                   <PassiveStatus xinPassive={activeBoss.xinPassive} karmaStacks={activeBoss.karmaMantraStacks} yunaraStacks={activeBoss.yunaraStacks} champion={activeBoss.champion} cd={activeBoss.passiveCd} maxCd={activeBoss.champion === 'shen' ? 10 : 0} shieldWindow={activeBoss.yoneShieldTimer} shield={activeBoss.shield} />
                   )}
+                  {activeBoss.champion==='yunara'&&<YunaraESpeedStatus remaining={activeBoss.yunaraESpeedRemaining??0}/>}
                   {activeBoss.champion==='xinzhao'&&(activeBoss.xinRRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.r} remaining={activeBoss.xinRRemaining!} maxDuration={4} title="Bán Nguyệt Thương" description="Chặn sát thương từ tướng ngoài vòng." borderClass="border-amber-400"/>}
                   {(activeBoss.mpPotionRegen??0)>0&&<TimedStatusIcon src={MANA_POTION_ICON_SRC} remaining={activeBoss.mpPotionRegen!} maxDuration={6} title="Bình hồi năng lượng" description="Hồi MP trong 6 giây." borderClass="border-sky-500/70"/>}
                   {activeBoss.hpPotionRegenTimer > 0 && (
@@ -311,6 +312,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinQRemaining??0)>0&&(hud.allyChampion?.xinQStacks??0)>0&&<TimedStatusIcon src={XIN_ICONS.q} remaining={hud.allyChampion!.xinQRemaining!} maxDuration={5} title="Liên Hoàn Tam Kích" description={`Còn ${hud.allyChampion!.xinQStacks} đòn cường hóa.`} borderClass="border-amber-400"/>}
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinESpeedRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.e} remaining={hud.allyChampion!.xinESpeedRemaining!} maxDuration={4} title="Can Trường" description="+40% tốc đánh." borderClass="border-amber-400"/>}
               {hud.champion==='xinzhao'&&(hud.allyChampion?.xinRRemaining??0)>0&&<TimedStatusIcon src={XIN_ICONS.r} remaining={hud.allyChampion!.xinRRemaining!} maxDuration={4} title="Bán Nguyệt Thương" description="Chặn sát thương từ tướng ngoài vòng." borderClass="border-amber-400"/>}
+              {hud.champion==='yunara'&&<YunaraESpeedStatus remaining={hud.allyChampion?.moveBoostTimer??0}/>}
               {hud.champion==='yunara'&&(hud.allyChampion?.yunaraRRemaining??0)>0&&<TimedStatusIcon src={YUNARA_ICONS.r} remaining={hud.allyChampion!.yunaraRRemaining!} maxDuration={15} title="Siêu Phàm" description="Q cường hóa liên tục; W thành tia, E thành lướt." borderClass="border-fuchsia-400"/>}
               {hud.champion==='yunara'&&(hud.allyChampion?.yunaraQRemaining??0)>0&&<TimedStatusIcon src={YUNARA_ICONS.q} remaining={hud.allyChampion!.yunaraQRemaining!} maxDuration={4} title="Kết Linh Thành Châu" description="Tăng tốc đánh và lan sát thương." borderClass="border-violet-400"/>}
               {(hud.tauntRemaining??0)>0 && <TimedStatusIcon src={TAUNT_ICON} remaining={hud.tauntRemaining!} maxDuration={hud.tauntMaxDuration??SHEN_E_TAUNT_SECONDS} title="Khiêu khích" description="Bị buộc đánh thường vào Shen." borderClass="border-orange-500/70" precision={1} />}
@@ -817,7 +819,12 @@ function GrievousStatus({source='brambleVest',remaining}:{source?:HudSnapshot['g
  return <TimedStatusIcon src={item.icon} remaining={remaining} maxDuration={3} title="Vết Thương Sâu" description={`Giảm 40% hồi máu · Nguồn: ${item.title}.`} borderClass="border-red-500" precision={1}/>;
 }
 
-function TimedStatusIcon({ src, remaining, maxDuration, title, description, borderClass, precision = 0,statusId }: {
+function YunaraESpeedStatus({remaining}:{remaining:number}){
+  if(remaining<=0)return null;
+  return <TimedStatusIcon src={YUNARA_ICONS.e} remaining={remaining} maxDuration={2} title="Tịnh Hồn Vũ Ảnh" description="+28% tốc chạy." borderClass="border-violet-400" precision={1} skillStatusId="yunara-e"/>;
+}
+
+function TimedStatusIcon({ src, remaining, maxDuration, title, description, borderClass, precision = 0,statusId,skillStatusId }: {
   src: string;
   remaining: number;
   maxDuration: number;
@@ -826,10 +833,11 @@ function TimedStatusIcon({ src, remaining, maxDuration, title, description, bord
   borderClass: string;
   precision?: 0 | 1;
   statusId?: string;
+  skillStatusId?: string;
 }) {
   return (
     <StatusTooltip label={title} detail={`${description} Còn ${remaining.toFixed(1)} giây.`}>
-      <span className={`relative block h-6 w-6 overflow-hidden border ${borderClass}`} data-boot-buff={statusId}>
+      <span className={`relative block h-6 w-6 overflow-hidden border ${borderClass}`} data-boot-buff={statusId} data-skill-buff={skillStatusId}>
         <img src={src} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         <CooldownClock cd={remaining} maxCd={maxDuration} />
         <StatusCountdownBadge remaining={remaining} precision={precision} />

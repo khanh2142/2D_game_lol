@@ -6,7 +6,8 @@ import { applyHextechSlow } from '../systems/hextechItemRules';
 import { crowdControlScale } from '../systems/bootEffects';
 import { isYoneBotUntargetable,isYonePlayerUntargetable } from '../yone';
 
-export const YUNARA_W_ORB={range:510,speed:690,contactSpeed:125,slowBudget:1.2,linger:1,interval:.25,flightPulseRadius:34,expandedRadius:56,initialRatio:.70,pulseRatio:.10,maxPulses:4} as const;
+import {YUNARA_W_ORB} from './yunaraWBalance';
+export {YUNARA_W_ORB} from './yunaraWBalance';
 export interface YunaraWOrbState { age:number;distanceLeft:number;slowLeft:number;expanded:boolean;lingerLeft:number;pulseClock:number;hits:Map<number,number> }
 export function newYunaraWOrb():YunaraWOrbState{
  return {age:0,distanceLeft:YUNARA_W_ORB.range,slowLeft:YUNARA_W_ORB.slowBudget,expanded:false,lingerLeft:YUNARA_W_ORB.linger,pulseClock:0,hits:new Map()};

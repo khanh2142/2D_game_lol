@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {YasuoGameEngine} from '../src/game/engine';
 import {soundFX} from '../src/game/audio';
 import {fireYunaraBasic,castYunaraSkill,tickYunara,updateYunaraBot} from '../src/game/champions/yunaraCombat';
+import {updateAllyChampionCombat} from '../src/game/champions/ioniaAlliesCombat';
 import {updateProjectiles} from '../src/game/systems/projectiles';
 import {spawnEnemyFromTemplate} from '../src/game/systems/enemies';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
@@ -106,7 +107,7 @@ test('Yunara voices play on legal skill cast and projectile release, not windup'
  }finally{soundFX.playIonianCue=old;}
 }));
 
-import {drawYunaraOrbGlow,yunaraOrbGlowMode,YUNARA_ORB_CENTERS,drawYunaraBody} from '../src/game/champions/yunaraVisual';
+import {drawYunaraOrbGlow,yunaraOrbGlowMode,YUNARA_ORB_CENTERS,drawYunaraBody,drawYunaraRunTrail,yunaraE2Pose} from '../src/game/champions/yunaraVisual';
 test('Yunara bead glow is driven by live Q or R timers, with R priority and no defeat glow',()=>{
  assert.equal(yunaraOrbGlowMode(0,{}),null);
  assert.equal(yunaraOrbGlowMode(0,{yunaraQRemaining:1}), 'q');
@@ -158,10 +159,12 @@ test('actual projectile renderer selects basic/W/W2 without changing travel or c
  const calls:any[][]=[];
  Object.assign(globalThis,{Image:class{complete=true;naturalWidth=720;src=''}});
  releaseCachedImages(Object.values(YUNARA_VFX).map(v=>v.src));
- const ctx={save:noop,restore:noop,translate:noop,rotate:noop,globalAlpha:1,drawImage:(...args:any[])=>calls.push(args)} as unknown as CanvasRenderingContext2D;
+ const alpha:number[]=[],stack:number[]=[];
+ const ctx={save(this:{globalAlpha:number}){stack.push(this.globalAlpha);},restore(this:{globalAlpha:number}){this.globalAlpha=stack.pop()!;},translate:noop,rotate:noop,globalAlpha:1,drawImage(this:{globalAlpha:number},...args:any[]){calls.push(args);alpha.push(this.globalAlpha);}} as unknown as CanvasRenderingContext2D;
  try{
   for(const proj of [a,w,w2]){proj.yunaraLaunchDelay=0;const snapshot={...proj};assert.equal(drawYunaraProjectile(ctx,proj,.15),true);assert.deepEqual(proj,snapshot);}
-  assert.equal(calls.length,3);assert.deepEqual(calls.map(x=>x.slice(3,5)),[[112,112],[144,144],[448,64]]);
+  assert.equal(calls.length,4);assert.deepEqual(calls.map(x=>x.slice(3,5)),[[112,112],[144,144],[144,144],[448,64]]);
+  assert.deepEqual(calls[1],calls[2]);assert.deepEqual(alpha,[1,1,.45,1]);assert.equal(ctx.globalAlpha,1);
  }finally{releaseCachedImages(Object.values(YUNARA_VFX).map(v=>v.src));Object.assign(globalThis,{Image:oldImage});}
 }));
 test('Q/E/R cast VFX is transient, follows real skill state, and never displays on defeat',()=>game((eng,s)=>{
@@ -182,7 +185,7 @@ test('W normal keeps spinning after impact, slows its own travel, pulses at most
  for(let i=0;i<15;i++){s.time+=1/60;updateProjectiles(s,1/60);}
  assert.ok(orb.x-beforeX<690*.25);assert.ok(e.hp<beforeHP);
  for(let i=0;i<300&&!orb.yunaraWOrb.expanded;i++){s.time+=1/60;updateProjectiles(s,1/60);}
- assert.ok(orb.yunaraWOrb.expanded&&s.projectiles.includes(orb));assert.ok(Math.abs(Math.hypot(orb.x-startX,orb.y-startY)-510)<1e-6);
+ assert.ok(orb.yunaraWOrb.expanded&&s.projectiles.includes(orb));assert.ok(Math.abs(Math.hypot(orb.x-startX,orb.y-startY)-460)<1e-6);
  const endpoint=orb.x;place(e,endpoint-e.w/2);const before=e.hp;
  for(let i=0;i<58;i++){s.time+=1/60;updateProjectiles(s,1/60);}
  assert.equal(orb.x,endpoint);assert.ok(orb.yunaraWOrb.hits.get(e.uid)<=4);assert.ok(e.hp<=before);
@@ -275,3 +278,49 @@ test('normal W uses all eight two-bead orbit frames with continuous fractional r
  }
  const loop=yunaraWSpinPose(Math.PI*2/13);assert.equal(loop.index,0);assert.ok(loop.remainder<1e-6);
 });
+
+
+test('Yunara E speed status uses actual 2s timer and disappears when expired; R stays',()=>game((_eng,s)=>{
+ const p=s.player;
+ const markup=()=>renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any));
+ assert.doesNotMatch(markup(),/data-skill-buff="yunara-e"/);
+ castYunaraSkill(s,'E');let html=markup();
+ assert.match(html,/data-skill-buff="yunara-e"[\s\S]*?data-status-countdown=""[^>]*>2,0</);
+ assert.match(html,/\+28% tốc chạy/);
+ updateAllyChampionCombat(s,.7);html=markup();
+ assert.match(html,/data-skill-buff="yunara-e"[\s\S]*?data-status-countdown=""[^>]*>1,3</);
+ updateAllyChampionCombat(s,1.3);assert.doesNotMatch(markup(),/data-skill-buff="yunara-e"/);
+ castYunaraSkill(s,'R');p.cdE=0;castYunaraSkill(s,'E');html=markup();
+ assert.doesNotMatch(html,/data-skill-buff="yunara-e"/);assert.match(html,/Siêu Phàm/);
+}));
+test('Yunara bot E speed status exposes the actual enemy buff timer',()=>game((eng,s)=>{
+ eng.selectDevUnit('yunara_bot');const bot=s.enemies.find((e:any)=>e.bot?.champion==='yunara'),b=bot.bot;
+ place(s.player,900);place(bot,1040);s.dev.panelOpen=false;s.player.invulnTimer=0;s.dev.enemyAiActive=true;b.cooldowns.r=99;b.cooldowns.w=99;b.thinkDelay=0;b.cooldowns.e=0;
+ updateYunaraBot(s,bot,b,1/60);s.rangedBasicTargetUid=bot.uid;
+ const hud=buildHudSnapshot(s);
+ assert.equal(hud.activeBoss?.yunaraESpeedRemaining,2);
+ assert.match(renderToStaticMarkup(createElement(GameHud,{hud} as any)),/data-status-effects="enemy"[\s\S]*?data-skill-buff="yunara-e"/);
+ b.ionian.visual.moveBoostTimer=0;assert.doesNotMatch(renderToStaticMarkup(createElement(GameHud,{hud:buildHudSnapshot(s)} as any)),/data-skill-buff="yunara-e"/);
+}));
+
+
+test('E run trail uses exactly two prior frames behind live movement, no trail on idle, defeat or expiry',()=>{
+ const sprite={} as CanvasImageSource,calls:any[][]=[],alpha:number[]=[],stack:number[]=[];
+ const ctx:any={globalAlpha:1,save(){stack.push(this.globalAlpha)},restore(){this.globalAlpha=stack.pop()!},drawImage(...args:any[]){calls.push(args);alpha.push(this.globalAlpha)}};
+ const body={onGround:true,vx:250,facing:1 as const,defeatTimer:0};
+ drawYunaraRunTrail(ctx,sprite,'run',4,94,body,2);
+ assert.equal(calls.length,2);assert.deepEqual(alpha,[.12,.26]);assert.equal(ctx.globalAlpha,1);
+ const width=94*256/232;assert.ok(calls[0][5]+width/2<calls[1][5]+width/2&&calls[1][5]+width/2<0);
+ assert.deepEqual(calls.map(x=>x[1]),[2*256,3*256]);
+ calls.length=0;drawYunaraRunTrail(ctx,sprite,'run',4,94,{...body,vx:-250},2);assert.ok(calls[0][5]+width/2>0);
+ calls.length=0;for(const [pose,b,time] of [['idle',body,2],['run',{...body,vx:0},2],['run',{...body,defeatTimer:1},2],['run',body,0]] as const)drawYunaraRunTrail(ctx,sprite,pose,4,94,b,time);
+ assert.equal(calls.length,0);
+});
+test('E2 switches to forward leaning run pose during dash and recovers without affecting ordinary E',()=>game((_eng,s)=>{
+ const p=s.player,v=s.allyChampion;
+ castYunaraSkill(s,'E');assert.equal(v.yunaraE2Visual,false);assert.equal(yunaraE2Pose(v),undefined);
+ castYunaraSkill(s,'R');p.cdE=0;castYunaraSkill(s,'E');
+ assert.equal(v.yunaraE2Visual,true);assert.equal(selectYunaraPose(p,v,0).pose,'run');
+ updateAllyChampionCombat(s,.09);assert.ok(yunaraE2Pose(v)!.lean>.2);
+ updateAllyChampionCombat(s,.2);assert.equal(yunaraE2Pose(v),undefined);
+}));

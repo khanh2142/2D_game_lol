@@ -4,6 +4,10 @@ Nguồn tên, vai trò và bộ kỹ năng: [Riot Games](https://www.leagueofleg
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.7.5 | 🔵 **Cập nhật** | W vệt xoáy | Tăng độ rõ vệt tím mờ sau hai châu bằng lớp phủ 45% cùng frame; giữ nguyên kích thước, tốc độ xoay và DPS. |
+| 02/01/2027 | v0.7.5 | 🔵 **Cập nhật** | E trạng thái tốc chạy | Icon E status bar +28% tốc chạy, đếm ngược 2 giây và biến mất khi hết buff; E Siêu Phàm không tạo buff giả. |
+| 02/01/2027 | v0.7.5 | 🔴 **Nerf** | W thường tầm bay | **510 → 460px**; W2 570px, DPS và thời gian xoáy giữ nguyên. |
+| 02/01/2027 | v0.7.5 | 🔵 **Cập nhật** | E animation | E thường hai bóng mờ từ sheet chạy khi buff đang còn và di chuyển; E2 nghiêng thân lao theo hướng lướt, giữ nguyên cơ chế. |
 | 02/01/2027 | v0.7.4 | 🟢 **Buff** | W2 tốc độ tia | **1400 → 1700 px/s**, giữ nguyên đường báo 0,16s, tầm, sát thương và hồi chiêu. |
 | 02/01/2027 | v0.7.4 | 🔵 **Cập nhật** | W xoáy Linh Châu | 8 frame hai Linh Châu xoay 360° theo mặt phẳng dọc, nội suy xoay giữa các frame, giữ nguyên DPS và phạm vi. |
 | 02/01/2027 | v0.7.3 | 🔵 **Cập nhật** | W2 Hồ Quang Hủy Diệt | Atlas 8 frame người chơi cung cấp: báo dải thẳng 0,16s, tia xanh bay xuyên trục ngắm; không đổi tầm/tốc/damage/CD, W thường giữ nguyên. |
