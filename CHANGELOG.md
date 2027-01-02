@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.4
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Giao diện | 🔵 **Cập nhật** | Hội thoại NPC | Bỏ nút Mở cửa hàng khỏi bong bóng thoại. Chỉ giữ Tiếp tục/Nhận quà/Xong; mở cửa hàng bằng nút Cửa hàng riêng hoặc P. |
+
 ## 02/01/2027 · v0.8.3
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

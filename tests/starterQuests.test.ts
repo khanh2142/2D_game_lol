@@ -113,7 +113,7 @@ test('old pending only and preowned gear: one completion; legacy completed never
  assert.equal(s.save.gold,2600);assert.equal(s.save.exp,100);
  assert.ok(!entries(s).pending.some(q=>q.id===DORAN_STARTER_QUEST_ID));
 }));
-test('merchant tutorial dialogue offers immediate shop button with guidance',()=>{
- const html=renderToStaticMarkup(createElement(NpcDialogue,{anchor:{x:100,y:100},mode:'merchant',speaker:'Shen',line:'Mở cửa hàng và mua Khiên Doran',advanceRef:{current:null},onClaim:()=>true,onClose:()=>{},onMenu:()=>{},canOpenShop:true}));
- assert.match(html,/Mở cửa hàng và mua Khiên Doran/);assert.match(html,/<button[^>]*>Mở cửa hàng<\/button>/);
+test('merchant tutorial dialogue keeps guidance, but shops open only through their separate control',()=>{
+ const html=renderToStaticMarkup(createElement(NpcDialogue,{anchor:{x:100,y:100},mode:'merchant',speaker:'Shen',line:'Mở cửa hàng và mua Khiên Doran',advanceRef:{current:null},onClaim:()=>true,onClose:()=>{}}));
+ assert.match(html,/Mở cửa hàng và mua Khiên Doran/);assert.doesNotMatch(html,/<button[^>]*>Mở cửa hàng<\/button>/);assert.match(html,/>Xong/);
 });

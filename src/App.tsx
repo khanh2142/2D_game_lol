@@ -121,11 +121,6 @@ export default function App() {
     soundFX.cancelNpcVoice();
     setIntroAnchor(null);
   }, []);
-  const openNpcMenu = useCallback(() => {
-    const shop=nearbyShopModal(engineRef.current);
-    closeIntro();
-    if (shop) setActiveModal(shop);
-  }, [closeIntro]);
   const claimIntroGift = useCallback(() => engineRef.current?.finishAreliaIntro() ?? false, []);
   const [meleeTargeting, setMeleeTargeting] = useState(loadMeleeTargeting);
   const handleMeleeTargeting = (enabled: boolean) => {
@@ -480,7 +475,7 @@ export default function App() {
       {NpcDialogue && introAnchor && npcAnchor && !activeModal && gameState === 'PLAYING' && (
         <NpcDialogue
           anchor={npcAnchor} advanceRef={advanceNpc} mode={introAnchor.mode} speaker={introAnchor.name} line={introAnchor.line}
-          onClaim={claimIntroGift} onClose={closeIntro} onMenu={openNpcMenu} canOpenShop={['merchant_arelia','merchant_hayun','merchant_shen','merchant_irelia'].includes(introAnchor.id)}
+          onClaim={claimIntroGift} onClose={closeIntro}
         />
       )}
 
