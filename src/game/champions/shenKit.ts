@@ -4,11 +4,11 @@ export const SHEN_PASSIVE_COOLDOWN = 10;
 export const SHEN_PASSIVE_SHIELD_SECONDS = 2;
 export const SHEN_Q_SLOW_SECONDS = .25;
 export const SHEN_Q_SLOW_MOVE_SCALE = .1;
-export const SHEN_W_SECONDS = 1.75;
+export const SHEN_W_SECONDS = 1.5;
 export const SHEN_W_ARM_SECONDS = 2;
 export const SHEN_W_RADIUS = 86;
 export const SHEN_E_TAUNT_SECONDS = 1.75;
-export const SHEN_E_MAGIC_POWER_RATIO = .15;
+export const SHEN_E_MAGIC_POWER_RATIO = .10;
 
 export function shenEDamage(maxHp: number, magicPower: number): number {
   return 35 + Math.max(0,maxHp - 700) * .09 + Math.max(0,magicPower) * SHEN_E_MAGIC_POWER_RATIO;
@@ -123,7 +123,7 @@ export function beginShenW(state: ShenKitState, caster: Caster, allies: readonly
 export function shenQDamage(targetMaxHp: number, ap: number, strong: boolean, remainingStacks: number): number {
   // Called after consuming a Q stack: 2 = first hit, 1 = second, 0 = third.
   const hpRatio = remainingStacks > 0 ? (strong ? .035 : .025) : (strong ? .04 : .03);
-  return (Number.isFinite(targetMaxHp) ? Math.max(0,targetMaxHp) : 0) * hpRatio + (Number.isFinite(ap) ? Math.max(0,ap) : 0) * (strong ? .15 : .10);
+  return (Number.isFinite(targetMaxHp) ? Math.max(0,targetMaxHp) : 0) * hpRatio + (Number.isFinite(ap) ? Math.max(0,ap) : 0) * (strong ? .12 : .10);
 }
 export function shenQSpeed(state: ShenKitState): number { return state.shenQStrong && state.shenEmpowerStacks > 0 ? 1.5 : 1; }
 export const SHEN_BASIC_ENERGY_REFUND = 3;

@@ -6,6 +6,15 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.0
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cân bằng | 🔴 **Nerf** | Shen Q cường hóa | Hệ số SMPT khi Kiếm Hồn xuyên mục tiêu **15% → 12%** mỗi đòn; Q thường 10% và % HP địch giữ nguyên. |
+| Cân bằng | 🔴 **Nerf** | Shen W | Vòm chặn đòn thường **1,75s → 1,5s**; giữ thời gian chờ kích hoạt, hồi chiêu và R solo. |
+| Cân bằng | 🔴 **Nerf** | Shen E | Hệ số SMPT **15% → 10%**, giữ sát thương nền, hệ số máu, tầm và khiêu khích. |
+| Cân bằng | 🔴 **Nerf** | Shen R solo · Nhất Thống | Hồi khi đáp thành công giảm **15% → 10% máu đã mất** (player và bot); giữ 5% khiên theo máu tối đa, 18s hồi chiêu và cơ chế đồng minh. |
+
 ## 02/01/2027 · v0.8.20
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

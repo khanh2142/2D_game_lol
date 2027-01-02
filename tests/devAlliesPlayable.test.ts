@@ -219,7 +219,7 @@ test('Karma kit: ranged basic bolt, R Mantra empowers Q splash, W delayed stuns,
 
 test('Shen Q damage ramps over three hits in normal and blade-crossed cases',()=>{
   assert.deepEqual([2,1,0].map(stacks=>shenQDamage(1000,100,false,stacks)),[35,35,40]);
-  assert.deepEqual([2,1,0].map(stacks=>shenQDamage(1000,100,true,stacks)),[50,50,55]);
+  assert.deepEqual([2,1,0].map(stacks=>shenQDamage(1000,100,true,stacks)),[47,47,52]);
 });
 
 test('Shen Q crosses only targets on the blade path, and bonus damage is per target', () => withDevEngine((engine,s) => {
@@ -247,7 +247,7 @@ test('Shen Q crosses only targets on the blade path, and bonus damage is per tar
   tryBasicAttackAllyChampion(s);
   assert.equal(s.allyChampion.shenEmpowerStacks,2);
   const lastHit = () => s.dev.damageLogs.find((x:any)=>x.sourceName.includes('Q Kiếm Hồn'));
-  assert.equal(lastHit().rawDamage, Math.round(35 + ap*.15));
+  assert.equal(lastHit().rawDamage, Math.round(35 + ap*.12));
   assert.equal(p.resource.current,75);
   b.y=p.y;
   p.basicAttackCooldown=0;
@@ -258,7 +258,7 @@ test('Shen Q crosses only targets on the blade path, and bonus damage is per tar
   s.enemies=[a];
   tryBasicAttackAllyChampion(s);
   assert.equal(s.allyChampion.shenEmpowerStacks,0);
-  assert.equal(lastHit().rawDamage, Math.round(40 + ap*.15));
+  assert.equal(lastHit().rawDamage, Math.round(40 + ap*.12));
 }));
 
 test('Shen W only blocks basic attacks in the blade zone, and E taunts without knocking up', () => withDevEngine((_engine,s) => {
@@ -266,7 +266,7 @@ test('Shen W only blocks basic attacks in the blade zone, and E taunts without k
   const p=s.player,e=s.enemies[0];
   Object.assign(e,{isDummy:false,x:p.x+22,y:p.y,hp:1000});
   tryCastAllyChampionSkill(s,'W');
-  assert.equal(s.allyChampion.shenDomeTimer,1.75);
+  assert.equal(s.allyChampion.shenDomeTimer,1.5);
   assert.equal(damagePlayer(s,150,'basic','Thử'),0);
   assert.ok((damagePlayer(s,300,'skill','Thử') ?? 0) > 0);
   p.invulnTimer=0;
@@ -304,9 +304,9 @@ test('Shen E real dash only applies Shen damage and taunt, never Yasuo mark or c
   }finally{Math.random=random;}
 }));
 
-test('Shen E magic scales by 15% AP for player and bot', () => withDevEngine((engine,s) => {
-  assert.equal(Math.round(shenEDamage(2240,100)),189);
-  assert.equal(shenEDamage(1000,100)-shenEDamage(1000,0),15);
+test('Shen E magic scales by 10% AP for player and bot', () => withDevEngine((engine,s) => {
+  assert.equal(Math.round(shenEDamage(2240,100)),184);
+  assert.equal(shenEDamage(1000,100)-shenEDamage(1000,0),10);
   engine.selectDevUnit('shen_bot');
   s.dev.panelOpen=false;
   const e=s.enemies[0],p=s.player;
@@ -319,7 +319,7 @@ test('Shen E magic scales by 15% AP for player and bot', () => withDevEngine((en
   e.bot.ionian={visual,cast:{move:'e',spent:false,facing:1,mantra:false},marked:0,tether:0};
   updateIonianBot(s,e,e.bot,'shen',.01);
   const log=s.dev.damageLogs.find((x:any)=>x.sourceName.includes('· E'));
-  assert.equal(log.rawDamage,189);
+  assert.equal(log.rawDamage,184);
   assert.match(log.note,/Sau kháng phép/);
   assert.equal(s.shenTaunt.uid,e.uid);
   assert.equal(s.shenTaunt.maxDuration,1.75);
@@ -396,7 +396,7 @@ test('Shen solo R rechecks a safe landing and heals only on successful arrival',
   p.vy=560;
   updateAllyChampionCombat(s,.01);
   assert.ok(Math.abs(p.x-from)>660,'whole-map self R exceeds its old range');
-  assert.equal(p.hp,1150);
+  assert.equal(p.hp,1100);
   assert.equal(s.yone.shield,100);
   assert.equal(p.vy,0);
   assert.equal(p.onGround,true);
@@ -3437,7 +3437,7 @@ test('Shen Q uses the finite displayed training HP, leaves dummy immortal and lo
  p.basicAttackCooldown=0;
  tryBasicAttackAllyChampion(s);
  const hit=s.dev.damageLogs.find((x:any)=>x.sourceName.includes('Q Kiếm Hồn'));
- assert.equal(hit.rawDamage,Math.round(e.dummyHealth.maxHp*.035+ap*.15));
+ assert.equal(hit.rawDamage,Math.round(e.dummyHealth.maxHp*.035+ap*.12));
  assert.ok(Number.isFinite(hit.finalDamage));
  assert.ok(Number.isFinite(s.dev.totalDamageDealt));
  assert.equal(e.hp,Infinity);assert.ok(!e.dead);

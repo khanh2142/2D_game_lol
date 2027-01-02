@@ -22,7 +22,8 @@ test('Shen solo R rejects narrow ledges, overhead solids, danger and the far sid
     assert.ok(land.x+caster.w<=1010-26);
   }
   assert.equal(findShenSoloLanding(region,caster,foes,[{x:640,y:500,w:400,h:120}],[1015],.5),undefined);
-  assert.deepEqual(shenSoloRecovery({hp:500,maxHp:2000}),{heal:225,shield:100});
+  assert.deepEqual(shenSoloRecovery({hp:500,maxHp:2000}),{heal:150,shield:100});
+  assert.deepEqual(shenSoloRecovery({hp:2000,maxHp:2000}),{heal:0,shield:100});
 });
 
 test('Shen solo R chooses maximum actual displacement independent of roll and enemy clearance',()=>{
@@ -73,7 +74,9 @@ test('Shen solo R bot chooses the same farthest landing after its channel',async
     assert.ok(Math.abs(b.ionian.visual.shenRBot.until-s.time-2.5)<1e-8);
     const startX=e.x;
     s.time+=2.49;updateIonianBot(s,e,b,'shen',2.49);assert.equal(e.x,startX);
+    const beforeHp=e.hp,expectedHeal=Math.round((e.maxHp-beforeHp)*.10);
     s.time+=.011;updateIonianBot(s,e,b,'shen',.011);
+    assert.equal(e.hp,beforeHp+expectedHeal);assert.equal(b.shield,Math.round(e.maxHp*.05));
     assert.equal(e.x,expected.x);assert.equal(e.y+e.h,expected.footY);
     assert.equal(e.onGround,true);assert.equal(e.vx,0);assert.equal(e.vy,0);
   } finally { engine.destroy();soundFX.setMuted(muted);Object.assign(globalThis,{window:previousWindow,Image:previousImage}); }

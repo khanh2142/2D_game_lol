@@ -5,7 +5,7 @@ import { getPortalLockReason } from './quests';
 import { REGIONS } from '../worldData';
 
 export const SHEN_SOLO_R_MIN_ENEMY_DISTANCE = 250;
-export const SHEN_SOLO_R_HEAL_MISSING_RATIO = .15;
+export const SHEN_SOLO_R_HEAL_MISSING_RATIO = .10;
 export const SHEN_SOLO_R_SHIELD_RATIO = .05;
 const TELEPORT_MIN_DISTANCE = 120;
 // Solo recall can traverse the entire current region, subject to safe landing and gate checks.

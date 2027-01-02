@@ -61,7 +61,7 @@ test('Spirit Blade retains real anchor; W uses arming, active, and end frames',(
     assert.equal(blade.angle,0);assert.equal(blade.x,50);assert.ok(Math.abs(blade.y-66)<=90*.06+1e-8);
   }
   assert.equal(sampleShenSpiritBlade(0,0,90,1,.3,0).frame,2);
-  assert.equal(shenRefugeFrame(0,true),0);assert.equal(shenRefugeFrame(1.75),3);
+  assert.equal(shenRefugeFrame(0,true),0);assert.equal(shenRefugeFrame(1.5),3);
   assert.ok(shenRefugeFrame(1)>1&&shenRefugeFrame(1)<6);
   assert.equal(shenRefugeFrame(.2),6);assert.equal(shenRefugeFrame(.08),7);
   assert.equal(shenWeaponPose(0,true,true),'spirit');
@@ -107,11 +107,11 @@ test('W dome stays centered with identical ground radius across all eight source
 });
 
 test('W dome appears immediately and keeps its normal dissolve frames',()=>{
-  assert.equal(shenRefugeFrame(1.75),3);
-  assert.equal(shenRefugeFrame(1.701),3);
-  assert.equal(shenRefugeFrame(1.70),3);
-  assert.equal(shenRefugeFrame(1.651),3);
-  assert.equal(shenRefugeFrame(1.65),3);
+  assert.equal(shenRefugeFrame(1.5),3);
+  assert.equal(shenRefugeFrame(1.451),3);
+  assert.equal(shenRefugeFrame(1.45),3);
+  assert.equal(shenRefugeFrame(1.401),3);
+  assert.equal(shenRefugeFrame(1.4),3);
   assert.equal(shenRefugeFrame(.2),6);
   assert.equal(shenRefugeFrame(.08),7);
 });

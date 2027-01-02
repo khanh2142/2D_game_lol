@@ -4,6 +4,10 @@
 
 | Ngày | Trạng thái | Loại | Mục | Thay đổi |
 | :--- | :--- | :--- | :--- | :--- |
+| 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **Q xuyên kiếm** | Hệ số SMPT mỗi đòn **15% → 12%**; Q thường 10% và % HP mục tiêu giữ nguyên. |
+| 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **W Bảo Hộ** | Thời gian vòm **1,75s → 1,5s**; hồi chiêu, chờ kích hoạt và vòm R solo không đổi. |
+| 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **E Vô Ảnh Bộ** | Hệ số SMPT **15% → 10%**; các hệ số HP, sát thương nền, khiêu khích giữ nguyên. |
+| 02/01/2027 | v0.9.0 | 🔴 **Nerf** | **R solo · hồi máu** | **15% → 10% lượng HP đã mất** khi đáp thành công; áp dụng player/bot. Giữ khiên 5% HP tối đa, hồi chiêu 18s và R đồng minh. |
 | 31/12/2026 | v0.6.70 | 🔵 **Cập nhật** | Voice line | 16 clip VO gốc theo hành động, 5 câu di chuyển, 3 đòn thường, 2 mỗi kỹ năng; phát luân phiên, AAC iOS. |
 | 31/12/2026 | v0.6.66 | 🔵 **Cập nhật** | Kiến trúc kit | Tách bộ kỹ năng khỏi điều phối chung và giữ nguyên sát thương, cooldown, tài nguyên, animation; kiểm thử đối chứng player/bot. |
 | 27/12/2026 | v0.6.34 | 🔴 **Nerf** | **Áo Choàng Diệt Vong** | Đau Đớn giảm bán kính **160px → 85px** khớp hiệu ứng khói linh hồn 6 frame. Giữ sát thương, hồi HP và nhịp 4s. |

@@ -1,3 +1,4 @@
+import {SHEN_W_SECONDS} from '../champions/shenKit';
 import {zaahenActionDuration} from '../champions/zaahenTiming';
 import type { ChampionKind } from '../types';
 
@@ -15,7 +16,7 @@ export const ANIMATION_CLIPS: Record<ChampionKind,readonly PreviewClip[]> = {
     clip('eBack','E · Nhập xác',.9),clip('r','R',1.12),clip('spirit','Linh hồn',1.2)],
   zed:[...basic,clip('basic','Đánh thường',.26),...['q','w','e','r'].map(id=>clip(id,id.toUpperCase(),.24))],
   karma:[...basic,clip('basic','Đánh thường',.5),...skills,clip('mantra','Mantra',1.6)],
-  shen:[...basic,clip('basic','Đánh thường 1',.5),clip('shenBasic2','Đánh thường 2',.5),clip('shenIdleQ','Đứng · Q cường hóa'),clip('shenRunQ','Chạy · Q cường hóa'),clip('q','Q',.5),clip('w','W',1.75),clip('e','E',.5),clip('r','R',2.5),clip('empowered','Q · Đánh thường 1',.5),clip('shenEmpowered2','Q · Đánh thường 2',.5)],
+  shen:[...basic,clip('basic','Đánh thường 1',.5),clip('shenBasic2','Đánh thường 2',.5),clip('shenIdleQ','Đứng · Q cường hóa'),clip('shenRunQ','Chạy · Q cường hóa'),clip('q','Q',.5),clip('w','W',SHEN_W_SECONDS),clip('e','E',.5),clip('r','R',2.5),clip('empowered','Q · Đánh thường 1',.5),clip('shenEmpowered2','Q · Đánh thường 2',.5)],
   xinzhao:[...basic,clip('basic','Đâm thương',.32),...skills],
   zaahen:[...basic,clip('basic','Đại đao 1',.32),clip('basic2','Đại đao 2',.32),clip('q','Q1 – Hai nhát',.32),clip('q2','Q2 – Hất tung',.32),clip('w','W – Đâm kéo',zaahenActionDuration('w')),clip('e','E – Lướt quét',zaahenActionDuration('e')),clip('r','R – Giáng đao',zaahenActionDuration('r'))],
   yunara:[...basic,clip('basic','Đánh thường',.3),...skills],
