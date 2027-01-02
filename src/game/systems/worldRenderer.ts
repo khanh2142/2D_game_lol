@@ -1,3 +1,4 @@
+import {drawBeastAtakhanProjectile} from './atakhanBeastVisual';
 import {drawYunaraProjectile} from './yunaraVfx';
 import {YUNARA_SPRITES} from '../champions/yunaraVisual';
 import {IONIA_RALLY_MODEL_HEIGHT} from './finalAtakhanRenderer';
@@ -341,6 +342,7 @@ export function drawHealingEffect(
 
 export function drawProjectile(ctx: CanvasRenderingContext2D, proj: Projectile, time: number): void {
   if((proj.yunaraLaunchDelay??0)>1e-8)return;
+  if(drawBeastAtakhanProjectile(ctx,proj,time))return;
   if(drawYunaraProjectile(ctx,proj,time))return;
   if (drawKarmaQFireball(ctx, proj, time)) return;
   if (proj.ireliaRVolleyVisual) { drawIreliaRProjectile(ctx, proj); return; }

@@ -2,11 +2,13 @@ import type { EnemyEntity } from '../types';
 import { ATAKHAN_SPEECH_SEC, ATAKHAN_LIFT_SEC, ATAKHAN_OUTRO_SEC } from './atakhanStory';
 import { getCachedImage } from './imageCache';
 import { ATAKHAN_SKILLS } from './atakhanCombat';
+import {drawBeastAtakhanCast,drawBeastAtakhanAttack} from './atakhanBeastVisual';
 
 /** World-space telegraphs use the same locked rectangles as damage checks. */
 export function drawAtakhanAttack(ctx: CanvasRenderingContext2D, e: EnemyEntity): void {
   const a = e.atakhanAction;
   if (e.dead || !a) return;
+  if(drawBeastAtakhanAttack(ctx,e))return;
   const progress = Math.min(1, a.elapsed / a.windup);
   const fade = a.resolved ? Math.max(0, 1 - (a.elapsed - a.windup) / .65) : 1;
   ctx.save();
@@ -137,6 +139,7 @@ export function atakhanDrawingFrame(e: EnemyEntity, time: number): { name: PoseN
 
 /** Boss-local coordinates: enemy renderer already flips by e.facing. */
 export function drawAtakhanSprite(ctx: CanvasRenderingContext2D, e: EnemyEntity, time: number, override?:{name:PoseName;frame:number}): boolean {
+  if(!override&&drawBeastAtakhanCast(ctx,e))return true;
   const pose=override??atakhanDrawingFrame(e,time);
   const chosen=getCachedImage(`${STRIPS}/${pose.name}.webp`);
   const sheet=chosen??getCachedImage(`${STRIPS}/idle.webp`);

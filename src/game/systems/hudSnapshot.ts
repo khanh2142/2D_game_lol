@@ -9,6 +9,7 @@ import {vowDebtRemaining} from './knightsVow';
 import {baseHealthRegen} from './healthRegen';
 import {healingScale} from './grievousWounds';
 import {grievousRemaining,grievousSource} from './grievousWounds';
+import {atakhanRendStacks,atakhanRendRemaining,atakhanRendDefense} from './atakhanRend';
 import {buildOpponentInspection} from './opponentInspection';
 import {guinsooAttackSpeed,guinsooActive} from './guinsoo';
 import {twilightRemaining,twilightPhase} from './twilightBow';
@@ -115,6 +116,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     hp: Math.ceil(p.hp),
     healthRegen:baseHealthRegen(ctx.save.ioniaGear)*healingScale(p,ctx.time),
     grievousRemaining:grievousRemaining(p,ctx.time),
+    atakhanRendStacks:atakhanRendStacks(p,ctx.time),atakhanRendRemaining:atakhanRendRemaining(p,ctx.time),
     grievousSource:grievousSource(p,ctx.time),
     resource: snapshotResource(p.resource),
     maxHp: p.maxHp,
@@ -125,8 +127,8 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     attackDamage: computedStats.attack + ireliaPassiveAttackBonus(ireliaStacks) + (champion==='zaahen'?zaahenBonusAD(ctx.allyChampion.zaahen):0),
     omnivamp:computedStats.omnivamp+bootOmnivamp(ctx),
     magicPower: computedStats.magicPower,
-    armor: computePlayerDefense(ctx.save.level,'physical',champion)+playerBonusDefense(ctx,'physical'),
-    magicResist: computePlayerDefense(ctx.save.level,'magic',champion)+playerBonusDefense(ctx,'magic'),
+    armor: atakhanRendDefense(computePlayerDefense(ctx.save.level,'physical',champion)+playerBonusDefense(ctx,'physical'),p,ctx.time),
+    magicResist: atakhanRendDefense(computePlayerDefense(ctx.save.level,'magic',champion)+playerBonusDefense(ctx,'magic'),p,ctx.time),
     attackSpeed: 1/getChampionBasicAttackTime(champion,ctx.save.level,champion==='shen'?shenQSpeed(ctx.allyChampion):champion==='xinzhao'&&(ctx.allyChampion.xin?.eSpeedRemaining??0)>0?1.4:ireliaPassiveAttackSpeedMultiplier(ireliaStacks),ctx.save.ioniaGear,guinsooAttackSpeed(ctx.save.ioniaGear,ctx.guinsoo,ctx.time)),
     moveSpeed: getChampionMoveSpeed(champion,ctx.save.ioniaGear),
     exp: ctx.save.exp,

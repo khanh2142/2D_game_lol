@@ -26,6 +26,7 @@ import type { GameEngineContext } from './context';
 import { GRAVITY } from './physics';
 import { handleEnemyDeath } from './quests';
 import {capFinalAtakhanRaw,damageFinalAtakhanAlly,finalAtakhanTargets,finalAtakhanAllyHit} from './finalAtakhan';
+import {applyAtakhanRend} from './atakhanRend';
 import { damageBridgeAlly } from './bridgeEncounter';
 
 function flashXinRingBlock(ctx:GameEngineContext,hit:{x:number;y:number}){
@@ -177,10 +178,10 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       for (const wall of ctx.windWalls) {
         if (Boolean(wall.owner) !== proj.fromPlayer) continue;
         if (w2 ? yunaraW2Touches(previousX,previousY,proj.x,proj.y,proj.radius,wall) : (
-          (proj.fromPlayer ? Math.max(previousX, proj.x) : proj.x) + proj.radius >= wall.x &&
-          (proj.fromPlayer ? Math.min(previousX, proj.x) : proj.x) - proj.radius <= wall.x + wall.w &&
-          (proj.fromPlayer ? Math.max(previousY, proj.y) : proj.y) + proj.radius >= wall.y &&
-          (proj.fromPlayer ? Math.min(previousY, proj.y) : proj.y) - proj.radius <= wall.y + wall.h
+          (proj.fromPlayer||proj.atakhanEnergyShot ? Math.max(previousX, proj.x) : proj.x) + proj.radius >= wall.x &&
+          (proj.fromPlayer||proj.atakhanEnergyShot ? Math.min(previousX, proj.x) : proj.x) - proj.radius <= wall.x + wall.w &&
+          (proj.fromPlayer||proj.atakhanEnergyShot ? Math.max(previousY, proj.y) : proj.y) + proj.radius >= wall.y &&
+          (proj.fromPlayer||proj.atakhanEnergyShot ? Math.min(previousY, proj.y) : proj.y) - proj.radius <= wall.y + wall.h
         )) {
           removed = true;
           if (!soundFX.playYasuoSfx('wBlock')) soundFX.playBlockProjectile();
@@ -331,8 +332,8 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
     // Hit Player
     if (!removed && !proj.fromPlayer && p.hp > 0 && !(w2&&proj.hitIds?.has(-1)) && !isYonePlayerUntargetable(ctx.getChampion(),ctx.yone.action)) {
       if (w2 ? yunaraW2Touches(previousX,previousY,proj.x,proj.y,proj.radius,p) : (
-        (rVolley ? Math.max(previousX,proj.x) : proj.x) + proj.radius >= p.x &&
-        (rVolley ? Math.min(previousX,proj.x) : proj.x) - proj.radius <= p.x + p.w &&
+        (rVolley||proj.atakhanEnergyShot ? Math.max(previousX,proj.x) : proj.x) + proj.radius >= p.x &&
+        (rVolley||proj.atakhanEnergyShot ? Math.min(previousX,proj.x) : proj.x) - proj.radius <= p.x + p.w &&
         proj.y + proj.radius >= p.y &&
         proj.y - proj.radius <= p.y + p.h
       )) {
@@ -351,9 +352,11 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         const critical=proj.yunaraBasic?.critical??(extraCrit>0&&Math.random()<extraCrit);
         if(proj.hextechFrost&&proj.hitIds?.has(-1)){removeProjectile(proj);continue;}
         const rocketRepeat=!!proj.hextechRocketHits?.has(-1);
-        const rawProjectileDamage=proj.owner?capFinalAtakhanRaw(ctx,proj.owner,proj.damage,p.maxHp,true):proj.damage;
+        const baseProjectileDamage=proj.damage+(proj.atakhanEnergyShot?p.hp*.02:0);
+        const rawProjectileDamage=proj.owner?capFinalAtakhanRaw(ctx,proj.owner,baseProjectileDamage,p.maxHp,true):baseProjectileDamage;
         const hit = damagePlayer(ctx, rawProjectileDamage * (rocketRepeat?.1:1) * (critical?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&kind==='physical'?'crit':kind,
-          critical||undefined, zedSameStrike||rocketRepeat, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner,proj.yunaraBasic?{damage:proj.yunaraBasic.magic,onResolved:()=>{if(proj.owner?.bot?.ionian)yunaraBasicResolved(proj.owner.bot.ionian.visual);}}:undefined,false,false,undefined,proj.hextechFrost||!!proj.hextechRocketHits);
+          critical||undefined, zedSameStrike||rocketRepeat||proj.atakhanEnergyShot, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner,proj.yunaraBasic?{damage:proj.yunaraBasic.magic,onResolved:()=>{if(proj.owner?.bot?.ionian)yunaraBasicResolved(proj.owner.bot.ionian.visual);}}:undefined,false,false,undefined,proj.hextechFrost||!!proj.hextechRocketHits);
+        if(proj.atakhanEnergyShot&&hit!==null&&hit>0&&p.hp>0){applyAtakhanRend(p,ctx.time,5);ctx.hudVitalDirty=true;}
         if(proj.yunaraSlow&&hit!==null)applyHextechSlow(p,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(ctx.save.ioniaGear),false);
         if(proj.hextechRocketHits&&hit!==null)proj.hextechRocketHits.add(-1);
         if(proj.hextechFrost&&hit!==null){proj.hitIds?.add(-1);applyHextechSlow(p,ctx.time,.65,2*crowdControlScale(ctx.save.ioniaGear),true);}
@@ -394,8 +397,11 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
     }
 
     if(!removed&&!proj.fromPlayer)for(const ally of finalAtakhanTargets(ctx)){
-      if(proj.x+proj.radius>=ally.x&&proj.x-proj.radius<=ally.x+ally.w&&proj.y+proj.radius>=ally.y&&proj.y-proj.radius<=ally.y+ally.h){
-        damageFinalAtakhanAlly(ctx,ally.id,proj.damage,proj.style==='orb'||proj.style==='sunbolt'?'magic':'physical',proj.owner,true);removed=true;break;
+      if((proj.atakhanEnergyShot?Math.max(previousX,proj.x):proj.x)+proj.radius>=ally.x&&(proj.atakhanEnergyShot?Math.min(previousX,proj.x):proj.x)-proj.radius<=ally.x+ally.w&&
+        (proj.atakhanEnergyShot?Math.max(previousY,proj.y):proj.y)+proj.radius>=ally.y&&(proj.atakhanEnergyShot?Math.min(previousY,proj.y):proj.y)-proj.radius<=ally.y+ally.h){
+        const amount=damageFinalAtakhanAlly(ctx,ally.id,proj.damage+(proj.atakhanEnergyShot?ally.hp*.02:0),proj.style==='orb'||proj.style==='sunbolt'?'magic':'physical',proj.owner,true);
+        if(proj.atakhanEnergyShot&&amount>0&&ally.hp>0){applyAtakhanRend(ally,ctx.time,5);ctx.hudVitalDirty=true;}
+        removed=true;break;
       }
     }
     if (removed || (w2&&proj.life<=1e-8)) {

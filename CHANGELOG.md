@@ -6,6 +6,16 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.11
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Atakhan dạng thú · Nội tại | Mỗi stack giảm 1 giáp và kháng phép, tối đa 50, tồn tại 4s làm mới khi trúng. Giao tranh trong tầm 460px: +1 stack mỗi 2s. Chỉ báo stack và đồng hồ thật, không tích vĩnh viễn. |
+| Cơ chế | 🔵 **Cập nhật** | Vuốt và bắn năng lượng | Vuốt 100% AD + 3% HP hiện tại vật lý, +1 stack. Năng lượng gồng 0,5s, bắn 4 luồng cách 0,4375s, tầm 460px; mỗi luồng 25,5–68 theo cấp + 2% HP hiện tại phép, +5 stack khi trúng. Tốc 840px/s, không tự đuổi. |
+| Cơ chế | 🔵 **Cập nhật** | Vòng hủy diệt | Gồng 0,5s, tám vòng thu hẹp **420 → 105px** cách 0,34375s trong kênh 2,75s, hồi 7,5s. Vùng trúng ở mép vòng rộng 70px, mỗi lần 60–160 theo cấp + 8% HP hiện tại phép, +5 stack. Nhảy đủ cao hoặc đứng ngoài dải sẽ né được. Giới hạn sát thương dồn ở trận cuối. |
+| Hình ảnh | 🔵 **Cập nhật** | Animation/VFX dạng thú | 7 sheet thật từ chat thiết kế, tối ưu WebP ~1,2 MiB, đồng bộ frame vuốt, bắn, vòng và overlay stack; áp dụng trận cuối Ionia và Dev unit Atakhan, giữ nguyên Atakhan Cầu Gió. |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Xin Zhao tan biến | 8 frame cánh hoa hồng, phát trong 2,4s trước khi Zaahen hiện lên; sau đó thoại, bay và kết liễu Atakhan bằng R như bản trước. |
+
 ## 02/01/2027 · v0.8.10
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

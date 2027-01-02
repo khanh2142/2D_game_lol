@@ -11,6 +11,7 @@ import {YUNARA_Q_DURATION,YUNARA_R_DURATION,YUNARA_RANGE} from '../champions/yun
 import {YUNARA_MAX_STACKS} from '../champions/yunaraVisual';
 import {XIN_R_DURATION,XIN_Q_DURATION,XIN_E_SPEED_DURATION,XIN_E_RANGE,XIN_E_MARKED_RANGE,XIN_BASIC_REACH} from '../champions/xinzhaoCombat';
 import {XIN_W_TIMING,XIN_W_RANGE,XIN_R_RADIUS,XIN_E_TIMING,xinEDashProgress} from '../champions/xinzhaoTiming';
+import {atakhanRendDefense,type AtakhanRend} from './atakhanRend';
 import {applyHextechSlow} from './hextechItemRules';
 import {CHAMPION_RESOURCE,newCombatResource,canSpendResource,championSkillCost,spendResource,updateResource,type CombatResource} from './combatResource';
 import {soundFX} from '../audio';
@@ -33,7 +34,7 @@ export type FinalAlly={
  action?:FinalAllyAction;actionDuration:number;actionFacing:1|-1;firstImpactPending:boolean;dashFrom?:number;dashTo?:number;
  ad:number;ap:number;level:number;cd:Record<'q'|'w'|'e'|'r',number>;casts:Record<FinalAllyAction,number>;
  qStacks:number;qRemaining:number;rRemaining:number;eRemaining:number;passive:number;challengeRemaining:number;qVisualStrike?:number;
- fleeUntil:number;fleeTo?:number;resource?:CombatResource;observedAttack?:AtakhanAction;reactAt:number;
+ fleeUntil:number;fleeTo?:number;resource?:CombatResource;observedAttack?:AtakhanAction;observedPulse?:number;reactAt:number;atakhanRend?:AtakhanRend;
 };
 export type FinalAtakhanEncounter={
  enemy:EnemyEntity;allies:Record<FinalAllyId,FinalAlly>;
@@ -105,21 +106,21 @@ export function finalAtakhanTargets(ctx:GameEngineContext){
 // Shared raw cap before armor/shields: ordinary finale hits have counterplay,
 // even with low-health builds. Volley caps each bolt separately. Gradual late
 // pressure is bounded; actual lethal script still occurs by 60 seconds.
-export function capFinalAtakhanRaw(ctx:GameEngineContext,boss:EnemyEntity,raw:number,maxHp:number,volley=false):number{
+export function capFinalAtakhanRaw(ctx:GameEngineContext,boss:EnemyEntity,raw:number,maxHp:number,volley=false,ring=false):number{
  if(!isFinalAtakhanBoss(ctx,boss))return raw;
  const ramp=1+Math.min(.35,Math.max(0,(ctx.finalAtakhan!.elapsed-20)/35*.35));
- return Math.min(raw*ramp,Math.max(1,maxHp*(volley?.07:.24)));
+ return Math.min(raw*ramp,Math.max(1,maxHp*(volley?.07:ring?.12:.24)));
 }
-export function damageFinalAtakhanAlly(ctx:GameEngineContext,id:FinalAllyId,raw:number,kind:DamageKind,source?:EnemyEntity,volley=false){
+export function damageFinalAtakhanAlly(ctx:GameEngineContext,id:FinalAllyId,raw:number,kind:DamageKind,source?:EnemyEntity,volley=false,ring=false){
  const f=ctx.finalAtakhan;if(!f||f.phase!=='fight')return 0;
  const a=f.allies[id];if(!a||a.hp<=0||!Number.isFinite(raw)||raw<=0)return 0;
  if(source&&isFinalAtakhanBoss(ctx,source)){
   if(id==='xinzhao'&&a.rRemaining>0&&Math.hypot(a.x+a.w/2-source.x-source.w/2,a.y+a.h/2-source.y-source.h/2)>XIN_R_RADIUS){
    spawnFloatingText(ctx,a.x+a.w/2,a.y-24,'BÁN NGUYỆT · CHẶN','#fde68a',.65);return 0;
   }
-  raw=capFinalAtakhanRaw(ctx,source,raw,a.maxHp,volley);
+  raw=capFinalAtakhanRaw(ctx,source,raw,a.maxHp,volley,ring);
  }
- const defense=id==='xinzhao'?70:45;
+ const defense=atakhanRendDefense(id==='xinzhao'?70:45,a,ctx.time);
  const amount=Math.min(a.hp,Math.max(1,Math.round(raw*(kind==='true'?1:130/(130+defense)))));
  a.hp-=amount;a.hitTimer=.32;
  spawnDamageText(ctx,a.x+a.w/2,a.y-10,amount,kind,false);
@@ -222,9 +223,9 @@ function advanceAllyCast(ctx:GameEngineContext,a:FinalAlly,b:EnemyEntity,dt:numb
 }
 function dodgeTarget(ctx:GameEngineContext,a:FinalAlly,f:FinalAtakhanEncounter):number|undefined{
  const attack=f.enemy.atakhanAction;
- if(attack!==a.observedAttack){a.observedAttack=attack;a.reactAt=ctx.time+(a.id==='yunara'?.20:.26);}
+ if(attack!==a.observedAttack||attack?.pulseIndex!==a.observedPulse){a.observedAttack=attack;a.observedPulse=attack?.pulseIndex;a.reactAt=ctx.time+(a.id==='yunara'?.20:.26);}
  if(ctx.time<a.reactAt||!attack||attack.resolved||!attack.zones.some(z=>zoneHits(a,z)))return undefined;
- const left=attack.windup-attack.elapsed;
+ const left=(attack.nextPulseAt??attack.windup)-attack.elapsed;
  const speed=a.id==='yunara'?300:265;
  const candidates=attack.zones.flatMap(z=>[z.x-a.w-15,z.x+z.w+15]).map(x=>clampX(a,x))
   .filter(x=>!attack.zones.some(z=>zoneHits(a,z,x))&&Math.abs(x-a.x)<=speed*(left-.035));
@@ -250,9 +251,19 @@ export function updateFinalAtakhanAllies(ctx:GameEngineContext,dt:number){
   if(evade!==undefined){
    // Deliberately commit to a safe point until the telegraph resolves; don't
    // instantly walk back into the warning after stepping outside it.
-   a.fleeUntil=ctx.time+Math.max(.08,(b.atakhanAction!.windup-b.atakhanAction!.elapsed)+.12);a.fleeTo=evade;cancelAllyCast(a);
+   a.fleeUntil=ctx.time+Math.max(.08,((b.atakhanAction!.nextPulseAt??b.atakhanAction!.windup)-b.atakhanAction!.elapsed)+.12);a.fleeTo=evade;
+   // Yunara E is a real mobility skill, use it when a telegraphed band
+   // threatens instead of waiting for an unlikely point-blank attack.
+   if(a.id==='yunara'&&a.cd.e<=0&&canSpendResource(a.resource,allyCost(a,'e'))){
+    cancelAllyCast(a);startAllyCast(ctx,a,'e',.18);a.eRemaining=2;a.impactPending=false;
+    if(a.rRemaining>0)a.x=clampX(a,a.x+Math.sign(evade-a.x)*Math.min(150,Math.abs(evade-a.x)));
+   }else if(a.action!=='e')cancelAllyCast(a);
   }
-  if(a.fleeUntil>ctx.time&&a.fleeTo!==undefined){move(a,a.fleeTo,a.id==='yunara'?300:265,dt);continue;}
+  if(a.fleeUntil>ctx.time&&a.fleeTo!==undefined){
+   move(a,a.fleeTo,a.id==='yunara'?(a.eRemaining>0?360:300):265,dt);
+   if(a.action==='e'&&a.id==='yunara'&&a.attackTimer>0)advanceAllyCast(ctx,a,b,dt);
+   continue;
+  }
   a.fleeTo=undefined;
   if(a.attackTimer>0){a.vx=0;advanceAllyCast(ctx,a,b,dt);continue;}
   const dx=center(b)-center(a),d=Math.abs(dx);
@@ -302,7 +313,7 @@ export function beginFinalAtakhanDefeat(ctx:GameEngineContext){
  ctx.player.y=REGIONS[FINAL_ATAKHAN_REGION].groundY-ctx.player.h;
  ctx.projectiles=[];ctx.karmaBlasts=[];ctx.tornadoes=[];ctx.windWalls=[];ctx.slashArcs=[];
  cancelAtakhanAttack(f.enemy);f.enemy.vx=f.enemy.vy=0;f.enemy.y=REGIONS[FINAL_ATAKHAN_REGION].groundY-f.enemy.h;
- for(const a of Object.values(f.allies)){a.vx=0;cancelAllyCast(a);a.qStacks=a.qRemaining=a.rRemaining=a.eRemaining=0;}
+ for(const a of Object.values(f.allies)){a.vx=0;cancelAllyCast(a);a.qStacks=a.qRemaining=a.rRemaining=a.eRemaining=0;a.atakhanRend=undefined;}
  ctx.showBanner('Atakhan đã đánh gục người chơi…');ctx.emitHud();
 }
 export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
@@ -332,11 +343,11 @@ export function tickFinalAtakhanScene(ctx:GameEngineContext,dt:number):boolean{
     const a=f.allies.xinzhao;f.focusX=a.x+a.w/2;cancelAtakhanAttack(f.enemy);
     // Keep both allies down. Zaahen is a separate visual presence at Xin
     // Zhao's fall location, not a resurrected or controllable NPC.
-    spawnBurst(ctx,a.x+a.w/2,a.y+a.h/2,'#fcd34d',30,230);addShake(ctx,12,.32);
-    ctx.showBanner('Zaahen xuất hiện…');ctx.emitHud();
+    ctx.showBanner('Xin Zhao đang tan biến…');ctx.emitHud();
    }
  } else {
    const shot=advanceFinalZaahenCinematic(f,ctx.time,previousAge);
+   if(previousAge<FINAL_ZAAHEN_CINEMATIC.dissolve&&f.sceneAge>=FINAL_ZAAHEN_CINEMATIC.dissolve){const a=f.allies.xinzhao;spawnBurst(ctx,a.x+a.w/2,a.y+a.h/2,'#fcd34d',24,210);addShake(ctx,8,.25);ctx.showBanner('Zaahen xuất hiện…');ctx.emitHud();}
    for(const line of FINAL_ZAAHEN_LINES)if(previousAge<line.from&&f.sceneAge>=line.from)soundFX.playIonianCue('zaahen','move',undefined,'bot');
    if(shot.cast)soundFX.playIonianCue('zaahen','r',undefined,'bot');
    if(shot.impact){soundFX.playIonianSfx('zaahen','zaahenRSlam',()=>soundFX.playSlash());addShake(ctx,15,.4);spawnBurst(ctx,shot.sample.bossX,shot.sample.bossFootY-12,'#fcd34d',32,260);ctx.emitHud();}

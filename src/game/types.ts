@@ -209,7 +209,13 @@ export interface PlayerSaveData {
 }
 
 export interface AtakhanAction {
-  kind: 'cleave' | 'volley' | 'rupture' | 'dive';
+  kind: 'cleave' | 'volley' | 'rupture' | 'dive' | 'energy' | 'rings';
+  beast?:boolean;
+  channelDuration?:number;
+  pulseIndex?:number;
+  nextPulseAt?:number;
+  ringRadius?:number;
+  ringWidth?:number;
   elapsed: number;
   windup: number;
   facing: 1 | -1;
@@ -247,6 +253,8 @@ export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
   atakhanFlightPose?: 'lift'|'glide'|'dive';
   atakhanDiveReadyAt?: number;
   atakhanDodgeCd?: number;
+  atakhanRingsReadyAt?:number;
+  atakhanAuraTicks?:Partial<Record<'player'|'yunara'|'xinzhao',number>>;
   atakhanEnragedNotified?: boolean;
   uid: number;
   spawnIndex: number;
@@ -312,6 +320,8 @@ export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
 }
 
 export interface Projectile {
+  atakhanEnergyShot?:boolean;
+  atakhanEnergyIndex?:number;
   yunaraWOrb?:import('./champions/yunaraWOrb').YunaraWOrbState;
   yunaraW2?:import('./champions/yunaraW2').YunaraW2State;
   yunaraLaunchDelay?:number;
@@ -460,6 +470,8 @@ export interface DevDamageLogEntry {
 }
 
 export interface HudSnapshot {
+  atakhanRendStacks?:number;
+  atakhanRendRemaining?:number;
   grievousRemaining?:number;
   grievousSource?:import('./systems/grievousWounds').ThornItem;
   tauntRemaining?: number;

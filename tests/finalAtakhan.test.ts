@@ -7,9 +7,10 @@ import {getExpToNext} from '../src/game/systems/experienceCurve';
 import {getNearbyInteraction,handleEnemyDeath} from '../src/game/systems/quests';
 import {damageEnemy,damagePlayer} from '../src/game/systems/combat';
 import {getOpeningHint} from '../src/game/systems/hudSnapshot';
-import {beginAtakhanAttack,selectAtakhanTarget} from '../src/game/systems/atakhanCombat';
+import {beginAtakhanAttack,selectAtakhanTarget,ATAKHAN_RINGS} from '../src/game/systems/atakhanCombat';
 import {FINAL_ATAKHAN_REGION as id,FINAL_ATAKHAN_START_X,FINAL_ATAKHAN_LIMIT_SECONDS,FINAL_ALLY_IDS,damageFinalAtakhanAlly,finalAtakhanHpFloor,type FinalAllyId} from '../src/game/systems/finalAtakhan';
 import {loadSaveData} from '../src/game/save';
+import {atakhanRendStacks} from '../src/game/systems/atakhanRend';
 const region=REGIONS[id],noop=()=>{},dt=1/60;
 const position=(s:any,x:number,y=region.groundY)=>Object.assign(s.player,{x:x-s.player.w/2,y:y-s.player.h,vx:0,vy:0,onGround:true});
 function withGame(fn:(e:any,s:any)=>void){
@@ -72,7 +73,7 @@ for(const pre of [[],['yunara'],['xinzhao'],['yunara','xinzhao']] as FinalAllyId
   assert.deepEqual(f.fallOrder,[...pre,...FINAL_ALLY_IDS.filter(id=>!pre.includes(id))]);
   for(const ally of FINAL_ALLY_IDS)assert.equal(f.allies[ally].hp,0);
   for(const id of pre)assert.ok(f.allies[id].defeatAge>=downedAt[id]);
-  advance(e,8.0);assert.equal(f.enemy.dead,true);assert.equal(f.enemy.hp,0);assert.equal(f.phase,'reveal');
+  advance(e,10.4);assert.equal(f.enemy.dead,true);assert.equal(f.enemy.hp,0);assert.equal(f.phase,'reveal');
   advance(e,4);
   assert.equal(f.phase,'aftermath');assert.equal(f.revealCount,1);
   assert.equal(s.gameState,'PLAYING');assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.player.x,region.spawnX);
@@ -115,7 +116,7 @@ test('real Dev Mode default settings, keyboard F talks and starts the same final
  position(s,region.npcs[1].x);keyF();assert.equal(s.finalAtakhanBriefings.length,2);assert.match(getOpeningHint(s)!,/Đi sang phải/);
  position(s,FINAL_ATAKHAN_START_X);assert.match(getNearbyInteraction(s).prompt!,/F/);keyF();
  const f=s.finalAtakhan;assert.ok(f);assert.equal(s.enemies.length,1);assert.equal(s.dev.godMode,false);assert.equal(s.dev.enemyAiActive,true);
- killPlayer(s,f);advance(e,14);assert.equal(f.phase,'aftermath');assert.equal(s.gameState,'PLAYING');assert.equal(s.dev.godMode,true);assert.equal(s.dev.enemyAiActive,false);
+ killPlayer(s,f);advance(e,17);assert.equal(f.phase,'aftermath');assert.equal(s.gameState,'PLAYING');assert.equal(s.dev.godMode,true);assert.equal(s.dev.enemyAiActive,false);
  assert.deepEqual(loadSaveData(),realCampaign,'Dev never saves to Campaign');
 }));
 
@@ -135,9 +136,9 @@ test('normal level 16–30 player confronts Atakhan through multiple casts while
   assert.ok(casts>=7);assert.ok(playerHits>=5);assert.equal(f.phase,'fall');
   assert.ok(f.enemy.hp<f.enemy.maxHp);assert.ok(f.enemy.hp>=finalAtakhanHpFloor(f.enemy));
   for(const ally of FINAL_ALLY_IDS){
-   for(const action of ['q','w','e','r','basic'])assert.ok(f.allies[ally].casts[action]>0,ally+' uses '+action);
+   for(const action of ['q','w','r','basic'])assert.ok(f.allies[ally].casts[action]>0,ally+' uses '+action);
   }
-  console.log('Finale AI Lv'+level+': '+f.elapsed.toFixed(1)+'s, '+casts+' boss casts, '+playerHits+' sustained hits; both allies used Q/W/E/R');
+  console.log('Finale AI Lv'+level+': '+f.elapsed.toFixed(1)+'s, '+casts+' boss casts, '+playerHits+' sustained hits; both allies used Q/W/R; mobility E when threatened');
  });
 });
 test('a normal boss claw cannot delete the full party at once; telegraph-aware allies step clear when they have time',()=>withGame((e,s)=>{
@@ -157,4 +158,21 @@ test('a normal boss claw cannot delete the full party at once; telegraph-aware a
  const from=a.x;advance(e,.85);
  assert.ok(Math.abs(a.x-from)>35,'ally visibly moves to evade');
  assert.equal(a.hp,a.maxHp,'successful dodge avoids the actual locked damage box');
+}));
+
+test('final beast energy and shrinking ring apply real hit stacks to nearby allies and Yunara uses E to escape pressure',()=>withGame((e,s)=>{
+ const f=startFight(e,s),b=f.enemy,y=f.allies.yunara,x=f.allies.xinzhao;
+ b.x=1600;b.y=region.groundY-b.h;b.vx=0;b.attackCooldown=999;
+ position(s,1250);y.x=b.x+100;y.hitTimer=0;y.attackTimer=0;y.cd.e=0;
+ advance(e,.05);assert.ok(y.casts.e>0,'Yunara uses mobility when boss closes in');
+ y.x=b.x+260;y.hitTimer=3;y.fleeUntil=0;x.x=1300;x.hitTimer=3;
+ const yh=y.hp;
+ beginAtakhanAttack(s,b,'energy',{kind:'ally',allyId:'yunara',x:y.x+y.w/2,y:y.y+y.h/2,bottomY:region.groundY,dist:260});
+ advance(e,1.05);assert.ok(y.hp<yh);assert.ok(atakhanRendStacks(y,s.time)>=5);
+ // Force the next ring contact by placing Xin at the first outer band,
+ // without time to evade. Other actor is in the safe interior.
+ b.x=1600;x.x=b.x+b.w/2-ATAKHAN_RINGS.startRadius-x.w/2;x.hitTimer=1;x.fleeUntil=0;
+ y.x=b.x+b.w/2;y.hitTimer=1;const old=x.hp;
+ beginAtakhanAttack(s,b,'rings');b.atakhanAction.elapsed=b.atakhanAction.windup-.001;
+ advance(e,.025);assert.ok(x.hp<old);assert.ok(atakhanRendStacks(x,s.time)>=5);
 }));

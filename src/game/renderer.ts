@@ -1,3 +1,4 @@
+import {drawBeastAtakhanRend} from './systems/atakhanBeastVisual';
 import {itemVfxEnabled} from './systems/itemVfx';
 import type {ArcaneCarrier} from './systems/arcaneItemRules';
 import {oriEquipped} from './systems/arcaneItemRules';
@@ -125,6 +126,7 @@ function drawEclipseBarrier(ctx:CanvasRenderingContext2D,body:{x:number;y:number
  ctx.save();ctx.strokeStyle='rgba(244,114,182,.85)';ctx.fillStyle='rgba(251,113,133,.08)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(body.x+body.w/2,body.y+body.h/2,body.w*.85,body.h*.67,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
 }
 export interface RenderPlayerState extends ArcaneCarrier {
+  atakhanRend?:import('./systems/atakhanRend').AtakhanRend;
   arcaneOriEquipped?:boolean;
   x: number;
   y: number;
@@ -609,6 +611,7 @@ export function renderGameWorld(
   const channelIcon = getCachedImage(CHANNELING_ICON);
   drawSkillChannelBadge(ctx, world.player, world.playerSkillChannel, playerDeckOffset, channelIcon);
   drawIreliaMarkOnPlayer(ctx, world.player, world.enemies, playerDeckOffset);
+  drawBeastAtakhanRend(ctx,world.player,time,playerDeckOffset);
   drawXinChallengeOnPlayer(ctx,world.player,world.enemies,playerDeckOffset);
   for (const enemy of world.enemies) {
     if (!enemy.bot || enemy.dead || enemy.x + enemy.w < world.cameraX - 120 ||

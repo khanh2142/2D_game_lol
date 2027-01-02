@@ -27,6 +27,8 @@
 
 **Cập nhật v0.8.10:** Yunara/Xin Zhao đánh bằng kỹ năng, giữ khoảng cách và né báo đòn. Atakhan trận cuối giảm sát thương gốc, giới hạn nhịp dồn sát thương và tăng áp lực cuối trận. Sau khi đội hình gục, Zaahen nói hai câu, dùng R bay lên và kết liễu Atakhan đúng lúc giáng xuống. Thấy rõ animation gục của boss trước khi trở về điểm an toàn; cả Campaign và Dev dùng cùng đoạn cảnh. Tuyến tiếp theo, rời Ionia và cutscene hoàn chỉnh vẫn phát triển tiếp.
 
+**Cập nhật v0.8.11:** Atakhan dạng thú trận cuối và Dev unit chính thức có nội tại giảm giáp/KP, đòn vuốt, 4 luồng năng lượng và 8 vòng thu hẹp với 7 atlas mới. Sử dụng tầm 460px (năng lượng) và 420→105px (vòng), giữ nhịp gồng 0,5s; Cầu Gió cũ giữ nguyên. Cảnh Xin Zhao tan biến thành cánh hoa kéo dài 2,4s, sau đó mới hiện Zaahen và chạy lời thoại/R.
+
 ### Piltover – Zaun — Viktor, Tiến Hóa Huy Hoàng và Ekko
 
 - Viktor đổi 500 Lõi Hextech lấy 1 Arcane Orb. Lần đầu trao đổi Arcane Orb kích hoạt nhiệm vụ **Tiến Hóa Huy Hoàng**. Toàn bộ quái vùng Zaun trở nên mạnh hơn, có hào quang xanh tím/vết nứt Arcane để nhận biết. Đề xuất +60% HP, +40% sát thương, +25% giáp/kháng phép; 70% rơi 5–8 Lõi Hextech từ quái thường, giữ vàng/EXP như cũ.

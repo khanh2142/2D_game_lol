@@ -1,0 +1,674 @@
+{
+  "model": "Atakhan_model_2D_idle.png",
+  "orientation": "beast facing left",
+  "sheets": {
+    "passive": {
+      "file": "passive-stacks.webp",
+      "frames": 6,
+      "grid": [
+        3,
+        2
+      ],
+      "layer": "target overlay",
+      "width": 768,
+      "height": 512,
+      "framesRect": [
+        [
+          0,
+          0,
+          256,
+          256
+        ],
+        [
+          256,
+          0,
+          256,
+          256
+        ],
+        [
+          512,
+          0,
+          256,
+          256
+        ],
+        [
+          0,
+          256,
+          256,
+          256
+        ],
+        [
+          256,
+          256,
+          256,
+          256
+        ],
+        [
+          512,
+          256,
+          256,
+          256
+        ]
+      ],
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "anchors": [
+        [
+          128.0,
+          128.0
+        ],
+        [
+          128.0,
+          128.0
+        ],
+        [
+          128.0,
+          128.0
+        ],
+        [
+          128.0,
+          128.0
+        ],
+        [
+          128.0,
+          128.0
+        ],
+        [
+          128.0,
+          128.0
+        ]
+      ]
+    },
+    "clawAnimation": {
+      "file": "claw-anim.webp",
+      "frames": 6,
+      "grid": [
+        3,
+        2
+      ],
+      "layer": "character",
+      "width": 1152,
+      "height": 576,
+      "framesRect": [
+        [
+          0,
+          0,
+          384,
+          288
+        ],
+        [
+          384,
+          0,
+          384,
+          288
+        ],
+        [
+          768,
+          0,
+          384,
+          288
+        ],
+        [
+          0,
+          288,
+          384,
+          288
+        ],
+        [
+          384,
+          288,
+          384,
+          288
+        ],
+        [
+          768,
+          288,
+          384,
+          288
+        ]
+      ],
+      "cellWidth": 384,
+      "cellHeight": 288,
+      "anchors": [
+        [
+          180.1,
+          250.38
+        ],
+        [
+          180.1,
+          245.19
+        ],
+        [
+          180.1,
+          245.84
+        ],
+        [
+          180.1,
+          247.04
+        ],
+        [
+          180.1,
+          245.09
+        ],
+        [
+          180.1,
+          250.94
+        ]
+      ],
+      "baselineRows": [
+        250.38,
+        245.19,
+        245.84,
+        247.04,
+        245.09,
+        250.94
+      ],
+      "renderReferenceBodyHeight": 200
+    },
+    "clawVfx": {
+      "file": "claw-vfx.webp",
+      "frames": 6,
+      "grid": [
+        3,
+        2
+      ],
+      "layer": "hit effect",
+      "width": 960,
+      "height": 640,
+      "framesRect": [
+        [
+          0,
+          0,
+          320,
+          320
+        ],
+        [
+          320,
+          0,
+          320,
+          320
+        ],
+        [
+          640,
+          0,
+          320,
+          320
+        ],
+        [
+          0,
+          320,
+          320,
+          320
+        ],
+        [
+          320,
+          320,
+          320,
+          320
+        ],
+        [
+          640,
+          320,
+          320,
+          320
+        ]
+      ],
+      "cellWidth": 320,
+      "cellHeight": 320,
+      "anchors": [
+        [
+          160.0,
+          160.0
+        ],
+        [
+          160.0,
+          160.0
+        ],
+        [
+          160.0,
+          160.0
+        ],
+        [
+          160.0,
+          160.0
+        ],
+        [
+          160.0,
+          160.0
+        ],
+        [
+          160.0,
+          160.0
+        ]
+      ]
+    },
+    "energyCast": {
+      "file": "energy-cast.webp",
+      "frames": 6,
+      "grid": [
+        3,
+        2
+      ],
+      "layer": "character",
+      "width": 990,
+      "height": 660,
+      "framesRect": [
+        [
+          0,
+          0,
+          330,
+          330
+        ],
+        [
+          330,
+          0,
+          330,
+          330
+        ],
+        [
+          660,
+          0,
+          330,
+          330
+        ],
+        [
+          0,
+          330,
+          330,
+          330
+        ],
+        [
+          330,
+          330,
+          330,
+          330
+        ],
+        [
+          660,
+          330,
+          330,
+          330
+        ]
+      ],
+      "cellWidth": 330,
+      "cellHeight": 330,
+      "anchors": [
+        [
+          154.69,
+          288.11
+        ],
+        [
+          154.69,
+          288.11
+        ],
+        [
+          154.69,
+          287.46
+        ],
+        [
+          154.69,
+          282.95
+        ],
+        [
+          154.69,
+          281.66
+        ],
+        [
+          154.69,
+          281.66
+        ]
+      ],
+      "baselineRows": [
+        288.11,
+        288.11,
+        287.46,
+        282.95,
+        281.66,
+        281.66
+      ],
+      "renderReferenceBodyHeight": 200
+    },
+    "energyProjectiles": {
+      "file": "energy-projectiles.webp",
+      "frames": 8,
+      "grid": [
+        4,
+        2
+      ],
+      "layer": "projectile",
+      "usage": "spawn four separate streams; pairs of art frames are visual variants",
+      "width": 1152,
+      "height": 576,
+      "framesRect": [
+        [
+          0,
+          0,
+          288,
+          288
+        ],
+        [
+          288,
+          0,
+          288,
+          288
+        ],
+        [
+          576,
+          0,
+          288,
+          288
+        ],
+        [
+          864,
+          0,
+          288,
+          288
+        ],
+        [
+          0,
+          288,
+          288,
+          288
+        ],
+        [
+          288,
+          288,
+          288,
+          288
+        ],
+        [
+          576,
+          288,
+          288,
+          288
+        ],
+        [
+          864,
+          288,
+          288,
+          288
+        ]
+      ],
+      "cellWidth": 288,
+      "cellHeight": 288,
+      "anchors": [
+        [
+          173,
+          144.5
+        ],
+        [
+          16,
+          145.5
+        ],
+        [
+          173,
+          145.0
+        ],
+        [
+          12,
+          146.0
+        ],
+        [
+          173,
+          146.0
+        ],
+        [
+          8,
+          146.0
+        ],
+        [
+          169,
+          147.0
+        ],
+        [
+          4,
+          146.5
+        ]
+      ]
+    },
+    "ringCast": {
+      "file": "ring-cast.webp",
+      "frames": 6,
+      "grid": [
+        3,
+        2
+      ],
+      "layer": "character",
+      "width": 1152,
+      "height": 576,
+      "framesRect": [
+        [
+          0,
+          0,
+          384,
+          288
+        ],
+        [
+          384,
+          0,
+          384,
+          288
+        ],
+        [
+          768,
+          0,
+          384,
+          288
+        ],
+        [
+          0,
+          288,
+          384,
+          288
+        ],
+        [
+          384,
+          288,
+          384,
+          288
+        ],
+        [
+          768,
+          288,
+          384,
+          288
+        ]
+      ],
+      "cellWidth": 384,
+      "cellHeight": 288,
+      "anchors": [
+        [
+          180.1,
+          261.41
+        ],
+        [
+          180.1,
+          260.76
+        ],
+        [
+          180.1,
+          261.41
+        ],
+        [
+          180.1,
+          261.35
+        ],
+        [
+          180.1,
+          261.35
+        ],
+        [
+          180.1,
+          260.05
+        ]
+      ],
+      "baselineRows": [
+        261.41,
+        260.76,
+        261.41,
+        261.35,
+        261.35,
+        260.05
+      ],
+      "renderReferenceBodyHeight": 200
+    },
+    "rings": {
+      "file": "rings.webp",
+      "frames": 8,
+      "grid": [
+        4,
+        2
+      ],
+      "layer": "ground VFX",
+      "usage": "one ring pulse per frame; keep common center; drive actual collision radius in engine",
+      "width": 1280,
+      "height": 640,
+      "framesRect": [
+        [
+          0,
+          0,
+          320,
+          320
+        ],
+        [
+          320,
+          0,
+          320,
+          320
+        ],
+        [
+          640,
+          0,
+          320,
+          320
+        ],
+        [
+          960,
+          0,
+          320,
+          320
+        ],
+        [
+          0,
+          320,
+          320,
+          320
+        ],
+        [
+          320,
+          320,
+          320,
+          320
+        ],
+        [
+          640,
+          320,
+          320,
+          320
+        ],
+        [
+          960,
+          320,
+          320,
+          320
+        ]
+      ],
+      "cellWidth": 320,
+      "cellHeight": 320,
+      "anchors": [
+        [
+          160.0,
+          169.37
+        ],
+        [
+          160.0,
+          169.37
+        ],
+        [
+          160.0,
+          169.37
+        ],
+        [
+          160.0,
+          169.37
+        ],
+        [
+          160.0,
+          169.75
+        ],
+        [
+          160.0,
+          169.75
+        ],
+        [
+          160.0,
+          169.75
+        ],
+        [
+          160.0,
+          169.75
+        ]
+      ]
+    }
+  },
+  "mechanics": {
+    "passive": {
+      "armorReductionPerStack": 1,
+      "magicResistReductionPerStack": 1,
+      "maxStacks": 50,
+      "durationSeconds": 4,
+      "refreshOnHit": true,
+      "combatZoneStackIntervalSeconds": 2,
+      "stacksPerInterval": 1
+    },
+    "claw": {
+      "physicalDamage": {
+        "attackDamageMultiplier": 1,
+        "targetCurrentHpMultiplier": 0.03
+      },
+      "stacksOnHit": 1
+    },
+    "energy": {
+      "windupSeconds": 0.5,
+      "projectileCount": 4,
+      "volleySeconds": 1.75,
+      "range": 800,
+      "damageType": "magic",
+      "damageBaseRange": [
+        25.5,
+        68
+      ],
+      "targetCurrentHpMultiplier": 0.02,
+      "stacksPerHit": 5
+    },
+    "rings": {
+      "windupSeconds": 0.5,
+      "ringCount": 8,
+      "sequenceSeconds": 2.75,
+      "radiusStart": 900,
+      "radiusEnd": 225,
+      "radii": [
+        900.0,
+        803.57,
+        707.14,
+        610.71,
+        514.29,
+        417.86,
+        321.43,
+        225.0
+      ],
+      "cooldownSeconds": 7.5,
+      "damageType": "magic",
+      "damageBaseRange": [
+        60,
+        160
+      ],
+      "targetCurrentHpMultiplier": 0.08,
+      "stacksPerHit": 5
+    }
+  },
+  "notes": [
+    "Frames are visual assets; keep hitboxes, damage, and stack counters in game logic.",
+    "Skill values are transcribed from the user request."
+  ]
+}

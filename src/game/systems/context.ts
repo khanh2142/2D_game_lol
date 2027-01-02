@@ -31,6 +31,7 @@ import type { AllyChampionState } from '../champions/ioniaAlliesCombat';
 import type { ZedState } from '../champions/zedCombat';
 
 export interface PlayerCombatState extends HextechCarrier, ArcaneCarrier {
+  atakhanRend?:import('./atakhanRend').AtakhanRend;
   knockbackMotion?:import('./knockbackMotion').KnockbackMotion;
   grievousUntil?:number;
   grievousThornmailUntil?:number;

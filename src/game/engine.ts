@@ -832,7 +832,7 @@ export class YasuoGameEngine {
   }
 
   public loadRegion(regionId: RegionId, spawnOverride?: { x: number; y: number }): void {
-    clearOriTransient(this.state.player);this.state.player.arcaneHandFlight=undefined;
+    clearOriTransient(this.state.player);this.state.player.arcaneHandFlight=undefined;this.state.player.atakhanRend=undefined;
     this.cancelMeleeOrder();
     const region = REGIONS[regionId];
     if(!this.state.dev.practice)void soundFX.prepareNpcVoices(npcVoiceUrlsForRegion(regionId));
@@ -1671,6 +1671,7 @@ export class YasuoGameEngine {
         facing: p.facing,
         onGround: p.onGround,
         hp: p.hp,
+        atakhanRend:p.atakhanRend,
         immolate:p.immolate,
         arcaneOri:oriEquipped(this.state.save.ioniaGear)?p.arcaneOri:undefined,
         arcaneOriEquipped:oriEquipped(this.state.save.ioniaGear),

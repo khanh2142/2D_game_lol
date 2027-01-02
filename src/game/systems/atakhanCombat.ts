@@ -1,4 +1,5 @@
 import {capFinalAtakhanRaw,damageFinalAtakhanAlly,finalAtakhanTargets,isFinalAtakhanBoss,FINAL_ATAKHAN_BOUNDS,type FinalAllyId} from './finalAtakhan';
+import {applyAtakhanRend,ATAKHAN_REND_AURA_RANGE,ATAKHAN_REND_AURA_SECONDS,type AtakhanRendCarrier} from './atakhanRend';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import { atakhanPhaseAt, bridgeArenaBounds } from './bridgeBossPhases';
 import { karmaWireBlocked } from './karmaWindWall';
@@ -16,9 +17,32 @@ export const ATAKHAN_SKILLS = {
   volley: { name: 'HẮC CẦU', windup: .85, power: .9 },
   rupture: { name: 'GAI HUYẾT SẮC', windup: 1.05, power: 1.5 },
   dive: { name: 'BỔ NHÀO HUYẾT ẢNH', windup: 1.17, power: 1.28 },
+  energy:{name:'BẮN NĂNG LƯỢNG',windup:.5,power:1},
+  rings:{name:'VÒNG HỦY DIỆT',windup:.5,power:1},
 } as const;
 const RANGED_ROTATION = ['volley', 'rupture'] as const;
 const RECOVERY = .65;
+export const ATAKHAN_ENERGY={windup:.5,channelDuration:1.75,count:4,range:460,speed:840} as const;
+export const ATAKHAN_RINGS={windup:.5,channelDuration:2.75,count:8,startRadius:420,endRadius:105,width:70,height:90,cooldown:7.5} as const;
+export function atakhanEnergyOrigin(originX:number,originY:number,facing:1|-1,bodyH:number){return{x:originX+facing*bodyH*.92,y:originY-bodyH*.82};}
+export function atakhanRingRadius(index:number):number{
+ const i=Math.max(0,Math.min(ATAKHAN_RINGS.count-1,index));
+ return ATAKHAN_RINGS.startRadius-(ATAKHAN_RINGS.startRadius-ATAKHAN_RINGS.endRadius)*i/(ATAKHAN_RINGS.count-1);
+}
+/** A side-scrolling ring is two locked edge bands, not a filled rectangle.
+ * The interior/exterior are safe; a sufficiently high jump clears the band. */
+export function atakhanRingZones(x:number,y:number,index:number):AtakhanAction['zones']{
+ const radius=atakhanRingRadius(index),w=ATAKHAN_RINGS.width;
+ return [-1,1].map(side=>({x:x+side*radius-w/2,y:y-ATAKHAN_RINGS.height,w,h:ATAKHAN_RINGS.height}));
+}
+export function atakhanBeastBase(level:number,skill:'energy'|'rings'):number{
+ const t=(Math.max(1,Math.min(18,level))-1)/17;
+ return skill==='energy'?25.5+(68-25.5)*t:60+(160-60)*t;
+}
+export function usesAtakhanBeastKit(ctx:GameEngineContext,e:EnemyEntity):boolean{
+ return e.kind==='boss_azakana'&&(isFinalAtakhanBoss(ctx,e)||(!e.bridgeSkirmish&&ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.dev.bossScenarioId!=='boss_azakana'));
+}
+
 
 export interface AtakhanTarget {
   kind: 'player' | 'ally';
@@ -77,6 +101,7 @@ export function beginAtakhanAttack(
   kind: AtakhanAction['kind'],
   targetOverride?: AtakhanTarget,
 ): void {
+  if((kind==='energy'||kind==='rings')&&!usesAtakhanBeastKit(ctx,e))return;
   const target = targetOverride ?? selectAtakhanTarget(ctx, e);
   if (!target) return;
   const originX = e.x + e.w / 2;
@@ -87,7 +112,8 @@ export function beginAtakhanAttack(
   const facing = targetX >= originX ? 1 : -1;
   const phase = isFinalAtakhanBoss(ctx,e)?finalPhase(ctx,e):usesBridgeTactics(ctx,e) ? (ctx.bridgeAssist?.phase ?? atakhanPhaseAt(e.hp,e.maxHp)) : undefined;
   const enraged = phase === undefined ? e.hp <= e.maxHp * .5 : phase === 3;
-  const zones: AtakhanAction['zones'] = [];
+  const beast=usesAtakhanBeastKit(ctx,e)&&(kind==='cleave'||kind==='energy'||kind==='rings');
+  let zones: AtakhanAction['zones'] = [];
   let diveToX:number|undefined;
   if (kind === 'cleave') {
     zones.push({ x: originX + (facing > 0 ? 0 : -170), y: originY - 102, w: 170, h: 102 });
@@ -98,6 +124,9 @@ export function beginAtakhanAttack(
     zones.push({x:diveToX-range,y:originY-106,w:range*2,h:106});
     e.atakhanDiveReadyAt = ctx.time + (phase===3 ? 5.0 : 7.1);
     e.atakhanFlightPose = 'lift';
+  } else if(kind==='rings'){
+    zones=atakhanRingZones(originX,originY,0);
+    e.atakhanRingsReadyAt=ctx.time+ATAKHAN_RINGS.cooldown;
   } else if (kind === 'rupture') {
     // Lock to the platform below the target, so jumping never lifts the ground hazard.
     const region = REGIONS[ctx.save.currentRegion];
@@ -118,10 +147,14 @@ export function beginAtakhanAttack(
   e.aiState = 'windup';
   e.atakhanLastMove = kind;
   e.aiTimer = ATAKHAN_SKILLS[kind].windup;
+  const mouth=atakhanEnergyOrigin(originX,originY,facing,e.h);
   e.atakhanAction = {
     kind, elapsed: 0, windup: e.aiTimer, facing, originX, originY,
-    angle: Math.atan2(target.y - (originY - e.h / 2), targetX - originX),
-    zones, enraged, resolved: false, targetRef,diveToX,
+    angle: kind==='energy'?Math.atan2(target.y-mouth.y,facing*Math.max(24,(targetX-mouth.x)*facing)):
+      Math.atan2(target.y - (originY - e.h / 2), targetX - originX),
+    zones, enraged, resolved: false, targetRef,diveToX,beast,
+    ...(kind==='energy'||kind==='rings'?{channelDuration:kind==='energy'?ATAKHAN_ENERGY.channelDuration:ATAKHAN_RINGS.channelDuration,pulseIndex:0,nextPulseAt:.5}:{}),
+    ...(kind==='rings'?{ringRadius:ATAKHAN_RINGS.startRadius,ringWidth:ATAKHAN_RINGS.width}:{}),
   };
 }
 
@@ -132,7 +165,7 @@ const BRIDGE_MAX_STRIKE_INTEGRITY = 3.5;
 
 function damageBridgeFromStrike(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction): void {
   const fight = ctx.bridgeAssist;
-  if (a.kind === 'volley' || !usesBridgeTactics(ctx,e) || !fight || fight.enemy !== e ||
+  if (a.kind === 'volley'||a.kind==='energy'||a.kind==='rings' || !usesBridgeTactics(ctx,e) || !fight || fight.enemy !== e ||
       !fight.phase || fight.phaseScene || fight.collapse || e.dead ||
       fight.bridgeIntegrity === undefined) return;
   const deck = REGIONS.ionia_bridge.platforms.find(platform => platform.style === 'bridge');
@@ -149,8 +182,66 @@ function damageBridgeFromStrike(ctx: GameEngineContext, e: EnemyEntity, a: Atakh
   if (fight.bridgeIntegrity <= 1e-6) startBridgeCollapse(ctx);
 }
 
+const intersects=(body:{x:number;y:number;w:number;h:number},zones:AtakhanAction['zones'])=>zones.some(z=>body.x+body.w>z.x&&body.x<z.x+z.w&&body.y+body.h>z.y&&body.y<z.y+z.h);
+function beastDamageZone(ctx:GameEngineContext,e:EnemyEntity,a:AtakhanAction,kind:'cleave'|'rings'){
+ const ring=kind==='rings',p=ctx.player,stacks=ring?5:1,damageKind=ring?'magic':'physical';
+ const raw=(hp:number)=>ring?atakhanBeastBase(e.level??ctx.save.level,'rings')+.08*hp:getEnemyOffense(e,'physical')+.03*hp;
+ if(p.hp>0&&intersects(p,a.zones)){
+   // Distinct rings are separate damage events, not an accidental multi-hit
+   // from one ring's two edge bands. Ring-specific cap avoids burst lockouts.
+   const hit=damagePlayer(ctx,capFinalAtakhanRaw(ctx,e,raw(p.hp),p.maxHp,false,ring),'skill',e.name,'normal',damageKind,false,ring,undefined,ring,e);
+   if(hit!==null&&hit>0&&p.hp>0){applyAtakhanRend(p,ctx.time,stacks);ctx.hudVitalDirty=true;}
+ }
+ if(isFinalAtakhanBoss(ctx,e))for(const ally of finalAtakhanTargets(ctx))if(intersects(ally,a.zones)){
+  if(damageFinalAtakhanAlly(ctx,ally.id,raw(ally.hp),damageKind,e,false,ring)>0&&ally.hp>0){applyAtakhanRend(ally,ctx.time,stacks);ctx.hudVitalDirty=true;}
+ }
+ for(const z of a.zones)spawnBurst(ctx,z.x+z.w/2,z.y+z.h-8,'#fb7185',ring?5:12,ring?80:145);
+}
+/** Emit once per pulse index even if a simulation frame crosses multiple
+ * thresholds (fast-forward or Dev test). Shots are ballistic, never homing. */
+function updateBeastChannel(ctx:GameEngineContext,e:EnemyEntity,a:AtakhanAction,dt:number){
+ const energy=a.kind==='energy',spec=energy?ATAKHAN_ENERGY:ATAKHAN_RINGS;
+ a.elapsed+=dt;e.vx=0;e.facing=a.facing;
+ let index=a.pulseIndex??0;
+ while(index<spec.count&&a.elapsed+1e-8>=a.windup+spec.channelDuration*index/spec.count){
+  if(energy){
+   const {x,y}=atakhanEnergyOrigin(a.originX,a.originY,a.facing,e.h);
+   ctx.projectiles.push({owner:e,x,y,vx:Math.cos(a.angle)*ATAKHAN_ENERGY.speed,vy:Math.sin(a.angle)*ATAKHAN_ENERGY.speed,
+    radius:13,damage:atakhanBeastBase(e.level??ctx.save.level,'energy'),damageKind:'magic',color:'#fb7185',glowColor:'#e11d48',
+    fromPlayer:false,life:ATAKHAN_ENERGY.range/ATAKHAN_ENERGY.speed,style:'orb',isSkill:true,sourceName:e.name,
+    atakhanEnergyShot:true,atakhanEnergyIndex:index});
+  }else{
+   a.ringRadius=atakhanRingRadius(index);a.zones=atakhanRingZones(a.originX,a.originY,index);
+   beastDamageZone(ctx,e,a,'rings');
+  }
+  index++;a.pulseIndex=index;
+ }
+ if(index<spec.count){a.nextPulseAt=a.windup+spec.channelDuration*index/spec.count;
+  if(!energy){a.ringRadius=atakhanRingRadius(index);a.zones=atakhanRingZones(a.originX,a.originY,index);}
+ }else{a.resolved=true;a.nextPulseAt=undefined;a.zones=[];}
+ e.aiState=a.elapsed<a.windup?'windup':a.resolved?'recover':'attack';
+ e.aiTimer=Math.max(0,(a.resolved?a.windup+spec.channelDuration+RECOVERY:a.nextPulseAt??a.windup)-a.elapsed);
+ if(a.elapsed>=a.windup+spec.channelDuration+RECOVERY){
+  e.atakhanAction=undefined;e.aiState='patrol';e.attackCooldown=energy?.8:1.0;
+ }
+}
+function tickBeastAura(ctx:GameEngineContext,e:EnemyEntity){
+ if(!usesAtakhanBeastKit(ctx,e)||!e.bossEngaged)return;
+ const timers=e.atakhanAuraTicks??={};
+ const nearby=(a:{x:number;y:number;w:number;h:number;hp:number})=>a.hp>0&&Math.hypot(a.x+a.w/2-e.x-e.w/2,a.y+a.h/2-e.y-e.h/2)<=ATAKHAN_REND_AURA_RANGE;
+ const apply=(id:'player'|FinalAllyId,a:AtakhanRendCarrier&{x:number;y:number;w:number;h:number;hp:number})=>{
+  if(!nearby(a)){delete timers[id];return;}
+  const next=timers[id]??(timers[id]=ctx.time+ATAKHAN_REND_AURA_SECONDS);
+  if(ctx.time+1e-8>=next){const count=1+Math.floor((ctx.time-next)/ATAKHAN_REND_AURA_SECONDS);
+   timers[id]=next+count*ATAKHAN_REND_AURA_SECONDS;applyAtakhanRend(a,ctx.time,count);ctx.hudVitalDirty=true;
+  }
+ };
+ apply('player',ctx.player);
+ if(isFinalAtakhanBoss(ctx,e))for(const a of finalAtakhanTargets(ctx))apply(a.id,a);
+}
 function resolveAttack(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction): void {
   const spec = ATAKHAN_SKILLS[a.kind];
+  if(a.beast&&a.kind==='cleave'){beastDamageZone(ctx,e,a,'cleave');return;}
   if (a.kind === 'volley') {
     const count = a.enraged ? 5 : 3;
     const speed = a.enraged ? 410 : 370;
@@ -207,6 +298,15 @@ function usesBridgeTactics(ctx:GameEngineContext,e:EnemyEntity):boolean {
 export function chooseAtakhanMove(ctx:GameEngineContext,e:EnemyEntity,target:AtakhanTarget): AtakhanAction['kind'] {
   const origin={x:e.x+e.w/2,y:e.y+e.h/2};
   const close=Math.abs(target.x-origin.x)<=155 && Math.abs(target.y-origin.y)<=100;
+  if(usesAtakhanBeastKit(ctx,e)){
+    const ringsReady=(e.atakhanRingsReadyAt??0)<=ctx.time;
+    // Alternate melee and directional streams; ring cooldown is independent
+    // and never allows rapid repeated casts.
+    if(ringsReady&&e.atakhanLastMove==='energy')return 'rings';
+    if(close&&e.atakhanLastMove!=='cleave')return 'cleave';
+    if(!close&&ringsReady&&e.atakhanLastMove==='rings')return 'energy';
+    return 'energy';
+  }
   const next=RANGED_ROTATION[(e.atakhanMoveIndex ?? 0)%RANGED_ROTATION.length];
   if (!usesBridgeTactics(ctx,e)&&!isFinalAtakhanBoss(ctx,e)) return close ? 'cleave' : next;
   const phase=isFinalAtakhanBoss(ctx,e)?finalPhase(ctx,e):ctx.bridgeAssist?.phase ?? atakhanPhaseAt(e.hp,e.maxHp);
@@ -234,6 +334,7 @@ export function updateAtakhanCombat(ctx: GameEngineContext, e: EnemyEntity, dt: 
     e.vx = 0;
     return;
   }
+  tickBeastAura(ctx,e);
   if ((e.atakhanDodgeCd ?? 0) > 0) {
     e.atakhanDodgeCd = Math.max(0, (e.atakhanDodgeCd ?? 0) - dt);
   }
@@ -248,6 +349,7 @@ export function updateAtakhanCombat(ctx: GameEngineContext, e: EnemyEntity, dt: 
   const a = e.atakhanAction;
   if (a) {
     e.aggroAlert = a.targetRef?.kind === 'player';
+    if(a.beast&&(a.kind==='energy'||a.kind==='rings')){updateBeastChannel(ctx,e,a,dt);return;}
     e.vx = 0;
     e.facing = a.facing;
     a.elapsed += dt;

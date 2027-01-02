@@ -59,9 +59,9 @@ test('melee facing is locked so moving behind Atakhan evades the strike', () => 
   assert.equal(s.player.hp, 1000);
 }));
 
-test('ranged volley homes with limited turning, expires and is blocked by Wind Wall', () => withFight((s, e) => {
+test('legacy volley homes with limited turning, expires and is blocked by Wind Wall', () => withFight((s, e) => {
   s.player.x = 850;
-  updateAtakhanCombat(s, e, .01);
+  beginAtakhanAttack(s,e,'volley');
   assert.equal(e.atakhanAction.kind, 'volley');
   updateAtakhanCombat(s, e, .86);
   assert.equal(s.projectiles.length, 3);

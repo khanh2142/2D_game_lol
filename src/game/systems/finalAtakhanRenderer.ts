@@ -1,3 +1,4 @@
+import {drawBeastAtakhanRend} from './atakhanBeastVisual';
 import {FINAL_ATAKHAN_BOUNDS,FINAL_ATAKHAN_START_X,FINAL_ALLY_IDS,type FinalAtakhanEncounter,type FinalAlly} from './finalAtakhan';
 import {XIN_SPRITES,drawXinModel} from '../champions/xinzhaoVisual';
 import {YUNARA_SPRITES,selectYunaraPose,yunaraOrbGlowMode,drawYunaraBody,drawYunaraOrbGlow,drawYunaraRunTrail} from '../champions/yunaraVisual';
@@ -70,5 +71,6 @@ export function drawFinalAtakhanAllies(ctx:CanvasRenderingContext2D,f:FinalAtakh
   if(a.x<cameraX-130||a.x>cameraX+vw+130)continue;
   if(id==='xinzhao'&&(f.phase==='reveal'||f.phase==='aftermath'))continue;
   drawAlly(ctx,a,time);
+  drawBeastAtakhanRend(ctx,a,time);
  }
 }

@@ -6,7 +6,9 @@ import type {FinalAtakhanEncounter} from '../src/game/systems/finalAtakhan';
 const points={startX:1200,startFootY:700,bossX:1850,bossFootY:700};
 test('reveal starts at Xin Zhao, then actual Zaahen R frames rise, hover, fall, impact',()=>{
   const spawn=sampleFinalZaahenCinematic(0,points);assert.equal(spawn.x,1200);assert.equal(spawn.footY,700);
-  assert.equal(spawn.visibility,0);assert.equal(FINAL_ZAAHEN_LINES.length,2);
+  assert.equal(spawn.visibility,0);assert.equal(spawn.stage,'dissolve');assert.equal(spawn.dissolveFrame,0);assert.equal(FINAL_ZAAHEN_LINES.length,2);
+  for(let i=0;i<8;i++)assert.equal(sampleFinalZaahenCinematic(T.dissolve*(i+.5)/8,points).dissolveFrame,i);
+  assert.equal(sampleFinalZaahenCinematic(T.dissolve,points).dissolveFrame,undefined);assert.equal(sampleFinalZaahenCinematic(T.dissolve,points).visibility,0);
   for(const line of FINAL_ZAAHEN_LINES)assert.equal(sampleFinalZaahenCinematic((line.to+line.from)/2,points).dialogue,line.text);
   const takeoff=sampleFinalZaahenCinematic(T.cast,points);
   assert.equal(takeoff.modelFrame,0);assert.equal(takeoff.vfxFrame,0);
@@ -37,7 +39,7 @@ test('kill at impact exactly once, retain corpse and does not touch ally/player 
 });
 test('cinematic uses authored assets, graceful timing, reverse direction, and enough post-impact viewing time',()=>{
  for(const path of FINAL_ZAAHEN_CINEMATIC_ASSETS)assert.ok(existsSync('public'+path),path);
- assert.ok(T.end>=8&&T.end<=12);assert.ok(T.descend-T.apex>=.5);assert.ok(T.fade-T.impact>=2.5);
+ assert.ok(T.end>=12&&T.end<=15);assert.ok(T.descend-T.apex>=.5);assert.ok(T.fade-T.impact>=2.5);
  const reversed=sampleFinalZaahenCinematic(T.impact,{...points,startX:2000});
  assert.equal(reversed.facing,-1);assert.equal(reversed.x,points.bossX+57);
  assert.ok(sampleFinalZaahenCinematic(T.end,points).fade>.8);
@@ -55,6 +57,7 @@ test('cinematic draws actual six-frame corpse atlas, R atlas and ground VFX exac
    images.length=0;f.sceneAge=T.fade-.1;
    drawFinalZaahenCinematic(ctx,f,22.5,1300,100,960,720);
    assert.deepEqual(images,['/assets/bosses/atakhan/death.webp','/assets/zaahen/idle.webp']);
+   images.length=0;f.enemy.dead=false;f.sceneAge=T.dissolve*.6;drawFinalZaahenCinematic(ctx,f,22,1300,100,960,720);assert.deepEqual(images,['/assets/xinzhao/dissolve.webp']);
   }finally{globalThis.Image=prev;}
 });
 

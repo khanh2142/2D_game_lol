@@ -41,6 +41,7 @@ import { ioniaGearBonus, getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVA
 import { changeResource } from './combatResource';
 import {combatLogChampion,combatLogAction,combatLogHpDamage,DEV_COMBAT_LOG_LIMIT} from './devCombatLog';
 import {handleEnemyDeath} from './quests';
+import {atakhanRendDefense} from './atakhanRend';
 import {isFinalAtakhanBoss,finalAtakhanHpFloor,isFinalAtakhanActive,isFinalAtakhanScene} from './finalAtakhan';
 import { resetAllyChampionState } from '../champions/ionianChampionState';
 import type { GameEngineContext } from './context';
@@ -449,6 +450,7 @@ export function resetPlayerCombatState(
   { keepVy = false, keepDefeatTimer = false }: { keepVy?: boolean; keepDefeatTimer?: boolean } = {}
 ): void {
   const p = ctx.player;
+  p.atakhanRend=undefined;
   ctx.doranRingRecovery=undefined;
 
   ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.krakenHits=0;ctx.guinsoo=undefined;ctx.player.grievousUntil=undefined;ctx.player.grievousThornmailUntil=undefined;ctx.player.hpRegenTickTimer=0;ctx.player.vowDebt=undefined;ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;ctx.player.immolate=undefined;ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;ctx.player.adaptiveShell=undefined;ctx.slingshotSlowUntil=undefined;
@@ -598,7 +600,7 @@ export function damagePlayer(
     hitType,
     mode,
     kind,
-    defense: computePlayerDefense(ctx.save.level, resistanceKind, champ) + playerBonusDefense(ctx,resistanceKind),
+    defense: atakhanRendDefense(computePlayerDefense(ctx.save.level, resistanceKind, champ) + playerBonusDefense(ctx,resistanceKind),p,ctx.time),
     champion: champ,
     passiveCd: p.passiveCd,
     yoneShield: ctx.yone.shield+playerItemShield,
@@ -608,10 +610,10 @@ export function damagePlayer(
     doranShield,currentHp:p.hp,
     bridgeShield: guarded && doranShield && mode !== 'execute' ? assist.guardHp : undefined,
     bonusPhysicalDamage,
-    bonusPhysicalDefense:computePlayerDefense(ctx.save.level,'physical',champ)+playerBonusDefense(ctx,'physical'),
+    bonusPhysicalDefense:atakhanRendDefense(computePlayerDefense(ctx.save.level,'physical',champ)+playerBonusDefense(ctx,'physical'),p,ctx.time),
     allowSkillMagicBonus:revolverMagic>0,
     bonusMagicDamage:(mixedBasicMagic?.damage??0)+slingshotMagic+revolverMagic+twilightMagic+nashorMagic+witsMagic+guinsooMagic,
-    bonusMagicDefense:computePlayerDefense(ctx.save.level,'magic',champ)+playerBonusDefense(ctx,'magic'),
+    bonusMagicDefense:atakhanRendDefense(computePlayerDefense(ctx.save.level,'magic',champ)+playerBonusDefense(ctx,'magic'),p,ctx.time),
   });
   if (assist && (result.bridgeShieldAbsorbed ?? 0)>0) {
     assist.guardHp -= result.bridgeShieldAbsorbed!;
