@@ -1,7 +1,7 @@
 import type {ChampionKind,PlayerSaveData} from '../types';
 import {isChampionKind} from '../worldData';
 import {createDevBotGear} from './devBotGear';
-import {canEquipIoniaGear,equippedGearInSlot,gearCount,IONIA_GEAR,IONIA_GEAR_IDS,isStackableGear,type IoniaGear} from './ioniaGear';
+import {canEquipIoniaGear,equippedGearInSlot,gearCount,QUICK_ITEM_CAPACITY,IONIA_GEAR,IONIA_GEAR_IDS,isStackableGear,type IoniaGear} from './ioniaGear';
 
 export type PracticeGear=NonNullable<PlayerSaveData['ioniaGear']>;
 export type PracticePreset='none'|'high'|'custom';
@@ -17,7 +17,7 @@ export function legalPracticeGear(gear:PracticeGear,level:number):PracticeGear{
  const result:PracticeGear={};
  for(const id of IONIA_GEAR_IDS){
   if(IONIA_GEAR[id].minLevel>level)continue;
-  const count=Math.floor(Math.min(6,Math.max(0,gearCount(gear,id))));
+  const count=Math.floor(Math.min(QUICK_ITEM_CAPACITY,Math.max(0,gearCount(gear,id))));
   for(let i=0;i<count;i++){
    if(!canEquipIoniaGear(result,id)||!isStackableGear(id)&&equippedGearInSlot(result,IONIA_GEAR[id].slot))break;
    result[id]=isStackableGear(id)?gearCount(result,id)+1:true;

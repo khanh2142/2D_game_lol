@@ -195,7 +195,7 @@ Tại Heimerdinger ở Bến Nghỉ Nhật Tiến, đổi bằng Lõi Hextech, k
 Tất cả áp dụng quái, boss, tướng; Dev/Luyện tập chọn trang bị được, bot sử dụng hiệu ứng thực khi được trang bị. Sát thương cộng thêm không chí mạng, Đạn Băng/Tên Lửa bị Tường Gió chặn.
 
 ### Trang bị bot Dev
-Có 3 preset: 0 item (không trang bị, không bình); Trung bình (bộ đồ tiêu chuẩn cũ); Cao (tối đa 5 ô thường + 1 giày, theo cấp và vai trò). Chọn preset cập nhật bot hiện tại và giữ khi đổi tướng, đổi cấp, đấu lại hoặc triệu hồi. Campaign không thay đổi. Dev bỏ nút hất tung thử R.
+Có 3 preset: 0 item (không trang bị, không bình); Trung bình (bộ đồ tiêu chuẩn cũ); Cao (tối đa 6 ô thường + 1 giày, theo cấp và vai trò; từ Lv20 đủ 6 đồ vàng hoàn chỉnh, mỗi món ≥4.000 vàng, không dùng linh kiện hoặc đồ Hextech/Arcane đặc biệt tự động). Chọn preset cập nhật bot hiện tại và giữ khi đổi tướng, đổi cấp, đấu lại hoặc triệu hồi. Campaign không thay đổi. Dev bỏ nút hất tung thử R.
 
 ### Nguyệt Đao
 Tạm vô hiệu hóa: không được mua, trang bị, hoặc sử dụng trong Dev/Luyện tập. Không cộng chỉ số hay kích hoạt khiên. Save cũ tự chuyển món đang đeo về ba lô, giữ quyền sở hữu và giá bán; mã công thức/nội tại được giữ để bật lại sau.

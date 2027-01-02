@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.7.14
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| AI / Dev | 🔵 **Cập nhật** | Đồ bot Cao | Từ cấp 20, đủ 6 trang bị hoàn chỉnh 4.000 vàng trở lên + giày theo vai trò. Bỏ linh kiện sơ cấp khỏi bộ full đồ; giữ cấp thấp, Trung bình, 0 item và đồ tự chọn. Không đổi chỉ số vật phẩm hay tướng. |
+
 ## 02/01/2027 · v0.7.13
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

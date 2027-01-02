@@ -4,7 +4,7 @@ import {twilightDefense} from './twilightBow';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import {procEclipse,type EclipseState} from './eclipse';
 import type {ChampionKind,EnemyEntity,PlayerSaveData} from '../types';
-import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,canEquipIoniaGear,equippedGearIds,equippedGearInSlot,isStackableGear,gearCount,type IoniaGear} from './ioniaGear';
+import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,canEquipIoniaGear,equippedGearIds,equippedGearInSlot,isStackableGear,gearCount,QUICK_ITEM_CAPACITY,type IoniaGear} from './ioniaGear';
 import {helmetDefense,recordHelmetHit,type DoranHelmetState} from './doranHelmet';
 import {skillCooldownScale,crowdControlScale,jumpSpeedScale} from './bootEffects';
 import {changeResource} from './combatResource';
@@ -23,23 +23,24 @@ const BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
 /** Medium preserves the previous standard build. High adds level-appropriate role gear. */
 export type DevBotGearPreset='none'|'medium'|'high';
 /** Full-build priorities are role-specific; low-level fallbacks only fill
- * empty slots. The first five legal non-boot entries at level 20+ are the
- * intended completed builds, not starter/farming or disabled gear. */
+ * empty slots. The first six legal non-boot entries at level 20+ are the
+ * intended completed builds (Lv20+, 4000 gold+), not starter/farming,
+ * low-tier ingredients or disabled gear. Special currency items stay manual. */
 const HIGH_BUILDS:Record<ChampionKind,readonly IoniaGear[]>={
- // Crit/mobility duelist, with sustain plus mixed defenses.
- yasuo:['krakenSlayer','twilightBow','songSwords','unendingDespair','jaksho','guardianSword','doranBlade','critCloak','critCloak','dagger','longSword'],
+ // Attack-speed duelist, completed on-hit items with sustain plus mixed defenses.
+ yasuo:['krakenSlayer','twilightBow','guinsoo','unendingDespair','jaksho','witsEnd','songSwords','guardianSword','doranBlade','critCloak','critCloak','dagger','longSword'],
  // Hybrid attack-speed swordsman with HP/haste for repeated skill combos.
- yone:['krakenSlayer','guinsoo','twilightBow','guardianSword','jaksho','agileAxe','recurveBow','songSwords','doranBlade','longSword','dagger'],
+ yone:['krakenSlayer','guinsoo','twilightBow','witsEnd','jaksho','unendingDespair','guardianSword','agileAxe','recurveBow','songSwords','doranBlade','longSword','dagger'],
  // Ability-led physical damage plus a durability/haste slot; no farm item.
- zed:['guardianSword','krakenSlayer','twilightBow','guinsoo','jaksho','pickaxe','kindlegem','longSword','doranBlade','glowingDust','silkArmor'],
+ zed:['krakenSlayer','twilightBow','guinsoo','jaksho','deadMansPlate','unendingDespair','guardianSword','pickaxe','kindlegem','longSword','doranBlade','glowingDust','silkArmor'],
  // On-hit fighter with enough resistance and self-heal to stay on targets.
- xinzhao:['krakenSlayer','guardianSword','guinsoo','jaksho','unendingDespair','agileAxe','doranBlade','doranHelmet','dagger'],
- yunara:['krakenSlayer','guinsoo','twilightBow','songSwords','witsEnd','guardianSword','doranBlade','critCloak','dagger'],
- irelia:['krakenSlayer','guinsoo','witsEnd','jaksho','unendingDespair','agileAxe','recurveBow','scoutSlingshot','guardianSword','doranBlade','doranHelmet','dagger'],
+ xinzhao:['krakenSlayer','twilightBow','guinsoo','jaksho','unendingDespair','deadMansPlate','guardianSword','agileAxe','doranBlade','doranHelmet','dagger'],
+ yunara:['krakenSlayer','guinsoo','twilightBow','nashorsTooth','witsEnd','mejai','songSwords','guardianSword','doranBlade','critCloak','dagger'],
+ irelia:['krakenSlayer','guinsoo','witsEnd','jaksho','unendingDespair','twilightBow','agileAxe','recurveBow','scoutSlingshot','guardianSword','doranBlade','doranHelmet','dagger'],
  // AP/haste, Nashor ranged basics and one hybrid resistance slot.
- karma:['mejai','nashorsTooth','blastingWand','demonBook','jaksho','doranRing','darkSeal','oldBook','demonBook','silverCloak','glowingDust'],
+ karma:['mejai','nashorsTooth','guinsoo','witsEnd','jaksho','twilightBow','blastingWand','demonBook','doranRing','darkSeal','oldBook','demonBook','silverCloak','glowingDust'],
  // Tanking, magic/resistance scaling, grievous wounds, aura and sustain.
- shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','brambleVest','bamisCinder','kindlegem','chainVest','silverCloak','doran','doranHelmet','rubyCrystal','silkArmor','clothRobe'],
+ shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','deadMansPlate','brambleVest','bamisCinder','kindlegem','chainVest','silverCloak','doran','doranHelmet','rubyCrystal','silkArmor','clothRobe'],
 };
 export interface DevBotGearState {
  gear:NonNullable<PlayerSaveData['ioniaGear']>;
@@ -61,8 +62,8 @@ export function createDevBotGear(champion:ChampionKind,level:number,preset:DevBo
    const items=preset==='high'?[...HIGH_BUILDS[champion],...BUILDS[champion].filter(id=>IONIA_GEAR[id].slot==='boots')]:BUILDS[champion];
    for(const id of items){
      if(level<IONIA_GEAR[id].minLevel||!canEquipIoniaGear(gear,id))continue;
-     // Preserve existing preset balance; the extra general slot is available to custom builds.
-     if(IONIA_GEAR[id].slot!=='boots'&&equippedGearIds(gear).filter(item=>IONIA_GEAR[item].slot!=='boots').length>=5)continue;
+     // Use all six regular slots; footwear is independent.
+     if(IONIA_GEAR[id].slot!=='boots'&&equippedGearIds(gear).filter(item=>IONIA_GEAR[item].slot!=='boots').length>=QUICK_ITEM_CAPACITY)continue;
      if(isStackableGear(id))gear[id]=gearCount(gear,id)+1;
      else if(!equippedGearInSlot(gear,IONIA_GEAR[id].slot))gear[id]=true;
    }

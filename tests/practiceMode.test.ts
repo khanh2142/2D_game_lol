@@ -12,7 +12,7 @@ import {createInitialSave,loadSaveData,writeSaveData} from '../src/game/save';
 import {resolvePracticeConfig,PRACTICE_DEFAULT_CONFIG,changePracticeGear,legalPracticeGear,PRACTICE_RESULT_DELAY} from '../src/game/systems/practiceMode';
 import {getNearbyInteraction,handleEnemyDeath,hideDevCombatNpcs,tryInteract} from '../src/game/systems/quests';
 import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
-import {equippedGearIds,gearCount} from '../src/game/systems/ioniaGear';
+import {equippedGearIds,gearCount,IONIA_EQUIPMENT_CAPACITY} from '../src/game/systems/ioniaGear';
 import {CHAMPION_NAMES} from '../src/game/worldData';
 import {computeChampionStats,damagePlayer,damageEnemy} from '../src/game/systems/combat';
 
@@ -29,9 +29,9 @@ function withEngine(run:(e:any,s:any,stored:Map<string,string>)=>void){
 }
 test('practice config validates level, one footwear slot, six general slots, and custom stackable items',()=>{
  const cfg=resolvePracticeConfig({...PRACTICE_DEFAULT_CONFIG,level:30});
- assert.equal(equippedGearIds(cfg.player.gear).length,6);assert.equal(equippedGearIds(cfg.opponent.gear).length,6);
+ assert.equal(equippedGearIds(cfg.player.gear).length,IONIA_EQUIPMENT_CAPACITY);assert.equal(equippedGearIds(cfg.opponent.gear).length,IONIA_EQUIPMENT_CAPACITY);
  const invalid=legalPracticeGear({longSword:99,mejai:true,bootsSilver:true,bootsImmortal:true},30);
- assert.equal(equippedGearIds(invalid).length<=7,true);
+ assert.equal(equippedGearIds(invalid).length<=IONIA_EQUIPMENT_CAPACITY,true);
  assert.equal(Object.keys(legalPracticeGear({mejai:true,longSword:2},1)).length,0);
  let g=changePracticeGear({},'longSword',30);g=changePracticeGear(g,'longSword',30);assert.equal(gearCount(g,'longSword'),2);
  g=changePracticeGear(g,'longSword',30,true);assert.equal(gearCount(g,'longSword'),1);

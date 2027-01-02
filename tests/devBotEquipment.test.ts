@@ -14,7 +14,7 @@ import {buildHudSnapshot} from '../src/game/systems/hudSnapshot';
 import {GameHud,statusEffectGearIds} from '../src/components/GameHud';
 import {DevPanel,devEnemyAvatar,ENEMY_UNIT_ORDER} from '../src/components/DevPanel';
 import {existsSync,readFileSync} from 'node:fs';
-import {IONIA_GEAR,gearCount,equippedGearIds,IONIA_GEAR_IDS,isStackableGear,ownedGearCount} from '../src/game/systems/ioniaGear';
+import {IONIA_GEAR,gearCount,equippedGearIds,IONIA_GEAR_IDS,isStackableGear,ownedGearCount,QUICK_ITEM_CAPACITY,IONIA_EQUIPMENT_CAPACITY} from '../src/game/systems/ioniaGear';
 import {GameModals} from '../src/components/GameModals';
 import {createChampionBot} from '../src/game/championBot';
 function withEngine(fn:(engine:any,s:any)=>void){
@@ -112,22 +112,22 @@ test('HUD layout puts effects on left, gear on right in rows of at most three',(
 test('Dev bot presets apply immediately and persist across level changes, resets and switches',()=>withEngine((eng,s)=>{
  const e=spawn(eng,s,'shen');assert.equal(s.dev.botGearPreset,'medium');assert.equal(equippedGearCount(e.bot.devGear.gear),3);
  eng.setDevConfig({botGearPreset:'none'});assert.deepEqual(e.bot.devGear.gear,{});assert.equal(e.bot.hpPotions,0);assert.equal(e.maxHp,computeChampionStats(s.save.level,'shen').maxHp);
- eng.setDevConfig({botGearPreset:'high'});assert.equal(e.bot.devGear.gear.knightsVow,true);assert.equal(equippedGearCount(e.bot.devGear.gear),6);assert.equal(e.bot.hpPotions,99);
+ eng.setDevConfig({botGearPreset:'high'});assert.equal(e.bot.devGear.gear.knightsVow,true);assert.equal(equippedGearCount(e.bot.devGear.gear),IONIA_EQUIPMENT_CAPACITY);assert.equal(e.bot.hpPotions,99);
  eng.setDevConfig({level:3});assert.deepEqual(e.bot.devGear.gear,{doran:true,boots:true});
  eng.setDevConfig({level:30});assert.equal(e.bot.devGear.gear.knightsVow,true);
  eng.resetDevPlayerState();assert.equal(e.bot.devGear.gear.knightsVow,true);
- const karma=spawn(eng,s,'karma');assert.equal(gearCount(karma.bot.devGear.gear,'demonBook'),1);assert.equal(karma.bot.devGear.gear.mejai,true);assert.equal(karma.bot.devGear.gear.nashorsTooth,true);
- const hud=buildHudSnapshot(s);assert.equal(hud.devBotGearPreset,'high');assert.equal(hud.activeBoss?.devGear?.filter(x=>x==='demonBook').length,1);assert.ok(hud.activeBoss?.devGear?.includes('nashorsTooth'));
+ const karma=spawn(eng,s,'karma');assert.equal(gearCount(karma.bot.devGear.gear,'demonBook'),0);assert.equal(karma.bot.devGear.gear.mejai,true);assert.equal(karma.bot.devGear.gear.nashorsTooth,true);
+ const hud=buildHudSnapshot(s);assert.equal(hud.devBotGearPreset,'high');assert.equal(hud.activeBoss?.devGear?.filter(x=>x==='demonBook').length,0);assert.ok(hud.activeBoss?.devGear?.includes('nashorsTooth'));
  eng.setDevConfig({botGearPreset:'none'});assert.equal(karma.bot.devGear.mpPotions,0);assert.equal(karma.bot.hpPotions,0);assert.equal(equippedGearCount(karma.bot.devGear.gear),0);
  eng.resetDevPlayerState();assert.equal(karma.bot.hpPotions,0);assert.equal(karma.bot.devGear.mpPotions,0);
  eng.setDevConfig({botGearPreset:'medium'});assert.equal(equippedGearCount(karma.bot.devGear.gear),3);
  for(const champion of ['yasuo','yone','zed','shen','karma','irelia'] as const)for(const level of [1,3,10,15,20,30]){
    const high=createDevBotGear(champion,level,'high').gear,ids=equippedGearIds(high);
-   assert.ok(ids.length<=6);assert.ok(ids.every(id=>level>=IONIA_GEAR[id].minLevel));
+   assert.ok(ids.length<=IONIA_EQUIPMENT_CAPACITY);assert.ok(ids.every(id=>level>=IONIA_GEAR[id].minLevel));
    assert.ok(ids.filter(id=>IONIA_GEAR[id].slot==='boots').length<=1);
    assert.ok(ids.filter(id=>IONIA_GEAR[id].slot==='starter').length<=1);
    assert.ok(ids.filter(id=>IONIA_GEAR[id].slot==='advanced').length<=1);
-   if(level>=20)assert.equal(ids.length,6);
+   if(level>=20)assert.equal(ids.length,IONIA_EQUIPMENT_CAPACITY);
  }
 }));
 test('Dev panel renders three gear choices but no manual knock-up R button',()=>withEngine((eng,s)=>{
@@ -244,17 +244,20 @@ test('Thornmail hides its lower bramble status for player and bot without deleti
 
 test('level-30 High gear uses distinct role-specific new items and never a starter, farming item or inactive Eclipse',()=>{
  const expected={
-  yasuo:['krakenSlayer','twilightBow','songSwords','unendingDespair','jaksho','bootsImmortal'],
-  yone:['krakenSlayer','guinsoo','twilightBow','guardianSword','jaksho','bootsGlutton'],
-  zed:['guardianSword','krakenSlayer','twilightBow','guinsoo','jaksho','bootsGlutton'],
-  irelia:['krakenSlayer','guinsoo','witsEnd','jaksho','unendingDespair','bootsImmortal'],
-  karma:['mejai','nashorsTooth','blastingWand','demonBook','jaksho','bootsInsight'],
-  shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','bootsAgility'],
+  yasuo:['krakenSlayer','twilightBow','guinsoo','unendingDespair','jaksho','witsEnd','bootsImmortal'],
+  yone:['krakenSlayer','guinsoo','twilightBow','witsEnd','jaksho','unendingDespair','bootsGlutton'],
+  zed:['krakenSlayer','twilightBow','guinsoo','jaksho','deadMansPlate','unendingDespair','bootsGlutton'],
+  irelia:['krakenSlayer','guinsoo','witsEnd','jaksho','unendingDespair','twilightBow','bootsImmortal'],
+  karma:['mejai','nashorsTooth','guinsoo','witsEnd','jaksho','twilightBow','bootsInsight'],
+  shen:['jaksho','thornmail','sunfireAegis','unendingDespair','knightsVow','deadMansPlate','bootsAgility'],
+  xinzhao:['krakenSlayer','twilightBow','guinsoo','jaksho','unendingDespair','deadMansPlate','bootsImmortal'],
+  yunara:['krakenSlayer','guinsoo','twilightBow','nashorsTooth','witsEnd','mejai','bootsImmortal'],
  } as const;
  for(const champion of Object.keys(expected) as (keyof typeof expected)[]){
   const current=equippedGearIds(createDevBotGear(champion,30,'high').gear);
   assert.deepEqual([...current].sort(),[...expected[champion]].sort(),champion);
-  assert.equal(current.length,6);assert.ok(!current.includes('scythe')&&!current.includes('eclipse'));
+  assert.equal(current.length,IONIA_EQUIPMENT_CAPACITY);assert.ok(!current.includes('scythe')&&!current.includes('eclipse'));
+  for(const level of [20,30]){const full=equippedGearIds(createDevBotGear(champion,level,'high').gear).filter(id=>IONIA_GEAR[id].slot!=='boots');assert.equal(full.length,QUICK_ITEM_CAPACITY);assert.ok(full.every(id=>IONIA_GEAR[id].minLevel===20&&IONIA_GEAR[id].cost>=4000));}
  }
 });
 

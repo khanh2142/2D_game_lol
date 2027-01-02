@@ -1,5 +1,5 @@
 import { ZED_AVATAR_SRC, ZED_ICONS } from './champions/zedAssets';
-import { getEquippedMoveSpeedBonus, getEquippedAttackSpeedBonus, gearCount, IONIA_GEAR } from './systems/ioniaGear';
+import { getEquippedMoveSpeedBonus, getEquippedAttackSpeedBonus, gearCount, QUICK_ITEM_CAPACITY, IONIA_GEAR } from './systems/ioniaGear';
 import type { ChampionKind, PlayerSaveData } from './types';
 
 export const CHAMPION_NAMES: Record<ChampionKind, string> = {
@@ -148,7 +148,7 @@ export const SWEEPING_BLADE = {
 };
 
 export function getGearMoveSpeedMultiplier(gear?:PlayerSaveData['ioniaGear']):number {
-  return 1+(gearCount(gear,'deadMansPlate')>0?IONIA_GEAR.deadMansPlate.moveSpeedPercent:0)+Math.min(6,gearCount(gear,'swiftBelt'))*IONIA_GEAR.swiftBelt.moveSpeedPercent+(gearCount(gear,'krakenSlayer')>0?IONIA_GEAR.krakenSlayer.moveSpeedPercent:0)+Math.min(6,gearCount(gear,'songSwords'))*IONIA_GEAR.songSwords.moveSpeedPercent+Math.min(6,gearCount(gear,'tailFeather'))*IONIA_GEAR.tailFeather.moveSpeedPercent;
+  return 1+(gearCount(gear,'deadMansPlate')>0?IONIA_GEAR.deadMansPlate.moveSpeedPercent:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'swiftBelt'))*IONIA_GEAR.swiftBelt.moveSpeedPercent+(gearCount(gear,'krakenSlayer')>0?IONIA_GEAR.krakenSlayer.moveSpeedPercent:0)+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'songSwords'))*IONIA_GEAR.songSwords.moveSpeedPercent+Math.min(QUICK_ITEM_CAPACITY,gearCount(gear,'tailFeather'))*IONIA_GEAR.tailFeather.moveSpeedPercent;
 }
 export function getChampionMoveSpeed(champion: ChampionKind, gear?: PlayerSaveData['ioniaGear']): number {
   return (getBaseChampionMoveSpeed(champion) + getEquippedMoveSpeedBonus(gear))*getGearMoveSpeedMultiplier(gear);
