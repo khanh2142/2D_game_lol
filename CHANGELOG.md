@@ -6,6 +6,14 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.8.10
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| AI & bot | 🔵 **Cập nhật** | Đồng đội trận cuối Ionia | Yunara giữ tầm, thả diều và dùng Q/W/E/R; Xin Zhao truy kích, dùng Q/W/E/R, tận dụng hồi máu và phòng thủ. Cả hai có phản ứng né vùng báo đòn, tài nguyên và hồi chiêu; dùng model, VFX và voice hiện có. |
+| Cân bằng | 🔴 **Nerf** | Atakhan trận cuối | Sát thương gốc từ **42% → 16% HP tối đa player** trước kháng, giới hạn nhịp sát thương theo HP mục tiêu; tăng áp lực về cuối. Giữ giới hạn cầm cự 60s và thất bại bắt buộc theo kịch bản. Không đổi Cầu Gió. |
+| Campaign & bản đồ | 🔵 **Cập nhật** | Cutscene Zaahen | Sau cả đội gục, Zaahen hiện lên, nói hai câu thoại, bay cao **218px**, treo một nhịp rồi dùng R bổ Atakhan. Boss chỉ chết đúng mốc chạm đất **7,85s**, thể hiện đủ animation gục trước khi kết thúc cảnh **11,25s**. Dùng chung cả Campaign và lối xem nhanh Dev; không thưởng boss cho player. |
+
 ## 02/01/2027 · v0.8.9
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

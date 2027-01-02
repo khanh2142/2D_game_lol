@@ -1,0 +1,172 @@
+import type {FinalAtakhanEncounter} from './finalAtakhan';
+import {drawAtakhanSprite} from './atakhanRenderer';
+import {getCachedImage} from './imageCache';
+import {ZAAHEN_BODY_SCALE} from '../champions/championBody';
+import {ZAAHEN_SPRITES} from '../champions/zaahenVisual';
+import {drawZaahenVfx,zaahenVfxFrame} from '../champions/zaahenVfx';
+import {zaahenSkillFrame,ZAAHEN_R_RISE,ZAAHEN_R_HOVER_END,ZAAHEN_R_IMPACT,ZAAHEN_SKILL_TIMING} from '../champions/zaahenTiming';
+
+import {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES} from './finalAtakhanCinematicTiming';
+export {FINAL_ZAAHEN_CINEMATIC,FINAL_ZAAHEN_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS} from './finalAtakhanCinematicTiming';
+
+type Stage='reveal'|'rise'|'hover'|'slam'|'recover'|'aftermath';
+interface Positions {startX:number;startFootY:number;bossX:number;bossFootY:number;}
+const clamp=(n:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
+const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
+const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+export interface FinalZaahenSceneSample {
+  stage:Stage;x:number;footY:number;groundY:number;facing:1|-1;lift:number;visibility:number;
+  bossX:number;bossFootY:number;focusX:number;focusY:number;dialogue?:string;
+  skillElapsed?:number;modelFrame:number;vfxFrame?:number;deathAge?:number;fade:number;
+}
+
+/** Maps each slowed-down, cinematic phase back to the exact existing R model
+ * and VFX timing. The impact frame (model 5, effect 4) occurs at actual landing. */
+export function sampleFinalZaahenCinematic(age:number,p:Positions):FinalZaahenSceneSample {
+  const t=clamp(Number.isFinite(age)?age:0,0,FINAL_ZAAHEN_CINEMATIC.end);
+  const c=FINAL_ZAAHEN_CINEMATIC;
+  const facing:1|-1=p.bossX>=p.startX?1:-1;
+  // Land along the boss's facing-side edge so the large death animation stays
+  // visible rather than being obscured by Zaahen's body.
+  const landX=p.bossX-facing*57;
+  let stage:Stage='reveal',lift=0,x=p.startX,groundY=p.startFootY,skillElapsed:number|undefined;
+  if(t>=c.cast&&t<c.apex){
+    stage='rise';
+    const q=clamp((t-c.cast)/(c.apex-c.cast));
+    lift=c.height*Math.sin(q*Math.PI/2);
+    x=mix(p.startX,landX,smooth(q));
+    groundY=mix(p.startFootY,p.bossFootY,smooth(q));
+    skillElapsed=q*ZAAHEN_R_RISE;
+  }else if(t>=c.apex&&t<c.descend){
+    stage='hover';lift=c.height;x=landX;groundY=p.bossFootY;
+    skillElapsed=mix(ZAAHEN_R_RISE,ZAAHEN_R_HOVER_END,(t-c.apex)/(c.descend-c.apex));
+  }else if(t>=c.descend&&t<c.impact){
+    stage='slam';const q=clamp((t-c.descend)/(c.impact-c.descend));
+    lift=c.height*(1-q*q);x=landX;groundY=p.bossFootY;
+    skillElapsed=mix(ZAAHEN_R_HOVER_END,ZAAHEN_R_IMPACT,q);
+  }else if(t>=c.impact&&t<c.recover){
+    stage='recover';x=landX;groundY=p.bossFootY;
+    skillElapsed=ZAAHEN_R_IMPACT+ZAAHEN_SKILL_TIMING.r.recovery*(t-c.impact)/(c.recover-c.impact);
+  }else if(t>=c.recover){
+    stage='aftermath';x=landX;groundY=p.bossFootY;
+  }
+  const footY=groundY-lift;
+  // Smoothly move from the speaking character to the target before apex, then
+  // keep both the slamming body and the corpse in view.
+  const scenePan=smooth((t-c.cast)/(c.apex-c.cast));
+  const focusX=mix(p.startX,p.bossX-facing*25,scenePan);
+  const focusY=groundY-100-lift*.48;
+  const modelFrame=skillElapsed===undefined?Math.floor(t*5)%6:zaahenSkillFrame('r',skillElapsed);
+  return {
+    stage,x,footY,groundY,facing,lift,visibility:smooth(t/.55),bossX:p.bossX,bossFootY:p.bossFootY,
+    focusX,focusY,dialogue:FINAL_ZAAHEN_LINES.find(line=>t>=line.from&&t<line.to)?.text,
+    skillElapsed,modelFrame,vfxFrame:skillElapsed===undefined?undefined:zaahenVfxFrame('r',skillElapsed),
+    deathAge:t>=c.impact?t-c.impact:undefined,
+    fade:smooth((t-c.fade)/(c.end-c.fade))*.94,
+  };
+}
+
+/** Keep the hero's apex and boss's feet in view together on short viewports.
+ * For an exceptionally short viewport, compromise instead of abruptly
+ * jumping camera from the boss to the airborne character. */
+export function finalZaahenCameraY(s:FinalZaahenSceneSample,viewH:number,regionH:number):number {
+  const ideal=s.focusY-viewH*.5;
+  const lower=s.bossFootY-viewH+18;
+  const upper=s.footY-132;
+  const target=lower>upper?(lower+upper)/2:clamp(ideal,lower,upper);
+  return clamp(target,0,Math.max(0,regionH-viewH));
+}
+
+function positions(f:FinalAtakhanEncounter):Positions {
+  const a=f.allies.xinzhao,b=f.enemy;
+  return {startX:a.x+a.w/2,startFootY:a.y+a.h,bossX:b.x+b.w/2,bossFootY:b.y+b.h};
+}
+export function finalZaahenCinematicSample(f:FinalAtakhanEncounter):FinalZaahenSceneSample {
+  return sampleFinalZaahenCinematic(f.sceneAge,positions(f));
+}
+
+/** Called only during the existing reveal phase after all three have fallen.
+ * No rewards or persistent state: encounter retains ownership of aftermath.
+ * Set boss.dead once at the landing and leave the corpse in enemies till end.
+ */
+export function advanceFinalZaahenCinematic(f:FinalAtakhanEncounter,now:number,previousAge:number){
+  const c=FINAL_ZAAHEN_CINEMATIC;
+  const sample=finalZaahenCinematicSample(f);
+  if(f.phase!=='reveal')return {sample,cast:false,impact:false,complete:false};
+  f.focusX=sample.focusX;
+  const cast=previousAge<c.cast&&f.sceneAge>=c.cast;
+  let impact=false;
+  if(f.sceneAge>=c.impact&&!f.enemy.dead){
+    const boss=f.enemy;
+    boss.hp=0;boss.dead=true;boss.vx=0;boss.vy=0;
+    boss.retreatTime=now-(f.sceneAge-c.impact);
+    boss.atakhanAction=undefined;boss.atakhanFlightPose=undefined;
+    impact=true;
+  }
+  return {sample,cast,impact,complete:f.sceneAge>=c.end};
+}
+
+function drawDialogue(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample,cameraX:number,cameraY:number,viewW:number,viewH:number){
+  if(!s.dialogue)return;
+  const width=Math.min(325,Math.max(150,viewW-28));
+  const left=Math.max(cameraX+8,Math.min(cameraX+viewW-width-8,s.x-width/2));
+  ctx.save();
+  ctx.font='600 14px Arial, sans-serif';
+  const lines:string[]=[];let line='';
+  for(const word of s.dialogue.split(' ')){
+    const next=line?line+' '+word:word;
+    if(line&&ctx.measureText(next).width>width-30){lines.push(line);line=word;}else line=next;
+  }
+  if(line)lines.push(line);
+  const height=32+18*lines.length;
+  const top=Math.max(cameraY+10,Math.min(cameraY+viewH-height-10,s.footY-178-height));
+  ctx.globalAlpha*=s.visibility;
+  ctx.fillStyle='rgba(15,14,25,.94)';ctx.strokeStyle='#d3af65';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.roundRect(left,top,width,height,8);ctx.fill();ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#f7d88e';ctx.font='bold 13px "Beaufort for LoL",Georgia,serif';ctx.fillText('ZAAHEN',left+width/2,top+13);
+  ctx.fillStyle='#f3ebda';ctx.font='600 14px "Beaufort for LoL",Georgia,serif';
+  lines.forEach((text,i)=>ctx.fillText(text,left+width/2,top+33+i*18));
+  ctx.restore();
+}
+
+function drawCinematicZaahenModel(ctx:CanvasRenderingContext2D,s:FinalZaahenSceneSample){
+  const def=s.skillElapsed===undefined?ZAAHEN_SPRITES.idle:ZAAHEN_SPRITES.r;
+  const image=getCachedImage(def.src);
+  if(!image)return;
+  const frame=s.modelFrame;
+  const scale=106/240*ZAAHEN_BODY_SCALE;
+  ctx.save();ctx.globalAlpha*=s.visibility;ctx.translate(s.x,s.footY);ctx.scale(s.facing,1);
+  ctx.drawImage(image,frame%def.cols*def.w,Math.floor(frame/def.cols)*def.h,def.w,def.h,
+    -def.w/2*scale,-def.pivots[frame]*scale,def.w*scale,def.h*scale);
+  ctx.restore();
+}
+
+/** Render in the existing world-coordinate pass (after living enemies/allies).
+ * When phase==='reveal', the standard dead-boss branch must skip this boss so
+ * it can hold its final authored corpse pose through the entire aftermath. */
+export function drawFinalZaahenCinematic(ctx:CanvasRenderingContext2D,f:FinalAtakhanEncounter,time:number,cameraX:number,cameraY:number,viewW:number,viewH:number){
+  if(f.phase!=='reveal')return;
+  const s=finalZaahenCinematicSample(f);
+  if(f.enemy.dead){
+    ctx.save();ctx.translate(s.bossX,s.bossFootY);ctx.scale(f.enemy.facing,1);
+    // Uses the actual six new defeat frames; no custom substitute or premature
+    // fade, even if the generic Dev death renderer would normally hide it.
+    drawAtakhanSprite(ctx,f.enemy,time);
+    ctx.restore();
+  }
+  if(s.vfxFrame!==undefined){
+    drawZaahenVfx(ctx,{skill:'r',frame:s.vfxFrame,x:s.bossX,y:s.bossFootY,anchorX:160,anchorY:260,
+      sx:310/278,sy:310/278,facing:s.facing});
+  }
+  drawCinematicZaahenModel(ctx,s);
+  drawDialogue(ctx,s,cameraX,cameraY,viewW,viewH);
+}
+
+/** Optional final full-view fade: invoke in screen coordinates, after world pass. */
+export function drawFinalZaahenFade(ctx:CanvasRenderingContext2D,f:FinalAtakhanEncounter|undefined,viewW:number,viewH:number){
+  if(f?.phase!=='reveal')return;
+  const alpha=finalZaahenCinematicSample(f).fade;
+  if(alpha<=0)return;
+  ctx.save();ctx.fillStyle='rgba(5,5,13,'+alpha+')';ctx.fillRect(0,0,viewW,viewH);ctx.restore();
+}

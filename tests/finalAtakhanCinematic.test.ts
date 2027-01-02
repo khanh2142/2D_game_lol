@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {FINAL_ZAAHEN_CINEMATIC as T,FINAL_ZAAHEN_LINES,FINAL_ZAAHEN_CINEMATIC_ASSETS,sampleFinalZaahenCinematic,advanceFinalZaahenCinematic,drawFinalZaahenCinematic,finalZaahenCameraY} from '../src/game/systems/finalAtakhanCinematic';
+import type {FinalAtakhanEncounter} from '../src/game/systems/finalAtakhan';
+const points={startX:1200,startFootY:700,bossX:1850,bossFootY:700};
+test('reveal starts at Xin Zhao, then actual Zaahen R frames rise, hover, fall, impact',()=>{
+  const spawn=sampleFinalZaahenCinematic(0,points);assert.equal(spawn.x,1200);assert.equal(spawn.footY,700);
+  assert.equal(spawn.visibility,0);assert.equal(FINAL_ZAAHEN_LINES.length,2);
+  for(const line of FINAL_ZAAHEN_LINES)assert.equal(sampleFinalZaahenCinematic((line.to+line.from)/2,points).dialogue,line.text);
+  const takeoff=sampleFinalZaahenCinematic(T.cast,points);
+  assert.equal(takeoff.modelFrame,0);assert.equal(takeoff.vfxFrame,0);
+  const apex=sampleFinalZaahenCinematic(T.apex,points);
+  assert.equal(apex.stage,'hover');assert.equal(apex.lift,T.height);assert.equal(apex.modelFrame,3);
+  const midHover=sampleFinalZaahenCinematic((T.apex+T.descend)/2,points);
+  assert.equal(midHover.x,apex.x);assert.equal(midHover.footY,apex.footY);
+  const before=sampleFinalZaahenCinematic(T.impact-.001,points);
+  assert.ok(before.lift>0);assert.equal(before.modelFrame,4);assert.equal(before.vfxFrame,3);assert.equal(before.deathAge,undefined);
+  const slam=sampleFinalZaahenCinematic(T.impact,points);
+  assert.equal(slam.lift,0);assert.equal(slam.footY,700);assert.equal(slam.modelFrame,5);assert.equal(slam.vfxFrame,4);assert.equal(slam.deathAge,0);
+  assert.ok(Math.abs(slam.x-points.bossX)<=60);assert.equal(slam.bossX,1850);
+});
+test('kill at impact exactly once, retain corpse and does not touch ally/player or story state',()=>{
+ const f={phase:'reveal',sceneAge:T.impact-.001,allies:{xinzhao:{x:1178,w:44,y:628,h:72,hp:0},yunara:{hp:0}},enemy:{x:1812,w:76,y:604,h:96,hp:1000,dead:false,vx:10,vy:100,facing:-1,atakhanAction:{},atakhanFlightPose:'lift'}} as unknown as FinalAtakhanEncounter;
+ const before=advanceFinalZaahenCinematic(f,20,T.cast);
+ assert.equal(before.impact,false);assert.equal(f.enemy.hp,1000);assert.equal(f.enemy.dead,false);
+ f.sceneAge=T.impact;
+ const impact=advanceFinalZaahenCinematic(f,20.001,T.impact-.001);
+ assert.equal(impact.impact,true);assert.equal(f.enemy.hp,0);assert.equal(f.enemy.dead,true);assert.equal(f.enemy.retreatTime,20.001);
+ assert.equal(f.enemy.atakhanAction,undefined);assert.equal(f.enemy.atakhanFlightPose,undefined);
+ assert.equal(f.allies.xinzhao.hp,0);assert.equal(f.allies.yunara.hp,0);
+ f.sceneAge=T.fade-.1;
+ const hold=advanceFinalZaahenCinematic(f,22.5,T.impact);
+ assert.equal(hold.impact,false);assert.equal(hold.complete,false);assert.equal(f.enemy.retreatTime,20.001);assert.equal(hold.sample.fade,0);
+ f.sceneAge=T.end;
+ assert.equal(advanceFinalZaahenCinematic(f,23,T.fade).complete,true);assert.equal(f.phase,'reveal');
+});
+test('cinematic uses authored assets, graceful timing, reverse direction, and enough post-impact viewing time',()=>{
+ for(const path of FINAL_ZAAHEN_CINEMATIC_ASSETS)assert.ok(existsSync('public'+path),path);
+ assert.ok(T.end>=8&&T.end<=12);assert.ok(T.descend-T.apex>=.5);assert.ok(T.fade-T.impact>=2.5);
+ const reversed=sampleFinalZaahenCinematic(T.impact,{...points,startX:2000});
+ assert.equal(reversed.facing,-1);assert.equal(reversed.x,points.bossX+57);
+ assert.ok(sampleFinalZaahenCinematic(T.end,points).fade>.8);
+});
+test('cinematic draws actual six-frame corpse atlas, R atlas and ground VFX exactly at impact',()=>{
+  const prev=globalThis.Image;
+  class MockImage{complete=true;naturalWidth=1152;naturalHeight=576;src='';}
+  globalThis.Image=MockImage as any;
+  const images:string[]=[];
+  const ctx={globalAlpha:1,save(){},restore(){},scale(){},translate(){},drawImage(img:MockImage){images.push(img.src)}} as any;
+  try{
+   const f={phase:'reveal',sceneAge:T.impact,allies:{xinzhao:{x:1178,w:44,y:628,h:72}},enemy:{kind:'boss_azakana',x:1812,w:76,y:604,h:96,hp:0,dead:true,vx:0,vy:0,facing:-1,retreatTime:20}} as unknown as FinalAtakhanEncounter;
+   drawFinalZaahenCinematic(ctx,f,20,1300,100,960,720);
+   assert.deepEqual(images,['/assets/bosses/atakhan/death.webp','/assets/zaahen/vfx/r.webp','/assets/zaahen/r.webp']);
+   images.length=0;f.sceneAge=T.fade-.1;
+   drawFinalZaahenCinematic(ctx,f,22.5,1300,100,960,720);
+   assert.deepEqual(images,['/assets/bosses/atakhan/death.webp','/assets/zaahen/idle.webp']);
+  }finally{globalThis.Image=prev;}
+});
+
+test('camera shows airborne Zaahen and Atakhan contact together on compact and wide viewports',()=>{
+ const s=sampleFinalZaahenCinematic((T.apex+T.descend)/2,points);
+ for(const h of [368,480,720]){
+  const y=finalZaahenCameraY(s,h,960);
+  assert.ok(s.bossFootY-y<=h-18+1e-6);
+  assert.ok(s.footY-120-y>=12-1e-6);
+ }
+});

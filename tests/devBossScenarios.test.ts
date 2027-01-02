@@ -98,8 +98,8 @@ test('Atakhan – Zaahen quick entry launches actual final defeat immediately, l
  assert.equal(e.travelToRegion('ionia_village'),false);
  advance(e,2.3);assert.equal(first.phase,'reveal');assert.equal(first.revealCount,1);
  e.setDevPanelOpen(true);const age=first.sceneAge;advance(e,10);assert.equal(first.sceneAge,age);
- e.setDevPanelOpen(false);advance(e,4);assert.equal(first.phase,'reveal','reveal lasts longer than the 3s Campaign staging');
- advance(e,3);assert.equal(first.phase,'aftermath');assert.equal(s.dev.bossScenarioCompleted,true);assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.gameState,'PLAYING');assert.equal(s.enemies.length,0);
+ e.setDevPanelOpen(false);advance(e,4);assert.equal(first.phase,'reveal','two lines and R have not completed');assert.equal(first.enemy.dead,false);
+ advance(e,4.6);assert.equal(first.phase,'reveal');assert.equal(first.enemy.dead,true);assert.equal(first.enemy.hp,0);advance(e,4);assert.equal(first.phase,'aftermath');assert.equal(s.dev.bossScenarioCompleted,true);assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.gameState,'PLAYING');assert.equal(s.enemies.length,0);
  assert.equal(JSON.stringify([...storage]),campaign);
  e.resetDevPlayerState();const second=s.finalAtakhan;
  assert.notEqual(second,first);assert.equal(second.phase,'fall');assert.equal(second.revealCount,0);assert.equal(s.dev.bossScenarioCompleted,false);

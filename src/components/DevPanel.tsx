@@ -182,7 +182,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
               className="w-full min-h-10 rounded border border-slate-700 bg-slate-950 px-2 text-xs text-slate-100">
               {DEV_BOSS_SCENARIOS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
-            <p className="text-[10px] leading-snug text-slate-400">{scenario?.id===DEV_FINAL_ATAKHAN_SCENARIO?'Xem ngay cảnh cả đội gục ngã và Zaahen xuất hiện (giữ hình 6 giây), không cần thoại hay đánh boss.':<>Cấp đề xuất: {scenario?.recommendedLevel}. Vào đúng map và cơ chế boss của Campaign, không phải sân bot thông thường. Atakhan Cầu Gió có đủ đoạn mở đầu, đồng minh và các pha.</>}</p>
+            <p className="text-[10px] leading-snug text-slate-400">{scenario?.id===DEV_FINAL_ATAKHAN_SCENARIO?'Xem ngay cảnh cả đội gục ngã, Zaahen đối thoại rồi kết liễu Atakhan bằng R, không cần đánh boss trước.':<>Cấp đề xuất: {scenario?.recommendedLevel}. Vào đúng map và cơ chế boss của Campaign, không phải sân bot thông thường. Atakhan Cầu Gió có đủ đoạn mở đầu, đồng minh và các pha.</>}</p>
           </>}
           <button type="button" onClick={launchScenario} className="min-h-10 w-full cursor-pointer rounded border border-amber-300 bg-amber-500 px-2 text-xs font-bold text-slate-950">
             {scenario?.id===DEV_FINAL_ATAKHAN_SCENARIO?(hud.devBossScenarioId?'Xem lại kịch bản':'Xem cảnh Zaahen'):(hud.devBossScenarioId?'Đánh lại kịch bản':'Bắt đầu kịch bản')}

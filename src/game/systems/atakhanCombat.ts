@@ -1,4 +1,4 @@
-import {damageFinalAtakhanAlly,finalAtakhanTargets,isFinalAtakhanBoss,FINAL_ATAKHAN_BOUNDS,type FinalAllyId} from './finalAtakhan';
+import {capFinalAtakhanRaw,damageFinalAtakhanAlly,finalAtakhanTargets,isFinalAtakhanBoss,FINAL_ATAKHAN_BOUNDS,type FinalAllyId} from './finalAtakhan';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import { atakhanPhaseAt, bridgeArenaBounds } from './bridgeBossPhases';
 import { karmaWireBlocked } from './karmaWindWall';
@@ -173,7 +173,7 @@ function resolveAttack(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction)
     const p = ctx.player;
     if (p.hp > 0 && a.zones.some(z => p.x + p.w > z.x && p.x < z.x + z.w &&
       p.y + p.h > z.y && p.y < z.y + z.h)) {
-      const dealt = damagePlayer(ctx, damage, 'skill', e.name, 'normal', damageKind,false,false,undefined,false,e);
+      const dealt = damagePlayer(ctx, capFinalAtakhanRaw(ctx,e,damage,p.maxHp), 'skill', e.name, 'normal', damageKind,false,false,undefined,false,e);
       if ((a.kind === 'rupture' || a.kind === 'dive') && dealt !== null && dealt > 0 && p.hp > 0) {
         knockupDuelPlayer(ctx);
       }
@@ -191,7 +191,7 @@ function resolveAttack(ctx: GameEngineContext, e: EnemyEntity, a: AtakhanAction)
     }
     if(isFinalAtakhanBoss(ctx,e))for(const ally of finalAtakhanTargets(ctx))
       if(a.zones.some(z=>ally.x+ally.w>z.x&&ally.x<z.x+z.w&&ally.y+ally.h>z.y&&ally.y<z.y+z.h))
-        damageFinalAtakhanAlly(ctx,ally.id,damage,damageKind);
+        damageFinalAtakhanAlly(ctx,ally.id,damage,damageKind,e);
     for (const z of a.zones) spawnBurst(ctx, z.x + z.w / 2, z.y + z.h - 10, '#fb7185', 12, 145);
     damageBridgeFromStrike(ctx,e,a);
   }

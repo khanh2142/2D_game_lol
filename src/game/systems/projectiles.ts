@@ -25,7 +25,7 @@ import { CRITICAL_DAMAGE_MULTIPLIER, getChampionCritChance, damageEnemy, damageP
 import type { GameEngineContext } from './context';
 import { GRAVITY } from './physics';
 import { handleEnemyDeath } from './quests';
-import {damageFinalAtakhanAlly,finalAtakhanTargets,finalAtakhanAllyHit} from './finalAtakhan';
+import {capFinalAtakhanRaw,damageFinalAtakhanAlly,finalAtakhanTargets,finalAtakhanAllyHit} from './finalAtakhan';
 import { damageBridgeAlly } from './bridgeEncounter';
 
 function flashXinRingBlock(ctx:GameEngineContext,hit:{x:number;y:number}){
@@ -238,7 +238,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
       if(!fight||fight.phase!=='fight'||!boss||boss.dead)removed=true;
       if(!removed&&boss&&Math.max(previousX,proj.x)+proj.radius>=boss.x&&Math.min(previousX,proj.x)-proj.radius<=boss.x+boss.w&&
         Math.max(previousY,proj.y)+proj.radius>=boss.y&&Math.min(previousY,proj.y)-proj.radius<=boss.y+boss.h){
-        finalAtakhanAllyHit(ctx,proj.finalAtakhanAlly,proj.damage);removed=true;
+        finalAtakhanAllyHit(ctx,proj.finalAtakhanAlly,proj.damage,proj.sourceName,proj.damageKind);removed=true;
       }
       if(removed)removeProjectile(proj);
       continue;
@@ -351,7 +351,8 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
         const critical=proj.yunaraBasic?.critical??(extraCrit>0&&Math.random()<extraCrit);
         if(proj.hextechFrost&&proj.hitIds?.has(-1)){removeProjectile(proj);continue;}
         const rocketRepeat=!!proj.hextechRocketHits?.has(-1);
-        const hit = damagePlayer(ctx, proj.damage * (rocketRepeat?.1:1) * (critical?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&kind==='physical'?'crit':kind,
+        const rawProjectileDamage=proj.owner?capFinalAtakhanRaw(ctx,proj.owner,proj.damage,p.maxHp,true):proj.damage;
+        const hit = damagePlayer(ctx, rawProjectileDamage * (rocketRepeat?.1:1) * (critical?CRITICAL_DAMAGE_MULTIPLIER:1) * Math.max(1,rBladeHits) * (ctx.dev.isDevMode&&zedSameStrike ? .6 : 1), proj.isSkill ? 'skill' : 'basic', proj.sourceName || 'Đạn kẻ địch', 'normal', critical&&kind==='physical'?'crit':kind,
           critical||undefined, zedSameStrike||rocketRepeat, impact && ownerChampion && isIonianAudioChampion(ownerChampion) ? { champion: ownerChampion, impact } : undefined,false,proj.owner,proj.yunaraBasic?{damage:proj.yunaraBasic.magic,onResolved:()=>{if(proj.owner?.bot?.ionian)yunaraBasicResolved(proj.owner.bot.ionian.visual);}}:undefined,false,false,undefined,proj.hextechFrost||!!proj.hextechRocketHits);
         if(proj.yunaraSlow&&hit!==null)applyHextechSlow(p,ctx.time,proj.yunaraSlow,1.5*crowdControlScale(ctx.save.ioniaGear),false);
         if(proj.hextechRocketHits&&hit!==null)proj.hextechRocketHits.add(-1);
@@ -394,7 +395,7 @@ export function updateProjectiles(ctx: GameEngineContext, dt: number): void {
 
     if(!removed&&!proj.fromPlayer)for(const ally of finalAtakhanTargets(ctx)){
       if(proj.x+proj.radius>=ally.x&&proj.x-proj.radius<=ally.x+ally.w&&proj.y+proj.radius>=ally.y&&proj.y-proj.radius<=ally.y+ally.h){
-        damageFinalAtakhanAlly(ctx,ally.id,proj.damage,proj.style==='orb'||proj.style==='sunbolt'?'magic':'physical');removed=true;break;
+        damageFinalAtakhanAlly(ctx,ally.id,proj.damage,proj.style==='orb'||proj.style==='sunbolt'?'magic':'physical',proj.owner,true);removed=true;break;
       }
     }
     if (removed || (w2&&proj.life<=1e-8)) {

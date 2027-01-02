@@ -52,7 +52,7 @@ test('allies autonomously fight; both can be selected/struck by Atakhan skill zo
  // nearest, distinct from the player and the other ally.
  f.allies.yunara.x=1450;f.allies.xinzhao.x=boss.x-95;
  const xinHp=f.allies.xinzhao.hp,target=selectAtakhanTarget(s,boss);assert.equal(target?.allyId,'xinzhao');
- beginAtakhanAttack(s,boss,'cleave',target!);advance(e,.9);assert.ok(f.allies.xinzhao.hp<xinHp,'cleave damages Xin');
+ beginAtakhanAttack(s,boss,'cleave',target!);boss.atakhanAction.elapsed=boss.atakhanAction.windup-.001;f.allies.xinzhao.fleeUntil=0;advance(e,.03);assert.ok(f.allies.xinzhao.hp<xinHp,'cleave damages Xin');
  f.allies.yunara.x=boss.x-260;f.allies.xinzhao.x=2120;
  const yunHp=f.allies.yunara.hp;
  const a=f.allies.yunara;
@@ -72,7 +72,8 @@ for(const pre of [[],['yunara'],['xinzhao'],['yunara','xinzhao']] as FinalAllyId
   assert.deepEqual(f.fallOrder,[...pre,...FINAL_ALLY_IDS.filter(id=>!pre.includes(id))]);
   for(const ally of FINAL_ALLY_IDS)assert.equal(f.allies[ally].hp,0);
   for(const id of pre)assert.ok(f.allies[id].defeatAge>=downedAt[id]);
-  advance(e,4.5);
+  advance(e,8.0);assert.equal(f.enemy.dead,true);assert.equal(f.enemy.hp,0);assert.equal(f.phase,'reveal');
+  advance(e,4);
   assert.equal(f.phase,'aftermath');assert.equal(f.revealCount,1);
   assert.equal(s.gameState,'PLAYING');assert.equal(s.player.hp,s.player.maxHp);assert.equal(s.player.x,region.spawnX);
   assert.equal(s.enemies.length,0);assert.equal(JSON.stringify({gold:s.save.gold,exp:s.save.exp,level:s.save.level,kills:s.save.totalKills,bosses:s.save.bossesDefeated,quest:s.save.questIndex,pouch:s.save.deathGoldPouch,card:s.save.trialCards}),before);
@@ -114,6 +115,46 @@ test('real Dev Mode default settings, keyboard F talks and starts the same final
  position(s,region.npcs[1].x);keyF();assert.equal(s.finalAtakhanBriefings.length,2);assert.match(getOpeningHint(s)!,/Đi sang phải/);
  position(s,FINAL_ATAKHAN_START_X);assert.match(getNearbyInteraction(s).prompt!,/F/);keyF();
  const f=s.finalAtakhan;assert.ok(f);assert.equal(s.enemies.length,1);assert.equal(s.dev.godMode,false);assert.equal(s.dev.enemyAiActive,true);
- killPlayer(s,f);advance(e,6);assert.equal(f.phase,'aftermath');assert.equal(s.gameState,'PLAYING');assert.equal(s.dev.godMode,true);assert.equal(s.dev.enemyAiActive,false);
+ killPlayer(s,f);advance(e,14);assert.equal(f.phase,'aftermath');assert.equal(s.gameState,'PLAYING');assert.equal(s.dev.godMode,true);assert.equal(s.dev.enemyAiActive,false);
  assert.deepEqual(loadSaveData(),realCampaign,'Dev never saves to Campaign');
+}));
+
+test('normal level 16–30 player confronts Atakhan through multiple casts while allies use role-specific skills before eventual defeat',()=>{
+ for(const level of [16,25,30])withGame((e,s)=>{
+  s.save.level=level;s.recalcPlayerStats(true);
+  const f=startFight(e,s),p=s.player;let casts=0,playerHits=0,lastAction:any,lastHp=p.hp;
+  // Real game inputs: move to melee range, hold basic attacks and cast Q.
+  for(let i=0;i<3601&&f.phase==='fight';i++){
+   const gap=f.enemy.x+f.enemy.w/2-p.x-p.w/2;
+   if(i%6===0){e.setTouchKey('ArrowRight',gap>95);e.setTouchKey('ArrowLeft',gap< -95);e.setTouchKey('KeyA',true);if(p.cdQ<=0&&Math.abs(gap)<150)e.triggerSkillFromUi('Q');}
+   e.update(dt);
+   if(f.enemy.atakhanAction&&f.enemy.atakhanAction!==lastAction){casts++;lastAction=f.enemy.atakhanAction;}
+   if(p.hp<lastHp)playerHits++;lastHp=p.hp;
+  }
+  assert.ok(f.elapsed>=19&&f.elapsed<=60.05,'Lv'+level+' believable fight '+f.elapsed.toFixed(2)+'s');
+  assert.ok(casts>=7);assert.ok(playerHits>=5);assert.equal(f.phase,'fall');
+  assert.ok(f.enemy.hp<f.enemy.maxHp);assert.ok(f.enemy.hp>=finalAtakhanHpFloor(f.enemy));
+  for(const ally of FINAL_ALLY_IDS){
+   for(const action of ['q','w','e','r','basic'])assert.ok(f.allies[ally].casts[action]>0,ally+' uses '+action);
+  }
+  console.log('Finale AI Lv'+level+': '+f.elapsed.toFixed(1)+'s, '+casts+' boss casts, '+playerHits+' sustained hits; both allies used Q/W/E/R');
+ });
+});
+test('a normal boss claw cannot delete the full party at once; telegraph-aware allies step clear when they have time',()=>withGame((e,s)=>{
+ const f=startFight(e,s),b=f.enemy,p=s.player;
+ b.x=1600;b.y=region.groundY-b.h;b.vx=0;b.attackCooldown=999;
+ position(s,1700);
+ for(const id of FINAL_ALLY_IDS){const a=f.allies[id];a.x=1700;a.fleeUntil=0;a.attackTimer=0;}
+ const hp=p.hp,old=f.allies.xinzhao.hp;
+ beginAtakhanAttack(s,b,'cleave',{kind:'player',x:1700,y:p.y+p.h/2,bottomY:region.groundY,dist:60});
+ b.atakhanAction.elapsed=b.atakhanAction.windup-.001;advance(e,.03);
+ assert.ok(p.hp>hp*.76&&p.hp<hp);assert.ok(f.allies.xinzhao.hp>old*.76&&f.allies.xinzhao.hp<old);
+ assert.ok(f.allies.yunara.hp>0);assert.equal(f.phase,'fight');
+ // A fresh, fully telegraphed claw grants time to move, not invulnerability.
+ position(s,1250);const a=f.allies.yunara;a.x=1700;a.hp=a.maxHp;a.fleeUntil=0;a.attackTimer=0;a.hitTimer=0;
+ b.x=1600;b.y=region.groundY-b.h;
+ beginAtakhanAttack(s,b,'cleave',{kind:'ally',allyId:'yunara',x:a.x+a.w/2,y:a.y+a.h/2,bottomY:region.groundY,dist:90});
+ const from=a.x;advance(e,.85);
+ assert.ok(Math.abs(a.x-from)>35,'ally visibly moves to evade');
+ assert.equal(a.hp,a.maxHp,'successful dodge avoids the actual locked damage box');
 }));

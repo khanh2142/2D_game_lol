@@ -1,7 +1,10 @@
+import {FINAL_ZAAHEN_CINEMATIC_ASSETS} from './finalAtakhanCinematicTiming';
 import { ATAKHAN_SPRITE_URLS } from './atakhanRenderer';
 import {ZAAHEN_IDLE} from '../champions/zaahenVisual';
 import {YUNARA_SPRITES} from '../champions/yunaraVisual';
-import {XIN_SPRITES} from '../champions/xinzhaoVisual';
+import {YUNARA_VFX} from './yunaraVfx';
+import {XIN_W_SPIRIT_ATLAS} from '../champions/xinzhaoWVisual';
+import {XIN_SPRITES,XIN_Q_GLOW,XIN_R_RING,XIN_R_ORBIT_ICON} from '../champions/xinzhaoVisual';
 import {KENNEN_SPRITE_SRC} from './kennenModel';
 import {enabledItemVfxAssets} from './itemVfxAssets';
 import {HEXTECH_CORE_ICON,showHextechWallet} from '../campaign/piltoverHextech';
@@ -29,7 +32,7 @@ export function regionImageSources(id:RegionId):Set<string>{
  if(isTargonRegion(id))sources.add(STARDUST_ICON);
  if(showHextechWallet(id))sources.add(HEXTECH_CORE_ICON);
  if(isRestHub(id)){if(id!=='rest_zaun')sources.add(REST_CAMP_IMAGE);sources.add(restNpcAtlasSrc(id));}
- if(id==='ionia_atakhan_camp'){for(const pose of ['idle','run','basic','hurt','defeat'] as const){sources.add(YUNARA_SPRITES[pose].src);sources.add(XIN_SPRITES[pose].src);}sources.add(ZAAHEN_IDLE.src);for(const src of ATAKHAN_SPRITE_URLS)sources.add(src);}
+ if(id==='ionia_atakhan_camp'){for(const pose of ['idle','run','basic','hurt','defeat'] as const){sources.add(YUNARA_SPRITES[pose].src);sources.add(XIN_SPRITES[pose].src);}for(const pose of ['qAttack','w','e','r'] as const)sources.add(XIN_SPRITES[pose].src);for(const vfx of Object.values(YUNARA_VFX))sources.add(vfx.src);for(const src of [XIN_W_SPIRIT_ATLAS.src,XIN_Q_GLOW.src,XIN_R_RING.src,XIN_R_ORBIT_ICON])sources.add(src);for(const src of FINAL_ZAAHEN_CINEMATIC_ASSETS)sources.add(src);for(const src of ATAKHAN_SPRITE_URLS)sources.add(src);}
  if(id==='noxus_bastion'||id==='rest_noxus')sources.add(NOXUS_SCENERY_ATLAS);
  if(id==='noxus_bastion')sources.add(NOXUS_ARCHITECTURE_ATLAS);
  if(r.platforms.some(p=>isIoniaSakuraPlatform(id,p))){sources.add(IONIA_SAKURA_TREE);sources.add(IONIA_SAKURA_VINE);}

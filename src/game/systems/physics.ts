@@ -1,3 +1,4 @@
+import {finalZaahenCinematicSample,finalZaahenCameraY} from './finalAtakhanCinematic';
 import { limitSkillTravelX } from './skillTerrain';
 import {advanceXinEDash} from '../champions/xinzhaoDash';
 import { advanceKnockback } from './knockbackMotion';
@@ -204,7 +205,8 @@ export function updateCamera(ctx: GameEngineContext, dt: number): void {
   const framed = !bounds ? follow : bounds.right-bounds.left<=viewW
     ? (bounds.left+bounds.right-viewW)/2 : Math.max(bounds.left,Math.min(bounds.right-viewW,follow));
   const targetX = Math.max(0, Math.min(region.width - viewW, lockX === undefined ? framed : lockX - viewW * .5));
-  const targetY = Math.max(0, Math.min(region.height - viewH, ctx.player.y + ctx.player.h / 2 - viewH * 0.58));
+  const cinematicY=final?.phase==='reveal'?finalZaahenCameraY(finalZaahenCinematicSample(final),viewH,region.height):undefined;
+  const targetY = Math.max(0, Math.min(region.height - viewH, cinematicY??(ctx.player.y + ctx.player.h / 2 - viewH * 0.58)));
 
   ctx.cameraX += (targetX - ctx.cameraX) * Math.min(1, dt * 8.5);
   ctx.cameraY += (targetY - ctx.cameraY) * Math.min(1, dt * 7.5);

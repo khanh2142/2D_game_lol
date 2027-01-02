@@ -1,7 +1,7 @@
 import {FINAL_ATAKHAN_BOUNDS,FINAL_ATAKHAN_START_X,FINAL_ALLY_IDS,type FinalAtakhanEncounter,type FinalAlly} from './finalAtakhan';
-import {XIN_SPRITES} from '../champions/xinzhaoVisual';
-import {YUNARA_SPRITES} from '../champions/yunaraVisual';
-import {ZAAHEN_IDLE} from '../champions/zaahenVisual';
+import {XIN_SPRITES,drawXinModel} from '../champions/xinzhaoVisual';
+import {YUNARA_SPRITES,selectYunaraPose,yunaraOrbGlowMode,drawYunaraBody,drawYunaraOrbGlow,drawYunaraRunTrail} from '../champions/yunaraVisual';
+import {drawYunaraCastVfx,prewarmYunaraVfx} from './yunaraVfx';
 import {getCachedImage} from './imageCache';
 const names={yunara:'Yunara',xinzhao:'Xin Zhao'};
 // Shared NPC model heights keep the staging and combat art proportions identical.
@@ -35,21 +35,40 @@ export function drawFinalAtakhanRally(ctx:CanvasRenderingContext2D,f:FinalAtakha
  ctx.restore();
 }
 function drawAlly(ctx:CanvasRenderingContext2D,a:FinalAlly,time:number){
- const table=a.id==='yunara'?YUNARA_SPRITES:XIN_SPRITES;
- const pose=a.hp<=0?'defeat':a.hitTimer>0?'hurt':a.attackTimer>0?'basic':Math.abs(a.vx)>0?'run':'idle';
- const def=table[pose],i=pose==='defeat'?frame(a.defeatAge/.72,def.frames):pose==='hurt'?frame(1-a.hitTimer/.32,def.frames):pose==='basic'?frame(1-a.attackTimer/.42,def.frames):Math.floor(time*(pose==='run'?10:6))%def.frames;
  const x=a.x+a.w/2,y=a.y+a.h;
- sprite(ctx,def,i,x,y,IONIA_RALLY_MODEL_HEIGHT[a.id],a.facing);
+ if(a.hp<=0){
+   const def=(a.id==='yunara'?YUNARA_SPRITES:XIN_SPRITES).defeat;
+   sprite(ctx,def,frame(a.defeatAge/.72,def.frames),x,y,IONIA_RALLY_MODEL_HEIGHT[a.id],a.facing);
+ }else if(a.id==='xinzhao'){
+   // Reuse champion renderer: all Q strike rows, W extended spear, E dash
+   // and R boundary/icon effects; visual scale matches staging NPC.
+   ctx.save();ctx.translate(x,y);ctx.scale(IONIA_RALLY_MODEL_HEIGHT.xinzhao/98,IONIA_RALLY_MODEL_HEIGHT.xinzhao/98);ctx.translate(-x,-y);
+   drawXinModel(ctx,{...a,defeatTimer:0,hitFlashTimer:a.hitTimer,onGround:true,facing:a.attackTimer>0?a.actionFacing:a.facing},
+    {actionKind:a.action??'none',actionTimer:a.attackTimer,actionDuration:a.actionDuration,hurtAnimTimer:a.hitTimer,
+      xin:{passive:a.passive,qStacks:a.qStacks,qRemaining:a.qRemaining,qVisualStrike:a.qVisualStrike,eSpeedRemaining:a.eRemaining,rRemaining:a.rRemaining,challengeRemaining:a.challengeRemaining}},time);
+   ctx.restore();
+ }else{
+   prewarmYunaraVfx(time);
+   const b={...a,onGround:true,defeatTimer:0,hitFlashTimer:a.hitTimer};
+   const v={actionKind:a.action??'none',actionTimer:a.attackTimer,actionDuration:a.actionDuration,hurtAnimTimer:a.hitTimer,
+     yunaraQRemaining:a.qRemaining,yunaraRRemaining:a.rRemaining,yunaraE2Visual:a.action==='e'&&a.rRemaining>0,yunaraEVisualFacing:a.actionFacing};
+   const choice=selectYunaraPose(b,v,time),def=YUNARA_SPRITES[choice.pose],img=getCachedImage(def.src);
+   const mode=yunaraOrbGlowMode(0,v);
+   ctx.save();ctx.translate(x,y);ctx.scale(a.attackTimer>0?a.actionFacing:a.facing,1);
+   drawYunaraCastVfx(ctx,v,0,a.facing);
+   if(img){drawYunaraRunTrail(ctx,img,choice.pose,choice.frame,IONIA_RALLY_MODEL_HEIGHT.yunara,b,a.eRemaining);
+    drawYunaraBody(ctx,img,choice.pose,choice.frame,IONIA_RALLY_MODEL_HEIGHT.yunara,mode,time);
+    if(mode)drawYunaraOrbGlow(ctx,choice.pose,choice.frame,IONIA_RALLY_MODEL_HEIGHT.yunara,mode,time);
+   }
+   ctx.restore();
+ }
  plate(ctx,names[a.id],x,y-(a.hp<=0?45:130),a.hp,a.maxHp);
 }
 export function drawFinalAtakhanAllies(ctx:CanvasRenderingContext2D,f:FinalAtakhanEncounter,time:number,cameraX:number,vw:number){
  for(const id of FINAL_ALLY_IDS){
   const a=f.allies[id];
   if(a.x<cameraX-130||a.x>cameraX+vw+130)continue;
-  if(id==='xinzhao'&&(f.phase==='reveal'||f.phase==='aftermath')){
-    const x=a.x+a.w/2,y=a.y+a.h;
-    sprite(ctx,ZAAHEN_IDLE,Math.floor(time*6)%ZAAHEN_IDLE.frames,x,y,120,a.facing);
-    plate(ctx,'Zaahen',x,y-135);
-  }else drawAlly(ctx,a,time);
+  if(id==='xinzhao'&&(f.phase==='reveal'||f.phase==='aftermath'))continue;
+  drawAlly(ctx,a,time);
  }
 }

@@ -70,6 +70,7 @@ import {
 import type { BridgeAssist } from './systems/bridgeEncounter';
 import type {FinalAtakhanEncounter} from './systems/finalAtakhan';
 import {drawFinalAtakhanAllies,drawFinalAtakhanRally} from './systems/finalAtakhanRenderer';
+import {drawFinalZaahenCinematic,drawFinalZaahenFade} from './systems/finalAtakhanCinematic';
 import { drawBridgeAllies, drawIonianModel, drawPlayableIonianChampion, drawVillageShopkeeper } from './systems/ioniaAlliesRenderer';
 import { isPlayableIonianAlly, type AllyChampionState } from './champions/ioniaAlliesCombat';
 import { drawAtakhanAttack, drawAtakhanRetreat, drawAtakhanTrace } from './systems/atakhanRenderer';
@@ -435,6 +436,7 @@ export function renderGameWorld(
       }
     }
     if (enemy.dead) {
+      if(world.finalAtakhan?.phase==='reveal'&&world.finalAtakhan.enemy===enemy)continue;
       drawAtakhanRetreat(ctx, enemy, time, region.width, world.cameraX, viewW, Boolean(enemy.bridgeSkirmish || (region.id==='ionia_forest'&&!world.hideNpcs)));
       continue;
     }
@@ -513,6 +515,7 @@ export function renderGameWorld(
   }
 
   if(world.finalAtakhan)drawFinalAtakhanAllies(ctx,world.finalAtakhan,time,world.cameraX,viewW);
+  if(world.finalAtakhan?.phase==='reveal')drawFinalZaahenCinematic(ctx,world.finalAtakhan,time,world.cameraX,world.cameraY,viewW,viewH);
   if(world.kennenRace)drawKennenRacer(ctx,world.kennenRace,time);
   if(world.shadowEncounter)drawShadowRescue(ctx,world.shadowEncounter,world.player,time);
   const playerDeckOffset = world.windBridge ? windBridgeBodyOffset(world.windBridge, world.player) : 0;
@@ -616,4 +619,5 @@ export function renderGameWorld(
   }
 
   ctx.restore();
+  drawFinalZaahenFade(ctx,world.finalAtakhan,viewW,viewH);
 }
