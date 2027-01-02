@@ -6,6 +6,7 @@ import {healingScale} from '../systems/grievousWounds';
 import {guinsooAttackSpeed} from '../systems/guinsoo';
 import {getChampionCounterProfile,observeCounterThreat} from '../systems/championCounterProfiles';
 import {botMoveSpeed,botJumpSpeedScale,botSkillCooldownScale,tickBotManaGear} from '../systems/devBotGear';
+import {bloodthirsterShield} from '../systems/bloodthirster';
 import { eclipseShield } from '../systems/eclipse';
 import { isIoniaGearEquipped } from '../systems/ioniaGear';
 import { limitSkillTravelX, safeSkillDestination } from '../systems/skillTerrain';
@@ -315,7 +316,7 @@ export function yoneBotEchoLethal(ctx:GameEngineContext,bot:ChampionBotState):bo
    !(ctx.duelKnockup>0||ctx.duelStunnedUntilLanding||(ctx.duelStunTimer??0)>0||(ctx.duelRoot??0)>0);
  return computeIncomingDamage({
    rawAtk:recorded*YONE_E_ECHO_RATIO,mode:'echo',hitType:'skill',defense:0,champion:champ,
-   passiveCd:p.passiveCd,yoneShield:ctx.yone.shield+eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
+   passiveCd:p.passiveCd,yoneShield:ctx.yone.shield+eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time)+bloodthirsterShield(p,ctx.save.ioniaGear,ctx.time),
    maxHp:p.maxHp,currentHp:p.hp,doranShield:ctx.save.level>=3&&isIoniaGearEquipped(ctx.save.ioniaGear,'doran'),
    ireliaWHolding:guardingIrelia,
  }).finalDamage>=p.hp;

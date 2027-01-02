@@ -241,6 +241,7 @@ export interface EnemyEntity extends HextechCarrier, ArcaneCarrier {
   despair?:import('./systems/unendingDespair').DespairState;
   despairPulseAt?:number;
   immolate?:import('./systems/immolate').ImmolateState;
+  bloodthirster?:import('./systems/bloodthirster').BloodthirsterState;
   phageRageRemaining?:number;
   cleaverHasteRemaining?:number;
   cleaverShred?:import('./systems/blackCleaver').CleaverShred;
@@ -535,6 +536,9 @@ export interface HudSnapshot {
   doranHelmetRemaining?: number;
   vowDebtRemaining?:number;
   eclipseShield?:number;
+  bloodthirsterShield?:number;
+  bloodthirsterBuff?:number;
+  bloodthirsterCooldown?:number;
   eclipseCooldown?:number;
   hextechCooldown?:number;
   hextechCooldownMax?:number;
@@ -623,6 +627,9 @@ export interface HudSnapshot {
     maxHp: number;
     shield: number;
     eclipseShield?:number;
+  bloodthirsterShield?:number;
+  bloodthirsterBuff?:number;
+  bloodthirsterCooldown?:number;
     eclipseCooldown?:number;
   hextechCooldown?:number;
   hextechCooldownMax?:number;

@@ -1,4 +1,4 @@
-import {getEquippedLifesteal} from './ioniaGear';
+import {effectiveLifesteal} from './bloodthirster';
 import {cleaverReducedArmor} from './blackCleaver';
 import {zaahenBonusAD} from '../champions/zaahenCombat';
 import {baseHealthRegen} from './healthRegen';
@@ -84,7 +84,7 @@ export function buildOpponentInspection(e:EnemyEntity,time:number):OpponentInspe
    if(!e.isBoss)add('Hồi HP/giây',baseHealthRegen(g)*healingScale(e,time),I.health,'decimal');
    add('Điểm hồi kỹ năng',skillHaste(g),I.skillHaste);
    add('Kháng hiệu ứng',1-crowdControlScale(g),I.magicResist,'percent');
-   add('Hút máu đòn đánh',getEquippedLifesteal(g),I.lifesteal,'percent');
+   add('Hút máu đòn đánh',effectiveLifesteal(e,g,time),I.lifesteal,'percent');
    add('Hút máu toàn phần',ioniaGearBonus(g).omnivamp,I.omnivamp,'percent');
    add('Tỉ lệ chí mạng',b.champion==='yasuo'||b.champion==='yone'||b.champion==='zed'?getChampionCritChance(b.level,g):getEquippedCritChanceBonus(g),CRITICAL_HIT_ICON_SRC,'percent');
   }

@@ -6,6 +6,12 @@
 
 **Chi tiết từng tướng:** [Yasuo](update/yasuo.md) · [Yone](update/yone.md) · [Karma](update/karma.md) · [Shen](update/shen.md) · [Irelia](update/irelia.md) · [Zed](update/zed.md) · [Darius](update/darius.md) · [Aurelion Sol](update/aurelion-sol.md) · [Qiyana](update/qiyana.md) · [Yunara](update/yunara.md) · [Xin Zhao](update/xinzhao.md).
 
+## 02/01/2027 · v0.9.16
+
+| Nhóm | Loại | Mục | Thay đổi người chơi thấy |
+| :--- | :--- | :--- | :--- |
+| Cơ chế | 🔵 **Cập nhật** | Huyết Kiếm | Lv20 tại Irelia, +80 AD, +15% hút máu đòn đánh. Kiếm B.F. + Cuốc Chim + Huyết Trượng + 1.200 vàng (tổng 5.000). Hút máu dư thành khiên tối đa 10% HP, tan sau 5s không tạo thêm; dưới 30% HP tăng hút máu của món lên 30% trong 2s, hồi 20s. Khiên và hồi nội tại hiện trên HUD. |
+
 ## 02/01/2027 · v0.9.15
 
 | Nhóm | Loại | Mục | Thay đổi người chơi thấy |

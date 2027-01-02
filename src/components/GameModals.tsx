@@ -506,7 +506,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
           disabledReason:equipped?'Đã trang bị':!hud.isDevMode&&stored?'Đã có trong ba lô':hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:!hud.isDevMode&&balance<amount?'Cần '+amount+' '+currency.label:undefined,
           buy:()=>hud.isDevMode&&stored?(onBagAction?.(id,'equip')??unavailable()):(onBuyIoniaGear?.(id)??unavailable())};
       }
-      if(id==='infinityEdge'||id==='blackCleaver'||id==='phage'||id==='recurveBow'||id==='scoutSlingshot'||id==='twilightBow'||id==='nashorsTooth'||id==='krakenSlayer'||id==='witsEnd'||id==='guinsoo'||id==='brambleVest'||id==='thornmail'||id==='deadMansPlate'||id==='bamisCinder'||id==='sunfireAegis'||id==='unendingDespair'||id==='jaksho'){
+      if(id==='bloodthirster'||id==='infinityEdge'||id==='blackCleaver'||id==='phage'||id==='recurveBow'||id==='scoutSlingshot'||id==='twilightBow'||id==='nashorsTooth'||id==='krakenSlayer'||id==='witsEnd'||id==='guinsoo'||id==='brambleVest'||id==='thornmail'||id==='deadMansPlate'||id==='bamisCinder'||id==='sunfireAegis'||id==='unendingDespair'||id==='jaksho'){
         return {id,count:ownedGearCount(hud,id),level:gear.minLevel,actionLabel:'Nâng cấp',description:getGearDescription(id),disabledReason:hud.level<gear.minLevel?`Cần cấp ${gear.minLevel}`:equipped||stored?'Đã sở hữu '+gear.title:hud.gold<price?'Không đủ vàng':undefined,buy:()=>onBuyIoniaGear?.(id)??unavailable()};
       }
       if(id==='eclipse'){

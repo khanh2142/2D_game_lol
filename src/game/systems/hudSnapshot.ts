@@ -1,6 +1,6 @@
 import {finalAtakhanHint} from './finalAtakhan';
 import {zaahenBonusAD} from '../champions/zaahenCombat';
-import {getQuickItemSlots,getEquippedLifesteal} from './ioniaGear';
+import {getQuickItemSlots}  from './ioniaGear';
 import {oriRemaining,oriShieldRemaining,oriShieldCooldown,handRemaining,oriEquipped} from './arcaneItemRules';
 import {hextechRemaining} from './hextechItemRules';
 import {cleaverHasteRemaining,cleaverStacks,cleaverShredRemaining,cleaverReducedArmor} from './blackCleaver';
@@ -16,6 +16,7 @@ import {buildOpponentInspection} from './opponentInspection';
 import {guinsooAttackSpeed,guinsooActive} from './guinsoo';
 import {twilightRemaining,twilightPhase} from './twilightBow';
 import {slingshotCooldown} from './slingshot';
+import {bloodthirsterShield,bloodthirsterBuff,bloodthirsterCooldown,effectiveLifesteal} from './bloodthirster';
 import {eclipseShield,eclipseCooldown} from './eclipse';
 import { equippedGearIds } from './ioniaGear';
 import { getQuestAcceptedIds, getQuestCompletionOrder } from './questJournal';
@@ -128,7 +129,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     level: ctx.save.level,
     attackDamage: computedStats.attack + ireliaPassiveAttackBonus(ireliaStacks) + (champion==='zaahen'?zaahenBonusAD(ctx.allyChampion.zaahen):0),
     omnivamp:computedStats.omnivamp+bootOmnivamp(ctx),
-    lifesteal:getEquippedLifesteal(ctx.save.ioniaGear),
+    lifesteal:effectiveLifesteal(ctx.player,ctx.save.ioniaGear,ctx.time),
     magicPower: computedStats.magicPower,
     armor: cleaverReducedArmor(atakhanRendDefense(computePlayerDefense(ctx.save.level,'physical',champion)+playerBonusDefense(ctx,'physical'),p,ctx.time),p,ctx.time),
     magicResist: atakhanRendDefense(computePlayerDefense(ctx.save.level,'magic',champion)+playerBonusDefense(ctx,'magic'),p,ctx.time),
@@ -230,6 +231,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
           maxHp: activeBossEntity.dummyHealth?.maxHp ?? activeBossEntity.maxHp,
           shield: activeBossEntity.bot?.shield ?? 0,
           eclipseShield:eclipseShield(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.eclipse,ctx.time),
+          bloodthirsterShield:bloodthirsterShield(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time),bloodthirsterBuff:bloodthirsterBuff(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time),bloodthirsterCooldown:bloodthirsterCooldown(activeBossEntity,activeBossEntity.bot?.devGear?.gear,ctx.time),
           guinsoo:guinsooActive(activeBossEntity.bot?.devGear?.gear,activeBossEntity.bot?.devGear?.guinsoo,ctx.time),
           adaptiveShellActive:adaptiveShellActive(activeBossEntity.bot?.devGear?.gear,activeBossEntity.adaptiveShell),
           adaptiveShellRemaining:adaptiveShellCharge(activeBossEntity.bot?.devGear?.gear,activeBossEntity.adaptiveShell),
@@ -288,6 +290,7 @@ export function buildHudSnapshot(ctx: GameEngineContext): HudSnapshot {
     champion,
     yoneShield: ctx.yone.shield,
     eclipseShield:eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time),
+    bloodthirsterShield:bloodthirsterShield(ctx.player,ctx.save.ioniaGear,ctx.time),bloodthirsterBuff:bloodthirsterBuff(ctx.player,ctx.save.ioniaGear,ctx.time),bloodthirsterCooldown:bloodthirsterCooldown(ctx.player,ctx.save.ioniaGear,ctx.time),
     guinsoo:guinsooActive(ctx.save.ioniaGear,ctx.guinsoo,ctx.time),
     adaptiveShellActive:adaptiveShellActive(ctx.save.ioniaGear,ctx.player.adaptiveShell),
     adaptiveShellRemaining:adaptiveShellCharge(ctx.save.ioniaGear,ctx.player.adaptiveShell),

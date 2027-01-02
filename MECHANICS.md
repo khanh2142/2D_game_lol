@@ -50,6 +50,7 @@ Cảnh báo thấp máu: HP còn tối đa 25% hiện viền đỏ nhịp tim (h
 | Sát thương phép | Sát thương gốc theo hệ số kỹ năng; phòng thủ bằng kháng phép. |
 | Giảm sát thương bằng phòng thủ | `round(sát thương trước phòng thủ × max(0,25; 130/(130 + giáp hoặc kháng phép)))`. Trần giảm 75% (đạt ở 390 phòng thủ), tối thiểu 1 damage nếu đòn có sát thương dương trước khiên/giảm khác. Dùng chung khi player và bot nhận đòn; sát thương chuẩn bỏ qua. |
 | Sát thương chuẩn | Bỏ qua giáp và kháng phép, không chí mạng. Vẫn có thể bị khiên hoặc giảm thiểu đặc thù, trừ kết liễu đặc biệt. |
+| Huyết Kiếm | Hút máu đòn đánh dư chuyển thành khiên tối đa 10% HP tối đa, hết sau 5 giây không tạo thêm khiên; dưới 30% HP tăng riêng hút máu của món từ 15% lên 30% trong 2 giây, hồi 20 giây. Không tạo khiên từ hút máu toàn phần, hồi tự nhiên hoặc bình. |
 | Hút máu đòn đánh (Huyết Trượng) | +7% mỗi món, chỉ hồi theo sát thương đòn thường sau giảm thiểu (kể cả khiên và bù nhìn như hút máu toàn phần), không áp dụng cho kỹ năng hoặc sát thương phản. Chịu Vết Thương Sâu, giới hạn bởi HP tối đa. |
 | Vô Cực Kiếm | Đòn có chí mạng hợp lệ của người đang đeo cộng thêm sát thương vật lý bằng 30% tổng công kích, chỉ một lần mỗi hit; không tăng sát thương chuẩn hoặc đòn không chí mạng. Phần thêm chịu giáp như sát thương vật lý, không chí mạng lại. |
 | Chí mạng | Nhân 1,30 cho đòn có quyền chí mạng, trước phòng thủ. Không áp dụng cho mọi kỹ năng. |

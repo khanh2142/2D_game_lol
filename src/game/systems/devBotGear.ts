@@ -1,11 +1,12 @@
 import {healingScale} from './grievousWounds';
 import {adaptiveBonusDefense} from './adaptiveShell';
 import {twilightDefense} from './twilightBow';
+import {applyLifesteal} from './bloodthirster';
 import {phageBonusSpeed} from './phage';
 import {getEnemyMoveSpeed} from './encounterBalance';
 import {procEclipse,type EclipseState} from './eclipse';
 import type {ChampionKind,EnemyEntity,PlayerSaveData} from '../types';
-import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,getEquippedLifesteal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,canEquipIoniaGear,equippedGearIds,equippedGearInSlot,isStackableGear,gearCount,QUICK_ITEM_CAPACITY,type IoniaGear} from './ioniaGear';
+import {IONIA_GEAR,ioniaGearBonus,ioniaGearResistance,isIoniaGearEquipped,getEquippedMoveSpeedBonus,getOmnivampHeal,DORAN_RING_INTERVAL,DORAN_RING_RESTORE,canEquipIoniaGear,equippedGearIds,equippedGearInSlot,isStackableGear,gearCount,QUICK_ITEM_CAPACITY,type IoniaGear} from './ioniaGear';
 import {helmetDefense,recordHelmetHit,type DoranHelmetState} from './doranHelmet';
 import {skillCooldownScale,crowdControlScale,jumpSpeedScale} from './bootEffects';
 import {changeResource} from './combatResource';
@@ -91,8 +92,9 @@ export function botHelmetHit(e:EnemyEntity,time:number,damage:number):void{
 export function botResolvedHit(source:EnemyEntity|undefined,damage:number,execute=false,time=0,physical=false,basic=false):void{
  const s=source?.bot?.devGear;if(!s||!source||source.dead||source.hp<=0||execute||damage<=0)return;
  if(physical)s.eclipse=procEclipse(s.gear,s.eclipse,time,source.maxHp,damage);
- const heal=getOmnivampHeal(damage,source.hp,source.maxHp,(ioniaGearBonus(s.gear).omnivamp+(basic?getEquippedLifesteal(s.gear):0))*healingScale(source,time));
+ const heal=getOmnivampHeal(damage,source.hp,source.maxHp,ioniaGearBonus(s.gear).omnivamp*healingScale(source,time));
  source.hp=Math.min(source.maxHp,source.hp+heal);
+ if(basic)applyLifesteal(source,s.gear,time,damage,healingScale(source,time));
  if(isIoniaGearEquipped(s.gear,'doranRing')&&source.resource?.kind==='mana'&&s.ringRemaining===undefined)s.ringRemaining=DORAN_RING_INTERVAL;
 }
 export function botSkillDamageScale(e:EnemyEntity|undefined):number{

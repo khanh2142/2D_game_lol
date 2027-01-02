@@ -18,6 +18,7 @@ import {crowdControlScale} from './bootEffects';
 import {getEnemyOffense} from './encounterBalance';
 import {revealIxtalBrush} from '../campaign/ixtalBrush';
 import {beginShadowRescue,shadowSceneLocked} from './shadowQuest';
+import {applyLifesteal,armBloodthirster,bloodthirsterShield,absorbBloodthirster} from './bloodthirster';
 import { eclipseShield,procEclipse,absorbEclipse } from './eclipse';
 import {deferVowDamage,tickVowDebt} from './knightsVow';
 import {botGearDefense,botGearShield,botHelmetHit,botResolvedHit,botSkillDamageScale} from './devBotGear';
@@ -40,7 +41,7 @@ import {
   CHAMPION_NAMES,
 } from '../worldData';
 import {bootOmnivamp,bootSkillDamageScale} from './bootEffects';
-import { ioniaGearBonus, getEquippedLifesteal,getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVAL, isIoniaGearEquipped, loseDarkSealStacks, getEquippedBasicHitPhysicalBonus, getNashorHitDamage, getWitsEndHitDamage, type IoniaGear } from './ioniaGear';
+import { ioniaGearBonus, getOmnivampHeal, DORAN_RING_RESTORE, DORAN_RING_INTERVAL, isIoniaGearEquipped, loseDarkSealStacks, getEquippedBasicHitPhysicalBonus, getNashorHitDamage, getWitsEndHitDamage, type IoniaGear } from './ioniaGear';
 import { changeResource } from './combatResource';
 import {combatLogChampion,combatLogAction,combatLogHpDamage,DEV_COMBAT_LOG_LIMIT} from './devCombatLog';
 import {handleEnemyDeath} from './quests';
@@ -248,6 +249,7 @@ export function damageEnemy(
   const slingshotMagic=hitType==='basic'&&kind!=='true'&&rawDamage>0?slingshotHitDamage(ctx.save.ioniaGear,ctx.slingshotReadyAt,ctx.time,computeChampionStats(ctx.save.level,ctx.getChampion(),ctx.save.ioniaGear,ctx.save.darkSealStacks,ctx.save.mejaiStacks).magicPower):0;
   const revolverMagic=!reflected&&!aura&&!itemActive&&kind!=='true'&&rawDamage>0?hextechProcDamage(ctx.save.ioniaGear,ctx.player,ctx.save.level,ctx.time,hitType):0;
   const itemShield=eclipseShield(e.bot?.devGear?.gear,e.bot?.devGear?.eclipse,ctx.time);
+  const bloodShield=bloodthirsterShield(e,e.bot?.devGear?.gear,ctx.time);
   const result = computeOutgoingDamage({
     rawDamage:hitType==='skill'&&!reflected&&!aura&&!itemActive?rawDamage*bootSkillDamageScale(ctx,e.isBoss):rawDamage,
     forceCrit,
@@ -269,7 +271,7 @@ export function damageEnemy(
     bonusMagicResistance:(mixedBasicMagic||slingshotMagic||revolverMagic||twilightMagic||nashorMagic||witsMagic||guinsooMagic)&&e.bot
       ? (e.magicResist??computePlayerDefense(e.bot.level,'magic',e.bot.champion))+botGearDefense(e,ctx.time,'magic')
       : e.magicResist,
-    bot: e.bot ? { ...e.bot, shield:e.bot.shield+itemShield,maxHp: e.maxHp,currentHp:e.hp,gearDefense:botGearDefense(e,ctx.time,splitPhysicalMagic?'magic':kind==='crit'?'physical':kind),doranShield:botGearShield(e), ireliaWHolding: e.bot.ionian?.visual.ireliaWHold !== undefined &&
+    bot: e.bot ? { ...e.bot, shield:e.bot.shield+itemShield+bloodShield,maxHp: e.maxHp,currentHp:e.hp,gearDefense:botGearDefense(e,ctx.time,splitPhysicalMagic?'magic':kind==='crit'?'physical':kind),doranShield:botGearShield(e), ireliaWHolding: e.bot.ionian?.visual.ireliaWHold !== undefined &&
       !(e.airborneTimer > 0 || e.suspendedTimer > 0 || e.stunnedUntilLanding || (e.stunTimer ?? 0) > 0) } : undefined,
     bypassShield,
   });
@@ -279,7 +281,7 @@ export function damageEnemy(
   if(result.finalDamage+result.shieldAbsorbed>0){if(!reflected&&!aura){if(!e.isDummy&&!e.dead&&e.hp>0){const shellP=armAdaptiveShell(ctx.player,ctx.save.ioniaGear,ctx.time),shellE=armAdaptiveShell(e,e.bot?.devGear?.gear,ctx.time);if(shellP||shellE)ctx.hudVitalDirty=true;}if(isDespairTarget(e)){const pDespair=armDespair(ctx.player,ctx.save.ioniaGear,ctx.time),eDespair=armDespair(e,e.bot?.devGear?.gear,ctx.time);if(pDespair||eDespair)ctx.hudVitalDirty=true;}}if(!reflected&&!aura&&!e.dead&&e.hp>0&&(thornProc=claimThornProc(e.bot?.devGear?.gear,e,thornStrike))){applyGrievousWounds(e.bot?.devGear?.gear,ctx.player,ctx.time,true);armThornReaction(e,e.bot?.devGear?.gear,ctx.time);ctx.hudVitalDirty=true;}
     mixedBasicMagic?.onResolved?.();onLanded?.();if(!reflected&&!aura&&!e.dead&&rawDamage>0&&(kind==='physical'||kind==='crit'||splitPhysicalMagic||bonusPhysicalDamage>0||(result.critItemRawDamage??0)>0)&&triggerBlackCleaver(ctx.player,ctx.save.ioniaGear,e,ctx.time))ctx.hudVitalDirty=true;if(hitType==='basic'&&!reflected&&!aura&&!itemActive&&rawDamage>0&&!e.dead&&triggerPhageRage(ctx.player,ctx.save.ioniaGear))ctx.hudVitalDirty=true;if(revolverMagic){armHextech(ctx.player,ctx.time,ctx.dev.isDevMode&&!ctx.dev.practice&&ctx.dev.noCooldown?0:HEXTECH_SHARED_CD);ctx.hudVitalDirty=true;}if(deadMansBonus){consumeDeadMansPlate(ctx.player,ctx.time);ctx.hudVitalDirty=true;}if(guinsooAttack){ctx.guinsoo=guinsooLanded(ctx.save.ioniaGear,ctx.guinsoo,ctx.time);ctx.hudVitalDirty=true;}if(krakenAttack){ctx.krakenHits=krakenNextCount(ctx.krakenHits);ctx.hudVitalDirty=true;}if(twilightAttack){ctx.twilightBow=twilightHit(ctx.save.ioniaGear,ctx.twilightBow,ctx.time);ctx.hudVitalDirty=true;}if(slingshotMagic){ctx.slingshotReadyAt=ctx.time+SLINGSHOT_COOLDOWN;e.slingshotSlowUntil=Math.max(e.slingshotSlowUntil??0,ctx.time+SLINGSHOT_SLOW_SECONDS*crowdControlScale(e.bot?.devGear?.gear));ctx.hudVitalDirty=true;}}
   if (e.bot) {
-    const champAbsorbed=absorbEclipse(e.bot.devGear?.eclipse,itemShield,result.shieldAbsorbed);
+    const champAbsorbed=absorbEclipse(e.bot.devGear?.eclipse,itemShield,absorbBloodthirster(e,e.bot.devGear?.gear,ctx.time,result.shieldAbsorbed));
     if (e.bot.champion === 'yasuo' && champAbsorbed > 0) {
       if (e.resource?.kind==='rage') e.resource.current=0;
       if (e.bot.shieldTimer <= 0) e.bot.shieldTimer = YASUO_FLOW_SHIELD_WINDOW;
@@ -375,8 +377,9 @@ export function damageEnemy(
       }
       armDoranRing(ctx);
     }
-    const heal=getOmnivampHeal(dmg+result.shieldAbsorbed,ctx.player.hp,ctx.player.maxHp,(ioniaGearBonus(ctx.save.ioniaGear).omnivamp+bootOmnivamp(ctx)+(hitType==='basic'&&!itemActive?getEquippedLifesteal(ctx.save.ioniaGear):0))*healingScale(ctx.player,ctx.time));
+    const heal=getOmnivampHeal(dmg+result.shieldAbsorbed,ctx.player.hp,ctx.player.maxHp,(ioniaGearBonus(ctx.save.ioniaGear).omnivamp+bootOmnivamp(ctx))*healingScale(ctx.player,ctx.time));
     if (heal>0) {ctx.player.hp=Math.min(ctx.player.maxHp,ctx.player.hp+heal);ctx.hudVitalDirty=true;}
+    if(hitType==='basic'&&!itemActive&&applyLifesteal(ctx.player,ctx.save.ioniaGear,ctx.time,dmg+result.shieldAbsorbed,healingScale(ctx.player,ctx.time)))ctx.hudVitalDirty=true;
   }
   const reflectAfterHit=()=>{if(thornProc!=='thornmail'||e.dead||e.hp<=0||ctx.player.hp<=0||dmg+result.shieldAbsorbed<=0)return;const raw=thornReflection(e.bot?.devGear?.gear,botGearDefense(e,ctx.time,'physical'));if(raw>0)damagePlayer(ctx,raw,'skill',e.name+' · Giáp Gai','normal','magic',false,true,undefined,true,e,undefined,true);};
   if (e.isDummy) {
@@ -390,6 +393,7 @@ export function damageEnemy(
   if (ctx.dev.isDevMode && ctx.dev.godMode && e.bot) {
     const before=e.hp;
     e.hp = Math.max(1, e.hp - dmg);
+    if(dmg>0&&armBloodthirster(e,e.bot?.devGear?.gear,ctx.time))ctx.hudVitalDirty=true;
     if(!aura)botHelmetHit(e,ctx.time,before-e.hp);
     reflectAfterHit();
     return dmg;
@@ -402,6 +406,7 @@ export function damageEnemy(
     return dmg;
   }
   e.hp -= dmg;
+  if(armBloodthirster(e,e.bot?.devGear?.gear,ctx.time))ctx.hudVitalDirty=true;
   if(e.hp<=0&&e.bot?.champion==='zaahen'&&e.bot.ionian&&tryZaahenRevive(ctx,e.bot.ionian.visual,e))return dmg;
   if(!aura)botHelmetHit(e,ctx.time,dmg);
   if (heavyImpact) {
@@ -469,7 +474,7 @@ export function resetPlayerCombatState(
 ): void {
   const p = ctx.player;
   p.atakhanRend=undefined;
-  p.cleaverHasteRemaining=0;p.cleaverShred=undefined;p.phageRageRemaining=0;
+  p.bloodthirster=undefined;p.cleaverHasteRemaining=0;p.cleaverShred=undefined;p.phageRageRemaining=0;
   ctx.doranRingRecovery=undefined;
 
   ctx.eclipse=undefined;ctx.slingshotReadyAt=undefined;ctx.twilightBow=undefined;ctx.krakenHits=0;ctx.guinsoo=undefined;ctx.player.grievousUntil=undefined;ctx.player.grievousThornmailUntil=undefined;ctx.player.hpRegenTickTimer=0;ctx.player.vowDebt=undefined;ctx.player.deadMansCharge=0;ctx.player.deadMansConsumedAt=undefined;ctx.player.immolate=undefined;ctx.player.despair=undefined;ctx.player.despairPulseAt=undefined;ctx.player.adaptiveShell=undefined;ctx.slingshotSlowUntil=undefined;
@@ -616,6 +621,7 @@ export function damagePlayer(
   const revolverMagic=!reflected&&!aura&&!itemActive&&mode==='normal'&&kind!=='true'&&rawAtk>0&&source?hextechProcDamage(slingshotState?.gear,source,source.bot?.level??1,ctx.time,hitType):0;
   const ieBonus=source&&critical&&kind!=='true'&&mode==='normal'&&!reflected&&!aura&&!itemActive&&rawAtk>0?infinityEdgeCritBonus(source.bot?.devGear?.gear,source.atk+(source.bot?.champion==='irelia'?ireliaPassiveAttackBonus(source.bot.ionian?.visual.ireliaPassiveStacks??0):source.bot?.champion==='zaahen'?zaahenBonusAD(source.bot.ionian?.visual.zaahen):0)):0;
   const playerItemShield=eclipseShield(ctx.save.ioniaGear,ctx.eclipse,ctx.time);
+  const playerBloodShield=bloodthirsterShield(p,ctx.save.ioniaGear,ctx.time);
   const result = computeIncomingDamage({
     rawAtk,
     hitType,
@@ -624,7 +630,7 @@ export function damagePlayer(
     defense: atakhanRendDefense(computePlayerDefense(ctx.save.level, resistanceKind, champ) + playerBonusDefense(ctx,resistanceKind),p,ctx.time)*(resistanceKind==='physical'?cleaverArmorFactor(p,ctx.time):1),
     champion: champ,
     passiveCd: p.passiveCd,
-    yoneShield: ctx.yone.shield+playerItemShield,
+    yoneShield: ctx.yone.shield+playerItemShield+playerBloodShield,
     shieldTimer: ctx.yone.shieldTimer,
     maxHp: p.maxHp,
     ireliaWHolding: guardingIrelia,
@@ -643,7 +649,7 @@ export function damagePlayer(
   }
 
   if (result.shieldAbsorbed > 0) {
-    const champAbsorbed=absorbEclipse(ctx.eclipse,playerItemShield,result.shieldAbsorbed);
+    const champAbsorbed=absorbEclipse(ctx.eclipse,playerItemShield,absorbBloodthirster(p,ctx.save.ioniaGear,ctx.time,result.shieldAbsorbed));
     if (champ === 'yasuo' && champAbsorbed>0) {
       if (p.resource?.kind==='rage') p.resource.current=0;
       if (ctx.yone.shieldTimer <= 0) ctx.yone.shieldTimer = YASUO_FLOW_SHIELD_WINDOW;
@@ -686,6 +692,7 @@ export function damagePlayer(
 
   if (remaining > 0) {
     p.hp -= remaining;
+    if(armBloodthirster(p,ctx.save.ioniaGear,ctx.time))ctx.hudVitalDirty=true;
     if(ctx.shadowEncounter?.phase==="fight"&&p.hp<=p.maxHp*.15){beginShadowRescue(ctx);return remaining;}
     if(p.hp>0&&!aura)recordHelmetHit(ctx,remaining);
     ctx.hudVitalDirty = true;
@@ -713,6 +720,7 @@ export function damagePlayer(
   const reflectAfterHit=()=>{if(thornProc!=='thornmail'||!source||source.dead||source.hp<=0||p.hp<=0||remaining+result.shieldAbsorbed<=0)return;const raw=thornReflection(ctx.save.ioniaGear,playerBonusDefense(ctx,'physical'));if(raw>0)damageEnemy(ctx,source,raw,false,false,'Giáp Gai','skill','magic',dead=>handleEnemyDeath(ctx,dead),false,{allowRandomCrit:false,hitAudio:false,applyArmorPenBonus:false,reflected:true});};
   if (ctx.dev.isDevMode && ctx.dev.godMode && p.hp <= 0) {
     p.hp = 1;
+    if(armBloodthirster(p,ctx.save.ioniaGear,ctx.time))ctx.hudVitalDirty=true;
     reflectAfterHit();
     ctx.emitHud();
     return remaining;
